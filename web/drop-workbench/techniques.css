@@ -28,6 +28,10 @@
 #drop-actions[hidden] {
     display: none;
 }
+#update-failed {
+    color: var(--orange);
+    font-size: 12px;
+}
 
 .technique-workspace {
     width: min(1280px, 100%);

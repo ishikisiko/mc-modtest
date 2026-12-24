@@ -14,9 +14,9 @@ def publish(path,value):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repo',type=Path,required=True);p.add_argument('--site',type=Path,required=True);p.add_argument('--state',type=Path,required=True);p.add_argument('--password-file',type=Path,required=True);p.add_argument('--port',type=int,default=8791);p.add_argument('--cloudflared',default='/usr/bin/cloudflared');a=p.parse_args()
-    a.state.mkdir(parents=True,exist_ok=True);catalogue=json.loads((a.site/'catalogue.json').read_text());password=a.password_file.read_bytes().strip()
+    a.state.mkdir(parents=True,exist_ok=True);password=a.password_file.read_bytes().strip()
     if not password:raise SystemExit('访问密码不能为空')
-    server=App(('127.0.0.1',a.port),Store(a.repo,catalogue,a.state),password);threading.Thread(target=server.serve_forever,daemon=True).start();stop=threading.Event();child=None
+    server=App(('127.0.0.1',a.port),Store(a.repo,a.site/'catalogue.json',a.state),password);threading.Thread(target=server.serve_forever,daemon=True).start();stop=threading.Event();child=None
     def end(*_):
         stop.set()
         if child and child.poll() is None:child.terminate()

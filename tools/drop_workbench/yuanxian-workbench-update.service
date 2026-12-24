@@ -1,0 +1,8 @@
+[Unit]
+Description=按 main 更新源仙工作台网页
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/code/mc/mc-modtest
+ExecStart=/bin/bash -o pipefail -c 'git show refs/heads/main:tools/drop_workbench/publish.py | %h/miniforge3/bin/python3 -'
+Nice=8

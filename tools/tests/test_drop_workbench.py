@@ -13,7 +13,7 @@ class WorkbenchTest(unittest.TestCase):
         self.catalogue['spirit_stone_curve'] = spirit_stone_curve(ROOT)
         self.catalogue['items'] += [{'id':id} for id in ['yuanxian:pill_huiling','yuanxian:pill_zhuji','yuanxian:qingfeng_sword','yuanxian:xuantie_helmet','yuanxian:forged_pickaxe','yuanxian:guiyan_sword','yuanxian:zhenyue_ruler','yuanxian:huashen_dari_helmet']]
         attach(ROOT,self.catalogue['items'],{})
-        self.store=Store(self.root,self.catalogue,self.root/'state')
+        self.published=self.root/'catalogue.json';self.published.write_text(json.dumps(self.catalogue));self.store=Store(self.root,self.published,self.root/'state')
     def tearDown(self):self.tmp.cleanup()
     def change(self):
         data=copy.deepcopy(self.data);data['entities']['yuanxian:redplate_lizard']={'mode':'replace','drops':[{'item':'minecraft:diamond','min':2,'max':4,'chance':.5}]};return data
@@ -44,6 +44,7 @@ class WorkbenchTest(unittest.TestCase):
         data = copy.deepcopy(self.data)
         # Include creatures with no explicit generic policy, as in the live catalogue.
         self.catalogue['entities'].extend({'id': f'yuanxian:test_{i}'} for i in range(46))
+        self.published.write_text(json.dumps(self.catalogue))
         data['realm_entities'] = {
             entity['id']: {
                 realm['id']: {'mode': 'append', 'drops': [

@@ -1,0 +1,10 @@
+[Unit]
+Description=检查源仙工作台的生成输入
+
+[Timer]
+OnStartupSec=40s
+OnUnitInactiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

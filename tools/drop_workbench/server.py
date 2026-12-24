@@ -14,7 +14,8 @@ class Store:
     def read(self):
         raw=self.file.read_bytes();return {'config':decode(raw),'revision':hashlib.sha256(raw).hexdigest(),'saved_at':self.file.stat().st_mtime,'path':SOURCE.as_posix()}
     def save(self,data,expected):
-        validate(data,self.catalogue);raw=(json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+        # 自动更新会换掉整份网页，每次保存都按当前发布的目录核对。
+        validate(data,json.loads(self.catalogue.read_text()));raw=(json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
         if len(raw)>MAX_BYTES:raise Invalid('统一表超过1 MiB')
         with self.lock,(self.state/'write.lock').open('a+b') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX);current=self.read()
@@ -107,5 +108,5 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repo',type=Path,required=True);p.add_argument('--catalogue',type=Path,required=True);p.add_argument('--state',type=Path,required=True);p.add_argument('--password-file',type=Path,required=True);p.add_argument('--port',type=int,default=8791);a=p.parse_args();password=a.password_file.read_bytes().strip()
     if not password:raise SystemExit('需要非空访问密码')
-    App(('127.0.0.1',a.port),Store(a.repo,json.loads(a.catalogue.read_text()),a.state),password).serve_forever()
+    App(('127.0.0.1',a.port),Store(a.repo,a.catalogue,a.state),password).serve_forever()
 if __name__=='__main__':main()

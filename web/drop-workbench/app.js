@@ -561,6 +561,14 @@ async function showDropHistory(){if(!guard())return;try{const data=await api('/a
 function downloadDraft(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.config,null,2)+'\n'],{type:'application/json'}));a.download='monster_drops.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function adopt(data,clearDraft=true){S.config=data.config;S.saved=clone(data.config);S.revision=data.revision;S.dirty=false;S.conflict=false;S.invalid.clear();error();if(clearDraft)try{localStorage.removeItem(KEY+':draft')}catch(_){}restoreSelection();renderList();renderEditor();status('已同步 · '+new Date(data.saved_at*1000).toLocaleTimeString('zh-CN',{hour12:false}))}
 async function refresh(force=false){if(S.saving){toast('正在保存，请稍后刷新');return}if(S.dirty&&!force&&!confirm('载入最新统一表？当前草稿可先通过“复制 JSON”保存。'))return;try{adopt(await api('/api/state'))}catch(e){error(e.message);status('读取未完成','error')}}
+// 自动更新失败时网页停在上一版，在页头说明，免得误以为已经是新内容。
+async function showUpdateFailure() {
+    const response = await fetch(new URL('status.json', location.href), {cache: 'no-store'});
+    const {failed} = response.ok ? await response.json() : {};
+    if (!failed) return;
+    $('update-failed').textContent = `源仙 ${failed.version} 的内容更新失败，网页仍是上一版`;
+    $('update-failed').hidden = false;
+}
 async function boot(){if(booting)return;booting=true;try{$('retry-load').hidden=true;const response=await fetch(new URL('catalogue.json',location.href),{cache:'no-store'});if(!response.ok)throw Error('物品库尚未就绪');S.catalog=await response.json();$('item-category').innerHTML='<option value="all">全部分类</option>'+S.catalog.categories.map(v=>`<option value="${v.id}">${esc(v.name)}（${v.count}）</option>`).join('');S.itemMap=new Map(S.catalog.items.map(v=>[v.id,v]));S.entityMap=new Map(S.catalog.entities.map(v=>[v.id,v]));setupSceneFilter();await connection();const [state,health]=await Promise.all([api('/api/state'),api('/api/health')]);S.authenticated=health.authenticated;renderUnlock();$('all-count').textContent=S.catalog.items.length;$('vanilla-count').textContent=S.catalog.items.filter(v=>v.namespace==='minecraft').length;$('mod-count').textContent=S.catalog.items.filter(v=>v.namespace==='yuanxian').length;let draft;try{draft=JSON.parse(localStorage.getItem(KEY+':draft')||'null')}catch(_){}adopt(state,false);renderItems();$('loading-overlay').hidden=true;status(S.authenticated?'已连接，修改自动同步':'浏览中 · 解锁后可自动保存');if(draft?.config&&draft.revision){pendingDraft=[draft,state.revision];showPendingDraft();}}catch(e){$('loading-text').textContent=e.message;$('retry-load').hidden=false;status('连接未完成','error')}finally{booting=false}}
 $('overview-config').onclick = event => {
     const button = event.target.closest('[data-overview-tab]');
@@ -598,6 +606,7 @@ function openDropView(){
 }
 window.addEventListener('hashchange',openDropView);
 openDropView();
+showUpdateFailure().catch(()=>{});
 
 function restoreDraft(draft,current){modal('发现尚未同步的草稿',`<p class="modal-copy">${draft.revision===current?'可以恢复上次尚未保存的修改。':'统一表已有其他修改。恢复后会保留草稿，待你处理版本冲突。'}</p><div class="modal-actions"><button id="discard-draft" class="quiet">使用最新统一表</button><button id="restore-draft" class="primary">恢复草稿</button></div>`);$('discard-draft').onclick=()=>{localStorage.removeItem(KEY+':draft');$('modal').close()};$('restore-draft').onclick=()=>{S.config=draft.config;S.revision=draft.revision;S.dirty=true;S.version++;S.conflict=draft.revision!==current;restoreSelection();renderList();renderEditor();$('modal').close();if(S.conflict){status('版本冲突，草稿已保留','error');error('统一表已有其他修改。请下载草稿后，载入最新规则重新应用。',true)}else{status('草稿已恢复，等待同步','pending');if(S.authenticated)save()}}}
 

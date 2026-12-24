@@ -51,7 +51,40 @@ node --check web/drop-workbench/techniques.js
 
 作者文件为 `web/drop-workbench/` 和本工具目录；生成网页、图像、烘焙几何、日志均位于忽略的 `reports/drop-workbench/`，不进入模组 JAR。`entity_models.json` 明确对应原版实体的实际模型层、贴图及渲染器来源；模组模型从现有 beast/npc 资源读取。`labels.json` 仅补充两项缺失的中文物品名。
 
+## 自动更新
+
+`main` 上的物品、功法、生物、任务书、指南或工作台代码有改动后，工作台会在几分钟内自动更新，不需要手动生成。`yuanxian-workbench-update.timer` 每两分钟比对一次输入，没有变化就直接结束。
+
+更新程序 `publish.py` 把 `main` 的当前提交导出到临时目录，依次运行上面的生成命令，约一分钟。工作区里没提交的改动不会进入网页。生成结果和线上一致时不发布；有变化时换上新网页，编辑接口继续运行，已打开的页面可以接着保存掉落。`serve.py`、`server.py` 或 `rules.py` 有改动时会重启一次接口。它与城镇预览共用一把锁，推送后依次生成。
+
+生成失败时保留原网页，页头显示哪个版本没有更新成功，同一份内容一小时后再试，修正后的提交会立即重试。原因见 `journalctl --user -u yuanxian-workbench-update.service`。自动更新只保留自己最近发布的 5 份，手工安装的版本不清理。
+
+- 新增需要读取的源码目录时，加进 `publish.py` 的 `INPUTS`。
+- 生物图以线上的图为底，只重画模型或贴图有变化的生物。改了渲染代码，或新增使用原版模型层的生物时，在本地运行 `portraits`（前者加 `--force`），再按下一节手工安装一次。
+- 手工安装的网页会保留到 `main` 的输入下次变化。
+
+首次部署时，把原版客户端和中文名从 NeoForm 缓存另存一份，再装上定时器：
+
+```bash
+python3 - <<'PY'
+import json, shutil
+from pathlib import Path
+cache = Path.home() / '.gradle/caches/neoformruntime'
+saved = Path.home() / '.local/share/myvillage-drop-workbench/minecraft'
+index = 'assets/indexes/17.json'
+name = json.loads((cache / index).read_text())['objects']['minecraft/lang/zh_cn.json']['hash']
+for path in ('artifacts/minecraft_1.21.1_client.jar', index, f'assets/objects/{name[:2]}/{name}'):
+    (saved / path).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(cache / path, saved / path)
+PY
+cp tools/drop_workbench/yuanxian-workbench-update.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now yuanxian-workbench-update.timer
+```
+
 ## 部署与持久运行
+
+内容更新由上一节的定时器完成。以下步骤用于首次安装，或需要手工发布时。
 
 部署机已有 `cloudflared`、静态 HTTPS 域名及用户 systemd。密码通过私密文件提供，不写入命令参数值、源码或网站。安装前先生成完整网站。`--repo` 指向用于正式编译的长期主工作区，服务从该目录读取和保存掉落表。
 
@@ -63,7 +96,7 @@ python3 -m tools.drop_workbench.install \
 systemctl --user status myvillage-drop-workbench.service
 ```
 
-安装器只更新自己拥有的发布链接和服务。当前服务使用回环端口 8791，独立 Cloudflare Quick Tunnel 提供 API；服务将当前 API 地址写入网站的 `connection.json`。隧道退出会自动重连，重启后网页会重新读取接口地址。固定网站入口沿用既有 HTTPS 静态资源域名；现有 8765 静态服务及其原隧道配置保持原状。Quick Tunnel 为开发用途，接口连通性依赖该隧道服务。
+安装器只更新自己拥有的发布链接和服务；服务代码、密码和启动参数没变时不重启。当前服务使用回环端口 8791，独立 Cloudflare Quick Tunnel 提供 API；服务将当前 API 地址写入网站的 `connection.json`。隧道退出会自动重连，重启后网页会重新读取接口地址。固定网站入口沿用既有 HTTPS 静态资源域名；现有 8765 静态服务及其原隧道配置保持原状。Quick Tunnel 为开发用途，接口连通性依赖该隧道服务。
 
 服务程序位于 `~/.local/share/myvillage-drop-workbench/app/`，网站发布在同目录的 `releases/`。私密密码、保存前备份和隧道日志位于 `~/.local/state/myvillage-drop-workbench/`。历史备份全部保留，网页显示最近40份。
 
