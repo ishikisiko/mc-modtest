@@ -54,10 +54,10 @@
         "technique": "yuanxian:liuyun_bu"
       }
     },
-    "qingmu_changchun_gong": {
+    "yinqi_jue": {
       "trigger": "yuanxian:cultivation",
       "conditions": {
-        "technique": "yuanxian:qingmu_changchun_gong"
+        "technique": "yuanxian:yinqi_jue"
       }
     },
     "cuobu_zhan": {

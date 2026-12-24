@@ -136,46 +136,9 @@ def metadata(art, route, poses, color, shape_parts):
                 role=damage["role"], single=damage["single"], movement=movement(art, poses))
 
 
-def sync_qi_manual_recipe(art, material, craftable, check):
-    identifier = art["id"]
-    recipe_path = DATA / f"recipe/manual_{identifier}.json"
-    unlock_path = DATA / f"advancement/recipes/manual_{identifier}.json"
-    if not craftable:
-        for path in (RESOURCES / recipe_path, RESOURCES / unlock_path):
-            if check and path.exists():
-                raise ValueError(f"已停用的绝技配方资源仍存在 {path}")
-            if not check:
-                path.unlink(missing_ok=True)
-        return
-
-    recipe = f"yuanxian:manual_{identifier}"
-    spirit_stone = {"tag": "c:spirit_stones/low_grade"}
-    ingredients = [{"item": "minecraft:book"}, {"item": "minecraft:ink_sac"},
-                   spirit_stone, spirit_stone, {"item": material}]
-    if art["state"] == "new":
-        ingredients.append({"item": "minecraft:paper"})
-    write(RESOURCES, recipe_path, {
-        "type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ingredients,
-        "result": {"id": "yuanxian:manual_active_huang", "count": 1,
-                   "components": {"yuanxian:technique": f"yuanxian:{identifier}"}},
-    }, check)
-    write(RESOURCES, unlock_path, {
-        "parent": "minecraft:recipes/root",
-        "criteria": {
-            "has_book": {"trigger": "minecraft:inventory_changed",
-                         "conditions": {"items": [{"items": "minecraft:book"}]}},
-            "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": recipe}},
-        },
-        "requirements": [["has_book", "has_the_recipe"]],
-        "rewards": {"recipes": [recipe]},
-    }, check)
-
-
 def source_data(arts, check):
     rules = load("tools/technique_catalogue/rules.json")
     routes = load("tools/golden_core_arts/arts.json")["routes"]
-    materials = {s["element"]: s["material"] for s in load("tools/elemental_arts/arts.json")["schools"]}
-    materials.update(load("tools/early_realm_arts/arts.json")["materials"])
     lang_path = ASSETS / "lang/zh_cn.json"
     before = load_language((RESOURCES / lang_path).read_text("utf-8"))
     names = dict(before)
@@ -191,17 +154,19 @@ def source_data(arts, check):
         names[f"combat.yuanxian.art.{identifier}.description"] = f"{label}{art['gameplay']}"
         element = route not in WEAPONS
         full_id = f"yuanxian:{identifier}"
-        write(RESOURCES, DATA / f"yuanxian/technique/{identifier}.json", {
+        technique = {
             "translation_key": key, "category": "active", "grade": grade,
             "elements": [f"yuanxian:{route}"] if element else [],
             "school": f"yuanxian:{route}_arts" if element else f"yuanxian:{route}",
             "requirements": {"minimum_realm": f"yuanxian:{REALMS[art['realmIndex']][2]}"},
             "effects": {"active": {"skill": full_id, "qi_cost": art["qi"], "slots": 1}},
             "study": rules["study_by_grade"][str(grade)],
-            "lineage": {"previous": f"yuanxian:{routes[route]['previous']}"},
-        }, check)
-        if art["realm"] == "qi":
-            sync_qi_manual_recipe(art, materials[route], grade == rules["grades"]["huang"], check)
+        }
+        previous = routes[route]["previous"]
+        # 炼气黄阶是入门招，前置若是更高品阶就不挂，枪和拳掌才有第一本能读的书。
+        if art["realm"] != "qi" or grade >= json.loads((RESOURCES / DATA / f"yuanxian/technique/{previous}.json").read_text())["grade"]:
+            technique["lineage"] = {"previous": f"yuanxian:{previous}"}
+        write(RESOURCES, DATA / f"yuanxian/technique/{identifier}.json", technique, check)
         rows = []
         for step in art["damage"]["steps"]:
             rate = f"{step['base']/100:g}X"
@@ -219,7 +184,7 @@ def source_data(arts, check):
     write(RESOURCES, DATA / "function/realm_arts_books.mcfunction", "\n".join(commands)+"\n", check)
     guides = [
         ("early_realm_arts.md", "炼气与筑基绝技", 20, ["qi", "foundation"],
-         "炼气黄阶绝技的秘籍可在工作台制作。东荒天衡殿的拍卖厅会从玄、地、天阶炼气秘籍中随机选书上拍。"
+         "炼气黄阶绝技在东荒天衡殿的琳琅阁常年有货，其中《拒马枪》和《铁肩靠》没有前置，可以直接读。拍卖厅会从玄、地、天阶炼气秘籍中随机选书上拍。"
          "筑基秘籍可到灵岳、北原的天衡殿购买或竞拍。"),
         ("golden_core_arts.md", "金丹绝技", 60, ["golden"],
          "金丹秘籍可在东海、西漠的天衡殿购买或竞拍。"),
@@ -244,7 +209,7 @@ def source_data(arts, check):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--data", action="store_true", help="更新已跟踪的功法、配方、语言和指南")
+    parser.add_argument("--data", action="store_true", help="更新已跟踪的功法、语言和指南")
     parser.add_argument("--check", action="store_true", help="核对已跟踪的生成资源")
     args = parser.parse_args()
     if not (args.out or args.data or args.check):

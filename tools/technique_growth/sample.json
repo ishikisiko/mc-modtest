@@ -257,30 +257,6 @@
     },
     "default_active_hit_gain": 1
   },
-  "manuals": [
-    {
-      "technique": "qingmu_changchun_gong",
-      "item": "manual_core_huang",
-      "ingredients": [
-        "minecraft:book",
-        "minecraft:ink_sac",
-        "#c:spirit_stones/low_grade",
-        "minecraft:oak_sapling",
-        "yuanxian:spirit_leaf"
-      ]
-    },
-    {
-      "technique": "jianqi_jue",
-      "item": "manual_active_huang",
-      "ingredients": [
-        "minecraft:book",
-        "minecraft:ink_sac",
-        "#c:spirit_stones/low_grade",
-        "minecraft:iron_ingot",
-        "minecraft:flint"
-      ]
-    }
-  ],
   "messages": {
     "message.yuanxian.cultivation.session.practice_accepted": "开始闭关修习；每批完成后才扣除灵石并获得修习。",
     "message.yuanxian.cultivation.session.practice_unavailable": "当前无法修习此功法，请检查已学功法、修习条件或正在进行的动作。",

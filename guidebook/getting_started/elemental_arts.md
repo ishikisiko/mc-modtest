@@ -7,7 +7,7 @@ navigation:
 ---
 # 五行法修
 
-五行各系都能单独修习。常用技和护体的黄阶秘籍可按下方配方制作。玄阶及以上的秘籍可到州城天衡殿寻书。地阶秘籍还可以收集同名残卷补全。研读后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「技能」页分配按键，按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 切入修炼战斗模式。空手或手持普通物品均可施法。
+五行各系都能单独修习。常用技、护体和入门的群攻都是黄阶，东荒琳琅阁常年有货。玄阶及以上的秘籍可到州城天衡殿寻书。地阶秘籍还可以收集同名残卷补全。研读后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「技能」页分配按键，按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 切入修炼战斗模式。空手或手持普通物品均可施法。
 
 ## 左键掐诀
 
@@ -43,13 +43,9 @@ navigation:
 
 灵力 1；冷却 1 秒。射程 48 格。
 
-<Recipe id="yuanxian:manual_jinmang_shu" />
-
 ## 金法 · 金罡障
 
 正面减伤 45%。挡下近身攻击后反震对手。
-
-<Recipe id="yuanxian:manual_jingang_zhang" />
 
 ## 金法 · 破阵金轮
 
@@ -69,13 +65,9 @@ navigation:
 
 灵力 1；冷却 1 秒。射程 40 格。
 
-<Recipe id="yuanxian:manual_lingzhong_shu" />
-
 ## 木法 · 青木衣
 
 正面减伤 45%。每挡下一击回复少量生命。
-
-<Recipe id="yuanxian:manual_qingmu_yi" />
 
 ## 木法 · 枯荣引
 
@@ -95,13 +87,9 @@ navigation:
 
 灵力 1；冷却 1 秒。射程 40 格。
 
-<Recipe id="yuanxian:manual_shuiren_shu" />
-
 ## 水法 · 流水障
 
 正面减伤 45%。按住护身时保持正常移速。
-
-<Recipe id="yuanxian:manual_liushui_zhang" />
 
 ## 水法 · 沧浪冲
 
@@ -121,13 +109,9 @@ navigation:
 
 灵力 1；冷却 1 秒。射程 40 格。
 
-<Recipe id="yuanxian:manual_linghuo_shu" />
-
 ## 火法 · 回焰障
 
 正面减伤 35%。挡下近身攻击后推退身边的敌人。
-
-<Recipe id="yuanxian:manual_huiyan_zhang" />
 
 ## 火法 · 爆焰术
 
@@ -147,13 +131,9 @@ navigation:
 
 灵力 1；冷却 1 秒。射程 40 格。
 
-<Recipe id="yuanxian:manual_yandan_shu" />
-
 ## 土法 · 厚土障
 
 正面减伤 60%。正面减伤较高，护身时移动最慢。
-
-<Recipe id="yuanxian:manual_houshi_zhang" />
 
 ## 土法 · 镇岳印
 

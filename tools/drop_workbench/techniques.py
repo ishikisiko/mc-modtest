@@ -697,6 +697,7 @@ def build(root: Path):
         'elemental': elements_by_id,
     }
     sources = manual_sources(data)
+    entry_manuals = set(read_json(data / 'world_sim/tianheng_trade.json')['entry_manuals'])
     art_files = ('elemental', 'advanced', 'locked_sword', 'legacy')
     art_docs = {family: read_json(combat / f'{family}_arts.json') for family in art_files}
     arts = {art['id']: art for document in art_docs.values() for art in document['arts']}
@@ -790,10 +791,9 @@ def build(root: Path):
             elif school and school.get('weapon_family'):
                 entry['route'] = school['weapon_family']
             if id in timelines or entry['group'] == 'elemental':
-                recipe = data / 'recipe' / f"manual_{id.split(':')[1]}.json"
-                # 炼气绝技不上货架，玄阶也走拍卖厅。
+                # 炼气绝技除了入门的几本都不上货架，玄阶也走拍卖厅。
                 listed = max(grade, 3) if id in timelines and realm == 'yuanxian:qi_refining' else grade
-                entry['source'] = '工作台合成' if recipe.is_file() else sources[(realm, listed)]
+                entry['source'] = '东荒天衡殿 · 琳琅阁，常年有货' if id in entry_manuals else sources[(realm, listed)]
         entry['effect'] = effect
         if specialized:
             entry['growth'] = growth_details(specialized, growth['stage_names'])

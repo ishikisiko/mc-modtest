@@ -169,9 +169,7 @@
   },
   "technique_growth": {
     "files": {
-      "src/main/resources/data/yuanxian/advancement/recipes": ["manual_jianqi_jue.json", "manual_qingmu_changchun_gong.json"],
-      "src/main/resources/data/yuanxian/cultivation": ["technique_growth.json"],
-      "src/main/resources/data/yuanxian/recipe": ["manual_jianqi_jue.json", "manual_qingmu_changchun_gong.json"]
+      "src/main/resources/data/yuanxian/cultivation": ["technique_growth.json"]
     },
     "shared": {
       "src/main/resources/assets/yuanxian/lang/en_us.json": ["message.yuanxian.cultivation.session.practice_accepted", "message.yuanxian.cultivation.session.practice_complete", "message.yuanxian.cultivation.session.practice_resources_exhausted", "message.yuanxian.cultivation.session.practice_unavailable", "message.yuanxian.cultivation.study.previous_insight_required", "message.yuanxian.cultivation.study.previous_mastery_required", "screen.yuanxian.cultivation.practice.preparing", "screen.yuanxian.cultivation.practice.training"],

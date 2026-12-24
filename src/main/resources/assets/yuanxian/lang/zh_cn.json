@@ -8004,5 +8004,8 @@
   "item.yuanxian.ningyuan_fruit_low_2": "二境下品凝元果",
   "item.yuanxian.ningyuan_fruit_high_2": "二境上品凝元果",
   "item.yuanxian.ningyuan_fruit_low_3": "三境下品凝元果",
-  "item.yuanxian.ningyuan_fruit_high_3": "三境上品凝元果"
+  "item.yuanxian.ningyuan_fruit_high_3": "三境上品凝元果",
+  "legacy.yuanxian.rubbing_use": "拿着它右键制符案，用 %s 张素符纸和 %s 份朱砂灵墨誊写成秘籍。",
+  "legacy.yuanxian.transcribe_materials": "誊写需要 %s 张素符纸和 %s 份朱砂灵墨。",
+  "legacy.yuanxian.transcribed": "誊写成了%s。"
 }

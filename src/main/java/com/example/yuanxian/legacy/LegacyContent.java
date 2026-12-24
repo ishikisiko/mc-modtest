@@ -40,7 +40,7 @@ public final class LegacyContent {
             var row=e.getAsJsonObject();String id=row.get("id").getAsString(),kind=row.get("kind").getAsString();
             if(!Set.of("sword","ruler").contains(kind))ITEMS.put(id,ModItems.ITEMS.registerItem(id,p->new LegacyArtifactItem(p.stacksTo(1),kind)));
         }
-        for(String id:List.of("sword_rubbing","mountain_rubbing"))ITEMS.put(id,ModItems.ITEMS.registerItem(id,Item::new));
+        for(String id:List.of("sword_rubbing","mountain_rubbing"))ITEMS.put(id,ModItems.ITEMS.registerItem(id,RubbingItem::new));
         ITEMS.put("sword_inscription",ModItems.ITEMS.registerItem("sword_inscription",p->new BlockItem(SWORD_STELE.get(),p)));
         ITEMS.put("mountain_stele",ModItems.ITEMS.registerItem("mountain_stele",p->new BlockItem(MOUNTAIN_STELE.get(),p)));
     }

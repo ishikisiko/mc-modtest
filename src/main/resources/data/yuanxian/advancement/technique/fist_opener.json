@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "tiejian_kao": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:tiejian_kao"
+      }
+    },
+    "bengshan_jin": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:bengshan_jin"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tiejian_kao",
+      "bengshan_jin"
+    ]
+  ]
+}

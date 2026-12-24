@@ -23,20 +23,6 @@ class TechniqueGrowthResourcesTest(unittest.TestCase):
             self.assertEqual(spec['thresholds'], sorted(set(spec['thresholds'])))
         self.assertEqual(4, len(samples))
 
-    def test_survival_recipes_bind_real_manuals_without_preset_comprehension(self):
-        source = json.loads((gen.ROOT / gen.SOURCE).read_text())
-        outputs = gen.outputs()
-        for manual in source['manuals']:
-            self.assertLessEqual(len(manual['ingredients']), 9)
-            self.assertTrue((gen.ROOT / ('src/main/resources/assets/yuanxian/models/item/' + manual['item'] + '.json')).exists())
-            path = Path('src/main/resources/data/yuanxian/recipe/manual_' + manual['technique'] + '.json')
-            recipe = json.loads(outputs[path])
-            self.assertEqual({'yuanxian:technique': 'yuanxian:' + manual['technique']}, recipe['result']['components'])
-            self.assertEqual(1, recipe['result']['count'])
-            advancement = json.loads(outputs[Path('src/main/resources/data/yuanxian/advancement/recipes/manual_' + manual['technique'] + '.json')])
-            self.assertEqual(['yuanxian:manual_' + manual['technique']], advancement['rewards']['recipes'])
-            self.assertIn('has_book', advancement['criteria'])
-
     def test_growth_session_and_state_keys_are_readable_in_both_existing_locales(self):
         source = json.loads((gen.ROOT / gen.SOURCE).read_text())
         for locale in ('zh_cn', 'en_us'):

@@ -4,7 +4,6 @@
     "qi_refining": {"grade": 1, "points": 600, "windup": 5, "recovery": 6},
     "foundation_establishment": {"grade": 2, "points": 1800, "windup": 8, "recovery": 7, "shelf_regions": ["lingyue", "beiyuan"]}
   },
-  "materials": {"sword": "minecraft:copper_ingot", "spear": "minecraft:stick", "fist": "minecraft:leather"},
   "arts": [
     {"id":"cuobu_zhan","name":"错步斩","route":"sword","tier":"qi_refining","mechanic":"sidestep_slash",
      "move":"basic_sword_02_horizontal_cut","qi":10,"cooldown":8,"range":5.25,"arc":120,"step":2,"targets":3,"damage":1.35,

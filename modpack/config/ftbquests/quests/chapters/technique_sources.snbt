@@ -75,7 +75,7 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 1.7d
+			width: 1.325d
 			x: -6.4d
 			y: -5.3214d
 		}
@@ -89,7 +89,7 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 1.325d
+			width: 1.7d
 			x: -9.2d
 			y: -5.3214d
 		}
@@ -299,7 +299,7 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 2.075d
+			width: 1.325d
 			x: -6.4d
 			y: 8.1786d
 		}
@@ -729,10 +729,9 @@
 				id: "yuanxian:qi_chixia_spear"
 			}
 			id: "5958020100000005"
-			shape: "diamond"
 			tasks: [{
-				advancement: "yuanxian:technique/learned"
-				criterion: "canglong_chushui"
+				advancement: "yuanxian:technique/spear_opener"
+				criterion: ""
 				disable_toast: true
 				id: "5958020200000005"
 				type: "advancement"
@@ -749,9 +748,10 @@
 				id: "yuanxian:qi_tingyu_spear"
 			}
 			id: "5958020100000006"
+			shape: "diamond"
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
-				criterion: "juma_qiang"
+				criterion: "canglong_chushui"
 				disable_toast: true
 				id: "5958020200000006"
 				type: "advancement"
@@ -776,10 +776,9 @@
 				id: "yuanxian:qi_chixia_gauntlet"
 			}
 			id: "5958020100000007"
-			shape: "diamond"
 			tasks: [{
-				advancement: "yuanxian:technique/learned"
-				criterion: "bengshan_jin"
+				advancement: "yuanxian:technique/fist_opener"
+				criterion: ""
 				disable_toast: true
 				id: "5958020200000007"
 				type: "advancement"
@@ -796,9 +795,10 @@
 				id: "yuanxian:qi_tingyu_gauntlet"
 			}
 			id: "5958020100000008"
+			shape: "diamond"
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
-				criterion: "tiejian_kao"
+				criterion: "bengshan_jin"
 				disable_toast: true
 				id: "5958020200000008"
 				type: "advancement"
@@ -1128,7 +1128,7 @@
 			id: "5958020100000015"
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
-				criterion: "qingmu_changchun_gong"
+				criterion: "yinqi_jue"
 				disable_toast: true
 				id: "5958020200000018"
 				type: "advancement"

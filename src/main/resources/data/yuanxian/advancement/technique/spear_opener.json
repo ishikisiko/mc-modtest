@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "juma_qiang": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:juma_qiang"
+      }
+    },
+    "canglong_chushui": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:canglong_chushui"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "juma_qiang",
+      "canglong_chushui"
+    ]
+  ]
+}

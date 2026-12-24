@@ -3,6 +3,7 @@ package com.example.yuanxian.sim.runtime.economy;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.exploration.treasure.TechniqueFragmentItem;
+import com.example.yuanxian.legacy.RubbingItem;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.sim.commerce.SupplyRules;
 import com.google.gson.JsonParser;
@@ -40,7 +41,7 @@ public final class ManualSources {
                 .map(City::name).collect(Collectors.joining("、"));
         var lines = new ArrayList<String>();
         definition.previous().ifPresent(previous -> lines.add("研读前要先学会《" + name(registry, previous) + "》。"));
-        if (craftable) lines.add("可以在工作台抄写，配方见合成页。");
+        if (craftable) lines.add("可以在工作台合成，配方见合成页。");
         if (SECT_PUBLIC.contains(id.getPath())) lines.add("加入任何宗门后，都能在宗门经架免费借阅。");
         var heritage = registry.registryOrThrow(ModCultivationRegistries.HERITAGES).stream()
                 .filter(chain -> chain.exclusive() && chain.contains(id)).findFirst();
@@ -50,6 +51,9 @@ public final class ManualSources {
                     + " 卷。拜入传承这一脉的宗门，到经架借阅。外宗修士可以攒交情和供货信誉，在宗门琳琅阁办客卿传法。");
         } else if (TianhengMarkets.legacy(id)) {
             if (id.getPath().equals("fenying_bu")) lines.add("击败照影妖会掉水显绢卷，拿到水里右键就变成这本秘籍。照影妖在沼泽和河岸。");
+            var rubbing = RubbingItem.of(id);
+            if (rubbing != null) lines.add("击败守护者后用纸拓下碑文，拿着" + rubbing.getDescription().getString() + "右键制符案，誊写成这本秘籍。需要 "
+                    + RubbingItem.PAPER + " 张素符纸和 " + RubbingItem.INK + " 份朱砂灵墨。");
             lines.add("东海、西漠、南疆、魔域、中州的琳琅阁能办暗市遗迹寻访，需商行信誉 " + LEGACY_TIER + " 档，等七天。");
         } else if (TianhengMarkets.finalArt(id)) {
             lines.add("参加中州远征并击败化神首领，领报酬时可以选这一本。信誉满 " + FINAL_ART_TIER + " 档后，也能在中州琳琅阁办化神绝技特订。");
@@ -58,7 +62,9 @@ public final class ManualSources {
             int shelf = TianhengMarkets.manualTier(realm, grade, true);
             // 炼气绝技只上拍，筑基到元婴的绝技常年在架，其余功法每日轮换。
             var art = ArtDefinition.find(id).flatMap(ArtDefinition::realmTimeline);
-            if (band.stocks(grade) && art.filter(spec -> spec.realm() == 0).isEmpty())
+            boolean entry = TianhengMarkets.rules().entry().contains(id);
+            if (entry) lines.add(cities + "琳琅阁的入门常备，每天都有，不看商行信誉。");
+            else if (band.stocks(grade) && art.filter(spec -> spec.realm() == 0).isEmpty())
                 lines.add(cities + "琳琅阁" + (art.isPresent() ? "常年有货" : "轮换上架")
                         + (shelf == 0 ? "，不看商行信誉。" : "，需商行信誉 " + shelf + " 档。"));
             if (grade > band.shopGrade()) lines.add(cities + "拍卖厅可能上拍，出价需商行信誉 " + tier + " 档。");

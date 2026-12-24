@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import net.minecraft.core.RegistryAccess;
@@ -51,7 +52,7 @@ public final class TianhengMarkets {
         // Open stock can also appear at auction. Keep the existing auction and price boundary.
         boolean stocks(int grade) { return grade > 0 && grade <= Math.max(shopGrade, openStockGrade); }
     }
-    public record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, int previewTicks,
+    public record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, List<ResourceLocation> entry, int previewTicks,
                  int lotTicks, int stepPercent, int npcReactionMin, int npcReactionMax) {
         public void checkItems(java.util.function.Consumer<String> check) {
             bands.values().forEach(band -> {
@@ -103,11 +104,19 @@ public final class TianhengMarkets {
             int tier = art.realmTimeline().orElseThrow().realm();
             if (tier >= 1 && tier <= 3) result.add(goods(registry, manual, price(manual, regionalBand), false));
         }
+        // 入门柜只开在功法本境界的州城，常年有货。别的城照旧轮换。
+        var entry = new java.util.LinkedHashSet<ResourceLocation>();
+        for (var id : rules().entry()) manuals.stream().filter(manual -> manual.id().equals(id) && manual.realm().equals(regionalRealm))
+                .findFirst().ifPresent(manual -> {
+                    var goods = goods(registry, manual, price(manual, regionalBand), true);
+                    result.add(new Goods(goods.id(), goods.title(), goods.description() + " · 入门常备", goods.kind(), goods.stack(), goods.price()));
+                    entry.add(id);
+                });
         int limit = realmOrder(registry, ResourceLocation.parse("yuanxian:" + ceiling));
         for (var band : rules().bands().entrySet()) {
             ResourceLocation realm = ResourceLocation.parse("yuanxian:" + band.getKey());
             if (realmOrder(registry, realm) > limit) continue;
-            var pool = manuals.stream().filter(m -> m.realm().equals(realm) && !realmArts.containsKey(m.id())
+            var pool = manuals.stream().filter(m -> m.realm().equals(realm) && !realmArts.containsKey(m.id()) && !entry.contains(m.id())
                     && band.getValue().stocks(m.definition().grade())).toList();
             if (pool.isEmpty()) continue;
             int offset = Math.floorMod(day + region.hashCode(), pool.size());
@@ -346,6 +355,8 @@ public final class TianhengMarkets {
             regions.put(entry.getKey(), band);
         });
         int perRealm = json.get("shelf_per_realm").getAsInt();
+        List<ResourceLocation> entry = !json.has("entry_manuals") ? List.of() : json.getAsJsonArray("entry_manuals").asList().stream()
+                .map(value -> ResourceLocation.parse(value.getAsString())).toList();
         int preview = json.get("preview_seconds").getAsInt();
         int lot = json.get("lot_seconds").getAsInt();
         int step = json.get("bid_step_percent").getAsInt();
@@ -357,12 +368,12 @@ public final class TianhengMarkets {
                         com.example.yuanxian.combat.art.RealmArtTimeline::realm, java.util.stream.Collectors.counting()))
                 .values().stream().mapToLong(Long::longValue).max().orElse(0);
         if (bands.size() != 5 || regions.size() != 8 || perRealm < 1
-                || 1 + dedicatedStock > STOCK_ROWS
+                || 1 + dedicatedStock > STOCK_ROWS || Set.copyOf(entry).size() != entry.size() || 1 + entry.size() + perRealm > STOCK_ROWS
                 || preview < 1 || preview > 60 || lot < 10 || lot > 180 || step < 1 || step > 100
                 || reactionMin < 1 || reactionMax < reactionMin || reactionMax >= lot)
             throw new IllegalArgumentException("天衡殿交易规则无效");
         return new Rules(Map.copyOf(regions), java.util.Collections.unmodifiableMap(bands),
-                perRealm, preview * 20, lot * 20, step, reactionMin, reactionMax);
+                perRealm, entry, preview * 20, lot * 20, step, reactionMin, reactionMax);
     }
 
     private static List<String> materialIds(JsonObject band, String key) {

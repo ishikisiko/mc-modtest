@@ -6,7 +6,7 @@
 
 - 进度 `data/yuanxian/advancement/journey/`：21 条，玩家按 L 就能看到。
 - 任务书 `modpack/config/ftbquests/quests/`：做什么、按什么顺序做。第一章「凡人到筑基」是主线，17 个任务，其中 5 个选做。第二章「功法从哪来」是一棵树，42 个节点，左半边是各流派的入门功法，右半边是后面的书从哪来，点节点看做法。
-- 隐藏进度 `data/yuanxian/advancement/technique/`：10 条，只供第二章点亮节点，没有名字和图标，按 L 看不到。
+- 隐藏进度 `data/yuanxian/advancement/technique/`：12 条，只供第二章点亮节点，没有名字和图标，按 L 看不到。
 - 指南 `guidebook/`：每件事具体怎么做。没装 FTB 的玩家看[从凡人到筑基](../../guidebook/getting_started/route.md)，路线相同。
 - 行迹：工位提示、目标标记、远征和秘境。三项入门任务的奖励只在这里发，任务书不设奖励。
 
