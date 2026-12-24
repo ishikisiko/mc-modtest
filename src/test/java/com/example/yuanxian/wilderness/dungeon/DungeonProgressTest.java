@@ -168,7 +168,7 @@ class DungeonProgressTest {
             var site = site(id);
             var all = new HashSet<String>();
             int total = 0;
-            for (var room : site.form().rooms()) {
+            for (var room : site.rooms()) {
                 all.add(room.id());
                 var fight = progressFor(site,room);
                 do {
@@ -176,7 +176,16 @@ class DungeonProgressTest {
                     fight.slots.forEach(s -> s.dead = true);
                 } while (fight.nextWave(site,0));
             }
-            assertEquals(id.equals("pagoda") ? 39 : 44,total);
+            if (id.equals("tomb")) {
+                // 照井环陵的固定战区有 60 名守卫和两名掌灯校尉，支室只计实际开出的波次。
+                var wings = site.form().expansion().wings();
+                int extra = wings.stream().filter(wing -> !site.chambers().closed().contains(wing))
+                        .flatMap(wing -> site.form().room(wing.room()).waves().stream())
+                        .mapToInt(List::size).sum();
+                assertEquals(62 + extra, total);
+            } else {
+                assertEquals(id.equals("pagoda") ? 39 : 44, total);
+            }
             for (int n=1; n<=17; n++) {
                 assertEquals(n<=8 || site.sharedChests().containsKey(n),DungeonProgress.missing(site,Set.of(),n).isEmpty());
                 assertTrue(DungeonProgress.missing(site,all,n).isEmpty());
