@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.230.0
+
+- 凝元果树分为三境。野生果树的境界受所在州影响，荆背獾和松烟双尾狐分别镇守二、三境果树。三种树有各自的树形和叶色，挂果沿用青果与紫果的品级。
+- 每棵野树只提供一枚胚芽。剪刀取芽和砍下树根共用这枚胚芽；树叶不再掉苗。三境胚芽都可以直接育苗，二、三境胚芽也可嫁接给低一境的成年树。补种斧消耗背包里的同境凝元树苗。
+
 ## 0.229.0
 
 - 新增原版进度页「修行之始」，从觉醒灵根、开脉丹一路记到筑基、结丹、结婴和化神，也记玄铁镐、回灵丹、镇步符、第一门招式和拜入宗门。老角色登录时会补上已经达到的部分。

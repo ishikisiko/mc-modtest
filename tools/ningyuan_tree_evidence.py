@@ -120,12 +120,12 @@ class OrchardEvidence(Evidence):
         self.use('blocked_tree_bonemeal',seconds=2)
         self.check('blocked_growth_preserves_sapling_and_obstacle',self.is_block(p,'yuanxian:ningyuan_sapling') and self.is_block((-10,-58,3),'minecraft:stone'),'full-plan preflight')
         self.rc('setblock -10 -58 3 minecraft:air');self.use('grow_tree_bonemeal',seconds=3)
-        self.poll(lambda:self.is_block(p,'yuanxian:ningyuan_log'),bool,6,'sapling becomes tree')
+        self.poll(lambda:self.is_block(p,'yuanxian:ningyuan_root[tier=1,phase=grown]'),bool,6,'sapling becomes tree')
         self.check('tree_grew_from_mapped_bonemeal',True,self.count('minecraft:bone_meal'))
         self.rc('setblock -10 -61 14 yuanxian:spirit_soil');self.held('yuanxian:ningyuan_sapling');self.look((-9.5,-60,14.5));self.use('plant_sapling_on_spirit_soil')
         self.check('spirit_soil_accepts_tree_sapling',self.is_block((-10,-60,14),'yuanxian:ningyuan_sapling'),'existing herbs retain their tests')
         self.held('minecraft:bone_meal',32);self.look((-9.5,-59.7,14.5));self.use('grow_tree_on_spirit_soil',seconds=3)
-        self.poll(lambda:self.is_block((-10,-60,14),'yuanxian:ningyuan_log'),bool,6,'spirit soil tree')
+        self.poll(lambda:self.is_block((-10,-60,14),'yuanxian:ningyuan_root[tier=1,phase=grown]'),bool,6,'spirit soil tree')
         self.check('tree_preserves_spirit_soil',self.is_block((-10,-61,14),'yuanxian:spirit_soil'),'no dirt conversion')
         self.rc(f'clear {u}');self.done('sapling_growth_and_clearance')
     def fruit_cycle(self):
@@ -236,7 +236,7 @@ class OrchardEvidence(Evidence):
         u=self.s.username
         self.rc(f'gamemode creative {u}');self.rc(f'clear {u}');self.rc('gamerule randomTickSpeed 0')
         self.rc('fill -24 -60 16 2 -49 48 minecraft:air');self.rc('fill -20 -61 22 0 -61 42 minecraft:grass_block')
-        self.rc('place feature yuanxian:ningyuan_tree -10 -60 32')
+        self.rc('place feature yuanxian:ningyuan_tree_1 -10 -60 32')
         self.rc('fill -15 -60 27 -5 -60 27 yuanxian:jade_tree_pool_border');self.rc('fill -15 -60 37 -5 -60 37 yuanxian:jade_tree_pool_border')
         self.rc('fill -15 -60 28 -15 -60 36 yuanxian:jade_tree_pool_border');self.rc('fill -5 -60 28 -5 -60 36 yuanxian:jade_tree_pool_border')
         # Set only the existing fruits' presentation state; tree geometry remains the runtime feature's output.
@@ -256,9 +256,11 @@ class OrchardEvidence(Evidence):
         self.capture_tree_views()
         names=json.loads((ROOT/'src/main/resources/data/yuanxian/orchard/catalogue.json').read_text())['items']
         self.rc(f'tp {u} -9.5 -60 23.5 0 -12');self.rc(f'gamemode survival {u}')
-        for i,name in enumerate(names):self.rc(f'item replace entity {u} inventory.{i} with yuanxian:{name}')
+        for i,name in enumerate(names):
+            slot = f'inventory.{i}' if i < 27 else f'hotbar.{i-27}'
+            self.rc(f'item replace entity {u} {slot} with yuanxian:{name}')
         inventory=self.inventory()
-        self.check('all_twenty_four_items_exist_in_inventory',all(any(stack['id']=='yuanxian:'+name and stack['count']==1 for stack in inventory.values()) for name in names),{'expected':names,'inventory':inventory})
+        self.check('all_orchard_items_exist_in_inventory',all(any(stack['id']=='yuanxian:'+name and stack['count']==1 for stack in inventory.values()) for name in names),{'expected':names,'inventory':inventory})
         self.s.game.key('e');time.sleep(.5);self.capture('all-items.png');self.close_menu()
         self.prepare_preview_spawn();self.done('visuals')
     def capture_tree_views(self):
@@ -308,10 +310,10 @@ class OrchardEvidence(Evidence):
             self.rc('forceload remove all');self.rc(f'forceload add {x-64} {z-64} {x+64} {z+64}');self.rc(f'tp {u} {x+.5} 150 {z+.5}')
             for attempt in range(6):
                 time.sleep(3);self.rc('save-all flush');found=scan_natural_tree(cs.SERVER_DIR/cs.LEVEL_NAME/'region',(x,z),6)
-                if found.get('yuanxian:ningyuan_log'):break
-            if found.get('yuanxian:ningyuan_log'):break
-        self.check('naturally_generated_tree_has_logs_and_leaves',bool(found.get('yuanxian:ningyuan_log')) and bool(found.get('yuanxian:ningyuan_leaves')),{'searched':searched,'counts':{k:len(v) for k,v in found.items()}})
-        root=min(found['yuanxian:ningyuan_log'],key=lambda p:p[1]);x,y,z=root
+                if found.get('yuanxian:ningyuan_root'):break
+            if found.get('yuanxian:ningyuan_root'):break
+        self.check('naturally_generated_tree_has_logs_and_leaves',bool(found.get('yuanxian:ningyuan_root')) and bool(found.get('yuanxian:ningyuan_log')) and bool(found.get('yuanxian:ningyuan_leaves')),{'searched':searched,'counts':{k:len(v) for k,v in found.items()}})
+        root=min(found['yuanxian:ningyuan_root'],key=lambda p:p[1]);x,y,z=root
         self.look((x+.5,y+4,z+.5),(x+11.5,y+7,z-12.5));self.s.game.key('F1');time.sleep(.8);self.capture('natural-tree.png');self.s.game.key('F1')
         self.report['natural_generation']={'status':'verified','root':root,'samples':searched,'counts':{k:len(v) for k,v in found.items()},'operator_placed_tree_in_this_world':False}
         self.report['natural_acquisition']='generation_verified; full survival journey and density not_verified'
@@ -323,7 +325,7 @@ class OrchardEvidence(Evidence):
         self.report['status']='pass';self.save()
 
 def scan_natural_tree(region_dir,center,radius):
-    wanted={k:[] for k in ['yuanxian:ningyuan_log','yuanxian:ningyuan_leaves','yuanxian:ningyuan_fruit_cluster']}
+    wanted={k:[] for k in ['yuanxian:ningyuan_root','yuanxian:ningyuan_log','yuanxian:ningyuan_leaves','yuanxian:ningyuan_fruit_cluster']}
     cx,cz=center[0]//16,center[1]//16
     for x in range(cx-radius,cx+radius+1):
         for z in range(cz-radius,cz+radius+1):
