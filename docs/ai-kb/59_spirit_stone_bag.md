@@ -77,7 +77,7 @@ Waystones 的公开变量为 float，规则先验证最坏单次价格不超过�
 
 药铺、铁匠铺、客栈、街市、琳琅阁和江湖榜的界面共用 [TradeScreen](../../src/main/java/com/example/yuanxian/client/commerce/TradeScreen.java)。各界面把菜单状态整理成 `TradeGood` 列表，页签、分类、滚动、数量和成交按钮由共用部分处理。这些菜单保留 36 个不显示的背包槽，背包和身上灵石靠它们同步到客户端。琳琅阁换页签或成交后，服务器用 `EconomyRowsPayload` 就地更换货单，再推进序号，界面不重开。开启界面的数据包限 32600 字节，长货单只能走这个包。
 
-准星提示由 [StallHint](../../src/main/java/com/example/yuanxian/client/market/StallHint.java) 绘制，[MarketSigns](../../src/main/java/com/example/yuanxian/market/MarketSigns.java) 判断方块能否开货单。州城柜面要求所在州、原点相对位置和形制都与货单一致。
+准星提示由 [StallHint](../../src/main/java/com/example/yuanxian/client/market/StallHint.java) 绘制，[MarketSigns](../../src/main/java/com/example/yuanxian/market/MarketSigns.java) 判断方块能否开货单。州城柜面要求所在州、原点相对位置和形制都与货单一致。州城砌好后由 [counters.py](../../tools/province_capitals/quarters/counters.py) 统一换柜，登记了货单的柜身挂朱锦桌帷，其余改成矮柜、长案或地摊。
 
 初版检查见 [0.64.4 验证记录](../testing/2026-10-18-spirit-stone-bag.md)；大整数迁移、换算和当前交付身份见 [0.64.5 验证记录](../testing/2026-10-18-unbounded-spirit-stone-bag.md)。
 

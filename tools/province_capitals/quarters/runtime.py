@@ -10,7 +10,7 @@ from province_capitals.game.compile import decode_streets, encode_streets, resou
 
 from tools.tianheng.runtime import Tiles
 
-from . import components, smithy, trees
+from . import components, counters, smithy, trees
 from .district import AIR, District
 from .extras import decorate
 from .hall import build_hall
@@ -25,6 +25,7 @@ def sources():
 def assemble(w, out, street_floors=None):
     build_hall(w)
     smithy.furnish(w)
+    rooms = set(w.changes)
     if w.r == "donghuang":
         east_market(w)
         decorate(w, "east")
@@ -44,11 +45,12 @@ def assemble(w, out, street_floors=None):
                 w.put(x,y,z,state)
     count = trees.plant(w)
     w.seat_lintels()
+    trades = w.trades()
+    counters.dress(w, trades, rooms)
     w.check()
     for (x, z), (y, expected) in w.entrance.items():
         if w.get((x, y, z)) != expected:
             raise ValueError((w.r, "门前铺装被覆盖", x, y, z, expected, w.get((x, y, z))))
-    trades = w.trades()
     states, banks, variants = components.emit(w, out)
     components.save_catalog(w, out, banks, trades, variants)
     w.c["coverage"]["quarters"] = dict(parts=len(w.tags), banks=len(banks), native_trees=count)

@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.227.0
+
+- 州城里能买卖的柜台统一挂上朱红桌帷，和街上的布景货摊分开。东荒、灵岳、北原、东海、西漠、南疆、魔域的街市铺面都已换上。
+- 点不开的布景柜换了样子：带货架的改成闭门矮柜，摆书和空着的改成长案，露天小摊的货品落到地面铺布上。货品种类照旧，天衡殿和铁匠铺里只用矮柜和长案。
+- 州城方块有改动，需要新建世界。0.223.1 及更早版本建的世界从 0.224.0 起就无法打开，也需要新建。
+
 ## 0.226.0
 
 - 药铺、铁匠铺、客栈、街市铺面、琳琅阁、宗门采买和江湖榜换成同一套货单界面。左侧是店主和页签，中间的货单用滚轮翻看，右侧看详情、调数量和成交。货物较多时可以按种类筛选。
