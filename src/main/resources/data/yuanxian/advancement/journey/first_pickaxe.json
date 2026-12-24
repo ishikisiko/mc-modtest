@@ -1,0 +1,25 @@
+{
+  "parent": "yuanxian:journey/fates",
+  "display": {
+    "icon": {
+      "id": "yuanxian:forged_pickaxe"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.first_pickaxe.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.first_pickaxe.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "made": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "first_pickaxe"
+      }
+    }
+  }
+}

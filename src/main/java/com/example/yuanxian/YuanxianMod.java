@@ -168,6 +168,7 @@ public final class YuanxianMod {
         com.example.yuanxian.block.IngotBlockContent.register(modEventBus);
         com.example.yuanxian.sect.SectCourtContent.register(modEventBus);
         com.example.yuanxian.exploration.ExplorationLoot.register(modEventBus);
+        com.example.yuanxian.journey.JourneyTriggers.register(modEventBus);
         ModDataComponents.register(modEventBus);
         CombatSounds.register(modEventBus);
         com.example.yuanxian.forging.WorkshopSounds.register(modEventBus);

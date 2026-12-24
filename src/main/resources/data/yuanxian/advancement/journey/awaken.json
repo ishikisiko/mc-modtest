@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/root",
+  "display": {
+    "icon": {
+      "id": "yuanxian:spirit_testing_stele"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.awaken.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.awaken.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "awakened": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:mortal",
+          "stage": "yuanxian:mortal_qi_sensed"
+        }
+      }
+    }
+  }
+}

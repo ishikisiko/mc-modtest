@@ -83,6 +83,7 @@ public final class CultivationService {
             replaceFateExtras(player, com.example.yuanxian.cultivation.fate.FateExtras.of(player).choose(openingWeapon));
         com.example.yuanxian.cultivation.fate.FateRuntime.refresh(player);
         syncToClient(player); CultivationTimeRuntime.notifyStatus(player);
+        com.example.yuanxian.journey.JourneyTriggers.cultivation(player);
     }
 
     public static void replaceFateExtras(ServerPlayer player, com.example.yuanxian.cultivation.fate.FateExtras replacement) {
@@ -566,6 +567,10 @@ public final class CultivationService {
         }
         if (!previous.realmId().equals(replacement.realmId())) {
             CultivationTimeRuntime.notifyStatus(player);
+        }
+        if (!previous.realmId().equals(replacement.realmId()) || !previous.stageId().equals(replacement.stageId())
+                || !previous.learnedTechniques().keySet().equals(replacement.learnedTechniques().keySet())) {
+            com.example.yuanxian.journey.JourneyTriggers.cultivation(player);
         }
         return Result.success(successMessage, replacement);
     }

@@ -1,0 +1,44 @@
+{
+  "parent": "yuanxian:journey/alchemy_furnace",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_stage_qi"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.stage_pill.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.stage_pill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "pill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "yuanxian:pill_stage_qi"
+          }
+        ]
+      }
+    },
+    "later": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:qi_refining",
+          "stage": "yuanxian:qi_refining_4"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pill",
+      "later"
+    ]
+  ]
+}

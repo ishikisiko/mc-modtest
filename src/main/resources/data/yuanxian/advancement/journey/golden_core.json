@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/foundation",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_ningjin"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.golden_core.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.golden_core.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:golden_core",
+          "stage": "yuanxian:golden_early"
+        }
+      }
+    }
+  }
+}

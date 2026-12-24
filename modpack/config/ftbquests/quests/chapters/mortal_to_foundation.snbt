@@ -1,0 +1,354 @@
+{
+	autofocus_id: "5958010100000001"
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "mortal_to_foundation"
+	group: ""
+	icon: {
+		id: "yuanxian:pill_zhuji"
+	}
+	id: "5958010000000000"
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:spirit_testing_stele"
+			}
+			id: "5958010100000001"
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [{
+				advancement: "yuanxian:journey/awaken"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000001"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5958010100000001"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:technique_inheritance_stele"
+			}
+			id: "5958010100000002"
+			tasks: [{
+				advancement: "yuanxian:journey/fates"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000002"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5958010100000002"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:basic_breathing_manual"
+			}
+			id: "5958010100000003"
+			tasks: [{
+				advancement: "yuanxian:journey/qi_refining_1"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000003"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5958010100000003"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:spirit_gathering_core"
+			}
+			id: "5958010100000004"
+			tasks: [{
+				advancement: "yuanxian:journey/qi_refining_3"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000004"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5958010100000002"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:low_grade_spirit_stone"
+			}
+			id: "5958010100000005"
+			tasks: [{
+				advancement: "yuanxian:journey/first_spirit_stone"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000005"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: [
+				"5958010100000005"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:alchemy_furnace"
+			}
+			id: "5958010100000006"
+			tasks: [{
+				advancement: "yuanxian:journey/alchemy_furnace"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000006"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: [
+				"5958010100000006"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_qi"
+			}
+			id: "5958010100000007"
+			tasks: [{
+				advancement: "yuanxian:journey/stage_pill"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000007"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: 2.0d
+		}
+		{
+			dependencies: [
+				"5958010100000004"
+				"5958010100000007"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_qi"
+			}
+			id: "5958010100000008"
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [{
+				advancement: "yuanxian:journey/qi_refining_4"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000008"
+				type: "advancement"
+			}]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5958010100000008"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_huiling"
+			}
+			id: "5958010100000009"
+			tasks: [{
+				advancement: "yuanxian:journey/qi_refining_7"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000009"
+				type: "advancement"
+			}]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5958010100000009"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:medium_grade_spirit_stone"
+			}
+			id: "595801010000000A"
+			tasks: [{
+				advancement: "yuanxian:journey/qi_refining_9"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000000A"
+				type: "advancement"
+			}]
+			x: 14.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5958010100000009"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_zhuji"
+			}
+			id: "595801010000000B"
+			optional: true
+			shape: "rsquare"
+			tasks: [{
+				advancement: "yuanxian:journey/foundation_pill"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000000B"
+				type: "advancement"
+			}]
+			x: 14.0d
+			y: 2.0d
+		}
+		{
+			dependencies: [
+				"595801010000000A"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:ningyuan_fruit_low"
+			}
+			id: "595801010000000C"
+			shape: "hexagon"
+			size: 1.75d
+			tasks: [{
+				advancement: "yuanxian:journey/foundation"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000000C"
+				type: "advancement"
+			}]
+			x: 17.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5958010100000002"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:forged_pickaxe"
+			}
+			id: "595801010000000D"
+			optional: true
+			shape: "rsquare"
+			tasks: [{
+				advancement: "yuanxian:journey/first_pickaxe"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000000D"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: [
+				"5958010100000002"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:talisman_snare"
+			}
+			id: "595801010000000E"
+			optional: true
+			shape: "rsquare"
+			tasks: [{
+				advancement: "yuanxian:journey/first_talisman"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000000E"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: [
+				"5958010100000006"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_huiling"
+			}
+			id: "595801010000000F"
+			optional: true
+			shape: "rsquare"
+			tasks: [{
+				advancement: "yuanxian:journey/first_pill"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000000F"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: 4.0d
+		}
+		{
+			dependencies: [
+				"5958010100000003"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+			}
+			id: "5958010100000010"
+			optional: true
+			shape: "rsquare"
+			tasks: [{
+				advancement: "yuanxian:journey/first_art"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000010"
+				type: "advancement"
+			}]
+			x: 6.0d
+			y: -2.0d
+		}
+		{
+			dependencies: [
+				"5958010100000003"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:mountain_stele"
+			}
+			id: "5958010100000011"
+			optional: true
+			shape: "rsquare"
+			tasks: [{
+				advancement: "yuanxian:journey/sect_joined"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000011"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: -2.0d
+		}
+	]
+}

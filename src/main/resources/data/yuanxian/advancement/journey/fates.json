@@ -1,0 +1,25 @@
+{
+  "parent": "yuanxian:journey/awaken",
+  "display": {
+    "icon": {
+      "id": "yuanxian:technique_inheritance_stele"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.fates.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.fates.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "confirmed": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "fates_confirmed": true
+      }
+    }
+  }
+}

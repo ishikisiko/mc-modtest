@@ -1,0 +1,25 @@
+{
+  "parent": "yuanxian:journey/qi_refining_1",
+  "display": {
+    "icon": {
+      "id": "yuanxian:mountain_stele"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.sect_joined.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.sect_joined.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "joined": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "sect_joined"
+      }
+    }
+  }
+}

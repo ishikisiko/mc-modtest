@@ -1,0 +1,181 @@
+{
+	file.0000000000000001.title: "源仙任务书"
+	chapter.5958010000000000.title: "凡人到筑基"
+	chapter.5958010000000000.chapter_subtitle: [
+		"从觉醒灵根修到筑基。方框是选做的支线。"
+	]
+	quest.5958010100000001.title: "觉醒灵根"
+	quest.5958010100000001.quest_subtitle: "修仙面板「修炼」页"
+	quest.5958010100000001.quest_desc: [
+		"[\"\",\"按 \",{\"keybind\":\"key.yuanxian.open_cultivation_profile\",\"color\":\"gold\"},\" 打开修仙面板，翻到「修炼」页，点「觉醒灵根」。\"]"
+		"觉醒时会自动学会《基础吐纳诀》，不用另外找秘籍。"
+		"灵根只抽一次。之后再去测灵碑测灵，也不会重抽。"
+		""
+		"&7点下面的书，打开指南「入门仪式」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/initiation.md\",\"tooltip\":\"打开「入门仪式」\"}"
+	]
+	quest.5958010100000002.title: "确认天命"
+	quest.5958010100000002.quest_subtitle: "修仙面板「先天」页"
+	quest.5958010100000002.quest_desc: [
+		"觉醒后会给出六项候选，最多选三项。点数要够，互斥的两项不能同选。一项不选也可以直接确认。"
+		"确认后不能改。没想好就先关掉界面，之后到「先天」页接着选。"
+		"炼丹和炼器资质要等确认天命后才会生成，开炉之前先把这一步办完。"
+		""
+		"&7点下面的书，打开指南「天命、资质与技能分配」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/fates_and_skills.md\",\"tooltip\":\"打开「天命、资质与技能分配」\"}"
+	]
+	quest.5958010100000003.title: "踏入炼气"
+	quest.5958010100000003.quest_subtitle: "第一次打坐"
+	quest.5958010100000003.quest_desc: [
+		"[\"\",\"找块平地站稳，按 \",{\"keybind\":\"key.yuanxian.start_normal_meditation\",\"color\":\"gold\"},\" 开始打坐。前两秒是入定准备，别走动。\"]"
+		"修为满了会接着攒稳定度，两项都满就自动升入下一层，不用再按别的键。"
+		"[\"\",\"移动、跳跃、受伤、挥手和使用物品都会打断。想停下来就按 \",{\"keybind\":\"key.yuanxian.stop_meditation\",\"color\":\"gold\"},\"。\"]"
+		""
+		"&7点下面的书，打开指南「打坐与冲关」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	quest.5958010100000004.title: "炼气三层"
+	quest.5958010100000004.quest_subtitle: "前三层都会自动突破"
+	quest.5958010100000004.quest_desc: [
+		"接着打坐就行。从觉醒修到炼气三层圆满，不用灵石大约五分钟。"
+		"[\"\",\"手里有余钱时可以按 \",{\"keybind\":\"key.yuanxian.start_spirit_meditation\",\"color\":\"gold\"},\" 用灵石修炼。每批固定涨 50 点修为，普通打坐开局是 10 点。\"]"
+		"三层圆满后会自动收功。再往上要服开脉丹，打坐的空档可以先把灵石和丹炉备好。"
+		""
+		"&7点下面的书，打开指南「打坐与冲关」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	quest.5958010100000005.title: "第一颗灵石"
+	quest.5958010100000005.quest_subtitle: "备足 18 颗再开炉"
+	quest.5958010100000005.quest_desc: [
+		"用铁镐或更好的镐挖灵石矿，每块掉 1～4 颗。开局送的玄铁镐就能挖。"
+		"80 格以上的高山里矿脉最密，平地要往 56 格以下找。"
+		"开脉丹的丹方要 1 颗，炉火要 3 颗。药材全去药铺买的话，七份再要 14 颗。加起来先备 18 颗。"
+		""
+		"&7点下面的书，打开指南「灵石、灵石袋与兑换」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/spirit_stones.md\",\"tooltip\":\"打开「灵石、灵石袋与兑换」\"}"
+	]
+	quest.5958010100000006.title: "置办丹炉"
+	quest.5958010100000006.quest_subtitle: "工作台合成青铜丹炉"
+	quest.5958010100000006.quest_desc: [
+		"材料是 6 个铜锭、1 个铁锭和 1 座熔炉。"
+		"工作台第一行放铜、铁、铜，第二行放铜、熔炉、铜，第三行左右两格放铜。"
+		"丹炉烧的是下品灵石，不用煤。"
+		""
+		"&7点下面的书，打开指南「丹炉与丹药」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
+	]
+	quest.5958010100000007.title: "炼开脉丹"
+	quest.5958010100000007.quest_subtitle: "一炉两颗，正好够用两次"
+	quest.5958010100000007.quest_desc: [
+		"先做丹方：纸、聚灵叶、赤阳根、凝露花、下品灵石各 1，放进工作台合成。拿在手里右键就学会了。"
+		"再开炉：聚灵叶 2、赤阳根 1、凝露花 1、下品灵石 3。在丹炉里选「开脉丹」，点开始。"
+		"药材在城里药铺买，每份 2 颗下品灵石，七天补一次货。药铺在修仙面板「城镇地图」上标着「药」。"
+		"每颗丹单独判定成败。资质低时可能炼废，药材多备一炉更稳妥。"
+		""
+		"&7点下面的书，打开指南「丹炉与丹药」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
+	]
+	quest.5958010100000008.title: "炼气四层"
+	quest.5958010100000008.quest_subtitle: "第一道瓶颈"
+	quest.5958010100000008.quest_desc: [
+		"炼气三层的修为和稳定度都满之后，手拿开脉丹按住右键服下。"
+		"服完站着别动，等 10 秒就突破了。"
+		"丹药服下就用掉了。中途被打断要重新服一颗，还会掉 5 点稳定度，先找个安全的地方。"
+		""
+		"&7点下面的书，打开指南「打坐与冲关」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	quest.5958010100000009.title: "炼气七层"
+	quest.5958010100000009.quest_subtitle: "第二颗开脉丹"
+	quest.5958010100000009.quest_desc: [
+		"四层到六层还是打坐自动突破。"
+		"六层升七层要再服一颗开脉丹，做法和上次一样，这次要站 12 秒。"
+		""
+		"&7点下面的书，打开指南「打坐与冲关」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	quest.595801010000000A.title: "炼气九层"
+	quest.595801010000000A.quest_subtitle: "准备筑基"
+	quest.595801010000000A.quest_desc: [
+		"七层到九层继续打坐，中间没有瓶颈。"
+		"九层圆满后有两条路筑基：服筑基丹，或者引天雷渡劫。可以趁现在想好走哪条。"
+		""
+		"&7点下面的书，打开指南「打坐与冲关」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	quest.595801010000000B.title: "备好筑基丹"
+	quest.595801010000000B.quest_subtitle: "打算渡雷劫可以不做"
+	quest.595801010000000B.quest_desc: [
+		"丹方：纸、下品凝元果、聚灵叶、清心莲、下品灵石各 1。"
+		"开炉：下品凝元果、聚灵叶、清心莲各 1，下品灵石 8。每炉只炼一颗。"
+		"凝元果长在凝元果树上，森林、桦木森林和草甸里能找到。"
+		"炼丹资质要到 120。书、聚灵叶、下品灵石合成一阶炼丹资质书，每本加 10 点，加到 100 为止。之后把灵石换成下界石英，做二阶的继续加。"
+		"药铺也卖筑基丹，江湖声望到 80 才能买。"
+		""
+		"&7点下面的书，打开指南「筑基与补全根基」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/foundation_pills.md\",\"tooltip\":\"打开「筑基与补全根基」\"}"
+	]
+	quest.595801010000000C.title: "筑基"
+	quest.595801010000000C.quest_subtitle: "两条路选一条"
+	quest.595801010000000C.quest_desc: [
+		"先把炼气九层的修为和稳定度都修满。"
+		"&e服丹&r：手拿筑基丹按住右键服下，站定 20 秒。下品丹成功率 40%，中品 75%，上品和极品 92%。失败会保留修为，稳定度减半。"
+		"[\"\",{\"text\":\"渡劫\",\"color\":\"yellow\"},\"：到露天平地，按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\" 选「天道筑基」。扛过 6 道劫雷就成，得到天道根基，加的属性更多。\"]"
+		"两条路之后都能继续往上修。"
+		""
+		"&7点下面的书，打开指南「筑基、金丹与化神雷劫」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/tribulation.md\",\"tooltip\":\"打开「筑基、金丹与化神雷劫」\"}"
+	]
+	quest.595801010000000D.title: "第一把玄铁镐"
+	quest.595801010000000D.quest_subtitle: "学炼器"
+	quest.595801010000000D.quest_desc: [
+		"修仙面板「行迹」里有「入门任务」，点这一项的「追踪」，工位上会标出下一步该点哪里。"
+		"炼器鼎用锻造台加 1 颗下品灵石合成。玄铁镐要 3 枚玄铁锭。"
+		"做成后回「行迹」领奖励。"
+		""
+		"&7点下面的书，打开指南「锻造、玄铁甲与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「锻造、玄铁甲与炼灵」\"}"
+	]
+	quest.595801010000000E.title: "第一张镇步符"
+	quest.595801010000000E.quest_subtitle: "学制符"
+	quest.595801010000000E.quest_desc: [
+		"朱纹制符案：3 个铜锭、2 份红石、1 张纸、2 块木板。"
+		"素符纸：纸加 1 颗下品灵石，得 8 张。朱砂灵墨：红石、墨囊加 1 颗下品灵石，得 4 份。"
+		"符册翻到「通用」选镇步符，按住左键描画。灵力不够就松手，回满后接着画。"
+		"在「行迹 → 入门任务」点「追踪」会有逐步提示，奖励也在那里领。"
+		""
+		"&7点下面的书，打开指南「制符案、拓符阵与符箓」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/talismans.md\",\"tooltip\":\"打开「制符案、拓符阵与符箓」\"}"
+	]
+	quest.595801010000000F.title: "第一炉回灵丹"
+	quest.595801010000000F.quest_subtitle: "炼丹换灵石"
+	quest.595801010000000F.quest_desc: [
+		"丹方：纸、聚灵叶、凝露花、下品灵石各 1。"
+		"开炉：聚灵叶、凝露花、下品灵石各 1，每炉两颗。"
+		"回灵丹可以卖给药铺，下品每颗 6 枚下品灵石，品质越高越值钱。开局缺灵石时可以多炼几炉。"
+		"在「行迹 → 入门任务」点「追踪」会有逐步提示，奖励也在那里领。"
+		""
+		"&7点下面的书，打开指南「丹炉与丹药」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
+	]
+	quest.5958010100000010.title: "第一门招式"
+	quest.5958010100000010.quest_subtitle: "自己抄一本黄阶秘籍"
+	quest.5958010100000010.quest_desc: [
+		"黄阶秘籍能在工作台做。例如《剑气诀》：书、墨囊、下品灵石、铁锭、燧石。《灵火术》：书、墨囊、下品灵石、木炭、纸。"
+		"进入炼气后，拿着秘籍右键研读。"
+		"[\"\",\"学会后到修仙面板「技能」页分配按键，再按 \",{\"keybind\":\"key.yuanxian.toggle_combat_mode\",\"color\":\"gold\"},\" 切到战斗模式施放。武技要拿着对应的兵器。\"]"
+		""
+		"&7点下面的书，打开指南「天命、资质与技能分配」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/fates_and_skills.md\",\"tooltip\":\"打开「天命、资质与技能分配」\"}"
+	]
+	quest.5958010100000011.title: "拜入宗门"
+	quest.5958010100000011.quest_subtitle: "找守山执事"
+	quest.5958010100000011.quest_desc: [
+		"在修仙面板「天下」页找附近的宗门。小宗门觉醒灵根就能进，名门大派要筑基甚至金丹。"
+		"到山门找守山执事，右键交谈，会列出入门条件和你还差什么。"
+		"加入后可以接宗门任务、攒贡献，到藏经阁借阅功法。"
+		""
+		"&7点下面的书，打开指南「舆图、宗门与居民交易」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/world_and_sects.md\",\"tooltip\":\"打开「舆图、宗门与居民交易」\"}"
+	]
+}

@@ -2,6 +2,7 @@ package com.example.yuanxian.story.craft;
 
 import static com.example.yuanxian.story.StoryAttachments.FIRST_CRAFTS;
 
+import com.example.yuanxian.journey.JourneyTriggers;
 import com.example.yuanxian.story.StoryRewards;
 import com.example.yuanxian.story.net.FirstCraftIntentPayload;
 import com.example.yuanxian.story.net.FirstCraftViewPayload;
@@ -63,6 +64,7 @@ public final class FirstCraftRuntime {
         if (before == after) return;
         player.setData(FIRST_CRAFTS, after);
         sync(player);
+        JourneyTriggers.firstCraft(player, task);
     }
 
     private static void sync(ServerPlayer player) {
@@ -74,7 +76,10 @@ public final class FirstCraftRuntime {
     }
 
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) sync(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        sync(player);
+        var progress = player.getData(FIRST_CRAFTS);
+        for (var task : FirstCraft.values()) if (progress.done(task)) JourneyTriggers.firstCraft(player, task);
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) sync(player);

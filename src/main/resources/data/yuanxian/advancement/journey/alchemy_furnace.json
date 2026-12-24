@@ -1,0 +1,51 @@
+{
+  "parent": "yuanxian:journey/first_spirit_stone",
+  "display": {
+    "icon": {
+      "id": "yuanxian:alchemy_furnace"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.alchemy_furnace.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.alchemy_furnace.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "furnace": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "yuanxian:alchemy_furnace"
+          }
+        ]
+      }
+    },
+    "pill": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "first_pill"
+      }
+    },
+    "later": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:qi_refining",
+          "stage": "yuanxian:qi_refining_4"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "furnace",
+      "pill",
+      "later"
+    ]
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "yuanxian:journey/alchemy_furnace",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_huiling"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.first_pill.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.first_pill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "made": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "first_pill"
+      }
+    }
+  }
+}

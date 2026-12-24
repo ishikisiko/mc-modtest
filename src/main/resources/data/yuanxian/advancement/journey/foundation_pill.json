@@ -1,0 +1,44 @@
+{
+  "parent": "yuanxian:journey/qi_refining_7",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_zhuji"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.foundation_pill.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.foundation_pill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "pill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "yuanxian:pill_zhuji"
+          }
+        ]
+      }
+    },
+    "later": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:foundation_establishment",
+          "stage": "yuanxian:foundation_early"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pill",
+      "later"
+    ]
+  ]
+}

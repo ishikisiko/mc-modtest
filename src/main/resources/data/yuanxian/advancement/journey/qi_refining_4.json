@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/qi_refining_3",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_stage_qi"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.qi_refining_4.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.qi_refining_4.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:qi_refining",
+          "stage": "yuanxian:qi_refining_4"
+        }
+      }
+    }
+  }
+}

@@ -82,6 +82,9 @@ public final class WorldSimPlayers {
         if (refresh(sim.get(), player)) {
             markDirty(player.getServer());
         }
+        if (sim.get().playerMember(player.getUUID().toString()).filter(PlayerMemberView::inSect).isPresent()) {
+            com.example.yuanxian.journey.JourneyTriggers.sectJoined(player);
+        }
     }
 
     static void onDaySettled(MinecraftServer server, WorldSim sim, List<SimEvent> events) {
@@ -224,6 +227,7 @@ public final class WorldSimPlayers {
         markDirty(player.getServer());
         String sectName = sim.sect(sectId).map(SectView::name).orElse(String.valueOf(sectId));
         player.sendSystemMessage(Component.translatable(JOINED_KEY, sectName));
+        com.example.yuanxian.journey.JourneyTriggers.sectJoined(player);
         return logged(name, "JOIN", sectId, new Result(true, Admission.OK));
     }
 

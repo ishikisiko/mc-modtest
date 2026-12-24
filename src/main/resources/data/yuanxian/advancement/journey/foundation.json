@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/qi_refining_9",
+  "display": {
+    "icon": {
+      "id": "yuanxian:ningyuan_fruit_low"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.foundation.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.foundation.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:foundation_establishment",
+          "stage": "yuanxian:foundation_early"
+        }
+      }
+    }
+  }
+}

@@ -109,6 +109,7 @@ public final class CultivationEvents {
             CultivationTimeRuntime.onPlayerLoggedIn(player);
             SpiritTrial.login(player);
             NascentTrial.publish(player);
+            com.example.yuanxian.journey.JourneyTriggers.cultivation(player);
         }
     }
 

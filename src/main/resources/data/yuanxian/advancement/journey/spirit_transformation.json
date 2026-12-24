@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/nascent_soul",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_huashen"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.spirit_transformation.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.spirit_transformation.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:spirit_transformation",
+          "stage": "yuanxian:spirit_early"
+        }
+      }
+    }
+  }
+}

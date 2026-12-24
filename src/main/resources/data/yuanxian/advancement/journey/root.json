@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "yuanxian:cultivation_handbook"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.root.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.root.description"
+    },
+    "background": "yuanxian:textures/block/production_jade_dark.png",
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

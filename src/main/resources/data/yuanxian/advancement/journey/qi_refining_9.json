@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/qi_refining_7",
+  "display": {
+    "icon": {
+      "id": "yuanxian:medium_grade_spirit_stone"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.qi_refining_9.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.qi_refining_9.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:qi_refining",
+          "stage": "yuanxian:qi_refining_9"
+        }
+      }
+    }
+  }
+}

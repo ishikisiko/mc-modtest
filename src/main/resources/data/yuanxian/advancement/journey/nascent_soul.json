@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/golden_core",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_ningying"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.nascent_soul.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.nascent_soul.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:nascent_soul",
+          "stage": "yuanxian:nascent_early"
+        }
+      }
+    }
+  }
+}

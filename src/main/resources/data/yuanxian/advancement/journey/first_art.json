@@ -1,0 +1,25 @@
+{
+  "parent": "yuanxian:journey/qi_refining_1",
+  "display": {
+    "icon": {
+      "id": "yuanxian:manual_active_huang"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.first_art.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.first_art.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "category": "active"
+      }
+    }
+  }
+}

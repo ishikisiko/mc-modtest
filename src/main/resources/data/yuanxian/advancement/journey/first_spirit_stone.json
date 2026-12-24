@@ -1,0 +1,44 @@
+{
+  "parent": "yuanxian:journey/fates",
+  "display": {
+    "icon": {
+      "id": "yuanxian:low_grade_spirit_stone"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.first_spirit_stone.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.first_spirit_stone.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:spirit_stones/low_grade"
+          }
+        ]
+      }
+    },
+    "later": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:qi_refining",
+          "stage": "yuanxian:qi_refining_4"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stone",
+      "later"
+    ]
+  ]
+}
