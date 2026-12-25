@@ -448,12 +448,9 @@ def icebound_ferry():
             y -= sag*4*t*(1-t)
             if roll(i, end[2], 2) < .6:
                 m.part(x-.03, y-.125-.25*roll(i, 7), z-.03, x+.03, y, z+.03, "ice_edge")
-    # 船头挂灯，甲板上有锚和缆绳。
+    # 船头挂灯，甲板上搁着锚。
     m.part(15.1, 3.9, cz-.06, 15.75, 4.0, cz+.06, "cedar")
     lantern(m, 15.6, 3.2, cz, .7, "cedar")
-    for r, h in ((.3125, 0), (.28, .0625), (.25, .125)):
-        y = gunwale(12.4)-.3125+h
-        m.part(12.4-r, y, cz-.7-r, 12.4+r, y+.0625, cz-.7+r, "rope")
     y = gunwale(13.2)-.3125
     m.part(12.9, y, cz+.2, 13.9, y+.125, cz+.32, "iron")
     m.part(12.9, y, cz-.1, 13.05, y+.16, cz+.62, "iron")
@@ -488,11 +485,6 @@ def icebound_ferry():
         shard(1.05, z, 1.0, h, -.35)
     for x, z, h in ((13.4, 6.4, 1.2), (14.1, 7.3, 1.0), (13.0, 7.6, .8)):
         shard(x, z, .9, h, .25)
-    # 冰面裂纹从船身往外走。
-    for points in (((9.5, 9.6), (10.2, 10.4), (11.6, 10.7), (12.4, 11.8)), ((4.0, 9.8), (3.3, 10.8), (2.0, 11.2)), ((10.2, 10.4), (9.6, 11.5), (10.0, 12.6)),
-                   ((6.2, 9.7), (6.6, 11.0), (5.8, 12.4)), ((13.2, 8.4), (14.6, 9.0), (15.6, 8.7)), ((12.3, 5.0), (13.4, 4.2), (13.9, 3.2))):
-        stroke(m, [(x, PX/2, z) for x, z in points], .0625, "ice_edge")
-
     # 岸边旧码头：栈板塌了一头，木牌写着“渡”。
     for x in (4.2, 6.8):
         for z, y1 in ((1.4, 1.9), (3.4, 1.35)):
@@ -722,8 +714,6 @@ def salt_caravan():
     bolt(m, 7.3, 8.9, .0, 10.2, .22, "burgundy")
     bolt(m, 7.0, 8.4, .0, 10.72, .2, "indigo")
     bolt(m, 7.6, 8.8, .36, 10.45, .19, "brass")
-    m.part(8.4, 0, 10.55, 10.6, .0625, 11.0, "indigo")
-    m.part(10.4, 0, 10.85, 11.3, .0625, 11.3, "indigo")
     for x, z in ((9.6, 11.3), (9.95, 11.5), (9.3, 11.55)):
         m.part(x, 0, z, x+.125, .0625, z+.125, "brass")
     # 倒扣的陶罐碎了一只。
@@ -828,22 +818,6 @@ def salt_caravan():
         s = .14+.16*roll(i, 9)
         m.part(x, y, z-.06, x+s, y+s, z+s*.7, "salt_crystal" if i % 4 else "salt_rose")
         m.part(x+s*.6, y-s*.5, z-.06, x+s*1.2, y+s*.1, z+s*.45, "salt_crust")
-    # 盐田裂成六边形，边上翘起一线白。
-    taken = {(floor(p[0]*2), floor(p[2]*2)) for p in m.parts if p[1] < .1} | {
-        (i, k) for p in m.parts if p[1] < .1 for i in range(floor(p[0]*2), ceil(p[3]*2)) for k in range(floor(p[2]*2), ceil(p[5]*2))}
-    size = 1.35
-    for r in range(-1, 8):
-        for q in range(-1, 9):
-            cx, cy = (q+(r % 2)/2)*size*3**.5+.4, r*size*1.5+.3
-            for k in (0, 1, 2):
-                a, b = radians(60*k-30), radians(60*k+30)
-                p, e = (cx+size*cos(a), cy+size*sin(a)), (cx+size*cos(b), cy+size*sin(b))
-                n = 10
-                for i in range(n):
-                    x, z = [u+(v-u)*(i+.5)/n for u, v in zip(p, e)]
-                    if not (.1 < x < 14.9 and .1 < z < 12.9) or pool(int(x), int(z)) or (floor(x*2), floor(z*2)) in taken or 7.8 < x < 9.2 and 8.8 < z < 10.2:
-                        continue
-                    m.part(x-.07, 0, z-.07, x+.07, .0625, z+.07, "salt_crystal")
     grow(m, "dead_bush", [(0, 0, 7), (10, 0, 2), (14, 0, 2)])
     m.approach(6.5, 0, 12.4)
     return m
