@@ -170,6 +170,12 @@ class Pages:
         title = texts.get(f'task.{task["id"]}.title')
         if task['type'] == 'checkmark':
             return dict(icon=self.icon(icon, label=False), title=title, desc='看完在任务书里自己点一下')
+        if task['type'] == 'item':
+            item_id = task['item']['id'] if isinstance(task['item'], dict) else task['item']
+            count = int(task.get('count', 1))
+            item_name = self.name(item_id)
+            label = title or (f'{item_name} ×{count}' if count > 1 else item_name)
+            return dict(icon=self.icon(item_id, label=False), title=label, desc='做出或拿到背包后自动点亮')
         if task['type'] != 'advancement':
             raise ValueError('网页还不认识这种任务项：' + task['type'])
         path = task['advancement'].split(':')[-1]

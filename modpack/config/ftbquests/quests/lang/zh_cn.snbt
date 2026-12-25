@@ -671,4 +671,293 @@
 		"&7点下面的书，打开指南「遗迹传承」。"
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/legacy_encounters.md\",\"tooltip\":\"打开「遗迹传承」\"}"
 	]
+	chapter.5958030000000000.title: "生产与物流"
+	chapter.5958030000000000.chapter_subtitle: [
+		"从本地管线到多方块工坊。从左到右按炼气、筑基、金丹三段展开，方框为选做。"
+	]
+	image.595803030000001C.title: "&e炼气起步：主世界材料，先通管线与一档阵"
+	image.595803030000001D.title: "&e筑基展开：进下界取石英，产线与仓储成型"
+	image.595803030000001E.title: "&e金丹成型：进末地扩三档"
+	image.5958030300000001.title: "&e生产与物流"
+	image.5958030300000002.title: "工坊委托"
+	image.5958030300000003.title: "传输管与接口"
+	image.5958030300000004.title: "过滤与速度插件"
+	image.5958030300000005.title: "乾坤阵"
+	image.5958030300000006.title: "空间法阵"
+	image.5958030300000007.title: "二阶速度插件"
+	image.5958030300000008.title: "工坊基础四机"
+	image.5958030300000009.title: "夹钢条与图纸"
+	image.595803030000000A.title: "刻阵台"
+	image.595803030000000B.title: "浮选洗矿增产"
+	image.595803030000000C.title: "凝晶塔"
+	image.595803030000000D.title: "搭建终端与舱"
+	image.595803030000000E.title: "玄枢炼器鼎"
+	image.595803030000000F.title: "凝火鼎"
+	image.5958030300000010.title: "镇星鼎"
+	image.5958030300000011.title: "拓符阵"
+	image.5958030300000012.title: "青铜丹炉阵"
+	image.5958030300000013.title: "回焰丹炉"
+	image.5958030300000014.title: "凝露丹炉"
+	image.5958030300000015.title: "机关傀儡入门"
+	image.5958030300000016.title: "三阶傀儡"
+	image.5958030300000017.title: "四阶傀儡"
+	image.5958030300000018.title: "四方聚灵阵"
+	image.5958030300000019.title: "聚灵凝晶匣"
+	image.595803030000001A.title: "紫金合晶匣"
+	image.595803030000001B.title: "天然矿眼采掘站"
+	quest.5958030100000001.title: "生产与物流起步"
+	quest.5958030100000001.quest_subtitle: "炼气四层后按需展开"
+	quest.5958030100000001.quest_desc: [
+		"这一章按从上到下分出物流仓储、工坊流水线、多方块炼器鼎、多方块丹炉阵、机关傀儡、聚灵凝晶和天然矿眼七条支线。"
+		"&e炼气中后期&r先做传输管、搭建终端、一档炉阵和基础四机；&e筑基&r进下界拿到石英与赤炉藤后，解锁刻阵台、洗矿增产、采掘站、凝晶匣、乾坤阵和二档炉鼎；&e金丹&r套装锭和器谱要求凝火鼎或镇星鼎，并可建造凝晶塔与三档丹鼎。"
+		"装了 JEI 时，对任意多方块核心或构件按用途可看「多方块搭建」，对套装锭按配方可看「炉方」与「工坊流水线」。"
+		"[\"\",\"如果暂时不想自己铺产线，可以先看下面的\",{\"text\":\"工坊委托\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000002\"}},\"。\"]"
+		""
+		"&7点下面的书，打开指南「传输管与物流接口」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/logistics.md\",\"tooltip\":\"打开「传输管与物流接口」\"}"
+	]
+	task.5958030200000002.title: "看明白了"
+	quest.5958030100000002.title: "工坊委托"
+	quest.5958030100000002.quest_subtitle: "不想自搭产线的替代路"
+	quest.5958030100000002.quest_desc: [
+		"在州城铁匠铺打开「工坊委托」，可以直接按件委托代工、包建托管，或者在货款付清后把整套设备迁回洞府。"
+		"委托档位受玩家本人与所在州城的较低境界限制。分期只在指定锭实际交货时抵款，托管按服务器有玩家在线的时间推进。"
+		"高阶四阶傀儡自动采购缺料前，也要先在这里选定采购州城。"
+		""
+		"&7点下面的书，打开指南「街市、订单、特供与寻书」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/commerce.md\",\"tooltip\":\"打开「街市、订单、特供与寻书」\"}"
+	]
+	quest.5958030100000003.title: "传输管与物流接口"
+	quest.5958030100000003.quest_subtitle: "炼气即可用的本地管网"
+	quest.5958030100000003.quest_desc: [
+		"传输管：工作台第一行和第三行各放 3 个铜锭，一次合成 16 根。相邻六面自动接通。"
+		"物流接口：铜锭 1、传输管 2、漏斗 1、红石 1。"
+		"对着容器或工位潜行右键贴上接口，新接口默认「存放」。空手右键打开配置，把出货端设为「抽取」。铜色箭头朝管网，玉色箭头朝设备。"
+		"接高炉时，顶部进矿、侧面进燃料、底部取成品。丹炉阵、炼器鼎和拓符阵先装通用功能舱，再把接口贴到舱门外侧。"
+		""
+		"&7点下面的书，打开指南「传输管与物流接口」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/logistics.md\",\"tooltip\":\"打开「传输管与物流接口」\"}"
+	]
+	quest.5958030100000004.title: "过滤与速度插件"
+	quest.5958030100000004.quest_subtitle: "分流原料并提高吞吐"
+	quest.5958030100000004.quest_desc: [
+		"过滤插件装入接口后，手持背包物品左键点规则槽登记，右键清除，可切白名单、黑名单或按标签匹配。取下插件时规则保留。"
+		"一阶速度插件：工作台中间放素符纸，四角放 4 颗下品灵石。默认每 4 刻抽取一轮，一/二/三阶每轮最多搬运 32/64/256 件。"
+		"需要大批量吞吐时也可再装扩容插件。"
+		""
+		"&7点下面的书，打开指南「传输管与物流接口」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/logistics.md\",\"tooltip\":\"打开「传输管与物流接口」\"}"
+	]
+	quest.5958030100000005.title: "乾坤阵"
+	quest.5958030100000005.quest_subtitle: "可扩建的集中仓储"
+	quest.5958030100000005.quest_desc: [
+		"乾坤核心在普通炼器鼎「炉方 → 构件」铸造：海晶碎片 2、紫水晶碎片 1、铜锭 2、指南针 1、磨制深板岩 3。乾坤阵砖、廊柱、阵梁和预留架在工作台合成。"
+		"把核心放在乾坤阵砖上，用搭建终端右键打开。东西与南北都可在 1 至 7 段间扩建，最大占地 43×43。"
+		"[\"\",\"三阶与四阶\",{\"text\":\"机关傀儡\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000016\"}},\"绑定乾坤核心后，可直接把整座乾坤阵当作工坊总仓库。\"]"
+		""
+		"&7点下面的书，打开指南「丹炉阵与扩建」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy_array.md\",\"tooltip\":\"打开「丹炉阵与扩建」\"}"
+	]
+	quest.5958030100000006.title: "空间法阵"
+	quest.5958030100000006.quest_subtitle: "跨距与跨维度运货"
+	quest.5958030100000006.quest_desc: [
+		"空间阵枢在普通炼器鼎「炉方 → 构件」铸造：阵纹基石 1、红石 1、中品灵石 1。定向晶用紫水晶碎片 1 加中品灵石 1 合成；灵石接口用平滑石头、漏斗和下品灵石合成。"
+		"阵台占地 3×3、共四层 24 块构件，底座 13 个阵纹基石位可自由换成货物接口或灵石接口。适合连接远程矿眼、下界采集点与主基地。"
+		"每个货物口可独立设为双向、仅输入或仅输出，并可单独装过滤插件。"
+		""
+		"&7点下面的书，打开指南「空间法阵阵台」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/space_array.md\",\"tooltip\":\"打开「空间法阵阵台」\"}"
+	]
+	quest.5958030100000007.title: "高阶速度插件"
+	quest.5958030100000007.quest_subtitle: "金丹起配大流量产线"
+	quest.5958030100000007.quest_desc: [
+		"把速度插件四角灵石换成中品灵石合成二阶（每轮 64 件），换成上品灵石合成三阶（每轮 256 件）。"
+		"配合乾坤阵、空间法阵与四阶傀儡，可支撑金丹以上的大批量洗矿、成锭与州城订单吞吐。"
+		""
+		"&7点下面的书，打开指南「传输管与物流接口」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/logistics.md\",\"tooltip\":\"打开「传输管与物流接口」\"}"
+	]
+	quest.5958030100000008.title: "工坊基础四机"
+	quest.5958030100000008.quest_subtitle: "炼气起可造的流水线设备"
+	quest.5958030100000008.quest_desc: [
+		"四台设备均在普通炼器鼎「炉方 → 构件」铸造，只需炼气境界与主世界材料（铁、铜、红石、石砖、活塞、炼药锅，外加听雨青铜锭与墨青精钢锭各 1）。"
+		"锻轧机、筛磨机占 1 格；萃炼釜高 2 格；浸镀槽横占 2 格。"
+		"右键设备放入原料和供能用的下品灵石，选目标下单即可。相邻或用传输管接通的工位会自动协作，勾选「只做本步」适合手动分段。"
+		""
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	quest.5958030100000009.title: "夹钢条与工坊图纸"
+	quest.5958030100000009.quest_subtitle: "提供电、录布局、提前拿钻石级镐"
+	quest.5958030100000009.quest_desc: [
+		"用锻轧机压出夹钢条，可把工坊供电从基础 32W 提升到 64W，也是炼气二档墨青精钢锭的定阶件。继续用浸镀槽做赤纹板炼赤霞护道镐，可在炼气期提前获得钻石级采掘能力。"
+		"空白工坊图纸在普通鼎「炉方 → 构件」用纸 3、青纹玉 1、红石 1 制作。潜行右键主机记录布局、过滤规则和工单，持图右键地面预览、潜行右键旋转、再点同处即可照图施工。"
+		""
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	quest.595803010000000A.title: "刻阵台"
+	quest.595803010000000A.quest_subtitle: "筑基硬解锁的核心工位"
+	quest.595803010000000A.quest_desc: [
+		"突破筑基后，在普通鼎或玄枢鼎「炉方 → 构件」铸造：铁锭 4、铜锭 2、红石 1、石砖 2、白青灵金锭 1、银丝 4、青金石 2。"
+		"刻阵台用来生产玉络片、雷砂极片、符阵校版等筑基工序。继续做出镇磁骨可把工坊供电升至 128W，炼出乌曜夜阙镐提前获得下界合金级采掘能力。"
+		""
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	quest.595803010000000B.title: "浮选洗矿增产"
+	quest.595803010000000B.quest_subtitle: "筑基起粗矿 4 换 5"
+	quest.595803010000000B.quest_desc: [
+		"筑基期开放矿石洗选与副产物回用：萃炼釜产木珀胶和青灵露时副产珀油与药渣，两者加木炭和水桶可炼成 5 份浮选皂液。"
+		"把玄铁、锡、银、寒铁或陨铁粗矿 4 份加 1 份浮选皂液与水桶投入筛磨机，可洗出 5 份精砂，送入高炉后净增 25% 金属产出。筛磨机也能把庚金砂提炼为庚金粒。"
+		""
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	quest.595803010000000C.title: "凝晶塔与冷淬循环"
+	quest.595803010000000C.quest_subtitle: "金丹 + 凝火鼎解锁，产线完全体"
+	quest.595803010000000C.quest_desc: [
+		"金丹期在凝火鼎或镇星鼎「炉方 → 构件」铸造：铁锭 4、铜锭 8、红石 1、石砖 2、日魄乌金锭 1、玻璃 4。设备高 3 格。"
+		"凝晶塔可把用过的回温液还原成冷淬液实现循环，也负责生产霜纹板与金丹高阶工序。做出叠雷芯可升工坊供电至 256W（元婴九曜光栅升至 512W）；炼出紫霄雷宸镐可开采庚金矿母和木珀树心。"
+		""
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	quest.595803010000000D.title: "搭建终端与通用功能舱"
+	quest.595803010000000D.quest_subtitle: "搭阵、升级、拆回收都靠它"
+	quest.595803010000000D.quest_desc: [
+		"多方块搭建终端在普通炼器鼎「炉方 → 构件」铸造：赤铜锭 2、青纹玉 1、指南针 1。放好炉心或阵枢后右键即可预览阵图、查看缺件、一键按背包构件搭建、原位升级或整座回收。"
+		"通用功能舱用石砖 4、铜锭 4、红石 1 在工作台合成。装在炉体承台外沿，舱门朝外，右键设为进料、出料或供灵/蕴灵，即可接传输管和物流接口。"
+		""
+		"&7点下面的书，打开指南「丹炉阵与扩建」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy_array.md\",\"tooltip\":\"打开「丹炉阵与扩建」\"}"
+	]
+	quest.595803010000000E.title: "玄枢炼器鼎"
+	quest.595803010000000E.quest_subtitle: "5×5 基础鼎，炼气即可搭"
+	quest.595803010000000E.quest_desc: [
+		"阵枢在普通炼器鼎「炉方 → 构件」铸造：铜锭 2、石砖 1、红石 2、玄铁锭 1、铁锭 3。其余底座与炉壁在工作台合成，用搭建终端一键搭齐。"
+		"基础玄枢鼎可直接锻造炼气与筑基装备，支持成品炼灵专长与五种辅助火精炼，也是筑基期铸造凝火鼎与回焰丹炉扩建件的必要炉体。"
+		""
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	quest.595803010000000F.title: "扩建凝火鼎"
+	quest.595803010000000F.quest_subtitle: "筑基扩建 7×7，金丹装备必经门槛"
+	quest.595803010000000F.quest_desc: [
+		"突破筑基后，在基础玄枢鼎「炉方 → 构件」铸造导火角座（玄铁锭 2、青纹玉 2、黑石 4、石英 2）与凝火匣（赤铜锭 4、筑基套装锭 2、黑石 2、岩浆块 2、下界绯红菌林赤炉藤 2），外圈补 24 块玄铁阵基，用终端原位升级。"
+		"金丹套装锭、金丹器谱和凝晶塔都要求在凝火鼎或镇星鼎制作。"
+		""
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	quest.5958030100000010.title: "扩建镇星鼎"
+	quest.5958030100000010.quest_subtitle: "金丹扩建 9×9，元婴与化神唯一炉体"
+	quest.5958030100000010.quest_desc: [
+		"突破金丹后，在凝火鼎「炉方 → 构件」铸造镇星柱（陨星铁锭 3、玄铁锭 2、金丹套装锭 1、末地石 2、末影珍珠 1）与悬衡梁（陨星铁锭 2、赤铜锭 2、青纹玉 1、紫颂果 2、末地外岛星露草 1），外圈补 32 块玄铁阵基，用终端原位升级。"
+		"镇星鼎成型后即可炼制全部元婴与化神套装锭及对应器谱，外沿可选装 32 个通用功能舱。"
+		""
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	quest.5958030100000011.title: "拓符阵"
+	quest.5958030100000011.quest_subtitle: "自动批产符箓（选做）"
+	quest.5958030100000011.quest_desc: [
+		"阵枢用红石 1、铜锭 2、朱纹制符案 1、下品灵石 1 合成。用搭建终端按基础、并行、分流三档铺设（占地依次为 15×11、21×12、25×17）。"
+		"外沿装通用功能舱接入原版纸、红石、墨囊和下品灵石（或素符纸与朱砂灵墨），选好符模拨杆即可按本人境界和资质连续拓印。分流档支持按箱子库存目标自动补符。"
+		""
+		"&7点下面的书，打开指南「制符案、拓符阵与符箓」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/talismans.md\",\"tooltip\":\"打开「制符案、拓符阵与符箓」\"}"
+	]
+	quest.5958030100000012.title: "青铜丹炉阵"
+	quest.5958030100000012.quest_subtitle: "7×7 连续开炉，炼气即可搭"
+	quest.5958030100000012.quest_desc: [
+		"炉心在普通炼器鼎「炉方 → 构件」用 4 块青铜炉壁和 1 座青铜丹炉铸造。用搭建终端搭好 7×7 阵体，外沿装通用功能舱接物流接口补药材与下品灵石。"
+		"可连续炼制一级常用丹、战备丹、开脉丹、筑基丹、补基丹和拓基丹，用于冲境、交州城药铺订单攒商行信誉。"
+		""
+		"&7点下面的书，打开指南「丹炉阵与扩建」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy_array.md\",\"tooltip\":\"打开「丹炉阵与扩建」\"}"
+	]
+	quest.5958030100000013.title: "扩建回焰丹炉"
+	quest.5958030100000013.quest_subtitle: "筑基扩建 11×11，双药胆轮炼"
+	quest.5958030100000013.quest_desc: [
+		"突破筑基后，在玄枢鼎「炉方 → 构件」铸造回焰药胆（赤铜锭 3、筑基套装锭 2、石英 2、赤炉藤 1）与回焰弯管（玄铁锭 2、黑石 4、岩浆块 2），用搭建终端原位升级。"
+		"新增连续炼制二级常用丹、凝金丹与淬金丹。可分别给药胆甲、乙选丹方与每轮批数，自动交替开炉。"
+		""
+		"&7点下面的书，打开指南「丹炉阵与扩建」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy_array.md\",\"tooltip\":\"打开「丹炉阵与扩建」\"}"
+	]
+	quest.5958030100000014.title: "扩建凝露丹炉"
+	quest.5958030100000014.quest_subtitle: "金丹扩建 15×15，四品自动分丹"
+	quest.5958030100000014.quest_desc: [
+		"突破金丹后，在凝火鼎「炉方 → 构件」铸造凝露柱（陨星铁锭 4、末地石 6、紫颂果 2）与分丹盘（金丹套装锭 2、青纹玉 2、星露草 2），用搭建终端原位升级。"
+		"新增连续炼制三级常用丹、凝婴丹、续婴丹、育婴丹、化神丹与炼神丹。可在「分丹」页把下、中、上、极四品分别导向左右分丹盘或总出丹口。"
+		""
+		"&7点下面的书，打开指南「丹炉阵与扩建」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy_array.md\",\"tooltip\":\"打开「丹炉阵与扩建」\"}"
+	]
+	quest.5958030100000015.title: "机关傀儡入门"
+	quest.5958030100000015.quest_subtitle: "初阶跑单，二阶排队与库存保底"
+	quest.5958030100000015.quest_desc: [
+		"在工作台用铜、素符纸、凝元木板、深板岩合成未启灵的机关傀儡、傀儡魔杖与傀儡交互接口。接口装在炉阵正面炉心左手边的底座，玉扣朝外并留出站位。"
+		"用魔杖选中傀儡，依次右键炉阵交互接口（或工坊设备）与箱子/木桶即可绑定。空手右键傀儡下工单。"
+		"用 4 枚赤铜锭和 8 根竹子升至二阶，解锁工单排队、前单缺料自动跳单、按库存目标补货，以及高级工具柄换柄。"
+		""
+		"&7点下面的书，打开指南「传输管与物流接口」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/logistics.md\",\"tooltip\":\"打开「传输管与物流接口」\"}"
+	]
+	quest.5958030100000016.title: "三阶傀儡"
+	quest.5958030100000016.quest_subtitle: "绑定乾坤阵并支持整套护甲下单"
+	quest.5958030100000016.quest_desc: [
+		"备齐 4 枚玄铁锭和 1 块乾坤预留架，在傀儡界面升至三阶。"
+		"[\"\",\"三阶傀儡可以用魔杖直接绑定已成型的\",{\"text\":\"乾坤阵\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000005\"}},\"核心作为总仓储，也支持为同套四件护甲一起下单。\"]"
+		""
+		"&7点下面的书，打开指南「传输管与物流接口」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/logistics.md\",\"tooltip\":\"打开「传输管与物流接口」\"}"
+	]
+	quest.5958030100000017.title: "四阶傀儡"
+	quest.5958030100000017.quest_subtitle: "金丹起乾坤远程派单、自动补锭与采购"
+	quest.5958030100000017.quest_desc: [
+		"金丹期备齐 4 枚日魄乌金锭和 2 块乾坤预留架，升至四阶。"
+		"绑定乾坤阵后，手持已选中它的魔杖潜行右键阵枢即可远程派单；成器工单可附带补炼所缺材料锭。先在州城铁匠铺「工坊委托」选定采购地并在主机授权后，四阶傀儡还能在本人在线时按限价与预算自动采购缺料。"
+		""
+		"&7点下面的书，打开指南「传输管与物流接口」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/logistics.md\",\"tooltip\":\"打开「传输管与物流接口」\"}"
+	]
+	quest.5958030100000018.title: "四方聚灵阵"
+	quest.5958030100000018.quest_subtitle: "打坐提速 25%，后续加装凝晶的底座"
+	quest.5958030100000018.quest_desc: [
+		"用石砖、铜锭、紫水晶碎片和下品灵石合成 1 座聚灵阵心和 4 座聚灵阵枢。占地 7×7，四座阵枢放在距阵心 3 格的东南西北地面上，右键阵心放灵石启阵。"
+		"筑基后可用中品灵石与石英块、海晶砂粒原位升级为 9×9 中品聚灵阵（中品灵石 +40% 修炼速度）。"
+		""
+		"&7点下面的书，打开指南「打坐与冲关」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	quest.5958030100000019.title: "聚灵凝晶匣"
+	quest.5958030100000019.quest_subtitle: "进下界取石英后自动产出灵石"
+	quest.5958030100000019.quest_desc: [
+		"先准备 4 枚中品灵石合成凝晶芯，再用铜锭、石砖、玻璃板与下界石英做出引灵座、青铜凝石匣和出石口，装在已成型的四方聚灵阵外侧。"
+		"青铜凝石匣每分钟凝出 1 枚下品灵石，出石口正面可接传输管直接给丹炉阵或工坊供能。升到中品聚灵阵后可换装青玉汇晶匣（成本 20 枚中品灵石，每小时折合 240 枚下品灵石，可专产中品）。"
+		""
+		"&7点下面的书，打开指南「聚灵阵凝晶扩展」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/spirit_condensation.md\",\"tooltip\":\"打开「聚灵阵凝晶扩展」\"}"
+	]
+	quest.595803010000001A.title: "上品聚灵与紫金合晶"
+	quest.595803010000001A.quest_subtitle: "高阶持续供能与上品灵石凝聚（选做）"
+	quest.595803010000001A.quest_desc: [
+		"上品聚灵阵占地 11×11，外加 100 枚中品灵石成本的紫金合晶扩展（5 颗青玉凝晶芯、金块、黑曜石、紫水晶及导灵座、导晶槽、合晶台座）。"
+		"满速每小时产生相当于 1,000 枚下品灵石的进度，可优先补齐下品与中品备货，再用余量凝出上品灵石，服务金丹后期至化神期的重度消耗。"
+		""
+		"&7点下面的书，打开指南「聚灵阵凝晶扩展」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/spirit_condensation.md\",\"tooltip\":\"打开「聚灵阵凝晶扩展」\"}"
+	]
+	quest.595803010000001B.title: "天然矿眼采掘站"
+	quest.595803010000001B.quest_subtitle: "自动采粗铁、粗玄铁与庚金砂（选做）"
+	quest.595803010000001B.quest_desc: [
+		"在主世界新生成区块的地下洞窟找带金属纹的天然矿眼（深层玄铁矿脉内还可能藏有庚金矿母，保留矿母可由矿站持续采庚金砂）。"
+		"全套机架为矿站控制器 1、立柱 4、横梁 3、引脉座 1、采掘头 1、出矿口 1（其中控制器和引脉座需要下界石英，采掘头也可用磁石免石英合成）。"
+		"放进能挖对应矿石的矿镐即可开工，支持常速与赶工模式，也支持按玩家在线游玩时间离线积货；出矿口可接传输管或空间法阵运回工坊。"
+		""
+		"&7点下面的书，打开指南「天然矿眼与采掘站」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/mine_station.md\",\"tooltip\":\"打开「天然矿眼与采掘站」\"}"
+	]
 }

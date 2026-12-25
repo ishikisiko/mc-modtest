@@ -5,7 +5,7 @@
 ## 分工
 
 - 进度 `data/yuanxian/advancement/journey/`：21 条，玩家按 L 就能看到。
-- 任务书 `modpack/config/ftbquests/quests/`：做什么、按什么顺序做。第一章「凡人到筑基」是主线，17 个任务，其中 5 个选做。第二章「功法从哪来」是一棵树，42 个节点，左半边是各流派的入门功法，右半边是后面的书从哪来，点节点看做法。
+- 任务书 `modpack/config/ftbquests/quests/`：做什么、按什么顺序做。第一章「凡人到筑基」是主线，17 个任务，其中 5 个选做。第二章「功法从哪来」是一棵树，42 个节点，左半边是各流派的入门功法，右半边是后面的书从哪来，点节点看做法。第三章「生产与物流」共 27 个节点，按炼气起步、筑基展开、金丹成型三段展开物流仓储、工坊流水线、多方块炼器鼎、多方块丹炉阵、拓符阵、机关傀儡、聚灵凝晶与采掘站。
 - 隐藏进度 `data/yuanxian/advancement/technique/`：12 条，只供第二章点亮节点，没有名字和图标，按 L 看不到。
 - 指南 `guidebook/`：每件事具体怎么做。没装 FTB 的玩家看[从凡人到筑基](../../guidebook/getting_started/route.md)，路线相同。
 - 行迹：工位提示、目标标记、远征和秘境。三项入门任务的奖励只在这里发，任务书不设奖励。
@@ -49,7 +49,7 @@
 
 `modpack/` 里的文件就是源文件，没有生成脚本。文字在 `lang/zh_cn.snbt`，任务位置和前置在 `chapters/` 下各章的文件。也可以在游戏里用 `/ftbquests editing_mode` 改，再把实例的 `config/ftbquests/quests/` 拷回来。
 
-- 任务用 `advancement` 类型，指向上面的进度。隐藏进度没有名字，任务项的标题写在 `task.<ID>.title`。`criterion` 填条件名时只看那一条，留空看整条进度。只供阅读的节点用 `checkmark`，由玩家自己点掉；不放任务项的节点，FTB 不一定会算完成。原版进度已经会弹提示，任务和任务项都设了 `disable_toast`，避免弹两次。
+- 任务可用 `advancement`（指向上面的进度）、`item`（检测背包持有指定物品和数量，用于多方块与物流构件）或 `checkmark`（只供阅读，由玩家自己点掉）。隐藏进度没有名字，任务项的标题写在 `task.<ID>.title`。`criterion` 填条件名时只看那一条，留空看整条进度。不放任务项的节点，FTB 不一定会算完成。原版进度已经会弹提示，对应的任务和任务项都设了 `disable_toast`，避免弹两次。
 - 按键用 `keybind` 文本组件，玩家改键后跟着变。带按键的行是 JSON 文本，不认 `&` 颜色码。
 - 每个任务末尾有一本小书，点击执行 `guidemec yuanxian:cultivation open 页面`，直接翻到对应的指南页，不需要 FTB XMod Compat。指南页改名或移动时，同步改任务里的页名和路径。
 - 正文里点文字打开另一个任务：JSON 文本加 `"clickEvent":{"action":"change_page","value":"<任务 ID>"}`。
