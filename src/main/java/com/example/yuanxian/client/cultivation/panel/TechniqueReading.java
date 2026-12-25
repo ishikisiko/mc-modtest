@@ -7,6 +7,7 @@ import com.example.yuanxian.client.cultivation.ClientCultivationState;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueTraits;
+import com.example.yuanxian.cultivation.fate.FateReworkRules;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowth;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules;
 import com.example.yuanxian.cultivation.study.StudyStart;
@@ -31,7 +32,8 @@ record TechniqueReading(String title, String kind, String status, int statusColo
         var rules = TechniqueGrowthRules.bundled();
         var growth = TechniqueGrowth.definition(rules, id, key -> c.technique(key).orElse(null)).orElse(null);
         boolean starter = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID.equals(id);
-        var requirements = requirements(c, d, growth, starter);
+        var requirements = id.equals(FateReworkRules.HEART_ID) ? List.of("由厚土圣胎传授")
+                : requirements(c, d, growth, starter);
         var status = status(c, id, d);
         var lines = new ArrayList<Line>();
         var effects = new ArrayList<Component>();
@@ -55,7 +57,7 @@ record TechniqueReading(String title, String kind, String status, int statusColo
             lines.add(new Line(stage + "熟练度 " + progress.masteryPoints(), JADE));
             if (growth != null && growth.stage(progress.masteryPoints()) > 0)
                 lines.add(new Line(TechniqueGrowthPage.currentEffects(growth, progress), JADE));
-        } else if (!starter) {
+        } else if (!starter && !id.equals(FateReworkRules.HEART_ID)) {
             var study = d.study();
             String gates = study.gates() == 0 ? "" : "，过 " + study.gates() + " 关，每关消耗 " + study.gateStabilityCost() + " 点稳定度";
             lines.add(new Line("研读需 " + study.points() + " 点" + gates, MUTED));

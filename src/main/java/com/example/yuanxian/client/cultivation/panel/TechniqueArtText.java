@@ -84,8 +84,7 @@ final class TechniqueArtText {
     }
 
     private static void realm(List<Component> lines, RealmArtTimeline spec, TechniqueCombatGrowth growth) {
-        double reach = spec.phases().stream().map(phase -> growth.footprint(phase.area()))
-                .mapToDouble(area -> area.center().horizontalDistance() + area.radius()).max().orElseThrow();
+        double reach = growth.reach(spec.range());
         lines.add(Component.literal(spec.role() + " · 范围 " + number(reach) + " 格 · 动作 " + seconds(spec.length())));
         lines.add(Component.literal("最多 " + growth.targets(spec.targets()) + " 个目标，每个最多 " + spec.perEnemy() + " 段"));
         var groups = new LinkedHashMap<Integer, List<RealmArtTimeline.Strike>>();

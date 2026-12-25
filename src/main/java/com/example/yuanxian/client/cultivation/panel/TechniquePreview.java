@@ -225,7 +225,7 @@ public final class TechniquePreview {
             g.fill(x + 1, y + 1, x + 3, bottom - 1, grade.color());
             PanelAssets.draw(g, TechniqueTiles.icon(c, id), x + PAD, y + 5, 22);
             int status = font.width(book(reading.status()));
-            title(g, font, reading.title(), x + 33, y + 5, width - 43 - status, INK);
+            title(g, font, reading.title(), x + 33, y + 5, width - 43 - status);
             g.drawString(font, book(reading.status()), right - PAD - status, y + 6, reading.statusColor(), false);
             text(g, font, reading.kind(), x + 33, y + 18, width - 40, grade.text());
             int top = y + 31;
