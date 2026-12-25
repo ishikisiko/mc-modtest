@@ -1,4 +1,4 @@
-"""起一台专用服务器实际生成十八种小结构，把存档里的方块与模板逐格核对。
+"""起一台专用服务器生成野外小结构，把存档里的方块与模板逐格核对。
 
 python3 -m tools.wilderness_landmarks.field_check 工作目录 --server 已安装的 NeoForge 目录 --bundle 分包目录 --mods 依赖.jar ...
 """
@@ -15,7 +15,6 @@ import time
 
 from tools.yunshan.natural_terrain import decode_section, read_region, section_state
 
-from . import compile as landmarks
 from .carve import FACINGS
 
 MARGIN = 12

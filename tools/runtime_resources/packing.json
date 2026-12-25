@@ -19,7 +19,7 @@
   "mesh_parts_group_bytes": 1048576,
   "compression_level": 9,
   "png_recompress": true,
-  "max_entries": 100000,
+  "max_entries": 110000,
   "max_file_bytes": 8388608,
   "max_group_bytes": 16777216,
   "max_manifest_bytes": 16777216,
