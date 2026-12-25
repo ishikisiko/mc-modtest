@@ -111,8 +111,8 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        // 125 同步修士详情的功法身份、装配和熟练度。
-        assertEquals("127", ModPayloads.PROTOCOL_VERSION);
+        // 128 新增取物器的本人境界选择和回执。
+        assertEquals("128", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test

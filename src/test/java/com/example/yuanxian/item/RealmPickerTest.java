@@ -26,6 +26,8 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +38,9 @@ class RealmPickerTest {
     private static List<Option> options;
 
     @BeforeAll static void loadRealms() throws IOException {
+        if (LoadingModList.get() == null) {
+            LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        }
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         var registry = new MappedRegistry<>(ModCultivationRegistries.REALMS, Lifecycle.stable());
@@ -129,13 +134,16 @@ class RealmPickerTest {
         assertNull(RealmPicker.rejection(options, original.withCurrentSpiritualPower(15), request));
         var applied = RealmPicker.edit(original, target, request.selection());
         assertNotNull(RealmPicker.rejection(options, applied, request));
+        var retune = new RealmPickerPayload(request.selection(), new Choice(slot, 4, 3, 0, 0));
+        assertNull(RealmPicker.rejection(options, applied, retune));
+        assertNotNull(RealmPicker.rejection(options, applied.withFoundationQuality(2), retune));
     }
 
     @Test void requestAndPrivateFeedbackRoundTrip() {
         var request = new RealmPickerPayload(RealmPicker.current(options, awakened()),
                 new Choice(stage("spirit_late").slot(), 4, 3, 2, 1));
         var feedback = new RealmPickerPayload.Feedback(request.selection(), "已应用修改。");
-        var bytes = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
+        var bytes = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries, ConnectionType.NEOFORGE);
         try {
             RealmPickerPayload.STREAM_CODEC.encode(bytes, request);
             RealmPickerPayload.Feedback.STREAM_CODEC.encode(bytes, feedback);
