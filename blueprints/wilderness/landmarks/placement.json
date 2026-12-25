@@ -20,7 +20,7 @@
     "road_step_target": 1200,
     "border_search_distance": 96,
     "border_entry_min": 8,
-    "border_entry_max": 24,
+    "border_entry_max": 36,
     "border_heading_span": 12,
     "regional_survey_radius": 2400,
     "river_survey_step": 6,
