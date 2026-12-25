@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,8 +34,20 @@ class TownSurfaceAssetsTest {
             if(material.get("directional").getAsBoolean()) {
                 int angle=0;
                 for(var facing:new String[]{"north","east","south","west"}) {
-                    var state=variants.getAsJsonObject("facing="+facing);
-                    assertNotNull(state,id+" "+facing);assertEquals(angle,state.get("y").getAsInt());angle+=90;
+                    var state=variants.get("facing="+facing);
+                    assertNotNull(state,id+" "+facing);
+                    var choices=state.isJsonArray()?state.getAsJsonArray().asList():List.of(state);
+                    assertFalse(choices.isEmpty(),id+" "+facing);
+                    for(var choice:choices) {
+                        var variant=choice.getAsJsonObject();
+                        assertEquals(angle,variant.get("y").getAsInt(),id+" "+facing);
+                        String name=variant.get("model").getAsString();
+                        assertTrue(name.matches("yuanxian:block/"+id+"(_v[0-9]+)?"),name);
+                        var alternate=json(root+"models/"+name.substring("yuanxian:".length())+".json");
+                        String surface=alternate.getAsJsonObject("textures").get("all").getAsString();
+                        assertTrue(bytes(root+"textures/"+surface.substring("yuanxian:".length())+".png").length>100,name);
+                    }
+                    angle+=90;
                 }
                 assertEquals(4,variants.size());directional++;
             }else assertEquals(1,variants.size());

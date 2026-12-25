@@ -9,6 +9,24 @@ from tools.qianji.model import build,AIR,ROOT
 def authored(name):return build(name)
 
 class QianjiTests(unittest.TestCase):
+    def test_pendant_uses_the_nearest_beam_of_its_own_building(self):
+        from tools.qianji.headquarters import Scene
+        from tools.qianji.infill import fit_hangers
+
+        scene = Scene()
+        scene.part = 'hall'
+        scene.lantern(1, 2, 1, ceiling=4)
+        rod = next(b for b in scene.boxes if b[8] == 'hanger')
+        scene.part = 'gate'
+        scene.box(0, 5, 0, 2, .5, 2, 'wood_dark', 'frame')
+        with self.assertRaisesRegex(ValueError, '缺少承托'):
+            fit_hangers(scene.boxes)
+        scene.part = 'hall'
+        scene.box(0, 8, 0, 2, .5, 2, 'tile', 'roof')
+        scene.box(0, 6, 0, 2, .5, 2, 'wood_dark', 'frame')
+        fit_hangers(scene.boxes)
+        self.assertEqual((3, 6), (rod[1] - rod[4]/2, rod[1] + rod[4]/2))
+
     def test_existing_road_cut_uses_actual_ground_and_support_under_retired_eaves(self):
         from types import SimpleNamespace
         from tools.qianji.infill_export import verify_existing_road_cut

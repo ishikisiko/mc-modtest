@@ -86,6 +86,27 @@ def access():
     s['extra_targets']=[{**t,'position':translate(t['position'],extra_parts[t['id']])}for t in s['extra_targets']if t['id']in extra_parts]
     return s
 
+def fit_hangers(boxes):
+    """灯罩和匾额固定在原位；吊杆只延伸到本楼最近的檐瓦、楼板或横梁。"""
+    supports = defaultdict(list)
+    for box in boxes:
+        if box[8] in ('roof', 'floor', 'frame', 'bracket') and not any(box[9:12]):
+            supports[box[7]].append(box_bounds(box))
+    for rod in boxes:
+        if rod[8] != 'hanger':
+            continue
+        x, y, z, width, height, depth, _, part = rod[:8]
+        bottom = y - height / 2
+        ceiling = min((b for a, b, c, right, top, back in supports[part]
+                       if a < x + width/2 and right > x - width/2
+                       and c < z + depth/2 and back > z - depth/2 and top > bottom), default=None)
+        if ceiling is None:
+            raise ValueError(('悬挂构件上方缺少承托', part, x, y, z))
+        if ceiling > bottom + height:
+            rod[1] = (bottom + ceiling) / 2
+            rod[4] = ceiling - bottom
+
+
 def build_scene(scene_type):
     from .headquarters import gate,public_court,great_hall,archive_court,workshop_court,envoy_court,core,PALETTE,SPEC
     class Parts(scene_type):
@@ -136,6 +157,7 @@ def build_scene(scene_type):
     if len(fixtures)!=len(cfg['fixture_parts']):raise ValueError('总舵灯具必须逐项绑定实际楼院')
     for item,key in zip(fixtures,cfg['fixture_parts']):
         out.part=key;x,y,z=translate(item['position'],key);out.lantern(x,y-1,z,ceiling=item['ceiling']-1+site()['shifts'][key][1])
+    fit_hangers(out.boxes)
     out.part='garden'
     for tree in cfg.get('garden_trees',[]):
         x,z=tree['x'],tree['z'];y=int(out.terrain[math.floor(z),math.floor(x)])
@@ -283,7 +305,13 @@ class Routes:
                 xx,zz=(x,z+k)if along_x else(x+k,z)
                 if not(0<=xx<self.w and 0<=zz<self.depth):continue
                 top=y+5+(1 if k==0 else 0);p=(xx,top,zz)
-                if any((xx,top+j,zz)in self.d['blocks']for j in(-1,0,1)):continue
+                if p in self.d['blocks'] or (xx,top+1,zz) in self.d['blocks']:continue
+                below = xx, top-1, zz
+                if below in self.d['blocks']:
+                    # 允许瓦面直接坐在足高的木梁上；其他构件仍保留一格净空。
+                    existing = self.d['converted'].get(below)
+                    if not existing or not any(b[6]=='wood_dark' and b[4]==16 for b in existing[0]):
+                        continue
                 face=('south'if k<0 else'north')if along_x else('east'if k<0 else'west')
                 block='minecraft:deepslate_tile_slab[type=bottom,waterlogged=false]'if k==0 else f'minecraft:deepslate_tile_stairs[facing={face},half=bottom,shape=straight,waterlogged=false]'
                 self.d['blocks'][p]=block
