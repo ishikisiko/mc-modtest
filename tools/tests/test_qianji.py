@@ -9,6 +9,21 @@ from tools.qianji.model import build,AIR,ROOT
 def authored(name):return build(name)
 
 class QianjiTests(unittest.TestCase):
+    def test_water_court_canopy_has_one_ridge_height_above_the_step(self):
+        from tools.qianji.headquarters_model import data
+
+        site = data()
+        path = next(r["points"] for r in site["routes"] if r["id"] == "envoy")
+        span = path[4:-4]
+        self.assertGreater(len({p[1] for p in span}), 1)
+        ridge = max(p[1] for p in span) + 6
+        for x, _, z in span:
+            self.assertTrue(site["blocks"][x, ridge, z].startswith("minecraft:deepslate_tile_slab["))
+            self.assertTrue(site["blocks"][x, ridge-1, z].startswith("yuanxian:qianji_"))
+            for side in (-2, -1, 1, 2):
+                tile = site["blocks"][x, ridge-1, z+side]
+                self.assertTrue(tile.startswith("minecraft:deepslate_tile_stairs["), tile)
+
     def test_pendant_uses_the_nearest_beam_of_its_own_building(self):
         from tools.qianji.headquarters import Scene
         from tools.qianji.infill import fit_hangers

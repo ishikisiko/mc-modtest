@@ -297,9 +297,14 @@ class Routes:
         self.records.append(dict(id=key,points=[[x,y,z]for(x,z),y in zip(path,levels)],width=self.cfg['route_width'],covered=covered))
         return path,levels
 
-    def cover(self,path):
-        for i,(x,y,z)in enumerate(path):
-            if i<4 or i>=len(path)-4:continue
+    def cover(self, path, *, level=False):
+        # 两端各留四格净空。短廊的挑梁是水平的，不随出入口的最后一级台阶下沉。
+        span = path[4:-4]
+        if not span:
+            return
+        high = max(point[1] for point in span)
+        for i, (x, floor_y, z) in enumerate(span, start=4):
+            y = high if level else floor_y
             a=path[i-1];b=path[i+1];along_x=a[0]!=b[0]
             for k in range(-2,3):
                 xx,zz=(x,z+k)if along_x else(x+k,z)
@@ -423,7 +428,9 @@ def finish_blocks(d):
             if old and {b[6]for b in old[0]}-{'paving','floor','stone','stone_dark'}:raise ValueError('院路踏步覆盖楼体 '+step['id'])
             d['blocks'][tuple(p)]=step['block']
     for route in routes.records:
-        if route['covered']:routes.cover(route['points'])
+        if route['covered']:
+            part = cfg['parts'][route['id']]
+            routes.cover(route['points'], level=part.get('level_canopy', False))
     north=next(s for s in cfg['elevated_spans']if s['id']=='north_cliff_gallery');a,b,e,f=north['bounds']
     routes.cover([p for p in routes.records[0]['points']if a<=p[0]<e and b<=p[2]<f])
     routes.guard_edges()

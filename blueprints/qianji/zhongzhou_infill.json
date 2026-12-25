@@ -271,6 +271,7 @@
       ]
     },
     "envoy": {
+      "level_canopy": true,
       "shift": [
         -28,
         -14

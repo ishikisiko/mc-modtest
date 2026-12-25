@@ -646,7 +646,7 @@ def envoy_court(s):
   s.box(px,6.35,165.5,.5,3.15,.5,'wood_dark','frame')
   s.box(px,9.5,165.5,.5,.5,5.5,'wood_dark','frame')
   s.beam([px+.25,7.5,165.75],[px+.25,9.6,168.25],.375,.375,'wood_dark','frame')
- s.box(134,10,168.25,5,1,.5,'wood_dark','frame')
+ s.box(134,10,168.25,6,1,.5,'wood_dark','frame')
  # 折廊用较低的卷棚轮廓连接水亭，保持水面可见。
  for x,z,w,d in [(128,128,4,31),(128,155,12,4)]:
   s.floor(x,6.4,z,w,d,'floor')
