@@ -66,6 +66,13 @@ PALETTE = {
     "canyon_stone": ("#b2735d", "strata"), "dune_fabric": ("#c5a781", "cloth"),
     "rain_wood": ("#6e4d38", "plank"), "forest_shingle": ("#416458", "tile"),
     "wet_bamboo": ("#aaa16c", "plank"),
+    "shake": ("#80603f", "tile"), "shake_deep": ("#644a34", "tile"), "shake_rim": ("#9c7a50", "tile"),
+    "lake_ice": ("#8db3f2", "ice"), "ice_edge": ("#c6dcf5", "ice"),
+    "old_bone": ("#d0bd90", "stone"), "bone_shade": ("#a58f66", "stone"),
+    "salt_crust": ("#e6dfd6", "grain"), "salt_crystal": ("#f4efe9", "crystal"), "salt_rose": ("#dfc3b8", "crystal"),
+    "black_iron": ("#43464c", "metal"), "rust": ("#7f5342", "metal"),
+    "crystal_dark": ("#54377c", "crystal"), "crystal_face": ("#8a5fbd", "crystal"), "crystal_lit": ("#cba9f2", "crystal"), "crystal_mid": ("#714ba3", "crystal"),
+    "void_tile": ("#4b4760", "tile"), "void_tile_deep": ("#3a374b", "tile"), "void_tile_rim": ("#6f6888", "tile"),
 }
 
 GROUND = {
@@ -84,6 +91,12 @@ GROUND = {
     "crystal": ("basalt", "slate", "ash", ("black_brick", "slate", "basalt")),
     "pine": ("slate", "soil", "grass", ("moss", "meadow", "mossstone")),
     "river": ("slate", "mud", "gravel", ("grass", "gravel", "mossstone")),
+    # 以下直接写原版方块名，与 provincial_biomes.json 里各群系的地表一致。
+    "oak_hollow": ("dirt", "dirt", "grass_block", ("grass_block", "mud", "grass_block")),
+    "mirror_ice": ("stone", "dirt", "snow_block", ("snow_block", "packed_ice", "snow_block")),
+    "salt_mirror": ("sandstone", "smooth_sandstone", "white_terracotta", ("calcite", "calcite", "smooth_sandstone")),
+    "ash_ridge": ("basalt", "blackstone", "smooth_basalt", ("tuff", "blackstone", "basalt")),
+    "crystal_rift": ("tuff", "smooth_basalt", "tuff", ("smooth_basalt", "calcite", "smooth_basalt")),
 }
 
 

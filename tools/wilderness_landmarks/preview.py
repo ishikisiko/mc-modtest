@@ -1,6 +1,7 @@
 """野外小结构的网页预览：用打包后的方块模型和贴图拼出每座结构。
 
 python3 -m tools.wilderness_landmarks.preview <输出目录> --jar <含本模组其他方块的安装包，或分包目录>
+加 --drafts 时改为预览 drafts.json 里还没进游戏的草案。
 """
 import argparse
 import base64
@@ -19,12 +20,12 @@ from PIL import Image, ImageChops
 
 from tools.runtime_resources.read import DirectoryResources
 
-from . import compile as landmarks
+from . import carve, compile as landmarks, drafts
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CLIENT = Path.home() / ".gradle/caches/neoformruntime/artifacts/minecraft_1.21.1_client.jar"
-REGIONS = dict(donghuang="东荒", lingyue="灵岳", beiyuan="北原", donghai="东海", ximo="西漠", nanjiang="南疆", zhongzhou="中州")
+REGIONS = dict(donghuang="东荒", lingyue="灵岳", beiyuan="北原", donghai="东海", ximo="西漠", nanjiang="南疆", moyu="魔域", zhongzhou="中州")
 DIRECTIONS = dict(down=(0, -1, 0), up=(0, 1, 0), north=(0, 0, -1), south=(0, 0, 1), west=(-1, 0, 0), east=(1, 0, 0))
 ORDER = list(DIRECTIONS)
 DEFAULTS = dict(facing="north", half="bottom", shape="straight", type="bottom", axis="y", face="wall", open="false",
@@ -38,6 +39,7 @@ GROUND = {
     "ice": "packed_ice", "slate": "stone", "cobble": "stone", "mossstone": "mossy_cobblestone", "red_rock": "terracotta",
     "sandstone": "sandstone", "chalk": "sandstone", "salt": "sand", "ash": "tuff", "basalt": "basalt", "black_brick": "tuff", "deep_ice": "packed_ice",
 }
+GLOW = {"minecraft:lava": 15, "minecraft:copper_bulb": 15, "minecraft:lantern": 15, "minecraft:campfire": 15, "minecraft:soul_lantern": 10}
 
 
 class Resources:
@@ -76,13 +78,25 @@ def rotate(p, axis, angle, origin=(.5, .5, .5), rescale=False):
 class Baker:
     def __init__(self, resources):
         self.res = resources
-        self.textures, self.palette, self.index = {}, [], {}
+        self.textures, self.palette, self.index, self.glow = {}, [], {}, []
         self.model = functools.cache(self.model)
 
     @staticmethod
     def path(kind, asset, suffix):
         space, name = asset.split(":", 1) if ":" in asset else ("minecraft", asset)
         return f"assets/{space}/{kind}/{name}{suffix}"
+
+    def lights(self, compiled):
+        """构件目录里写好的发光等级，夜晚视图用它算方块光。"""
+        catalog = json.loads((compiled / carve.COMPONENTS).read_text())
+        self.levels = {"yuanxian:" + m["id"]: m["light_level"] for m in catalog["materials"]}
+        self.levels |= {"yuanxian:" + b["id"]: [p["light_level"] for p in b["profiles"]] for b in catalog["banks"]}
+
+    def level(self, kind, state):
+        if kind == "minecraft:copper_bulb" and state["lit"] != "true":
+            return 0
+        found = self.levels.get(kind, GLOW.get(kind, 0))
+        return found[int(state["shape"])] if isinstance(found, list) else found
 
     def model(self, asset):
         raw = json.loads(self.res.read(self.path("models", asset, ".json")))
@@ -195,6 +209,10 @@ class Baker:
                 water = self.texture("minecraft:block/water_still", (75, 120, 170))
                 faces = [(p, uv, k, ORDER.index(side), True) for side, (p, uv, k, _, _) in
                          zip(FACES, self.box((0, 0, 0), (1, float(state.get("deep", 15/16 if state.get("top") == "1" else 1)), 1), water))]
+            elif kind == "minecraft:lava":
+                lava = self.texture("minecraft:block/lava_still")
+                faces = [(p, uv, k, ORDER.index(side), False) for side, (p, uv, k, _, _) in
+                         zip(FACES, self.box((0, 0, 0), (1, 14/16 if state.get("top") == "1" else 1, 1), lava))]
             elif kind.endswith("_treasure_chest"):
                 faces = self.chest(kind.split(":")[1].split("_")[0], state["facing"])
             elif kind.endswith("_sign"):
@@ -205,8 +223,29 @@ class Baker:
                 sum(1 for f in faces if f[3] >= 0 and not f[4]) >= 6 and all(v in (0, 1) for f in faces for p in f[0] for v in (round(q, 5) for q in p)) \
                 and "leaves" not in kind and "glass" not in kind
             self.index[key] = len(self.palette)
-            self.palette.append((faces, 2 if kind == "minecraft:water" else int(full)))
+            self.palette.append((faces, 2 if kind in ("minecraft:water", "minecraft:lava") else int(full)))
+            self.glow.append(self.level(kind, state))
         return self.index[key]
+
+    def person(self, dx, dy, dz):
+        """站在入口的一个人，身高 1.8 格，用来看大小。"""
+        px = 1.8/32
+        paint = {"hair": (44, 36, 34), "skin": (226, 184, 150), "robe": (92, 122, 132), "sash": (150, 84, 62), "boot": (52, 48, 50)}
+        for name, rgb in paint.items():
+            image = Image.new("RGBA", (8, 8), (*rgb, 255))
+            for i in range(64):
+                if (i*7 + i//8*3) % 5 == 0:
+                    image.putpixel((i % 8, i//8), tuple(round(c*.92) for c in rgb) + (255,))
+            self.textures["person", name] = image
+        faces = []
+        for x0, y0, z0, x1, y1, z1, name in ((-4, 0, -2, 0, 3, 2, "boot"), (0, 0, -2, 4, 3, 2, "boot"), (-4, 3, -2, 4, 13, 2, "robe"), (-4, 13, -2.2, 4, 14.5, 2.2, "sash"),
+                                             (-4, 14.5, -2, 4, 24, 2, "robe"), (-8, 14, -2, -4, 24, 2, "robe"), (4, 14, -2, 8, 24, 2, "robe"),
+                                             (-8, 12, -2, -4, 14, 2, "skin"), (4, 12, -2, 8, 14, 2, "skin"), (-4, 24, -4, 4, 29, 4, "skin"),
+                                             (-4.2, 29, -4.2, 4.2, 32, 4.2, "hair"), (-4.2, 24, -4.2, 4.2, 29, 1, "hair"), (-1.5, 32, -1.5, 1.5, 34, 1.5, "hair")):
+            faces += self.box((x0*px+dx, y0*px+dy, z0*px+dz), (x1*px+dx, y1*px+dy, z1*px+dz), ("person", name))
+        self.palette.append((faces, 0))
+        self.glow.append(0)
+        return len(self.palette)-1
 
 
 def atlas(textures, size=1024):
@@ -238,10 +277,10 @@ def scene(baker, form, model=None, dry=False):
     if model:
         for pos, role in model.earth.items():
             if pos not in blocks:
-                ground[pos] = "minecraft:" + GROUND[role]
-        for pos in model.pools:
+                ground[pos] = "minecraft:" + GROUND.get(role, role)
+        for pos, fluid in model.pools.items():
             if not (dry and form["terrain"] == "land") and pos not in blocks and pos not in ground:
-                ground[pos] = "minecraft:water[top=%d]" % ((pos[0], pos[1]+1, pos[2]) not in model.pools)
+                ground[pos] = "minecraft:%s[top=%d]" % ("lava" if fluid == "lava" else "water", (pos[0], pos[1]+1, pos[2]) not in model.pools)
     everything = {**ground, **blocks}
     rows = []
     for (x, y, z), text in everything.items():
@@ -288,17 +327,31 @@ def main():
     parser.add_argument("--jar", type=Path, required=True)
     parser.add_argument("--compiled", type=Path, help="compile --out 的目录；省略时现场生成")
     parser.add_argument("--only", default="")
+    parser.add_argument("--drafts", action="store_true", help="预览草案")
     parser.add_argument("--old", type=Path, help="旧版 landmarks.json，用于对比")
     parser.add_argument("--field", type=Path, help="field_check 写出的 field.json，加入实地一栏")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     compiled = args.compiled or args.out / "compiled"
-    if not args.compiled:
+    only = set(filter(None, args.only.split(",")))
+    if args.drafts:
+        models = {site.form["id"]: site for site in drafts.generate(compiled, only)}
+    elif not args.compiled:
         landmarks.generate(compiled)
     baker = Baker(Resources(args.jar, compiled))
-    only = set(filter(None, args.only.split(",")))
+    baker.lights(compiled)
     data = json.loads((compiled / landmarks.RESOURCE).read_text())
-    forms = [scene(baker, f, landmarks.BUILDERS[f["id"]]()) for f in data["forms"] if not only or f["id"] in only]
+    title = "野外小结构"
+    if args.drafts:
+        title, forms = drafts.catalogue()["title"], []
+        for f in data["forms"]:
+            site = models[f["id"]]
+            row = scene(baker, f, site.model) | {k: site.form[k] for k in ("note", "views", "place", "frame")}
+            x, y, z = site.model.entry
+            row["blocks"].append([math.floor(x), math.floor(y), math.floor(z), baker.person(x % 1, y % 1, z % 1), 3])
+            forms.append(row)
+    else:
+        forms = [scene(baker, f, landmarks.BUILDERS[f["id"]]()) for f in data["forms"] if not only or f["id"] in only]
     old = {}
     if args.old:
         for f in json.loads(args.old.read_text())["forms"]:
@@ -323,7 +376,7 @@ def main():
                 uv.extend((round((x+.02+u*(w-.04))/size*65535), round((y+.02+v*(h-.04))/size*65535)))
             tag.extend((cull, int(clear)))
         offsets.append(len(tag)//2)
-    payload = dict(forms=forms, old=old, field=actual, atlas=base64.b64encode(stream.getvalue()).decode(), offsets=offsets,
+    payload = dict(title=title, glow=baker.glow, forms=forms, old=old, field=actual, atlas=base64.b64encode(stream.getvalue()).decode(), offsets=offsets,
                    full=[full for _, full in baker.palette], xyz=pack(xyz.tobytes()), uv=pack(uv.tobytes()), tag=pack(tag.tobytes()))
     (args.out / "scene.js").write_text("const DATA=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
     shutil.copy(HERE / "viewer.html", args.out / "index.html")

@@ -1,17 +1,41 @@
 'use strict';
 const T=THREE,$=s=>document.querySelector(s);
 const NEAR=[[0,-1,0],[0,1,0],[0,0,-1],[0,0,1],[-1,0,0],[1,0,0]];
-let xyz,uv,tag,renderer,scene,camera,controls,world,sun,materials={},active,version='new',light='game',trees=false;
+let xyz,uv,tag,renderer,scene,camera,controls,world,sun,materials={},active,version='new',light='game',trees=false,person=true;
 
 async function unzip(text,Kind){
   const packed=Uint8Array.from(atob(text),c=>c.charCodeAt(0));
   return new Kind(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 
+// 方块光按游戏规则逐格递减：整格挡光，细构件和水只减一级。
+function glow(blocks,key,full){
+  const level=new Map(),queue=[];
+  let x0=99,y0=99,z0=99,x1=-99,y1=-99,z1=-99;
+  for(const [x,y,z,m] of blocks){
+    x0=Math.min(x0,x-3);y0=Math.min(y0,y);z0=Math.min(z0,z-3);x1=Math.max(x1,x+3);y1=Math.max(y1,y+3);z1=Math.max(z1,z+3);
+    const g=DATA.glow?.[m]||0,k=key(x,y,z);
+    if(g>(level.get(k)||0)){level.set(k,g);queue.push([x,y,z,g])}
+  }
+  for(let i=0;i<queue.length;i++){
+    const [x,y,z,g]=queue[i];
+    if(g<2||level.get(key(x,y,z))>g)continue;
+    for(const [a,b,c] of NEAR){
+      const u=x+a,v=y+b,w=z+c;
+      if(u<x0||v<y0||w<z0||u>x1||v>y1||w>z1)continue;
+      const k=key(u,v,w);
+      if(full.has(k)||(level.get(k)||0)>=g-1)continue;
+      level.set(k,g-1);queue.push([u,v,w,g-1]);
+    }
+  }
+  return level;
+}
+
 function build(form){
-  const blocks=trees?form.blocks:form.blocks.filter(b=>b[4]!==2);
+  const blocks=form.blocks.filter(b=>(trees||b[4]!==2)&&(person||b[4]!==3));
   const full=new Set(),same=new Map(),wet=new Set(),key=(x,y,z)=>(x+64)+(y+64)*256+(z+64)*65536;
   for(const [x,y,z,m] of blocks){const k=key(x,y,z);same.set(k,m);if(DATA.full[m]===1)full.add(k);if(DATA.full[m]===2)wet.add(k)}
+  const lit=glow(blocks,key,full);
   const out=[0,1].map(()=>({p:[],t:[],n:[],c:[],i:[]}));
   const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
   for(const [x,y,z,m,land] of blocks){
@@ -40,7 +64,14 @@ function build(form){
         const occ=(du,dw)=>{const o=[...at];o[u]+=du*su;o[w]+=dw*sw;return full.has(key(...o))?1:0};
         const e=Math.min(1,Math.abs(P[i][u]-.5)*2)*Math.min(1,Math.abs(P[i][w]-.5)*2);
         const s1=occ(1,0),s2=occ(0,1),dark=s1&&s2?3:s1+s2+occ(1,1);
-        g.c.push(face,1-.2*dark*e*(clear?0:1),0);
+        let sum=0,count=0;
+        for(const [du,dw] of [[0,0],[1,0],[0,1],[1,1]]){
+          const o=[...at];if(e){o[u]+=du*su;o[w]+=dw*sw}
+          const k=key(...o);if(full.has(k)&&!DATA.glow?.[same.get(k)])continue;
+          sum+=lit.get(k)||0;count++;
+        }
+        const own=DATA.glow?.[m]||0;
+        g.c.push(face,1-.2*dark*e*(clear?0:1),Math.max(count?sum/count:0,own)/15);
       }
       g.i.push(base,base+1,base+2,base,base+2,base+3);
     }
@@ -65,11 +96,10 @@ function build(form){
 function material(map,clear){
   const mat=new T.MeshLambertMaterial({map,alphaTest:clear?.02:.4,transparent:!!clear,depthWrite:!clear,side:clear?T.DoubleSide:T.FrontSide});
   mat.onBeforeCompile=s=>{
-    s.uniforms.game={value:1};mat.userData.game=s.uniforms.game;
-    s.uniforms.game.value=light==='game'?1:0;
+    s.uniforms.game={value:light==='sun'?0:1};s.uniforms.night={value:light==='night'?1:0};mat.userData.game=s.uniforms;
     s.vertexShader='attribute vec3 shade;varying vec3 vShade;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvShade=shade;');
-    s.fragmentShader='varying vec3 vShade;uniform float game;\n'+s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
-      'gl_FragColor=vec4(mix(outgoingLight*mix(1.,vShade.y,.6),diffuseColor.rgb*vShade.x*vShade.y,game),diffuseColor.a);');
+    s.fragmentShader='varying vec3 vShade;uniform float game;uniform float night;\n'+s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+      'gl_FragColor=vec4(mix(outgoingLight*mix(1.,vShade.y,.6),diffuseColor.rgb*vShade.x*vShade.y*mix(vec3(1.),max(vec3(.25,.29,.43),vec3(1.06,.96,.80)*pow(vShade.z/(2.2-1.2*vShade.z),.85)),night),game),diffuseColor.a);');
   };
   return mat;
 }
@@ -82,12 +112,19 @@ function show(id,reframe=true){
   world=build(form);scene.add(world);
   $('#name').textContent=form.name;
   $('#meta').textContent=form.region+'　占地 '+form.size.join(' × ')+' 格'+(form.place?'　'+form.place:'');
+  $('#note').textContent=form.note||'';
+  const views=form.views||[];
+  $('#views').hidden=!views.length;$('#views').replaceChildren(...(views.length?[['全景'],...views]:[]).map(v=>{
+    const b=document.createElement('button');b.textContent=v[0];b.setAttribute('aria-pressed',v.length<2);
+    b.onclick=()=>{for(const o of $('#views').children)o.setAttribute('aria-pressed',o===b);
+      if(v.length<2)frame(form);else{camera.position.set(...v[1]);controls.target.set(...v[2]);controls.update()}draw()};
+    return b}));
   for(const b of document.querySelectorAll('#list button'))b.setAttribute('aria-pressed',b.dataset.id===id);
   if(reframe)frame(form);
   draw();
 }
 
-function frame(form,yaw=.62,pitch=.5,near=1,lift=0){
+function frame(form,yaw=form.frame?.[0]??.62,pitch=form.frame?.[1]??.5,near=form.frame?.[2]??1,lift=0){
   const own=form.blocks.filter(b=>!b[4]),top=Math.max(...own.map(b=>b[1]))+1,low=Math.min(0,...own.map(b=>b[1]));
   const box=[form.size[0],top-low,form.size[1]];
   const target=new T.Vector3(form.size[0]/2,low+box[1]*(.4+lift),form.size[1]/2);
@@ -104,12 +141,14 @@ function resize(){
 function choose(box,value){for(const b of box.children)b.setAttribute('aria-pressed',b.dataset.v===value)}
 function setLight(v){
   light=v;choose($('#light'),v);
-  for(const m of Object.values(materials))if(m.userData.game)m.userData.game.value=v==='game'?1:0;
+  scene.background.set(v==='night'?'#0c1220':'#a9c4d3');
+  for(const m of Object.values(materials))if(m.userData.game){m.userData.game.game.value=v==='sun'?0:1;m.userData.game.night.value=v==='night'?1:0}
   draw();
 }
 function setVersion(v){const turned=version==='field'||v==='field';version=v;$('#trees').hidden=v!=='field';choose($('#version'),v);show(active,turned)}
 function setTrees(v){trees=v;$('#trees button').setAttribute('aria-pressed',v);show(active,false)}
-window.preview={setTrees,apply(k){show(k)},frame:(...a)=>{frame(pick(active),...a);draw()},setLight,setVersion,
+function setPerson(v){person=v;$('#person button').setAttribute('aria-pressed',v);show(active,false)}
+window.preview={setTrees,setPerson,view:n=>[...$('#views').children].find(b=>b.textContent===n).click(),apply(k){show(k)},frame:(...a)=>{frame(pick(active),...a);draw()},setLight,setVersion,
   look(eye,target){camera.position.set(...eye);controls.target.set(...target);controls.update();draw()}};
 
 (async()=>{
@@ -140,6 +179,8 @@ window.preview={setTrees,apply(k){show(k)},frame:(...a)=>{frame(pick(active),...
   for(const b of $('#light').children)b.onclick=()=>setLight(b.dataset.v);
   for(const b of $('#version')?.children||[])b.onclick=()=>setVersion(b.dataset.v);
   $('#trees button').onclick=()=>setTrees(!trees);
+  $('#person').hidden=!DATA.forms.some(f=>f.note);$('#person button').onclick=()=>setPerson(!person);
+  if(DATA.title){$('#title').textContent=document.title=DATA.title}
   addEventListener('resize',resize);
   const wanted=location.hash.slice(1);
   resize();show(DATA.forms.some(f=>f.id===wanted)?wanted:DATA.forms[0].id);

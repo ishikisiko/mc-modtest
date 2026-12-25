@@ -31,8 +31,9 @@ FINISH = {
     "brick": "stone", "snow": "snow", "ice": "jade", "plank": "wood", "bark": "wood", "end": "end", "tile": "tile",
     "cloth": "cloth", "metal": "metal", "lamp": "lamp", "leaf": "worn", "glass": "paper", "crystal": "jade",
 }
-ROLE_FINISH = {"straw": "wood"}
-LIGHT = {"warm": 14, "ember": 12, "cool": 10}
+ROLE_FINISH = {"straw": "wood", **dict.fromkeys(
+    ("lake_ice", "ice_edge", "salt_crystal", "salt_rose", "crystal_dark", "crystal_mid", "crystal_face", "crystal_lit"), "plaster")}
+LIGHT = {"warm": 14, "ember": 12, "cool": 10, "crystal_lit": 9}
 SOUND = {"plank": "wood", "bark": "wood", "end": "wood", "cloth": "wool", "leaf": "grass", "metal": "metal", "glass": "glass"}
 STRENGTH, RESISTANCE = 2.0, 5.0
 

@@ -42,8 +42,8 @@ BUILDERS = {
 class Site:
     """一座结构切好的格子。solid、carved、fixed、air 互不重叠。"""
 
-    def __init__(self, form, treasure):
-        self.form, self.model = form, BUILDERS[form["id"]]()
+    def __init__(self, form, treasure, builder=None):
+        self.form, self.model = form, (builder or BUILDERS[form["id"]])()
         m = self.model
         self.size = [m.w, m.d]
         tops = {}
