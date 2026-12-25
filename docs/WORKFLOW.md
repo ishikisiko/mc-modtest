@@ -43,7 +43,7 @@
 
 ## 重型运行和结果复用
 
-- 重型 Gradle、服务器、客户端或双客户端运行默认放在 Colab，优先复用现有会话。用户明确要求时才使用 Modal。轻量 Python 和文档检查可以留在本地。
+- 重型 Gradle、服务器、客户端或双客户端运行默认放在 Colab 的高内存会话（`colab new --high-mem`），优先复用现有的高内存会话。用户明确要求时才使用 Modal。轻量 Python 和文档检查可以留在本地。
 - 需要安装包时默认生成分包。`python3 -m tools.yxbuild.push --build-only` 准备当前提交的客户端分包，保留在本地供后续推送。Gradle 默认任务、`assemble` 和 Colab 默认提交目标均为 `yxBundle`，`build` 还会执行检查。需要两端 ZIP 时用 `yxDist`。仅在明确需要完整 JAR 或有直接依赖时运行 `jar`；对照两种格式时才用 `yxVerifyBundle`。
 - 用户要求推送到电脑时，用[分包推送技能](../.codex/skills/yuanxian-push/SKILL.md)直接运行 `python3 -m tools.yxbuild.push`。脚本会复用已有分包、补齐缺件并完成差量安装和核对，不额外构建完整 JAR、不启动游戏。
 - 生成器在独立输出根工作。用 `./gradlew yxExplain` 查看变化，受管文件需要写回时按所有者执行 `yxSyncGenerated`。增量构建、分城入口和云端作业恢复见[构建说明](ai-kb/73_incremental_build.md)。

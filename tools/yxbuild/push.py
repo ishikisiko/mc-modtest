@@ -40,18 +40,20 @@ def select_session(requested, previous, *, create):
     if requested:
         return requested
     sessions = subprocess.run(['colab', 'sessions'], text=True, capture_output=True, check=True, timeout=45)
-    names = re.findall(r'^\[([\w.-]+)\] .+?\| Hardware:', sessions.stdout, re.M)
-    for name in (previous, 'yx-push'):
-        if name in names:
-            return name
-    for name in names:
+    names = dict(re.findall(r'^\[([\w.-]+)\] .+?\| Hardware:.*?\| Shape: ([\w-]+)', sessions.stdout, re.M))
+    if previous in names:
+        return previous
+    # 标准配置只有 2 核 12 GiB，新作业一律放高内存会话。
+    large = [name for name, shape in names.items() if shape == 'High-RAM']
+    for name in sorted(large, key=lambda n: n != 'yx-push'):
         if name.startswith('yx') or (colab.BUNDLE_JOBS.parent / name).is_dir():
             return name
-    if names or not create:
+    if large or not create:
         raise ValueError('请用 -s 指定源仙的 Colab 会话。')
-    print('没有可复用的会话，准备源仙构建环境 yx-push。', flush=True)
-    subprocess.run(['colab', 'new', '-s', 'yx-push'], check=True, timeout=180)
-    return 'yx-push'
+    name = 'yx-push-highmem' if 'yx-push' in names else 'yx-push'
+    print('没有可复用的高内存会话，准备源仙构建环境', name, flush=True)
+    subprocess.run(['colab', 'new', '-s', name, '--high-mem'], check=True, timeout=180)
+    return name
 
 
 def wait_for_build(session, job, *, allow_missing=False):
