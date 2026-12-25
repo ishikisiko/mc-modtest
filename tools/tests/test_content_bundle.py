@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from tools.runtime_resources.pack import CONFIG, pack
+from tools.runtime_resources.pack import pack
 from tools.yxbuild import bundle, content, override, resources, worker
 from tools.yxbuild.files import digest, files, inventory, load, save, write
 
@@ -18,9 +18,7 @@ class ContentBundleTest(unittest.TestCase):
         self.build = Path(temp.name)
         self.source = self.build / 'source'
         self.output = self.build / 'yx/content'
-        for path in load(CONFIG)['catalogs']:
-            write(self.source / path, dict(banks=[]))
-        write(self.source / load(CONFIG)['catalogs'][0], dict(banks=[dict(id='gate', profiles=[{}])]))
+        write(self.source / 'data/yuanxian/architecture/catalog.json', dict(schema=1, families={}))
         for name in ('assets/yuanxian/blockstates/gate.json', 'assets/yuanxian/models/item/gate.json',
                      'data/yuanxian/loot_table/blocks/gate.json', 'assets/yuanxian/models/item/amulet.json',
                      'data/c/tags/item/stones.json', 'assets/yuanxian/particles/spirit.json',
@@ -83,13 +81,13 @@ class ContentBundleTest(unittest.TestCase):
         content.partition(self.build)
         return inventory(self.output / 'inputs')
 
-    def test_recipe_invalidates_one_part_and_unpaired_blocks_fail_at_collection(self):
+    def test_recipe_invalidates_one_part_and_missing_shared_catalog_fails_at_collection(self):
         before = self.plan()
         write(self.recipe, dict(count=4))
         after = self.plan()
         self.assertEqual(['rules.json'], [key for key in before if before[key] != after[key]])
-        (self.source / 'data/yuanxian/loot_table/blocks/gate.json').unlink()
-        with self.assertRaisesRegex(ValueError, 'gate'):
+        (self.source / 'data/yuanxian/architecture/catalog.json').unlink()
+        with self.assertRaisesRegex(ValueError, '构件总目录'):
             self.plan()
 
     def test_plain_edits_leave_the_encoded_layer_byte_identical(self):
@@ -98,10 +96,11 @@ class ContentBundleTest(unittest.TestCase):
 
         first = self.collect()
         encoded = load(raw / 'encoded.json')
-        self.assertIn('data/yuanxian/loot_table/blocks/gate.json', encoded)
-        self.assertIn('assets/yuanxian/blockstates/gate.json', encoded)
+        plain = load(raw / 'plain.json')
+        self.assertIn('data/yuanxian/loot_table/blocks/gate.json', plain)
+        self.assertIn('assets/yuanxian/blockstates/gate.json', plain)
         self.assertIn('assets/yuanxian/models/block/gate/shape_0.json', encoded)
-        self.assertTrue(set(load(CONFIG)['catalogs']).issubset(encoded))
+        self.assertIn('data/yuanxian/architecture/catalog.json', plain)
         resources.copy_plain(self.build)
         recipe = target / 'data/yuanxian/recipe/gate.json'
         self.assertEqual(8, load(recipe)['count'])
@@ -121,6 +120,8 @@ class ContentBundleTest(unittest.TestCase):
             self.assertEqual(first, self.collect())
             self.assertIn(path, load(raw / 'plain.json'))
         write(self.source / 'assets/yuanxian/blockstates/gate.json', dict(changed=True))
+        self.assertEqual(first, self.collect())
+        write(self.source / 'assets/yuanxian/models/item/gate.json', dict(changed=True))
         self.assertNotEqual(first, self.collect())
 
     def test_texture_replacement_and_removal_do_not_repack_the_model_groups(self):

@@ -1,5 +1,6 @@
 package com.example.yuanxian.worldplan;
 
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -31,20 +32,17 @@ class SectColumnProfilesTest {
 
     private static Details details() throws Exception {
         var result = new Details(new HashSet<>(), new HashSet<>(), new HashSet<>());
-        try (var source = BuiltinResources.open("data/yuanxian/sect_blueprints/court_components.json.gz");
-             var stream = new GZIPInputStream(source)) {
-            var banks = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonArray();
-            for (var entry : banks) {
-                var bank = entry.getAsJsonObject();
-                var shapes = bank.getAsJsonArray("shapes");
-                String id = bank.get("id").getAsString();
-                for (int shape = 0; shape < shapes.size(); shape++) {
-                    String state = "yuanxian:" + id + "[shape=" + shape + "]";
-                    if (id.startsWith("sect_detail_furniture_")) result.furniture.add(state);
-                    else if (id.startsWith("sect_detail_rug_")) result.rugs.add(state);
-                    else if (shapes.get(shape).getAsJsonObject().get("light").getAsInt() > 0)
-                        result.lamps.add(state);
-                }
+        var banks = ArchitectureCatalog.get().family("sect").getAsJsonArray("banks");
+        for (var entry : banks) {
+            var bank = entry.getAsJsonObject();
+            var shapes = bank.getAsJsonArray("profiles");
+            String id = bank.get("id").getAsString();
+            for (int shape = 0; shape < shapes.size(); shape++) {
+                String state = "yuanxian:" + id + "[shape=" + shape + "]";
+                if (id.startsWith("sect_detail_furniture_")) result.furniture.add(state);
+                else if (id.startsWith("sect_detail_rug_")) result.rugs.add(state);
+                else if (shapes.get(shape).getAsJsonObject().get("light").getAsInt() > 0)
+                    result.lamps.add(state);
             }
         }
         return result;

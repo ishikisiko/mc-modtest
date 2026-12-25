@@ -59,12 +59,17 @@ class PresentationTest(unittest.TestCase):
                 self.assertEqual(expected, info['materials'])
                 for name in info['materials']:
                     self.assertIn(name, lang)
-        self.assertEqual({m['id'] for m in catalog['materials']} - {'manor_survey_stone'}, set(display['materials']))
+        # 公共街材由营造方块表命名，不归入任何一州的府邸用料。
+        town = {m['id']: m['name'] for m in catalog['materials'] if 'pattern' in m}
+        for ident, name in town.items():
+            self.assertEqual(name, lang['block.yuanxian.' + ident])
+        self.assertEqual({m['id'] for m in catalog['materials']} - town.keys() - {'manor_survey_stone'},
+                         set(display['materials']))
 
     def test_real_lingyue_window_is_named_per_state_and_preserves_all_materials(self):
         display = read('src/main/resources/data/yuanxian/lord_manors/presentation.json')
-        bank = display['banks']['manor_lingyue_carved_7']
-        info = bank['profiles'][21]
+        bank = display['banks']['manor_lingyue_carved_1']
+        info = bank['profiles'][13]
         self.assertEqual('lingyue', bank['city'])
         self.assertEqual('manor_part.yuanxian.window', info['name'])
         self.assertEqual(['manor_material.yuanxian.frame', 'manor_material.yuanxian.window', 'manor_material.yuanxian.wood'], info['materials'])

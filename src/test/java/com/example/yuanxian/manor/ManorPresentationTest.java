@@ -21,11 +21,11 @@ class ManorPresentationTest {
         SharedConstants.tryDetectVersion();Bootstrap.bootStrap();
     }
     @Test void realWindowNameComesFromItsShapeAndIncludesEveryMaterial() {
-        var info=ManorPresentation.get().component("manor_lingyue_carved_7",21);
+        var info=ManorPresentation.get().component("manor_lingyue_carved_1",13);
         assertEquals("lingyue",info.city());
         assertEquals("manor_part.yuanxian.window",((TranslatableContents)info.name().getContents()).getKey());
         assertEquals(java.util.List.of("manor_material.yuanxian.frame","manor_material.yuanxian.window","manor_material.yuanxian.wood"),info.materials());
-        assertNotEquals(info.nameKey(),ManorPresentation.get().component("manor_lingyue_carved_7",0).nameKey());
+        assertNotEquals(info.nameKey(),ManorPresentation.get().component("manor_lingyue_carved_1",0).nameKey());
     }
     @Test void everyRegisteredShapeHasAnIndependentTranslatedDescription() throws Exception {
         try(var input=getClass().getResourceAsStream("/assets/yuanxian/lang/zh_cn.json")) {
@@ -36,7 +36,7 @@ class ManorPresentationTest {
                 String name=lang.get(info.nameKey()).getAsString();assertFalse(name.contains("精雕"));assertFalse(name.matches(".*[0-9].*"));
                 assertFalse(info.materials().isEmpty());info.materials().forEach(material -> assertTrue(lang.has(material)));total++;
             }
-            assertEquals(15776,total);
+            assertEquals(ArchitectureCatalog.get().family("lord_manors").getAsJsonArray("banks").size() * 32, total);
         }
     }
     @Test void itemStateSelectionMatchesPlacementAndRejectsInvalidShapeValues() {
@@ -54,6 +54,6 @@ class ManorPresentationTest {
         assertTrue(ManorPresentation.get().describe(net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()).isEmpty());
         assertTrue(ManorPresentation.get().describe(new ItemStack(Items.STICK)).isEmpty());
         assertThrows(IllegalArgumentException.class,() -> ManorPresentation.get().component("unknown",0));
-        assertThrows(IllegalArgumentException.class,() -> ManorPresentation.get().component("manor_lingyue_carved_7",32));
+        assertThrows(IllegalArgumentException.class,() -> ManorPresentation.get().component("manor_lingyue_carved_1",32));
     }
 }

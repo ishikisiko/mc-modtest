@@ -458,7 +458,7 @@ class GroupTest(unittest.TestCase):
             cache = root / 'content.sqlite'
             catalog = 'data/yuanxian/template.json'
             cfg = json.loads(CONFIG.read_bytes())
-            cfg.update(catalogs=[catalog], models_per_group=1, files_per_group=2)
+            cfg.update(files_per_group=2)
             rules.write_bytes(encoded(cfg))
             image = io.BytesIO()
             Image.new('RGBA', (3, 4), 'green').save(image, format='PNG')

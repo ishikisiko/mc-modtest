@@ -1,5 +1,6 @@
 package com.example.yuanxian.resources;
 
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
@@ -29,17 +30,21 @@ class PackedResourcesIntegrationTest {
                 names.add(path);
             }
         }
-        for (var origin : rules.getAsJsonArray("catalogs")) {
-            for (var entry : json(origin.getAsString()).getAsJsonArray("banks")) {
-                String bank = entry.getAsJsonObject().get("id").getAsString();
-                names.add("assets/yuanxian/blockstates/" + bank + ".json");
-                names.add("data/yuanxian/loot_table/blocks/" + bank + ".json");
-            }
+        assertTrue(raw.has(ArchitectureCatalog.PATH));
+        try (var catalog = BuiltinResources.open(ArchitectureCatalog.PATH)) {
+            assertNotNull(catalog);
+            assertEquals(raw.get(ArchitectureCatalog.PATH).getAsString(), PackedResourceStore.sha(catalog.readAllBytes()));
+        }
+        assertFalse(raw.keySet().stream().anyMatch(p -> p.contains("/models/block/") && p.contains("/shape_")));
+        for (String id : ArchitectureCatalog.get().ids()) {
+            assertFalse(raw.has("assets/yuanxian/blockstates/" + id + ".json"));
+            assertFalse(raw.has("assets/yuanxian/models/item/" + id + ".json"));
+            assertFalse(raw.has("data/yuanxian/loot_table/blocks/" + id + ".json"));
         }
         return names;
     }
 
-    @Test void everyActualModelStructureAndLinkedResourceRestoresOriginalBytes() throws Exception {
+    @Test void everyActualModelAndStructureRestoresOriginalBytes() throws Exception {
         var rules = json("yuanxian_packed/rules.json");
         Path inventory = Path.of(System.getProperty("yuanxian.testResourceInventory"));
         try (var store = PackedResourceStore.classpath(); var input = Files.newBufferedReader(inventory)) {
@@ -65,9 +70,6 @@ class PackedResourcesIntegrationTest {
                     if (entry.path().endsWith(".nbt")) {
                         assertEquals(0x1f, value[0] & 255, entry.path());
                         assertEquals(0x8b, value[1] & 255, entry.path());
-                    } else if (entry.path().contains("/models/block/") && entry.path().contains("/shape_")) {
-                        assertTrue(JsonParser.parseString(new String(value, StandardCharsets.UTF_8))
-                                .getAsJsonObject().has("parent"), entry.path());
                     }
                 }
             }

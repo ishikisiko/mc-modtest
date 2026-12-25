@@ -1,49 +1,50 @@
 package com.example.yuanxian.manor;
 
-import com.google.gson.*;
-import java.lang.reflect.Type;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
-import net.minecraft.SharedConstants;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.server.Bootstrap;
-import net.neoforged.fml.loading.LoadingModList;
-import net.neoforged.neoforge.client.model.CompositeModel;
+import com.example.yuanxian.manor.ArchitectureCatalog.Layer;
+import com.example.yuanxian.resources.BuiltinResources;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ManorCompositeModelTest {
-    private static JsonObject resource(String path) throws Exception {
-        try(var stream=com.example.yuanxian.resources.BuiltinResources.open(path)) {
-            assertNotNull(stream,path);
-            return JsonParser.parseString(new String(stream.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
-        }
-    }
-
-    @Test void actualNeoForgeLoaderReadsEveryPackagedMixedMaterialModel() throws Exception {
-        if(LoadingModList.get()==null)LoadingModList.of(List.of(),List.of(),List.of(),List.of(),Map.of());
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
-        JsonDeserializationContext context=new JsonDeserializationContext() {
-            @SuppressWarnings("unchecked")
-            @Override public <T> T deserialize(JsonElement json,Type type) throws JsonParseException {
-                if(type!=BlockModel.class)throw new JsonParseException("Unexpected child model type "+type);
-                return (T)BlockModel.fromString(json.toString());
-            }
-        };
-        int loaded=0;
-        for(var entry:resource("/data/yuanxian/lord_manors/catalog.json").getAsJsonArray("banks")) {
-            var bank=entry.getAsJsonObject();String id=bank.get("id").getAsString();
-            for(int shape=0;shape<bank.getAsJsonArray("profiles").size();shape++) {
-                var json=resource("/assets/yuanxian/models/block/"+id+"/shape_"+shape+".json");
-                if(!json.has("loader"))continue;
-                assertEquals("neoforge:composite",json.get("loader").getAsString());
-                var actual=CompositeModel.Loader.INSTANCE.read(json,context);
-                assertEquals(json.getAsJsonObject("children").keySet(),actual.getConfigurableComponentNames());
-                loaded++;
+    @Test void everyRegisteredModelHasATextureAndEveryMixedWindowKeepsBothLayers() throws Exception {
+        var catalog = ArchitectureCatalog.get();
+        var textures = new HashSet<>(catalog.textures());
+        textures.addAll(catalog.bookTextures());
+        for (var texture : textures) {
+            if (texture.getNamespace().equals("minecraft")) continue;
+            String path = "assets/" + texture.getNamespace() + "/textures/" + texture.getPath() + ".png";
+            try (var stream = BuiltinResources.open(path)) {
+                assertNotNull(stream, path);
+                assertEquals(0x89, stream.read(), path);
             }
         }
-        assertTrue(loaded>0,"必须覆盖真实的混合材质精雕模型");
+        int mixed = 0, glowing = 0, fractional = 0;
+        Set<String> families = new HashSet<>();
+        for (String id : catalog.ids()) {
+            var profiles = catalog.profiles(id);
+            assertEquals(32, profiles.size(), id);
+            if (catalog.mesh(id) != null) continue;
+            for (var profile : profiles) {
+                var layers = EnumSet.noneOf(Layer.class);
+                for (var part : profile.model().parts()) {
+                    var finish = part.finish();
+                    layers.add(finish.layer());
+                    if (finish.light() > 0) glowing++;
+                    if (finish.uv() != null) fractional++;
+                    if (finish.texture().getNamespace().equals("yuanxian"))
+                        families.add(finish.texture().getPath().split("/")[1]);
+                }
+                assertFalse(layers.isEmpty() && profile.books().isEmpty(), id);
+                if (!profile.translucentMaterials().isEmpty() && layers.contains(Layer.TRANSLUCENT)
+                        && layers.contains(Layer.SOLID)) mixed++;
+            }
+        }
+        assertTrue(mixed > 0, "木框与玻璃应使用各自的渲染层");
+        assertTrue(fractional > 0 && glowing > 0, "缺少自定义 UV 或宗门灯罩表面");
+        assertTrue(families.containsAll(Set.of("lord_manors", "qianji", "tianheng", "quarters",
+                "dungeon", "wayside", "sect_courts", "sect_furniture")), families::toString);
     }
 }

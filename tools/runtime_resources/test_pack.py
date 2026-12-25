@@ -11,7 +11,8 @@ import zipfile
 from PIL import Image
 
 from tools.runtime_resources.pack import (CONFIG, decode_records, encode_records, encoded,
-                                         factor_model, pack, png_recompress, restore_model, valid_path)
+                                         pack, png_recompress, valid_path)
+from tools.yxbuild.architecture import Catalog
 from tools.runtime_resources.archive import compact
 from tools.yxbuild.files import sha
 from tools.yxbuild.receipts import checked_entries
@@ -49,26 +50,38 @@ class RuntimeResourcesTest(unittest.TestCase):
             self.assertGreater(compact(hot, cache_path=db, gradle=True)['corrupt'], 0)
             self.assertEqual(cold.read_bytes(), hot.read_bytes())
 
-    def test_geometry_is_shared_across_materials_and_uv_without_changing_bytes(self):
-        a={'parent':'minecraft:block/block','ambientocclusion':False,'textures':{'a':'yuanxian:block/a','particle':'#a'},
-           'elements':[{'from':[0,0,0],'to':[16,16,16],'faces':{'north':{'texture':'#a','uv':[0,0,16,16],'cullface':'north'}}}]}
-        b=json.loads(json.dumps(a));b['textures']={'jade':'yuanxian:block/jade','particle':'#jade'}
-        b['elements'][0]['faces']['north'].update(texture='#jade',uv=[1.25,2.5,14.75,15])
-        ca,pa=factor_model(encoded(a)+b'\n');cb,pb=factor_model(encoded(b)+b'\n')
-        self.assertEqual(ca,cb)
-        self.assertNotEqual(pa,pb)
-        self.assertEqual(restore_model(ca,pa),encoded(a)+b'\n')
-        self.assertEqual(restore_model(cb,pb),encoded(b)+b'\n')
-        b['ambientocclusion']=True
-        self.assertNotEqual(ca,factor_model(encoded(b)+b'\n')[0])
+    def test_materials_glass_and_lettering_reuse_the_same_bounds(self):
+        catalog = Catalog(dict(marker_role="books", textures=["yuanxian:block/book"]))
+        palette = {
+            "wood": dict(opaque=True, texture="yuanxian:block/wood", layer="solid"),
+            "glass": dict(opaque=False, texture="yuanxian:block/glass", layer="translucent"),
+            "sign": dict(opaque=True, texture="yuanxian:block/wood", layer="solid",
+                         sides={"north": "glyph:plaque:灵"}, rotate_top=True)
+        }
+        glyphs = {"glyph:plaque:灵": dict(texture="yuanxian:block/quarters/signs", rect=[8, 8, 64, 64, 160, 80])}
+        box = [0, 0, 4, 16, 16, 12]
+        for role in palette:
+            catalog.model([[*box, role]], palette, glyphs)
+        self.assertEqual([tuple(box)], list(catalog.bounds))
+        wood, glass, sign = catalog.models
+        self.assertEqual(wood[1], glass[1])
+        self.assertNotEqual(wood[2], glass[2])
+        self.assertEqual(3, len(sign[1::2]))
+        self.assertTrue(any(len(f) == 8 and f[-1] == 180 for f in catalog.finishes))
+        self.assertIn((catalog.textures["yuanxian:block/quarters/signs"], "solid", 0, .8, 1.6, 7.2, 14.4, 0),
+                      catalog.finishes)
+        self.assertEqual(catalog.volume([box]), catalog.volume([box, box]))
+        with self.assertRaises(ValueError):
+            catalog.volume([[0, 0, 0, 17, 1, 1]])
 
-    def test_composite_order_and_procedural_book_regions_survive(self):
-        value={'loader':'yuanxian:procedural_books','textures':{'book':'yuanxian:block/book'},'book_regions':[[0,1,2,3,4,5,0,-8]],
-               'base_model':{'loader':'neoforge:composite','children':{'solid':{'elements':[]},'translucent':{'elements':[]}},
-                             'item_render_order':['solid','translucent']}}
-        blob=encoded(value)+b'\n';constants,parameters=factor_model(blob)
-        self.assertEqual(blob,restore_model(constants,parameters))
-        with self.assertRaises(ValueError):restore_model(constants,parameters+[1])
+    def test_book_rows_remain_parameters_and_do_not_create_a_static_mesh(self):
+        catalog = Catalog(dict(marker_role="books", textures=["yuanxian:block/book"]))
+        box = [0, 1, 2, 3, 4, 5]
+        row = dict(boxes=[[*box, "books", 0, -8]], collision=[], occlusion=[], translucent={})
+        catalog.profile(row, {}, {}, None)
+        self.assertEqual([[*box, 0, -8]], row["books"])
+        self.assertEqual([], list(catalog.bases))
+        self.assertEqual([(0,)], list(catalog.models))
 
     def test_binary_roundtrip_and_malformed_lengths(self):
         values=[b'',gzip.compress(b'NBT payload',mtime=0),b'\x00\xff']
@@ -89,28 +102,29 @@ class RuntimeResourcesTest(unittest.TestCase):
         self.assertEqual(fresh,png_recompress(fresh))
         with self.assertRaises(ValueError):png_recompress(blob[:-1])
 
-    def test_build_output_contains_one_geometry_for_two_instances_and_no_expanded_copy(self):
+    def test_catalog_is_stored_once_alongside_regular_grouped_models_and_structures(self):
         with tempfile.TemporaryDirectory()as tmp:
-            root=Path(tmp);cfg=json.loads(CONFIG.read_text());cfg.update(catalogs=['data/yuanxian/catalog.json'],png_recompress=False)
+            root=Path(tmp);cfg=json.loads(CONFIG.read_text());cfg.update(png_recompress=False)
             config=root/'rules.json';config.write_bytes(encoded(cfg))
             def write(name,value):
                 f=root/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(value)
-            write('data/yuanxian/catalog.json',encoded({'banks':[{'id':'sample','profiles':[{},{}]}]}))
-            for i in range(2):write(f'assets/yuanxian/models/block/sample/shape_{i}.json',encoded({'textures':{'all':f'yuanxian:block/{i}'},'elements':[]})+b'\n')
-            for name in ['assets/yuanxian/blockstates/sample.json','assets/yuanxian/models/item/sample.json','data/yuanxian/loot_table/blocks/sample.json']:
-                write(name,b'{}\n')
+            catalog = 'data/yuanxian/architecture/catalog.json'
+            original = encoded(dict(schema=1, families={}))
+            write(catalog, original)
             write('assets/yuanxian/models/equipment/probe.obj',b'mtllib probe.mtl\nv 0 0 0\n')
             write('assets/yuanxian/models/equipment/probe.mtl',b'newmtl material\n')
             write('assets/yuanxian/models/item/other.json',b'{ "parent": "minecraft:item/generated" }\n')
             raw=gzip.compress(b'original structure bytes',mtime=0);write('data/yuanxian/structure/sample.nbt',raw)
             result=pack(root,config_path=config)
-            self.assertEqual(1,result['shared_geometry_templates']);self.assertEqual(2,result['model_instances'])
-            self.assertEqual(9,result['logical_files']);self.assertEqual(3,result['other_model_resources']);self.assertFalse((root/'data/yuanxian/structure/sample.nbt').exists())
+            self.assertEqual(4,result['logical_files'])
+            self.assertEqual(3,result['other_model_resources'])
+            self.assertFalse((root/'data/yuanxian/structure/sample.nbt').exists())
+            self.assertEqual(original, (root/catalog).read_bytes())
             self.assertTrue((root/'yuanxian_packed/manifest.json').exists());self.assertTrue((root/'yuanxian_packed/rules.json').exists())
             from tools.runtime_resources.read import DirectoryResources
             reader=DirectoryResources(root)
             self.assertEqual(raw,reader.read('data/yuanxian/structure/sample.nbt'))
-            self.assertEqual(encoded({'textures':{'all':'yuanxian:block/0'},'elements':[]})+b'\n',reader.read('assets/yuanxian/models/block/sample/shape_0.json'))
+            self.assertNotIn(catalog, reader.entries)
             self.assertEqual(b'mtllib probe.mtl\nv 0 0 0\n',reader.read('assets/yuanxian/models/equipment/probe.obj'))
             self.assertEqual(b'{ "parent": "minecraft:item/generated" }\n',reader.read('assets/yuanxian/models/item/other.json'))
 

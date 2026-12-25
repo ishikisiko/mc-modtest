@@ -43,7 +43,7 @@ class StructuralPackingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             cfg = json.loads(CONFIG.read_text())
-            cfg.update(catalogs=[], png_recompress=False, mesh_parts_group_bytes=50)
+            cfg.update(png_recompress=False, mesh_parts_group_bytes=50)
             config = root/'rules.json'
             config.write_text(json.dumps(cfg))
             family = cfg['shared_mesh_roots'][0] + '/future/'

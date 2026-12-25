@@ -1,48 +1,35 @@
 package com.example.yuanxian.qianji;
 
-import com.google.gson.*;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProceduralBooksResourcesTest {
-    private JsonObject read(String path)throws Exception{
-        try(var in=com.example.yuanxian.resources.BuiltinResources.open(path)){
-            assertNotNull(in,path);return JsonParser.parseString(new String(in.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
-        }
-    }
-    @Test void packagedBookGeometryContainsOnlyRegionsAndSharedAlgorithmParameters()throws Exception {
-        var catalog=read("/data/yuanxian/qianji/components/catalog.json");
-        int procedural=0;var rules=ProceduralBooks.rules();
-        for(var entry:catalog.getAsJsonArray("banks")){
-            var bank=entry.getAsJsonObject();int shape=0;
-            for(var value:bank.getAsJsonArray("profiles")){
-                var profile=value.getAsJsonObject();List<ProceduralBooks.Region> expected=new ArrayList<>();
-                for(var box:profile.getAsJsonArray("boxes")){
-                    var b=box.getAsJsonArray();String role=b.get(6).getAsString();assertFalse(rules.roles().contains(role),"逐本书几何不能回到目录");
-                    if(role.equals(rules.markerRole())){
-                        var a=new JsonArray();for(int i:new int[]{0,1,2,3,4,5,7,8})a.add(b.get(i));
-                        expected.add(ProceduralBooks.Region.fromJson(a));
-                    }
-                }
-                if(!expected.isEmpty()){
-                    var model=read("/assets/yuanxian/models/block/"+bank.get("id").getAsString()+"/shape_"+shape+".json");
-                    assertEquals("yuanxian:procedural_books",model.get("loader").getAsString());
-                    assertTrue(model.has("base_model"));
-                    assertEquals(expected,model.getAsJsonArray("book_regions").asList().stream().map(v->ProceduralBooks.Region.fromJson(v.getAsJsonArray())).toList());
-                    for(var region:expected)for(int seed=0;seed<rules.patterns();seed++)for(var b:ProceduralBooks.generate(region,seed,rules)){
-                        assertTrue(b.x0()>=region.x0()&&b.x1()<=region.x1());
-                        assertTrue(b.y0()>=region.y0()&&b.y1()<=region.y1());
-                        assertTrue(b.z0()>=region.z0()&&b.z1()<=region.z1());
-                    }
+    @Test void packagedBookGeometryContainsOnlyRegionsAndSharedAlgorithmParameters() {
+        var catalog = ArchitectureCatalog.get();
+        var rules = ProceduralBooks.rules();
+        int procedural = 0;
+        assertEquals(rules.roles().size(), catalog.bookTextures().size());
+        for (int i = 0; i < rules.roles().size(); i++)
+            assertEquals("yuanxian:block/qianji/qianji_" + rules.roles().get(i), catalog.bookTextures().get(i).toString());
+        for (var bank : QianjiCatalog.get().banks) {
+            for (int i = 0; i < bank.profiles().size(); i++) {
+                var profile = bank.profile(i);
+                for (var part : profile.model().parts())
+                    assertFalse(catalog.bookTextures().contains(part.finish().texture()), "目录不能展开逐本书的面");
+                assertEquals(!profile.books().isEmpty(), bank.bookcases().containsKey(i));
+                for (var region : profile.books()) {
                     procedural++;
+                    for (int seed = 0; seed < rules.patterns(); seed++)
+                        for (var b : ProceduralBooks.generate(region, seed, rules)) {
+                            assertTrue(b.x0() >= region.x0() && b.x1() <= region.x1());
+                            assertTrue(b.y0() >= region.y0() && b.y1() <= region.y1());
+                            assertTrue(b.z0() >= region.z0() && b.z1() <= region.z1());
+                        }
                 }
-                shape++;
             }
         }
-        assertTrue(procedural>0,"必须覆盖实际总舵书架");
-        assertTrue(catalog.getAsJsonArray("materials").asList().stream().map(JsonElement::getAsJsonObject)
-                .noneMatch(v->v.get("role").getAsString().equals(rules.markerRole())),"排列区域不能注册成独立材料方块");
+        assertTrue(procedural > 0, "必须覆盖实际总舵书架");
+        assertTrue(QianjiCatalog.get().materials.stream().noneMatch(m -> m.role().equals(rules.markerRole())));
     }
 }

@@ -1,6 +1,6 @@
 package com.example.yuanxian.qianji;
 
-import com.google.gson.JsonParser;
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import java.util.*;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.*;
@@ -15,8 +15,8 @@ class ProceduralBookcaseOutlineTest {
     @Test void serverSelectionMatchesTheGeneratedBooksInAllFourDirections(){
         if(LoadingModList.get()==null)LoadingModList.of(List.of(),List.of(),List.of(),List.of(),Map.of());
         SharedConstants.tryDetectVersion();Bootstrap.bootStrap();
-        var outline=new ProceduralBookcaseOutline(JsonParser.parseString("{\"boxes\":[[0,0,0,16,14,7,\"procedural_books\",0,0]]}").getAsJsonObject());
         var region=new ProceduralBooks.Region(0,0,0,16,14,7,0,0);var rules=ProceduralBooks.rules();
+        var outline = new ProceduralBookcaseOutline(new ArchitectureCatalog.Volume(List.of()), List.of(region));
         Direction[] directions={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
         for(int turn=0;turn<4;turn++)for(int x=-2;x<3;x++){
             var pos=new BlockPos(x,24,7);var actual=outline.shape(directions[turn],pos);

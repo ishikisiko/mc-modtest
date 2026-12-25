@@ -19,7 +19,7 @@ class TownSurfaceAssetsTest {
     @Test void everyTownMaterialClosesItemTextureLootAndDirectionalStateResources() throws Exception {
         int total=0,directional=0;
         var language=json("/assets/yuanxian/lang/zh_cn.json");
-        for(var element:json("/data/yuanxian/lord_manors/catalog.json").getAsJsonArray("materials")) {
+        for(var element:ArchitectureCatalog.get().family("lord_manors").getAsJsonArray("materials")) {
             var material=element.getAsJsonObject();if(!material.has("pattern"))continue;
             var id=material.get("id").getAsString();var root="/assets/yuanxian/";
             assertEquals(material.get("name").getAsString(),language.get("block.yuanxian."+id).getAsString());

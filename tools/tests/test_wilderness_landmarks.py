@@ -139,12 +139,16 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
                 self.assertFalse(flooded and kind != "wet")
                 self.assertEqual(self.banks[ident]["waterlogged"], kind == "wet")
                 self.assertLess(int(shape), 32)
+                bank = self.banks[ident]
+                for box in bank["profiles"][int(shape)]["boxes"]:
+                    texture = bank["palette"][box[6]]["texture"].split(":")[1]
+                    self.assertIn(f"assets/yuanxian/textures/{texture}.png", self.resources)
             else:
                 ident = state.split(":")[1]
                 self.assertIn(ident, solids)
             for path in (f"assets/yuanxian/blockstates/{ident}.json", f"assets/yuanxian/models/item/{ident}.json",
                          f"data/yuanxian/loot_table/blocks/{ident}.json"):
-                self.assertIn(path, self.resources)
+                self.assertEqual(path in self.resources, ident in solids, path)
         self.assertEqual({len(b["profiles"]) for b in self.banks.values()}, {32})
 
     def test_carving_keeps_every_drawn_sixteenth(self):

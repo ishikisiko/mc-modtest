@@ -1,11 +1,13 @@
 package com.example.yuanxian.resources;
 
 import com.google.gson.*;
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.zip.GZIPOutputStream;
+import net.minecraft.server.packs.PackType;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,20 +34,26 @@ class PackedResourceStoreTest {
         for(String k:List.of("max_entries","max_file_bytes","max_group_bytes","max_manifest_bytes","cache_bytes","cache_groups"))limits.add(k,config.get(k));
         var manifest=new JsonObject();manifest.add("schema",config.get("schema"));manifest.addProperty("namespace","yuanxian");manifest.add("limits",limits);
         var chunks=new JsonArray();Map<String,byte[]> files=new HashMap<>();
-        List<byte[]> raw=new ArrayList<>();
-        var parameters=List.of("{\"a\":\"yuanxian:block/a\"}","[]");
-        raw.add(GSON.toJson(List.of(List.of(0,parameters))).getBytes(StandardCharsets.UTF_8));
-        raw.add(GSON.toJson(List.of(List.of("{\"textures\":",",\"elements\":","}\n"))).getBytes(StandardCharsets.UTF_8));
-        var binary=new ByteArrayOutputStream();try(var out=new DataOutputStream(binary)){
-            out.writeInt(0x4d565242);out.writeByte(1);out.writeInt(1);out.writeInt(3);out.write(new byte[]{1,2,3});
+        var entries = new JsonArray();
+        for (var entry : List.of(Map.entry(MODEL, MODEL_BYTES), Map.entry(NBT, new byte[]{1, 2, 3}))) {
+            int index = chunks.size();
+            var binary = new ByteArrayOutputStream();
+            byte[] value = entry.getValue();
+            try (var out = new DataOutputStream(binary)) {
+                out.writeInt(0x4d565242);
+                out.writeByte(1);
+                out.writeInt(1);
+                out.writeInt(value.length);
+                out.write(value);
+            }
+            String path = "yuanxian_packed/" + index + ".gz";
+            byte[] packed = gzip(binary.toByteArray());
+            files.put(path, packed);
+            chunks.add(GSON.toJsonTree(List.of(path, "bytes", binary.size(), PackedResourceStore.sha(packed), 1)));
+            entries.add(GSON.toJsonTree(List.of(entry.getKey(), index, 0, PackedResourceStore.sha(value), value.length)));
         }
-        raw.add(binary.toByteArray());
-        for(int i=0;i<3;i++){
-            String path="yuanxian_packed/"+i+".gz";byte[] packed=gzip(raw.get(i));files.put(path,packed);
-            chunks.add(GSON.toJsonTree(List.of(path,List.of("models","templates","bytes").get(i),raw.get(i).length,PackedResourceStore.sha(packed),1)));
-        }
-        manifest.add("chunks",chunks);manifest.add("templates",GSON.toJsonTree(List.of(List.of(1,0))));
-        manifest.add("entries",GSON.toJsonTree(List.of(List.of(MODEL,0,0,PackedResourceStore.sha(MODEL_BYTES),MODEL_BYTES.length),List.of(NBT,2,0,PackedResourceStore.sha(new byte[]{1,2,3}),3))));
+        manifest.add("chunks", chunks);
+        manifest.add("entries", entries);
         files.put("yuanxian_packed/rules.json",GSON.toJson(config).getBytes(StandardCharsets.UTF_8));return new Fixture(files,manifest);
     }
     @Test void restoresGeometryAndBinaryWithBoundedCacheAndClose()throws Exception{
@@ -77,6 +85,45 @@ class PackedResourceStoreTest {
             assertTrue(store.stats().get("cached_groups")<=1);
         }
     }
+    private static JsonObject json(ComponentResources resources, String path) throws IOException {
+        var entry = resources.get(path);
+        assertNotNull(entry, path);
+        try (var in = new InputStreamReader(entry.get(), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(in).getAsJsonObject();
+        }
+    }
+
+    @Test void virtualEntrypointsCoverEveryGroupAndDoNotCreateItemsForSectDetails() throws Exception {
+        var catalog = ArchitectureCatalog.get();
+        var client = ComponentResources.of(PackType.CLIENT_RESOURCES);
+        var server = ComponentResources.of(PackType.SERVER_DATA);
+        for (String id : catalog.ids()) {
+            String state = "blockstates/" + id + ".json";
+            String block = "models/block/" + id + ".json";
+            String item = "models/item/" + id + ".json";
+            String drop = "loot_table/blocks/" + id + ".json";
+            String ref = json(client, state).getAsJsonObject("variants").getAsJsonObject("").get("model").getAsString();
+            assertNull(server.get(state));
+            assertNull(client.get(drop));
+            if (catalog.mesh(id) == null) {
+                assertEquals("yuanxian:block/" + id, ref);
+                var definition = json(client, block);
+                assertEquals("yuanxian:architecture", definition.get("loader").getAsString());
+                assertEquals(id, definition.get("bank").getAsString());
+            } else assertEquals(catalog.mesh(id), ref);
+            if (catalog.fixed(id)) {
+                assertNull(client.get(item));
+                assertNull(server.get(drop));
+            } else {
+                assertEquals(ref, json(client, item).get("parent").getAsString());
+                var entry = json(server, drop).getAsJsonArray("pools").get(0).getAsJsonObject()
+                        .getAsJsonArray("entries").get(0).getAsJsonObject();
+                assertEquals("minecraft:dynamic", entry.get("type").getAsString());
+                assertEquals(com.example.yuanxian.manor.ArchitecturalComponent.DROP.toString(), entry.get("name").getAsString());
+            }
+        }
+    }
+
     @Test void standardPackEnumerationOverridesAndReloadKeepTheirMeaning()throws Exception{
         net.minecraft.SharedConstants.tryDetectVersion();
         var type=net.minecraft.server.packs.PackType.CLIENT_RESOURCES;
@@ -86,7 +133,15 @@ class PackedResourceStoreTest {
             var id=net.minecraft.resources.ResourceLocation.parse("yuanxian:models/block/test.json");
             Map<net.minecraft.resources.ResourceLocation,net.minecraft.server.packs.resources.IoSupplier<InputStream>> listed=new HashMap<>();
             pack.listResources(type,"yuanxian","models",listed::put);
-            assertEquals(Set.of(id),listed.keySet());assertArrayEquals(MODEL_BYTES,listed.get(id).get().readAllBytes());
+            var catalog = ArchitectureCatalog.get();
+            int expected = 1;
+            for (String name : catalog.ids()) {
+                if (catalog.mesh(name) == null) expected++;
+                if (!catalog.fixed(name)) expected++;
+            }
+            assertEquals(expected, listed.size());
+            assertTrue(listed.keySet().stream().noneMatch(key -> key.getPath().contains("/shape_")));
+            assertArrayEquals(MODEL_BYTES,listed.get(id).get().readAllBytes());
             assertNull(pack.getResource(net.minecraft.server.packs.PackType.SERVER_DATA,id));
             var manager=new net.minecraft.server.packs.resources.FallbackResourceManager(type,"yuanxian");manager.push(pack);
             assertArrayEquals(MODEL_BYTES,manager.getResource(id).orElseThrow().open().readAllBytes());

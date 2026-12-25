@@ -62,6 +62,8 @@ public final class ArchitectureCatalog {
             this.boxes = List.copyOf(boxes);
         }
 
+        public boolean isEmpty() { return boxes.isEmpty(); }
+
         public VoxelShape shape(Direction facing) {
             int turn = ManorCatalog.turn(facing);
             var value = cache.get(turn);
@@ -153,7 +155,7 @@ public final class ArchitectureCatalog {
             glass.put(entry.getKey(), volumes.get(index(entry.getValue())));
         var books = rows(row, "books", ProceduralBooks.Region::fromJson);
         var model = mesh ? null : models.get(index(row.remove("model")));
-        if (books.size() > 32 || books.isEmpty() && (outline.boxes.isEmpty() || !mesh && model.parts().isEmpty()))
+        if (books.size() > 32 || books.isEmpty() && (outline.isEmpty() || !mesh && model.parts().isEmpty()))
             throw new IllegalArgumentException("构件缺少体积、可见面或书架区域过多");
         return new ManorCatalog.Profile(outline, collision, occlusion, Map.copyOf(glass), model, books);
     }

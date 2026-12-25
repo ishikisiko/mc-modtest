@@ -30,8 +30,8 @@ class ManorGlassModelTest {
         SharedConstants.tryDetectVersion();Bootstrap.bootStrap();
     }
     private static ManorCatalog.Profile window(){
-        var bank=ManorCatalog.get().banks.stream().filter(b->b.id().equals("manor_lingyue_carved_7")).findFirst().orElseThrow();
-        return bank.profile(21);
+        var bank=ManorCatalog.get().banks.stream().filter(b->b.id().equals("manor_lingyue_carved_1")).findFirst().orElseThrow();
+        return bank.profile(13);
     }
     private static List<ManorQuadClipper.Rect> mask(ManorCatalog.Profile profile,Direction face,String material){
         Direction inward=face.getOpposite();
@@ -103,8 +103,8 @@ class ManorGlassModelTest {
             @Override public TextureAtlasSprite getParticleIcon(){return null;}
             @Override public ItemOverrides getOverrides(){return ItemOverrides.EMPTY;}
         };
-        var id=ResourceLocation.fromNamespaceAndPath("yuanxian","manor_lingyue_carved_7");
-        var world=new ModelResourceLocation(id,"facing=north,shape=21");var item=new ModelResourceLocation(id,"inventory");
+        var id=ResourceLocation.fromNamespaceAndPath("yuanxian","manor_lingyue_carved_1");
+        var world=new ModelResourceLocation(id,"facing=north,shape=13");var item=new ModelResourceLocation(id,"inventory");
         var other=new ModelResourceLocation(ResourceLocation.withDefaultNamespace("stone"),"");
         Map<ModelResourceLocation,BakedModel> models=new HashMap<>(Map.of(world,original,item,original,other,original));
         assertEquals(EventBusSubscriber.Bus.MOD,ManorModelEvents.class.getAnnotation(EventBusSubscriber.class).bus());

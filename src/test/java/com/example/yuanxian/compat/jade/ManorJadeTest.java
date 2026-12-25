@@ -24,19 +24,19 @@ class ManorJadeTest {
         SharedConstants.tryDetectVersion();Bootstrap.bootStrap();
     }
     @Test void defaultHintShowsTheSemanticNameAndOnlyAnAvailableLocation() {
-        var info=ManorPresentation.get().component("manor_lingyue_carved_7",21);
-        var alone=ManorJadeProvider.hint(info,Optional.empty(),false,false,21);
+        var info=ManorPresentation.get().component("manor_lingyue_carved_1",13);
+        var alone=ManorJadeProvider.hint(info,Optional.empty(),false,false,13);
         assertEquals("manor_part.yuanxian.window",((TranslatableContents)alone.title().getContents()).getKey());
         assertTrue(alone.lines().isEmpty());
-        var owned=ManorJadeProvider.hint(info,Optional.of(new ManorLocation.Name("灵岳·镇岳城主府",false)),false,false,21);
+        var owned=ManorJadeProvider.hint(info,Optional.of(new ManorLocation.Name("灵岳·镇岳城主府",false)),false,false,13);
         assertEquals(List.of("灵岳·镇岳城主府"),owned.lines().stream().map(c->c.getString()).toList());
     }
     @Test void materialsAndStyleRequireDetailsAndShapeNumbersRequireDebug() {
-        var info=ManorPresentation.get().component("manor_lingyue_carved_7",21);
-        var detailed=ManorJadeProvider.hint(info,Optional.empty(),true,false,21);
+        var info=ManorPresentation.get().component("manor_lingyue_carved_1",13);
+        var detailed=ManorJadeProvider.hint(info,Optional.empty(),true,false,13);
         assertEquals(List.of("tooltip.yuanxian.manor_materials","tooltip.yuanxian.manor_style"),
                 detailed.lines().stream().map(c->((TranslatableContents)c.getContents()).getKey()).toList());
-        var debug=ManorJadeProvider.hint(info,Optional.empty(),false,true,21);
+        var debug=ManorJadeProvider.hint(info,Optional.empty(),false,true,13);
         assertEquals("tooltip.yuanxian.manor_debug",((TranslatableContents)debug.lines().getFirst().getContents()).getKey());
     }
     @Test void cachedServerLocationCannotLeakAcrossPositionsDimensionsOrBlockStates() {
