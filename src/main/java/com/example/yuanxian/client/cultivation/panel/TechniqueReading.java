@@ -26,7 +26,7 @@ import static com.example.yuanxian.client.cultivation.panel.CultivationInkTheme.
 /** 同一本功法在货单、背包、任务和已学列表中共用的读数。 */
 record TechniqueReading(String title, String kind, String status, int statusColor, List<Line> lines) {
     record Line(String text, int color) {}
-    enum Source { CATALOGUE, MANUAL, FRAGMENT }
+    enum Source { CATALOGUE, MANUAL, FRAGMENT, OPEN_ATLAS }
 
     static TechniqueReading read(PanelContext c, ResourceLocation id, TechniqueDefinition d, Source source,
                                  int comprehension, boolean expanded) {
@@ -40,7 +40,7 @@ record TechniqueReading(String title, String kind, String status, int statusColo
         var status = status(c, id, d);
         var lines = new ArrayList<Line>();
         String brief = PanelAssets.brief(id);
-        if (!brief.isBlank()) lines.add(new Line(brief, INK));
+        if (source != Source.OPEN_ATLAS && !brief.isBlank()) lines.add(new Line(brief, INK));
         var effects = new ArrayList<Component>();
         TechniqueTiles.effects(effects, c, id, d, progress, profile == null
                 ? d.requirements().minimumRealm().orElse(null) : profile.realmId());

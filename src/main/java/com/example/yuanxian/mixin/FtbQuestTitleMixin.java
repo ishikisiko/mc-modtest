@@ -79,6 +79,7 @@ abstract class FtbQuestTitleMixin {
         double mx = mc.mouseHandler.xpos() * graphics.guiWidth() / window.getScreenWidth();
         double my = mc.mouseHandler.ypos() * graphics.guiHeight() / window.getScreenHeight();
         if (mx >= x + 3 && mx < x + width - 32 && my >= y + 2 && my < y + 17)
-            TechniquePreview.quest(yuanxian$viewed.yuanxian$questIcon(), yuanxian$viewed.yuanxian$questTags());
+            TechniquePreview.questTitle(graphics, yuanxian$viewed.yuanxian$questIcon(), yuanxian$viewed.yuanxian$questTags(),
+                    (int) mx, (int) my, x + width, yuanxian$height > 0);
     }
 }

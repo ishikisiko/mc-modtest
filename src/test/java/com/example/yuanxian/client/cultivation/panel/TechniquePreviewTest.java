@@ -29,11 +29,13 @@ class TechniquePreviewTest {
     @Test void fullHeightCardKeepsThePointerAndWindowEdgesClear() {
         for (int width : List.of(320, 427, 480, 640, 960)) {
             int height = Math.max(240, width * 9 / 16);
-            for (int x = 0; x < width; x++) {
-                var position = TechniquePreview.place(width, height, x, height - 1, height - 8);
-                assertTrue(position.x() >= 4 && position.x() + position.width() <= width - 4);
-                assertTrue(x < position.x() || x >= position.x() + position.width());
-                assertEquals(4, position.y());
+            for (var source : TechniqueReading.Source.values()) {
+                for (int x = 0; x < width; x++) {
+                    var position = TechniquePreview.place(width, height, x, height - 1, height - 8, source);
+                    assertTrue(position.x() >= 4 && position.x() + position.width() <= width - 4);
+                    assertTrue(x < position.x() || x >= position.x() + position.width());
+                    assertEquals(4, position.y());
+                }
             }
         }
     }
