@@ -111,10 +111,19 @@ def outputs():
     for group in ('categories','navigation'):
         for name in style[group]:
             stem = ('category_' if group=='categories' else 'nav_')+name
-            result[base/f'{stem}.png'] = png(symbol(name,category_size))
+            if stem == 'nav_handbook':
+                original = SOURCE / 'source' / 'nav_handbook.png'
+                with Image.open(original) as image:
+                    if image.mode != 'RGBA' or image.size != (category_size, category_size):
+                        raise ValueError('手册入口须使用原尺寸的透明图标')
+                result[base/original.name] = original.read_bytes()
+            else:
+                result[base/f'{stem}.png'] = png(symbol(name,category_size))
             runtime[group][name] = f'yuanxian:textures/gui/cultivation/panel/{stem}.png'
     for path in list(result):
-        result[Path(str(path)+'.mcmeta')] = b'{"texture":{"blur":true,"clamp":true}}\n'
+        # 手册入口沿用原来的像素采样，其余水墨图标启用平滑过滤。
+        texture = dict(blur=path.stem != 'nav_handbook', clamp=True)
+        result[Path(str(path)+'.mcmeta')] = (json.dumps({'texture': texture}, separators=(',', ':')) + '\n').encode()
     result[ASSETS/'cultivation_panel.json'] = (json.dumps(runtime,ensure_ascii=False,indent=2)+'\n').encode()
     return result
 

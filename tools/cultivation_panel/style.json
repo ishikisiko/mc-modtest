@@ -17,5 +17,5 @@
     "yuanxian:jingang_zhen": "jingang_zhen"
   },
   "categories": ["core", "active", "movement", "body", "unknown"],
-  "navigation": ["profile", "meditation", "techniques", "skills", "world", "fates", "crafting", "alchemy", "forging"]
+  "navigation": ["profile", "meditation", "techniques", "skills", "world", "handbook", "fates", "crafting", "alchemy", "forging"]
 }
