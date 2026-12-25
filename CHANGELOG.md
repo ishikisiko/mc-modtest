@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.238.1
+
+- 赭溪望兽台、石莲浮屠、松崖浮屠、松台观云亭、板根雨帘屋和冰封旧渡改用原版生成的整棵树。望兽台的橡树移到右岸，左边的认兽板前留空。板根雨帘屋用丛林木把树根接到竹台。
+- 林溪歇脚棚和山神庙各留一小捆劈柴，去掉歇脚棚檐下悬空的木条和悬根索台下方的装饰垂根。
+
 ## 0.238.0
 
 - 新世界的东荒栎冠水洼有栎冠树屋，沿树干登上木台后可以在屋里用草铺过夜。北原镜冰洼地有冰封旧渡，从船侧破口可以进入冰面下的船舱。西漠盐镜荒盆有盐壳商车。

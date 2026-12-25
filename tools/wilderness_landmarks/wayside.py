@@ -2,7 +2,7 @@
 from math import cos, pi, sin
 
 from .geometry import Model
-from .joinery import (PX, boards, brace, coursed, firewood, glyph, jar, lantern, line, lobes, pole, ribbon, seat, stroke, table, thatch)
+from .joinery import (PX, boards, brace, coursed, firewood, glyph, jar, lantern, line, pole, ribbon, seat, stroke, table, thatch)
 from .pavilions import beam, bear_roof, octagon, rail, rocks, roof, steps
 from .towers import flight, stair_posts
 
@@ -116,10 +116,6 @@ def creek_rest():
         return fall+.22*end*edge
     roof(m, (2, 0), (18, 17), cover, CREEK_TILE, "z")
     ridge(m, 2.1875, 5.1875, 10.8125, 5.6875, 5.125, "ink_tile_deep", "slate")
-    for i in range(10):
-        x = 2.25+i*.9375
-        for a, b, low in ((7.375, 8.3125, cover(x, 8.25)), (.1875, 1.0, cover(x, .25))):
-            m.part(x, low-.4375, a, x+.125, low-.3125, b, "wood_trim", True)
     bear_roof(m, ((xl, zb), (xr, zb), (xl, zf), (xr, zf)), 3.5, "wood_trim")
 
     # 背墙半截板、半截直棂，里侧一条货架。
@@ -162,11 +158,8 @@ def creek_rest():
         m.part(9.4375, 2.6875, z, 9.5, 2.875, z+.0625, "rope")
         m.part(9.375, 2.1875, z-.0625, 9.5625, 2.6875, z+.125, mat)
         m.part(9.3125, 2.0625, z-.125, 9.625, 2.25, z+.1875, mat)
-    # 屋侧柴垛和茶幌。
-    firewood(m, 10.0625, 2.5, 10.75, 5.5, 0, 1.25)
-    for z in (2.375, 5.5):
-        m.part(10.125, 0, z, 10.25, 1.5, z+.125, "cedar")
-        m.part(10.5625, 0, z, 10.6875, 1.5, z+.125, "cedar")
+    # 五根柴靠墙角顺栏放，切口朝向两端。
+    firewood(m, 10, 2.0625, 10.9375, 2.9375, 0, .625, along="z")
     pole(m, 9.75, 8.25, 0, 3.125, .09, "cedar", "mossstone")
     m.part(8.75, 2.875, 8.1875, 9.9375, 2.9375, 8.3125, "cedar")
     m.part(8.8125, 1.3125, 8.21875, 9.5, 2.875, 8.28125, "linen")
@@ -181,10 +174,10 @@ def creek_rest():
 
 
 def creek_lookout():
-    m = Model(12, 11, 4)
+    m = Model(15, 11, 4)
     floor = lambda x, z: -2 if z < 2+x//5 else (-1 if z < 4+x//7 else 0)
     m.ground("ochre", floor)
-    m.water(0, 0, 12, 5, -2, 0)
+    m.water(0, 0, m.w, 6, -2, 0)
     # 溪岸一侧架空，木柱落在毛石脚上。
     xs, zf, zb = (2.5, 6.0, 9.5), 3.5, 8.5
     for x in xs:
@@ -255,12 +248,8 @@ def creek_lookout():
     seat(m, 4.75, 3.9375, 7.25, 4.3125, 2, "oak", "cedar")
     jar(m, 9.15, 8.2, 2, .2, .45, "fired_clay", "linen")
 
-    # 树和台子分开生，枝叶从左后方探过来。
-    for box in ((.8125, -.25, 8.0625, 1.8125, 2.5, 9.0625), (.875, 2.5, 7.875, 1.75, 4.75, 8.75), (1.0, 4.75, 7.625, 1.75, 6.25, 8.375),
-                (1.625, 4.5, 7.8125, 2.6875, 5.0625, 8.3125), (.5625, -.25, 8.375, .8125, .75, 8.9375), (1.8125, -.25, 8.25, 2.1875, .5625, 8.8125),
-                (1.125, -.25, 9.0625, 1.625, .6875, 9.4375)):
-        m.part(*box, "bark")
-    lobes(m, ((1.2, 6.9, 7.9, 2.2, 1.5, 2.2), (2.9, 5.9, 8.3, 1.6, 1.0, 1.4), (.9, 5.8, 9.3, 1.5, 1.1, 1.6)), (0, 5, 5, 11), ("leaf", "yellow_leaf"), 5)
+    # 橡树种在右侧岸上，台阶左边的认兽板前留空。
+    m.native_tree(12, 8, "donghuang_4")
     rocks(m, [(4, -1, 2, "red_rock", .7), (0, -1, 3, "red_rock", .8), (10, -1, 4, "red_rock", 1.0), (10, 0, 8, "red_rock", 1.3), (3, 0, 10, "red_rock", .5)])
     m.approach(6.5, .5, 10.66)
     return m
@@ -360,10 +349,6 @@ def root_cable():
     for z in (9.5, 14.5):
         for y in (18.4375, 18.875):
             m.part(.6875, y, z-.0625, 1.3125, y+.125, z+.0625, "cedar")
-    # 崖上垂下的老根缠着上站石脚。
-    for x, z, y0 in ((.35, 9.2, 13.0), (.9, 14.8, 12.4), (.3, 12.9, 12.8)):
-        line(m, (x, 16.8, z), (x+.15, y0, z), .1875, "bark")
-        line(m, (x+.1, 15.2, z), (x+.5, y0+.7, z+.12), .125, "bark")
     m.room(13, 0, 3, 16, 3, 7)
     m.room(0, 18, 10, 2, 21, 14)
     m.approach(1, 18, 12)

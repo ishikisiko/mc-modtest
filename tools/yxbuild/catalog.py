@@ -107,7 +107,7 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
             JOBS[owner]['scipy'] = packages.version('scipy')
         except packages.PackageNotFoundError:
             JOBS[owner]['scipy'] = 'missing'
-    if owner in ('lord_manors', 'capital_facilities') or owner.startswith('city_'):
+    if owner in ('lord_manors', 'capital_facilities', 'capital_world') or owner.startswith('city_'):
         # native_trees.engine_versions 仅核对游戏和加载器的版本；模组发版不改变树形。
         properties = (ROOT / 'gradle.properties').read_text().splitlines()
         JOBS[owner]['engine'] = [s for s in properties if s.startswith(('minecraft_version=', 'neo_version='))]

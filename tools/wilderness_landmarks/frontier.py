@@ -280,6 +280,9 @@ def icebound_ferry():
                 drift = z == 3 and roll(x, z) < .5 or x+z > 25 or x == 0 and z > 10
                 for y in range(-3, 0):
                     m.earth[x, y, z] = "snow_block" if y == -1 and drift else "packed_ice"
+    # 雪岸包住树脚的种植土。
+    for x in (12, 13, 14):
+        m.earth[x, 0, 3] = "snow_block"
     along = lambda x: (x-1.5)/13.5
     clamp = lambda v: max(0, min(1, v))
 
@@ -512,14 +515,14 @@ def icebound_ferry():
     glyph(m, "渡", 1.53, 2.25, 1.72, "black_wood")
     m.part(.5625, 3.5, 1.15, 3.1875, 3.625, 2.05, "cedar")
     m.part(.625, 3.625, 1.2, 3.125, 3.8125, 2.0, "snow")
-    # 背坡一棵压雪的松，全用原版云杉。
     give_way(m)
-    for y in range(1, 6):
-        m.fix("spruce_log[axis=y]", 13, y, 1)
-    crown = [(x, y, z) for y, r in ((3, 2), (4, 1), (5, 1), (6, 0)) for x in range(13-r, 14+r) for z in range(max(0, 1-r), 2+r)
-             if abs(x-13)+abs(z-1) <= r+(r > 1)]
-    grow(m, "spruce_leaves[persistent=true]", crown)
-    grow(m, "snow[layers=2]", [(x, y+1, z) for x, y, z in crown])
+    # 背坡的云杉只在每列最高的树叶上积雪。
+    m.native_tree(13, 2, "beiyuan_6")
+    crown = {}
+    for (x, y, z), state in m.fixed.items():
+        if state.startswith("minecraft:spruce_leaves["):
+            crown[x, z] = max(y, crown.get((x, z), y))
+    grow(m, "snow[layers=2]", [(x, y+1, z) for (x, z), y in crown.items()])
     grow(m, "stone", [(0, 1, 0), (9, 1, 0)])
     grow(m, "stone_slab", [(1, 1, 0), (15, 0, 12), (0, 0, 12)])
     grow(m, "snow[layers=2]", [(0, 2, 0), (9, 2, 0), (10, 1, 0)])

@@ -1,5 +1,8 @@
 """野外小结构的作者几何。构件以 1/16 格为最小单位，和游戏模型的像素一一对应。"""
+from functools import cache
 from math import floor
+
+from tools.lord_manors import native_trees
 
 PALETTE = {
     # material name: base colour, 16px surface pattern
@@ -107,6 +110,19 @@ GROUND = {
     "rainforest": ("stone", "dirt", "grass_block", ("moss_block", "grass_block", "podzol")),
     "crystal_rift": ("tuff", "smooth_basalt", "tuff", ("smooth_basalt", "calcite", "smooth_basalt")),
 }
+
+
+@cache
+def tree_samples():
+    """复用原版 Feature 的实采结果。每座庭院的树按树根分开，保留种植土和原始叶距。"""
+    shapes = {}
+    for garden in native_trees.load()["cities"].values():
+        roots = {tuple(tree["root"]): tree["id"] for tree in garden["trees"]}
+        for (x, y, z), state in garden["blocks"]:
+            root = min(roots, key=lambda p: (p[0]-x)**2 + (p[2]-z)**2)
+            rx, ry, rz = root
+            shapes.setdefault(roots[root], {})[x-rx, y-ry, z-rz] = state
+    return shapes
 
 
 class Model:
@@ -298,12 +314,13 @@ class Model:
                 self.part(x + ox - .16, y + length, z + oz - .15,
                           x + ox + .16, y + length + .18, z + oz + .15, bloom)
 
-    def tree(self, x, z, y, height, leafy="broadleaf", timber="bark", extent=2, lean=1):
-        self.fill(x, y, z, x + 1, y + height, z + 1, timber)
-        self.fill(x, y + height - 2, z, x + 1 + lean, y + height - 1, z + 1, timber)
-        for dy, r in ((-1, extent - 1), (0, extent), (1, extent - 1), (2, 0)):
-            cx = x + lean
-            for iz in range(z - r, z + r + 1):
-                for ix in range(cx - r, cx + r + 1):
-                    if abs(ix - cx) + abs(iz - z) <= r + 1 and 0 <= ix < self.w and 0 <= iz < self.d:
-                        self.cell(ix, y + height + dy, iz, leafy, cut=True)
+    def native_tree(self, x, z, sample):
+        """根部落在地表，整株作为原版方块参与切片时的占位检查。"""
+        ground = max((b for a, b, c in self.earth if a == x and c == z), default=None)
+        if ground is None:
+            raise ValueError(("树根下没有地面", sample, x, z))
+        for (dx, dy, dz), state in tree_samples()[sample].items():
+            pos = x+dx, ground+1+dy, z+dz
+            if pos in self.pools or dy >= 0 and pos in self.earth:
+                raise ValueError(("树木与水面或坡地重叠", sample, pos))
+            self.fix(state, *pos)

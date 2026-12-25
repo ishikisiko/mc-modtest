@@ -185,17 +185,17 @@ def wooden_brackets(m, cx, cz, r, corner, y, cut_half):
 
 
 def wood_pagoda():
-    m = Model(16, 15, 33)
+    m = Model(16, 16, 33)
     cx, cz = 7.75, 7.0
     def land(x,z):
         if x<=1 and z<=3: return 2
         if z<=1 or x<=1 and z<=7 or x>=14 and z<=3: return 1
+        if x>=13 and z>=13: return 1
         return 0
     m.ground("cliff", land, bottom=-3)
-    for x,z,h in ((0,1,.75),(1,2,.94),(1,6,.88),(0,8,1.20),(14,1,.89),(14,9,.64),(15,10,.75)):
+    for x,z,h in ((0,1,.75),(1,6,.88),(0,8,1.20),(14,1,.89),(14,9,.64),(15,10,.75)):
         m.rubble(x,land(x,z),z,"slate",h)
-    m.tree(1,2,2,5,"conifer","pine_bark",2,0)
-    m.cell(1,9,2,"pine_tips",True)
+    m.native_tree(13, 13, "lingyue_1")
     for x,z in ((0,9),(2,13),(12,13),(14,6),(15,12)):
         m.plant(x,land(x,z),z,"fern",.66)
     platform(m,cx,cz,6.16,1.63,0,.80,"pagoda_stone")
@@ -278,7 +278,7 @@ def stone_cornice(m,cx,cz,y,r,extra):
 
 
 def stone_pagoda():
-    m = Model(13,13,34)
+    m = Model(16,13,34)
     cx, cz = 6.5, 6.0
     def land(x,z):
         if x<=1 and z<=1: return 2
@@ -287,10 +287,7 @@ def stone_pagoda():
     m.ground("ochre", land, bottom=-3)
     for x,z,h in ((0,1,1.16),(1,0,.81),(12,1,.74),(12,5,.78),(1,6,.61),(0,9,.62),(11,10,.64)):
         m.rubble(x,land(x,z),z,"red_rock",h)
-    m.tree(11,1,1,5,"yellow_leaf","bark",1,-1)
-    for position, (material, cut) in m.cells.items():
-        if cut:
-            m.cells[position] = (material, False)
+    m.native_tree(13, 2, "donghuang_1")
     for x,z in ((0,6),(1,11),(12,8),(10,12),(3,12)):
         m.plant(x,land(x,z),z,"herb",.63)
     platform(m,cx,cz,5.42,1.09,0,.48,"lotus_ash")

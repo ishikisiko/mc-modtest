@@ -10,6 +10,7 @@ import unittest
 import numpy as np
 
 from tools.wilderness_landmarks import carve, compile as landmarks, support, walk
+from tools.wilderness_landmarks.geometry import tree_samples
 
 CARVED = re.compile(r"yuanxian:(wayside_(carved|wet)_\d+)\[facing=(\w+),shape=(\d+)(,waterlogged=true)?\]")
 AIR = "minecraft:air"
@@ -98,6 +99,28 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
         for form in self.forms.values():
             boxes = [pos for pos, block in blocks(form).items() if "_treasure_chest" in block]
             self.assertEqual(boxes, [tuple(form["markers"]["treasure"])], form["id"])
+
+    def test_scenic_trees_keep_the_full_native_crown_and_soil(self):
+        species = {"creek_lookout": "oak", "lotus_pagoda": "oak", "rain_root_house": "jungle",
+                   "cloud_pavilion": "spruce", "pine_pagoda": "spruce", "icebound_ferry": "spruce"}
+        for key, kind in species.items():
+            with self.subTest(form=key):
+                grid = blocks(self.forms[key])
+                logs = {p: s for p, s in grid.items() if "_log[" in s}
+                leaves = {p: s for p, s in grid.items() if "_leaves[" in s}
+                self.assertTrue(logs and leaves)
+                self.assertTrue(all(s.startswith(f"minecraft:{kind}_log[") for s in logs.values()))
+                self.assertTrue(all(s.startswith(f"minecraft:{kind}_leaves[") and "persistent=false" in s
+                                    for s in leaves.values()))
+                x, y, z = min(logs, key=lambda p: p[1])
+                self.assertEqual(y, self.forms[key]["surface"][z][x])
+                tree = {(a-x, b-y, c-z): state for (a, b, c), state in (logs | leaves).items()}
+                tree[0, -1, 0] = grid[x, y-1, z]
+                self.assertIn(tree, tree_samples().values())
+
+        for key in (*species, "root_cable"):
+            roles = {b[6] for profile, _ in self.sites[key].carved.values() for b in profile}
+            self.assertFalse(roles & {"bark", "pine_bark", "leaf", "yellow_leaf", "broadleaf", "conifer", "pine_tips"}, key)
 
     def test_frontier_sites_keep_their_biomes_ice_shell_and_natural_lava(self):
         data = json.loads(self.pack)

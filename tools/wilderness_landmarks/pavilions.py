@@ -125,28 +125,6 @@ def rocks(m, locations):
         m.rubble(x,y,z,mat,h,.87)
 
 
-def thin_pine(m):
-    """An example for the preview, modelled from log and leaf blocks."""
-    m.fill(1,1,4,2,7,5,"pine_bark")
-    m.fill(1,0,4,3,1,5,"pine_bark")
-    m.fill(1,4,3,2,5,6,"pine_bark")
-    m.fill(0,4,5,2,5,6,"pine_bark")
-    m.fill(2,5,3,3,7,4,"pine_bark")
-    m.fill(1,6,3,4,7,4,"pine_bark")
-    m.fill(1,7,3,2,8,5,"pine_bark")
-    # Flattened sprays offset along the two branches, with visible trunk between them.
-    for cy,center_x,center_z,rw,rd in ((5,1,6,2,2),(7,3,3,2,2),(8,1,4,2,2)):
-        for dy in (-1,0,1):
-            limit=rw+rd-(1+abs(dy)*2)
-            right=3 if cy==5 else 5
-            for x in range(max(0,center_x-rw),min(right,center_x+rw+1)):
-                for z in range(center_z-rd,center_z+rd+1):
-                    if abs(x-center_x)+abs(z-center_z)>limit or (x,cy+dy,z) in m.cells:
-                        continue
-                    m.cell(x,cy+dy,z,"pine_tips" if (x+z+dy)%5==0 else "conifer")
-    m.cell(1,10,4,"pine_tips")
-
-
 def rain_pavilion():
     m=Model(13,12,7)
     def surface(x,z):
@@ -253,7 +231,7 @@ def cloud_pavilion():
         if x>11 and z>10: return -1 if (x+z)>24 else 0
         return 0
     m.ground("pine",surface,bottom=-3)
-    thin_pine(m)
+    m.native_tree(2, 2, "donghai_4")
     cx,cz=8.75,6.55
     # A cut-corner stone terrace joins the open pine landing on the west.
     for z in range(2,12):

@@ -217,54 +217,11 @@ def red_windbreak():
 
 
 def rain_tree(m):
-    """A leaning trunk and two broad roots carry the left edge of the deck."""
-    for x0,y0,z0,x1,y1,z1 in (
-        (1.36,0,1.39,3.79,2.43,3.91),
-        (1.55,2.36,1.69,3.65,4.91,3.75),
-        (1.78,4.82,1.82,3.58,6.54,3.50),
-        (2.11,6.43,1.72,3.64,8.34,3.14),
-        (.62,6.65,2.18,2.48,7.58,3.02),
-        (.28,7.29,2.31,1.41,8.11,2.98),
-        (3.04,6.64,2.33,5.17,7.52,3.26),
-        (4.51,7.15,2.43,6.09,7.91,3.25),
-        (5.41,7.54,2.66,6.70,8.16,3.39),
-        (2.34,7.32,2.60,3.11,8.32,4.57),
-        (2.48,7.96,3.96,3.25,8.81,5.15),
-    ):
-        m.part(x0,y0,z0,x1,y1,z1,"bark")
-    for x,z0,z1,y0,y1 in ((1.56,1.71,3.54,.63,6.39),(3.56,1.82,3.24,.73,4.78)):
-        m.part(x-.16,y0,z0,x+.15,y1,z1,"pine_bark")
-    # The root toward the creek lowers and widens where it reaches the bank.
-    for x0,x1,z0,z1,top in (
-        (1.63,3.10,3.40,4.75,3.46),(1.49,2.68,4.37,5.98,2.64),
-        (1.19,2.55,5.66,7.16,1.85),(1.00,2.43,6.93,8.18,1.18),(.81,2.24,7.94,9.11,.43),
-        (3.00,4.12,2.21,4.50,2.75),(3.57,4.77,3.13,4.95,1.66),(4.43,5.56,3.62,5.36,1.00),
-        (3.12,4.43,1.41,2.61,1.73),(4.03,5.49,1.26,2.28,.99),
-    ):
-        m.part(x0,-.97,z0,x1,top,z1,"bark")
-        m.part(x0+.12,top-.39,z0+.10,min(x1-.06,x0+.42),top-.025,z1-.10,"pine_bark")
-    for x,z,y in ((1.67,7.13,1.18),(2.03,5.81,2.64),(4.82,4.04,1.0),(4.73,1.58,.99)):
-        m.part(x-.19,y-.07,z-.21,x+.30,y+.055,z+.46,"moss")
-    # Offset foliage lobes, each attached to a visible branch.
-    for a,b,c,rx,ry,rz in ((1.1,8.45,2.30,2.5,1.64,2.20),(3.63,9.25,1.9,2.7,1.55,2.15),
-                           (6.12,8.75,2.65,2.35,1.35,2.2),(2.35,9.38,4.86,2.51,1.54,1.90)):
-        for x in range(0,9):
-            for z in range(0,8):
-                for y in range(7,12):
-                    d=((x+.5-a)/rx)**2+((y+.5-b)/ry)**2+((z+.5-c)/rz)**2
-                    if d>1.24 or d>.79 and (x*17+y*11+z*7)%7==0:
-                        continue
-                    if any(p[0]<x+.5<p[3] and p[1]<y+.5<p[4] and p[2]<z+.5<p[5] and p[6]=="bark"
-                           for p in m.parts):
-                        continue
-                    tint=(x*5+y*7+z*9)%17
-                    m.cell(x,y,z,"leaf" if tint<4 else "pine_tips" if tint in (4,5) else "broadleaf",True)
-    for x,z,top,low in ((.66,4.25,8,5.36),(2.07,5.39,8,6.44),(6.63,4.54,8,6.71)):
-        m.part(x-.045,low,z-.045,x+.045,top,z+.045,"leaf",True)
-        for j in range(4):
-            y=low+j*(top-low)/4
-            dx=.18 if j%2 else -.18
-            m.part(x+dx-.14,y,z-.10,x+dx+.14,y+.24,z+.13,"leaf",True)
+    # 丛林树沿岸生长。板根从岸边转向竹台，只用完整的丛林木衔接横梁。
+    m.native_tree(2, 2, "nanjiang_4")
+    for x, y, z, axis in ((2, 1, 3, "z"), (2, 0, 3, "y"), (3, 0, 3, "x"),
+                          (3, 0, 4, "z"), (3, -1, 4, "y")):
+        m.fix(f"jungle_wood[axis={axis}]", x, y, z)
 
 
 def rain_bowl(m,x,z,deck,header):
@@ -298,7 +255,7 @@ def root_porcher():
             m.plant(x,land(x,z),z,"herb",.61,"flower")
 
     m.part(4.13,.69,4.08,11.15,1,9.54,"wet_bamboo")
-    m.part(4.20,.57,4.14,11.08,.73,4.49,"rain_wood")
+    m.part(4.00,.57,4.14,11.08,.73,4.49,"rain_wood")
     m.part(4.20,.56,9.08,11.08,.72,9.52,"rain_wood")
     m.part(4.06,.65,4.07,4.19,.97,9.53,"rain_wood")
     m.part(10.98,.65,4.13,11.17,.97,9.53,"rain_wood")

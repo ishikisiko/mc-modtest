@@ -353,7 +353,7 @@ def mountain_shrine():
         m.part(x-.17, 1, z-.15, x+.17, 1.24, z+.15, "slate" if roll(x, z) < .6 else "cobble")
     m.fix("yuanxian:fur_way_bed[facing=north,part=head]", 3, 1, 6)
     m.fix("yuanxian:fur_way_bed[facing=north,part=foot]", 3, 1, 7, "bed")
-    firewood(m, 3.0, 8.5, 4.6, 9.5, 1, 1.0, along="z")
+    firewood(m, 4, 8.5, 4.875, 9.4375, 1, .625)
     lantern(m, 5.4, 3.3, 6.8, 1.85, "black_wood")
     jar(m, 4.4, 5.55, 1, .24, .55, "fired_clay", "wood_end")
     m.part(4.1, 1, 6.2, 4.6, 1.34, 6.7, "bark")
