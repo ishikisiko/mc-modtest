@@ -4,6 +4,9 @@ import com.example.yuanxian.cultivation.data.HeartMethod.DefenseAttributes;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.combat.runtime.CombatTargets;
+import com.example.yuanxian.combat.runtime.CombatDamageService;
+import com.example.yuanxian.entity.beast.FinalBossEntity;
+import com.example.yuanxian.exploration.boss.BossRuntime;
 import com.example.yuanxian.enchanting.SealCombat;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.stats.DamageMath;
@@ -159,7 +162,9 @@ public final class StatsRuntime {
         }
         double baseHealth = health.getBaseValue(), baseAttack = attack == null ? 0 : attack.getBaseValue();
         var growth = MonsterGrowthRules.growth(EntityType.getKey(entity.getType()).toString(), key);
-        RealmStats.Derived derived = growth.isPresent()
+        RealmStats.Derived derived = entity instanceof FinalBossEntity boss
+                ? boss.derived(growth.orElseThrow(), baseHealth, baseAttack)
+                : growth.isPresent()
                 ? RealmStats.monster(rules, growth.get(), baseHealth, baseAttack)
                 : (vanilla || baseHealth > rules.limits().maxBaseHealth() || baseAttack > rules.limits().maxBaseAttack())
                 ? RealmStats.vanillaDerived(rules, key, baseHealth, baseAttack)
@@ -181,7 +186,8 @@ public final class StatsRuntime {
         float oldMax = entity.getMaxHealth();
         float oldHealth = entity.getHealth();
         remove(health, FOUNDATION_HEALTH); remove(attack, FOUNDATION_ATTACK);
-        RealmAttributeModifiers.replace(health, REALM_HEALTH, healthAddition);
+        // 专属首领修饰让两端和存档读取都采用现有的首领生命上限。
+        RealmAttributeModifiers.replace(health, entity instanceof FinalBossEntity ? BossRuntime.HEALTH : REALM_HEALTH, healthAddition);
         RealmAttributeModifiers.replace(attack, REALM_ATTACK, attackAddition);
         AttributeInstance defense = entity.getAttribute(ModStatsAttributes.BODY_DEFENSE);
         RealmAttributeModifiers.replace(defense, REALM_DEFENSE, defenseAddition);
@@ -220,7 +226,7 @@ public final class StatsRuntime {
         float health = entity.getHealth();
         remove(entity.getAttribute(Attributes.MAX_HEALTH), FOUNDATION_HEALTH);
         remove(entity.getAttribute(Attributes.ATTACK_DAMAGE), FOUNDATION_ATTACK);
-        remove(entity.getAttribute(Attributes.MAX_HEALTH), REALM_HEALTH);
+        remove(entity.getAttribute(Attributes.MAX_HEALTH), entity instanceof FinalBossEntity ? BossRuntime.HEALTH : REALM_HEALTH);
         remove(entity.getAttribute(Attributes.ATTACK_DAMAGE), REALM_ATTACK);
         remove(entity.getAttribute(ModStatsAttributes.BODY_DEFENSE), REALM_DEFENSE);
         remove(entity.getAttribute(Attributes.MAX_HEALTH), HEART_HEALTH);
@@ -279,7 +285,7 @@ public final class StatsRuntime {
                 ? outgoing.calculation() : null;
         Entity owner = CombatTargets.owner(target);
         int depth = owner instanceof LivingEntity living ? RealmArmorRuntime.containerDepth(living) + 1 : 0;
-        ACTIVE.set(new Scope(owner, source, calculation, depth));
+        ACTIVE.set(new Scope(owner, target, source, calculation, depth));
         try {
             return target.hurt(source, requestedDamage);
         } finally {
@@ -419,11 +425,20 @@ public final class StatsRuntime {
             return;
         }
         float healthAfter = event.getEntity().getHealth();
+        double loss = Math.max(0, trace.healthBefore() - healthAfter);
+        if (loss > 0 && event.getSource().getEntity() instanceof ServerPlayer player) {
+            Scope scope = ACTIVE.get();
+            Entity contact = scope != null && scope.target() == event.getEntity() && scope.source() == event.getSource()
+                    && scope.containerDepth() == RealmArmorRuntime.containerDepth(event.getEntity())
+                    ? scope.contact() : event.getEntity();
+            CombatDamageService.showLoss(player, event.getEntity(), contact, event.getSource(), (float) loss);
+            if (event.getEntity() instanceof FinalBossEntity boss) boss.received(event.getSource(), (float) loss);
+        }
         LAST_DAMAGE.put(event.getEntity(), new DamageTrace(trace.tick(), trace.sourceId(), trace.type(),
                 trace.outgoing(), trace.requestedDamage(), trace.postVanilla(), trace.afterResistance(),
                 trace.mitigation(), (double) event.getReduction(
                         net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ABSORPTION),
-                (double) event.getNewDamage(), (double) Math.max(0, trace.healthBefore() - healthAfter),
+                (double) event.getNewDamage(), loss,
                 trace.healthBefore(), (double) healthAfter, trace.ruleHash(), trace.armor(), trace.bodyDefense()));
         com.example.yuanxian.equipment.immortal.ArmorSetCombat.received(event.getEntity(), event.getSource(),
                 Math.min(event.getNewDamage(), trace.healthBefore() - healthAfter));
@@ -564,7 +579,7 @@ public final class StatsRuntime {
     }
 
     private record Outgoing(long tick, DamageMath.Trace calculation) {}
-    private record Scope(Entity target, DamageSource source, DamageMath.Trace calculation, int containerDepth) {}
+    private record Scope(Entity target, Entity contact, DamageSource source, DamageMath.Trace calculation, int containerDepth) {}
 
     public record DefenseTrace(BodyDefense.Result calculation, double incoming, double afterDefense) {}
 

@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "id": "yuanxian:yan_dengzhen",
+  "texture": {"width": 1024, "height": 1024},
+  "look": {"bone": "head", "max_yaw": 0, "max_pitch": 0},
+  "shadow_radius": 0.84,
+  "scale": 0.5,
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "pivot": [0.0, 24.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_right",
+      "parent": "root",
+      "pivot": [-6.24, -44.8, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_left",
+      "parent": "root",
+      "pivot": [6.24, -44.8, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "coat_front",
+      "parent": "root",
+      "pivot": [0.0, -48.64, -7.04],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "coat_right",
+      "parent": "root",
+      "pivot": [-8.32, -48.64, -1.92],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "coat_left",
+      "parent": "root",
+      "pivot": [8.32, -48.64, -1.92],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "coat_back",
+      "parent": "root",
+      "pivot": [0.0, -48.64, 5.76],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "pivot": [0.0, -43.84, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "pivot": [0.0, -35.52, -0.48],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-8.0, -8.0, -8.0],
+          "size": [16.0, 16.0, 16.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "hair",
+      "parent": "head",
+      "pivot": [0.0, -12.8, 10.24],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "hair_tip",
+      "parent": "hair",
+      "pivot": [0.0, 32.64, 5.12],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "crown",
+      "parent": "head",
+      "pivot": [0.0, -22.4, 0.96],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "cape",
+      "parent": "body",
+      "pivot": [0.0, -31.04, 6.72],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "cape_low",
+      "parent": "cape",
+      "pivot": [0.0, 34.88, 6.08],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "arm_right",
+      "parent": "body",
+      "pivot": [-13.76, -28.16, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "forearm_right",
+      "parent": "arm_right",
+      "pivot": [-8.64, 14.4, 1.92],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "hand_right",
+      "parent": "forearm_right",
+      "pivot": [-3.52, 7.36, -14.4],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "weapon",
+      "parent": "hand_right",
+      "pivot": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "arm_left",
+      "parent": "body",
+      "pivot": [17.6, -24.96, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "forearm_left",
+      "parent": "arm_left",
+      "pivot": [6.72, 15.04, 0.96],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "hand_left",
+      "parent": "forearm_left",
+      "pivot": [2.24, -0.32, -16.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shard",
+      "parent": "hand_left",
+      "pivot": [0.0, -13.76, -7.04],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "ring",
+      "parent": "root",
+      "pivot": [0.0, -84.8, 23.2],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_0",
+      "parent": "ring",
+      "pivot": [-48.1754, 23.4967, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_1",
+      "parent": "ring",
+      "pivot": [-53.5265, -2.8052, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_2",
+      "parent": "ring",
+      "pivot": [-45.4554, -28.4037, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_3",
+      "parent": "ring",
+      "pivot": [-25.9858, -46.8796, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_4",
+      "parent": "ring",
+      "pivot": [0.0, -53.6, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_5",
+      "parent": "ring",
+      "pivot": [25.9858, -46.8796, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_6",
+      "parent": "ring",
+      "pivot": [45.4554, -28.4037, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_7",
+      "parent": "ring",
+      "pivot": [53.5265, -2.8052, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "step_8",
+      "parent": "ring",
+      "pivot": [48.1754, 23.4967, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "loose",
+      "parent": "head",
+      "pivot": [0.0, -22.4, 0.96],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    }
+  ],
+  "surface_mesh": "yuanxian:beast/yan_dengzhen_surface.json"
+}

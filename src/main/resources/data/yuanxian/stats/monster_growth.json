@@ -146,7 +146,11 @@
     },
     "boss": {
       "name": "首领", "health": "boss", "attack": "fast", "defense": "medium",
-      "entities": ["thunder_tiger", "lotus_guard", "tide_dragon", "stele_ape"]
+      "entities": ["thunder_tiger", "lotus_guard", "tide_dragon", "stele_ape", "zhu_jiuyin"]
+    },
+    "stone_boss": {
+      "name": "半身石化", "health": "boss", "attack": "fast", "defense": "fast",
+      "entities": ["yan_dengzhen"]
     },
     "wild": {
       "name": "野生动物", "health": "wild", "attack": "wild", "defense": "wild",

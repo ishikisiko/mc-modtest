@@ -1,0 +1,132 @@
+schema_version: 1
+project:
+  mod_id: yuanxian
+  java_package: com.example.yuanxian
+  minecraft_version: 1.21.1
+  neoforge_version: 21.1.233
+  java_version: 21
+data_sources:
+  server_data: data/yuanxian/beast/yan_dengzhen.json
+  encounter: blueprints/beasts/sky_battle.json
+entity:
+  id: yan_dengzhen
+  resource_location: yuanxian:yan_dengzhen
+  display_name:
+    zh_cn: 晏登真
+    en_us: 晏登真
+  kind: human
+  base_class: com.example.yuanxian.entity.beast.FinalBossEntity
+  java_class: com.example.yuanxian.entity.beast.YanDengzhenEntity
+  mob_category: monster
+  temperament: boss
+physical:
+  width: 1.5
+  height: 3.3
+  eye_height: 2.85
+  shadow_radius: 0.84
+  client_tracking_range: 16
+  summonable: true
+  saveable: true
+attributes:
+  source: data/yuanxian/beast/yan_dengzhen.json#attributes
+  registered:
+    - max_health
+    - attack_damage
+    - movement_speed
+    - follow_range
+    - armor
+    - knockback_resistance
+    - step_height
+behavior:
+  goals:
+    - priority: 2
+      id: beast_attack
+  target_goals:
+    - priority: 1
+      id: retaliate
+    - priority: 2
+      id: nearest_player
+  combat:
+    source: blueprints/beasts/sky_battle.json
+    policy: 石阶离身时可破坏；正中的踏脚阶保留。每次碎阶削减肉身防御。生命决定胜负，化神后期，收招破绽减防，残血进第二阶段。
+  moves:
+    - id: yuanxian:yan_dengzhen_chase
+      animation: chase
+    - id: yuanxian:yan_dengzhen_rain
+      animation: rain
+    - id: yuanxian:yan_dengzhen_cleave
+      animation: cleave
+    - id: yuanxian:yan_dengzhen_level
+      animation: level
+    - id: yuanxian:yan_dengzhen_fall
+      animation: fall
+  stagger:
+    animation: stagger
+state:
+  synced:
+    - name: move
+    - name: move_tick
+    - name: flight
+    - name: broken_parts
+    - name: second_phase
+  persisted: [assigned_realm, health, part_durability, second_phase]
+  transient: [attack, victims, flight, observers]
+rendering:
+  route: vanilla
+  renderer: FinalBossRenderer
+  generator: tools/beastgen/sky_battle.py
+  source: art/entities/yan_dengzhen
+  geo: yuanxian:beast/yan_dengzhen_surface.json
+  animation: yuanxian:beast/yan_dengzhen_animations.json
+  base_texture: yuanxian:textures/entity/yan_dengzhen/yan_dengzhen.png
+  glow_texture: yuanxian:textures/entity/yan_dengzhen/yan_dengzhen_eyes.png
+  final_texture_size:
+    width: 1024
+    height: 1024
+  bones: [root, leg_right, leg_left, coat_front, coat_right, coat_left, coat_back, body, head, hair, hair_tip, crown, cape, cape_low, arm_right, forearm_right, hand_right, weapon, arm_left, forearm_left, hand_left, shard, ring, step_0, step_1, step_2, step_3, step_4, step_5, step_6, step_7, step_8, loose]
+  animations:
+    - id: idle
+      loop: true
+    - id: walk
+      loop: true
+    - id: run
+      loop: true
+    - id: chase
+      loop: false
+    - id: rain
+      loop: false
+    - id: cleave
+      loop: false
+    - id: level
+      loop: false
+    - id: fall
+      loop: false
+    - id: stagger
+      loop: false
+    - id: hurt
+      loop: false
+    - id: death
+      loop: false
+spawn:
+  natural: false
+  biome_modifier: null
+  spawn_placement: null
+  route: 刷怪蛋及召唤命令
+  spawn_egg: yuanxian:yan_dengzhen_spawn_egg
+items:
+  primary_color: "1D2746"
+  secondary_color: "D5B070"
+loot:
+  pools: []
+  policy: 试战首领仅提供击杀经验。
+sound:
+  source: 原版石阶碎裂、重击和唤魔者施法音效。
+acceptance:
+  human_verdict_status: human_review_pending
+  preview: https://assets.ishiki333hhh.win/previews/final-bosses-20261226/
+  build: true
+  dedicated_server_start: false
+  summon_test: true
+  save_reload_test: false
+  human_verdict_required: true
+  runtime_visual: not_verified

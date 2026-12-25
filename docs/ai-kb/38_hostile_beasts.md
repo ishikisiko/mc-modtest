@@ -15,6 +15,12 @@ Since 0.47.0 the wolf has regional natural spawning with a saved birth realm;
 The loot table remains empty. See [47_realm_stats_wilderness.md](47_realm_stats_wilderness.md)
 for the numerical rules, spawn contract and evidence commands.
 
+## 晏登真与烛九阴
+
+[召唤和御空操作](../../README.md#化神首领02400)。[化神首领参数](../../blueprints/beasts/sky_battle.json)给出属性、阶段、路径、锁定点、伤害段和破绽；数值增长仍按 `stats/monster_growth.json` 的三条曲线分别取值。执行 `python3 -m tools.beastgen.sky_battle` 同步数据、图集、表面、动画、语言和刷怪蛋。两套原稿在 `art/entities/yan_dengzhen` 和 `art/entities/zhu_jiuyin`，姿势沿用[空战预览](https://assets.ishiki333hhh.win/previews/final-bosses-20261226/)的骨骼局部角度。
+
+`FinalBossEntity` 复用妖兽时钟和实际伤害回执，保存当前生命、二阶段与各部位耐久。重载不续放上一招。`SkyFlight` 锁定每招的局部坐标和各段预警，`DragonSpine` 按飞过的弧长布置身段。服务器的部位与 `FinalBossRenderer` 共用锚点；冰峰只在本次遭遇中提供遮挡和借力，不落永久方块。
+
 ## Where each fact lives
 
 | Fact | File | Owner |

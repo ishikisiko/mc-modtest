@@ -140,13 +140,14 @@ public final class CombatDodgeService {
     public static boolean handleIntent(LivingEntity actor, DodgeDirection direction, ResourceLocation requested) {
         long now = actor.level().getGameTime();
         if (!(actor instanceof ServerPlayer || actor instanceof NpcEntity && FateService.state(actor).confirmed())) return false;
-        boolean grounded = WindStepRuntime.grounded(actor);
+        boolean sky = SkyBattleAir.airborne(actor);
+        boolean grounded = !sky && WindStepRuntime.grounded(actor);
         var precondition = preconditionFailure(actor.isAlive() && !actor.isRemoved(),
                 PhoenixRuntime.active(actor)
                         || actor.isSpectator() || actor.isSleeping() || actor.isUsingItem() || actor.isPassenger()
                         || actor instanceof ServerPlayer player && MeditationManager.status(player).state().active()
                         || ControlService.isRooted(actor) || isDodging(actor),
-                CombatCaster.active(actor), grounded || !FateService.state(actor).windStep().airSpent());
+                CombatCaster.active(actor), grounded || sky || !FateService.state(actor).windStep().airSpent());
         if (precondition.isPresent()) return reject(actor, now, precondition.get());
 
         Choice choice = actor instanceof ServerPlayer player
@@ -170,12 +171,15 @@ public final class CombatDodgeService {
         if (CombatCaster.power(actor) < rescueCost + (grounded ? 0 : movement.qiCost()))
             return reject(actor, now, Rejection.NO_POWER);
         float yaw = Mth.wrapDegrees(direction.worldYaw(actor.getYRot()));
-        Vec3 forward = forward(yaw);
+        var step = sky ? SkyBattleAir.plan((ServerPlayer) actor, direction) : null;
+        Vec3 forward = sky ? step.direction() : forward(yaw);
         double requestedDistance = timing == DodgeTiming.PAUSE ? rules.combatDistance() : movement.dashDistance();
         if (grounded && timing != DodgeTiming.PAUSE && actor instanceof ServerPlayer player)
             requestedDistance = ArmorSetCombat.dodgeDistance(player, requestedDistance);
-        double distance = grounded ? CombatStepService.supportedGroundDistance(actor, forward, requestedDistance, SUPPORT_DEPTH)
+        double distance = sky ? step.distance()
+                : grounded ? CombatStepService.supportedGroundDistance(actor, forward, requestedDistance, SUPPORT_DEPTH)
                 : CombatStepService.safeAirDistance(actor, forward, requestedDistance);
+        if (sky && distance <= 0) return reject(actor, now, Rejection.BLOCKED);
         var origin = actor.position();
         var shadow = actor.getBoundingBox();
         if (!grounded) {
@@ -204,6 +208,7 @@ public final class CombatDodgeService {
         int protection = movement.invulnerableTicks();
         int duration = durationTicks(protection);
         int cooldown = rescue ? 0 : movement.cooldownTicks();
+        if (sky) cooldown = SkyBattleAir.cooldown(cooldown);
         WindStepRuntime.onSuccessfulDodge(actor, !grounded, cooldown);
         if (rescue) {
             HURT_AT.remove(actor.getUUID());

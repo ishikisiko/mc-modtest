@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "entity": "yuanxian:yan_dengzhen",
+  "attributes": {
+    "max_health": 350,
+    "attack_damage": 10,
+    "movement_speed": 0.32,
+    "follow_range": 112,
+    "armor": 0,
+    "knockback_resistance": 1,
+    "step_height": 1
+  },
+  "chase": {
+    "speed_modifier": 1,
+    "move_gap_ticks": 12,
+    "cancelled_cooldown_ticks": 36
+  },
+  "stagger": {
+    "animation": "stagger"
+  },
+  "moves": [
+    {
+      "id": "yuanxian:yan_dengzhen_chase",
+      "animation": "chase",
+      "total_ticks": 192,
+      "windup_ticks": 40,
+      "turn_lock_tick": 0,
+      "active_ticks": [
+        40,
+        94
+      ],
+      "immune_ticks": [
+        40,
+        40
+      ],
+      "damage_multiplier": 0.7,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        112
+      ],
+      "cooldown_ticks": 242,
+      "weight": 1,
+      "lunge": {
+        "tick": 0,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          54
+        ],
+        "half_width": 3.1,
+        "height": [
+          -3.1,
+          3.1
+        ]
+      },
+      "knockback": {
+        "strength": 0.48,
+        "lift": 0.16
+      }
+    },
+    {
+      "id": "yuanxian:yan_dengzhen_rain",
+      "animation": "rain",
+      "total_ticks": 188,
+      "windup_ticks": 20,
+      "turn_lock_tick": 0,
+      "active_ticks": [
+        20,
+        104
+      ],
+      "immune_ticks": [
+        20,
+        20
+      ],
+      "damage_multiplier": 0.5,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        112
+      ],
+      "cooldown_ticks": 238,
+      "weight": 1,
+      "lunge": {
+        "tick": 0,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          40
+        ],
+        "half_width": 4.2,
+        "height": [
+          -4.2,
+          4.2
+        ]
+      },
+      "knockback": {
+        "strength": 0.48,
+        "lift": 0.16
+      }
+    },
+    {
+      "id": "yuanxian:yan_dengzhen_cleave",
+      "animation": "cleave",
+      "total_ticks": 192,
+      "windup_ticks": 50,
+      "turn_lock_tick": 0,
+      "active_ticks": [
+        50,
+        92
+      ],
+      "immune_ticks": [
+        50,
+        50
+      ],
+      "damage_multiplier": 1.8,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        112
+      ],
+      "cooldown_ticks": 242,
+      "weight": 1,
+      "lunge": {
+        "tick": 0,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          62
+        ],
+        "half_width": 2.7,
+        "height": [
+          -2.7,
+          2.7
+        ]
+      },
+      "knockback": {
+        "strength": 0.48,
+        "lift": 0.16
+      }
+    },
+    {
+      "id": "yuanxian:yan_dengzhen_level",
+      "animation": "level",
+      "total_ticks": 184,
+      "windup_ticks": 44,
+      "turn_lock_tick": 0,
+      "active_ticks": [
+        44,
+        97
+      ],
+      "immune_ticks": [
+        44,
+        44
+      ],
+      "damage_multiplier": 1.3,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        112
+      ],
+      "cooldown_ticks": 234,
+      "weight": 1,
+      "lunge": {
+        "tick": 0,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          40
+        ],
+        "half_width": 1.7,
+        "height": [
+          -1.7,
+          1.7
+        ]
+      },
+      "knockback": {
+        "strength": 0.48,
+        "lift": 0.16
+      }
+    },
+    {
+      "id": "yuanxian:yan_dengzhen_fall",
+      "animation": "fall",
+      "total_ticks": 188,
+      "windup_ticks": 72,
+      "turn_lock_tick": 0,
+      "active_ticks": [
+        72,
+        89
+      ],
+      "immune_ticks": [
+        72,
+        72
+      ],
+      "damage_multiplier": 1.6,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        112
+      ],
+      "cooldown_ticks": 238,
+      "weight": 1,
+      "lunge": {
+        "tick": 0,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          13
+        ],
+        "half_width": 4,
+        "height": [
+          -4,
+          4
+        ]
+      },
+      "knockback": {
+        "strength": 0.48,
+        "lift": 0.16
+      }
+    }
+  ]
+}

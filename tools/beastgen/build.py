@@ -14,7 +14,9 @@ from . import anim, cuboid, paint
 
 REPO = Path(__file__).resolve().parents[2]
 RESOURCES = REPO / "src/main/resources"
-DEFINITIONS = ("demon_wolf", "thunder_tiger", "tomb_corpse_king", "lotus_guard", "lantern_carrier", "cliff_ray", "ash_talismanist", "thornback_badger", "redplate_lizard", "frostplume_pheasant", "lantern_sporeling")
+DEFINITIONS = ("demon_wolf", "thunder_tiger", "tomb_corpse_king", "yan_dengzhen", "zhu_jiuyin",
+               "lotus_guard", "lantern_carrier", "cliff_ray", "ash_talismanist", "thornback_badger",
+               "redplate_lizard", "frostplume_pheasant", "lantern_sporeling")
 
 
 def definition(name):

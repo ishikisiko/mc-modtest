@@ -111,8 +111,9 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        // 128 新增取物器的本人境界选择和回执。
-        assertEquals("128", ModPayloads.PROTOCOL_VERSION);
+        assertEquals("129", ModPayloads.PROTOCOL_VERSION);
+        assertRoundTrip(new DamageNumber(7, new Vec3(2, 70, -4), 12.5F, true, true, false), DamageNumber.STREAM_CODEC);
+        assertThrows(IllegalArgumentException.class, () -> new DamageNumber(7, Vec3.ZERO, Float.NaN, false, false, false));
     }
 
     @Test

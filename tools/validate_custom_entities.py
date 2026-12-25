@@ -1318,13 +1318,18 @@ def check_individual_beast(root: Path, entity_id: str, data: dict, found: list[s
     class_source = require_text(class_path, [f'"{name}"'], found)
     if "extends RosterBeastEntity" in class_source:
         require_text(java_root / "entity/beast/RosterBeastEntity.java", ["extends BeastEntity"], found)
+    elif "extends FinalBossEntity" in class_source:
+        require_text(java_root / "entity/beast/FinalBossEntity.java", ["extends BeastEntity"], found)
+        require_text(java_root / "client/entity/beast/FinalBossRenderer.java",
+                     ["extends BeastRenderer", "event.registerEntityRenderer("], found)
     elif "extends BeastEntity" not in class_source:
         found.append(f"beast_class_not_in_framework:{name}")
     require_text(java_root / "entity/ModEntityEvents.java",
                  [f"event.put(ModEntities.{const}.get()", "BeastEntity.createAttributes("], found)
     found.extend(check_spawn_egg(root, entity_id, contract))
+    renderer = "FinalBossRenderer.registerBoss" if "extends FinalBossEntity" in class_source else "BeastRenderer.register"
     require_text(java_root / "client/YuanxianClient.java",
-                 ["value = Dist.CLIENT", f"BeastRenderer.register(event, ModEntities.{const})",
+                 ["value = Dist.CLIENT", f"{renderer}(event, ModEntities.{const})",
                   f"BeastRenderer.registerLayer(event, ModEntities.{const}.getId())"], found)
 
     # Spawn declarations must match the registered placement, biome modifier and biome tag.

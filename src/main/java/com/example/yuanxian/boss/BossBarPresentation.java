@@ -5,7 +5,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 /** Structured presentation carried by vanilla boss-name packets; no entity/name guessing. */
-public record BossBarPresentation(Component title, Component realm, Component status, boolean emphasized) {
+public record BossBarPresentation(Component title, Component realm, Component status, boolean emphasized,
+                                  Optional<Component> health) {
+    public BossBarPresentation(Component title, Component realm, Component status, boolean emphasized) {
+        this(title, realm, status, emphasized, Optional.empty());
+    }
+
+    public static final String SKY_KEY = "entity.yuanxian.sky_boss.bossbar";
     public static final String KEY = "entity.yuanxian.thunder_tiger.bossbar";
     public static final String PHASE_ONE = "hud.yuanxian.boss.phase_one";
     public static final String PHASE_TWO = "hud.yuanxian.boss.phase_two";
@@ -39,6 +45,9 @@ public record BossBarPresentation(Component title, Component realm, Component st
         Object[] args = text.getArgs();
         if (args.length < 3 || !(args[0] instanceof Component title) || !(args[1] instanceof Component realm)
                 || !(args[2] instanceof Component status)) return Optional.empty();
+        if (SKY_KEY.equals(text.getKey()) && args.length == 4 && args[3] instanceof Component hp)
+            return Optional.of(new BossBarPresentation(title, realm, status,
+                    key(status, "hud.yuanxian.sky_boss.open"), Optional.of(hp)));
         if ((HUMAN_KEY.equals(text.getKey()) || TOMB_KEY.equals(text.getKey())) && args.length == 3)
             return Optional.of(new BossBarPresentation(title, realm, status, false));
         if (KEY.equals(text.getKey()) && args.length == 4 && args[3] instanceof Component horn

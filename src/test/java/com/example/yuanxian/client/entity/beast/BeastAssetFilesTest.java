@@ -153,7 +153,8 @@ final class BeastAssetFilesTest {
     @Test
     void fieldBeastsKeepRenderableMeshesAndServerTimedClips() throws Exception {
         var definitions = new BeastDefinitions(BeastDataLoader.load(BeastAssetFilesTest::openMain));
-        for (String name : new String[]{"tide_mud_crab", "hook_jaw_scorpion", "tide_dragon", "stele_ape"}) {
+        for (String name : new String[]{"tide_mud_crab", "hook_jaw_scorpion", "tide_dragon", "stele_ape",
+                "yan_dengzhen", "zhu_jiuyin"}) {
             var id = ResourceLocation.fromNamespaceAndPath("yuanxian", name);
             String assets = "assets/yuanxian/beast/" + name;
             var model = BeastModelFile.parse(assets + "_model.json", id, fixture(assets + "_model.json"));

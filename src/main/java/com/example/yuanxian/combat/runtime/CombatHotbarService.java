@@ -87,16 +87,17 @@ public final class CombatHotbarService {
             case MOVEMENT -> {
                 var choice=CombatDodgeService.currentChoice(p,id);if(choice.isEmpty())return locked(technique);
                 var move=com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(p,id).dodge(choice.get().movement());
-                boolean ground=WindStepRuntime.grounded(p);
+                boolean sky = SkyBattleAir.airborne(p);
+                boolean ground = !sky && WindStepRuntime.grounded(p);
                 int remaining=bounded(CombatDodgeService.cooldownRemaining(p));
                 boolean rescue=CombatDodgeService.rescueReady(p,id) && (remaining>0 || CombatReactionService.isStunned(p));
                 if (rescue || !ground && WindStepRuntime.airChargeAvailable(p)) remaining=0;
                 boolean unavailable=blocked || ControlService.isRooted(p) || CombatDodgeService.isDodging(p)
                         || !rescue && CombatReactionService.isStunned(p)
-                        || !ground && com.example.yuanxian.cultivation.fate.FateService.state(p).windStep().airSpent();
+                        || !ground && !sky && com.example.yuanxian.cultivation.fate.FateService.state(p).windStep().airSpent();
                 int cost=(ground ? 0 : move.qiCost()) + (rescue ? DefenseRules.get().specials().get(id.getPath()).cost() : 0);
                 return slot(technique,state(true,remaining,unavailable),power>=cost,
-                        remaining,move.cooldownTicks(),specialProgress(p,id));
+                        remaining,sky ? SkyBattleAir.cooldown(move.cooldownTicks()) : move.cooldownTicks(),specialProgress(p,id));
             }
             case GUARD -> {
                 var choice = CombatGuardService.currentChoice(p).orElse(null);

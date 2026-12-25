@@ -1,6 +1,9 @@
 package com.example.yuanxian.combat.runtime;
 
 import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.network.DamageNumber;
+import com.example.yuanxian.entity.beast.FinalBossEntity;
+import net.neoforged.neoforge.network.PacketDistributor;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.foundation.HealingRuntime;
 import com.example.yuanxian.combat.session.CombatSession;
@@ -103,6 +106,19 @@ public final class CombatDamageService {
     }
 
     private CombatDamageService() {
+    }
+
+    /** 只读与伤害容器配对的生命差值，避免把护盾吸收或溢出的伤害报给玩家。 */
+    public static void showLoss(ServerPlayer player, LivingEntity target, Entity contact, DamageSource source, float loss) {
+        if (target == player || target.level() != player.level() || target.isInvisibleTo(player)
+                || !(loss > 0) || !Float.isFinite(loss)) return;
+        var hit = primary(target, source);
+        boolean art = hit != null && hit.external && hit.cast != null && hit.cast.technique() != null;
+        boolean periodic = isPeriodicElementalHit(target) || isDerivedHit(target) && hit == null;
+        boolean opening = target instanceof FinalBossEntity boss && boss.opening();
+        Vec3 point = contact.getBoundingBox().getCenter();
+        if (target instanceof FinalBossEntity boss) point = boss.contactPoint(source, point);
+        PacketDistributor.sendToPlayer(player, new DamageNumber(target.getId(), point, loss, opening, art, periodic));
     }
 
     /** 伤害和附魔取出剑时的快照。耐久只记在原剑上，后续换入的物品不参与这次命中。 */

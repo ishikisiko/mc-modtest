@@ -91,7 +91,8 @@ public final class CinnabarBossBar {
         Component seal = Component.translatable("hud.yuanxian.boss.seal").withStyle(DETAIL);
         g.drawString(font, seal, sealX + (14 - font.width(seal)) / 2, b.top() + 6, 0xFFF3DFBB, false);
 
-        Component percent = Component.literal(Math.round(hp * 100) + "%").withStyle(DETAIL);
+        Component percent = data.health().orElseGet(() -> Component.literal(Math.round(hp * 100) + "%"))
+                .copy().withStyle(DETAIL);
         Component realm = fit(font, data.realm().getString(), w / 4, DETAIL);
         int left = x + font.width(realm) + 8, right = x + w - font.width(percent) - 8;
         Component status = fit(font, data.status().getString(), Math.max(1, right - left), DETAIL);

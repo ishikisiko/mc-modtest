@@ -3,6 +3,7 @@ package com.example.yuanxian.client.entity.beast;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.LotusGuardEntity;
 import com.example.yuanxian.entity.beast.HumanBossEntity;
+import com.example.yuanxian.entity.beast.FinalBossEntity;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
 import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
 import java.util.Map;
@@ -81,6 +82,8 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
         return surfaceMesh != null && surfaceMesh.near() != surfaceMesh.far();
     }
 
+    BeastSurfaceMesh.Detail detail() { return detail; }
+
     void selectDetail(double distanceSquared) {
         detail = surfaceMesh.atDistanceSquared(distanceSquared);
     }
@@ -136,7 +139,8 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
         ThunderTigerEntity tiger = beast instanceof ThunderTigerEntity value ? value : null;
         boolean presentation = tiger != null && (tiger.isPresentationShown() || tiger.isHurtShown())
                 || beast instanceof LotusGuardEntity lotus && lotus.isPresentationShown()
-                || beast instanceof TombCorpseKingEntity king && king.isPresentationShown();
+                || beast instanceof TombCorpseKingEntity king && king.isPresentationShown()
+                || beast instanceof FinalBossEntity && (beast.isMoveShown() || beast.isDeadOrDying() || beast.isStaggerShown());
         if (beast instanceof HumanBossEntity boss) {
             presentation |= boss.isPresentationShown() || boss.isMoveShown();
             if (bones.containsKey("dose_0")) {
@@ -177,6 +181,9 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
                 float scale=(float)(1+heat*(rules.visual("toad_breath_scale")+rules.visual("toad_breath_pulse")*(.5+.5*Math.sin(ageInTicks*rules.visual("toad_breath_frequency")))));
                 belly.xScale*=scale;belly.yScale*=scale;belly.zScale*=scale;
             }
+        }
+        if (beast instanceof FinalBossEntity boss) {
+            FinalBossRenderer.pose(boss, bones, ageInTicks - beast.tickCount, headPitch);
         }
         // A move or flinch owns the legs; the run cycle must not play over a pounce in flight.
         if (!beast.isMoveShown() && !beast.isStaggerShown() && !presentation) {

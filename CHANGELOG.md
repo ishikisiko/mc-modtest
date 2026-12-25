@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.240.0
+
+- 新增化神后期首领晏登真和烛九阴。用刷怪蛋或命令召唤，两位各有五招。碎阶、灭灯会削弱对方，生命降到三分之一时进入第二阶段，不锁血。
+- 化神玩家在这两场战斗中可以御空出招，用闪身跨区块追击，踩到离身石阶、冰峰或龙身可借力再闪。
+- 命中敌人后，出手玩家能看到实际打掉的生命。连续命中合并显示，首领破绽期间用金字提示。可在头顶血条配置中单独关闭伤害飘字。网络协议更新至 129。
+
 ## 0.239.1
 
 - 品质取物器新增「我的境界」。可以调整自己的大小境界，分别选择筑基、结丹、结婴和化神的突破方式与品级，并在应用前查看基础属性。网络协议更新至 128。

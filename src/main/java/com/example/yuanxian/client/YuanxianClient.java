@@ -6,6 +6,7 @@ import com.example.yuanxian.client.entity.RideableFlyingSwordRenderer;
 import com.example.yuanxian.client.entity.SimpleFoxRenderer;
 import com.example.yuanxian.client.entity.beast.BeastRenderer;
 import com.example.yuanxian.client.entity.beast.HumanBossRenderer;
+import com.example.yuanxian.client.entity.beast.FinalBossRenderer;
 import com.example.yuanxian.client.entity.npc.NpcRenderer;
 import com.example.yuanxian.entity.npc.RidgeReaverEntity;
 import com.example.yuanxian.client.entity.npc.NpcSkins;
@@ -70,6 +71,8 @@ public final class YuanxianClient {
         BeastRenderer.register(event, ModEntities.THUNDER_TIGER);
         BeastRenderer.register(event, ModEntities.LOTUS_GUARD);
         BeastRenderer.register(event, ModEntities.TOMB_CORPSE_KING);
+        FinalBossRenderer.registerBoss(event, ModEntities.YAN_DENGZHEN);
+        FinalBossRenderer.registerBoss(event, ModEntities.ZHU_JIUYIN);
         for (var type : ModEntities.HUMAN_BOSSES.values())
             event.registerEntityRenderer(type.get(), context -> new HumanBossRenderer(context, type.getId()));
         BeastRenderer.register(event, ModEntities.LANTERN_CARRIER);
@@ -103,6 +106,8 @@ public final class YuanxianClient {
         BeastRenderer.registerLayer(event, ModEntities.THUNDER_TIGER.getId());
         BeastRenderer.registerLayer(event, ModEntities.LOTUS_GUARD.getId());
         BeastRenderer.registerLayer(event, ModEntities.TOMB_CORPSE_KING.getId());
+        BeastRenderer.registerLayer(event, ModEntities.YAN_DENGZHEN.getId());
+        BeastRenderer.registerLayer(event, ModEntities.ZHU_JIUYIN.getId());
         for (var type : ModEntities.HUMAN_BOSSES.values()) BeastRenderer.registerLayer(event, type.getId());
         BeastRenderer.registerLayer(event, ModEntities.LANTERN_CARRIER.getId());
         BeastRenderer.registerLayer(event, ModEntities.CLIFF_RAY.getId());

@@ -124,6 +124,12 @@ public final class ModItems {
                     props -> new DeferredSpawnEggItem(ModEntities.THUNDER_TIGER,
                             0xB9C0C6, 0x252930, props));
 
+    public static final DeferredItem<DeferredSpawnEggItem> YAN_DENGZHEN_SPAWN_EGG =
+            ITEMS.registerItem("yan_dengzhen_spawn_egg",
+                    props -> new DeferredSpawnEggItem(ModEntities.YAN_DENGZHEN, 0x1D2746, 0xD5B070, props));
+    public static final DeferredItem<DeferredSpawnEggItem> ZHU_JIUYIN_SPAWN_EGG =
+            ITEMS.registerItem("zhu_jiuyin_spawn_egg",
+                    props -> new DeferredSpawnEggItem(ModEntities.ZHU_JIUYIN, 0x6A211A, 0xF0C884, props));
     public static final DeferredItem<DeferredSpawnEggItem> TOMB_CORPSE_KING_SPAWN_EGG =
             ITEMS.registerItem("tomb_corpse_king_spawn_egg",
                     props -> new DeferredSpawnEggItem(ModEntities.TOMB_CORPSE_KING,
@@ -587,6 +593,8 @@ public final class ModItems {
                         output.accept(THUNDER_TIGER_SPAWN_EGG.get());
                         output.accept(LOTUS_GUARD_SPAWN_EGG.get());
                         output.accept(TOMB_CORPSE_KING_SPAWN_EGG.get());
+                        output.accept(YAN_DENGZHEN_SPAWN_EGG.get());
+                        output.accept(ZHU_JIUYIN_SPAWN_EGG.get());
                         HUMAN_BOSS_EGGS.forEach(egg -> output.accept(egg.get()));
                         output.accept(LANTERN_CARRIER_SPAWN_EGG.get());
                         output.accept(CLIFF_RAY_SPAWN_EGG.get());

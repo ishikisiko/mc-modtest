@@ -67,6 +67,10 @@ public final class ModEntityEvents {
         event.put(ModEntities.LOTUS_GUARD.get(), BeastEntity.createAttributes(lotus).build());
         event.put(ModEntities.TOMB_CORPSE_KING.get(),
                 BeastEntity.createAttributes(BeastDefinitions.bundled().require(ModEntities.TOMB_CORPSE_KING.getId())).build());
+        event.put(ModEntities.YAN_DENGZHEN.get(),
+                BeastEntity.createAttributes(BeastDefinitions.bundled().require(ModEntities.YAN_DENGZHEN.getId())).build());
+        event.put(ModEntities.ZHU_JIUYIN.get(),
+                BeastEntity.createAttributes(BeastDefinitions.bundled().require(ModEntities.ZHU_JIUYIN.getId())).build());
         for (var type : ModEntities.HUMAN_BOSSES.values()) {
             var definition = BeastDefinitions.bundled().require(type.getId());
             HumanBossRules.get().check(definition);

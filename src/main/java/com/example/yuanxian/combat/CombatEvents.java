@@ -3,6 +3,7 @@ package com.example.yuanxian.combat;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
+import com.example.yuanxian.combat.runtime.SkyBattleAir;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
 import com.example.yuanxian.combat.runtime.CombatGuardService;
 import com.example.yuanxian.combat.runtime.CombatTargetLock;
@@ -117,6 +118,7 @@ public final class CombatEvents {
 
     private static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            SkyBattleAir.leave(player);
             CombatSessionManager.interrupt(player, CombatStopReason.DIMENSION_CHANGED, false);
             CombatSessionManager.removeRuntime(player.getUUID(), true);
             CombatDodgeService.clear(player.getUUID());
@@ -127,6 +129,7 @@ public final class CombatEvents {
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            SkyBattleAir.leave(player);
             CombatSessionManager.interrupt(player, CombatStopReason.LOGOUT, false);
             CombatSessionManager.removeRuntime(player.getUUID(), true);
             CombatDodgeService.clear(player.getUUID());
@@ -148,6 +151,7 @@ public final class CombatEvents {
     private static void onLivingDeath(LivingDeathEvent event) {
         CombatReactionService.clear(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player) {
+            SkyBattleAir.leave(player);
             CombatSessionManager.interrupt(player, CombatStopReason.DEATH, false);
             CombatSessionManager.removeRuntime(player.getUUID(), true);
             CombatDodgeService.clear(player.getUUID());
@@ -168,10 +172,12 @@ public final class CombatEvents {
         CombatSessionManager.tick(event.getServer());
         CombatReactionService.tick();
         CombatTargetLock.tick(event.getServer());
+        SkyBattleAir.tick(event.getServer());
         com.example.yuanxian.combat.runtime.CombatHotbarService.tick(event.getServer());
     }
 
     private static void onServerStopping(ServerStoppingEvent event) {
+        SkyBattleAir.stop(event.getServer());
         com.example.yuanxian.entity.npc.NpcCombatRuntime.flush();
         CombatSessionManager.clearAll(event.getServer(), CombatStopReason.SERVER_STOPPING);
         CombatReactionService.clearAll();

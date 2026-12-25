@@ -42,7 +42,7 @@ import org.slf4j.LoggerFactory;
 public class BeastRenderer<T extends BeastEntity> extends MobRenderer<T, BeastModel<T>> {
     private static final Logger LOGGER = LoggerFactory.getLogger(BeastRenderer.class);
     private final ResourceLocation texture;
-    private final float modelScale;
+    protected final float modelScale;
 
     public BeastRenderer(EntityRendererProvider.Context context, ResourceLocation beastId) {
         this(context, beastId, BeastRenderer.<T>load(context, beastId));

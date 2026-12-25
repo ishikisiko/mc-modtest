@@ -42,8 +42,8 @@ public final class ModPayloads {
     // 协议124增加舆图的高程、道路、矿场和村落，并同步个人标记与古迹。
     // 协议125按功法 ID 同步修士详情、心法栏位与本人熟练度。
     // 协议126为买卖界面增加店主信息、限购状态和货单刷新。
-    // 协议128增加品质取物器的本人境界选择和操作回执。
-    public static final String PROTOCOL_VERSION = "128";
+    // 伤害飘字单独发给出手者，公共命中表现包仍不携带伤害数值。
+    public static final String PROTOCOL_VERSION = "129";
 
     private ModPayloads() {
     }

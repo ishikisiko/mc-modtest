@@ -1,0 +1,132 @@
+schema_version: 1
+project:
+  mod_id: yuanxian
+  java_package: com.example.yuanxian
+  minecraft_version: 1.21.1
+  neoforge_version: 21.1.233
+  java_version: 21
+data_sources:
+  server_data: data/yuanxian/beast/zhu_jiuyin.json
+  encounter: blueprints/beasts/sky_battle.json
+entity:
+  id: zhu_jiuyin
+  resource_location: yuanxian:zhu_jiuyin
+  display_name:
+    zh_cn: 烛九阴
+    en_us: 烛九阴
+  kind: dragon
+  base_class: com.example.yuanxian.entity.beast.FinalBossEntity
+  java_class: com.example.yuanxian.entity.beast.ZhuJiuyinEntity
+  mob_category: monster
+  temperament: boss
+physical:
+  width: 3.9
+  height: 4.4
+  eye_height: 2.45
+  shadow_radius: 1.7
+  client_tracking_range: 16
+  summonable: true
+  saveable: true
+attributes:
+  source: data/yuanxian/beast/zhu_jiuyin.json#attributes
+  registered:
+    - max_health
+    - attack_damage
+    - movement_speed
+    - follow_range
+    - armor
+    - knockback_resistance
+    - step_height
+behavior:
+  goals:
+    - priority: 2
+      id: beast_attack
+  target_goals:
+    - priority: 1
+      id: retaliate
+    - priority: 2
+      id: nearest_player
+  combat:
+    source: blueprints/beasts/sky_battle.json
+    policy: 角上八灯可灭，口烛保留。每次熄灯削减攻击。头、身、尾共用生命。生命决定胜负，化神后期，收招破绽减防，残血进第二阶段。
+  moves:
+    - id: yuanxian:zhu_jiuyin_see
+      animation: see
+    - id: yuanxian:zhu_jiuyin_shut
+      animation: shut
+    - id: yuanxian:zhu_jiuyin_winter
+      animation: winter
+    - id: yuanxian:zhu_jiuyin_summer
+      animation: summer
+    - id: yuanxian:zhu_jiuyin_coil
+      animation: coil
+  stagger:
+    animation: stagger
+state:
+  synced:
+    - name: move
+    - name: move_tick
+    - name: flight
+    - name: broken_parts
+    - name: second_phase
+  persisted: [assigned_realm, health, part_durability, second_phase]
+  transient: [attack, victims, flight, observers]
+rendering:
+  route: vanilla
+  renderer: FinalBossRenderer
+  generator: tools/beastgen/sky_battle.py
+  source: art/entities/zhu_jiuyin
+  geo: yuanxian:beast/zhu_jiuyin_surface.json
+  animation: yuanxian:beast/zhu_jiuyin_animations.json
+  base_texture: yuanxian:textures/entity/zhu_jiuyin/zhu_jiuyin.png
+  glow_texture: yuanxian:textures/entity/zhu_jiuyin/zhu_jiuyin_eyes.png
+  final_texture_size:
+    width: 1024
+    height: 1024
+  bones: [root, seg_0, seg_1, seg_2, seg_3, bell, head, lid_right, lid_left, antlers, jaw, candle, mane_right, mane_top, mane_left, flame, whisker]
+  animations:
+    - id: idle
+      loop: true
+    - id: walk
+      loop: true
+    - id: run
+      loop: true
+    - id: see
+      loop: false
+    - id: shut
+      loop: false
+    - id: winter
+      loop: false
+    - id: summer
+      loop: false
+    - id: coil
+      loop: false
+    - id: stagger
+      loop: false
+    - id: hurt
+      loop: false
+    - id: death
+      loop: false
+spawn:
+  natural: false
+  biome_modifier: null
+  spawn_placement: null
+  route: 刷怪蛋及召唤命令
+  spawn_egg: yuanxian:zhu_jiuyin_spawn_egg
+items:
+  primary_color: "6A211A"
+  secondary_color: "F0C884"
+loot:
+  pools: []
+  policy: 试战首领仅提供击杀经验。
+sound:
+  source: 原版龙吼、喷息和铜钟音效。
+acceptance:
+  human_verdict_status: human_review_pending
+  preview: https://assets.ishiki333hhh.win/previews/final-bosses-20261226/
+  build: true
+  dedicated_server_start: false
+  summon_test: true
+  save_reload_test: false
+  human_verdict_required: true
+  runtime_visual: not_verified

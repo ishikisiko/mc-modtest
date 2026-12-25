@@ -42,7 +42,10 @@ final class EnemyBars {
 
     private EnemyBars() { }
 
-    static void install() { PoiseState.install(EnemyBars::receive); }
+    static void install() {
+        PoiseState.install(EnemyBars::receive);
+        com.example.yuanxian.combat.network.DamageNumber.install(DamageNumbers::receive);
+    }
 
     static void register(RegisterGuiLayersEvent event) {
         event.registerBelow(VanillaGuiLayers.CROSSHAIR,
@@ -79,6 +82,7 @@ final class EnemyBars {
     static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (mc.level != level) {
+            DamageNumbers.clear();
             BARS.clear();
             healthBefore.clear();
             level = mc.level;
@@ -113,7 +117,9 @@ final class EnemyBars {
         float dt = lastFrame == 0 || mc.isPaused() ? 0 : Math.clamp((now - lastFrame) * 1.0E-9F, 0, .1F);
         lastFrame = now;
         seconds = (seconds + dt) % 3600;
-        if (BARS.isEmpty() || mc.level != level) return;
+        if (mc.level != level) return;
+        DamageNumbers.capture(event, dt);
+        if (BARS.isEmpty()) return;
         var rules = PoiseRules.get();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         BARS.forEach((id, bar) -> {
@@ -140,7 +146,9 @@ final class EnemyBars {
 
     private static void render(GuiGraphics g, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
-        if (BARS.isEmpty() || mc.options.hideGui || mc.level != level || mc.player == null) return;
+        if (mc.options.hideGui || mc.level != level || mc.player == null) return;
+        DamageNumbers.render(g);
+        if (BARS.isEmpty()) return;
         boolean health = EnemyBarConfig.health(), poise = EnemyBarConfig.poise();
         if (!health && !poise) return;
         var window = mc.getWindow();
