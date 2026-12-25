@@ -1,0 +1,255 @@
+package com.example.yuanxian.client.cultivation.panel;
+
+import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.client.combat.TechniqueDemo;
+import com.example.yuanxian.client.cultivation.ClientCultivationState;
+import com.example.yuanxian.client.cultivation.panel.TechniqueReading.Source;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.data.TechniqueDefinition;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
+import com.example.yuanxian.cultivation.study.ManualStacks;
+import com.example.yuanxian.exploration.treasure.TechniqueFragmentItem;
+import com.example.yuanxian.item.BasicBreathingManualItem;
+import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.item.TechniqueManualItem;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import org.lwjgl.glfw.GLFW;
+
+import static com.example.yuanxian.client.cultivation.panel.CultivationInkTheme.*;
+
+/** 一次悬停只保留一页排版和一段演示。换页、关闭界面或移开鼠标即释放。 */
+@EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)
+public final class TechniquePreview {
+    private static final int LINE = 12;
+    private static final int PAD = 7;
+    private static final String QUEST_TECHNIQUE = "yuanxian_technique/";
+    private static TechniquePreview current;
+    private static ItemStack questIcon = ItemStack.EMPTY;
+    private static List<ResourceLocation> questBooks = List.of();
+    private static boolean visible;
+
+    private final Screen screen;
+    private final List<ResourceLocation> choices;
+    private final Source source;
+    private final int comprehension;
+    private int selected;
+    private ResourceLocation id;
+    private TechniqueDefinition definition;
+    private TechniqueDemo demo;
+    private long start;
+    private Page page;
+    private int scroll;
+
+    private TechniquePreview(Screen screen, List<ResourceLocation> choices, Source source, int comprehension) {
+        this.screen = screen;
+        this.choices = List.copyOf(choices);
+        this.source = source;
+        this.comprehension = comprehension;
+    }
+
+    public static void quest(ItemStack stack, List<String> tags) {
+        // 来源章用剑、枪等实物做图标，一项可能对应数门功法。图鉴章直接读取秘籍组件。
+        questIcon = stack.getItem() instanceof TechniqueManualItem ? stack : ItemStack.EMPTY;
+        questBooks = tags.stream().filter(tag -> tag.startsWith(QUEST_TECHNIQUE))
+                .map(tag -> ResourceLocation.tryBuild(YuanxianMod.MOD_ID, tag.substring(QUEST_TECHNIQUE.length())))
+                .filter(java.util.Objects::nonNull).toList();
+    }
+
+    private static void clearQuest() {
+        questIcon = ItemStack.EMPTY;
+        questBooks = List.of();
+    }
+
+    @SubscribeEvent
+    public static void beforeScreen(ScreenEvent.Render.Pre event) {
+        visible = false;
+        clearQuest();
+    }
+
+    @SubscribeEvent
+    public static void afterScreen(ScreenEvent.Render.Post event) {
+        clearQuest();
+        if (!visible) current = null;
+    }
+
+    @SubscribeEvent
+    public static void closed(ScreenEvent.Closing event) {
+        current = null;
+        clearQuest();
+    }
+
+    @SubscribeEvent
+    public static void itemTooltip(RenderTooltipEvent.Pre event) {
+        boolean quest = event.getItemStack().isEmpty() && !questIcon.isEmpty();
+        var stack = quest ? questIcon : event.getItemStack();
+        var books = questBooks;
+        clearQuest();
+        // 原版高级信息、其他模组附注以及任务编辑信息仍可按 Alt 查阅。
+        if (Screen.hasAltDown()) return;
+        if (!books.isEmpty() && event.getItemStack().isEmpty()
+                && show(event.getGraphics(), books, event.getX(), event.getY())) {
+            event.setCanceled(true);
+            return;
+        }
+        if (stack.isEmpty()) return;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        var registries = mc.level.registryAccess();
+        Source source = quest ? Source.CATALOGUE : Source.MANUAL;
+        ResourceLocation technique;
+        if (stack.getItem() instanceof BasicBreathingManualItem) {
+            technique = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID;
+        } else if (stack.getItem() instanceof TechniqueFragmentItem) {
+            technique = stack.get(ModDataComponents.TECHNIQUE.get());
+            if (technique == null || !TechniqueFragmentItem.eligible(technique,
+                    ModCultivationRegistries.technique(registries, technique).orElse(null))) return;
+            source = Source.FRAGMENT;
+        } else if (stack.getItem() instanceof TechniqueManualItem) {
+            technique = TechniqueManualItem.technique(stack, registries).orElse(null);
+            if (technique == null) return;
+        } else return;
+        if (show(event.getGraphics(), List.of(technique), source, ManualStacks.comprehension(stack),
+                event.getX(), event.getY())) event.setCanceled(true);
+    }
+
+    public static boolean show(GuiGraphics g, List<ResourceLocation> choices, int x, int y) {
+        return show(g, choices, Source.CATALOGUE, 0, x, y);
+    }
+
+    private static boolean show(GuiGraphics g, List<ResourceLocation> choices, Source source, int points, int x, int y) {
+        var mc = Minecraft.getInstance();
+        if (choices.isEmpty() || mc.screen == null || mc.level == null || mc.player == null) return false;
+        if (current == null || current.screen != mc.screen || current.source != source
+                || current.comprehension != points || !current.choices.equals(choices))
+            current = new TechniquePreview(mc.screen, choices, source, points);
+        var c = PanelContext.capture(mc, PanelFonts.get());
+        var id = choices.get(current.selected);
+        var definition = c.technique(id).orElse(null);
+        if (definition == null) return false;
+        if (!id.equals(current.id) || definition != current.definition) {
+            current.id = id;
+            current.definition = definition;
+            current.page = null;
+            current.scroll = 0;
+            var learned = c.profile() == null ? null : c.profile().learnedTechniques().get(id);
+            var growth = TechniqueCombatGrowth.fromProgress(learned, id, definition);
+            int color = definition.elements().isEmpty() ? 0xffe9cb82 : c.elementColor(definition.elements().getFirst());
+            current.demo = new TechniqueDemo(id, definition, growth, color);
+            current.start = Util.getMillis();
+        }
+        visible = true;
+        current.draw(g, c, x, y);
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void scroll(ScreenEvent.MouseScrolled.Pre event) {
+        if (current == null || current.screen != event.getScreen() || !visible || !Screen.hasShiftDown()
+                || current.page == null || current.page.overflow() == 0 || event.getScrollDeltaY() == 0) return;
+        int step = (int) Math.copySign(Math.ceil(Math.abs(event.getScrollDeltaY()) * 2), event.getScrollDeltaY());
+        current.scroll = Math.clamp(current.scroll - step, 0, current.page.overflow());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void browse(ScreenEvent.KeyPressed.Pre event) {
+        if (current == null || current.screen != event.getScreen() || !visible || current.choices.size() <= 1) return;
+        int key = event.getKeyCode();
+        if (key != GLFW.GLFW_KEY_LEFT && key != GLFW.GLFW_KEY_RIGHT) return;
+        current.selected = Math.floorMod(current.selected + (key == GLFW.GLFW_KEY_RIGHT ? 1 : -1), current.choices.size());
+        event.setCanceled(true);
+    }
+
+    record Placement(int x, int y, int width) {}
+    static Placement place(int screenWidth, int screenHeight, int mouseX, int mouseY, int cardHeight) {
+        int width = Math.min(248, screenWidth / 2 - 14);
+        int x = mouseX + 10 + width <= screenWidth - 4 ? mouseX + 10 : mouseX - 10 - width;
+        int y = Math.clamp(mouseY - 14, 4, Math.max(4, screenHeight - 4 - cardHeight));
+        return new Placement(Math.clamp(x, 4, screenWidth - width - 4), y, width);
+    }
+
+    private record Row(FormattedCharSequence text, int color) {}
+    private record Page(TechniqueReading reading, List<Row> rows, int capacity, int height, int stageHeight,
+                        int width, int screenHeight, Object snapshot, Font font) {
+        int overflow() { return rows.size() - capacity; }
+    }
+
+    private Page layout(PanelContext c, int width, int height, Object snapshot) {
+        var reading = TechniqueReading.read(c, id, definition, source, comprehension);
+        var rows = new ArrayList<Row>();
+        for (var line : reading.lines()) {
+            for (var text : c.font().split(book(line.text()), width - PAD * 2 - 5)) rows.add(new Row(text, line.color()));
+        }
+        int stage = Math.clamp(height / 4, 54, 104);
+        int fixed = 35 + stage + PAD + (choices.size() > 1 ? LINE : 0);
+        int room = Math.max(1, (height - 8 - fixed) / LINE);
+        boolean overflow = rows.size() > room;
+        int capacity = overflow ? Math.max(1, room - 1) : rows.size();
+        int total = fixed + (capacity + (overflow ? 1 : 0)) * LINE;
+        return new Page(reading, rows, capacity, total, stage, width, height, snapshot, c.font());
+    }
+
+    private void draw(GuiGraphics g, PanelContext c, int mouseX, int mouseY) {
+        var font = c.font();
+        var snapshot = ClientCultivationState.snapshot().orElse(null);
+        int width = place(g.guiWidth(), g.guiHeight(), mouseX, mouseY, 0).width();
+        if (page == null || page.width() != width || page.screenHeight() != g.guiHeight()
+                || page.snapshot() != snapshot || page.font() != font) {
+            page = layout(c, width, g.guiHeight(), snapshot);
+            scroll = Math.min(scroll, page.overflow());
+        }
+        var position = place(g.guiWidth(), g.guiHeight(), mouseX, mouseY, page.height());
+        int x = position.x(), y = position.y(), right = x + width, bottom = y + page.height();
+        var reading = page.reading();
+        var grade = PanelAssets.grade(definition.grade());
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 500);
+        try {
+            g.fill(x + 2, y + 3, right + 2, bottom + 2, 0x59000000);
+            g.fillGradient(x, y, right, bottom, 0xfffaf5e7, 0xffe8dfc6);
+            g.renderOutline(x, y, width, page.height(), 0xff314e43);
+            g.fill(x + 1, y + 1, x + 3, bottom - 1, grade.color());
+            PanelAssets.draw(g, TechniqueTiles.icon(c, id), x + PAD, y + 5, 22);
+            int status = font.width(book(reading.status()));
+            title(g, font, reading.title(), x + 33, y + 5, width - 43 - status, INK);
+            g.drawString(font, book(reading.status()), right - PAD - status, y + 6, reading.statusColor(), false);
+            text(g, font, reading.kind(), x + 33, y + 18, width - 40, grade.text());
+            int top = y + 31;
+            if (choices.size() > 1) {
+                centered(g, font, "候选 " + (selected + 1) + "/" + choices.size() + " · 左右键换书",
+                        x + PAD, top, width - 2 * PAD, false, JADE);
+                top += LINE;
+            }
+            demo.draw(g, x + PAD, top, width - 2 * PAD, page.stageHeight(), (Util.getMillis() - start) / 50.0);
+            int body = top + page.stageHeight() + 4;
+            for (int i = 0; i < page.capacity(); i++) {
+                var row = page.rows().get(scroll + i);
+                g.drawString(font, row.text(), x + PAD, body + LINE * i, row.color(), false);
+            }
+            if (page.overflow() > 0) {
+                int length = page.capacity() * LINE - 2;
+                int knob = Math.max(5, length * page.capacity() / page.rows().size());
+                int at = body + scroll * (length - knob) / page.overflow();
+                g.fill(right - 6, body, right - 4, body + length, RULE);
+                g.fill(right - 6, at, right - 4, at + knob, JADE);
+                centered(g, font, "Shift + 滚轮查看详情", x, bottom - 16, width, false, MUTED);
+            }
+        } finally {
+            g.pose().popPose();
+        }
+    }
+}

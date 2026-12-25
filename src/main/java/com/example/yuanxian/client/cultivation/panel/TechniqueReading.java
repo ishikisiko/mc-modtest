@@ -1,0 +1,131 @@
+package com.example.yuanxian.client.cultivation.panel;
+
+import com.example.yuanxian.aptitude.AptitudeLearning;
+import com.example.yuanxian.aptitude.AptitudeRules;
+import com.example.yuanxian.aptitude.AptitudeRuntime;
+import com.example.yuanxian.client.cultivation.ClientCultivationState;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.data.TechniqueDefinition;
+import com.example.yuanxian.cultivation.data.TechniqueTraits;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowth;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules;
+import com.example.yuanxian.cultivation.study.StudyStart;
+import com.example.yuanxian.exploration.treasure.TreasureRules;
+import com.example.yuanxian.item.TechniqueManualItem;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
+import static com.example.yuanxian.client.cultivation.panel.CultivationInkTheme.*;
+
+/** 同一本功法在货单、背包、任务和已学列表中共用的读数。 */
+record TechniqueReading(String title, String kind, String status, int statusColor, List<Line> lines) {
+    record Line(String text, int color) {}
+    enum Source { CATALOGUE, MANUAL, FRAGMENT }
+
+    static TechniqueReading read(PanelContext c, ResourceLocation id, TechniqueDefinition d, Source source, int comprehension) {
+        var profile = c.profile();
+        var progress = profile == null ? null : profile.learnedTechniques().get(id);
+        var rules = TechniqueGrowthRules.bundled();
+        var growth = TechniqueGrowth.definition(rules, id, key -> c.technique(key).orElse(null)).orElse(null);
+        boolean starter = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID.equals(id);
+        var requirements = requirements(c, d, growth, starter);
+        var status = status(c, id, d);
+        var lines = new ArrayList<Line>();
+        var effects = new ArrayList<Component>();
+        TechniqueTiles.effects(effects, c, id, d, progress, profile == null
+                ? d.requirements().minimumRealm().orElse(null) : profile.realmId());
+        if (!effects.isEmpty()) lines.add(new Line(effects.removeFirst().getString(), JADE));
+        for (String line : requirements) lines.add(new Line(line, status.color() == RED ? RED : INK));
+        if (source == Source.FRAGMENT) {
+            lines.add(new Line(c.text("item.yuanxian.technique_fragment.use", TreasureRules.INSTANCE.fragments()), JADE));
+        } else if (source == Source.MANUAL && progress == null) {
+            String use = starter ? "右键学习" : c.text("tooltip.yuanxian.manual.use");
+            if (comprehension > 0) use += " · " + c.text("tooltip.yuanxian.manual.comprehension",
+                    TechniqueManualItem.comprehensionPercent(comprehension, d.study().points()));
+            lines.add(new Line(use, JADE));
+        }
+        for (var line : effects) lines.add(new Line(line.getString(), INK));
+        for (var trait : TechniqueTraits.of(id))
+            lines.add(new Line(trait.label() + "（" + trait.role() + "）" + trait.description(), JADE));
+        if (progress != null) {
+            String stage = growth == null ? "" : rules.stageNames().get(growth.stage(progress.masteryPoints())) + " · ";
+            lines.add(new Line(stage + "熟练度 " + progress.masteryPoints(), JADE));
+            if (growth != null && growth.stage(progress.masteryPoints()) > 0)
+                lines.add(new Line(TechniqueGrowthPage.currentEffects(growth, progress), JADE));
+        } else if (!starter) {
+            var study = d.study();
+            String gates = study.gates() == 0 ? "" : "，过 " + study.gates() + " 关，每关消耗 " + study.gateStabilityCost() + " 点稳定度";
+            lines.add(new Line("研读需 " + study.points() + " 点" + gates, MUTED));
+        }
+        var heritage = new ArrayList<Component>();
+        TechniqueTiles.heritage(heritage, c, id);
+        for (var entry : heritage) lines.add(new Line(entry.getString(), MUTED));
+        var groups = new ArrayList<String>();
+        groups.add(TechniqueTiles.grade(c, d));
+        groups.add(TechniqueTiles.category(c, d));
+        String school = TechniqueTiles.school(c, d).map(Component::getString).orElse("");
+        if (!school.isBlank()) groups.add(school);
+        for (String element : TechniqueTiles.elements(c, d))
+            if (!school.equals(element) && !school.equals(element + "法")) groups.add(element);
+        String prefix = source == Source.FRAGMENT ? "残卷 · " : "";
+        return new TechniqueReading(prefix + c.text(d.translationKey()), String.join(" · ", groups),
+                status.text(), status.color(), List.copyOf(lines));
+    }
+
+    private static List<String> requirements(PanelContext c, TechniqueDefinition d,
+                                              TechniqueGrowthRules.Technique growth, boolean starter) {
+        if (starter) return List.of("需觉醒灵根");
+        var conditions = new ArrayList<String>();
+        var gate = d.requirements();
+        gate.minimumRealm().ifPresent(realm -> conditions.add(gate.minimumStage()
+                .map(stage -> c.stageName(realm, stage)).orElseGet(() -> c.realmName(realm)).getString()));
+        var aptitudes = new LinkedHashMap<>(gate.minimumElementAptitude());
+        for (var element : d.elements()) aptitudes.put(element, AptitudeLearning.requiredElement(d, element));
+        aptitudes.forEach((id, points) -> {
+            if (points > 0) conditions.add(AptitudeRuntime.name(id.getPath()) + " ≥ " + points);
+        });
+        int minimum = AptitudeRules.get().minimumForGrade(d.grade());
+        if (minimum > 0) AptitudeLearning.weapon(c.registries(), d)
+                .ifPresent(weapon -> conditions.add(AptitudeRuntime.name(weapon) + "资质 ≥ " + minimum));
+        var result = new ArrayList<String>();
+        result.add("研读要求：" + (conditions.isEmpty() ? "觉醒灵根" : String.join(" · ", conditions)));
+        d.previous().ifPresent(previous -> {
+            String book = "《" + c.techniqueName(previous).getString() + "》";
+            if (growth != null && growth.requirePreviousMastery())
+                result.add("前置：" + book + "圆满" + (growth.requirePreviousInsight() ? "并完成参悟" : ""));
+            else result.add("需先学会" + book);
+        });
+        return result;
+    }
+
+    private static Line status(PanelContext c, ResourceLocation id, TechniqueDefinition d) {
+        if (c.profile() == null) return new Line("", MUTED);
+        var refusal = StudyStart.learnRefusal(id, c.profile(), key -> c.technique(key).orElse(null),
+                key -> c.realm(key).orElse(null), key -> c.element(key).isPresent());
+        if (refusal.isPresent()) {
+            String reason = switch (refusal.get()) {
+                case ALREADY_LEARNED -> "已学会";
+                case NOT_AWAKENED -> "未觉醒";
+                case REALM_TOO_LOW -> "境界不足";
+                case AFFINITY_TOO_LOW -> "灵根不足";
+                case PREVIOUS_REQUIRED -> "缺少前置";
+                case PREVIOUS_MASTERY_REQUIRED -> "前置未圆满";
+                case PREVIOUS_INSIGHT_REQUIRED -> "前置未参悟";
+                default -> "暂不可学";
+            };
+            return new Line(reason, refusal.get() == StudyStart.Refusal.ALREADY_LEARNED ? MUTED : RED);
+        }
+        if (ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID.equals(id)) return new Line("可学习", JADE);
+        var missing = AptitudeLearning.shortfall(c.registries(), d, key -> {
+            if (AptitudeRules.get().elements().contains(key))
+                return c.profile().spiritualRoot().map(root -> root.points().getOrDefault(
+                        ResourceLocation.fromNamespaceAndPath("yuanxian", key), 0)).orElse(0);
+            return ClientCultivationState.snapshot().map(snapshot -> snapshot.aptitudes().scores().get(key)).orElse(0);
+        });
+        return missing.map(gap -> new Line(AptitudeRuntime.name(gap.id()) + "差 " + (gap.required() - gap.actual()), RED))
+                .orElseGet(() -> new Line("可研读", JADE));
+    }
+}

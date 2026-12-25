@@ -225,7 +225,7 @@ public final class SkillBindingsPage extends PanelPage {
                 if (!defenses.get(i).isMouseOver(mouseX, mouseY)) continue;
                 var id = ClientSkillBindings.equippedDefense(i == 1);
                 if (!id.equals(SkillBindings.AUTO) && !id.equals(SkillBindings.EMPTY))
-                    g.renderComponentTooltip(c.font(), TechniqueTiles.details(c,id), mouseX, mouseY);
+                    TechniqueTiles.tooltip(g, c, id, mouseX, mouseY);
                 return;
             }
         }
@@ -235,6 +235,9 @@ public final class SkillBindingsPage extends PanelPage {
                 var p=TechniqueTiles.palette(c,id);g.fill(button.getX()+1,button.getY()+button.getHeight()-2,button.getX()+button.getWidth()-1,button.getY()+button.getHeight()-1,p.color());
             }
             if(button.isMouseOver(mouseX,mouseY)){
+                if (!id.equals(SkillBindings.EMPTY) && !id.equals(SkillBindings.AUTO)
+                        && ClientSkillBindings.conflicts(i).isEmpty()
+                        && TechniquePreview.show(g, List.of(id), mouseX, mouseY)) return;
                 String name=id.equals(SkillBindings.EMPTY)?"空槽":id.equals(SkillBindings.AUTO)?"跟随所持武器":TechniqueTiles.name(c,id);
                 var errors=ClientSkillBindings.conflicts(i);
                 g.renderTooltip(c.font(),Component.literal(name+(errors.isEmpty()?"":"；冲突："+String.join("、",errors))),mouseX,mouseY);
@@ -243,6 +246,6 @@ public final class SkillBindingsPage extends PanelPage {
         }
         if (hand.visible && hand.isMouseOver(mouseX,mouseY)) {
             g.renderTooltip(c.font(),Component.literal("点击切换或关闭掐诀。空手或持法器时按住左键连招。"),mouseX,mouseY);
-        } else if(hovered!=null)g.renderComponentTooltip(c.font(),TechniqueTiles.details(c,hovered),mouseX,mouseY);
+        } else if (hovered != null) TechniqueTiles.tooltip(g, c, hovered, mouseX, mouseY);
     }
 }

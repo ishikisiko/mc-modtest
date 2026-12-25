@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.function.IntFunction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /** 货单上的一行和它的详情。各界面按菜单的当前状态重新算出，自身不保存交易状态。 */
@@ -48,6 +49,7 @@ final class TradeGood {
     boolean dim, counted, gain;
     /** 图标带着完整数据，可以显示物品说明。 */
     boolean exact = true;
+    List<ResourceLocation> techniques = List.of();
     int held = -1;
     /** cap 是这次最多能成交的数量，handy 还算上身上的灵石和背包空位。 */
     int cap = 1, handy = 1;

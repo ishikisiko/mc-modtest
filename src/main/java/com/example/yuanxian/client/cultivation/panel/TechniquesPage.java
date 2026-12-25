@@ -247,6 +247,6 @@ public final class TechniquesPage extends PanelPage {
             g.drawString(c.font(), InkPanelTheme.fit(c.font(), line, Math.max(1, width - 34)),
                     x + 31, dockY + 20, InkPanelTheme.MUTED, false);
         }
-        if (hovered != null) g.renderComponentTooltip(c.font(), TechniqueTiles.details(c, hovered), mouseX, mouseY);
+        if (hovered != null) TechniqueTiles.tooltip(g, c, hovered, mouseX, mouseY);
     }
 }

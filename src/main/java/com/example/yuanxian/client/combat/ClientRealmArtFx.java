@@ -243,13 +243,20 @@ final class ClientRealmArtFx {
 
     static int renderLocalMotion(VertexConsumer out, List<RealmArtMeshes.Frame> frames, double progress, Vec3 camera,
                                  Vec3 horizontal, Vec3 vertical, double opacity, int budget) {
+        return renderLocalMotion(out, frames, progress, camera, horizontal, vertical, opacity, budget, false, null, null);
+    }
+
+    /** 仅采样传入的网格，不加入世界中的施法、命中和音效队列。 */
+    static int renderLocalMotion(VertexConsumer out, List<RealmArtMeshes.Frame> frames, double progress, Vec3 camera,
+                                 Vec3 horizontal, Vec3 vertical, double opacity, int budget, boolean solid,
+                                 RealmArtTimeline.Footprint area, RealmArtTimeline.Footprint grown) {
         double sample = progress * (frames.size() - 1);
         int index = (int) sample;
         var from = frames.get(index);
         var to = frames.get(Math.min(index + 1, frames.size() - 1));
-        var draw = new Draw(new Transform(Vec3.ZERO, 0, 0, true), from, to, sample - index, opacity, 0, null, null);
-        int used = triangles(out, draw, camera, false, budget);
-        return used + filaments(out, draw, camera, horizontal, vertical, budget - used);
+        var draw = new Draw(new Transform(Vec3.ZERO, 0, 0, true), from, to, sample - index, opacity, 0, area, grown);
+        int used = triangles(out, draw, camera, solid, budget);
+        return solid ? used : used + filaments(out, draw, camera, horizontal, vertical, budget - used);
     }
 
     private static Vec3 world(Transform transform, Vec3 local) {

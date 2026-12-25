@@ -112,7 +112,7 @@ class CombatPayloadTest {
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
         // 125 同步修士详情的功法身份、装配和熟练度。
-        assertEquals("126", ModPayloads.PROTOCOL_VERSION);
+        assertEquals("127", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test

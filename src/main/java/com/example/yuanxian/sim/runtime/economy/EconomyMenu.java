@@ -7,6 +7,7 @@ import com.example.yuanxian.sim.economy.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
@@ -18,11 +19,22 @@ public final class EconomyMenu extends AbstractContainerMenu {
     /** 开启界面的数据包限 32600 字节，开场货单按这个行数封顶。换页签后的长货单另走一包。 */
     static final int OPENING_ROWS = 48;
     static final int MAX_ROWS = 512;
-    public record Row(String id, String name, String item, int count, int quality, int cost, String detail, int requiredTier) {
+    /** 预览只用于展示。指名交易给出一本，按条件寻访给出候选范围，成交仍按服务端行号核对。 */
+    public record Row(String id, String name, String item, int count, int quality, int cost, String detail,
+                      int requiredTier, List<ResourceLocation> techniques) {
+        public Row(String id, String name, String item, int count, int quality, int cost, String detail, int requiredTier) {
+            this(id, name, item, count, quality, cost, detail, requiredTier, List.of());
+        }
         public Row(String id, String name, String item, int count, int quality, int cost, String detail) {
             this(id, name, item, count, quality, cost, detail, 0);
         }
-        public Row { if (id.length() > 96 || name.length() > 96 || item.length() > 160 || detail.length() > 320 || count < 0 || count > 10000 || quality < 0 || quality > 4 || cost < 0 || requiredTier < 0 || requiredTier > 20) throw new IllegalArgumentException("兑换行越界"); }
+        public Row {
+            techniques = List.copyOf(techniques);
+            if (id.length() > 96 || name.length() > 96 || item.length() > 160 || detail.length() > 320
+                    || count < 0 || count > 10000 || quality < 0 || quality > 4 || cost < 0
+                    || requiredTier < 0 || requiredTier > 20 || techniques.size() > MAX_ROWS)
+                throw new IllegalArgumentException("兑换行越界");
+        }
     }
     public static final List<String> STATUS = List.of("ok", "accepted", "completed", "exchanged", "not_member", "rank_too_low", "insufficient_contribution", "inventory_full", "missing_items", "task_active", "task_done_today", "not_ready", "wrong_board", "stale", "busy", "unavailable", "purchased", "bid_placed", "claimed",
             "auction_started", "auction_in_progress", "theme_used", "supply_locked", "supply_limit", "supply_hostile",
@@ -247,8 +259,21 @@ public final class EconomyMenu extends AbstractContainerMenu {
         buf.writeUtf(marketView, 96);
     }
     static void writeRows(RegistryFriendlyByteBuf buf, List<Row> rows) {
+        if (rows.isEmpty() || rows.size() > MAX_ROWS || rows.stream().mapToInt(row -> row.techniques().size()).sum() > MAX_ROWS)
+            throw new IllegalArgumentException("兑换行数或书目越界");
         buf.writeVarInt(rows.size());
-        for (var row : rows) { buf.writeUtf(row.id(), 96); buf.writeUtf(row.name(), 96); buf.writeUtf(row.item(), 160); buf.writeVarInt(row.count()); buf.writeVarInt(row.quality()); buf.writeVarInt(row.cost()); buf.writeUtf(row.detail(), 320); buf.writeVarInt(row.requiredTier()); }
+        for (var row : rows) {
+            buf.writeUtf(row.id(), 96);
+            buf.writeUtf(row.name(), 96);
+            buf.writeUtf(row.item(), 160);
+            buf.writeVarInt(row.count());
+            buf.writeVarInt(row.quality());
+            buf.writeVarInt(row.cost());
+            buf.writeUtf(row.detail(), 320);
+            buf.writeVarInt(row.requiredTier());
+            buf.writeVarInt(row.techniques().size());
+            for (var technique : row.techniques()) buf.writeUtf(technique.toString(), 96);
+        }
     }
     private static List<String> readBidders(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
@@ -258,8 +283,21 @@ public final class EconomyMenu extends AbstractContainerMenu {
         return bidders;
     }
     static List<Row> readRows(RegistryFriendlyByteBuf buf) {
-        int size = buf.readVarInt(); if (size < 1 || size > MAX_ROWS) throw new IllegalArgumentException("兑换行数越界"); var rows = new ArrayList<Row>();
-        for (int i = 0; i < size; i++) rows.add(new Row(buf.readUtf(96), buf.readUtf(96), buf.readUtf(160), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(320), buf.readVarInt()));
+        int size = buf.readVarInt();
+        if (size < 1 || size > MAX_ROWS) throw new IllegalArgumentException("兑换行数越界");
+        var rows = new ArrayList<Row>(size);
+        int remaining = MAX_ROWS;
+        for (int i = 0; i < size; i++) {
+            String id = buf.readUtf(96), name = buf.readUtf(96), item = buf.readUtf(160);
+            int count = buf.readVarInt(), quality = buf.readVarInt(), cost = buf.readVarInt();
+            String detail = buf.readUtf(320);
+            int tier = buf.readVarInt(), books = buf.readVarInt();
+            if (books < 0 || books > remaining) throw new IllegalArgumentException("书目越界");
+            remaining -= books;
+            var techniques = new ArrayList<ResourceLocation>(books);
+            for (int j = 0; j < books; j++) techniques.add(ResourceLocation.parse(buf.readUtf(96)));
+            rows.add(new Row(id, name, item, count, quality, cost, detail, tier, techniques));
+        }
         return rows;
     }
 }

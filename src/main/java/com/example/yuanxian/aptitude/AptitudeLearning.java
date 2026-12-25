@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.ToIntFunction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /** 灵根和兵器资质的学习门槛在开始研读与每次结算时复查。 */
@@ -32,16 +33,25 @@ public final class AptitudeLearning {
 
     public static Optional<Shortfall> shortfall(RegistryAccess registries, TechniqueDefinition technique,
                                                 ToIntFunction<String> score) {
-        int minimum = AptitudeRules.get().minimumForGrade(technique.grade());
         for (var element : technique.elements()) {
-            int required = Math.max(minimum, technique.requirements().minimumElementAptitude().getOrDefault(element, 0));
+            int required = requiredElement(technique, element);
             int actual = score.applyAsInt(element.getPath());
             if (actual < required) return Optional.of(new Shortfall(element.getPath(), required, actual, false));
         }
-        String family = technique.school().flatMap(id -> ModCultivationRegistries.school(registries, id))
-                .flatMap(school -> school.weaponFamily()).orElse("");
-        if (!AptitudeRules.get().weapons().contains(family)) return Optional.empty();
+        String family = weapon(registries, technique).orElse(null);
+        if (family == null) return Optional.empty();
+        int minimum = AptitudeRules.get().minimumForGrade(technique.grade());
         int actual = score.applyAsInt(family);
         return actual < minimum ? Optional.of(new Shortfall(family, minimum, actual, true)) : Optional.empty();
+    }
+
+    public static int requiredElement(TechniqueDefinition technique, ResourceLocation element) {
+        return Math.max(AptitudeRules.get().minimumForGrade(technique.grade()),
+                technique.requirements().minimumElementAptitude().getOrDefault(element, 0));
+    }
+
+    public static Optional<String> weapon(RegistryAccess registries, TechniqueDefinition technique) {
+        return technique.school().flatMap(id -> ModCultivationRegistries.school(registries, id))
+                .flatMap(school -> school.weaponFamily()).filter(AptitudeRules.get().weapons()::contains);
     }
 }

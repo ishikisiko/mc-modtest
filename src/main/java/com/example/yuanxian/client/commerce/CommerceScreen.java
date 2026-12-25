@@ -1,6 +1,8 @@
 package com.example.yuanxian.client.commerce;
 
 import com.example.yuanxian.drops.BeastMaterialRules;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.item.BasicBreathingManualItem;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
@@ -167,6 +169,8 @@ public final class CommerceScreen extends TradeScreen<CommerceMenu> {
         var icon = rest ? ItemStack.EMPTY : CommerceInventory.stack(offer);
         var good = new TradeGood("offer/" + index, index, icon, rest
                 ? Component.translatable("screen.yuanxian.commerce.rest_name").getString() : batch(icon, offer.quantity()));
+        if (icon.getItem() instanceof BasicBreathingManualItem)
+            good.techniques = List.of(ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID);
         good.price = List.of(stones(coin, offer.price(), low, LOW_PURSE));
         if (rest) {
             // 能不能歇由店主答复，伤势、空房和间隔客户端都不知道。

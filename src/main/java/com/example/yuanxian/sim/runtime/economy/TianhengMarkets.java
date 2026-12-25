@@ -63,9 +63,10 @@ public final class TianhengMarkets {
         }
     }
     record Goods(String id, String title, String description, String kind, ItemStack stack, int price) {
-        EconomyMenu.Row row() {
-            return new EconomyMenu.Row(id, title, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
-                    stack.getCount(), 0, price, description);
+        EconomyMenu.Row row(String rowId, int tier) {
+            return new EconomyMenu.Row(rowId, title, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
+                    stack.getCount(), 0, price, description, tier,
+                    kind.equals("manual") ? List.of(ResourceLocation.parse(id)) : List.of());
         }
     }
     record Manual(ResourceLocation id, TechniqueDefinition definition, ResourceLocation realm) {

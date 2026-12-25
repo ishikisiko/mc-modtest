@@ -293,6 +293,11 @@ public final class TechniqueTrainingPage extends PanelPage {
                 action.setTooltip(Tooltip.create(Component.literal(prerequisite + "\n" + fee)));
             } else action.setTooltip(null);
         } else draw(g, c, "已达当前上限", listX, dockY + 5, Math.max(8, bodyWidth - 83), InkPanelTheme.MUTED);
+        if (mouseX >= listX && mouseX < listX + listWidth && mouseY >= listY) {
+            int row = (mouseY - listY) / ROW;
+            if (row < rowLimit && offset + row < rows.size())
+                TechniqueTiles.tooltip(g, c, rows.get(offset + row), mouseX, mouseY);
+        }
     }
 
     private record Metric(String name, double amount) { }

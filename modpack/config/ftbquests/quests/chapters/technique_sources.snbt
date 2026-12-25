@@ -683,6 +683,9 @@
 				id: "yuanxian:qi_chixia_sword"
 			}
 			id: "5958020100000003"
+			tags: [
+				"yuanxian_technique/jianqi_jue"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "jianqi_jue"
@@ -702,6 +705,9 @@
 				id: "yuanxian:qingfeng_sword"
 			}
 			id: "5958020100000004"
+			tags: [
+				"yuanxian_technique/cuobu_zhan"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "cuobu_zhan"
@@ -729,6 +735,9 @@
 				id: "yuanxian:qi_chixia_spear"
 			}
 			id: "5958020100000005"
+			tags: [
+				"yuanxian_technique/juma_qiang"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/spear_opener"
 				criterion: ""
@@ -748,6 +757,9 @@
 				id: "yuanxian:qi_tingyu_spear"
 			}
 			id: "5958020100000006"
+			tags: [
+				"yuanxian_technique/canglong_chushui"
+			]
 			shape: "diamond"
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
@@ -776,6 +788,9 @@
 				id: "yuanxian:qi_chixia_gauntlet"
 			}
 			id: "5958020100000007"
+			tags: [
+				"yuanxian_technique/tiejian_kao"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/fist_opener"
 				criterion: ""
@@ -795,6 +810,9 @@
 				id: "yuanxian:qi_tingyu_gauntlet"
 			}
 			id: "5958020100000008"
+			tags: [
+				"yuanxian_technique/bengshan_jin"
+			]
 			shape: "diamond"
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
@@ -823,6 +841,9 @@
 				id: "minecraft:gold_ingot"
 			}
 			id: "5958020100000009"
+			tags: [
+				"yuanxian_technique/jinmang_shu"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "jinmang_shu"
@@ -842,6 +863,10 @@
 				id: "minecraft:sand"
 			}
 			id: "595802010000000A"
+			tags: [
+				"yuanxian_technique/mingsha_jue"
+				"yuanxian_technique/jingang_zhang"
+			]
 			tasks: [
 				{
 					advancement: "yuanxian:technique/learned"
@@ -878,6 +903,9 @@
 				id: "minecraft:oak_sapling"
 			}
 			id: "595802010000000B"
+			tags: [
+				"yuanxian_technique/lingzhong_shu"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "lingzhong_shu"
@@ -897,6 +925,10 @@
 				id: "minecraft:bamboo"
 			}
 			id: "595802010000000C"
+			tags: [
+				"yuanxian_technique/yinman_shu"
+				"yuanxian_technique/qingmu_yi"
+			]
 			tasks: [
 				{
 					advancement: "yuanxian:technique/learned"
@@ -925,6 +957,9 @@
 				id: "minecraft:water_bucket"
 			}
 			id: "595802010000000D"
+			tags: [
+				"yuanxian_technique/shuiren_shu"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "shuiren_shu"
@@ -944,6 +979,9 @@
 				id: "minecraft:prismarine_shard"
 			}
 			id: "595802010000000E"
+			tags: [
+				"yuanxian_technique/liushui_zhang"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "liushui_zhang"
@@ -971,6 +1009,9 @@
 				id: "minecraft:fire_charge"
 			}
 			id: "595802010000000F"
+			tags: [
+				"yuanxian_technique/linghuo_shu"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "linghuo_shu"
@@ -990,6 +1031,10 @@
 				id: "minecraft:blaze_powder"
 			}
 			id: "5958020100000010"
+			tags: [
+				"yuanxian_technique/fuyan_xian"
+				"yuanxian_technique/huiyan_zhang"
+			]
 			tasks: [
 				{
 					advancement: "yuanxian:technique/learned"
@@ -1026,6 +1071,9 @@
 				id: "minecraft:cobblestone"
 			}
 			id: "5958020100000011"
+			tags: [
+				"yuanxian_technique/yandan_shu"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "yandan_shu"
@@ -1045,6 +1093,9 @@
 				id: "minecraft:bricks"
 			}
 			id: "5958020100000012"
+			tags: [
+				"yuanxian_technique/houshi_zhang"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "houshi_zhang"
@@ -1072,6 +1123,9 @@
 				id: "minecraft:feather"
 			}
 			id: "5958020100000013"
+			tags: [
+				"yuanxian_technique/liuyun_bu"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "liuyun_bu"
@@ -1099,6 +1153,12 @@
 				id: "minecraft:shield"
 			}
 			id: "5958020100000014"
+			tags: [
+				"yuanxian_technique/jiefeng_shi"
+				"yuanxian_technique/lanmen_shi"
+				"yuanxian_technique/baoshan_shi"
+				"yuanxian_technique/shouzhuo_shi"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/weapon_guard"
 				criterion: ""
@@ -1126,6 +1186,9 @@
 				id: "yuanxian:manual_core_huang"
 			}
 			id: "5958020100000015"
+			tags: [
+				"yuanxian_technique/yinqi_jue"
+			]
 			tasks: [{
 				advancement: "yuanxian:technique/learned"
 				criterion: "yinqi_jue"
@@ -1636,6 +1699,12 @@
 				id: "yuanxian:watermarked_silk"
 			}
 			id: "595802010000002A"
+			tags: [
+				"yuanxian_technique/fenying_bu"
+				"yuanxian_technique/huifeng_yujian_jue"
+				"yuanxian_technique/zhenyue_jue"
+				"yuanxian_technique/fuhuo_jue"
+			]
 			shape: "hexagon"
 			size: 1.25d
 			tasks: [{

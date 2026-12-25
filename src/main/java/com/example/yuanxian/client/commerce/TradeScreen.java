@@ -2,6 +2,7 @@ package com.example.yuanxian.client.commerce;
 
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
 import com.example.yuanxian.client.cultivation.panel.PanelFonts;
+import com.example.yuanxian.client.cultivation.panel.TechniquePreview;
 import com.example.yuanxian.client.portrait.PortraitTextures;
 import com.example.yuanxian.client.workstation.MachineArt;
 import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
@@ -487,18 +488,19 @@ abstract class TradeScreen<M extends AbstractContainerMenu> extends AbstractCont
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         arrange();
         super.render(g, mouseX, mouseY, partial);
-        var tip = tooltipAt(mouseX, mouseY);
-        if (!tip.isEmpty()) g.renderTooltip(minecraft.font, tip, mouseX, mouseY);
+        if (scrolling) return;
+        var good = hoveredGood(mouseX, mouseY);
+        if (good == null) return;
+        if (!good.techniques.isEmpty() && TechniquePreview.show(g, good.techniques, mouseX, mouseY)) return;
+        boolean icon = mouseX < leftPos + LIST_X + 28 || mouseX >= leftPos + detailX && mouseX < leftPos + detailX + 40;
+        if (icon && good.exact && !good.icon.isEmpty()) g.renderTooltip(minecraft.font, good.icon, mouseX, mouseY);
     }
 
-    private ItemStack tooltipAt(int x, int y) {
-        var good = current();
+    private TradeGood hoveredGood(int x, int y) {
         int wellX = leftPos + detailX, wellY = topPos + 9;
-        if (x >= wellX && x < wellX + 40 && y >= wellY && y < wellY + 40) {
-            return good != null && good.exact ? good.icon : ItemStack.EMPTY;
-        }
-        int row = x < leftPos + LIST_X + 28 ? rowAt(x, y) : -1;
-        return row >= 0 && shown.get(row).exact ? shown.get(row).icon : ItemStack.EMPTY;
+        if (x >= wellX && x < wellX + detailWidth && y >= wellY && y < wellY + 40) return current();
+        int row = rowAt(x, y);
+        return row < 0 ? null : shown.get(row);
     }
 
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) { }

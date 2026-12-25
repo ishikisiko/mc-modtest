@@ -1,0 +1,5666 @@
+{
+	autofocus_id: "595804010000006E"
+	default_quest_shape: "circle"
+	filename: "technique_atlas"
+	group: ""
+	icon: {
+		id: "yuanxian:scripture_shelf"
+	}
+	id: "5958040000000000"
+	images: [
+		{
+			height: 0.5d
+			id: "5958040300000001"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 9.2d
+			x: -9.3d
+			y: -0.95d
+		}
+		{
+			height: 0.375d
+			id: "5958040300000002"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 0.69d
+			click_action: "open_quest:5958040100000049"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000003"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 0.69d
+			click_action: "open_quest:5958040100000018"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000004"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 0.69d
+			click_action: "open_quest:595804010000005A"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000005"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -10.4d
+			y: 0.69d
+			click_action: "open_quest:595804010000009C"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000006"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 0.69d
+			click_action: "open_quest:5958040100000056"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000007"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 0.69d
+			click_action: "open_quest:5958040100000070"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000008"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -3.8d
+			y: 0.69d
+			click_action: "open_quest:5958040100000069"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000009"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -1.6d
+			y: 0.69d
+			click_action: "open_quest:59580401000000B4"
+		}
+		{
+			height: 0.375d
+			id: "595804030000000A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 2.34d
+			click_action: "open_quest:595804010000008E"
+		}
+		{
+			height: 0.375d
+			id: "595804030000000B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 2.34d
+			click_action: "open_quest:5958040100000068"
+		}
+		{
+			height: 0.375d
+			id: "595804030000000C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 2.34d
+			click_action: "open_quest:595804010000002B"
+		}
+		{
+			height: 0.375d
+			id: "595804030000000D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -10.4d
+			y: 2.34d
+			click_action: "open_quest:59580401000000A8"
+		}
+		{
+			height: 0.375d
+			id: "595804030000000E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 2.34d
+			click_action: "open_quest:595804010000006E"
+		}
+		{
+			height: 0.375d
+			id: "595804030000000F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 2.34d
+			click_action: "open_quest:5958040100000003"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000010"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -3.8d
+			y: 2.34d
+			click_action: "open_quest:595804010000004A"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000011"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -1.6d
+			y: 2.34d
+			click_action: "open_quest:5958040100000060"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000012"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 3.99d
+			click_action: "open_quest:595804010000008A"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000013"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 3.99d
+			click_action: "open_quest:5958040100000038"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000014"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 3.99d
+			click_action: "open_quest:5958040100000042"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000015"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -10.4d
+			y: 3.99d
+			click_action: "open_quest:5958040100000051"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000016"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 3.99d
+			click_action: "open_quest:595804010000006D"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000017"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 3.99d
+			click_action: "open_quest:595804010000007E"
+		}
+		{
+			height: 0.5d
+			id: "5958040300000018"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 6.2d
+			x: -9.3d
+			y: 4.95d
+		}
+		{
+			height: 0.375d
+			id: "5958040300000019"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 6.59d
+			click_action: "open_quest:5958040100000072"
+		}
+		{
+			height: 0.375d
+			id: "595804030000001A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 6.59d
+			click_action: "open_quest:5958040100000007"
+		}
+		{
+			height: 0.375d
+			id: "595804030000001B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 6.59d
+			click_action: "open_quest:5958040100000020"
+		}
+		{
+			height: 0.375d
+			id: "595804030000001C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -10.4d
+			y: 6.59d
+			click_action: "open_quest:595804010000003B"
+		}
+		{
+			height: 0.375d
+			id: "595804030000001D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 6.59d
+			click_action: "open_quest:5958040100000046"
+		}
+		{
+			height: 0.375d
+			id: "595804030000001E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 6.59d
+			click_action: "open_quest:595804010000005E"
+		}
+		{
+			height: 0.375d
+			id: "595804030000001F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -3.8d
+			y: 6.59d
+			click_action: "open_quest:5958040100000073"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000020"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -1.6d
+			y: 6.59d
+			click_action: "open_quest:5958040100000084"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000021"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 8.24d
+			click_action: "open_quest:5958040100000075"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000022"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 8.24d
+			click_action: "open_quest:59580401000000AE"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000023"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 8.24d
+			click_action: "open_quest:595804010000007F"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000024"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -10.4d
+			y: 8.24d
+			click_action: "open_quest:5958040100000092"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000025"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 8.24d
+			click_action: "open_quest:595804010000002A"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000026"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 8.24d
+			click_action: "open_quest:5958040100000082"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000027"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -3.8d
+			y: 8.24d
+			click_action: "open_quest:595804010000006F"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000028"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -1.6d
+			y: 8.24d
+			click_action: "open_quest:59580401000000AF"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000029"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 9.89d
+			click_action: "open_quest:5958040100000030"
+		}
+		{
+			height: 0.375d
+			id: "595804030000002A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 9.89d
+			click_action: "open_quest:5958040100000057"
+		}
+		{
+			height: 0.375d
+			id: "595804030000002B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 9.89d
+			click_action: "open_quest:5958040100000021"
+		}
+		{
+			height: 0.375d
+			id: "595804030000002C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -10.4d
+			y: 9.89d
+			click_action: "open_quest:595804010000004F"
+		}
+		{
+			height: 0.375d
+			id: "595804030000002D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 9.89d
+			click_action: "open_quest:5958040100000077"
+		}
+		{
+			height: 0.375d
+			id: "595804030000002E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 9.89d
+			click_action: "open_quest:595804010000009B"
+		}
+		{
+			height: 0.375d
+			id: "595804030000002F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -3.8d
+			y: 9.89d
+			click_action: "open_quest:59580401000000A5"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000030"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -1.6d
+			y: 9.89d
+			click_action: "open_quest:59580401000000AD"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000031"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -17d
+			y: 11.54d
+			click_action: "open_quest:595804010000002E"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000032"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -14.8d
+			y: 11.54d
+			click_action: "open_quest:595804010000001E"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000033"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 11.54d
+			click_action: "open_quest:595804010000008F"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000034"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -10.4d
+			y: 11.54d
+			click_action: "open_quest:595804010000000F"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000035"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 11.54d
+			click_action: "open_quest:59580401000000AA"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000036"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 11.54d
+			click_action: "open_quest:59580401000000B3"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000037"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -3.8d
+			y: 11.54d
+			click_action: "open_quest:595804010000007D"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000038"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -1.6d
+			y: 11.54d
+			click_action: "open_quest:59580401000000B5"
+		}
+		{
+			height: 0.5d
+			id: "5958040300000039"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 11.7d
+			x: 9.3d
+			y: -0.95d
+		}
+		{
+			height: 0.375d
+			id: "595804030000003A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 1.6d
+			y: 0.69d
+			click_action: "open_quest:595804010000003E"
+		}
+		{
+			height: 0.375d
+			id: "595804030000003B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.8d
+			y: 0.69d
+			click_action: "open_quest:595804010000007B"
+		}
+		{
+			height: 0.375d
+			id: "595804030000003C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6d
+			y: 0.69d
+			click_action: "open_quest:595804010000002D"
+		}
+		{
+			height: 0.375d
+			id: "595804030000003D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.2d
+			y: 0.69d
+			click_action: "open_quest:595804010000000E"
+		}
+		{
+			height: 0.375d
+			id: "595804030000003E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 10.4d
+			y: 0.69d
+			click_action: "open_quest:5958040100000037"
+		}
+		{
+			height: 0.375d
+			id: "595804030000003F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 12.6d
+			y: 0.69d
+			click_action: "open_quest:5958040100000009"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000040"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 14.8d
+			y: 0.69d
+			click_action: "open_quest:5958040100000006"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000041"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 17d
+			y: 0.69d
+			click_action: "open_quest:5958040100000052"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000042"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 1.6d
+			y: 2.34d
+			click_action: "open_quest:595804010000009D"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000043"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 3.8d
+			y: 2.34d
+			click_action: "open_quest:595804010000004C"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000044"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6d
+			y: 2.34d
+			click_action: "open_quest:5958040100000079"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000045"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 8.2d
+			y: 2.34d
+			click_action: "open_quest:595804010000005F"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000046"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 10.4d
+			y: 2.34d
+			click_action: "open_quest:595804010000000C"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000047"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 12.6d
+			y: 2.34d
+			click_action: "open_quest:5958040100000089"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000048"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 14.8d
+			y: 2.34d
+			click_action: "open_quest:5958040100000004"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000049"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 17d
+			y: 2.34d
+			click_action: "open_quest:595804010000001B"
+		}
+		{
+			height: 0.375d
+			id: "595804030000004A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 1.6d
+			y: 3.99d
+			click_action: "open_quest:59580401000000BB"
+		}
+		{
+			height: 0.375d
+			id: "595804030000004B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.8d
+			y: 3.99d
+			click_action: "open_quest:5958040100000097"
+		}
+		{
+			height: 0.375d
+			id: "595804030000004C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 6d
+			y: 3.99d
+			click_action: "open_quest:5958040100000027"
+		}
+		{
+			height: 0.375d
+			id: "595804030000004D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 8.2d
+			y: 3.99d
+			click_action: "open_quest:5958040100000028"
+		}
+		{
+			height: 0.375d
+			id: "595804030000004E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 10.4d
+			y: 3.99d
+			click_action: "open_quest:595804010000003F"
+		}
+		{
+			height: 0.375d
+			id: "595804030000004F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 12.6d
+			y: 3.99d
+			click_action: "open_quest:59580401000000BA"
+		}
+		{
+			height: 0.5d
+			id: "5958040300000050"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 6.2d
+			x: 9.3d
+			y: 4.95d
+		}
+		{
+			height: 0.375d
+			id: "5958040300000051"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 1.6d
+			y: 6.59d
+			click_action: "open_quest:5958040100000035"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000052"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 3.8d
+			y: 6.59d
+			click_action: "open_quest:5958040100000008"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000053"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 6d
+			y: 6.59d
+			click_action: "open_quest:5958040100000014"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000054"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 8.2d
+			y: 6.59d
+			click_action: "open_quest:5958040100000013"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000055"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 10.4d
+			y: 6.59d
+			click_action: "open_quest:5958040100000033"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000056"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 12.6d
+			y: 6.59d
+			click_action: "open_quest:595804010000004D"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000057"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 14.8d
+			y: 6.59d
+			click_action: "open_quest:595804010000006A"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000058"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 17d
+			y: 6.59d
+			click_action: "open_quest:595804010000009A"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000059"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 1.6d
+			y: 8.24d
+			click_action: "open_quest:5958040100000036"
+		}
+		{
+			height: 0.375d
+			id: "595804030000005A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 3.8d
+			y: 8.24d
+			click_action: "open_quest:59580401000000A3"
+		}
+		{
+			height: 0.375d
+			id: "595804030000005B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 6d
+			y: 8.24d
+			click_action: "open_quest:5958040100000010"
+		}
+		{
+			height: 0.375d
+			id: "595804030000005C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 8.2d
+			y: 8.24d
+			click_action: "open_quest:5958040100000039"
+		}
+		{
+			height: 0.375d
+			id: "595804030000005D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 10.4d
+			y: 8.24d
+			click_action: "open_quest:5958040100000050"
+		}
+		{
+			height: 0.375d
+			id: "595804030000005E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.6d
+			y: 8.24d
+			click_action: "open_quest:5958040100000088"
+		}
+		{
+			height: 0.375d
+			id: "595804030000005F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 14.8d
+			y: 8.24d
+			click_action: "open_quest:5958040100000055"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000060"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 17d
+			y: 8.24d
+			click_action: "open_quest:5958040100000080"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000061"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 1.6d
+			y: 9.89d
+			click_action: "open_quest:5958040100000086"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000062"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.8d
+			y: 9.89d
+			click_action: "open_quest:595804010000009E"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000063"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 6d
+			y: 9.89d
+			click_action: "open_quest:59580401000000B1"
+		}
+		{
+			height: 0.5d
+			id: "5958040300000064"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.7d
+			x: -9.3d
+			y: 12.5d
+		}
+		{
+			height: 0.375d
+			id: "5958040300000065"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 14.14d
+			click_action: "open_quest:595804010000006B"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000066"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -14.8d
+			y: 14.14d
+			click_action: "open_quest:5958040100000096"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000067"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -12.6d
+			y: 14.14d
+			click_action: "open_quest:5958040100000012"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000068"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -10.4d
+			y: 14.14d
+			click_action: "open_quest:5958040100000019"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000069"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 14.14d
+			click_action: "open_quest:595804010000003D"
+		}
+		{
+			height: 0.375d
+			id: "595804030000006A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 0.95d
+			x: -6d
+			y: 14.14d
+			click_action: "open_quest:59580401000000A1"
+		}
+		{
+			height: 0.5d
+			id: "595804030000006B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 9.2d
+			x: -9.3d
+			y: 15.1d
+		}
+		{
+			height: 0.375d
+			id: "595804030000006C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -17d
+			y: 16.74d
+			click_action: "open_quest:59580401000000B2"
+		}
+		{
+			height: 0.375d
+			id: "595804030000006D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -14.8d
+			y: 16.74d
+			click_action: "open_quest:5958040100000043"
+		}
+		{
+			height: 0.375d
+			id: "595804030000006E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 16.74d
+			click_action: "open_quest:5958040100000032"
+		}
+		{
+			height: 0.375d
+			id: "595804030000006F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -10.4d
+			y: 16.74d
+			click_action: "open_quest:5958040100000015"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000070"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 16.74d
+			click_action: "open_quest:5958040100000054"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000071"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 16.74d
+			click_action: "open_quest:5958040100000063"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000072"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -3.8d
+			y: 16.74d
+			click_action: "open_quest:5958040100000085"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000073"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -1.6d
+			y: 16.74d
+			click_action: "open_quest:595804010000003C"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000074"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 18.39d
+			click_action: "open_quest:5958040100000045"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000075"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 18.39d
+			click_action: "open_quest:59580401000000AC"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000076"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -12.6d
+			y: 18.39d
+			click_action: "open_quest:5958040100000081"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000077"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -10.4d
+			y: 18.39d
+			click_action: "open_quest:5958040100000083"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000078"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 18.39d
+			click_action: "open_quest:59580401000000B8"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000079"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -6d
+			y: 18.39d
+			click_action: "open_quest:5958040100000011"
+		}
+		{
+			height: 0.5d
+			id: "595804030000007A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 6.2d
+			x: -9.3d
+			y: 19.35d
+		}
+		{
+			height: 0.375d
+			id: "595804030000007B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 20.99d
+			click_action: "open_quest:595804010000009F"
+		}
+		{
+			height: 0.375d
+			id: "595804030000007C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 20.99d
+			click_action: "open_quest:595804010000000D"
+		}
+		{
+			height: 0.375d
+			id: "595804030000007D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -12.6d
+			y: 20.99d
+			click_action: "open_quest:5958040100000001"
+		}
+		{
+			height: 0.375d
+			id: "595804030000007E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -10.4d
+			y: 20.99d
+			click_action: "open_quest:5958040100000059"
+		}
+		{
+			height: 0.375d
+			id: "595804030000007F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -8.2d
+			y: 20.99d
+			click_action: "open_quest:5958040100000061"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000080"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -6d
+			y: 20.99d
+			click_action: "open_quest:5958040100000066"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000081"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -3.8d
+			y: 20.99d
+			click_action: "open_quest:595804010000006C"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000082"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -1.6d
+			y: 20.99d
+			click_action: "open_quest:59580401000000A7"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000083"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -17d
+			y: 22.64d
+			click_action: "open_quest:595804010000001A"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000084"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -14.8d
+			y: 22.64d
+			click_action: "open_quest:5958040100000026"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000085"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -12.6d
+			y: 22.64d
+			click_action: "open_quest:5958040100000034"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000086"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -10.4d
+			y: 22.64d
+			click_action: "open_quest:59580401000000BD"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000087"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -8.2d
+			y: 22.64d
+			click_action: "open_quest:5958040100000071"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000088"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -6d
+			y: 22.64d
+			click_action: "open_quest:5958040100000087"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000089"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -3.8d
+			y: 22.64d
+			click_action: "open_quest:595804010000005C"
+		}
+		{
+			height: 0.375d
+			id: "595804030000008A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -1.6d
+			y: 22.64d
+			click_action: "open_quest:59580401000000A2"
+		}
+		{
+			height: 0.375d
+			id: "595804030000008B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -17d
+			y: 24.29d
+			click_action: "open_quest:595804010000003A"
+		}
+		{
+			height: 0.375d
+			id: "595804030000008C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -14.8d
+			y: 24.29d
+			click_action: "open_quest:59580401000000A0"
+		}
+		{
+			height: 0.375d
+			id: "595804030000008D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -12.6d
+			y: 24.29d
+			click_action: "open_quest:5958040100000005"
+		}
+		{
+			height: 0.375d
+			id: "595804030000008E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -10.4d
+			y: 24.29d
+			click_action: "open_quest:5958040100000099"
+		}
+		{
+			height: 0.375d
+			id: "595804030000008F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: -8.2d
+			y: 24.29d
+			click_action: "open_quest:595804010000005D"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000090"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -6d
+			y: 24.29d
+			click_action: "open_quest:595804010000007C"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000091"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -3.8d
+			y: 24.29d
+			click_action: "open_quest:59580401000000A9"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000092"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -1.6d
+			y: 24.29d
+			click_action: "open_quest:5958040100000067"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000093"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -17d
+			y: 25.94d
+			click_action: "open_quest:59580401000000A4"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000094"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: -14.8d
+			y: 25.94d
+			click_action: "open_quest:59580401000000BC"
+		}
+		{
+			height: 0.5d
+			id: "5958040300000095"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.7d
+			x: 9.3d
+			y: 12.5d
+		}
+		{
+			height: 0.375d
+			id: "5958040300000096"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 1.6d
+			y: 14.14d
+			click_action: "open_quest:5958040100000016"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000097"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.8d
+			y: 14.14d
+			click_action: "open_quest:5958040100000078"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000098"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6d
+			y: 14.14d
+			click_action: "open_quest:5958040100000095"
+		}
+		{
+			height: 0.375d
+			id: "5958040300000099"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.2d
+			y: 14.14d
+			click_action: "open_quest:595804010000004B"
+		}
+		{
+			height: 0.375d
+			id: "595804030000009A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 10.4d
+			y: 14.14d
+			click_action: "open_quest:5958040100000076"
+		}
+		{
+			height: 0.375d
+			id: "595804030000009B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.6d
+			y: 14.14d
+			click_action: "open_quest:5958040100000040"
+		}
+		{
+			height: 0.375d
+			id: "595804030000009C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.8d
+			y: 14.14d
+			click_action: "open_quest:5958040100000023"
+		}
+		{
+			height: 0.375d
+			id: "595804030000009D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 17d
+			y: 14.14d
+			click_action: "open_quest:595804010000001C"
+		}
+		{
+			height: 0.5d
+			id: "595804030000009E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.7d
+			x: 9.3d
+			y: 15.1d
+		}
+		{
+			height: 0.375d
+			id: "595804030000009F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 1.6d
+			y: 16.74d
+			click_action: "open_quest:5958040100000017"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A0"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 3.8d
+			y: 16.74d
+			click_action: "open_quest:5958040100000041"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A1"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6d
+			y: 16.74d
+			click_action: "open_quest:595804010000005B"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A2"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.2d
+			y: 16.74d
+			click_action: "open_quest:5958040100000058"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A3"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 10.4d
+			y: 16.74d
+			click_action: "open_quest:59580401000000B0"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A4"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 12.6d
+			y: 16.74d
+			click_action: "open_quest:5958040100000094"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A5"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.8d
+			y: 16.74d
+			click_action: "open_quest:59580401000000AB"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A6"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 17d
+			y: 16.74d
+			click_action: "open_quest:59580401000000B9"
+		}
+		{
+			height: 0.5d
+			id: "59580403000000A7"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.7d
+			x: 9.3d
+			y: 17.7d
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A8"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 1.6d
+			y: 19.34d
+			click_action: "open_quest:5958040100000062"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000A9"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 3.8d
+			y: 19.34d
+			click_action: "open_quest:5958040100000022"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000AA"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6d
+			y: 19.34d
+			click_action: "open_quest:5958040100000048"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000AB"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.2d
+			y: 19.34d
+			click_action: "open_quest:5958040100000053"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000AC"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 10.4d
+			y: 19.34d
+			click_action: "open_quest:595804010000008D"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000AD"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.6d
+			y: 19.34d
+			click_action: "open_quest:595804010000008B"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000AE"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.8d
+			y: 19.34d
+			click_action: "open_quest:595804010000008C"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000AF"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 17d
+			y: 19.34d
+			click_action: "open_quest:59580401000000B7"
+		}
+		{
+			height: 0.5d
+			id: "59580403000000B0"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.7d
+			x: 9.3d
+			y: 20.3d
+		}
+		{
+			height: 0.375d
+			id: "59580403000000B1"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 1.6d
+			y: 21.94d
+			click_action: "open_quest:5958040100000044"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000B2"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.8d
+			y: 21.94d
+			click_action: "open_quest:595804010000001F"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000B3"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6d
+			y: 21.94d
+			click_action: "open_quest:595804010000002F"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000B4"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.2d
+			y: 21.94d
+			click_action: "open_quest:5958040100000093"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000B5"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 10.4d
+			y: 21.94d
+			click_action: "open_quest:595804010000007A"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000B6"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.6d
+			y: 21.94d
+			click_action: "open_quest:5958040100000090"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000B7"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.8d
+			y: 21.94d
+			click_action: "open_quest:5958040100000047"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000B8"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 17d
+			y: 21.94d
+			click_action: "open_quest:595804010000002C"
+		}
+		{
+			height: 0.5d
+			id: "59580403000000B9"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.7d
+			x: 9.3d
+			y: 22.9d
+		}
+		{
+			height: 0.375d
+			id: "59580403000000BA"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 1.6d
+			y: 24.54d
+			click_action: "open_quest:5958040100000024"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000BB"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.8d
+			y: 24.54d
+			click_action: "open_quest:59580401000000B6"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000BC"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6d
+			y: 24.54d
+			click_action: "open_quest:5958040100000098"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000BD"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.2d
+			y: 24.54d
+			click_action: "open_quest:5958040100000064"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000BE"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 10.4d
+			y: 24.54d
+			click_action: "open_quest:5958040100000031"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000BF"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.6d
+			y: 24.54d
+			click_action: "open_quest:5958040100000074"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C0"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.8d
+			y: 24.54d
+			click_action: "open_quest:5958040100000065"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C1"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 17d
+			y: 24.54d
+			click_action: "open_quest:595804010000001D"
+		}
+		{
+			height: 0.5d
+			id: "59580403000000C2"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.7d
+			x: 9.3d
+			y: 25.5d
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C3"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 1.6d
+			y: 27.14d
+			click_action: "open_quest:59580401000000A6"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C4"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.8d
+			y: 27.14d
+			click_action: "open_quest:5958040100000091"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C5"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6d
+			y: 27.14d
+			click_action: "open_quest:5958040100000029"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C6"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.2d
+			y: 27.14d
+			click_action: "open_quest:595804010000004E"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C7"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 10.4d
+			y: 27.14d
+			click_action: "open_quest:5958040100000002"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C8"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.6d
+			y: 27.14d
+			click_action: "open_quest:595804010000000B"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000C9"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.8d
+			y: 27.14d
+			click_action: "open_quest:5958040100000025"
+		}
+		{
+			height: 0.375d
+			id: "59580403000000CA"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 17d
+			y: 27.14d
+			click_action: "open_quest:595804010000000A"
+		}
+	]
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:jianqi_jue"
+				}
+			}
+			id: "5958040100000049"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -17d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:cuobu_zhan"
+				}
+			}
+			id: "5958040100000018"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -14.8d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:juma_qiang"
+				}
+			}
+			id: "595804010000005A"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -12.6d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:tiejian_kao"
+				}
+			}
+			id: "595804010000009C"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -10.4d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:jinmang_shu"
+				}
+			}
+			id: "5958040100000056"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -8.2d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:mingsha_jue"
+				}
+			}
+			id: "5958040100000070"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -6d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:lingzhong_shu"
+				}
+			}
+			id: "5958040100000069"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -3.8d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yinman_shu"
+				}
+			}
+			id: "59580401000000B4"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -1.6d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:shuiren_shu"
+				}
+			}
+			id: "595804010000008E"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -17d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:linghuo_shu"
+				}
+			}
+			id: "5958040100000068"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -14.8d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:fuyan_xian"
+				}
+			}
+			id: "595804010000002B"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -12.6d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yandan_shu"
+				}
+			}
+			id: "59580401000000A8"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -10.4d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:liuyun_bu"
+				}
+			}
+			id: "595804010000006E"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -8.2d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:baoshan_shi"
+				}
+			}
+			id: "5958040100000003"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -6d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:jiefeng_shi"
+				}
+			}
+			id: "595804010000004A"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -3.8d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:lanmen_shi"
+				}
+			}
+			id: "5958040100000060"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -1.6d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:shouzhuo_shi"
+				}
+			}
+			id: "595804010000008A"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -17d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:houshi_zhang"
+				}
+			}
+			id: "5958040100000038"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -14.8d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:huiyan_zhang"
+				}
+			}
+			id: "5958040100000042"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -12.6d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:jingang_zhang"
+				}
+			}
+			id: "5958040100000051"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -10.4d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:liushui_zhang"
+				}
+			}
+			id: "595804010000006D"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -8.2d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:qingmu_yi"
+				}
+			}
+			id: "595804010000007E"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -6d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:mofeng_pian"
+				}
+			}
+			id: "5958040100000072"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -17d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:bibo_jue"
+				}
+			}
+			id: "5958040100000007"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -14.8d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:duanjin_jue"
+				}
+			}
+			id: "5958040100000020"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -12.6d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:huangsha_jue"
+				}
+			}
+			id: "595804010000003B"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -10.4d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:huoya_jue"
+				}
+			}
+			id: "5958040100000046"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -8.2d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:kurong_jue"
+				}
+			}
+			id: "595804010000005E"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -6d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:ningbing_jue"
+				}
+			}
+			id: "5958040100000073"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -3.8d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:ruijin_jue"
+				}
+			}
+			id: "5958040100000084"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -1.6d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:ningshen_jue"
+				}
+			}
+			id: "5958040100000075"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -17d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yanxin_jue"
+				}
+			}
+			id: "59580401000000AE"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -14.8d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:qingteng_gong"
+				}
+			}
+			id: "595804010000007F"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -12.6d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:songbai_jue"
+				}
+			}
+			id: "5958040100000092"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -10.4d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:fushan_gong"
+				}
+			}
+			id: "595804010000002A"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -8.2d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:roushui_gong"
+				}
+			}
+			id: "5958040100000082"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -6d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:luhuo_pian"
+				}
+			}
+			id: "595804010000006F"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -3.8d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yanyang_gong"
+				}
+			}
+			id: "59580401000000AF"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -1.6d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:guanchao_pian"
+				}
+			}
+			id: "5958040100000030"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -17d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:jinshi_gong"
+				}
+			}
+			id: "5958040100000057"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -14.8d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:duanti_jue"
+				}
+			}
+			id: "5958040100000021"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -12.6d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:jingang_gong"
+				}
+			}
+			id: "595804010000004F"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -10.4d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:panshi_gong"
+				}
+			}
+			id: "5958040100000077"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -8.2d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:tiegu_gong"
+				}
+			}
+			id: "595804010000009B"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -6d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:xiaozhoutian_gong"
+				}
+			}
+			id: "59580401000000A5"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -3.8d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yanjia_jue"
+				}
+			}
+			id: "59580401000000AD"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -1.6d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:gengjin_yinqi_fa"
+				}
+			}
+			id: "595804010000002E"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -17d
+			y: 10.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:dimai_tuna_shu"
+				}
+			}
+			id: "595804010000001E"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -14.8d
+			y: 10.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:shuiyuan_jue"
+				}
+			}
+			id: "595804010000008F"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -12.6d
+			y: 10.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:caomu_tuna_shu"
+				}
+			}
+			id: "595804010000000F"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -10.4d
+			y: 10.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yangqi_pian"
+				}
+			}
+			id: "59580401000000AA"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -8.2d
+			y: 10.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yinhuo_shu"
+				}
+			}
+			id: "59580401000000B3"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -6d
+			y: 10.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:qingmu_changchun_gong"
+				}
+			}
+			id: "595804010000007D"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -3.8d
+			y: 10.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yinqi_jue"
+				}
+			}
+			id: "59580401000000B5"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -1.6d
+			y: 10.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:huifeng_jianzhen"
+				}
+			}
+			id: "595804010000003E"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:qinglian_jiange"
+				}
+			}
+			id: "595804010000007B"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:gengjin_jianjue"
+				}
+			}
+			id: "595804010000002D"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:canglong_chushui"
+				}
+			}
+			id: "595804010000000E"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 8.2d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:hengsao_qianjun"
+				}
+			}
+			id: "5958040100000037"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 10.4d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:boliu_qiang"
+				}
+			}
+			id: "5958040100000009"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 12.6d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:bengshan_jin"
+				}
+			}
+			id: "5958040100000006"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 14.8d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jingang_zhen"
+				}
+			}
+			id: "5958040100000052"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 17d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:tingfeng_zhang"
+				}
+			}
+			id: "595804010000009D"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jieshi_huan"
+				}
+			}
+			id: "595804010000004C"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:pozhen_jinlun"
+				}
+			}
+			id: "5958040100000079"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:kurong_yin"
+				}
+			}
+			id: "595804010000005F"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 8.2d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:canglang_chong"
+				}
+			}
+			id: "595804010000000C"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 10.4d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:shouchao_shu"
+				}
+			}
+			id: "5958040100000089"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 12.6d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:baoyan_shu"
+				}
+			}
+			id: "5958040100000004"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 14.8d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:dileng_shu"
+				}
+			}
+			id: "595804010000001B"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 17d
+			y: 1.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:zhenyue_yin"
+				}
+			}
+			id: "59580401000000BB"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:taxue_wuhen"
+				}
+			}
+			id: "5958040100000097"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:fenying_bu"
+				}
+			}
+			id: "5958040100000027"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:fuhuo_jue"
+				}
+			}
+			id: "5958040100000028"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 8.2d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:huifeng_yujian_jue"
+				}
+			}
+			id: "595804010000003F"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 10.4d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:zhenyue_jue"
+				}
+			}
+			id: "59580401000000BA"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 12.6d
+			y: 3.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:hanfeng_zhenjie"
+				}
+			}
+			id: "5958040100000035"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:binghuo_jue"
+				}
+			}
+			id: "5958040100000008"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:chiyan_gong"
+				}
+			}
+			id: "5958040100000014"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:chi_ya_fen_ye_jue"
+				}
+			}
+			id: "5958040100000013"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 8.2d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:han_quan_ning_feng_jue"
+				}
+			}
+			id: "5958040100000033"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 10.4d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jin_mang_chuan_yun_jue"
+				}
+			}
+			id: "595804010000004D"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 12.6d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:liu_sha_chuan_shi_jue"
+				}
+			}
+			id: "595804010000006A"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 14.8d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:tie_teng_pan_gen_jue"
+				}
+			}
+			id: "595804010000009A"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 17d
+			y: 5.9d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:hantan_gong"
+				}
+			}
+			id: "5958040100000036"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:wutu_jue"
+				}
+			}
+			id: "59580401000000A3"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:changqing_gong"
+				}
+			}
+			id: "5958040100000010"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:houtu_gong"
+				}
+			}
+			id: "5958040100000039"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 8.2d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jingang_huti_gong"
+				}
+			}
+			id: "5958040100000050"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 10.4d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:shijia_xuangong"
+				}
+			}
+			id: "5958040100000088"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 12.6d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jinlin_cuiti_jue"
+				}
+			}
+			id: "5958040100000055"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 14.8d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:qingxi_jue"
+				}
+			}
+			id: "5958040100000080"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 17d
+			y: 7.55d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:runmu_jue"
+				}
+			}
+			id: "5958040100000086"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:tuna_xinfa"
+				}
+			}
+			id: "595804010000009E"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:yimu_shenghua_jue"
+				}
+			}
+			id: "59580401000000B1"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 9.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:liufeng_zhan"
+				}
+			}
+			id: "595804010000006B"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -17d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:tafeng_huanwei"
+				}
+			}
+			id: "5958040100000096"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -14.8d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:chenzhuang_hubei"
+				}
+			}
+			id: "5958040100000012"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -12.6d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:cuojin_feisuo"
+				}
+			}
+			id: "5958040100000019"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -10.4d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:huichun_zhi"
+				}
+			}
+			id: "595804010000003D"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -8.2d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:wudu"
+				}
+			}
+			id: "59580401000000A1"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: -6d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:yingya_huijian"
+				}
+			}
+			id: "59580401000000B2"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -17d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:huiying_bozhen"
+				}
+			}
+			id: "5958040100000043"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -14.8d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:guojian_shuai"
+				}
+			}
+			id: "5958040100000032"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -12.6d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:chuanjia_jinxian"
+				}
+			}
+			id: "5958040100000015"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -10.4d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jinguang_dun"
+				}
+			}
+			id: "5958040100000054"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -8.2d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:lianzhi_ban"
+				}
+			}
+			id: "5958040100000063"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -6d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:rumu_dun"
+				}
+			}
+			id: "5958040100000085"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -3.8d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:huashui_dun"
+				}
+			}
+			id: "595804010000003C"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -1.6d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:huoguang_dun"
+				}
+			}
+			id: "5958040100000045"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -17d
+			y: 17.7d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:yanhuo_jue"
+				}
+			}
+			id: "59580401000000AC"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -14.8d
+			y: 17.7d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:qishi_ping"
+				}
+			}
+			id: "5958040100000081"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -12.6d
+			y: 17.7d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:rudi_dun"
+				}
+			}
+			id: "5958040100000083"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -10.4d
+			y: 17.7d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:youlong_shen"
+				}
+			}
+			id: "59580401000000B8"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -8.2d
+			y: 17.7d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_movement_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:chenyue_shen"
+				}
+			}
+			id: "5958040100000011"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -6d
+			y: 17.7d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:wanfeng_jue"
+				}
+			}
+			id: "595804010000009F"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -17d
+			y: 20.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:canglang_jue"
+				}
+			}
+			id: "595804010000000D"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -14.8d
+			y: 20.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:baihu_duanjin_gong"
+				}
+			}
+			id: "5958040100000001"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -12.6d
+			y: 20.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jiuqu_chaosheng_jue"
+				}
+			}
+			id: "5958040100000059"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -10.4d
+			y: 20.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:lian_jin_yin_feng_jue"
+				}
+			}
+			id: "5958040100000061"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -8.2d
+			y: 20.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:lihuo_zhenjue"
+				}
+			}
+			id: "5958040100000066"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -6d
+			y: 20.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:liusha_milu"
+				}
+			}
+			id: "595804010000006C"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -3.8d
+			y: 20.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:xuanteng_milu"
+				}
+			}
+			id: "59580401000000A7"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -1.6d
+			y: 20.3d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:dayan_jue"
+				}
+			}
+			id: "595804010000001A"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -17d
+			y: 21.95d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:fenxin_jue"
+				}
+			}
+			id: "5958040100000026"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -14.8d
+			y: 21.95d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:hanbing_xuangong"
+				}
+			}
+			id: "5958040100000034"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -12.6d
+			y: 21.95d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:zifu_yangshen_jue"
+				}
+			}
+			id: "59580401000000BD"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -10.4d
+			y: 21.95d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:mingshui_milu"
+				}
+			}
+			id: "5958040100000071"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -8.2d
+			y: 21.95d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:shanyue_zhenyuan_gong"
+				}
+			}
+			id: "5958040100000087"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -6d
+			y: 21.95d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:kumu_fengchun_jue"
+				}
+			}
+			id: "595804010000005C"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -3.8d
+			y: 21.95d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:wuji_guicang_gong"
+				}
+			}
+			id: "59580401000000A2"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -1.6d
+			y: 21.95d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:houtu_zaiwu_jue"
+				}
+			}
+			id: "595804010000003A"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -17d
+			y: 23.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:wanmu_huichun_gong"
+				}
+			}
+			id: "59580401000000A0"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -14.8d
+			y: 23.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:baoyuan_xinfa"
+				}
+			}
+			id: "5958040100000005"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -12.6d
+			y: 23.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:tianyi_shengshui_gong"
+				}
+			}
+			id: "5958040100000099"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -10.4d
+			y: 23.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:kunyuan_gong"
+				}
+			}
+			id: "595804010000005D"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -8.2d
+			y: 23.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:qingling_yangyuan_gong"
+				}
+			}
+			id: "595804010000007C"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -6d
+			y: 23.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:yanghun_milu"
+				}
+			}
+			id: "59580401000000A9"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -3.8d
+			y: 23.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:linggen_peiyuan_fa"
+				}
+			}
+			id: "5958040100000067"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -1.6d
+			y: 23.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:xiantian_yiqi_gong"
+				}
+			}
+			id: "59580401000000A4"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -17d
+			y: 25.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_core_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:zhoutian_banyun_fa"
+				}
+			}
+			id: "59580401000000BC"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: -14.8d
+			y: 25.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:chuanyun_yijian"
+				}
+			}
+			id: "5958040100000016"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 1.6d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:pocheng_yiqiang"
+				}
+			}
+			id: "5958040100000078"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 3.8d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:tadi_huizhen"
+				}
+			}
+			id: "5958040100000095"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 6d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:jiejia_jinsuo"
+				}
+			}
+			id: "595804010000004B"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 8.2d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:pangen_suo"
+				}
+			}
+			id: "5958040100000076"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 10.4d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:huilang_songke"
+				}
+			}
+			id: "5958040100000040"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 12.6d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:feihuo_liaoyuan"
+				}
+			}
+			id: "5958040100000023"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 14.8d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:dimai_fanzhe"
+				}
+			}
+			id: "595804010000001C"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 17d
+			y: 13.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:chuixing_jianmu"
+				}
+			}
+			id: "5958040100000017"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:huima_qiang"
+				}
+			}
+			id: "5958040100000041"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:kaibei_cunjin"
+				}
+			}
+			id: "595804010000005B"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jinzhong_feilian"
+				}
+			}
+			id: "5958040100000058"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 8.2d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:yihua_jiemu"
+				}
+			}
+			id: "59580401000000B0"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 10.4d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:suishuang_ci"
+				}
+			}
+			id: "5958040100000094"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 12.6d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:yanhui_dengzhen"
+				}
+			}
+			id: "59580401000000AB"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 14.8d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:yuemen_li"
+				}
+			}
+			id: "59580401000000B9"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 17d
+			y: 16.05d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:liangyi_lijian"
+				}
+			}
+			id: "5958040100000062"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 1.6d
+			y: 18.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:duifeng_qiang"
+				}
+			}
+			id: "5958040100000022"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 3.8d
+			y: 18.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:hushen_jinying"
+				}
+			}
+			id: "5958040100000048"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 6d
+			y: 18.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:jingjin_zheguang"
+				}
+			}
+			id: "5958040100000053"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 8.2d
+			y: 18.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:shuangzhu_liangen"
+				}
+			}
+			id: "595804010000008D"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 10.4d
+			y: 18.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:shuangchao_jiaohui"
+				}
+			}
+			id: "595804010000008B"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 12.6d
+			y: 18.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:shuanglu_lianyan"
+				}
+			}
+			id: "595804010000008C"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 14.8d
+			y: 18.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yiyan_diebi"
+				}
+			}
+			id: "59580401000000B7"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 17d
+			y: 18.65d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:huiying_xiefeng"
+				}
+			}
+			id: "5958040100000044"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 21.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:dingjun_sanzhuang"
+				}
+			}
+			id: "595804010000001F"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 21.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:geshan_toujin"
+				}
+			}
+			id: "595804010000002F"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 21.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:suijia_feixing"
+				}
+			}
+			id: "5958040100000093"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 8.2d
+			y: 21.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:qianteng_jiuren"
+				}
+			}
+			id: "595804010000007A"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 10.4d
+			y: 21.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:shunchao_huxing"
+				}
+			}
+			id: "5958040100000090"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 12.6d
+			y: 21.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:huoyi_tuoshen"
+				}
+			}
+			id: "5958040100000047"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 14.8d
+			y: 21.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:fuyue_hutai"
+				}
+			}
+			id: "595804010000002C"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 17d
+			y: 21.25d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:fengshan_jianguan"
+				}
+			}
+			id: "5958040100000024"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 1.6d
+			y: 23.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:yiqiang_pingguan"
+				}
+			}
+			id: "59580401000000B6"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 3.8d
+			y: 23.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:tayun_zhuiyue"
+				}
+			}
+			id: "5958040100000098"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 6d
+			y: 23.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:liejia_tianqian"
+				}
+			}
+			id: "5958040100000064"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 8.2d
+			y: 23.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:gumu_chuiyin"
+				}
+			}
+			id: "5958040100000031"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 10.4d
+			y: 23.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:ninghai_bingdi"
+				}
+			}
+			id: "5958040100000074"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 12.6d
+			y: 23.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:lihuo_weichang"
+				}
+			}
+			id: "5958040100000065"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 14.8d
+			y: 23.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_huang"
+				components: {
+					"yuanxian:technique": "yuanxian:dimai_helong"
+				}
+			}
+			id: "595804010000001D"
+			optional: true
+			shape: "circle"
+			tasks: [ ]
+			x: 17d
+			y: 23.85d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:xingqiao_duanjie"
+				}
+			}
+			id: "59580401000000A6"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 1.6d
+			y: 26.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:simen_qiangzhen"
+				}
+			}
+			id: "5958040100000091"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 3.8d
+			y: 26.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:fulong_zhenshen"
+				}
+			}
+			id: "5958040100000029"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 6d
+			y: 26.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:jincheng_zhujia"
+				}
+			}
+			id: "595804010000004E"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 8.2d
+			y: 26.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:baimu_chengchun"
+				}
+			}
+			id: "5958040100000002"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 10.4d
+			y: 26.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:canghai_guixu"
+				}
+			}
+			id: "595804010000000B"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 12.6d
+			y: 26.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:fentian_yizhu"
+				}
+			}
+			id: "5958040100000025"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 14.8d
+			y: 26.45d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:manual_active_xuan"
+				components: {
+					"yuanxian:technique": "yuanxian:budong_shancheng"
+				}
+			}
+			id: "595804010000000A"
+			optional: true
+			shape: "diamond"
+			tasks: [ ]
+			x: 17d
+			y: 26.45d
+		}
+	]
+}

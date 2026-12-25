@@ -11,7 +11,7 @@ import static com.example.yuanxian.sim.runtime.economy.TianhengAuctions.*;
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
 import com.example.yuanxian.client.cultivation.panel.PanelButton;
 import com.example.yuanxian.client.cultivation.panel.PanelFonts;
-import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
+import com.example.yuanxian.client.cultivation.panel.TechniquePreview;
 import com.example.yuanxian.sim.runtime.economy.EconomyIntentPayload;
 import com.example.yuanxian.sim.runtime.economy.EconomyMenu;
 import java.util.ArrayList;
@@ -59,7 +59,8 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
         for (int i = 0; i < menu.rows.size(); i++) {
             if (menu.rows.get(i).id().startsWith(SCHOOL_PREFIX)) options.add(i);
         }
-        icons = menu.rows.subList(0, openRow).stream().map(row -> new ItemStack(CommerceInventory.item(row.item()))).toList();
+        icons = menu.rows.subList(0, openRow).stream()
+                .map(row -> EconomyScreen.icon(row, inventory.player.registryAccess())).toList();
         imageWidth = 316;
         imageHeight = 233;
     }
@@ -388,8 +389,12 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
         refresh();
         super.render(g, mouseX, mouseY, delta);
         int index = hoveredLot(mouseX, mouseY);
+        if (!choosing && featured >= 0 && mouseX >= leftPos + MARGIN && mouseX < leftPos + DIVIDER
+                && mouseY >= topPos + 86 && mouseY < topPos + 137)
+            TechniquePreview.show(g, menu.rows.get(featured).techniques(), mouseX, mouseY);
         if (index >= 0) {
             var row = menu.rows.get(index);
+            if (TechniquePreview.show(g, row.techniques(), mouseX, mouseY)) return;
             g.renderTooltip(PanelFonts.get(), List.of(CultivationInkTheme.book(row.name()),
                     CultivationInkTheme.book(row.detail())), Optional.empty(), mouseX, mouseY);
         }

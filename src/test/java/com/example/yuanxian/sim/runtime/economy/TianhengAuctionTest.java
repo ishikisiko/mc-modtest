@@ -49,6 +49,52 @@ class TianhengAuctionTest {
                         new ItemStack(Items.IRON_INGOT, i + 1), 91)).toList();
     }
 
+    @Test void auctionAndBookOrderPreviewsKeepTheirIdentityAcrossTheWire() {
+        var first = ResourceLocation.parse("yuanxian:huifeng_jianzhen");
+        var second = ResourceLocation.parse("yuanxian:qinglian_jiange");
+        var book = new TianhengMarkets.Goods(first.toString(), "回风剑阵", "炼气 · 玄品 · 绝技",
+                "manual", new ItemStack(Items.BOOK), 12);
+        var lot = book.row("lot/2", 2);
+        assertEquals("lot/2", lot.id());
+        assertEquals(List.of(first), lot.techniques());
+        var metal = catalogue().getFirst().row("lot/3", 0);
+        assertTrue(metal.techniques().isEmpty());
+        var search = new EconomyMenu.Row("book/search", "寻访", "minecraft:book", 1, 0, 20,
+                "支付定金", 1, List.of(first, second));
+        var payload = new EconomyRowsPayload(3, Long.MIN_VALUE, List.of(lot, metal, search), "books/search");
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        try {
+            EconomyRowsPayload.STREAM_CODEC.encode(buf, payload);
+            assertEquals(payload, EconomyRowsPayload.STREAM_CODEC.decode(buf));
+            assertEquals(0, buf.readableBytes());
+            buf.clear();
+            EconomyMenu.writeOpening(buf, net.minecraft.core.BlockPos.ZERO, false, FIRST_CITY, 0, 1, 2,
+                    java.util.Collections.nCopies(EconomyMenu.OPENING_ROWS, lot), List.of(), "store");
+            assertTrue(buf.readableBytes() < 32600);
+        } finally {
+            buf.release();
+        }
+    }
+
+    @Test void aBookListCannotExceedItsSharedReadBudget() {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        try {
+            buf.writeVarInt(1);
+            buf.writeUtf("book/search");
+            buf.writeUtf("品类寻访");
+            buf.writeUtf("minecraft:book");
+            buf.writeVarInt(1);
+            buf.writeVarInt(0);
+            buf.writeVarInt(20);
+            buf.writeUtf("定金");
+            buf.writeVarInt(1);
+            buf.writeVarInt(EconomyMenu.MAX_ROWS + 1);
+            assertThrows(IllegalArgumentException.class, () -> EconomyMenu.readRows(buf));
+        } finally {
+            buf.release();
+        }
+    }
+
     @Test void anOpeningBidAndSubsequentIncrementsUseTheAdvertisedPrice() {
         var lot = lot(91);
         assertEquals(91, TianhengAuctions.next(lot));

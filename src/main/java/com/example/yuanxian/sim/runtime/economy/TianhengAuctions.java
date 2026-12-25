@@ -56,8 +56,8 @@ public final class TianhengAuctions {
         var rows = new ArrayList<EconomyMenu.Row>();
         String region = WorldSimRuntime.sim().orElseThrow().lifeSite(siteId).orElseThrow().regionId();
         for (int i = 0; i < run.lots.size(); i++) {
-            var row = run.lots.get(i).goods.row();
-            rows.add(new EconomyMenu.Row(LOT_PREFIX + i, row.name(), row.item(), row.count(), 0, row.cost(), row.detail(), TianhengMarkets.required(player.registryAccess(), region, run.lots.get(i).goods)));
+            var goods = run.lots.get(i).goods;
+            rows.add(goods.row(LOT_PREFIX + i, TianhengMarkets.required(player.registryAccess(), region, goods)));
         }
         String name = run.school == null ? "普通场" : TianhengMarkets.schoolName(player.registryAccess(), run.school) + "专场";
         rows.add(action(OPEN, name, ""));

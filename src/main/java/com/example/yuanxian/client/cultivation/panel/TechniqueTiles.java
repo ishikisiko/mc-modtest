@@ -1,17 +1,12 @@
 package com.example.yuanxian.client.cultivation.panel;
 
-import com.example.yuanxian.combat.runtime.DefenseRules;
 import com.example.yuanxian.combat.runtime.PoiseRules;
 import com.example.yuanxian.cultivation.technique.DefenseHeartText;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
 import com.example.yuanxian.client.cultivation.ManualIcons;
 import com.example.yuanxian.combat.SkillBindingRules;
-import com.example.yuanxian.combat.art.ArtDefinition;
-import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.cultivation.TechniqueProgress;
-import com.example.yuanxian.cultivation.data.TechniqueEffects;
 import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
-import com.example.yuanxian.cultivation.growth.TechniqueGrowth;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules;
 import com.example.yuanxian.npc.NpcDialogueDetails;
 import com.example.yuanxian.cultivation.data.HeartMethod;
@@ -104,7 +99,12 @@ public final class TechniqueTiles {
         String title=InkPanelTheme.fit(f,name(c,hit.id()),w-8);
         g.drawString(f,title,x+(w-f.width(title))/2,y+h-13,p.text(),false);
     }
-    static List<Component> details(PanelContext c, ResourceLocation id) {
+    static void tooltip(GuiGraphics g, PanelContext c, ResourceLocation id, int x, int y) {
+        if (!TechniquePreview.show(g, List.of(id), x, y))
+            g.renderComponentTooltip(c.font(), details(c, id), x, y);
+    }
+
+    private static List<Component> details(PanelContext c, ResourceLocation id) {
         var d=c.technique(id).orElse(null);var lines=new ArrayList<Component>();
         lines.add(Component.literal(name(c,id)).withStyle(s->s.withColor(palette(c,id).color()&0xFFFFFF)));
         var set = ArmorSetRules.skill(id);
@@ -182,18 +182,6 @@ public final class TechniqueTiles {
             lines.add(Component.literal("当前无法读取这门功法的资料。"));
             return new NpcReading("", practice, lines, List.of());
         }
-        d.effects().flatMap(TechniqueEffects::active).ifPresent(active -> {
-            var wave = CombatStyles.bundled().skill(active.skill()).orElse(null);
-            if (wave == null) return;
-            var growth = TechniqueCombatGrowth.fromProgress(progress, id, d);
-            var skill = growth.wave(wave, id);
-            long low = TechniqueGrowth.cost(skill.qiCost(active.qiCost(), 0), growth.costMultiplier());
-            long full = TechniqueGrowth.cost(skill.qiCost(active.qiCost(), 255), growth.costMultiplier());
-            lines.add(Component.literal("耗灵 " + low + "，蓄满后 " + full + "，最多命中 " + skill.maximumTargets() + " 个目标"));
-            lines.add(Component.literal(String.format(Locale.ROOT, "距离 %.1f 格，蓄满后 %.1f 格", skill.range(), skill.range(255))));
-            lines.add(Component.literal(String.format(Locale.ROOT, "蓄满需 %.2f 秒，蓄满冷却 %.2f 秒",
-                    skill.chargeTicks() / 20.0, skill.cooldownTicks(255) / 20.0)));
-        });
         effects(lines, c, id, d, progress, realm);
         var conditions = new ArrayList<Component>();
         study(conditions, c, id, d);
@@ -206,16 +194,16 @@ public final class TechniqueTiles {
         return new NpcReading(String.join(" · ", disciplines), practice, lines, conditions);
     }
 
-    private static Optional<Component> school(PanelContext c, TechniqueDefinition d) {
+    static Optional<Component> school(PanelContext c, TechniqueDefinition d) {
         return d.school().flatMap(school -> ModCultivationRegistries.school(c.registries(), school))
                 .map(SchoolDefinition::translationKey).map(Component::translatable);
     }
 
-    private static List<String> elements(PanelContext c, TechniqueDefinition d) {
+    static List<String> elements(PanelContext c, TechniqueDefinition d) {
         return d.elements().stream().map(e -> c.elementName(e).getString()).toList();
     }
 
-    private static void study(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d) {
+    static void heritage(List<Component> lines, PanelContext c, ResourceLocation id) {
         for (var heritage : ModCultivationRegistries.heritagesContaining(c.registries(), id)) {
             var definition = heritage.getValue();
             var chain = definition.techniques();
@@ -226,6 +214,10 @@ public final class TechniqueTiles {
             if (!tag.isEmpty() && index + 1 < chain.size())
                 lines.add(Component.literal("进阶篇 " + name(c, chain.get(index + 1))));
         }
+    }
+
+    private static void study(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d) {
+        heritage(lines, c, id);
         var conditions=new ArrayList<String>();
         d.requirements().minimumRealm().ifPresent(realm -> conditions.add(d.requirements().minimumStage()
                 .map(stage -> c.stageName(realm, stage)).orElseGet(() -> c.realmName(realm)).getString()));
@@ -234,55 +226,15 @@ public final class TechniqueTiles {
         lines.add(Component.literal("修习条件："+(conditions.isEmpty()?"无":String.join(" · ",conditions))));
     }
 
-    private static void effects(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d,
+    static void effects(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d,
                                 TechniqueProgress progress, ResourceLocation realmId) {
         if (com.example.yuanxian.cultivation.fate.FateReworkRules.HEART_ID.equals(id)) {
             heartDetails(lines, c, d, com.example.yuanxian.cultivation.fate.SacredHeart.defenseAt(realmId));
         } else {
             HeartTechniques.method(d).ifPresent(heart -> heartDetails(lines, c, d, heart));
         }
-        if (d.category() == TechniqueCategory.MOVEMENT) {
-            var growth = TechniqueCombatGrowth.fromProgress(progress, id, d);
-            var rules = DefenseRules.get();
-            d.effects().flatMap(e -> e.movement()).ifPresent(base -> {
-                var move = growth.dodge(base);
-                lines.add(Component.literal("闪身 · 保护 " + move.invulnerableTicks() + " 刻 · 冷却 "
-                        + move.cooldownTicks() + " 刻 · 空闪耗灵 " + move.qiCost()));
-            });
-            d.effects().flatMap(e -> e.guard()).ifPresent(guard -> {
-                String zone = guard.allAround() ? "全身" : "正面";
-                String rate = Math.round(guard.reduction()*100) + "%";
-                if (guard.ranged() != guard.reduction()) rate = "近战 " + rate + "，远程 " + Math.round(guard.ranged()*100) + "%";
-                lines.add(Component.literal("护身 · " + zone + "减伤 " + rate));
-                if (!id.getPath().equals("buhuai_shen"))
-                    lines.add(Component.literal("单次上限 " + Math.round(growth.guardCap(rules.guardCap()))
-                            + (guard.casting() ? " · 可以出招" : "")));
-            });
-            lines.add(Component.translatable("combat." + id.getNamespace() + ".art." + id.getPath() + ".description"));
-            var effect = rules.specials().get(id.getPath());
-            if (effect != null) lines.add(Component.literal((effect.cost() == 0 ? "" : "触发耗灵 " + effect.cost() + " · ")
-                    + "间隔 " + effect.cooldown() / 20.0 + " 秒"));
-        }
-        ArtDefinition.find(id).ifPresent(art->{
-            lines.add(Component.translatable("combat."+id.getNamespace()+".art."+id.getPath()+".description"));
-            art.realmTimeline().ifPresent(spec -> {
-                lines.add(Component.literal(spec.role() + "  全招最多 " + spec.targets() + " 敌，每敌最多 "
-                        + spec.perEnemy() + " 段"));
-                var byGroup = new java.util.LinkedHashMap<Integer, java.util.List<com.example.yuanxian.combat.art.RealmArtTimeline.Strike>>();
-                for (var strike : spec.strikes()) byGroup.computeIfAbsent(strike.group(), ignored -> new ArrayList<>()).add(strike);
-                for (var strikes : byGroup.values()) {
-                    var strike = strikes.getFirst();
-                    String rate = scale(strike.base()) + (strike.peak() > 0 ? "／" + scale(strike.peak()) : "");
-                    lines.add(Component.literal(strike.label() + "  " + rate
-                            + (strikes.size() > 1 ? "，共 " + strikes.size() + " 段" : "")));
-                }
-            });
-            art.realmRange().ifPresent(reach -> {
-                String range = "距离 " + String.format(Locale.ROOT, "%.1f", reach).replaceFirst("\\.0$", "") + " 格";
-                lines.add(Component.literal(range));
-            });
-            lines.add(Component.literal("灵力 "+art.qiCost()+" · 冷却 "+String.format(Locale.ROOT,"%.1f",art.cooldownTicks()/20.0)+" 秒"));
-        });
+        if (d.category() == TechniqueCategory.MOVEMENT || d.category() == TechniqueCategory.ACTIVE)
+            TechniqueArtText.append(lines, id, d, TechniqueCombatGrowth.fromProgress(progress, id, d));
         if (d.category() == TechniqueCategory.ACTIVE) {
             int poise = PoiseRules.get().techniques().getOrDefault(id.getPath(), 0);
             int limit = (int) PoiseRules.get().castLimit(poise);
@@ -290,10 +242,6 @@ public final class TechniqueTiles {
         }
         if(!d.isCore() && SkillBindingRules.kind(id,d)==SkillBindingRules.Kind.NONE)
             lines.add(Component.literal("此功法没有主动施放入口"));
-    }
-
-    private static String scale(int percentage) {
-        return java.math.BigDecimal.valueOf(percentage, 2).stripTrailingZeros().toPlainString() + "X";
     }
 
     private static void heartDetails(List<Component> lines, PanelContext c, TechniqueDefinition definition, HeartMethod heart) {

@@ -53,9 +53,7 @@ final class SupplyCounters {
         if (view.equals("store")) {
             String region = sim.lifeSite(site).orElseThrow().regionId();
             for (var goods : TianhengMarkets.stock(player.registryAccess(), region, day, sim.commerceRules())) {
-                var row = goods.row();
-                rows.add(new EconomyMenu.Row(row.id(), row.name(), row.item(), row.count(), row.quality(),
-                        row.cost(), row.detail(), TianhengMarkets.stockRequired(player.registryAccess(), goods)));
+                rows.add(goods.row(goods.id(), TianhengMarkets.stockRequired(player.registryAccess(), goods)));
             }
             return rows;
         }
@@ -86,11 +84,13 @@ final class SupplyCounters {
         for (var choice : choices.values()) {
             if (rows.size() == EconomyMenu.MAX_ROWS) break;
             var first = choice.manuals().getFirst();
-            var product = TianhengMarkets.goods(player.registryAccess(), first, choice.deposit(), true).row();
+            var product = TianhengMarkets.goods(player.registryAccess(), first, choice.deposit(), true)
+                    .row("book/" + choice.key(), choice.tier());
             var name = mode.equals("search") ? product.detail() : product.name();
             String detail = mode.equals("search") ? "先付定金，领书时补尾款。" : product.detail();
-            rows.add(row("book/" + choice.key(), name, product.item(), 1, 0, choice.deposit(),
-                    detail + " " + choice.days() + " 日到货", choice.tier()));
+            rows.add(new EconomyMenu.Row(product.id(), name, product.item(), 1, 0, choice.deposit(),
+                    detail + " " + choice.days() + " 日到货", choice.tier(),
+                    choice.manuals().stream().map(TianhengMarkets.Manual::id).toList()));
         }
         return rows;
     }
@@ -110,8 +110,8 @@ final class SupplyCounters {
                 var definition = ModCultivationRegistries.technique(registry, id).orElse(null);
                 if (definition == null) continue;
                 var nameOfBook = NpcDialogueText.of(Component.translatable(definition.translationKey()));
-                rows.add(row("claim/" + i, nameOfBook, "minecraft:book", 1, 0,
-                        order.prices().get(i) - order.paid(), "已到货", 0));
+                rows.add(new EconomyMenu.Row("claim/" + i, nameOfBook, "minecraft:book", 1, 0,
+                        order.prices().get(i) - order.paid(), "已到货", 0, List.of(id)));
             }
         }
         if (order.mode().equals("search") && site.equals(order.site())) {
@@ -280,8 +280,8 @@ final class SupplyCounters {
                 var qualification = qualifications(player, definition);
                 boolean available = account.standing() >= guest.standing()
                         && (!guest.realmRequired() || qualification.realm() && qualification.previous());
-                rows.add(row("guest/" + guest.technique(), NpcDialogueText.of(stack.getHoverName()), "minecraft:book",
-                        available ? 1 : 0, 0, price, notice, guest.tier()));
+                rows.add(new EconomyMenu.Row("guest/" + guest.technique(), NpcDialogueText.of(stack.getHoverName()), "minecraft:book",
+                        available ? 1 : 0, 0, price, notice, guest.tier(), List.of(id)));
             }
         }
         return rows;

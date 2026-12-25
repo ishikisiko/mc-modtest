@@ -178,23 +178,31 @@ public final class ClientDefense {
         if (now < s.dodgeUntil && s.dodge != null) {
             float weight = (float)Math.sin(Math.PI * Math.clamp((now - s.start + .5) / (s.dodgeUntil - s.start + .5), 0, 1));
             double yaw = Math.toRadians(s.direction - actor.getYRot());
-            float turn = (float)Math.sin(yaw);
-            float lean = (float)Math.cos(yaw);
-            return switch (s.dodge.getPath()) {
-                case "youlong_shen" -> new Pose(weight, .34f, -.7f, turn*.33f, -.86f, .48f, .4f);
-                case "jinghong_bu" -> new Pose(weight, -.33f, .3f, turn*.32f, -.4f, -.24f, 1.05f);
-                case "zhaoying_shen" -> new Pose(weight, .22f, .9f, turn*.18f, -.95f, -.72f, -.34f);
-                case "taixu_shen" -> new Pose(weight, .04f, 0, turn*.13f, .08f, .08f, .85f);
-                case "taxue_wuhen" -> new Pose(weight, .14f*lean, .3f, turn*.16f, .26f, -.55f, .75f);
-                default -> new Pose(weight, .4f*lean, -.35f, turn*.4f, .48f, -.9f, .22f);
-            };
+            return dodgePose(s.dodge.getPath(), weight, yaw);
         }
         if (now < s.phaseUntil) return new Pose(1, -.07f, .22f, 0, -.14f, -.14f, .58f);
         if (s.guard == null || now >= Math.max(s.guardUntil, s.blockUntil) || attacking && s.casting) return null;
         float weight = (float)Math.clamp((now - s.raised + 1) / 3, 0, 1);
         float recoil = (float)Math.clamp((s.blockUntil - now) / 4, 0, 1);
+        return guardPose(s.guard.getPath(), weight, recoil);
+    }
+
+    static Pose dodgePose(String technique, float weight, double yaw) {
+        float turn = (float)Math.sin(yaw);
+        float lean = (float)Math.cos(yaw);
+        return switch (technique) {
+            case "youlong_shen" -> new Pose(weight, .34f, -.7f, turn*.33f, -.86f, .48f, .4f);
+            case "jinghong_bu" -> new Pose(weight, -.33f, .3f, turn*.32f, -.4f, -.24f, 1.05f);
+            case "zhaoying_shen" -> new Pose(weight, .22f, .9f, turn*.18f, -.95f, -.72f, -.34f);
+            case "taixu_shen" -> new Pose(weight, .04f, 0, turn*.13f, .08f, .08f, .85f);
+            case "taxue_wuhen" -> new Pose(weight, .14f*lean, .3f, turn*.16f, .26f, -.55f, .75f);
+            default -> new Pose(weight, .4f*lean, -.35f, turn*.4f, .48f, -.9f, .22f);
+        };
+    }
+
+    static Pose guardPose(String technique, float weight, float recoil) {
         float lean = .16f - recoil*.22f;
-        return switch (s.guard.getPath()) {
+        return switch (technique) {
             case "jiefeng_shi" -> new Pose(weight, lean, -.52f, 0, -1.24f, -.62f, -.46f);
             case "lanmen_shi" -> new Pose(weight, lean, .58f, 0, -.68f, -1.42f, -.28f);
             case "baoshan_shi", "chenyue_shen" -> new Pose(weight, lean+.12f, .15f, 0, -1.53f, -1.31f, -.5f);
@@ -209,7 +217,10 @@ public final class ClientDefense {
         boolean attacking = actor == Minecraft.getInstance().player ? ClientCombatState.localActionActive()
                 || ClientSwordQi.chargingLocal() : CombatAnimationController.isActive(actor);
         var pose = pose(actor, partial, attacking);
-        if (pose == null) return;
+        if (pose != null) apply(model, pose);
+    }
+
+    static void apply(PlayerModel<?> model, Pose pose) {
         float weight = pose.weight();
         model.body.xRot = Mth.lerp(weight, model.body.xRot, pose.lean());
         model.body.yRot = Mth.lerp(weight, model.body.yRot, pose.twist());

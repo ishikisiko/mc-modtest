@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.commerce;
 
 import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.item.TechniqueManualItem;
 import com.example.yuanxian.sim.commerce.ProductionOrderRules;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
 import com.example.yuanxian.sim.commerce.SupplyRules;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -96,8 +98,12 @@ public final class EconomyScreen extends TradeScreen<EconomyMenu> {
         return goods;
     }
 
-    private static ItemStack icon(EconomyMenu.Row row) {
+    static ItemStack icon(EconomyMenu.Row row, RegistryAccess registries) {
         if (row.item().equals("minecraft:air")) return ItemStack.EMPTY;
+        if (row.techniques().size() == 1) {
+            var manual = TechniqueManualItem.manualFor(registries, row.techniques().getFirst());
+            if (!manual.isEmpty()) return manual;
+        }
         var stack = new ItemStack(CommerceInventory.item(row.item()));
         if (row.quality() > 0) stack.set(ModDataComponents.PILL_QUALITY.get(), row.quality());
         return stack;
@@ -111,7 +117,8 @@ public final class EconomyScreen extends TradeScreen<EconomyMenu> {
 
     private TradeGood good(int index, EconomyMenu.Row row) {
         String id = row.id();
-        var good = new TradeGood(id, index, icon(row), row.name());
+        var good = new TradeGood(id, index, icon(row, minecraft.player.registryAccess()), row.name());
+        good.techniques = row.techniques();
         good.exact = false;
         if (id.startsWith(PROCURE)) procurement(good, row);
         else if (id.startsWith(SHELF) || id.equals("barter")) shelf(good, row);

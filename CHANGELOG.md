@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.239.0
+
+- 鼠标停在背包里的秘籍、功法残卷、交易货单和修炼面板的功法上时，可以查看演示、实际效果、耗灵、冷却、研读要求和前置功法。琳琅阁、寻书订购、客卿传法和拍卖支持整行查看。品类寻访可以在付定金前逐本翻看候选秘籍。
+- FTB Quests 新增「功法图鉴」，按五个境界收录 84 门黄阶和 105 门玄阶功法。图鉴和「功法从哪来」的功法节点使用同一套演示。按左右方向键切换同一节点下的功法。
+- 修正《星桥断界》和《凝海冰堤》说明中分段目标上限的错误。交易货单同步功法标识，网络协议更新至 127。
+
 ## 0.238.1
 
 - 赭溪望兽台、石莲浮屠、松崖浮屠、松台观云亭、板根雨帘屋和冰封旧渡改用原版生成的整棵树。望兽台的橡树移到右岸，左边的认兽板前留空。板根雨帘屋用丛林木把树根接到竹台。

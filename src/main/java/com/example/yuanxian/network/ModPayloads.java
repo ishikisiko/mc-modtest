@@ -42,7 +42,7 @@ public final class ModPayloads {
     // 协议124增加舆图的高程、道路、矿场和村落，并同步个人标记与古迹。
     // 协议125按功法 ID 同步修士详情、心法栏位与本人熟练度。
     // 协议126为买卖界面增加店主信息、限购状态和货单刷新。
-    public static final String PROTOCOL_VERSION = "126";
+    public static final String PROTOCOL_VERSION = "127";
 
     private ModPayloads() {
     }

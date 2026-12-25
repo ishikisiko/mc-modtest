@@ -1,11 +1,12 @@
 # 修行进度与任务书
 
-源仙用原版进度记录玩家修到了哪一步，任务书和整合包读这些进度。源仙的代码和依赖里没有 FTB。
+源仙用原版进度记录玩家修到了哪一步。装有 FTB Quests 的整合包可以通过任务书读取这些进度，源仙也可以独立运行。
 
 ## 分工
 
 - 进度 `data/yuanxian/advancement/journey/`：21 条，玩家按 L 就能看到。
 - 任务书 `modpack/config/ftbquests/quests/`：做什么、按什么顺序做。第一章「凡人到筑基」是主线，17 个任务，其中 5 个选做。第二章「功法从哪来」是一棵树，42 个节点，左半边是各流派的入门功法，右半边是后面的书从哪来，点节点看做法。第三章「生产与物流」共 27 个节点，按炼气起步、筑基展开、金丹成型三段展开物流仓储、工坊流水线、多方块炼器鼎、多方块丹炉阵、拓符阵、机关傀儡、聚灵凝晶与采掘站。
+- 第四章「功法图鉴」按最低研读境界分组，上方是炼气，左下是筑基，右下依次是金丹、元婴、化神。圆形表示黄阶，菱形表示玄阶。鼠标停在秘籍图标上可查看演示，点击图标或功法名可查阅效果、数值和研读条件。点正文里的前置功法可以翻到对应条目。图鉴随时可读，不检查背包、不消耗秘籍，也不发奖励。
 - 隐藏进度 `data/yuanxian/advancement/technique/`：12 条，只供第二章点亮节点，没有名字和图标，按 L 看不到。
 - 指南 `guidebook/`：每件事具体怎么做。没装 FTB 的玩家看[从凡人到筑基](../../guidebook/getting_started/route.md)，路线相同。
 - 行迹：工位提示、目标标记、远征和秘境。三项入门任务的奖励只在这里发，任务书不设奖励。
@@ -47,11 +48,15 @@
 
 ## 改任务书
 
-`modpack/` 里的文件就是源文件，没有生成脚本。文字在 `lang/zh_cn.snbt`，任务位置和前置在 `chapters/` 下各章的文件。也可以在游戏里用 `/ftbquests editing_mode` 改，再把实例的 `config/ftbquests/quests/` 拷回来。
+前三章直接编辑 `modpack/config/ftbquests/quests/`：文字在 `lang/zh_cn.snbt`，任务位置和前置在 `chapters/` 下各章的文件。也可以在游戏里用 `/ftbquests editing_mode` 修改这三章，再把改动拷回来。
+
+第二章的功法节点保留原来的兵器和材料图标，用 `tags` 中的 `yuanxian_technique/<功法路径>` 指定演示。一个节点可按阅读顺序列出多个标签，玩家按左右方向键切换。整合包的任务书配置需随分包单独更新。未安装 FTB 时，背包、交易和修炼面板仍使用相同的功法预览。
+
+第四章由[图鉴生成器](../../tools/drop_workbench/quest_techniques.py)读取[功法目录](../../tools/drop_workbench/techniques.py)和功法注册数据。调整功法资源或排版后，运行 `python3 -m tools.drop_workbench.quest_techniques`，再加 `--check` 可检查成品是否一致。生成器写入 `chapters/technique_atlas.snbt` 和中文文件中编号以 `595804` 开头的条目。按 `requirements.minimum_realm` 分组，具体层数保留在研读要求中，只收录 `grade` 为 1 或 2 的功法。图标的物品 ID 由功法类别和品阶决定，`components."yuanxian:technique"` 指向具体功法。节点设为选做，任务项留空，研读前置只放在正文中。
 
 - 任务可用 `advancement`（指向上面的进度）、`item`（检测背包持有指定物品和数量，用于多方块与物流构件）或 `checkmark`（只供阅读，由玩家自己点掉）。隐藏进度没有名字，任务项的标题写在 `task.<ID>.title`。`criterion` 填条件名时只看那一条，留空看整条进度。不放任务项的节点，FTB 不一定会算完成。原版进度已经会弹提示，对应的任务和任务项都设了 `disable_toast`，避免弹两次。
 - 按键用 `keybind` 文本组件，玩家改键后跟着变。带按键的行是 JSON 文本，不认 `&` 颜色码。
-- 每个任务末尾有一本小书，点击执行 `guidemec yuanxian:cultivation open 页面`，直接翻到对应的指南页，不需要 FTB XMod Compat。指南页改名或移动时，同步改任务里的页名和路径。
+- 前三章任务末尾的小书会执行 `guidemec yuanxian:cultivation open 页面`，直接翻到对应的指南页，不需要 FTB XMod Compat。指南页改名或移动时，同步改任务里的页名和路径。
 - 多方块和设备任务的立体示意图由 `python3 -m tools.drop_workbench.quest_figures` 从指南 `.nbt` 和方块组合离线生成到 `src/main/resources/assets/yuanxian/textures/gui/quest/`，供 FTB 客户端直接引用；工作台网页读取同一条目并渲染高清 `.webp`。
 - 正文里点文字打开另一个任务：JSON 文本加 `"clickEvent":{"action":"change_page","value":"<任务 ID>"}`。
 - 树状图的写法见 `chapters/technique_sources.snbt`。图标下的名字是章节图片：`image: "#01000000"` 加 `text_on_image: true`，文字在 `image.<ID>.title`，点了打开对应任务。底图不能写 `transparent` 或 `#00` 开头的全透明颜色，客户端读不了，整本任务书都会打不开。弯线用 `dep_control_pts`，四个数是两个控制点，按图标左上角算，所以比图标中心多出 `0.42857 × size`。挪动节点时，名字和弯线要一起改。
