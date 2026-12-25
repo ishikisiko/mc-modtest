@@ -6,6 +6,7 @@ import com.example.yuanxian.worldplan.mine.StarterMineGeneration;
 import com.example.yuanxian.worldplan.roads.RoadLayout;
 import com.example.yuanxian.worldplan.wonder.FieldEncounterSites;
 import com.example.yuanxian.worldplan.wonder.FoldedRidge;
+import com.example.yuanxian.worldplan.wonder.HeavenStair;
 import com.example.yuanxian.worldplan.wonder.LotusMountain;
 import com.example.yuanxian.wilderness.habitat.HabitatLayout;
 import net.minecraft.world.level.ChunkPos;
@@ -56,6 +57,9 @@ public final class FieldBiomeLayout {
         var shapes = new ArrayList<Rect>();
         for (var r : world.graph().geometry().reservations())
             shapes.add(new Rect(r.minX(), r.minZ(), r.maxX(), r.maxZ()));
+        // 接坡带比选址时留的空地宽，起伏和州域群系也要让出来。
+        world.heavenStair().map(s -> s.reservation(HeavenStair.SLOPE - rules.foundationClearance))
+                .ifPresent(r -> shapes.add(new Rect(r.minX(), r.minZ(), r.maxX(), r.maxZ())));
         var definition = mines.definition();
         mines.layout().ifPresent(m -> shapes.add(new Rect(m.minX(definition), m.minZ(definition),
                 m.maxX(definition), m.maxZ(definition))));

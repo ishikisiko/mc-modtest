@@ -146,7 +146,8 @@ def world_assets(out, *, include_loot=True):
     resource.parent.mkdir(parents=True, exist_ok=True)
     resource.write_bytes(lotus)
     return {'wilderness_landmarks': landmarks, 'dungeons': dungeons, 'lotus_mountain': sha(lotus),
-            'folded_ridge': compile_folded_ridge(out)}
+            'folded_ridge': compile_folded_ridge(out),
+            'heaven_stair': sha((out/'data/yuanxian/worldplan/heaven_stair.json').read_bytes())}
 
 
 def finish_city(out, spec, definition):
@@ -198,7 +199,7 @@ def aggregate(out: Path, source: Path, *, refresh_current=False, prepared=False,
         world = world_assets(out)
     for name in ('wilderness_landmarks', 'dungeons'):
         frozen[name] = {'sha256': world[name]}
-    for name in ('lotus_mountain', 'folded_ridge'):
+    for name in ('lotus_mountain', 'folded_ridge', 'heaven_stair'):
         frozen[name] = {**spec[name], 'sha256': world[name]}
     apply_surface_relief(frozen, spec)
     frozen['ecotone']['land_cells'] = spec['land_cells']
@@ -224,6 +225,7 @@ def aggregate(out: Path, source: Path, *, refresh_current=False, prepared=False,
     if generator['type']!=('yuanxian:planned_v11' if refresh_current else 'yuanxian:planned_v10'):raise ValueError('前置默认预设不是 V10')
     biomes = [spec['field_biomes'][kind]['biome'] for kind in ('tide', 'wind')]
     biomes.extend(group['biome'] for group in frozen['provincial_biomes']['biomes'])
+    biomes.extend(('yuanxian:heaven_stair', 'yuanxian:heaven_stair_foothills'))
     generator.update(type='yuanxian:planned_v11',folded_ridge_biome='yuanxian:folded_ridge',
                      field_biomes={biome: biome for biome in biomes})
     write_presets(out, preset, frozen, spec)

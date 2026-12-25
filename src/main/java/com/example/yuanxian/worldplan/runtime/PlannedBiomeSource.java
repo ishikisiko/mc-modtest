@@ -5,6 +5,7 @@ import com.example.yuanxian.worldplan.FieldBiomeLayout;
 import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.example.yuanxian.worldplan.FrozenRulesEncoding;
 import com.example.yuanxian.worldplan.wonder.FoldedRidge;
+import com.example.yuanxian.worldplan.wonder.HeavenStair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -65,6 +66,7 @@ public final class PlannedBiomeSource extends BiomeSource {
         }
         if(rules.fieldBiomes!=null)rules.fieldBiomes.domains.forEach(domain->required.add(domain.biome()));
         if(rules.provincialBiomes!=null)rules.provincialBiomes.profiles.forEach(profile->required.add(profile.biome()));
+        if(rules.heavenStair!=null)required.addAll(Set.of(HeavenStair.PEAK_BIOME,HeavenStair.FOOTHILL_BIOME));
         if(!entries.keySet().containsAll(required)){required.removeAll(entries.keySet());throw new IllegalArgumentException("Worldplan delegate biome source is missing "+required);}
         holders=Map.copyOf(entries);return holders;
     }

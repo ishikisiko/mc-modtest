@@ -50,12 +50,32 @@ final class ShudaoPlanner {
         }
         if (Thread.currentThread().isInterrupted()) throw new CancellationException();
         progress.accept(new Progress("merging", "", "", required, required));
-        var result = finish(world, rules, foundation);
+        var result = wonder(world, rules, foundation).orElse(null);
+        if (result == null) result = finish(world, rules, foundation);
         LOG.info("山路施工图就绪：{} 列，{} 座阶楼，{} 处升降台，规划用时 {} ms", result.cells().size(),
                 result.towers().size(), result.towers().stream().filter(RoadTower::lift).count(),
                 (System.nanoTime() - start) / 1_000_000);
         progress.accept(new Progress("complete", "", "", required, required));
         return result;
+    }
+
+    /** 加入通天之阶山路后重走一遍完整校验，任何一步不合格都退回没有这条路的路网。 */
+    private static Optional<RoadNetworkPlanner.Result> wonder(WorldPlan world, RoadRules rules, RoadFoundation base) {
+        try {
+            var joined = HeavenStairRoad.join(world, rules, base);
+            if (joined.isEmpty()) {
+                if (world.heavenStair().isPresent()) LOG.warn("通天之阶没有接上官道，seed={}", world.seed());
+                return Optional.empty();
+            }
+            var result = finish(world, rules, joined.get());
+            RoadLayout.from(world, rules, result).requireIdentity(world, rules);
+            return Optional.of(result);
+        } catch (CancellationException cancelled) {
+            throw cancelled;
+        } catch (IllegalArgumentException | IllegalStateException failure) {
+            LOG.warn("通天之阶山路未通过全网校验，seed={}：{}", world.seed(), failure.getMessage());
+            return Optional.empty();
+        }
     }
 
     private static RoadJunctionPlanner.Result plazas(WorldPlan world, RoadRules rules, RoadFoundation plan,

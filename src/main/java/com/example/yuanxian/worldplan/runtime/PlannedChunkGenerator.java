@@ -20,6 +20,7 @@ import com.example.yuanxian.worldplan.mine.StarterMineCaveCarver;
 import com.example.yuanxian.worldplan.mine.RegionalMineSite;
 import com.example.yuanxian.worldplan.wonder.LotusMountain;
 import com.example.yuanxian.worldplan.wonder.FoldedRidge;
+import com.example.yuanxian.worldplan.wonder.HeavenStairPlacement;
 import com.example.yuanxian.wilderness.landmark.LandmarkLayout;
 import com.example.yuanxian.wilderness.landmark.LandmarkPlacement;
 import com.example.yuanxian.wilderness.dungeon.DungeonLayout;
@@ -240,7 +241,8 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
     @Override public void applyCarvers(WorldGenRegion region,long seed,RandomState ignored,BiomeManager biomes,StructureManager structures,ChunkAccess chunk,GenerationStep.Carving step){
         var pos = chunk.getPos();
         if (!plan().intersectsCity(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ())
-                && !plan().intersectsBuiltSects(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ())) {
+                && !plan().intersectsBuiltSects(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ())
+                && !HeavenStairPlacement.touches(plan().heavenStair().orElse(null), chunk)) {
             if (fieldLayout != null && rules.provincialBiomes != null && chunk instanceof ProtoChunk proto) {
                 FieldBiomeSurface.protectWater(fieldLayout, pos.getMinBlockX(), pos.getMinBlockZ(),
                         chunk.getMinBuildHeight(), chunk.getMaxBuildHeight(), proto.getOrCreateCarvingMask(step));
@@ -281,6 +283,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
                 lotusMountain,foldedRidge,structuresEnabled?landmarks:null,structuresEnabled?dungeons:null)){
             super.applyBiomeDecoration(level,chunk,structures);
             FieldBiomeSurface.placeMarkers(fieldSites.values(),chunk);
+            HeavenStairPlacement.place(plan().heavenStair().orElse(null),level,chunk);
             if(structuresEnabled){
                 PlannedCity.placeSlice(plan(),level,chunk);
                 CapitalGamePlacement.placeSlice(plan(),level,chunk);

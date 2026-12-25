@@ -41,6 +41,7 @@ public final class WorldPlanCommands {
                     .then(Commands.literal("sample").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(c->foldedRidgeSample(c.getSource(),BlockPosArgument.getLoadedBlockPos(c,"pos"))))))
                 .then(Commands.literal("lotus_mountain").executes(c->lotusMountain(c.getSource())))
+                .then(Commands.literal("heaven_stair").executes(c->heavenStair(c.getSource())))
                 .then(Commands.literal("provincial_biomes").executes(c->provincialBiomes(c.getSource()))
                     .then(Commands.literal("sample").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(c->provincialSample(c.getSource(), BlockPosArgument.getLoadedBlockPos(c,"pos"))))))
@@ -341,6 +342,29 @@ public final class WorldPlanCommands {
             return reply(source, result);
         } catch (Exception e) { return fail(source, e); }
     }
+    private static int heavenStair(CommandSourceStack source) {
+        try {
+            var plan = generator(source).plan();
+            var result = new JsonObject();
+            var stair = plan.heavenStair();
+            result.addProperty("name", com.example.yuanxian.worldplan.wonder.HeavenStair.NAME);
+            result.addProperty("status", stair.isPresent() ? "planned" : "unavailable");
+            stair.ifPresent(at -> {
+                var gate = at.gate();
+                var summit = at.summit();
+                result.add("gate", WorldPlanRules.JSON.toJsonTree(new int[]{gate.x(), gate.y(), gate.z()}));
+                var arenas = new com.google.gson.JsonArray();
+                for (var arena : at.arenas()) {
+                    var center = arena.center();
+                    arenas.add(WorldPlanRules.JSON.toJsonTree(new int[]{center.x(), center.y(), center.z()}));
+                }
+                result.add("arenas", arenas);
+                result.add("summit", WorldPlanRules.JSON.toJsonTree(new int[]{summit.x(), summit.y(), summit.z()}));
+            });
+            return reply(source, result);
+        } catch (Exception e) { return fail(source, e); }
+    }
+
     private static int mineCavern(CommandSourceStack source) {
         try {
             return reply(source, cavernDetails(source, generator(source).starterMine()));
@@ -442,7 +466,8 @@ public final class WorldPlanCommands {
             if(exact&&actual!=target)mismatch++;
             int predicted=g.getBaseHeight(wx,wz,Heightmap.Types.OCEAN_FLOOR_WG,level,g.terrainState());
             boolean landmark=g.lotusMountain().filter(m->m.intersects(wx,wz,wx,wz)).isPresent()
-                    ||g.foldedRidge().filter(m->m.intersects(wx,wz,wx,wz)).isPresent();
+                    ||g.foldedRidge().filter(m->m.intersects(wx,wz,wx,wz)).isPresent()
+                    ||g.plan().heavenStair().filter(m->m.intersects(wx,wz,wx,wz,0)).isPresent();
             if(!landmark&&predicted!=target)throw new IllegalStateException("Base-height contract mismatch");
             signature.append(wx).append(',').append(wz).append(':').append(actual).append(';');columns++;
         }

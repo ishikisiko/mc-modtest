@@ -6,6 +6,8 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonArray;
 import com.example.yuanxian.worldplan.capital.CapitalCity;
 import com.example.yuanxian.worldplan.capital.CapitalGameBundle;
+import com.example.yuanxian.worldplan.wonder.HeavenStair;
+import com.example.yuanxian.worldplan.wonder.HeavenStairSurvey;
 import java.util.*;
 import static com.example.yuanxian.region.runtime.RegionGeometry.*;
 
@@ -56,6 +58,8 @@ public final class WorldPlan {
     private final Spawn spawn;
     private final List<Settlement> settlements;
     private final Qianzhen qianzhen;
+    /** 选好后只在宗门排不下时改一次，构造完成后不再变化。 */
+    private HeavenStair heavenStair;
     private final List<SectSite> sectSites;
     private final List<SectSite> builtSectSites;
     private final Set<RejectedSectSite> rejectedSites;
@@ -72,10 +76,11 @@ public final class WorldPlan {
         totalOuterWeight = rules.profiles.stream().mapToInt(WorldPlanRules.Profile::outerWeight).sum();
         this.rejectedSites=Set.copyOf(rejectedSites);
         int maxRejections=rules.sectPlacement==null?0:rules.sectPlacement.siteRelocations();
+        if(rules.heavenStair!=null)maxRejections+=rules.heavenStair.alternates();
         if(rejectedSites.size()>maxRejections||this.rejectedSites.size()!=rejectedSites.size())
             throw new IllegalArgumentException("宗门落点的重选记录超出规划限制");
         for(var site:rejectedSites) {
-            if(!site.id.matches("sect_site_[a-z_]+_[0-9]+")||Math.abs((long)site.x)>rules.coreRadius
+            if(!site.id.matches("sect_site_[a-z_]+_[0-9]+")&&!site.id.equals(HeavenStair.ID)||Math.abs((long)site.x)>rules.coreRadius
                 ||Math.abs((long)site.z)>rules.coreRadius||site.x%16!=0||site.z%16!=0)
                 throw new IllegalArgumentException("宗门落点的重选记录不合法");
         }
@@ -108,7 +113,7 @@ public final class WorldPlan {
             var r=rules.qianzhen;int m=r.margin+r.structureBuffer;
             reservations.add(new RegionGeometry.Reservation(qianzhen.id,qianzhen.x-m,qianzhen.z-m,qianzhen.x+r.size+m-1,qianzhen.z+r.size+m-1));
         }
-        sectSites=chooseSectSites(reservations,preliminary);
+        sectSites=chooseWonderAndSects(reservations,preliminary);
         builtSectSites=sectSites.stream().filter(site->!site.foundingOnly()).toList();
         sectById=sectSites.stream().collect(java.util.stream.Collectors.toUnmodifiableMap(SectSite::id,s->s));
         for(var site:sectSites){int m=site.margin()+rules.sects.buffer;reservations.add(new RegionGeometry.Reservation(site.id(),site.x()-m,site.z()-m,site.x()+site.width()+m-1,site.z()+site.depth()+m-1));}
@@ -171,6 +176,39 @@ public final class WorldPlan {
     public int naturalTerrainY(int x,int z){return (int)StrictMath.floor(baseValues(x,z).height);}
     /** WORLD_SURFACE_WG 的无建筑地表，包含海水。 */
     public int naturalSurfaceY(int x,int z){return Math.max(rules.seaLevel,naturalTerrainY(x,z));}
+    public Optional<HeavenStair> heavenStair(){return Optional.ofNullable(heavenStair);}
+    /** 先定通天之阶，再排宗门。中州有宗门放不下时把山挪到下一处，几处都不行就不放山。 */
+    private List<SectSite> chooseWonderAndSects(List<RegionGeometry.Reservation> reservations,RegionGraph preliminary){
+        for(var stair:stairSites(reservations)){
+            heavenStair=stair;
+            var taken=new ArrayList<>(reservations);
+            taken.add(stair.reservation(rules.heavenStair.clearance()));
+            try{
+                var sects=chooseSectSites(taken,preliminary);
+                reservations.add(taken.getLast());
+                return sects;
+            }catch(SectPlacementExhausted crowded){
+                heavenStair=null;
+            }
+        }
+        return chooseSectSites(reservations,preliminary);
+    }
+    private List<HeavenStair> stairSites(List<RegionGeometry.Reservation> reservations){
+        var policy=rules.heavenStair;
+        if(policy==null)return List.of();
+        var refused=rejectedSites.stream().filter(s->s.id.equals(HeavenStair.ID)).toList();
+        if(refused.size()>=policy.alternates())return List.of();
+        var host=regions.stream().filter(r->r.id().equals(policy.region())).findFirst().orElseThrow();
+        var entrance=capitalOf(host.id()).orElseThrow().entrance();
+        var found=HeavenStairSurvey.find(seed,policy,geometry.unwarp(host.x,host.z),new int[]{entrance.x(),entrance.z()},
+                reservations,roadGap(),(x,z)->{
+                    if(coreRegionAt(x,z).orElse(null)!=host)return Integer.MIN_VALUE;
+                    int y=naturalTerrainY(x,z);
+                    return y<=rules.seaLevel?Integer.MIN_VALUE:y;
+                },rules.capitals.maxY);
+        return found.stream().filter(s->refused.stream().allMatch(r->HeavenStairSurvey.apart(s,r.x,r.z,policy)))
+                .limit(policy.alternates()).toList();
+    }
     private List<SectSite> chooseSectSites(List<RegionGeometry.Reservation> reservations,RegionGraph preliminary){
         var r=rules.sects;List<SectSite> chosen=new ArrayList<>();
         int seedSalt=(int)mix(seed);
@@ -504,6 +542,7 @@ public final class WorldPlan {
     public boolean reserved(int x,int y,int z) { return reserved(x,y,z,false); }
     public boolean decorationReserved(int x,int y,int z) { return reserved(x,y,z,true); }
     private boolean reserved(int x,int y,int z,boolean decoration) {
+        if(heavenStair!=null&&heavenStair.reserves(x,y,z,decoration))return true;
         if(builtSectSites!=null)for(var s:builtSectSites)if(s.intersects(x,z,x,z,0)){
             var terrain=rules.sects.layout(s.blueprintId()).terrain;
             int lx=x-s.x(),lz=z-s.z();
@@ -538,7 +577,12 @@ public final class WorldPlan {
         }
         int m=rules.city.structureBuffer()+rules.city.margin();return minX<city.x+city.width+m&&maxX>=city.x-m&&minZ<city.z+city.depth+m&&maxZ>=city.z-m;
     }
+    /** 城镇和通天之阶占用的整块地。官道接镇口时单独放行，见 {@link #intersectsTowns}。 */
     public boolean intersectsSettlements(int minX,int minZ,int maxX,int maxZ){
+        return heavenStair!=null&&heavenStair.intersects(minX,minZ,maxX,maxZ,rules.heavenStair.clearance())
+                ||intersectsTowns(minX,minZ,maxX,maxZ);
+    }
+    public boolean intersectsTowns(int minX,int minZ,int maxX,int maxZ){
         if(intersectsQianzhen(minX,minZ,maxX,maxZ,true))return true;
         if(rules.settlements==null)return false;
         var r=rules.settlements;
@@ -710,6 +754,7 @@ public final class WorldPlan {
         if(pad>0)h=lerp(h,city.baseY+rules.city.surface((int)StrictMath.floor(x-city.x),(int)StrictMath.floor(z-city.z)),pad);
         h=Math.max(rules.minHeight,Math.min(rules.maxHeight,h));
         }
+        if(heavenStair!=null)h=heavenStair.height((int)StrictMath.floor(x),(int)StrictMath.floor(z),h);
         qi=Math.max(0,qi+noise(seed^0x71954A1L,x/(rules.terrainScale*2),z/(rules.terrainScale*2))*rules.qiVariation);
         return new Values(h,qi,danger);
     }
@@ -753,6 +798,10 @@ public final class WorldPlan {
         return surface;
     }
     String biomeAtSurface(WorldPlanRules.Profile profile, int x, int z, double height) {
+        if(heavenStair!=null&&height>rules.seaLevel){
+            var wonder=heavenStair.biome(x,z);
+            if(wonder!=null)return wonder;
+        }
         int surface=landSurface(x,z,(int)StrictMath.floor(height));
         if(surface<rules.seaLevel-8)return "minecraft:deep_ocean";
         if(surface<rules.seaLevel)return "minecraft:ocean";
@@ -821,6 +870,7 @@ public final class WorldPlan {
         else {JsonArray list=new JsonArray();for(var c:cities)list.add(c.manifest());root.add("cities",list);}
         root.add("spawn",WorldPlanRules.JSON.toJsonTree(spawn));
         root.add("sect_sites",WorldPlanRules.JSON.toJsonTree(sectSites));
+        if(heavenStair!=null)root.add("heaven_stair",heavenStair.manifest());
         if(rules.settlements!=null)root.add("settlements",WorldPlanRules.JSON.toJsonTree(settlements));
         if(rules.qianzhen!=null){root.add("qianzhen",WorldPlanRules.JSON.toJsonTree(qianzhen));root.add("qianzhen_buildings",WorldPlanRules.JSON.toJsonTree(qianzhenBuildings()));}
         root.addProperty("height_semantics","first air above sealed terrain, before buildings/trees; sea surface=max(terrain,sea_level)");

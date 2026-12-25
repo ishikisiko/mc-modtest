@@ -2,6 +2,7 @@ package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.capital.CapitalCity;
+import com.example.yuanxian.worldplan.wonder.HeavenStair;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.*;
 import static com.example.yuanxian.worldplan.roads.RoadAStar.Point;
@@ -162,6 +163,7 @@ public final class WorldRoadPlanner {
     private static boolean outsideRing(CapitalCity city,int x,int z,int padding){return city.contains(x,z,city.margin()+padding)&&!city.contains(x,z,city.margin());}
     private static double segmentDistance2(int x,int z,int ax,int az,int bx,int bz){double dx=(double)bx-ax,dz=(double)bz-az,l=dx*dx+dz*dz,t=l==0?0:Math.clamp(((x-ax)*dx+(z-az)*dz)/l,0,1);return Math.pow(x-ax-t*dx,2)+Math.pow(z-az-t*dz,2);}
     public static boolean columnAllowed(WorldPlan world,RoadRules rules,String from,String to,int x,int z) {
+        if(from.equals(HeavenStair.ID))return HeavenStairRoad.columnAllowed(world,rules,x,z);
         var sect=world.sectSite(from);
         if(sect.isPresent())return to.equals(sect.get().regionId())&&SectRoadPlanner.columnAllowed(world,rules,sect.get(),x,z);
         return columnAllowed(world,rules,from,to,x,z,world.cities().isEmpty() ? world.surfaceY(x,z) : 0);

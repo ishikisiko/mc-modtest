@@ -1,6 +1,7 @@
 package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.wonder.HeavenStair;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -142,7 +143,8 @@ public final class RoadLayout {
         if(total>limits.maxNetworkColumns)throw new IllegalArgumentException("道路列数量超出配置预算");
         var ids=new HashSet<String>();for(var r:routes){
             boolean valid=r.sectSite.isEmpty()?limits.ports.containsKey(r.from)&&limits.ports.containsKey(r.to)&&r.width==limits.width:
-                r.from.equals(r.sectSite)&&limits.ports.containsKey(r.to)&&r.width==limits.sectSpurs.width();
+                r.from.equals(r.sectSite)&&limits.ports.containsKey(r.to)
+                    &&r.width==(r.sectSite.equals(HeavenStair.ID)?limits.width:limits.sectSpurs.width());
             if(!valid||!ids.add(r.id()))throw new IllegalArgumentException("道路路线身份不合法");
         }
         for(var r:foundingRoutes){
@@ -301,7 +303,7 @@ public final class RoadLayout {
             var point=road.centerline().get(j);
             path[j*2]=point.x();path[j*2+1]=point.z();
         }
-        return new Route(road.from(),road.to(),road.width(),world.sectSite(road.from()).map(s->s.id()).orElse(""),path);
+        return new Route(road.from(),road.to(),road.width(),road.from().equals(HeavenStair.ID)?HeavenStair.ID:world.sectSite(road.from()).map(s->s.id()).orElse(""),path);
     }
     public static int pack(RoadPlan.Cell c) {
         if (c.existing() || c.feet2() < -1024 || c.feet2() > 1023)
@@ -371,7 +373,7 @@ public final class RoadLayout {
             if(routes.stream().noneMatch(r->r.sectSite.isEmpty()&&Set.of(r.from,r.to).equals(Set.of(border.a(),border.b()))))
                 throw new IllegalStateException("缓存道路缺少连续州之间的官道："+border.a()+"—"+border.b());
         var connected=new HashSet<String>();
-        for(var route:routes)if(!route.sectSite.isEmpty()){
+        for(var route:routes)if(!route.sectSite.isEmpty()&&!route.sectSite.equals(HeavenStair.ID)){
             var site=world.sectSite(route.sectSite).orElseThrow(()->new IllegalStateException("缓存支路引用未知宗门地块"));
             if(site.foundingOnly()||!route.to.equals(site.regionId())||!connected.add(site.id()))throw new IllegalStateException("宗门支路归属或重复项无效");
         }
@@ -394,6 +396,8 @@ public final class RoadLayout {
             if (route.sectSite.isEmpty()) {
                 checkPort(route, WorldRoadPlanner.exit(world, rules, route.from), 0);
                 checkPort(route, WorldRoadPlanner.exit(world, rules, route.to), route.path.length - 2);
+            } else if (route.sectSite.equals(HeavenStair.ID)) {
+                checkPort(route, HeavenStairRoad.exit(world, rules), 0);
             } else {
                 checkPort(route, SectRoadPlanner.exit(world, rules, world.sectSite(route.from).orElseThrow()), 0);
             }

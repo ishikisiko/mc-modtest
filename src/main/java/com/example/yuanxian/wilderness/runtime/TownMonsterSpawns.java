@@ -58,6 +58,8 @@ final class TownMonsterSpawns {
         int x = pos.getX(), z = pos.getZ();
         if (generator != null) {
             var plan = generator.plan();
+            // 通天之阶从山脚的镇子到山顶都没有野怪。
+            if (plan.heavenStair().filter(stair -> stair.inside(x, z)).isPresent()) return true;
             boolean built = level.getServer().getWorldData().worldGenOptions().generateStructures();
             if (built && wandering(reason) && (plan.onSectBuilding(x, pos.getY(), z) || insideSect(plan, pos))) return true;
             if (built && (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)) {

@@ -41,7 +41,7 @@ public final class WorldAtlasScreen extends Screen {
     private static final int RAIL_TOP = 187, RAIL_HEIGHT = 173, RAIL_X = 1069, CARD_WIDTH = 256;
 
     private enum Layer {
-        CITY("州城", AtlasIcon.CITY, 0), SECT("宗门", AtlasIcon.SECT, 0), ROAD("官道", AtlasIcon.ROAD, 0),
+        CITY("州城", AtlasIcon.CITY, 0), WONDER("奇观", AtlasIcon.STAIR, 0), SECT("宗门", AtlasIcon.SECT, 0), ROAD("官道", AtlasIcon.ROAD, 0),
         VILLAGE("村落", AtlasIcon.VILLAGE, 2), CAVERN("大矿洞", AtlasIcon.CAVERN, 1.7), MINE("矿口", AtlasIcon.MINE, 3.4),
         SITE("古迹", AtlasIcon.SITE, 0), PIN("我的标记", AtlasIcon.FLAG, 0);
 
@@ -255,14 +255,15 @@ public final class WorldAtlasScreen extends Screen {
             out.add(new Mark(sect.id(), Layer.SECT, AtlasIcon.SECT, sect.name(), sect.name(), regionName(sect.regionId()) + " · 宗门", "",
                     sect.x(), sect.y(), sect.z(), 6, 2, sect, null, null));
         for (var place : atlas.detail().places()) {
-            var layer = switch (place.kind()) { case VILLAGE -> Layer.VILLAGE; case CAVERN -> Layer.CAVERN; case MINE -> Layer.MINE; };
+            var layer = switch (place.kind()) { case VILLAGE -> Layer.VILLAGE; case CAVERN -> Layer.CAVERN; case MINE -> Layer.MINE; case WONDER -> Layer.WONDER; };
             if (!SHOWN.contains(layer) || zoom < layer.from) continue;
             String note = switch (place.kind()) {
                 case VILLAGE -> "";
                 case CAVERN -> "竖井经三层矿道，直通洞厅";
                 case MINE -> "井楼下行 45 格，分三层矿道";
+                case WONDER -> "自登阶镇起步，经五座战台上到峰顶";
             };
-            boolean great = place.kind() == AtlasDetail.PlaceKind.CAVERN;
+            boolean great = place.kind() == AtlasDetail.PlaceKind.CAVERN || place.kind() == AtlasDetail.PlaceKind.WONDER;
             out.add(new Mark(place.id(), layer, layer.icon, place.name(), place.name(), regionName(place.regionId()) + " · " + layer.label, note,
                     place.x(), place.y(), place.z(), great ? 8 : 4, great ? 0 : layer == Layer.VILLAGE ? 3 : 5.5, place, null, null));
         }

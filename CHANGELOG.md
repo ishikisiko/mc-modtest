@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.235.0
+
+- 中州野外新增大型奇观通天之阶，全世界一处，随新世界生成。登阶镇起步，石阶 190 级，沿途五座战台，峰顶离山脚约 190 格。
+- 山脚外 64 格的地面顺着山势抬起，与原有丘陵相接。山上是通天峰群系，山脚一圈是通天山麓群系，草色介于中州草原和森林之间，树木和花草向外渐密。
+- 登阶镇口接上最近的官道，舆图新增“奇观”图层。`/yuanxian worldplan heaven_stair` 返回镇口、五座战台和峰顶的坐标。
+- 登阶试炼、威压、敌人、奖励和镇上人物都还没有，山体范围内不自然刷怪。
+
 ## 0.234.1
 
 - 四种沉渊古陵的镇棺殿都由独立的镇陵尸王镇守。它头戴冕冠，右手持青铜钺，左腕悬着断链。近身时会探爪或举钺下劈，冲锋时可引它撞上殿柱。战区内的玩家能从首领血条看到它的境界和当前动作。

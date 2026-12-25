@@ -11,7 +11,7 @@ public record AtlasDetail(int seaLevel, String heights, List<Road> roads, List<P
     public static final int MAX_MARKS = 512;
     public static final AtlasDetail EMPTY = new AtlasDetail(63, "", List.of(), List.of(), List.of());
 
-    public enum PlaceKind { VILLAGE, CAVERN, MINE }
+    public enum PlaceKind { VILLAGE, CAVERN, MINE, WONDER }
 
     /** path 按 x、z 交替排列。 */
     public record Road(boolean trunk, List<Integer> path) {

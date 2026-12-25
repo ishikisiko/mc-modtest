@@ -2,6 +2,7 @@ package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.wonder.HeavenStair;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
@@ -117,6 +118,7 @@ final class RoadSignpostBlock extends Block {
         var names = new HashMap<String, String>();
         for (var city : plan.cities()) names.put(city.regionId(), city.bundle().displayName);
         for (var site : plan.builtSectSites()) names.put(site.id(), "山门（" + site.gateX() + "，" + site.gateZ() + "）");
+        plan.heavenStair().ifPresent(stair -> names.put(HeavenStair.ID, HeavenStair.NAME));
         WorldSimRuntime.sim().ifPresent(sim -> {
             for (var sect : sim.sects(false)) {
                 if (!sect.state().equals("active")) continue;

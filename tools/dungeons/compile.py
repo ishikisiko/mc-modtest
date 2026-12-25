@@ -1,4 +1,4 @@
-"""把三座建筑编成按 XZ 列索引的施工数据；V11 预设只保存清单摘要。"""
+"""把三座古迹和通天之阶编成按 XZ 列索引的施工数据；V11 预设只保存清单摘要。"""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from tools.tianheng.components import DATA, Output, encode
+from tools.wonders import compile as wonders
 
 from . import components, fort, pagoda, tomb, tomb_layouts
 from .geometry import PALETTE
@@ -217,7 +218,10 @@ def generate(directory: Path, write_language=False, *, include_loot=True):
             )
         loaded.append(layers)
     roles.update(b[6] for p in bank for b in p)
-    bank = sorted(bank)
+    stair = wonders.load()
+    roles.update(stair.roles, (b[6] for p in stair.bank for b in p))
+    # 通天之阶的构件接在后面，三座古迹原有的编号不动。
+    bank = sorted(bank) + sorted(stair.bank - bank)
     indices = {p: i for i, p in enumerate(bank)}
     config["forms"] = []
     for layers in loaded:
@@ -233,9 +237,10 @@ def generate(directory: Path, write_language=False, *, include_loot=True):
     config["components_sha256"] = digest(
         (directory / BASE / "components/catalog.json").read_bytes()
     )
+    wonders.write(out, stair, indices)
     rules = encode(config)
     out.put(BASE / "sites.json", rules)
-    print(f"三座古迹共用 {len(bank)} 种细构件，{len(roles)} 种表面")
+    print(f"古迹和通天之阶共用 {len(bank)} 种细构件，{len(roles)} 种表面")
     return digest(rules)
 
 

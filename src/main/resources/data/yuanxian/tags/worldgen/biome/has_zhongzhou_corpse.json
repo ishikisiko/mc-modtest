@@ -3,6 +3,7 @@
   "values": [
     "minecraft:plains",
     "minecraft:forest",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    "yuanxian:heaven_stair_foothills"
   ]
 }

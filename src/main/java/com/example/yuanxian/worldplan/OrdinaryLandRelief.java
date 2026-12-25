@@ -44,6 +44,8 @@ final class OrdinaryLandRelief {
         double strength = relief.strength() * exposed * smooth((double)(height - shore) / relief.shoreBlend());
         if (Math.abs(reshaped - height) * strength < .5) return height;
         strength *= base.foundationClearance(x, z, foundingRoadChunks);
+        // 通天之阶高过普通地形的上限，已锁定的地面不能再被夹回去。
+        if (strength == 0) return height;
         if (lotus != null) strength *= ProvincialBiomeLayout.landmarkMargin(x, z, lotus::intersects);
         if (ridge != null) strength *= ProvincialBiomeLayout.landmarkMargin(x, z, ridge::intersects);
         return Math.clamp(height + (int)Math.round((reshaped - height) * strength), rules.minHeight, rules.maxHeight);

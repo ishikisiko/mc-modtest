@@ -71,7 +71,8 @@ DUNGEON_LOOT = ['tools/dungeons/loot.py', 'blueprints/wilderness/dungeons/loot.j
 WORLD = ['blueprints/wilderness/**', 'tools/wilderness_habitats/**', 'tools/wilderness_landmarks/**',
          DATA + 'worldgen/region_profile/**', 'tools/dungeons/**/*.py',
          'blueprints/worldplan/lotus_mountain/**', 'tools/lotus_mountain/**',
-         'blueprints/worldplan/folded_ridge/**', 'tools/folded_ridge/**/*.py', 'tools/gen_qingfeng_sword_model.py',
+         'blueprints/worldplan/folded_ridge/**', 'tools/folded_ridge/**/*.py', 'tools/wonders/**/*.py',
+         'tools/gen_qingfeng_sword_model.py',
          'blueprints/worldplan/provincial_biomes.json', 'tools/field_encounters/provincial.py', 'tools/field_encounters/items.py', 'tools/equipment/**']
 ARTS = ['tools/realm_arts_runtime/**', 'tools/realm_arts_preview/**', 'tools/early_realm_arts/arts.json',
         'tools/golden_core_arts/arts.json', 'tools/ascendant_arts/arts.json', 'tools/elemental_arts/arts.json']

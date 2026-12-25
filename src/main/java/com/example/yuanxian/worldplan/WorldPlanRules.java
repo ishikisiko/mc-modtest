@@ -1,6 +1,7 @@
 package com.example.yuanxian.worldplan;
 
 import com.google.gson.*;
+import com.example.yuanxian.worldplan.wonder.HeavenStair;
 import com.example.yuanxian.worldplan.wonder.LotusMountain;
 import com.example.yuanxian.worldplan.wonder.FoldedRidge;
 import java.nio.charset.StandardCharsets;
@@ -99,6 +100,7 @@ public final class WorldPlanRules {
     public final com.example.yuanxian.wilderness.dungeon.DungeonRules dungeons;
     public final LotusMountain.Rules lotusMountain;
     public final FoldedRidge.Rules foldedRidge;
+    public final HeavenStair.Rules heavenStair;
     public final FieldBiomeRules fieldBiomes;
     public final ProvincialBiomeRules provincialBiomes;
     public final CityRules city;
@@ -247,6 +249,12 @@ public final class WorldPlanRules {
         foldedRidge = new FoldedRidge.Rules(ridgeRegion, integer(ridge, "site_radius", 512, coreRadius),
             integer(ridge, "candidate_attempts", 1, 2048), integer(ridge, "clearance", 0, 128),
             integer(ridge, "surface_relief", 8, 96), integer(ridge, "edge_blend", 8, 80), text(ridge, "sha256"));
+        JsonObject stair = r.getAsJsonObject("heaven_stair");
+        if (stair != null) profile(text(stair, "region"));
+        heavenStair = stair == null ? null : new HeavenStair.Rules(text(stair, "region"),
+            integer(stair, "site_radius", 512, coreRadius), integer(stair, "candidate_attempts", 1, 4096),
+            integer(stair, "clearance", 0, 64), integer(stair, "surface_relief", 8, 96),
+            integer(stair, "alternates", 1, 8), integer(stair, "alternate_spacing", 64, 2048), text(stair, "sha256"));
         var field = r.getAsJsonObject("field_biomes");
         fieldBiomes = field == null ? null : new FieldBiomeRules(field);
         if (fieldBiomes != null) for (var domain : fieldBiomes.domains) profile(domain.region());

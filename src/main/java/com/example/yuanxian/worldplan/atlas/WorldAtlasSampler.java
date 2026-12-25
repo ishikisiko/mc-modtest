@@ -3,6 +3,7 @@ package com.example.yuanxian.worldplan.atlas;
 import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.mine.StarterMineGeneration;
 import com.example.yuanxian.worldplan.roads.RoadLayout;
+import com.example.yuanxian.worldplan.wonder.HeavenStair;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -58,6 +59,10 @@ public final class WorldAtlasSampler {
         for (var village:plan.settlements())
             places.add(new AtlasDetail.Place(AtlasDetail.PlaceKind.VILLAGE,"湾口台地集",village.host(),
                     village.x(),plan.surfaceY(village.x(),village.z())+1,village.z()));
+        plan.heavenStair().ifPresent(stair->{
+            var gate=stair.gate();
+            places.add(new AtlasDetail.Place(AtlasDetail.PlaceKind.WONDER,HeavenStair.NAME,plan.rules().heavenStair.region(),gate.x(),gate.y(),gate.z()));
+        });
         if (mines!=null) {
             var def=mines.definition();
             mines.cavern().ifPresent(site->{
