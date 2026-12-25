@@ -4,6 +4,8 @@ import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.network.PoiseState;
 import com.example.yuanxian.combat.runtime.PoiseRules;
 import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.YanDengzhenEntity;
+import com.example.yuanxian.entity.beast.ZhuJiuyinEntity;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import java.util.Comparator;
@@ -130,8 +132,10 @@ final class EnemyBars {
             boolean slow = mob instanceof BeastEntity beast
                     && beast.shownMove().filter(move -> move.windupTicks() >= rules.heavyWindup()).isPresent();
             bar.advance(dt, mob.isAlive(), slow, rules.heavyFactor());
-            // 名字挂在头顶时把条抬到名字上方。
-            double lift = mob.getBbHeight() + (mob.shouldShowName() ? .75 : .26);
+            // 碰撞体只覆盖躯干，预留冠、石阶及上层角灯的高度。
+            double height = mob instanceof YanDengzhenEntity ? 4.68
+                    : mob instanceof ZhuJiuyinEntity ? 9.45 : mob.getBbHeight();
+            double lift = height + (mob.shouldShowName() ? .75 : .26);
             var at = mob.getPosition(partial).add(0, lift, 0).subtract(event.getCamera().getPosition());
             bar.distance = at.length();
             bar.near = bar.distance < (bar.near ? 5.5 : 4.5);

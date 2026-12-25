@@ -13,34 +13,35 @@ import org.joml.Vector4f;
 /** 在受击处短暂上浮。承伤者死亡或快速飞离时，数字仍留在出手位置。 */
 final class DamageNumbers {
     private static final int LIMIT = 64;
-    private static final List<Popup> active = new ArrayList<>();
+    private static final List<Popup> ACTIVE = new ArrayList<>();
 
     private DamageNumbers() {}
 
-    static void clear() { active.clear(); }
+    static void clear() { ACTIVE.clear(); }
 
     static void receive(DamageNumber hit) {
         var mc = Minecraft.getInstance();
         if (!EnemyBarConfig.numbers() || mc.level == null || mc.player == null) return;
-        for (int i = active.size() - 1; i >= 0; i--) {
-            var popup = active.get(i);
+        for (int i = ACTIVE.size() - 1; i >= 0; i--) {
+            var popup = ACTIVE.get(i);
             if (popup.canAdd(hit)) {
                 popup.add(hit);
                 return;
             }
         }
-        if (active.size() >= LIMIT) active.removeFirst();
-        active.add(new Popup(hit));
+        if (ACTIVE.size() >= LIMIT) ACTIVE.removeFirst();
+        var target = mc.level.getEntity(hit.targetId());
+        ACTIVE.add(new Popup(hit, target == null ? .6F : target.getBbWidth()));
     }
 
     static void capture(RenderLevelStageEvent event, float dt) {
-        if (active.isEmpty()) return;
+        if (ACTIVE.isEmpty()) return;
         if (!EnemyBarConfig.numbers()) {
             clear();
             return;
         }
-        active.removeIf(p -> (p.age += dt) >= p.lifetime());
-        for (var p : active) {
+        ACTIVE.removeIf(p -> (p.age += dt) >= p.lifetime());
+        for (var p : ACTIVE) {
             Vec3 offset = p.point.subtract(event.getCamera().getPosition());
             var screen = new Vector4f((float) offset.x, (float) offset.y, (float) offset.z, 1);
             event.getModelViewMatrix().transform(screen);
@@ -49,26 +50,37 @@ final class DamageNumbers {
             if (p.visible) {
                 p.x = screen.x / screen.w;
                 p.y = screen.y / screen.w;
+                p.halfWidth = event.getProjectionMatrix().m00() * p.width * .25F / screen.w;
             }
         }
     }
 
     static void render(GuiGraphics g) {
         var font = Minecraft.getInstance().font;
-        for (var p : active) {
+        for (var p : ACTIVE) {
             if (!p.visible) continue;
             float t = p.age / p.lifetime();
             int alpha = (int) (255 * Math.min(1F, (1 - t) * 3));
             if (alpha < 5) continue;
-            float scale = (p.art ? 1.5F : 1F) * (1 + .25F * Math.max(0, 1 - p.age * 6));
-            float x = (.5F + p.x * .5F) * g.guiWidth() + p.side * (9 + 8 * t);
-            float y = (.5F - p.y * .5F) * g.guiHeight() - 8 - 29 * t;
+            float scale = (p.art ? 1.85F : 1.35F) * (1 + .22F * Math.max(0, 1 - p.age * 6));
+            float offset = Math.clamp(p.halfWidth * g.guiWidth(), 7, 40) + 11 + 13 * t;
+            float x = (.5F + p.x * .5F) * g.guiWidth() + p.side * offset;
+            float y = (.5F - p.y * .5F) * g.guiHeight() - 11 - 32 * t;
+            int left = -font.width(p.text) / 2;
+            float margin = (2 - left) * scale;
+            x = Math.clamp(x, margin, Math.max(margin, g.guiWidth() - margin));
             var pose = g.pose();
             pose.pushPose();
             pose.translate(x, y, 0);
             pose.scale(scale, scale, 1);
             int color = (alpha << 24) | (p.opening ? 0xffd35c : 0xfffdf6);
-            g.drawString(font, p.text, -font.width(p.text) / 2, -font.lineHeight, color, true);
+            int outline = (alpha << 24) | 0x231b19;
+            int top = -font.lineHeight;
+            g.drawString(font, p.text, left - 1, top, outline, false);
+            g.drawString(font, p.text, left + 1, top, outline, false);
+            g.drawString(font, p.text, left, top - 1, outline, false);
+            g.drawString(font, p.text, left, top + 1, outline, false);
+            g.drawString(font, p.text, left, top, color, false);
             pose.popPose();
         }
     }
@@ -77,18 +89,20 @@ final class DamageNumbers {
         final int targetId;
         final boolean opening, art, periodic;
         final int side;
+        final float width;
         Vec3 point;
         double amount;
         String text;
-        float age, x, y;
+        float age, x, y, halfWidth;
         boolean visible;
 
-        Popup(DamageNumber hit) {
+        Popup(DamageNumber hit, float width) {
+            this.width = width;
             targetId = hit.targetId();
             opening = hit.opening();
             art = hit.art();
             periodic = hit.periodic();
-            side = (active.size() & 1) == 0 ? 1 : -1;
+            side = (ACTIVE.size() & 1) == 0 ? 1 : -1;
             add(hit);
         }
 

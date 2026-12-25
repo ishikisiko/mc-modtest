@@ -362,7 +362,8 @@ public abstract class FinalBossEntity extends BeastEntity {
         if (opening() || isMoveShown()) status.append(" · ");
         status.append(remaining);
         // 原版会把纯字面量参数压成 String。用有键的组件让远端仍能识别首领条的生命字段。
-        var hp = Component.translatable("hud.yuanxian.sky_boss.health", Mth.ceil(getHealth()), Mth.ceil(getMaxHealth()));
+        int shownHealth = Math.max(1, Math.round(getHealth()));
+        var hp = Component.translatable("hud.yuanxian.sky_boss.health", shownHealth, Math.round(getMaxHealth()));
         bar.setName(Component.translatable(BossBarPresentation.SKY_KEY, getDisplayName(), realm, status, hp));
         bar.setColor(opening() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.RED);
     }
