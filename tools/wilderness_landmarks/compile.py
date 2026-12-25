@@ -1,5 +1,6 @@
-"""把十八座野外小结构的作者几何切成细构件模板。"""
+"""把野外小结构的作者几何切成细构件模板。"""
 import argparse
+from functools import partial
 import hashlib
 import json
 from pathlib import Path
@@ -7,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 from tools.tianheng.components import Output
 
-from . import beds, carve, pagodas, pavilions, scenery, towers, wayside
+from . import beds, carve, crossings, pagodas, pavilions, ruins, scenery, towers, wayside
 
 ROOT = Path(__file__).resolve().parents[2]
 AUTHOR = ROOT / "blueprints/wilderness/landmarks"
@@ -36,6 +37,12 @@ BUILDERS = {
     "red_wind_tower": towers.red_wind_tower,
     "pine_pagoda": pagodas.wood_pagoda,
     "lotus_pagoda": pagodas.stone_pagoda,
+    "earth_temple": ruins.earth_temple,
+    "mountain_shrine": ruins.mountain_shrine,
+    "desert_grotto": ruins.desert_grotto,
+    "rooted_hall": ruins.rooted_hall,
+    "covered_bridge": crossings.covered_bridge,
+    "border_stele": crossings.border_stele,
 }
 
 
@@ -123,32 +130,55 @@ class Site:
             raise ValueError(f"结构越出占地 {key}")
         palette = sorted(set(blocks.values()))
         ids = {block: i for i, block in enumerate(palette)}
-        return {**{k: self.form[k] for k in ("id", "review_id", "name", "region", "biome", "kind", "terrain")},
+        return {**{k: self.form[k] for k in ("id", "review_id", "name", "region", "biome", "kind", "terrain") if k in self.form},
                 "size": self.size, "entry": self.model.entry, "surface": self.surface, "palette": palette,
                 "blocks": [[x, y, z, ids[blocks[x, y, z]]] for x, y, z in sorted(blocks)],
                 "footings": [[x, y, z, ids[blocks[x, y, z]]] for x, y, z in self.footings()],
                 "landings": self.model.landings, "markers": self.marks}
 
 
-def sites():
+def catalogue():
     shapes = json.loads((AUTHOR / "forms.json").read_text())
     treasure = json.loads((AUTHOR / "treasure.json").read_text())
     ids = [f["id"] for f in shapes["forms"]]
-    if shapes["schema"] != 2 or len(set(ids)) != 18 or set(ids) != set(treasure) or set(ids) != set(BUILDERS):
+    if shapes["schema"] != 2 or len(set(ids)) != len(ids) or set(ids) != set(treasure) or set(ids) != set(BUILDERS):
         raise ValueError("野外小结构的名录、箱位和建筑函数不一致")
-    return [Site(form, treasure[form["id"]]) for form in shapes["forms"]]
+    return {form["id"]: (form, treasure[form["id"]]) for form in shapes["forms"]}
+
+
+def sites():
+    return [Site(form, treasure) for form, treasure in catalogue().values()]
+
+
+def steles(routes):
+    """道路两侧都可以建亭，交换碑文时只换刻字的格子。"""
+    form, treasure = catalogue()["border_stele"]
+    return {f"{west}:{east}": Site(form, treasure, partial(crossings.border_stele, west, east))
+            for a, b in routes for west, east in ((a, b), (b, a))}
 
 
 def generate(out, write_language=False):
     rules = json.loads((AUTHOR / "placement.json").read_text())
     loaded = sites()
+    variants = steles(rules["border_routes"])
     bank = carve.Bank()
-    for site in loaded:
+    for site in [*loaded, *variants.values()]:
         for pos, (profile, _) in site.carved.items():
             bank.add(profile, site.wet(pos))
     bank.freeze()
     forms = [site.pack(bank) for site in loaded]
-    ids = {form["id"] for form in forms}
+    base = next(s for s in loaded if s.form["id"] == "border_stele").states(bank)
+    inscriptions = {}
+    for route, site in variants.items():
+        states = site.states(bank)
+        if states.keys() != base.keys():
+            raise ValueError(f"碑文改变了州界碑亭的占地 {route}")
+        inscriptions[route] = [[*pos, states[pos]] for pos in sorted(states) if states[pos] != base[pos]]
+    rules["inscriptions"] = inscriptions
+    regional = set(rules["regional_sites"]) | {"border_stele"}
+    if regional != {f["id"] for f in forms if "biome" not in f}:
+        raise ValueError("普通野外和官道的选址表与名录不一致")
+    ids = {form["id"] for form in forms} - regional
     for name, (base, extra) in {"small": (30, 8), "medium": (33, 10), "large": (36, 12)}.items():
         budget = rules["budgets"][name]
         if set(budget["base"]) != ids or not set(budget["wild"]) <= ids or \
@@ -161,7 +191,7 @@ def generate(out, write_language=False):
     beds.export(out)
     data = json.dumps({**rules, "forms": forms}, ensure_ascii=False, separators=(",", ":")).encode()
     out.put(RESOURCE, data)
-    print(f"十八座野外小结构共用 {profiles} 种细构件，{surfaces} 种表面，{sum(len(f['blocks']) for f in forms)} 格")
+    print(f"{len(forms)} 种野外小结构共用 {profiles} 种细构件，{surfaces} 种表面，{sum(len(f['blocks']) for f in forms)} 格")
     return hashlib.sha256(data).hexdigest()
 
 

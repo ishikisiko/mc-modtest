@@ -18,6 +18,12 @@
     {"id": "snow_watch_tower", "review_id": "31", "name": "雪岭望路塔", "region": "beiyuan", "biome": "wind_frost_steppe", "kind": "travel", "terrain": "land"},
     {"id": "red_wind_tower", "review_id": "32", "name": "赤砾观风塔", "region": "ximo", "biome": "red_gravel_windcuts", "kind": "scenic", "terrain": "land"},
     {"id": "pine_pagoda", "review_id": "33", "name": "松崖浮屠", "region": "lingyue", "biome": "cascade_steps", "kind": "scenic", "terrain": "land"},
-    {"id": "lotus_pagoda", "review_id": "34", "name": "石莲浮屠", "region": "donghuang", "biome": "ochre_creeks", "kind": "scenic", "terrain": "land"}
+    {"id": "lotus_pagoda", "review_id": "34", "name": "石莲浮屠", "region": "donghuang", "biome": "ochre_creeks", "kind": "scenic", "terrain": "land"},
+    {"id": "earth_temple", "review_id": "40", "name": "土地庙", "region": "donghuang", "kind": "travel", "terrain": "land"},
+    {"id": "mountain_shrine", "review_id": "41", "name": "山神庙", "region": "beiyuan", "kind": "travel", "terrain": "land"},
+    {"id": "desert_grotto", "review_id": "42", "name": "沙中佛堂", "region": "ximo", "kind": "travel", "terrain": "land"},
+    {"id": "rooted_hall", "review_id": "43", "name": "树缠庙", "region": "nanjiang", "kind": "travel", "terrain": "land"},
+    {"id": "covered_bridge", "review_id": "44", "name": "风雨廊桥", "region": "nanjiang", "kind": "travel", "terrain": "bridge"},
+    {"id": "border_stele", "review_id": "45", "name": "州界碑亭", "region": "donghuang", "kind": "travel", "terrain": "land"}
   ]
 }

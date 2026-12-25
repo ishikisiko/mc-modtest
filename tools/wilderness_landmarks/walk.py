@@ -33,6 +33,8 @@ class Volume:
                 view = grid[cell]
                 for a, b, c, e, f, g in collision(profile):
                     view[b:f, c:g, a:e] = True
+            elif "_way_bed[" in site.fixed.get(pos, ""):
+                grid[cell][:9] = True
             elif pos in site.solid or pos in site.fixed and not any(k in site.fixed[pos] for k in ("_sign", "lever", "_door", "lift_gate")):
                 grid[cell] = True
         self.solid = grid

@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from tools.wilderness_landmarks import carve, compile as landmarks, walk
+from tools.wilderness_landmarks import carve, compile as landmarks, support, walk
 
 CARVED = re.compile(r"yuanxian:(wayside_(carved|wet)_\d+)\[facing=(\w+),shape=(\d+)(,waterlogged=true)?\]")
 AIR = "minecraft:air"
@@ -45,7 +45,7 @@ def rasters(site, volumes):
 
 def survey(key):
     """单座结构的步行检查。入口之外的独立地段在 starts 里给出。"""
-    site = next(s for s in landmarks.sites() if s.form["id"] == key)
+    site = landmarks.Site(*landmarks.catalogue()[key])
     volume = walk.Volume(site)
     starts = {"coral_window": [[4.6, -3, 5.9]], "root_cable": [site.model.entry, [15.5, 0, 4.5]],
               "river_note_bridge": [site.model.entry]}.get(key, [site.model.entry])
@@ -85,8 +85,8 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
     def test_resource_carries_both_density_layers_and_all_forms(self):
         self.assertEqual(self.digest, hashlib.sha256(self.pack).hexdigest())
         self.assertLess(len(self.pack), 2 << 20)
-        self.assertEqual(len(self.forms), 18)
-        self.assertEqual(sum(f["kind"] == "travel" for f in self.forms.values()), 7)
+        self.assertEqual(len(self.forms), 24)
+        self.assertEqual(sum(f["kind"] == "travel" for f in self.forms.values()), 13)
         self.assertEqual(len({f["region"] for f in self.forms.values()}), 7)
         for size, expected in [("small", (30, 8)), ("medium", (33, 10)), ("large", (36, 12))]:
             counts = json.loads(self.pack)["budgets"][size]
@@ -98,6 +98,37 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
         for form in self.forms.values():
             boxes = [pos for pos, block in blocks(form).items() if "_treasure_chest" in block]
             self.assertEqual(boxes, [tuple(form["markers"]["treasure"])], form["id"])
+
+    def test_regional_sites_keep_their_beds_bridge_and_inscriptions(self):
+        data = json.loads(self.pack)
+        hosts = data["regional_sites"]
+        self.assertEqual(sum(len(row["regions"]) for row in hosts.values()), 9)
+        beds = {"earth_temple": "straw", "mountain_shrine": "fur", "desert_grotto": "rug", "rooted_hall": "bamboo"}
+        self.assertEqual({r for key in beds for r in hosts[key]["regions"]},
+                         {"donghuang", "lingyue", "zhongzhou", "beiyuan", "ximo", "nanjiang", "donghai"})
+        for key, kind in beds.items():
+            form = self.forms[key]
+            x, y, z = form["markers"]["bed"]
+            grid = blocks(form)
+            for part, offset in (("foot", 0), ("head", -1)):
+                self.assertEqual(grid[x, y, z+offset], f"yuanxian:{kind}_way_bed[facing=north,part={part}]")
+                self.assertNotIn((x, y+1, z+offset), grid)
+        for key in [*hosts, "border_stele"]:
+            self.assertFalse(support.floating(self.sites[key]), key)
+        bridge = self.forms["covered_bridge"]
+        self.assertEqual(bridge["markers"]["far_end"][0], bridge["size"][0]-1)
+        self.assertEqual(set(hosts["covered_bridge"]["regions"]), {"nanjiang", "lingyue"})
+        self.assertEqual(len(data["border_routes"]), 5)
+        stele = self.forms["border_stele"]
+        self.assertEqual(stele["size"], [16, 10])
+        self.assertFalse(any("road_" in state for state in stele["palette"]))
+        inscriptions = data["inscriptions"]
+        self.assertEqual(len(inscriptions), 10)
+        full = blocks(stele)
+        for key, site in landmarks.steles(data["border_routes"]).items():
+            edited = full | {(x, y, z): state for x, y, z, state in inscriptions[key]}
+            for pos, (profile, turn) in site.carved.items():
+                self.assertEqual(self.shape(edited[pos]), turned([list(b[:7]) for b in profile], carve.FACINGS[turn]), (key, pos))
 
     def test_every_state_has_a_block_a_model_and_a_drop(self):
         solids = {m["id"] for m in self.catalog["materials"]}

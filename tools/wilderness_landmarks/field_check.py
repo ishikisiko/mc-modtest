@@ -154,20 +154,27 @@ def turned(state, quarter):
         values["facing"] = FACINGS[(FACINGS.index(values["facing"]) + quarter) % 4]
     if name.endswith("_sign"):
         values["rotation"] = str((int(values["rotation"]) + 4*quarter) % 16)
+    if quarter % 2 and values.get("axis") in ("x", "z"):
+        values["axis"] = "z" if values["axis"] == "x" else "x"
+    if name == "minecraft:vine":
+        rotated = {FACINGS[(i + quarter) % 4]: values[side] for i, side in enumerate(FACINGS)}
+        values.update(rotated)
     return name, values
 
 
-def compare(site, form, world):
+def compare(site, form, world, inscriptions=None):
     """返回不一致的格子、水下构件的含水统计和四周实景。"""
     w, d = form["size"]
     quarter = ROTATIONS[site["rotation"]]
     ox, oy, oz = site["origin"]
     place = [lambda x, z: (x, z), lambda x, z: (d-1-z, x), lambda x, z: (w-1-x, d-1-z), lambda x, z: (z, w-1-x)][quarter]
     wrong, wet, own = [], Counter(), set()
+    edits = {(x, y, z): s for x, y, z, s in inscriptions[site["inscription"]]} if "inscription" in site else {}
     for x, y, z, index in form["blocks"]:
         a, b = place(x, z)
         own.add((a, y, b))
-        name, values = turned(form["palette"][index], quarter)
+        expected = edits.get((x, y, z), form["palette"][index])
+        name, values = turned(expected, quarter)
         actual, now = parse(world(ox+a, oy+y, oz+b))
         if "_wet_" in name:
             if actual != name:
@@ -179,7 +186,7 @@ def compare(site, form, world):
             wet["含水" if now["waterlogged"] == "true" else "不含水"] += 1
         same = actual == name or name == "minecraft:air" and actual == "minecraft:cave_air"
         if not same or any(now.get(k) != v for k, v in values.items()):
-            wrong.append([x, y, z, form["palette"][index], world(ox+a, oy+y, oz+b)])
+            wrong.append([x, y, z, expected, world(ox+a, oy+y, oz+b)])
     hanging = []
     for x, y, z, _ in form["footings"]:
         a, b = place(x, z)
@@ -254,9 +261,10 @@ def main():
     if not args.reuse:
         saved.write_text(json.dumps(generate(args, prepare(args)), ensure_ascii=False))
     plan = json.loads(saved.read_text())
-    forms = {f["id"]: f for f in json.loads(args.templates.read_text())["forms"]}
+    templates = json.loads(args.templates.read_text())
+    forms = {f["id"]: f for f in templates["forms"]}
     world = World(args.work / "server/world/region")
-    results = [compare(site, forms[site["structure"]], world) for site in plan["checked"]]
+    results = [compare(site, forms[site["structure"]], world, templates["inscriptions"]) for site in plan["checked"]]
     (args.work / "field.json").write_text(json.dumps(results, ensure_ascii=False, separators=(",", ":")))
     for r in results:
         print(r["id"], r["origin"], r["rotation"], f"{r['cells']} 格", f"不符 {len(r['wrong'])}", r["wet"], f"悬空桩脚 {len(r['hanging'])}", f"地面缺口 {len(r['pits'])}", r["wrong"][:3])

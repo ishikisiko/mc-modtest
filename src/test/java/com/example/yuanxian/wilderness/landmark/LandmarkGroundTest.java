@@ -11,6 +11,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LandmarkGroundTest {
+    @Test void steleLettersFaceTheApproachingTravellerOnEitherRoadside() {
+        var east = net.minecraft.core.Direction.EAST;
+        var south = net.minecraft.core.Direction.SOUTH;
+        for (var turn : Rotation.values()) {
+            var toward = turn.rotate(east);
+            var side = turn.rotate(south);
+            int dx = toward.getStepX() * 12 + side.getStepX() * 3;
+            int dz = toward.getStepZ() * 12 + side.getStepZ() * 3;
+            assertEquals(turn, BorderStele.heading(dx, dz));
+            assertEquals(turn.getRotated(Rotation.CLOCKWISE_180), BorderStele.heading(-dx, -dz));
+        }
+    }
+
     @Test void landMeetsTheAuthoredGroundAndEasesBackIntoTheHill() {
         assertEquals(71, LandmarkGround.goal(Terrain.LAND, 1, 70, 0, 66, false));
         assertEquals(68, LandmarkGround.goal(Terrain.LAND, 0, 70, 2, 64, false));
@@ -48,7 +61,7 @@ class LandmarkGroundTest {
         var form = new LandmarkRules.Form("probe", "试样", "r", "b", false, Terrain.LAND, width, depth, BlockPos.ZERO,
                 surface, List.of(), List.of(), List.of(), List.of(), Map.of(), 0, 0);
         for (var rotation : Rotation.values()) {
-            var site = new LandmarkLayout.Site("probe", form, LandmarkRules.Layer.BASE, new BlockPos(-20, 64, 33), rotation, null, null);
+            var site = new LandmarkLayout.Site("probe", form, LandmarkRules.Layer.BASE, new BlockPos(-20, 64, 33), rotation, null, null, null);
             for (int x = 0; x < width; x++) for (int z = 0; z < depth; z++) {
                 var at = site.block(new BlockPos(x, 0, z));
                 assertEquals(form.surfaceAt(x, z), site.surfaceAt(at.getX(), at.getZ()));

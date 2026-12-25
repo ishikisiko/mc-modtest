@@ -94,7 +94,9 @@ public final class WorldPlanCommands {
         for(var site:layout.sites()){
             var row=new JsonObject();
             row.addProperty("id",site.id());row.addProperty("structure",site.form().id());row.addProperty("name",site.form().name());
-            row.addProperty("region",site.form().region());row.addProperty("layer",site.layer().name().toLowerCase(java.util.Locale.ROOT));
+            row.addProperty("region",generator.plan().profileAt(site.origin().getX()+site.width()/2,site.origin().getZ()+site.depth()/2));
+            row.addProperty("layer",site.layer().name().toLowerCase(java.util.Locale.ROOT));
+            if (site.inscription() != null) row.addProperty("inscription", site.inscription());
             row.addProperty("rotation",site.rotation().name());
             row.add("origin",point(site.origin()));row.add("entrance",point(site.entrance()));
             var markers=new JsonObject();site.form().markers().forEach((name,at)->markers.add(name,point(site.block(at))));

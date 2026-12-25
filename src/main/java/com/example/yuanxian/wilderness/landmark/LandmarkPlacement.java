@@ -38,10 +38,13 @@ public final class LandmarkPlacement {
         for(var site:layout.at(chunk.getPos())) {
             LandmarkGround.grade(site,terrain,layout.rules(),chunk);
             if(site.form().terrain()==LandmarkRules.Terrain.LIFT)cutLiftPath(site,chunk);
+            Map<BlockPos, String> inscription = site.inscription() == null ? Map.of()
+                    : layout.rules().inscriptions.get(site.inscription());
             for(var cell:site.form().blocks()) {
                 BlockPos pos=site.block(cell.pos());
                 if(!owns(chunk,pos))continue;
-                BlockState state=LandmarkGround.soaked(chunk,pos,state(states,registry,site,cell));
+                String name = inscription.getOrDefault(cell.pos(), site.form().palette().get(cell.state()));
+                BlockState state=LandmarkGround.soaked(chunk,pos,state(states,registry,site,name));
                 // 桩脚插进岸土的部分不用挖空，原有泥土直接包住它。
                 if(LandmarkGround.waterside(state)&&chunk.getBlockState(pos).blocksMotion())continue;
                 chunk.setBlockState(pos,state,false);
@@ -54,7 +57,7 @@ public final class LandmarkPlacement {
             }
             for(var foot:site.form().footings()) {
                 BlockPos pos=site.block(foot.pos());
-                if(owns(chunk,pos))LandmarkGround.anchor(chunk,pos,state(states,registry,site,foot),
+                if(owns(chunk,pos))LandmarkGround.anchor(chunk,pos,state(states,registry,site,site.form().palette().get(foot.state())),
                     layout.rules().terrain("maximum_pile_depth"));
             }
             placeBerth(site,level,chunk);
@@ -62,8 +65,8 @@ public final class LandmarkPlacement {
     }
 
     private static BlockState state(Map<String,BlockState> states,HolderLookup.RegistryLookup<Block> registry,
-                                    LandmarkLayout.Site site,LandmarkRules.Cell cell) {
-        return states.computeIfAbsent(site.form().palette().get(cell.state()),name->{
+                                    LandmarkLayout.Site site,String block) {
+        return states.computeIfAbsent(block,name->{
             try{return BlockStateParser.parseForBlock(registry,new StringReader(name),false).blockState();}
             catch(Exception error){throw new IllegalArgumentException("野外结构方块无效 "+name,error);}
         }).rotate(site.rotation());

@@ -16,5 +16,11 @@
   "snow_watch_tower":  {"tier": "rare", "pos": [3, 9, 7], "facing": "east", "stand": "tower_pine"},
   "red_wind_tower":    {"tier": "rare", "pos": [4, 9, 7], "facing": "east"},
   "pine_pagoda":       {"tier": "legendary", "pos": [5, 9, 7], "facing": "east"},
-  "lotus_pagoda":      {"tier": "legendary", "pos": [5, 1, 1], "facing": "north"}
+  "lotus_pagoda":      {"tier": "legendary", "pos": [5, 1, 1], "facing": "north"},
+  "earth_temple":       {"tier": "common", "pos": [8, 1, 3], "facing": "east"},
+  "mountain_shrine":    {"tier": "common", "pos": [9, 1, 7], "facing": "west"},
+  "desert_grotto":      {"tier": "common", "pos": [4, 1, 3], "facing": "south"},
+  "rooted_hall":        {"tier": "common", "pos": [6, 1, 4], "facing": "south"},
+  "covered_bridge":     {"tier": "common", "pos": [10, 3, 7], "facing": "north"},
+  "border_stele":       {"tier": "common", "pos": [8, 1, 1], "facing": "south"}
 }

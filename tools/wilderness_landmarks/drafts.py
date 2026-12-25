@@ -1,11 +1,12 @@
-"""还在看样子的野外小结构。名录在 drafts.json，不进游戏资源，只供网页预览。"""
+"""分组预览。已落地的结构从正式名录读取造型、名称和箱位。"""
 import json
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tools.tianheng.components import Output
 
-from . import beds, carve, crossings, frontier, ruins, support
+from . import beds, carve, compile as landmarks, crossings, frontier, support
 from .compile import AUTHOR, LANGUAGE, RESOURCE, Site
 
 BUILDERS = {
@@ -14,12 +15,7 @@ BUILDERS = {
     "salt_caravan": frontier.salt_caravan,
     "lava_chain_bridge": frontier.lava_chain_bridge,
     "crystal_shrine": frontier.crystal_shrine,
-    "earth_temple": ruins.earth_temple,
-    "mountain_shrine": ruins.mountain_shrine,
-    "desert_grotto": ruins.desert_grotto,
-    "rooted_hall": ruins.rooted_hall,
-    "covered_bridge": crossings.covered_bridge,
-    "border_stele": crossings.border_stele,
+    "border_stele": partial(crossings.border_stele, preview_road=True),
 }
 
 
@@ -28,8 +24,15 @@ def catalogue():
 
 
 def sites(group=None, only=()):
-    return [Site(form, form.get("treasure"), BUILDERS[form["id"]]) for form in catalogue()["forms"]
-            if group in (None, form["group"]) and (not only or form["id"] in only)]
+    official = landmarks.catalogue()
+    result = []
+    for row in catalogue()["forms"]:
+        key = row["id"]
+        if group not in (None, row["group"]) or only and key not in only:
+            continue
+        form, treasure = official.get(key, ({}, row.get("treasure")))
+        result.append(Site(row | form, treasure, BUILDERS.get(key)))
+    return result
 
 
 def generate(out, group=None, only=()):

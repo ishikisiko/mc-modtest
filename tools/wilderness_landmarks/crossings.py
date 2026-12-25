@@ -306,26 +306,25 @@ def covered_bridge():
     grow(m, "fern", [(0, 1, 1), (1, 1, 10), (14, 1, 1), (15, 1, 10)])
     grow(m, "short_grass", [(0, 1, 10), (1, 1, 1), (2, 1, 0), (2, 1, 11), (13, 1, 0), (13, 1, 11), (15, 1, 1), (14, 1, 11), (0, 1, 2)])
     m.approach(.6, 1.5, 6)
+    m.marks["far_end"] = [15, 1, 6]
     return m
 
 
 NAMES = {"donghuang": "东荒", "lingyue": "灵岳", "beiyuan": "北原", "donghai": "东海", "ximo": "西漠", "nanjiang": "南疆"}
 
 
-def border_stele(west="donghuang", east="lingyue"):
+def border_stele(west="donghuang", east="lingyue", *, preview_road=False):
     """官道过州界处的碑亭。碑的两个宽面朝着来路，走过来看见的是前面那一州的名字。"""
-    m = Model(16, 16, 66)
-
-    def land(x, z):
-        return 0
-    m.ground("roadside", land)
+    m = Model(16, 16 if preview_road else 10, 66)
+    m.ground("roadside")
     # 官道只用来给预览看位置，正式落地时接现成的路。
-    for x in range(16):
-        for z in range(9, 16):
-            kind = "manor_town_grey_ashlar" if z in (9, 15) else "manor_town_grey_setts" if z in (10, 14) else "manor_town_grey_flagstone"
-            m.earth[x, -1, z] = "yuanxian:"+kind
-            if z in (9, 15) and not (z == 9 and 6 <= x <= 9):
-                m.earth[x, 0, z] = "yuanxian:road_grey_ashlar_slab[type=bottom,waterlogged=false]"
+    if preview_road:
+        for x in range(16):
+            for z in range(9, 16):
+                kind = "manor_town_grey_ashlar" if z in (9, 15) else "manor_town_grey_setts" if z in (10, 14) else "manor_town_grey_flagstone"
+                m.earth[x, -1, z] = "yuanxian:"+kind
+                if z in (9, 15) and not (z == 9 and 6 <= x <= 9):
+                    m.earth[x, 0, z] = "yuanxian:road_grey_ashlar_slab[type=bottom,waterlogged=false]"
     cx, cz = 8, 4.25
     # 两层石台，四面压条石。
     for half, y0, y1, mat in ((3.75, 0, .3125, "pagoda_stone"), (3.6, .3125, .5, "pave_edge"), (3.3, .5, .8125, "pagoda_stone"), (3.4, .8125, 1, "pagoda_stone_cap")):
@@ -518,15 +517,13 @@ def border_stele(west="donghuang", east="lingyue"):
     m.part(13.6, 0, 3.0, 14.3, .42, 5.2, "pagoda_stone")
     m.part(13.52, .42, 2.9, 14.38, .56, 5.3, "pagoda_stone_cap")
     m.path([(7, 0, 8), (8, 0, 8), (6, 0, 9), (7, 0, 9), (8, 0, 9), (9, 0, 9)], "pave_light")
-    for x in range(6, 10):
-        m.earth.pop((x, 0, 9), None)
     give_way(m, [(8, 1, 1)])
     grow(m, "poppy", [(3, 0, 6), (14, 0, 7)])
     grow(m, "short_grass", [(0, 0, 1), (2, 0, 3), (1, 0, 7), (3, 0, 0), (13, 0, 1), (15, 0, 4), (12, 0, 0), (15, 0, 8), (5, 0, 8), (0, 0, 8), (12, 0, 8), (3, 0, 8)])
     grow(m, "fern", [(0, 0, 4), (14, 0, 0), (2, 0, 1), (15, 0, 6)])
     rocks(m, [(0, 0, 2, "mossstone", .7), (15, 0, 1, "mossstone", .8)])
-    m.approach(4.2, 0, 12.4)
+    if preview_road:
+        m.approach(4.2, 0, 12.4)
+    else:
+        m.approach(8, 0, 9.5)
     return m
-
-
-BORDERS = (("donghuang", "lingyue"), ("lingyue", "beiyuan"), ("beiyuan", "donghai"), ("donghai", "ximo"), ("ximo", "nanjiang"))

@@ -18,7 +18,7 @@ import java.util.Set;
 /** Content, density and named use positions are immutable within a world. */
 public final class LandmarkRules {
     public enum Terrain { LAND, SHORE, SUBMERGED, BRIDGE, LIFT }
-    public enum Layer { BASE, WILD }
+    public enum Layer { BASE, WILD, REGIONAL }
 
     public record Cell(BlockPos pos, int state) {}
     /** 索道的一座站台。y 为站台地面，出口朝占地外侧，西侧一座的 minX 为 0。 */
@@ -32,14 +32,25 @@ public final class LandmarkRules {
         public int surfaceAt(int x,int z) { return surface.get(z*width+x); }
         public BlockPos marker(String name) { return markers.get(name); }
     }
-    public record Budget(Map<String,Integer> base, Map<String,Integer> wild) {
-        public Map<String,Integer> slots(Layer layer) { return layer==Layer.BASE?base:wild; }
+    public record Regional(List<String> regions, Set<String> biomes) {}
+    public record Border(String from, String to) {}
+    public record Budget(Map<String,Integer> base, Map<String,Integer> wild, Map<String,Integer> regional) {
+        public Map<String,Integer> slots(Layer layer) {
+            return switch (layer) {
+                case BASE -> base;
+                case WILD -> wild;
+                case REGIONAL -> regional;
+            };
+        }
     }
 
     public static final String RESOURCE="/data/yuanxian/wilderness/landmarks.json";
     public final String hash;
     public final Map<String,Form> forms;
     public final Map<String,Budget> budgets;
+    final Map<String, Regional> regional;
+    final List<Border> borders;
+    final Map<String, Map<BlockPos, String>> inscriptions;
     private final Set<String> roadsideForms;
     private final Set<String> regionForms;
     private final Map<String,Integer> repeatSpacing;
@@ -69,8 +80,44 @@ public final class LandmarkRules {
             if(parsed.putIfAbsent(form.id(),form)!=null) throw new IllegalArgumentException("重复的野外结构 "+form.id());
         }
         forms=Collections.unmodifiableMap(parsed);
-        if(forms.size()!=18 || forms.values().stream().filter(Form::travel).count()!=7)
-            throw new IllegalArgumentException("本批需包含七种行旅和十一种观光结构");
+        Map<String, Regional> regions = new LinkedHashMap<>();
+        Map<String, Integer> regionalSlots = new LinkedHashMap<>();
+        for (var row : content.getAsJsonObject("regional_sites").entrySet()) {
+            var rule = row.getValue().getAsJsonObject();
+            var hosts = rule.getAsJsonArray("regions").asList().stream().map(v -> v.getAsString()).toList();
+            Set<String> biomes = new HashSet<>();
+            if (rule.has("biomes")) rule.getAsJsonArray("biomes").forEach(v -> biomes.add("minecraft:" + v.getAsString()));
+            Form form = forms.get(row.getKey());
+            if (form == null || hosts.isEmpty() || new HashSet<>(hosts).size() != hosts.size()
+                    || !hosts.contains(form.region()) || (form.terrain() == Terrain.LAND) == biomes.isEmpty())
+                throw new IllegalArgumentException("各州野外结构选址规则无效 " + row.getKey());
+            regions.put(row.getKey(), new Regional(hosts, Set.copyOf(biomes)));
+            regionalSlots.put(row.getKey(), hosts.size());
+        }
+        regional = Collections.unmodifiableMap(regions);
+        var routes = new ArrayList<Border>();
+        var letters = new LinkedHashMap<String, Map<BlockPos, String>>();
+        var stele = forms.get("border_stele");
+        var cells = new HashSet<BlockPos>();
+        for (var cell : stele.blocks()) cells.add(cell.pos());
+        for (var row : content.getAsJsonArray("border_routes")) {
+            String a = row.getAsJsonArray().get(0).getAsString(), b = row.getAsJsonArray().get(1).getAsString();
+            routes.add(new Border(a, b));
+            for (String key : List.of(a + ":" + b, b + ":" + a)) {
+                Map<BlockPos, String> edits = new LinkedHashMap<>();
+                for (var letter : content.getAsJsonObject("inscriptions").getAsJsonArray(key)) {
+                    var v = letter.getAsJsonArray();
+                    var pos = new BlockPos(v.get(0).getAsInt(), v.get(1).getAsInt(), v.get(2).getAsInt());
+                    if (!cells.contains(pos) || edits.putIfAbsent(pos, v.get(3).getAsString()) != null)
+                        throw new IllegalArgumentException("州界碑刻字位置无效 " + key);
+                }
+                if (letters.putIfAbsent(key, Map.copyOf(edits)) != null)
+                    throw new IllegalArgumentException("州界碑重复 " + key);
+            }
+        }
+        borders = List.copyOf(routes);
+        inscriptions = Map.copyOf(letters);
+        regionalSlots.put(stele.id(), borders.size());
         roadsideForms=Set.copyOf(content.getAsJsonArray("roadside_forms").asList().stream().map(v->v.getAsString()).toList());
         if(roadsideForms.stream().anyMatch(id->!forms.containsKey(id)||forms.get(id).terrain()!=Terrain.LAND))
             throw new IllegalArgumentException("沿路结构必须可在陆地择址");
@@ -90,8 +137,11 @@ public final class LandmarkRules {
             JsonObject budget=content.getAsJsonObject("budgets").getAsJsonObject(size);
             var base=slots(budget.getAsJsonObject("base"));
             var wild=slots(budget.getAsJsonObject("wild"));
-            if(!base.keySet().equals(forms.keySet())) throw new IllegalArgumentException("B 档缺少结构类型");
-            limits.put(size,new Budget(base,wild));
+            var ordinary = new HashSet<>(forms.keySet());
+            ordinary.removeAll(regionalSlots.keySet());
+            if(!base.keySet().equals(ordinary) || !ordinary.containsAll(wild.keySet()))
+                throw new IllegalArgumentException("野外结构名额与名录不一致");
+            limits.put(size,new Budget(base,wild,Collections.unmodifiableMap(regionalSlots)));
         }
         budgets=Map.copyOf(limits);
     }
@@ -174,7 +224,7 @@ public final class LandmarkRules {
             markers.put(item.getKey(),new BlockPos(v.get(0).getAsInt(),v.get(1).getAsInt(),v.get(2).getAsInt()));
         }
         return new Form(id,json.get("name").getAsString(),json.get("region").getAsString(),
-            "yuanxian:"+json.get("biome").getAsString(),json.get("kind").getAsString().equals("travel"),
+            json.has("biome") ? "yuanxian:"+json.get("biome").getAsString() : "",json.get("kind").getAsString().equals("travel"),
             Terrain.valueOf(json.get("terrain").getAsString().toUpperCase(java.util.Locale.ROOT)),w,d,
             entry,List.copyOf(surface),palette,List.copyOf(blocks),List.copyOf(footings),List.copyOf(landings),Map.copyOf(markers),bottom,top);
     }

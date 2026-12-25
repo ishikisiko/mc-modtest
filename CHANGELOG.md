@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.236.0
+
+- 新世界的七州野外会出现四种破庙。土地庙、山神庙、沙中佛堂和树缠庙分别提供草铺、毡铺、织毯铺和竹榻，过夜能回满生命，不会改变重生点。
+- 南疆、灵岳的窄水道可生成风雨廊桥。五段没有关隘的跨州官道在过界处选址建碑亭，两面碑文分别标出前方的州名。
+- 六种小结构都放有个人探索箱，管理员可用 `/yuanxian worldplan landmarks` 查看本世界的落点与缺位原因。
+
 ## 0.235.2
 
 - 新增四种铺位：草铺、毡铺、织毯铺、竹榻。睡下能过夜，醒来回满生命，不改重生点，白天点一下也不会改。

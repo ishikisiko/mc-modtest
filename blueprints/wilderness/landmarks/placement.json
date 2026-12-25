@@ -18,6 +18,12 @@
     "road_site_max": 96,
     "road_step_min": 700,
     "road_step_target": 1200,
+    "border_search_distance": 96,
+    "border_entry_min": 8,
+    "border_entry_max": 24,
+    "border_heading_span": 12,
+    "regional_survey_radius": 2400,
+    "river_survey_step": 6,
     "base_road_percent": 40,
     "wild_road_min": 144,
     "maximum_foundation_depth": 5,
@@ -27,6 +33,29 @@
   "roadside_forms": ["creek_rest","creek_lookout","cascade_pavilion","wind_hearth","snow_windsock","snow_watch_tower","red_windbreak","red_wind_tower","cloud_pavilion"],
   "repeat_spacing": {"reed_landing":220,"river_note_bridge":300},
   "region_forms": ["root_cable"],
+  "regional_sites": {
+    "earth_temple": {
+      "regions": ["donghuang", "lingyue", "zhongzhou"],
+      "biomes": ["plains", "sunflower_plains", "forest", "flower_forest", "dark_forest", "birch_forest", "meadow", "windswept_forest", "old_growth_spruce_taiga"]
+    },
+    "mountain_shrine": {
+      "regions": ["beiyuan"],
+      "biomes": ["snowy_plains", "snowy_taiga", "grove"]
+    },
+    "desert_grotto": {
+      "regions": ["ximo"],
+      "biomes": ["desert", "badlands", "wooded_badlands", "savanna_plateau"]
+    },
+    "rooted_hall": {
+      "regions": ["nanjiang", "donghai"],
+      "biomes": ["jungle", "bamboo_jungle", "sparse_jungle", "forest", "flower_forest", "birch_forest"]
+    },
+    "covered_bridge": {"regions": ["nanjiang", "lingyue"]}
+  },
+  "border_routes": [
+    ["donghuang", "lingyue"], ["lingyue", "beiyuan"], ["beiyuan", "donghai"],
+    ["donghai", "ximo"], ["ximo", "nanjiang"]
+  ],
   "budgets": {
     "large": {
       "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":3,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":2,"shell_beacon":2,"red_windbreak":3,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":3},
