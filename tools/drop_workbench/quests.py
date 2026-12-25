@@ -19,6 +19,7 @@ from markdown_it import MarkdownIt
 from PIL import Image, ImageDraw, ImageFont
 
 from tools.drop_workbench.item_render import Renderer, Resources, split
+from tools.drop_workbench.quest_figures import render_scene, scene_source
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = Path.home() / '.gradle/caches/neoformruntime'
@@ -193,10 +194,17 @@ class Pages:
     def quest_line(self, line):
         if line.startswith('{') and 'image_id' in line:
             image = json.loads(line)
-            page = image['click_action'].split('yuanxian:')[-1]
-            self.links.append(('任务书', page, ''))
-            return (f'<a class="bookbtn" href="#g/{page}">{self.icon(image["image_id"].split("item:")[1], 40, False)}'
-                    f'<span>{html.escape(image["tooltip"])}</span></a>')
+            if click := image.get('click_action'):
+                page = click.split('yuanxian:')[-1]
+                self.links.append(('任务书', page, ''))
+                return (f'<a class="bookbtn" href="#g/{page}">{self.icon(image["image_id"].split("item:")[1], 40, False)}'
+                        f'<span>{html.escape(image["tooltip"])}</span></a>')
+            key = Path(image['image_id']).stem
+            if key not in self.scenes:
+                self.scenes[key] = scene_source(self.root, key)
+            caption = image.get('tooltip', '')
+            cap = f'<figcaption>{html.escape(caption)}</figcaption>' if caption else ''
+            return f'<figure class="scene qfig"><img src="scene/{key}.webp" alt="{html.escape(caption or key)}" loading="lazy">{cap}</figure>'
         if line.startswith('['):
             return '<p>' + ''.join(self.component(part) for part in json.loads(line)) + '</p>'
         return '<p>' + self.colored(line) + '</p>'
@@ -370,12 +378,8 @@ def draw_icon(item):
 
 def draw_scene(job):
     path, source = job
-    if isinstance(source, Path):
-        image = RENDERER.structure_file(source.read_bytes(), 900)
-    else:
-        palette = [{'Name': name} for name, _ in source]
-        blocks = [(tuple(int(float(x)) for x in pos.split()), i) for i, (_, pos) in enumerate(source)]
-        image = RENDERER.structure(palette, blocks, 260)
+    width = 900 if isinstance(source, Path) else 520 if isinstance(source, tuple) else 260
+    image = render_scene(RENDERER, source, width)
     image.save(path, quality=88, method=4)
 
 

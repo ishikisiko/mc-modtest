@@ -18,7 +18,7 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 5.2d
+			width: 2.2d
 			x: 2.4d
 			y: -6.3d
 		}
@@ -31,7 +31,7 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 5.2d
+			width: 2.2d
 			x: 8.5d
 			y: -6.3d
 		}
@@ -44,7 +44,7 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 3.6d
+			width: 2.2d
 			x: 13.2d
 			y: -6.3d
 		}

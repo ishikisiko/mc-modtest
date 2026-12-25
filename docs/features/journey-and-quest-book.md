@@ -52,6 +52,7 @@
 - 任务可用 `advancement`（指向上面的进度）、`item`（检测背包持有指定物品和数量，用于多方块与物流构件）或 `checkmark`（只供阅读，由玩家自己点掉）。隐藏进度没有名字，任务项的标题写在 `task.<ID>.title`。`criterion` 填条件名时只看那一条，留空看整条进度。不放任务项的节点，FTB 不一定会算完成。原版进度已经会弹提示，对应的任务和任务项都设了 `disable_toast`，避免弹两次。
 - 按键用 `keybind` 文本组件，玩家改键后跟着变。带按键的行是 JSON 文本，不认 `&` 颜色码。
 - 每个任务末尾有一本小书，点击执行 `guidemec yuanxian:cultivation open 页面`，直接翻到对应的指南页，不需要 FTB XMod Compat。指南页改名或移动时，同步改任务里的页名和路径。
+- 多方块和设备任务的立体示意图由 `python3 -m tools.drop_workbench.quest_figures` 从指南 `.nbt` 和方块组合离线生成到 `src/main/resources/assets/yuanxian/textures/gui/quest/`，供 FTB 客户端直接引用；工作台网页读取同一条目并渲染高清 `.webp`。
 - 正文里点文字打开另一个任务：JSON 文本加 `"clickEvent":{"action":"change_page","value":"<任务 ID>"}`。
 - 树状图的写法见 `chapters/technique_sources.snbt`。图标下的名字是章节图片：`image: "#01000000"` 加 `text_on_image: true`，文字在 `image.<ID>.title`，点了打开对应任务。底图不能写 `transparent` 或 `#00` 开头的全透明颜色，客户端读不了，整本任务书都会打不开。弯线用 `dep_control_pts`，四个数是两个控制点，按图标左上角算，所以比图标中心多出 `0.42857 × size`。挪动节点时，名字和弯线要一起改。
 - 上一级的完成条件要包含下一级的，学会任意一门、走过任意一条路都算，否则下一级做完了也点不亮。
