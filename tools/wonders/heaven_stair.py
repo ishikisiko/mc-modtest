@@ -4,6 +4,7 @@
 坐标沿用 tools/dungeons：x 向右，z 向山里，y 向上。G 是山脚地坪，台名后的高度都从 G 起算。
 """
 
+from contextlib import contextmanager
 from math import cos, hypot, pi, sin
 
 import numpy as np
@@ -13,13 +14,14 @@ from tools.dungeons.craft import (
     bracket, brush, facade, hip_roof, lamp, line, nameplate, panel, post, rail, stone_lamp, suspended,
 )
 from tools.dungeons.geometry import LAND, MATERIAL, ROOF, World, octarea
+from tools.dungeons.trees import limb
 
 from .terrain import Profile, ledges, noise, noise3, spread
-from .trees import pine, tree
+from .trees import pine, plant, tree
 
 PEOPLE, CLOUD = 1024, 2048
 G = 16
-FRONT, BACK = 260, 240
+FRONT, BACK = 320, 248
 MID, DEEP = (BACK - FRONT) / 2, (BACK + FRONT) / 2 - 2
 GLYPHS = "通天之阶登云关问心断桥观"
 
@@ -41,46 +43,70 @@ for _glyph in GLYPHS:
 
 STONES = {MATERIAL[m] for m in ("rock", "rock2", "crag")}
 
-# 九处平台。e 为离山脚的高度。
+# 九处平台，e 为离山脚的高度。带 arena 的五处是战台：圆心 x、z 和空地半径，圈内不放任何东西。
 TERRACES = [
-    dict(n=1, name="碑亭", e=18, realm="炼气", x=(-26, 26), z=(-124, -107)),
-    dict(n=2, name="歇脚廊", e=36, realm="炼气", x=(-24, 24), z=(-70, -55)),
-    dict(n=3, name="登云关", e=54, realm="筑基", x=(-20, 20), z=(-18, -3)),
-    dict(n=4, name="问心台", e=72, realm="筑基", x=(-15, 15), z=(16, 45)),
+    dict(n=1, name="碑亭", e=18, realm="炼气", x=(-32, 32), z=(-184, -149), arena=(0, -167, 17)),
+    dict(n=2, name="歇脚廊", e=36, realm="炼气", x=(-24, 24), z=(-112, -97)),
+    dict(n=3, name="登云关", e=54, realm="筑基", x=(-23, 23), z=(-60, -12), arena=(0, -42, 16.5)),
+    dict(n=4, name="问心台", e=72, realm="筑基", x=(-19, 19), z=(7, 45), arena=(0, 26, 16.5)),
     dict(n=5, name="断桥", e=88, realm="金丹", x=(-13, 13), z=(62, 71)),
-    dict(n=6, name="钟台", e=114, realm="金丹", x=(29, 47), z=(102, 122)),
+    dict(n=6, name="钟台", e=114, realm="金丹", x=(29, 70), z=(84, 135), arena=(50, 104, 17)),
     dict(n=7, name="悬阁", e=140, realm="元婴", x=(-41, -19), z=(104, 129)),
-    dict(n=8, name="雷松台", e=166, realm="元婴", x=(7, 27), z=(122, 137)),
-    dict(n=9, name="问天观", e=190, realm="化神", x=(-32, 32), z=(137, 177)),
+    dict(n=8, name="雷松台", e=166, realm="元婴", x=(7, 34), z=(122, 137)),
+    dict(n=9, name="问天观", e=190, realm="化神", x=(-32, 32), z=(137, 193), arena=(0, 155, 16.5)),
 ]
+ARENAS = {t["n"]: t["arena"] for t in TERRACES if "arena" in t}
 # 石阶：起点、级数、净宽、走向、起始高度。d 为踏面深度，lane 为宽阶两侧步道的宽度。
 FLIGHTS = [
-    dict(x=0, z=-160, n=18, w=21, axis="z", dir=1, e=0, side="white", d=2, lane=3),
-    dict(x=0, z=-106, n=18, w=17, axis="z", dir=1, e=18, side="white", d=2, lane=2),
-    dict(x=0, z=-54, n=18, w=17, axis="z", dir=1, e=36, side="white", d=2, lane=2),
-    dict(x=0, z=-2, n=18, w=15, axis="z", dir=1, e=54, side="stone"),
+    dict(x=0, z=-220, n=18, w=21, axis="z", dir=1, e=0, side="white", d=2, lane=3),
+    dict(x=0, z=-148, n=18, w=17, axis="z", dir=1, e=18, side="white", d=2, lane=2),
+    dict(x=0, z=-96, n=18, w=17, axis="z", dir=1, e=36, side="white", d=2, lane=2),
+    dict(x=0, z=-11, n=18, w=15, axis="z", dir=1, e=54, side="stone"),
     dict(x=0, z=46, n=16, w=15, axis="z", dir=1, e=72, side="stone"),
     dict(x=3, z=110, n=26, w=7, axis="x", dir=1, e=88, side="chain"),
     dict(x=28, z=118, n=26, w=5, axis="x", dir=-1, e=114, side="chain"),
     dict(x=-18, z=126, n=26, w=5, axis="x", dir=1, e=140, side="chain"),
     dict(x=6, z=134, n=24, w=5, axis="x", dir=-1, e=166, side="chain"),
 ]
+# 登阶镇按牌坊在 z=-166 的位置编排，整体往山外挪这么多。
+TOWN = -60
 # 旁边的石柱：位置、柱高、柱顶半径。
 PILLARS = [
     (-66, 16, 86, 6), (-86, 54, 108, 5), (-50, 42, 52, 4), (70, 2, 66, 5), (84, 40, 100, 6),
     (62, 66, 60, 4), (96, 92, 74, 5), (-98, 104, 78, 5), (-82, 150, 128, 4), (84, 152, 134, 4),
-    (-36, -16, 40, 3), (27, 22, 56, 4), (-29, 50, 72, 4), (27, 58, 62, 3), (-58, 118, 108, 4), (58, 130, 128, 4),
+    (-40, -22, 40, 3), (35, 20, 56, 4), (-34, 53, 72, 4), (27, 58, 62, 3), (-58, 118, 108, 4), (80, 124, 130, 4),
+    (44, -64, 38, 3),
 ]
 # 峰顶后面的山脊：位置、高度、峰头半径。
 PEAKS = [
-    (5, 192, 213, 2), (-19, 187, 204, 2), (25, 188, 201, 2), (-44, 172, 181, 3), (47, 170, 174, 3),
-    (-12, 209, 178, 3), (33, 206, 158, 3), (-60, 176, 142, 3), (64, 180, 138, 3),
+    (5, 203, 213, 2), (-19, 199, 204, 2), (25, 200, 201, 2), (-44, 182, 181, 3), (47, 180, 174, 3),
+    (-12, 217, 178, 3), (33, 214, 158, 3), (-60, 184, 142, 3), (64, 188, 138, 3),
 ]
 SPRING = -27
 STREAM = [
-    (26, 88), (-20, 88), (-58, 82), (-98, 46), (-104, -10), (-98, -76), (-84, -134), (-66, -180), (-58, -224),
-    (-30, -238), (30, -239), (66, -230), (126, -242),
+    (26, 88), (-20, 88), (-58, 82), (-98, 46), (-104, -10), (-98, -76), (-86, -194), (-66, -240), (-58, -284),
+    (-30, -298), (30, -299), (58, -291),
 ]
+POND = (62, -289)
+
+
+@contextmanager
+def shifted(g, dz):
+    """里面的坐标整体沿 z 挪 dz。"""
+    first, seeds = len(g.parts), len(g.plantings)
+    g.z0, g.z1 = g.z0 - dz, g.z1 - dz
+    try:
+        yield
+    finally:
+        g.z0, g.z1 = g.z0 + dz, g.z1 + dz
+        for k in range(first, len(g.parts)):
+            p = list(g.parts[k])
+            for i in (3,) if len(p) == 7 else (3, 6):
+                p[i] = round(p[i] + dz, 3)
+            g.parts[k] = tuple(p)
+        for k in range(seeds, len(g.plantings)):
+            x, y, z, *rest = g.plantings[k]
+            g.plantings[k] = (x, y, z + dz, *rest)
 
 
 def cells(f):
@@ -132,16 +158,20 @@ def mountain(g):
         if t["n"] <= 3:
             shape = rect(a, b, c, d)
         elif t["n"] == 4:
-            r = np.maximum.reduce([np.abs(x), np.abs(z - 31), (np.abs(x) + np.abs(z - 31)) / 1.44])
-            shape = r <= 15.4
+            r = np.maximum.reduce([np.abs(x), np.abs(z - 26), (np.abs(x) + np.abs(z - 26)) / 1.44])
+            shape = r <= 19.4
         elif t["n"] == 5:
             shape = rect(a, b, c, d) | rect(-12, 2, 104, 114)
+        elif t["n"] == 6:
+            # 石坪从崖上伸出来，钟亭退在后面靠山的凹处。
+            shape = np.hypot(x - 50, z - 104) + noise(x, z, 6, 53) * 0.8 <= 19.6
+            shape |= rect(29, 42, 104, 121) | rect(47, 65, 116, 135)
         elif t["n"] == 7:
             # 悬阁前半悬空，岩台只托住后半。
             shape = rect(-38, -19, 114, 129)
         elif t["n"] == 9:
-            shape = (np.abs(x / 31) ** 2.6 + np.abs((z - 157) / 20) ** 2.6 + noise(x, z, 13, 44) * 0.3 < 1)
-            shape |= rect(-33, -17, 131, 142) | rect(-17, 21, 139, 171) | rect(20, 32, 146, 154)
+            shape = (np.abs(x / 31) ** 2.6 + np.abs((z - 165) / 28) ** 2.6 + noise(x, z, 13, 44) * 0.3 < 1)
+            shape |= rect(-33, -17, 131, 142) | rect(-18, 21, 139, 192) | rect(20, 32, 146, 154)
         else:
             shape = rect(a, b, c, d) & (
                 np.abs(x - (a + b) / 2) / ((b - a) / 2 + 0.6) + np.abs(z - (c + d) / 2) / ((d - c) / 2 + 0.6)
@@ -189,7 +219,7 @@ def mountain(g):
 
     rim = (np.abs(x / 125) ** 3.2 + np.abs((z - MID) / DEEP) ** 3.2) ** (1 / 3.2) + noise(x, z, 17, 17) * 0.018
     plain = 1.6 + noise(x, z, 32, 18) * 2.2 + noise(x, z, 13, 19) * 0.8 + np.clip((z + 40) / 60, 0, 1) * 4
-    town = np.clip(np.maximum((np.abs(x) - 47) / 14, (z + 162) / 12), 0, 1)
+    town = np.clip(np.maximum((np.abs(x) - 47) / 14, (z - TOWN + 162) / 12), 0, 1)
     plain = plain * town
     h = np.maximum.reduce([body, spires, peaks, plain])
 
@@ -197,12 +227,15 @@ def mountain(g):
     warp = np.maximum(0, noise(x, z, 13, 20) * 4 + noise(x, z, 5, 21) * 1.8) * np.clip((np.abs(x) - 5) / 6, 0, 1)
     gap = 5 + np.maximum(0, np.abs(z - 88) - 13.2 - warp) * (6 + 3 * noise(x, z, 8, 43))
     gap = np.where(np.abs(x) > 34, gap + (np.abs(x) - 34) * 3.2, gap)
+    # 钟台的石坪立在谷口右侧，崖脚往外张开。
+    gap = np.maximum(gap, 114 - 6.5 * np.maximum(0, np.hypot(x - 50, z - 104) - 20 + noise(x, z, 9, 54) * 2.5))
     h = np.where(path, h, np.minimum(h, gap))
     # 悬阁脚下的岩壁有一道窄槽，泉水从槽顶落进谷里。
     slot = (np.abs(x - SPRING) < 4.2 + noise(z, x, 7, 48) * 1.4) & (z > 96) & (z < 112)
     h = np.where(slot & ~path, np.minimum(h, 5), h)
     # 溪水从谷里出来，绕过左坡，从镇口流走。
     bank, along = segments(STREAM, x, z)
+    bank = np.minimum(bank, np.hypot(x - POND[0], z - POND[1]) - 5 + noise(x, z, 6, 52) * 1.4)
     width = 3.2 + noise(along, along * 0, 21, 22) * 0.9 + np.clip(along / 120, 0, 1) * 1.7
     fall = np.interp(along, [0, 60, 130, 190], [4, 2, -1, -2])
     shore = np.maximum(0, bank - width) * (0.55 + 0.35 * noise(x, z, 9, 23))
@@ -261,7 +294,7 @@ def mountain(g):
 
 def weather(g, top, paved):
     """把石阶之间过平的岩面蚀出竖沟和横缝。路面以下留四格实石，路面上方不长石头。"""
-    y0, y1, a, b, c, d = G + 22, G + 186, 8 - g.z0, 196 - g.z0, -62 - g.x0, 63 - g.x0
+    y0, y1, a, b, c, d = G + 22, G + 186, 8 - g.z0, 206 - g.z0, -62 - g.x0, 84 - g.x0
     cells = g.cells[y0:y1, a:b, c:d]
     solid = cells > 0
     rng = np.random.default_rng(12)
@@ -604,15 +637,25 @@ def stele(g, x, y, z, w=2.2, h=5.2, base=True, lean=0):
 
 
 def village(g):
+    with shifted(g, TOWN):
+        town(g)
+
+
+def town(g):
     g.floor("paving", -4, G, -257, 4, -167)
     for s in (-1, 1):
         g.floor("ashlar", 5 * s, G, -257, 5 * s, -167)
     g.floor("limestone", -20, G, -175, 20, -161)
     # 镇口石桥跨过溪水。
+    def rise(z):
+        return max(0, round(2.2 - ((z + 238.5) / 5.2) ** 2))
+
     for z in range(-247, -230):
-        arch = max(0, round(2.2 - ((z + 238.5) / 5.2) ** 2))
+        arch = rise(z)
         g.fill("ashlar", -5, G - 1, z, 5, G - 1 + arch, z)
         g.fill("limestone", -4, G - 1 + arch, z, 4, G - 1 + arch, z)
+        if arch < rise(z + 1) or arch < rise(z - 1):
+            g.box("limestone", 0, G + arch, z, 9, 0.5, 1)
         if abs(z + 238.5) < 4:
             g.fill(None, -5, G - 4, z, 5, G - 2, z)
             g.fill("water", -5, G - 3, z, 5, G - 3, z)
@@ -648,21 +691,80 @@ def village(g):
         tree(g, x, G, z, h, kind)
 
 
+def arena(g, n, y, ring="ashlar", inner="limestone", base="paving"):
+    """战台地面：外圈一道镶边标出交手的范围，内圈细一道，四个正方向各嵌一枚石钉。"""
+    cx, cz, r = ARENAS[n]
+    for x in range(-18, 19):
+        for z in range(-18, 19):
+            d = hypot(x, z)
+            m = ring if r - 1.2 < d <= r + 0.3 else inner if abs(d - r * 0.55) < 0.55 else base if d <= r else None
+            if m and d > r - 3.4 and min(abs(x), abs(z)) < 1.5:
+                m = ring
+            if m and g.get(cx + x, y - 1, cz + z):
+                g.set(m, cx + x, y - 1, cz + z)
+
+
+def parapet(g, floor, y, skip=()):
+    """沿平台外缘垒一圈矮石栏，skip 里的格子留作通路。"""
+    edge = [(x, z) for x, z in floor if (x, z) not in skip and any((x + a, z + b) not in floor for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, z in edge:
+        if g.get(x, y, z) or not g.get(x, y - 1, z):
+            continue
+        g.box("sandstone", x, y, z, 1, 0.78, 1)
+        g.box("ivory", x, y + 0.78, z, 1.06, 0.17, 1.06)
+        if (x * 3 + z * 5) % 11 == 0:
+            g.box("sandstone", x, y + 0.9, z, 0.7, 0.9, 0.7)
+            g.box("ivory", x, y + 1.8, z, 0.92, 0.22, 0.92)
+
+
+def banner(g, x, y, z, cloth="wine", face=1):
+    """战旗：石座、长杆、一幅竖旗。"""
+    g.box("granite", x, y, z, 1.5, 0.6, 1.5)
+    g.box("limestone", x, y + 0.6, z, 1.0, 0.4, 1.0)
+    g.box("pole", x, y + 1, z, 0.34, 9.4, 0.34)
+    g.box("brass", x, y + 10.4, z, 0.56, 0.4, 0.56)
+    g.box("pole", x + face * 0.95, y + 9.5, z, 2.3, 0.2, 0.2)
+    g.box(cloth, x + face * 1.1, y + 4.1, z, 1.7, 5.4, 0.12)
+    g.box("gilt", x + face * 1.1, y + 4.1, z, 1.74, 0.24, 0.16)
+    g.box("gilt", x + face * 1.1, y + 8.7, z, 1.74, 0.24, 0.16)
+
+
 def lower_terraces(g):
-    # 第一台：碑亭在右，历代碑林在左。
+    # 第一台：中间是整块战坪，碑亭退到右边，历代碑林靠在左边。
     y = G + 18
-    terrace_floor(g, -26, 26, -124, -107, y)
+    terrace_floor(g, -32, 32, -184, -149, y)
+    arena(g, 1, y)
     for s in (-1, 1):
-        rail(g, s * 26, -124, s * 26, -107, y, "white")
-        rail(g, s * 11.6, -124, s * 26, -124, y, "white")
-        rail(g, s * 12.6, -107, s * 26, -107, y, "white")
-        stone_lamp(g, s * 11, y, -108)
-    g.fill("ashlar", 13, y, -121, 23, y, -111)
-    pavilion(g, 18, y + 1, -116, 4, 7.8, "temple", True, 0.9)
-    stele(g, 18, y + 1, -116, 3.2, 4.7)
-    for k, (x, z, h) in enumerate([(-22.4, -121, 3.4), (-18.6, -121.4, 4.6), (-14.8, -121, 2.9), (-22.6, -116.4, 5.2), (-18.4, -116, 3.6),
-                                   (-14.4, -116.6, 4.4), (-22.2, -111.4, 4.1), (-18.2, -111, 3.1)]):
+        rail(g, s * 32, -184, s * 32, -149, y, "white")
+        rail(g, s * 12.6, -184, s * 32, -184, y, "white")
+        rail(g, s * 11, -149, s * 32, -149, y, "white")
+        for z in (-182.4, -150.6):
+            stone_lamp(g, s * 13, y, z)
+    g.fill("ashlar", 20, y, -172, 30, y, -162)
+    pavilion(g, 25, y + 1, -167, 4, 7.8, "temple", True, 0.9)
+    stele(g, 25, y + 1, -167, 3.2, 4.7)
+    for k, (x, z, h) in enumerate([(-29.4, -181, 3.4), (-24.6, -180.6, 4.6), (-29.2, -175.6, 2.9), (-24.4, -174.8, 5.2), (-29.4, -170, 4.4),
+                                   (-22.6, -167, 3.6), (-29.2, -163.6, 4.1), (-24.6, -159.6, 3.1), (-29.4, -157, 5.0), (-24.4, -153.4, 3.8)]):
         stele(g, x, y, z, 1.5 + 0.1 * (k % 3), h, k % 3 == 0, 0.0)
+    with shifted(g, -42):
+        rest_terrace(g)
+    # 第三台：关前一片广场，两边立战旗，关楼骑在路上。
+    y = G + 54
+    terrace_floor(g, -23, 23, -60, -12, y)
+    arena(g, 3, y, "granite")
+    for s in (-1, 1):
+        rail(g, s * 23, -60, s * 23, -12, y, "white")
+        rail(g, s * 11, -60, s * 23, -60, y, "white")
+        rail(g, s * 9.6, -12, s * 23, -12, y, "white")
+        for z in (-57, -42, -27.5):
+            banner(g, s * 20.6, y, z, "wine" if z != -42 else "robe_blue", -s)
+        for z in (-49.5, -34.5):
+            stone_lamp(g, s * 20.6, y, z)
+    with shifted(g, -9):
+        gate(g)
+
+
+def rest_terrace(g):
     # 第二台：靠左一排长廊，右边引来一眼山泉。
     y = G + 36
     terrace_floor(g, -24, 24, -70, -55, y)
@@ -691,9 +793,16 @@ def lower_terraces(g):
         a = 2 * pi * k / 16
         g.box("rock2" if k % 2 else "rock", 17 + 3.9 * cos(a), y - 0.1, -62 + 3.9 * sin(a), 1.3, 0.5 + 0.35 * (k % 3), 1.3)
     tree(g, 21, y, -57, 8, "red")
-    # 第三台：关楼骑在路上，门洞是唯一通道。
+
+
+def gate(g):
+    """关楼骑在路上，门洞是唯一通道。两扇门板平时推开，靠在门洞两壁。"""
     y = G + 54
-    terrace_floor(g, -20, 20, -18, -3, y)
+    for s in (-1, 1):
+        g.box("lacquer", s * 4.28, y, -13.0, 0.34, 5.7, 4.2)
+        for a in range(4):
+            for b in range(5):
+                g.box("brass", s * 4.06, y + 0.7 + b * 1.05, -14.5 + a, 0.12, 0.24, 0.24)
     g.fill("masonry", -16, y, -15, 16, y + 8, -7)
     for x in (-16, 16):
         g.fill("ashlar", x, y, -15, x, y + 8, -7)
@@ -712,8 +821,6 @@ def lower_terraces(g):
         for z in range(-15, -6, 2):
             g.fill("masonry", 16 * s, y + 10, z, 16 * s, y + 10, z)
         rail(g, 12.6 * s, -15, 16 * s, -15, y + 10, "white")
-        rail(g, s * 20, -18, s * 20, -3, y, "white")
-        rail(g, s * 9.6, -18, s * 20, -18, y, "white")
     for z in (-14, -8):
         facade(g, 0, y + 10, z, 22, 6, 3, False, -1 if z == -14 else 1)
     for s in (-1, 1):
@@ -729,37 +836,34 @@ def lower_terraces(g):
 
 
 def heart_terrace(g):
-    y, cz = G + 72, 31
-    g.oct("paving", 0, y - 1, cz, 15)
-    g.oct("ashlar", 0, y - 1, cz, 15, 13)
-    g.oct("jade2", 0, y - 1, cz, 11, 10)
-    g.oct("limestone", 0, y - 1, cz, 6)
-    g.oct("jade3", 0, y - 1, cz, 4, 3)
+    y, (cx, cz, r) = G + 72, ARENAS[4]
+    g.oct("paving", 0, y - 1, cz, 19)
+    g.oct("ashlar", 0, y - 1, cz, 19, 17)
+    g.oct("jade2", 0, y - 1, cz, 14, 13)
+    g.oct("limestone", 0, y - 1, cz, 8)
+    g.oct("jade3", 0, y - 1, cz, 5, 4)
     g.oct("brass", 0, y - 1, cz, 1)
-    # 八根旧柱围出台面，断柱不补。
+    floor = {(x, cz + z) for x, z in octarea(19)}
+    parapet(g, floor, y, {(x, z) for x, z in floor if abs(x) <= 8})
+    # 八根旧柱围在台边，断柱不补。
     for k in range(8):
         # 每边四根，中间留出石阶的宽度。
-        a = [16, 47, 133, 164, 196, 227, 313, 344][k] * pi / 180
-        x, z = 13.4 * cos(a), cz + 13.4 * sin(a)
-        h = [8.4, 8.4, 3.1, 8.4, 5.2, 8.4, 8.4, 2.2][k]
+        a = [20, 48, 132, 160, 200, 228, 312, 340][k] * pi / 180
+        x, z = 18.5 * cos(a), cz + 18.5 * sin(a)
+        h = [9.4, 9.4, 3.1, 9.4, 5.2, 9.4, 9.4, 2.2][k]
         g.box("granite", x, y, z, 2.1, 0.6, 2.1)
         g.box("limestone", x, y + 0.6, z, 1.25, h, 1.25)
         for q in (0.2, 0.75):
             g.box("jade2", x, y + 0.6 + h * q, z, 1.38, 0.24, 1.38)
-        if h > 8:
+        if h > 9:
             g.box("granite", x, y + h + 0.6, z, 1.9, 0.5, 1.9)
             g.box("blue", x, y + h + 1.1, z, 0.8, 0.8, 0.8)
             g.box("granite", x, y + h + 1.9, z, 1.6, 0.35, 1.6)
         else:
             g.box("limestone", x + 0.2, y + h + 0.6, z - 0.1, 0.8, 0.4, 0.7)
-            g.box("limestone", x * 0.86, y, cz + (z - cz) * 0.9, 1.1, 0.9, 2.2)
-    robes = ["robe_grey", "robe_green", "robe_brown", "robe_white", "robe_blue"]
-    for k in range(10):
-        a = 0.62 + k * 2 * pi / 10
-        x, z = 8.2 * cos(a), cz + 8.2 * sin(a)
-        if abs(x) < 3:
-            continue
-        person(g, x, y, z, robes[k % 5], True, 1 if x < 0 else 3)
+    robes = ["robe_grey", "robe_green", "robe_brown", "robe_white"]
+    for k, a in enumerate((34, 146, 214, 326)):
+        person(g, 17.4 * cos(a * pi / 180), y, cz + 17.4 * sin(a * pi / 180), robes[k], True, 1 if k in (1, 2) else 3)
 
 
 def broken_bridge(g):
@@ -805,11 +909,27 @@ def broken_bridge(g):
 
 
 def bell_terrace(g):
-    y, x, z = G + 114, 38, 112
-    for px, pz in octarea(10):
-        if g.get(x + px, y - 1, z + pz):
-            g.set("paving", x + px, y - 1, z + pz)
+    """崖上伸出的大石坪。前面整块留空，钟亭退在后面靠山处。"""
+    y, x, z = G + 114, 56, 128
+    floor = set()
+    for px in range(26, 74):
+        for pz in range(82, 137):
+            if g.get(px, y - 1, pz) in STONES and not g.get(px, y, pz):
+                floor.add((px, pz))
+                n = float(noise(px, pz, 5, 55))
+                g.set("ashlar" if n < 0.3 else "moss" if n > 0.5 else "slab", px, y - 1, pz)
+    # 山石凿平的台面，石色深，接缝里长着苔。
+    arena(g, 6, y, "granite", "granite", "ashlar")
+    for px, pz in floor:
+        n = float(noise(px, pz, 4, 56)) + 0.4 * float(noise(px, pz, 1.7, 57))
+        if n > 0.62 and g.get(px, y - 1, pz) == MATERIAL["ashlar"]:
+            g.set("moss" if n > 0.86 else "slab", px, y - 1, pz)
+    steps = {(px, pz) for px, pz in floor if px <= 31 and 105 <= pz <= 121}
+    parapet(g, floor, y, steps | {(px, pz) for px, pz in floor if pz > 121})
+    for px, pz in ((36, 90), (64, 90), (67.4, 113.5)):
+        stone_lamp(g, px, y, pz)
     g.fill("ashlar", x - 6, y, z - 6, x + 6, y, z + 6)
+    g.box("limestone", x, y, z - 6.75, 5, 0.5, 0.5)
     g.floor("limestone", x - 5, y + 1, z - 5, x + 5, z + 5)
     pavilion(g, x, y + 1, z, 5, 8.6, "temple", True, 0.95)
     for m, yy, w, h in [("brass", 2.3, 4.0, 0.34), ("patina", 2.64, 3.7, 1.0), ("brass", 3.64, 3.66, 0.18), ("patina", 3.82, 3.5, 1.5),
@@ -819,8 +939,6 @@ def bell_terrace(g):
     g.box("log", x, y + 3.2, z - 4.0, 0.62, 0.62, 3.2)
     for t in (-5, -3):
         g.beam("iron", (x, y + 3.8, z + t), (x, y + 8.8, z + t), 0.12)
-    for a, b, c, d in [(31, 103, 45, 103), (46, 105, 46, 119)]:
-        rail(g, a, b, c, d, y, "red")
 
 
 def hanging_hall(g):
@@ -881,20 +999,30 @@ def hanging_hall(g):
 
 def thunder_terrace(g):
     y = G + 166
-    # 遭过雷的老松：树心焦黑，枝叶全压向崖外。
-    trunk = [(18, 0, 130), (18.4, 4, 129.4), (19.8, 8, 128.4), (22, 11.6, 126.6), (24.6, 14.4, 124.4)]
-    for (a, b, c), (d, e, f), w in zip(trunk, trunk[1:], (2.6, 2.2, 1.8, 1.3)):
-        g.beam("bark", (a, y + b, c), (d, y + e, f), w)
-        g.beam("coal", (a - 0.3, y + b, c - 0.4), (d - 0.3, y + e, f - 0.4), w * 0.86)
-        g.beam("blue", (a - 0.5, y + b + 0.4, c - w * 0.5 - 0.3), (d - 0.5, y + e - 0.4, f - w * 0.44 - 0.3), 0.16)
-    for a, b, w in [((21.6, 11, 127), (15.5, 14.6, 128.6), 0.9), ((19.4, 7.4, 128.6), (24.6, 9.6, 131.6), 0.9),
-                    ((23.4, 13.2, 125.6), (30, 15.2, 125), 0.8), ((24, 13.8, 125), (22.6, 17.8, 122), 0.8)]:
-        g.beam("bark", (a[0], y + a[1], a[2]), (b[0], y + b[1], b[2]), w)
+    # 遭过雷的老松靠外崖生长：朝石阶的一面焦黑，枝叶全压向崖外。
+    trunk = [(26, 0, 130), (26, 4, 129), (28, 8, 128), (30, 12, 126), (32, 14, 124)]
+    wood = {}
+    for a, b in zip(trunk, trunk[1:]):
+        limb(wood, a, b)
+    for a, b in [((29, 11, 127), (23, 14, 128)), ((28, 8, 128), (32, 10, 131)), ((31, 13, 125), (37, 15, 125)), ((32, 14, 124), (30, 18, 122))]:
+        limb(wood, a, b)
+    wood[26, 0, 130] = "bark"
+    burnt = {}
+    for px, py, pz in wood:
+        if py <= 12 and pz >= 126:
+            burnt[px - 1, py, pz] = "coal"
+            if py <= 5:
+                burnt[px, py, pz - 1] = "coal"
+                wood = {**wood, (px + 1, py, pz): "bark"}
+    for (px, py, pz), role in [*burnt.items(), *wood.items()]:
+        g.set(role, px, y + py, pz)
+    for a, b in zip(trunk[:3], trunk[1:4]):
+        g.beam("blue", (a[0] - 1.56, y + a[1] + 0.4, a[2]), (b[0] - 1.56, y + b[1] - 0.4, b[2]), 0.14)
     # 劈断的一枝留着白茬。
-    g.beam("coal", (18.6, y + 4.6, 129), (14.2, y + 7.4, 126.6), 0.9)
-    g.beam("endgrain", (14.3, y + 7.3, 126.7), (13.6, y + 7.9, 126.3), 0.6)
+    g.beam("coal", (25, y + 5.5, 129), (22, y + 7.5, 127), 0.75)
+    g.beam("endgrain", (22, y + 7.5, 127), (21.5, y + 8, 126.5), 0.5)
     with g.layer(LAND):
-        for cx, cy, cz, r in [(30, 15, 125, 3), (26, 16, 122, 4), (22, 18, 122, 3), (27, 18, 125, 3), (15, 15, 128, 3), (25, 10, 132, 3), (20, 16, 126, 2)]:
+        for cx, cy, cz, r in [(38, 15, 125, 3), (34, 16, 122, 4), (30, 18, 122, 3), (35, 18, 125, 3), (23, 15, 128, 3), (33, 10, 132, 3), (28, 16, 126, 2)]:
             for dx, dz in octarea(r):
                 d = hypot(dx, dz)
                 if d > r - 0.4 and g.rng.random() < 0.4:
@@ -902,34 +1030,34 @@ def thunder_terrace(g):
                 for v in range(1 + (d < r * 0.8) + (d < r * 0.4)):
                     if not g.get(cx + dx, y + cy + v, cz + dz):
                         g.set("needles" if v == 0 else "pine", cx + dx, y + cy + v, cz + dz)
-    for x in range(6, 29):
+    for x in range(6, 36):
         for z in range(121, 138):
             if g.get(x, y - 1, z) in STONES and not g.get(x, y, z) and float(noise(x, z, 5, 51)) > 0.1:
                 g.set("moss", x, y - 1, z)
-    for x, z, h in [(9, 124, 4.6), (25, 134, 2.4), (14, 134.5, 1.3)]:
+    for x, z, h in [(32, 135, 4.6), (22, 136, 2.4), (15, 136, 1.3)]:
         g.box("granite", x, y, z, 1.8, 0.5, 1.8)
         g.box("ashlar", x, y + 0.5, z, 1.15, h, 1.15)
         g.box("ashlar", x + 0.2, y + 0.5 + h, z, 0.6, 0.45, 0.7)
-    g.box("ashlar", 12.5, y, 125, 4.2, 1.1, 1.1)
+    g.box("ashlar", 21.5, y, 123, 4.2, 1.1, 1.1)
 
 
 def summit(g):
     y = G + 190
-    for x in range(-17, 21):
-        for z in range(139, 172):
+    for x in range(-18, 22):
+        for z in range(139, 193):
             if g.get(x, y - 1, z) and not g.get(x, y, z):
                 g.set("paving", x, y - 1, z)
     for x in range(-32, 33):
-        for z in range(136, 179):
+        for z in range(136, 195):
             if g.get(x, y - 1, z) in STONES and not g.get(x, y, z):
                 n = float(noise(x, z, 7, 50))
                 if n > -0.1:
                     g.set("moss" if n > 0.15 else "lichen", x, y - 1, z)
-    g.floor("limestone", -3, y, 139, 3, 152)
     g.floor("sandstone", -31, y, 131, -18, 137)
     g.floor("sandstone", -26, y, 138, -4, 141)
-    # 正殿坐在两级台基上，前檐留出廊步。
-    cz = 160
+    arena(g, 9, y, "jade2", "limestone")
+    # 正殿坐在两级台基上，背靠后峰，前檐留出廊步。
+    cz = 184
     g.fill("masonry", -14, y, cz - 9, 14, y, cz + 8)
     g.fill("ashlar", -13, y + 1, cz - 8, 13, y + 1, cz + 7)
     g.floor("limestone", -13, y + 2, cz - 8, 13, cz + 7)
@@ -964,18 +1092,21 @@ def summit(g):
         panel(g, 0, top + 0.1, cz - 0.5 + s * 2.9, 12.4, 1.8, False, "amber", "wine", s)
         panel(g, 6.4 * s, top + 0.1, cz - 0.5, 5, 1.8, True, "amber", "wine", s)
     hip_roof(g, 0, top + 2, cz - 0.5, 7, 3, 4.2, 2, "temple")
-    # 庭中铜炉
-    for m, dy, w, h in [("granite", 0, 3, 0.4), ("bronze", 1.1, 2.2, 1.2), ("brass", 2.2, 2.5, 0.2), ("bronze", 2.4, 2.1, 0.3)]:
-        g.box(m, 0, y + dy, 145.5, w, h, w * 0.8)
-    for s in (-1, 1):
-        for t in (-1, 1):
-            g.box("bronze", s * 0.8, y + 0.4, 145.5 + t * 0.6, 0.34, 0.8, 0.34)
-        g.box("brass", s * 1.0, y + 2.6, 145.5, 0.24, 0.8, 0.7)
-        stone_lamp(g, 6 * s, y, 144)
+    # 殿前两尊铜炉，摆在战坪外的两角。
+    for x in (-15.5, 15.5):
+        z = 170.4
+        for m, dy, w, h in [("granite", 0, 3, 0.4), ("bronze", 1.1, 2.2, 1.2), ("brass", 2.2, 2.5, 0.2), ("bronze", 2.4, 2.1, 0.3)]:
+            g.box(m, x, y + dy, z, w, h, w * 0.8)
+        for s in (-1, 1):
+            for t in (-1, 1):
+                g.box("bronze", x + s * 0.8, y + 0.4, z + t * 0.6, 0.34, 0.8, 0.34)
+            g.box("brass", x + s * 1.0, y + 2.6, z, 0.24, 0.8, 0.7)
+    for x, z in ((-15, 141), (15, 141), (19, 164), (-19, 164)):
+        stone_lamp(g, x, y, z)
     rail(g, -15, 138.4, 20, 138.4, y, "white")
-    g.fill("ashlar", -26, y - 1, 153, -18, y - 1, 161)
-    pavilion(g, -22, y, 157, 3, 5.6, "temple", False, 0.66)
-    for x, z, h, lean in [(-15, 144, 7, -2), (18, 158, 8, 2), (-20, 166, 7, -1), (19, 166, 6, 2)]:
+    g.fill("ashlar", -29, y - 1, 155, -21, y - 1, 163)
+    pavilion(g, -25, y, 159, 3, 5.6, "temple", False, 0.66)
+    for x, z, h, lean in [(-22, 148, 7, -2), (24, 160, 8, 2), (-20, 172, 7, -1), (21, 172, 6, 2), (-20, 184, 7, -1), (22, 183, 7, 2)]:
         g.fill("moss", x - 1, y - 1, z - 1, x + 1, y - 1, z + 1)
         pine(g, x, y, z, h, lean)
 
@@ -1007,10 +1138,18 @@ def sky_stair(g):
                 g.box("limestone", x, y + i + 1, z0 + s * 3, 0.7, 1.1, 0.7)
                 g.box("ivory", x, y + i + 2.1, z0 + s * 3, 0.9, 0.25, 0.9)
     top = y + 18
-    for x, dy, dz, w in [(52.5, 0.4, -1.6, 1.6), (53.8, 0.9, 1.2, 2.0), (55.8, 1.6, -0.8, 1.5), (47.6, -3.4, 4.2, 0.9),
-                         (50.8, -2.7, -4.4, 1.0), (45, -5.8, -2.2, 0.9), (57.5, -1.2, 2.4, 0.8), (58.4, 2.2, 0.4, 1.7), (61, 2.8, -0.6, 1.2)]:
+    for x, dy, dz, w in [(51.5, 0.4, -1.6, 1.6), (53, 0.9, 1.4, 1.4), (47.6, -3.4, 4.2, 0.9), (50.8, -2.7, -4.4, 1.0),
+                         (45, -5.8, -2.2, 0.9)]:
         g.box("limestone", x, top + dy, z0 + dz, w, 0.7, w)
         g.box("ashlar", x + 0.1, top + dy - 0.55, z0 + dz, w * 0.6, 0.6, w * 0.6)
+    # 双阙之间有一座悬空石台，台面比第十二级高八格，断口补齐后才走得到。
+    floor = y + 20
+    g.fill("rock", 57, floor - 4, z0 - 1, 61, floor - 4, z0 + 1)
+    g.fill("rock2", 56, floor - 3, z0 - 2, 63, floor - 3, z0 + 2)
+    g.fill("ashlar", 55, floor - 2, z0 - 3, 64, floor - 2, z0 + 3)
+    g.floor("limestone", 55, floor, z0 - 3, 64, z0 + 3)
+    g.floor("paving", 56, floor, z0 - 2, 63, z0 + 2)
+    rail(g, 64.3, z0 - 3, 64.3, z0 + 3, floor, "white")
     # 双阙各自立在一块悬石上，一高一低。
     for s, lift in ((-1, 0.0), (1, 0.8)):
         x, z, b = 59.5, z0 + s * 7.5, top + 1.6 + lift
@@ -1045,7 +1184,7 @@ def greenery(g, land):
     ok = land["alive"] & ~near & ~land["wet"] & (slope <= 3) & (land["bank"] > 7)
     near |= np.hypot(x + 66, z - 16) < 9
     ok &= ~near
-    ok &= ~((np.abs(x) < 47) & (z < -160)) & (np.abs(x) < 114) & (z < BACK - 16) & (z > -246)
+    ok &= ~((np.abs(x) < 47) & (z < TOWN - 160)) & (np.abs(x) < 114) & (z < BACK - 16) & (z > TOWN - 246)
     iz, ix = np.nonzero(ok)
     order = np.random.default_rng(7).permutation(len(iz))
     taken = []
@@ -1061,7 +1200,7 @@ def greenery(g, land):
         else:
             high = g.rng.randint(9, 13) if e < 40 else g.rng.randint(6, 9) if e < 110 else g.rng.randint(4, 6)
             pine(g, px, G + e, pz, high, g.rng.choice([-2, -1, 1, 2]))
-        if len(taken) >= 270:
+        if len(taken) >= 320:
             break
     for k in order[-700:]:
         px, pz = int(x[iz[k], ix[k]]), int(z[iz[k], ix[k]])
@@ -1082,7 +1221,7 @@ def greenery(g, land):
     # 左侧石柱顶上有一处孤亭。
     y = G + 86
     pavilion(g, -66, y + 1, 16, 2, 4.8, "temple", False, 0.56)
-    for x0, z0, h in [(84, 40, 9), (-86, 54, 8), (58, 130, 7), (-58, 118, 7)]:
+    for x0, z0, h in [(84, 40, 9), (-86, 54, 8), (80, 124, 7), (-58, 118, 7)]:
         if g.soil(x0, z0) > G + 40:
             pine(g, x0, g.soil(x0, z0), z0, h, 2 if x0 > 0 else -2)
     return len(taken)
@@ -1092,7 +1231,7 @@ def travellers(g):
     robes = ["robe_brown", "robe_blue", "robe_green", "robe_grey", "robe_white"]
     crowd = [(-2, -250, 0), (2, -226, 2), (-3, -214, 1), (3, -205, 3), (1, -194, 0), (-2, -182, 0), (4, -178, 2), (-9, -171, 0), (11, -172, 3), (-6, -168, 0), (-3, -220, 0), (6, -200, 1), (-6, -164, 0), (4, -163, 0)]
     for k, (x, z, f) in enumerate(crowd):
-        person(g, x, G, z, robes[k % 4], face=f, staff=k % 3 == 0)
+        person(g, x, G, z + TOWN, robes[k % 4], face=f, staff=k % 3 == 0)
     climbers = [
         (0, 1, -4), (0, 2, -3), (0, 4, 9), (0, 5, 2), (0, 6, 3), (0, 9, -9), (0, 11, -2), (0, 13, 5), (0, 15, 9), (1, 2, 1), (1, 4, -7),
         (1, 7, 3), (1, 11, -3), (1, 14, 7), (2, 3, -2), (2, 6, 0), (2, 7, 2), (2, 12, -7), (3, 3, 4), (3, 8, -2), (4, 5, 1), (4, 9, -4),
@@ -1101,12 +1240,18 @@ def travellers(g):
         f = FLIGHTS[fl]
         person(g, f["x"] + off, G + f["e"] + i + 1, f["z"] + i * f.get("d", 1), robes[(k * 2) % 5], staff=k % 2 == 0)
     for x, e, z, robe, seat, f in [
-        (11.6, 18, -115, "robe_blue", False, 1), (-12, 18, -117, "robe_grey", False, 3), (11, 36, -63, "robe_green", True, 1),
-        (-9.6, 54, -5, "robe_brown", True, 0), (7, 54, -16.6, "robe_white", False, 2), (6, 88, 66, "robe_white", True, 0),
-        (-7, 88, 108, "robe_blue", True, 2), (33.5, 115, 107, "robe_grey", False, 1), (-35, 140, 121, "robe_white", False, 0),
-        (14, 166, 129, "robe_white", True, 2), (4.8, 190, 148, "robe_white", False, 1), (31, 190, 151, "robe_blue", True, 1),
+        (18.8, 18, -160, "robe_blue", False, 1), (-21, 18, -172, "robe_grey", False, 3), (11, 36, -105, "robe_green", True, 1),
+        (-9.6, 54, -14, "robe_brown", True, 0), (6, 88, 66, "robe_white", True, 0),
+        (-7, 88, 108, "robe_blue", True, 2), (56, 115, 123.4, "robe_grey", False, 0), (-35, 140, 121, "robe_white", False, 0),
+        (13, 166, 128, "robe_white", True, 2), (31, 190, 151, "robe_blue", True, 1),
     ]:
         person(g, x, G + e, z, robe, seat, f)
+    # 每座战台上站两个人，相隔十来格，用来比大小。
+    for t in TERRACES:
+        if "arena" in t:
+            cx, cz, _ = t["arena"]
+            person(g, cx, G + t["e"], cz - 6, "robe_blue", False, 0, True)
+            person(g, cx, G + t["e"], cz + 6, "robe_white", False, 2, True)
 
 
 def clouds(g, land):
@@ -1131,7 +1276,7 @@ def clouds(g, land):
 
 def route():
     """登阶路线的脚底坐标，每级一个点。"""
-    points = [(0, G, -254), (0, G, -249), (0, G + 2, -239), (0, G, -229)] + [(0, G, z) for z in range(-224, -160, 4)]
+    points = [(0, G, TOWN - 254), (0, G, TOWN - 249), (0, G + 2, TOWN - 239), (0, G, TOWN - 229)] + [(0, G, TOWN + z) for z in range(-224, -160, 4)]
     marks = []
 
     def go(f):
@@ -1148,23 +1293,24 @@ def route():
         for x, e, z in path:
             points.append((x, G + e, z))
 
-    go(FLIGHTS[0]); mark(1); walk((0, 18, -115))
-    go(FLIGHTS[1]); mark(2); walk((0, 36, -62))
-    go(FLIGHTS[2]); mark(3); walk((0, 54, -11))
-    go(FLIGHTS[3]); mark(4); walk((0, 72, 24), (0, 72, 38))
+    go(FLIGHTS[0]); mark(1); walk((0, 18, -178), (0, 18, -167), (0, 18, -155))
+    go(FLIGHTS[1]); mark(2); walk((0, 36, -104))
+    go(FLIGHTS[2]); mark(3); walk((0, 54, -54), (0, 54, -42), (0, 54, -30), (0, 54, -20))
+    go(FLIGHTS[3]); mark(4); walk((0, 72, 14), (0, 72, 26), (0, 72, 38))
     go(FLIGHTS[4]); mark(5); walk((0, 88, 66), (0, 88, 74), (0, 88, 80), (0, 86.6, 87.5), (0, 88, 95), (0, 88, 104), (0, 88, 110))
-    go(FLIGHTS[5]); mark(6); walk((31, 114, 111), (31, 114, 118))
+    go(FLIGHTS[5]); mark(6); walk((31, 114, 110), (40, 114, 106), (50, 114, 104), (41, 114, 113), (31, 114, 118))
     go(FLIGHTS[6]); mark(7); walk((1, 140, 118), (-2, 140, 115.5), (-18, 140, 115.5), (-21, 140, 118), (-21, 140, 126))
     go(FLIGHTS[7]); mark(8); walk((9, 166, 126), (10, 166, 133))
-    go(FLIGHTS[8]); mark(9); walk((-20, 190, 134), (-20, 190, 140), (-6, 190, 141), (0, 190, 141), (11, 190, 141.5), (20, 190, 149), (31, 190, 150))
+    go(FLIGHTS[8]); mark(9); walk((-20, 190, 134), (-20, 190, 140), (-8, 190, 147), (0, 190, 155), (12, 190, 152), (20, 190, 150), (31, 190, 150))
     walk(*[(32 + i, 191 + i, 150) for i in range(12)])
     return points, marks
 
 
-def build():
+def build(dressed=True):
+    """dressed 为假时不放行人和云海，游戏取用这一份。"""
     g = World("heaven_stair", "通天之阶", (126, FRONT, BACK, 246), 29)
     land = mountain(g)
-    planted = greenery(g, land)
+    greenery(g, land)
     cascade(g)
     for f in FLIGHTS:
         flight(g, f)
@@ -1177,8 +1323,9 @@ def build():
     thunder_terrace(g)
     summit(g)
     sky_stair(g)
-    travellers(g)
-    clouds(g, land)
+    g.planted = plant(g)
+    if dressed:
+        travellers(g)
+        clouds(g, land)
     g.route, g.marks = route()
-    g.planted = planted
     return g
