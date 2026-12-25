@@ -259,7 +259,7 @@ def rain_tree(m):
                         continue
                     tint=(x*5+y*7+z*9)%17
                     m.cell(x,y,z,"leaf" if tint<4 else "pine_tips" if tint in (4,5) else "broadleaf",True)
-    for x,z,top,low in ((.66,4.25,8.15,5.36),(2.07,5.39,8.94,6.44),(6.63,4.54,8.07,6.71)):
+    for x,z,top,low in ((.66,4.25,8,5.36),(2.07,5.39,8,6.44),(6.63,4.54,8,6.71)):
         m.part(x-.045,low,z-.045,x+.045,top,z+.045,"leaf",True)
         for j in range(4):
             y=low+j*(top-low)/4

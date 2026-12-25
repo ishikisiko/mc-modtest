@@ -217,10 +217,14 @@ def creek_lookout():
             brace(m, (zf+side*.2, 5.1), (zf+side*.85, 5.9), .125, "cedar", ("x", x))
     beam(m, (1.75, zf), (10.25, zf), 5.0625, "cedar", .3125)
     beam(m, (1.5, zf), (10.5, zf), 5.875, "cedar", .375)
+    # 梁背垫一条脊檩，挑头上各搁一条檐檩，瓦顶落在三条檩上。
+    m.part(1.5, 6.125, zf-.125, 10.5, 6.375, zf+.125, "cedar")
+    for z in (zf-.625, zf+.5):
+        m.part(1.5, 6.0625, z, 10.5, 6.1875, z+.125, "cedar")
     for i in range(13):
         x = 3.125+i*.53125
         m.part(x, 5.3125, zf-.0625, x+.0625, 5.8125, zf+.0625, "wood_trim")
-    m.part(4.9375, 4.8125, zf+.1875, 7.0625, 5.8125, zf+.3125, "cedar")
+    m.part(4.9375, 4.8125, zf+.125, 7.0625, 5.8125, zf+.3125, "cedar")
     m.part(5.0625, 4.9375, zf+.3125, 6.9375, 5.6875, zf+.375, "paper")
     glyph(m, "望", 5.1875, 4.96875, zf+.375, "black_wood")
     glyph(m, "溪", 6.125, 4.96875, zf+.375, "black_wood")
@@ -337,9 +341,9 @@ def root_cable():
         line(m, (a[0], a[1]+.4375, a[2]), (b[0], b[1]+.4375, b[2]), .125, "rope", .5)
         line(m, (a[0], a[1]-.4375, a[2]), (b[0], b[1]-.4375, b[2]), .0625, "iron", .75)
     for z in (2.5, 7.5):
-        line(m, (13.6, 7.25, z), (15.75, 5.6, z), .0625, "rope", .1)
+        line(m, (13.6, 7.25, z), (15.75, 4.375, z), .0625, "rope", .1)
     for z in (9.5, 14.5):
-        line(m, (1.4, 25.25, z), (.2, 23.7, z), .0625, "rope", .1)
+        line(m, (1.4, 25.25, z), (.2, 22.375, z), .0625, "rope", .1)
     # 绞盘、备用绳盘和站内挂灯。
     for x, y, z in ((15.5, 0, 5.6875), (.5, 18, 11.375)):
         m.part(x-.375, y, z-.25, x+.375, y+.125, z+.25, "cedar")
@@ -347,10 +351,8 @@ def root_cable():
             m.part(x-.125, y+.125, z+dz, x+.125, y+.8125, z+dz+.125, "cedar")
         m.part(x-.1875, y+.5, z-.125, x+.1875, y+.8125, z+.125, "rope")
         m.part(x-.25, y+.59375, z-.3125, x+.25, y+.71875, z-.25, "bronze_pat")
-    lantern(m, 14.5, 2.875, 3.0, .875, "cedar")
-    lantern(m, 14.5, 2.875, 7.0, .875, "cedar")
-    lantern(m, 1.0, 20.875, 10.0, .875, "cedar")
-    lantern(m, 1.0, 20.875, 14.0, .875, "cedar")
+    for x, y, z in ((14.5, 2.875, 2.5), (14.5, 2.875, 7.5), (1.0, 20.875, 9.5), (1.0, 20.875, 14.5)):
+        lantern(m, x, y, z, .875, "cedar")
     for z in (2.5, 7.5):
         for y in (.4375, .875):
             m.part(13.6875, y, z-.0625, 15.3125, y+.125, z+.0625, "cedar")
@@ -496,7 +498,7 @@ def snow_windsock():
         brace(m, (cx+side*.15, 4.5), (cx+side*1.0, 5.2), .125, "wood_trim", ("z", cz))
     for x, length, width, mat, phase in ((1.9375, 2.3, .75, "linen", 0), (3.25, 2.6, .8125, "indigo", 1.3), (5.4375, 2.9, .75, "burgundy", 2.4)):
         m.part(x-.0625, 4.25, cz-.0625, x+.0625, 5.25, cz+.0625, "iron")
-        ribbon(m, x+.0625, 5.125, cz, 1, length, width, mat, phase)
+        ribbon(m, x+.0625, 5.125, cz, 1, length, width, mat, phase, joined=True)
     # 杆顶相风铜乌，尾羽朝风来的一侧张开。
     m.part(cx-.25, 7.0, cz-.25, cx+.25, 7.125, cz+.25, "bronze_pat")
     m.part(cx-.03, 7.125, cz-.03, cx+.03, 7.5, cz+.03, "iron")
@@ -615,6 +617,7 @@ def tidal_nets():
     for a, b in (((7.4375, .6875), (7.4375, 1.375)), ((7.4375, 1.0), (7.4375, 1.0625))):
         m.part(a[0], a[1], 5.8125, b[0]+.0625, b[1], 5.9375, "wood_trim")
     m.part(7.4375, .96875, 5.5, 7.5, 1.03125, 6.25, "wood_trim")
+    m.part(7.25, .9375, 5.8125, 7.4375, 1.0625, 5.9375, "bronze_pat")
     m.barrel(6, .5, 8, "spruce", "iron")
     jar(m, 6.45, 9.25, .5, .22, .5, "fired_clay")
     for k, (r, y) in enumerate(((.3125, .5), (.28, .5625), (.25, .625))):
@@ -673,7 +676,7 @@ def shell_beacon():
         slab(half, round(half*.6*16)/16, y, high, "chalk")
         slab(half-.0625, round(half*.6*16)/16-.0625, high, high+.0625, "light_brick")
         y = high+.0625
-    top = y
+    slab(half, round(half*.6*16)/16, y, 5.4375, "chalk")
     for h, w in ((2.875, .0625), (4.4375, .0625)):
         slab(1.4375+w, .875+w, h, h+.1875, "verdigris")
     # 神龛的拱边，用一圈贝片拼成。
@@ -694,10 +697,10 @@ def shell_beacon():
     for x in (5.25, 7.4375):
         for i, (w, h) in enumerate(((.5, .125), (.4375, .125), (.3125, .125), (.125, .125))):
             m.part(x+.25-w/2, 4.0625-i*.125, 5.5, x+.25+w/2, 4.1875-i*.125, 5.875, "reef_lip" if i % 2 == 0 else "white")
-    # 塔檐与回廊。
-    for k, (half, mat) in enumerate(((1.4375, "light_brick"), (1.6875, "chalk"), (1.875, "verdigris"))):
-        slab(half, round(half*.62*16)/16, top+k*.125-.0625, top+(k+1)*.125-.0625, mat)
+    # 塔檐三道线脚层层挑出，托住回廊石板。
     base = 6.0
+    for k, (half, mat) in enumerate(((1.4375, "light_brick"), (1.6875, "chalk"), (1.875, "verdigris"))):
+        slab(half, round(half*.62*16)/16, base-.5625+k*.125, base-.4375+k*.125, mat)
     m.part(cx-1.9375, base-.1875, cz-1.9375, cx+1.9375, base, cz+1.9375, "chalk")
     for i in range(-3, 4):
         for a in (-1.8125, 1.6875):
@@ -733,6 +736,8 @@ def shell_beacon():
             return None
         return 8.9375+2.125*(1-r)**1.55+.55*max(0, min(u, v)-.45)*max(0, r-.5)*2
     roof(m, (3.5, 1.5), (12, 12), cap, SEA_TILE)
+    # 角柱和每面当中的短柱从圈梁顶到屋面底。
+    bear_roof(m, (*corners, (cx, 3.3125), (cx, 5.6875), (4.8125, cz), (8.1875, cz)), 8.8125, "chalk")
     for i in range(9):
         d = 2.8125-i*.3125
         h = cap(cx+d-.05, cz+d-.05)

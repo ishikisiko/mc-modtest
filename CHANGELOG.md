@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.235.1
+
+- 修好野外小结构里没接实的构件。贝脊引航灯的灯室接上塔身，屋顶由角柱和短柱承住。赭溪望兽台的瓦顶下补了三条檩，匾额贴住横梁。
+- 悬根索台的挂灯改挂在横梁下，拉绳落到瓦面上。雪脊量风标的布幡不再断成几截，雪岭望路塔的匾额加了吊件，潮沟旧网架的绞盘摇柄接上轴，板根雨帘屋的垂叶连到树冠，松台观云亭旁的一块石头落回地面。
+- 通天之阶多备四处山址，山麓群系的边线改成宽窄不一。
+- 以上都随世界生成，已经生成的区块不会变。
+
 ## 0.235.0
 
 - 中州野外新增大型奇观通天之阶，全世界一处，随新世界生成。登阶镇起步，石阶 190 级，沿途五座战台，峰顶离山脚约 190 格。
