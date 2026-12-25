@@ -10,8 +10,14 @@ from .wayside import ridge
 def bough(m, a, b, log="oak_log"):
     """从 a 到 b 用原版原木接一根枝，木纹朝向与原版大橡树的取法一致。"""
     n = max(abs(q-p) for p, q in zip(a, b))
-    for i in range(n+1):
-        x, y, z = [round(p+(q-p)*i/max(1, n)) for p, q in zip(a, b)]
+    spots = [a]
+    for i in range(1, n+1):
+        goal = [round(p+(q-p)*i/n) for p, q in zip(a, b)]
+        # 一次只挪一个方向，相邻两块总是面贴面。
+        for k in (0, 2, 1):
+            if spots[-1][k] != goal[k]:
+                spots.append((*spots[-1][:k], goal[k], *spots[-1][k+1:]))
+    for x, y, z in spots:
         dx, dz = abs(x-a[0]), abs(z-a[2])
         axis = "y" if not max(dx, dz) else "x" if dx >= dz else "z"
         if (x, y, z) not in m.fixed:
@@ -196,7 +202,7 @@ def oak_treehouse():
     ridge(m, mid-.25, .875, mid+.25, 7.625, 11.05, "shake_deep", "shake_rim", "wood_trim")
     for x in (.7, 8.05):
         for i in range(5):
-            m.part(x-.0625, cover(min(x, 8.0), 1+i*1.5)-.4375, .9+i*1.5, x+.0625, cover(min(x, 8.0), 1+i*1.5)-.3125, 1.05+i*1.5, "wood_trim", True)
+            m.part(x-.0625, cover(min(x, 8.0), 1+i*1.5)-.4375, .9+i*1.5, x+.0625, cover(min(x, 8.0), 1+i*1.5)-.1875, 1.05+i*1.5, "wood_trim", True)
     # 檐下木鸮，圆眼对着廊外。
     m.part(4.1875, 9.5625, 6.4375, 4.5625, 10.125, 6.6875, "wood_trim")
     for x in (4.1875, 4.4375):
@@ -215,7 +221,7 @@ def oak_treehouse():
     m.part(2.0, 7.625, 1.90625, 5.0, 7.6875, 2.25, "oak")
     for x, r, h, mat in ((2.3, .13, .32, "slate"), (2.75, .15, .4, "fired_clay"), (3.5, .12, .28, "slate"), (4.5, .14, .36, "fired_clay")):
         jar(m, x, 2.0625, 7.6875, r, h, mat, "linen")
-    lantern(m, mid, 8.0, 4.0, 1.1, "cedar")
+    lantern(m, mid, 8.0, 4.0, 2.75, "cedar")
 
     # 廊台：栏杆、茶座、灯竿，角上一根吊臂往下放篮子。
     for a, b in (((1.125, 6.7), (1.125, 12.375)), ((1.125, 12.375), (7.875, 12.375)), ((7.875, 9.0), (7.875, 12.3)), ((7.875, 8.875), (9.0, 8.875)), ((7.95, 5.625), (9.1, 5.625))):
@@ -246,7 +252,7 @@ def oak_treehouse():
     # 横枝上垂两盏灯和一串木风铃。
     lantern(m, 6.5, 8.6875, 10.5, 1.3125, "cedar")
     lantern(m, 4.5, 9.375, 11.5, 1.625, "cedar")
-    for x, z, high, low in ((13.5, 12.5, 10, 8.5), (14.5, 4.5, 11, 9.4), (12.5, 5.5, 9, 7.7)):
+    for x, z, high, low in ((13.5, 12.5, 10, 8.5), (14.5, 4.5, 11, 9.4), (12.5, 6.5, 9, 7.7)):
         line(m, (x, high, z), (x, low, z), .0625, "rope")
         m.part(x-.09, low-.3125, z-.09, x+.1, low, z+.1, "wood_trim")
         m.part(x-.125, low, z-.125, x+.125, low+.09, z+.125, "cedar")
@@ -400,11 +406,11 @@ def icebound_ferry():
     for i in range(20):
         x = 3.3+i*.25
         for s in (-1, 1):
-            if s > 0 and x > 7.2:
+            if x > 7.2 or s < 0 and x < 4.3:
                 continue
             h = .125+.5*roll(i, s, 5)
             y = arch(x, s*2.0)-.05
-            m.part(x, y-h, cz+s*2.1-.03, x+.0625, y+.1, cz+s*2.1+.04, "ice_edge")
+            m.part(x, y-h, cz+s*1.96-.03, x+.0625, y+.15, cz+s*1.96+.04, "ice_edge")
 
     # 桅杆后仰，破帆冻硬了，横杆上挂着冰凌。
     mast = lambda y: 11.2-.13*(y-1.5)
@@ -456,7 +462,7 @@ def icebound_ferry():
     m.part(12.9, y, cz-.1, 13.05, y+.16, cz+.62, "iron")
 
     # 舱里：灯、货箱和酒坛，前脸冻了一层冰。
-    lantern(m, 6.0, 1.05, cz, 1.0, "cedar")
+    lantern(m, 6.0, 1.05, cz, 1.5, "cedar")
     for x, z, w, h, mat in ((5.9, 5.6, .8, .7, "spruce"), (6.8, 5.65, .7, .55, "oak"), (5.95, 5.7, .6, .5, "oak")):
         y = keel(x)+.25+(.7 if mat == "oak" and w == .6 else 0)
         m.part(x, y, z, x+w, y+h, z+w, mat)
@@ -490,6 +496,8 @@ def icebound_ferry():
         for z, y1 in ((1.4, 1.9), (3.4, 1.35)):
             pole(m, x, z, 0 if z > 2 else 1, y1, .14, "spruce", None, [(y1-.375, .125, "rope")])
             m.part(x-.17, y1, z-.17, x+.17, y1+.09, z+.17, "snow")
+    for x in (4.55, 6.45):
+        stroke(m, [(x, .93, 1.1), (x, .4, 3.7)], .1875, "cedar")
     for i in range(6):
         z = 1.1+i*.44
         if i == 4:
@@ -692,7 +700,7 @@ def salt_caravan():
                        "burgundy" if i in (0, 12) or i == 6 else "dune_fabric" if (i+int(a*3)) % 4 else "linen")
             a = b
         z, y = arch(x+.2, edge(i), sag+.06)
-        if i % 3 != 2:
+        if i % 3 != 2 and i < 11:
             drop = .3+.8*roll(i, 6)
             m.part(x+.06, y-drop, z-.03, x+.3125, y, z+.04, "dune_fabric" if i % 2 else "linen")
 
@@ -733,6 +741,7 @@ def salt_caravan():
         x = 9.65+i*.3125
         y = spine(x)
         m.part(x, y-.125, cz-.11, x+.25, y+.09, cz+.12, "old_bone")
+        m.part(x, y-.06, cz-.06, x+.375, y+.03, cz+.07, "bone_shade")
         up = .16+.46*sin(pi*i/10)**2
         m.part(x+.06, y+.09, cz-.04, x+.1875, y+.09+up, cz+.05, "old_bone")
         m.part(x+.03, y-.06, cz-.2, x+.16, y+.03, cz+.2, "bone_shade")
@@ -758,9 +767,11 @@ def salt_caravan():
             m.part(12.55+k*.05, .72+k*.16, a, 12.95+k*.07, .88+k*.16, b, "old_bone")
         stroke(m, [(12.75, .75, cz+s*.52), (12.4, .28, cz+s*.82)], .1875, "old_bone")
         stroke(m, [(12.4, .16, cz+s*.86), (13.55, .1, cz+s*.98)], .125, "old_bone")
+    stroke(m, [(9.7, 1.25, cz), (9.27, 1.03, cz), (8.85, .3, cz)], .125, "bone_shade")
     for i in range(4):
         m.part(9.2-i*.14, .95-i*.24, cz-.06, 9.34-i*.14, 1.12-i*.24, cz+.07, "bone_shade")
     neck = [(13.1, 1.22, cz), (13.6, .78, cz+.25), (13.95, .42, cz+.8), (13.95, .3, cz+1.45), (13.75, .28, cz+2.0)]
+    stroke(m, neck, .125, "bone_shade")
     path_ = []
     for p, q in zip(neck, neck[1:]):
         n = round(hypot(*(b-a for a, b in zip(p, q)))/.26)
@@ -789,8 +800,8 @@ def salt_caravan():
     stroke(m, [(1.35, 0, 2.3), (.95, 5.3, 1.95)], .1875, "cedar")
     m.part(.85, 4.95, 1.6, 1.05, 5.08, 2.35, "wood_trim")
     m.part(.8, 5.3, 1.8, 1.1, 5.55, 2.1, "bronze_pat")
-    ribbon(m, 1.1, 5.1, 1.95, 1, 3.0, .8, "burgundy", .5, .32)
-    ribbon(m, 1.05, 4.2, 1.95, 1, 1.7, .22, "brass", 1.6, .5)
+    ribbon(m, 1.1, 5.1, 1.95, 1, 3.0, .8, "burgundy", .5, .32, True)
+    ribbon(m, 1.05, 4.2, 1.95, 1, 1.7, .22, "brass", 1.6, .5, True)
     line(m, (1.05, 4.6, 2.05), (2.45, bed(2.45, 4.0)+.7, 4.0), .0625, "rope", .2)
 
     # 盐：从低的一侧往上爬，裹住车底、下轮和骨头。
@@ -814,7 +825,7 @@ def salt_caravan():
         halite(m, x, z, s, "salt_crystal", bed(x, z)+.68)
     for i in range(26):
         x = 2.5+roll(i, 1, 2)*6
-        z, y = z1+.1, bed(x, z1)-.3+.55*roll(i, 4)**1.6
+        z, y = z1+.1, bed(x, z1)-.04+(.1 if 5.3 < x < 8.3 else .5)*roll(i, 4)**1.6
         s = .14+.16*roll(i, 9)
         m.part(x, y, z-.06, x+s, y+s, z+s*.7, "salt_crystal" if i % 4 else "salt_rose")
         m.part(x+s*.6, y-s*.5, z-.06, x+s*1.2, y+s*.1, z+s*.45, "salt_crust")
@@ -978,7 +989,7 @@ def lava_chain_bridge():
             pts.append((x, main(x), zt+(z-zt)*(abs(x-mid)/4.85)**2))
         chain(m, pts, link=.5625, gap=.125, thick=.125)
     for z in (3.75, 6.25):
-        chain(m, [(3.5+i*.45, deck(3.5+i*.45)-.36, z) for i in range(21)], link=.5, gap=.0625)
+        chain(m, [(3.5+i*.45, deck(3.5+i*.45)-.25, z) for i in range(21)], link=.5, gap=.0625)
     # 桥板：旧木板夹着铁板，有几块断了口。
     n = 20
     for i in range(n):
@@ -1086,11 +1097,13 @@ def crystal_shrine():
             if z == zb and struck(x, 2.5, z, .1):
                 continue
             pole(m, x, z, floor_, top if not struck(x, 4.4, z, .1) else 3.1, .2, "lacquer", "void_tile_rim", [(1.6, .09, "bronze_pat")])
-    pole(m, 3.6, 6.2, floor_, top, .18, "lacquer", "void_tile_rim")
+    pole(m, 3.6, 6.2, floor_, top, .2, "lacquer", "void_tile_rim")
     beam(m, (3.1, zf), (10.9, zf), 4.45, "lacquer", .3125)
     beam(m, (3.6, zb-.3), (3.6, zf+.4), 4.45, "lacquer", .3125)
-    beam(m, (10.4, 6.0), (10.4, zf+.4), 4.45, "lacquer", .3125)
-    beam(m, (3.1, zb), (5.2, zb), 4.45, "lacquer", .3125)
+    pole(m, 10.4, 6.2, floor_, top, .2, "lacquer", "void_tile_rim")
+    beam(m, (10.4, 5.2), (10.4, zf+.4), 4.45, "lacquer", .3125)
+    beam(m, (5.6, zb), (5.6, zf), 4.45, "lacquer", .3125)
+    beam(m, (3.1, zb), (6.0, zb), 4.45, "lacquer", .3125)
     m.part(5.75, 4.0, zf-.09, 8.25, 4.45, zf+.09, "lacquer_trim")
     for x in px:
         for dz in (.32,):
@@ -1171,31 +1184,80 @@ def crystal_shrine():
         if d > 1 or e > 1:
             return None
         lift = max(0, e-.55)/.45
-        y = 5.0+2.35*(1-d)**1.3+.62*lift**2*(.35+.65*d)
+        y = 4.7+2.35*(1-d)**1.3+.62*lift**2*(.35+.65*d)
         if d < .3:
-            y = max(y, 5.0+2.35*.7**1.3+.05)
+            y = max(y, 4.7+2.35*.7**1.3+.05)
         return None if struck(x, y, z, .3) or struck(x, y-.5, z, .2) else y
     rows = roof(m, (7-5.25, rz-3.25), (21, 13), cover, ("void_tile", "void_tile_deep", "void_tile_rim"), "x")
     for a, b in ((2.0, 6.2), (9.9, 12.0)):
         x = a
         while x < b-.01:
             e = min(b, x+.5)
-            if not struck((x+e)/2, 7.3, rz, .3):
+            if not struck((x+e)/2, 7.0, rz, .3):
                 up = .5*max(0, abs((x+e)/2-7)/wide-.55)**2/.2
-                m.part(x, 7.0+up, rz-.22, e, 7.42+up, rz+.22, "void_tile_deep")
-                m.part(x, 7.42+up, rz-.14, e, 7.6+up, rz+.14, "void_tile_rim")
+                m.part(x, 6.7+up, rz-.22, e, 7.12+up, rz+.22, "void_tile_deep")
+                m.part(x, 7.12+up, rz-.14, e, 7.3+up, rz+.14, "void_tile_rim")
             x = e
     for x, s in ((2.0, -1), (12.0, 1)):
         for k in range(4):
             a, b = sorted((x-s*.3+s*k*.02, x+s*(.05+k*.06)))
-            m.part(a, 7.4+k*.22, rz-.16+k*.02, b, 7.62+k*.22, rz+.16-k*.02, "void_tile_rim" if k < 3 else "bronze_pat")
+            m.part(a, 7.1+k*.22, rz-.16+k*.02, b, 7.32+k*.22, rz+.16-k*.02, "void_tile_rim" if k < 3 else "bronze_pat")
+
+    def under(x, z):
+        """这一格瓦面的底，檩条和灯绳都顶到这里。"""
+        i, j = floor((x-1.75)/.5), floor((z-2.95)/.5)
+        if (i, j) not in rows:
+            return None
+        return min([rows[i, j]-.3]+[rows[n]-.14 for n in ((i-1, j), (i+1, j), (i, j-1), (i, j+1)) if n in rows])
+
+    def low(x, z, r=.1):
+        found = [under(x, z-r), under(x, z+r)]
+        return None if None in found else min(found)
+    # 梁架：五道檩托着瓦面，檩压在短梁上，短梁由瓜柱立在下面的大梁上。
+    for z in (zb, 5.2, rz, 7.2, zf):
+        for i in range(21):
+            x = 1.75+i*.5
+            u = low(x+.25, z)
+            if u and not struck(x+.25, u, z, .2):
+                m.part(max(x, 1.8), u-.25, z-.125, min(x+.5, 12.2), u+.04, z+.125, "lacquer")
+    for x in (3.6, 5.6, 10.4):
+        u, peak = low(x, 7.2), low(x, rz)
+        if u:
+            for z in (5.2, 7.2):
+                if not struck(x, 5, z, .15):
+                    m.part(x-.16, top, z-.16, x+.16, top+.12, z+.16, "bronze_pat")
+                    m.part(x-.11, top, z-.11, x+.11, u-.2, z+.11, "lacquer")
+            m.part(x-.13, u-.48, 4.95 if not struck(x, u, 5.2, .15) else 5.7, x+.13, u-.24, 7.45, "lacquer")
+        if peak:
+            m.part(x-.11, u-.24 if u else top, rz-.11, x+.11, peak-.2, rz+.11, "lacquer")
+    # 山尖用灰泥封到瓦底，外面压一道顺着屋面走的博风板。
+    for x in (3.6, 10.4):
+        for i in range(18):
+            z = zb+i*.2
+            u = low(x, z+.1, .09)
+            if u and u > top+.05 and not struck(x, (u+top)/2, z+.1, .16):
+                m.part(x-.07, top-.02, z, x+.07, u+.03, z+.2, "winter_plaster")
+    for face, x in ((1.6875, 2.0), (12.1875, 12.0)):
+        for i in range(52):
+            z = rz-3.25+i*.125
+            y = cover(x, z+.0625)
+            if y:
+                m.part(face, y-.44, z, face+.125, y-.04, z+.125, "lacquer")
+        if cover(x, rz):
+            m.part(face-.03, 6.1, rz-.16, face+.155, 6.62, rz+.16, "bronze_pat")
+            m.part(face-.03, 5.92, rz-.08, face+.155, 6.1, rz+.08, "bronze_pat")
+    # 檐下一排飞椽。
+    for i in range(21):
+        x = 2.0+i*.5
+        for z in (3.2, 3.7, 8.7, 9.2):
+            u = under(x, z)
+            if u:
+                m.part(x-.0625, u-.1, z-.25, x+.0625, u+.03, z+.25, "lacquer_trim")
     for x, z in ((2.1, 9.2), (11.9, 9.2)):
-        m.part(x-.03, 5.0, z-.03, x+.03, 5.35, z+.03, "black_iron")
-        m.part(x-.12, 4.72, z-.12, x+.12, 5.0, z+.12, "bronze_pat")
-        m.part(x-.05, 4.6, z-.05, x+.05, 4.72, z+.05, "black_iron")
-    # 露出来的断椽。
-    for x, z, s in ((7.3, 4.2, 1), (6.9, 3.6, 1), (9.9, 4.4, -1), (10.3, 3.9, -1)):
-        line(m, (x, 5.5, z+1.2), (x+s*.25, 5.15, z), .1875, "lacquer")
+        u = under(x, z)
+        m.part(x-.03, u-.35, z-.03, x+.03, u+.03, z+.03, "black_iron")
+        m.part(x-.12, u-.62, z-.12, x+.12, u-.34, z+.12, "bronze_pat")
+        m.part(x-.05, u-.74, z-.05, x+.05, u-.62, z+.05, "black_iron")
 
     # 神像坐在石座上，头和肩已经结了晶。
     sx, sz = 6.9, 5.35
@@ -1246,7 +1308,7 @@ def crystal_shrine():
         disc(m, "xz", x, 9.1, 0, .32, 1.0, 1.14, "straw")
         disc(m, "xz", x, 9.1, .2, .26, 1.14, 1.17, "wood_trim")
     for x in (4.4, 9.5):
-        lantern(m, x, 3.45, zf+.75, 1.3, "black_wood", "warm" if x < 6 else "linen")
+        lantern(m, x, 3.2, zf+.75, under(x, zf+.75)+.03-3.2, "black_wood", "warm" if x < 6 else "linen")
 
     # 台前石灯，一盏立着一盏倒了。
     lx, lz = 3.9, 12.2

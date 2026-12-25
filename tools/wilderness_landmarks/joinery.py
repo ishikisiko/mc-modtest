@@ -224,8 +224,8 @@ def lobes(m, groups, bound, tones, low=0):
                     m.cell(x, y, z, tones[0] if (x*5+y*7+z*9) % 17 > 4 else tones[-1], True)
 
 
-def ribbon(m, x, y, z, direction, length, width, mat, phase=0, drop=.42):
-    """被风吹起的布幡，越往末端越细，边走边起伏。"""
+def ribbon(m, x, y, z, direction, length, width, mat, phase=0, drop=.42, joined=False):
+    """被风吹起的布幡，越往末端越细，边走边起伏。joined 让每一段和上一段的侧面接住。"""
     from math import sin
     steps = round(length/.1875)
     for i in range(steps):
@@ -234,7 +234,8 @@ def ribbon(m, x, y, z, direction, length, width, mat, phase=0, drop=.42):
         dz = sin(i*.55+phase*1.7)*.13*t*2
         w = width*(1-.55*t)
         a, b = sorted((x+direction*i*.1875, x+direction*(i+1)*.1875+direction*PX))
-        m.part(a, y+dy-w, z+dz-PX/2, b, y+dy, z+dz+PX/2, mat)
+        last = sin((i-1)*.55+phase*1.7)*.13*max(0, i-1)/steps*2 if joined else dz
+        m.part(a, y+dy-w, z+min(dz, last)-PX/2, b, y+dy, z+max(dz, last)+PX/2, mat)
 
 
 def jar(m, x, z, y, r, height, mat, lid=None):

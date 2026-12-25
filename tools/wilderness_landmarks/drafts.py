@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from tools.tianheng.components import Output
 
-from . import carve, frontier
+from . import carve, frontier, support
 from .compile import AUTHOR, LANGUAGE, RESOURCE, Site
 
 BUILDERS = {
@@ -28,6 +28,10 @@ def sites(only=()):
 def generate(out, only=()):
     """与正式结构走同一条切片流程，语言文件写到临时副本。"""
     loaded = sites(only)
+    for site in loaded:
+        loose = support.floating(site)
+        if loose:
+            raise ValueError(f"{site.form['name']}有悬空的构件 {loose[:5]}")
     bank = carve.Bank()
     for site in loaded:
         for pos, (profile, _) in site.carved.items():
