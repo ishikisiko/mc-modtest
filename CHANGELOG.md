@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.239.1
+
+- 品质取物器新增「我的境界」。可以调整自己的大小境界，分别选择筑基、结丹、结婴和化神的突破方式与品级，并在应用前查看基础属性。网络协议更新至 128。
+
 ## 0.239.0
 
 - 鼠标停在秘籍、残卷、交易货单或修仙面板的功法上时，可以查看演示、单句简介、耗灵、冷却和研读要求。按住 Shift 查看详细数值。琳琅阁、寻书订购、客卿传法和拍卖支持整行查看，品类寻访可以在付定金前逐本翻看候选秘籍。

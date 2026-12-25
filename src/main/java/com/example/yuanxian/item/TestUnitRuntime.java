@@ -85,7 +85,7 @@ public final class TestUnitRuntime {
     }
 
     public static boolean authorized(ServerPlayer player) {
-        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && QualityPicker.held(player);
+        return QualityPicker.canEdit(player);
     }
 
     private static List<Mob> owned(ServerPlayer player) {

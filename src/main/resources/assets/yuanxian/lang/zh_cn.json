@@ -1427,7 +1427,7 @@
   "tag.item.yuanxian.forging_materials.edge_tempering_sand": "淬锋砂",
   "forging.yuanxian.quality.0": "凡品",
   "item.yuanxian.quality_picker": "品质取物器",
-  "tooltip.yuanxian.quality_picker": "创造栏获取；手持右键可取出模组物品，也可配置和召唤测试单位。",
+  "tooltip.yuanxian.quality_picker": "创造栏获取。手持右键可取物、调整自己的境界和功法，或配置和召唤测试单位。",
   "screen.yuanxian.quality_picker.search": "搜索名称或物品 ID",
   "screen.yuanxian.quality_picker.empty": "没有匹配的物品。",
   "screen.yuanxian.quality_picker.one": "取一个",

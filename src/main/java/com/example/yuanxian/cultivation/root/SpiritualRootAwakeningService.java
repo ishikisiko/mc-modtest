@@ -13,12 +13,18 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 
 public final class SpiritualRootAwakeningService {
     private SpiritualRootAwakeningService() {
     }
 
     public static Outcome awaken(ServerPlayer player) {
+        return awaken(player, UnaryOperator.identity());
+    }
+
+    /** 取物器可在首次觉醒时一并设置境界，灵根、基础吐纳与目标阶段只提交一次。 */
+    public static Outcome awaken(ServerPlayer player, UnaryOperator<CultivationProfile> beforeCommit) {
         Objects.requireNonNull(player, "player");
         CultivationProfile current = CultivationService.getProfile(player);
         if (current.spiritualRoot().isPresent()) {
@@ -51,7 +57,7 @@ public final class SpiritualRootAwakeningService {
                         if (definition == null) return false;
                         replacement = replacement.learnTechnique(id, definition);
                     }
-                    return CultivationService.replaceProfile(player, replacement).success();
+                    return CultivationService.replaceProfile(player, beforeCommit.apply(replacement)).success();
                 });
         return result.success() ? new Outcome(Status.SUCCESS, CultivationService.getProfile(player)) : result;
     }

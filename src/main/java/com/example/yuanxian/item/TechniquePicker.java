@@ -24,7 +24,7 @@ public final class TechniquePicker {
     }
 
     public static void request(ServerPlayer player, TechniquePickerPayload request) {
-        if (!player.isAlive() || player.isRemoved() || player.isSpectator() || !QualityPicker.held(player)) return;
+        if (!QualityPicker.canEdit(player)) return;
         var id = request.technique();
         var definition = ModCultivationRegistries.technique(player.registryAccess(), id).orElse(null);
         if (definition == null || request.action() != TechniquePickerPayload.Action.MASTERY && request.points() != 0) return;

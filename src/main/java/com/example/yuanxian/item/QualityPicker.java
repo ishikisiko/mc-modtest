@@ -25,6 +25,10 @@ public final class QualityPicker {
                 || player.getOffhandItem().is(ModItems.QUALITY_PICKER.get());
     }
 
+    public static boolean canEdit(Player player) {
+        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && held(player);
+    }
+
     public static List<Item> catalogue() {
         return BuiltInRegistries.ITEM.stream()
                 .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("yuanxian"))
