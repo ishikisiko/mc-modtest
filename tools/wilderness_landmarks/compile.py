@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from tools.tianheng.components import Output
 
-from . import carve, pagodas, pavilions, scenery, towers, wayside
+from . import beds, carve, pagodas, pavilions, scenery, towers, wayside
 
 ROOT = Path(__file__).resolve().parents[2]
 AUTHOR = ROOT / "blueprints/wilderness/landmarks"
@@ -53,17 +53,8 @@ class Site:
         self.surface = [[tops.get((x, z), floor) for x in range(m.w)] for z in range(m.d)]
         self.fixed = dict(m.fixed)
         self.marks = dict(m.marks)
-        chest = tuple(treasure["pos"])
-        if "stand" in treasure:
-            # 半格高的地面上垫一块木台或石台，箱子落在整格高度。
-            x, y, z = chest
-            m.part(x, y-.5, z, x+1, y, z+1, treasure["stand"])
-        if treasure["tier"] not in ("common", "rare", "legendary") or treasure["facing"] not in SIDES:
-            raise ValueError(f"宝箱设置无效 {form['id']}")
-        if chest in self.fixed:
-            raise ValueError(f"宝箱与功能方块重叠 {form['id']}")
-        self.fixed[chest] = f"yuanxian:{treasure['tier']}_treasure_chest[facing={treasure['facing']}]"
-        self.marks["treasure"] = list(chest)
+        if treasure:
+            self.place_chest(treasure)
         self.solid, self.carved = carve.split(m)
         clash = sorted(p for p in self.fixed if p in self.solid or p in self.carved)
         if clash:
@@ -82,6 +73,19 @@ class Site:
                       for p, v in m.pools.items() if form["terrain"] == "land" and p not in taken and p not in self.air}
         # 正下方就是房间空气的屋面也要挡水。
         self.dry |= {(x, y+1, z) for x, y, z in self.air}
+
+    def place_chest(self, treasure):
+        chest, key = tuple(treasure["pos"]), self.form["id"]
+        if "stand" in treasure:
+            # 半格高的地面上垫一块木台或石台，箱子落在整格高度。
+            x, y, z = chest
+            self.model.part(x, y-.5, z, x+1, y, z+1, treasure["stand"])
+        if treasure["tier"] not in ("common", "rare", "legendary") or treasure["facing"] not in SIDES:
+            raise ValueError(f"宝箱设置无效 {key}")
+        if chest in self.fixed:
+            raise ValueError(f"宝箱与功能方块重叠 {key}")
+        self.fixed[chest] = f"yuanxian:{treasure['tier']}_treasure_chest[facing={treasure['facing']}]"
+        self.marks["treasure"] = list(chest)
 
     def wet(self, pos):
         """泡在水里的细构件用可含水的版本。"""
@@ -154,6 +158,7 @@ def generate(out, write_language=False):
     names = json.loads((AUTHOR / "materials.json").read_text())
     solids = {role for site in loaded for role in site.solid.values()}
     surfaces, profiles = carve.export(out, bank, solids, LANGUAGE, names, write_language)
+    beds.export(out)
     data = json.dumps({**rules, "forms": forms}, ensure_ascii=False, separators=(",", ":")).encode()
     out.put(RESOURCE, data)
     print(f"十八座野外小结构共用 {profiles} 种细构件，{surfaces} 种表面，{sum(len(f['blocks']) for f in forms)} 格")

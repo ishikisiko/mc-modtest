@@ -1,7 +1,7 @@
 """野外小结构的网页预览：用打包后的方块模型和贴图拼出每座结构。
 
 python3 -m tools.wilderness_landmarks.preview <输出目录> --jar <含本模组其他方块的安装包，或分包目录>
-加 --drafts 时改为预览 drafts.json 里还没进游戏的草案。
+加 --drafts 组名 时改为预览 drafts.json 里还没进游戏的那一组草案。
 """
 import argparse
 import base64
@@ -248,20 +248,25 @@ class Baker:
         return len(self.palette)-1
 
 
-def atlas(textures, size=1024):
+def atlas(textures, size=1024, gap=2):
+    """每张贴图四周多描两像素自己的边，斜着看时不会取到隔壁的图。"""
     sheet = Image.new("RGBA", (size, size))
     x = y = 0
     row, rects = 0, {}
     for key, image in sorted(textures.items(), key=lambda v: (-v[1].height, str(v[0]))):
         w, h = image.size
-        if x+w > size:
+        wide, high = w+2*gap, h+2*gap
+        if x+wide > size:
             x, y, row = 0, y+row, 0
-        if y+h > size:
+        if y+high > size:
             return atlas(textures, size*2)
-        sheet.paste(image, (x, y))
-        rects[key] = x, y, w, h
-        x += w
-        row = max(row, h)
+        for box, scale, at in (((0, 0, 1, h), (gap, h), (0, gap)), ((w-1, 0, w, h), (gap, h), (gap+w, gap)),
+                               ((0, 0, w, 1), (w, gap), (gap, 0)), ((0, h-1, w, h), (w, gap), (gap, gap+h))):
+            sheet.paste(image.crop(box).resize(scale, Image.NEAREST), (x+at[0], y+at[1]))
+        sheet.paste(image, (x+gap, y+gap))
+        rects[key] = x+gap, y+gap, w, h
+        x += wide
+        row = max(row, high)
     return sheet, rects
 
 
@@ -277,7 +282,7 @@ def scene(baker, form, model=None, dry=False):
     if model:
         for pos, role in model.earth.items():
             if pos not in blocks:
-                ground[pos] = "minecraft:" + GROUND.get(role, role)
+                ground[pos] = role if ":" in role else "minecraft:" + GROUND.get(role, role)
         for pos, fluid in model.pools.items():
             if not (dry and form["terrain"] == "land") and pos not in blocks and pos not in ground:
                 ground[pos] = "minecraft:%s[top=%d]" % ("lava" if fluid == "lava" else "water", (pos[0], pos[1]+1, pos[2]) not in model.pools)
@@ -327,7 +332,7 @@ def main():
     parser.add_argument("--jar", type=Path, required=True)
     parser.add_argument("--compiled", type=Path, help="compile --out 的目录；省略时现场生成")
     parser.add_argument("--only", default="")
-    parser.add_argument("--drafts", action="store_true", help="预览草案")
+    parser.add_argument("--drafts", choices=sorted(drafts.catalogue()["groups"]), help="预览一组草案")
     parser.add_argument("--old", type=Path, help="旧版 landmarks.json，用于对比")
     parser.add_argument("--field", type=Path, help="field_check 写出的 field.json，加入实地一栏")
     args = parser.parse_args()
@@ -335,7 +340,7 @@ def main():
     compiled = args.compiled or args.out / "compiled"
     only = set(filter(None, args.only.split(",")))
     if args.drafts:
-        models = {site.form["id"]: site for site in drafts.generate(compiled, only)}
+        models = {site.form["id"]: site for site in drafts.generate(compiled, args.drafts, only)}
     elif not args.compiled:
         landmarks.generate(compiled)
     baker = Baker(Resources(args.jar, compiled))
@@ -343,7 +348,7 @@ def main():
     data = json.loads((compiled / landmarks.RESOURCE).read_text())
     title = "野外小结构"
     if args.drafts:
-        title, forms = drafts.catalogue()["title"], []
+        title, forms = drafts.catalogue()["groups"][args.drafts], []
         for f in data["forms"]:
             site = models[f["id"]]
             row = scene(baker, f, site.model) | {k: site.form[k] for k in ("note", "views", "place", "frame")}

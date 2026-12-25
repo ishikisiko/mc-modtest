@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from tools.tianheng.components import Output
 
-from . import carve, frontier, support
+from . import beds, carve, crossings, frontier, ruins, support
 from .compile import AUTHOR, LANGUAGE, RESOURCE, Site
 
 BUILDERS = {
@@ -14,6 +14,12 @@ BUILDERS = {
     "salt_caravan": frontier.salt_caravan,
     "lava_chain_bridge": frontier.lava_chain_bridge,
     "crystal_shrine": frontier.crystal_shrine,
+    "earth_temple": ruins.earth_temple,
+    "mountain_shrine": ruins.mountain_shrine,
+    "desert_grotto": ruins.desert_grotto,
+    "rooted_hall": ruins.rooted_hall,
+    "covered_bridge": crossings.covered_bridge,
+    "border_stele": crossings.border_stele,
 }
 
 
@@ -21,13 +27,14 @@ def catalogue():
     return json.loads((AUTHOR / "drafts.json").read_text())
 
 
-def sites(only=()):
-    return [Site(form, form["treasure"], BUILDERS[form["id"]]) for form in catalogue()["forms"] if not only or form["id"] in only]
+def sites(group=None, only=()):
+    return [Site(form, form.get("treasure"), BUILDERS[form["id"]]) for form in catalogue()["forms"]
+            if group in (None, form["group"]) and (not only or form["id"] in only)]
 
 
-def generate(out, only=()):
+def generate(out, group=None, only=()):
     """与正式结构走同一条切片流程，语言文件写到临时副本。"""
-    loaded = sites(only)
+    loaded = sites(group, only)
     for site in loaded:
         loose = support.floating(site)
         if loose:
@@ -44,6 +51,7 @@ def generate(out, only=()):
         language = Path(scratch) / LANGUAGE.name
         language.write_text(LANGUAGE.read_text())
         _, profiles = carve.export(out, bank, {r for s in loaded for r in s.solid.values()}, language, names, True)
+    beds.export(out)
     out.put(RESOURCE, json.dumps({"forms": forms}, ensure_ascii=False, separators=(",", ":")).encode())
     print(f"{len(forms)} 座草案，{profiles} 种细构件，{sum(len(f['blocks']) for f in forms)} 格")
     return loaded

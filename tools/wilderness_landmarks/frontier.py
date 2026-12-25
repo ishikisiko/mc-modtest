@@ -24,17 +24,17 @@ def bough(m, a, b, log="oak_log"):
             m.fix(f"{log}[axis={axis}]", x, y, z)
 
 
-def give_way(m):
-    """细构件伸进原版方块的部分裁掉。"""
-    kept = []
+def give_way(m, spare=()):
+    """细构件伸进真实方块的部分裁掉。spare 是留给宝箱的格子。"""
+    kept, held = [], {*m.fixed, *spare}
     for p in m.parts:
         spans = [range(floor(p[i]), ceil(p[i+3])) for i in range(3)]
         cells = [(x, y, z) for x in spans[0] for y in spans[1] for z in spans[2]]
-        if not any(c in m.fixed for c in cells):
+        if not any(c in held for c in cells):
             kept.append(p)
             continue
         for c in cells:
-            if c not in m.fixed:
+            if c not in held:
                 kept.append((*(max(p[i], c[i]) for i in range(3)), *(min(p[i+3], c[i]+1) for i in range(3)), *p[6:]))
     m.parts = kept
 
@@ -210,11 +210,9 @@ def oak_treehouse():
         m.part(x, 9.9375, 6.6875, x+.125, 10.0625, 6.75, "brass")
     m.part(4.34375, 9.8125, 6.6875, 4.40625, 9.9375, 6.75, "black_wood")
 
-    # 屋里：铺盖、矮桌、搁架和一盏灯。
-    m.part(5.5, 6, 2.0625, 7.0625, 6.1875, 4.9375, "straw")
-    m.part(5.5625, 6.1875, 2.125, 7.0, 6.3125, 4.875, "linen")
-    m.part(5.5, 6.25, 3.125, 7.0625, 6.375, 4.9375, "indigo")
-    m.part(5.75, 6.3125, 2.1875, 6.8125, 6.4375, 2.6875, "burgundy")
+    # 屋里：草铺、矮桌、搁架和一盏灯。
+    m.fix("yuanxian:straw_way_bed[facing=north,part=head]", 6, 6, 2)
+    m.fix("yuanxian:straw_way_bed[facing=north,part=foot]", 6, 6, 3, "bed")
     table(m, 2.0, 3.75, 2.9375, 5.0625, 6, "oak", "cedar", .5)
     jar(m, 2.3, 4.1, 6.5, .13, .3, "fired_clay")
     m.part(2.5, 6.5, 4.5, 2.75, 6.5625, 4.8125, "paper")

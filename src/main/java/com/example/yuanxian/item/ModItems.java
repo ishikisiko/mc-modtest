@@ -666,6 +666,7 @@ public final class ModItems {
                         com.example.yuanxian.equipment.EquipmentContent.creative(output);
                         com.example.yuanxian.equipment.immortal.ImmortalEquipmentContent.creative(output);
                         com.example.yuanxian.block.IngotBlockContent.creative(output);
+                        com.example.yuanxian.block.WayBedContent.creative(output);
                         output.accept(SPIRIT_LEAF.get());
                         output.accept(DEW_BLOSSOM.get());
                         output.accept(SUNROOT.get());

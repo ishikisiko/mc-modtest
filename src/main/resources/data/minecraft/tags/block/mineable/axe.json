@@ -21,6 +21,10 @@
     "yuanxian:stripped_ningyuan_log",
     "yuanxian:stripped_ningyuan_wood",
     "yuanxian:drying_rack",
+    "yuanxian:straw_way_bed",
+    "yuanxian:fur_way_bed",
+    "yuanxian:rug_way_bed",
+    "yuanxian:bamboo_way_bed",
     "yuanxian:ningyuan_root"
   ]
 }

@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.235.2
+
+- 新增四种铺位：草铺、毡铺、织毯铺、竹榻。睡下能过夜，醒来回满生命，不改重生点，白天点一下也不会改。
+- 铺位和床一样占两格，挖掉会掉落，放在创造物品栏里，暂时没有合成配方，也还没有放进野外结构。
+- 林溪歇脚棚和背风火塘的柴垛补上了木头之间的空隙，随新世界生成。
+
 ## 0.235.1
 
 - 修好野外小结构里没接实的构件。贝脊引航灯的灯室接上塔身，屋顶由角柱和短柱承住。赭溪望兽台的瓦顶下补了三条檩，匾额贴住横梁。

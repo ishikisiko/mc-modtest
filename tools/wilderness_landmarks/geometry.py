@@ -72,6 +72,12 @@ PALETTE = {
     "salt_crust": ("#e6dfd6", "grain"), "salt_crystal": ("#f4efe9", "crystal"), "salt_rose": ("#dfc3b8", "crystal"),
     "black_iron": ("#43464c", "metal"), "rust": ("#7f5342", "metal"),
     "crystal_dark": ("#54377c", "crystal"), "crystal_face": ("#8a5fbd", "crystal"), "crystal_lit": ("#cba9f2", "crystal"), "crystal_mid": ("#714ba3", "crystal"),
+    "felt": ("#a79f90", "cloth"), "felt_edge": ("#7d6f60", "cloth"), "pelt": ("#ddd5c4", "cloth"),
+    "hide": ("#77593f", "cloth"), "hide_dark": ("#573f2e", "cloth"), "moss_cloth": ("#8aa184", "cloth"),
+    "adobe": ("#a98760", "brick"), "adobe_dark": ("#8d6c4c", "brick"), "rammed": ("#c19a6b", "strata"), "rammed_dark": ("#a67f55", "strata"),
+    "old_plaster": ("#cdc4ad", "stone"), "plaster_stain": ("#b2a58b", "stone"), "desert_sand": ("#dbcfa3", "grain"),
+    "grey_tile": ("#5b6066", "tile"), "grey_tile_deep": ("#474b51", "tile"), "grey_tile_rim": ("#7b8186", "tile"),
+    "faded_red": ("#8c4a3c", "plank"), "faded_trim": ("#6d3a31", "plank"), "weathered": ("#7c6b58", "plank"), "weathered_dark": ("#5b4d40", "plank"),
     "void_tile": ("#4b4760", "tile"), "void_tile_deep": ("#3a374b", "tile"), "void_tile_rim": ("#6f6888", "tile"),
 }
 
@@ -96,6 +102,9 @@ GROUND = {
     "mirror_ice": ("stone", "dirt", "snow_block", ("snow_block", "packed_ice", "snow_block")),
     "salt_mirror": ("sandstone", "smooth_sandstone", "white_terracotta", ("calcite", "calcite", "smooth_sandstone")),
     "ash_ridge": ("basalt", "blackstone", "smooth_basalt", ("tuff", "blackstone", "basalt")),
+    "desert": ("sandstone", "sandstone", "sand", ("sand", "sand", "sand")),
+    "roadside": ("stone", "dirt", "grass_block", ("grass_block", "grass_block", "coarse_dirt")),
+    "rainforest": ("stone", "dirt", "grass_block", ("moss_block", "grass_block", "podzol")),
     "crystal_rift": ("tuff", "smooth_basalt", "tuff", ("smooth_basalt", "calcite", "smooth_basalt")),
 }
 
