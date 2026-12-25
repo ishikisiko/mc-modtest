@@ -1,6 +1,7 @@
 package com.example.yuanxian.mixin;
 
 import com.example.yuanxian.client.cultivation.ClientCultivationState;
+import com.example.yuanxian.client.cultivation.panel.TechniquePreview;
 import com.example.yuanxian.item.ModDataComponents;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -18,7 +19,7 @@ abstract class FtbTechniqueMarkerMixin {
             @At(value = "INVOKE", target = "Ldev/ftb/mods/ftbquests/quest/TeamData;isStarted(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z")
     })
     private boolean yuanxian$learned(@Coerce Object team, @Coerce Object quest, Operation<Boolean> original) {
-        if (quest instanceof FtbQuestIconAccess icon && icon.yuanxian$questTags().contains("yuanxian_technique_atlas")) {
+        if (quest instanceof FtbQuestIconAccess icon && icon.yuanxian$questTags().contains(TechniquePreview.ATLAS_TAG)) {
             var id = icon.yuanxian$questIcon().get(ModDataComponents.TECHNIQUE.get());
             return id != null && ClientCultivationState.latest().map(p -> p.learnedTechniques().containsKey(id)).orElse(false);
         }

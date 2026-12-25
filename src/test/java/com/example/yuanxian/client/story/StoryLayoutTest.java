@@ -10,6 +10,10 @@ class StoryLayoutTest {
         assertTrue(rows.stream().allMatch(line -> line.length() <= 10 && !line.startsWith("，")));
         var bonus = StoryLayout.readingLines("自然回灵 +0.75 点/秒", 12, String::length);
         assertEquals(java.util.List.of("自然回灵", "+0.75 点/秒"), bonus);
+        var requirement = StoryLayout.readingLines("剑术资质 ≥ 100", 8, String::length);
+        assertEquals(java.util.List.of("剑术资质", "≥ 100"), requirement);
+        var damage = StoryLayout.readingLines("两段各 1.25 倍。", 9, String::length);
+        assertEquals(java.util.List.of("两段各", "1.25 倍。"), damage);
     }
 
     @Test void techniqueListAndReadingPaneStaySeparateAndReadableAtEveryGuiScale() {

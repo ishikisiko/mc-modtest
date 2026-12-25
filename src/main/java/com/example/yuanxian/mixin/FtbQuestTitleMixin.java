@@ -1,10 +1,14 @@
 package com.example.yuanxian.mixin;
 
+import com.example.yuanxian.client.combat.TechniqueDemo;
 import com.example.yuanxian.client.cultivation.panel.TechniquePreview;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
@@ -16,16 +20,60 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "dev.ftb.mods.ftbquests.client.gui.quests.ViewQuestPanel", remap = false)
 abstract class FtbQuestTitleMixin {
     @Unique private FtbQuestIconAccess yuanxian$viewed;
+    @Unique private TechniqueDemo yuanxian$demo;
+    @Unique private long yuanxian$started;
+    @Unique private int yuanxian$top;
+    @Unique private int yuanxian$height;
 
-    @Inject(method = "setViewedQuest", at = @At("RETURN"))
+    @Shadow public abstract boolean canEdit();
+
+    @Inject(method = "setViewedQuest", at = @At("HEAD"))
     private void yuanxian$updateTitle(@Coerce Object quest, CallbackInfo ci) {
+        if (quest == yuanxian$viewed) return;
         yuanxian$viewed = quest instanceof FtbQuestIconAccess icon ? icon : null;
+        yuanxian$demo = null;
+        yuanxian$height = 0;
+    }
+
+    // 图鉴没有任务或奖励。FTB 取两个网格高度的较大值排版，在第一个网格为演示留出空间。
+    @ModifyExpressionValue(method = "addWidgets", at = @At(value = "INVOKE", ordinal = 0,
+            target = "Ldev/ftb/mods/ftblibrary/ui/BlankPanel;align(Ldev/ftb/mods/ftblibrary/ui/WidgetLayout;)I"))
+    private int yuanxian$demoSpace(int original) {
+        yuanxian$height = 0;
+        if (yuanxian$viewed == null || !yuanxian$viewed.yuanxian$questTags().contains(TechniquePreview.ATLAS_TAG)
+                || canEdit()) return original;
+        if (yuanxian$demo == null) {
+            yuanxian$demo = TechniquePreview.manualDemo(yuanxian$viewed.yuanxian$questIcon());
+            yuanxian$started = Util.getMillis();
+        }
+        if (yuanxian$demo == null) return original;
+        int grid = Math.max(52, original);
+        yuanxian$height = grid + 21; // 网格上方的栏目标题和下方留白，止于正文分隔线。
+        return grid;
+    }
+
+    @ModifyExpressionValue(method = "drawBackground", at = @At(value = "INVOKE",
+            target = "Ldev/ftb/mods/ftblibrary/ui/BlankPanel;getY()I"))
+    private int yuanxian$bodyTop(int top) {
+        yuanxian$top = top + 1;
+        return top;
     }
 
     @Inject(method = "draw", at = @At("TAIL"))
     private void yuanxian$hoverTitle(GuiGraphics graphics, @Coerce Object theme, int x, int y, int width, int height,
                                     CallbackInfo ci) {
         if (yuanxian$viewed == null) return;
+        if (yuanxian$height > 0 && yuanxian$top >= y && yuanxian$top + yuanxian$height <= y + height) {
+            graphics.pose().pushPose();
+            try {
+                graphics.pose().translate(0, 0, 80);
+                // 保留两侧的章节导航按钮。
+                yuanxian$demo.draw(graphics, x + 16, yuanxian$top, width - 32, yuanxian$height,
+                        (Util.getMillis() - yuanxian$started) / 50.0);
+            } finally {
+                graphics.pose().popPose();
+            }
+        }
         var mc = Minecraft.getInstance();
         var window = mc.getWindow();
         double mx = mc.mouseHandler.xpos() * graphics.guiWidth() / window.getScreenWidth();

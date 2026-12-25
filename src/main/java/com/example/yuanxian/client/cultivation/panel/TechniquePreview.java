@@ -4,6 +4,7 @@ import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.client.combat.TechniqueDemo;
 import com.example.yuanxian.client.cultivation.ClientCultivationState;
 import com.example.yuanxian.client.cultivation.panel.TechniqueReading.Source;
+import com.example.yuanxian.client.story.StoryLayout;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.TechniqueProgress;
@@ -35,6 +36,7 @@ import static com.example.yuanxian.client.cultivation.panel.CultivationInkTheme.
 /** 一次悬停只保留一页排版和一段演示。换页、关闭界面或移开鼠标即释放。 */
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)
 public final class TechniquePreview {
+    public static final String ATLAS_TAG = "yuanxian_technique_atlas";
     private static final int LINE = 12;
     private static final int PAD = 7;
     private static final String QUEST_TECHNIQUE = "yuanxian_technique/";
@@ -70,6 +72,15 @@ public final class TechniquePreview {
         var level = Minecraft.getInstance().level;
         if (questBooks.isEmpty() && level != null && stack.getItem() instanceof TechniqueManualItem)
             questBooks = TechniqueManualItem.technique(stack, level.registryAccess()).map(List::of).orElse(List.of());
+    }
+
+    /** 图鉴打开条目时沿用同一门功法的演示，播放进度和悬浮窗分开。 */
+    public static TechniqueDemo manualDemo(ItemStack stack) {
+        var c = PanelContext.capture(Minecraft.getInstance(), PanelFonts.get());
+        var key = TechniqueManualItem.technique(stack, c.registries()).orElse(null);
+        if (key == null) return null;
+        var learned = c.profile() == null ? null : c.profile().learnedTechniques().get(key);
+        return c.technique(key).map(d -> TechniqueTiles.demo(c, key, d, learned)).orElse(null);
     }
 
     @SubscribeEvent
@@ -192,7 +203,8 @@ public final class TechniquePreview {
         var reading = TechniqueReading.read(c, id, definition, source, comprehension, expanded);
         var rows = new ArrayList<Row>();
         for (var line : reading.lines()) {
-            for (var text : c.font().split(book(line.text()), width - PAD * 2 - 5)) rows.add(new Row(text, line.color()));
+            for (String text : StoryLayout.readingLines(line.text(), width - PAD * 2 - 5, c.font()::width))
+                rows.add(new Row(book(text).getVisualOrderText(), line.color()));
         }
         int fixed = 37 + 20 + (choices.size() > 1 ? LINE : 0);
         int stage = Math.clamp(height / 4, 54, 104);

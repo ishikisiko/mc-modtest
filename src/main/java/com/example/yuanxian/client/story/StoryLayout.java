@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 public final class StoryLayout {
     // Minecraft prefers breaking at spaces, even the space between a quantity and its unit.
     private static final Pattern READING_UNIT = Pattern.compile(
-            "(?:[+−-]?\\d+(?:\\.\\d+)?(?: ?(?:点/秒|秒|点|格|刻|层|段|个|次|%))?|.)[，。、！？；：）】]*");
+            "(?:(?:≥ ?|[+−-])?\\d+(?:\\.\\d+)?(?: ?(?:点/秒|秒|点|格|刻|层|段|个|次|倍|张|%))?|.)[，。、！？；：）】》]*");
     private StoryLayout() { }
     public record Rect(int x, int y, int width, int height) {
         public int right() { return x + width; }
@@ -46,7 +46,7 @@ public final class StoryLayout {
         return Math.max(0, Math.min(requested, Math.max(0, contentHeight - viewportHeight)));
     }
 
-    static List<String> readingLines(String text, int width, ToIntFunction<String> measure) {
+    public static List<String> readingLines(String text, int width, ToIntFunction<String> measure) {
         var lines = new ArrayList<String>();
         for (String paragraph : text.lines().toList()) {
             if (measure.applyAsInt(paragraph) <= width) {

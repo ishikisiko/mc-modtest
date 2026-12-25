@@ -49,7 +49,7 @@ record TechniqueReading(String title, String kind, String status, int statusColo
         if (progress == null || expanded)
             for (String line : requirements) lines.add(new Line(line, INK));
         if (source == Source.FRAGMENT) {
-            lines.add(new Line(c.text("item.yuanxian.technique_fragment.use", TreasureRules.INSTANCE.fragments()), JADE));
+            lines.add(new Line("手持 " + TreasureRules.INSTANCE.fragments() + " 张同名残卷右键合成", JADE));
         } else if (source == Source.MANUAL && progress == null) {
             var use = new ArrayList<String>();
             if (status.color() == JADE) use.add(starter ? "右键学习" : c.text("tooltip.yuanxian.manual.use"));
@@ -92,7 +92,8 @@ record TechniqueReading(String title, String kind, String status, int statusColo
     static void traits(List<Line> lines, ResourceLocation id) {
         var traits = TechniqueTraits.of(id);
         if (traits.isEmpty()) return;
-        lines.add(new Line(String.join(" · ", traits.stream().map(t -> t.role() + t.label()).toList()), JADE));
+        lines.add(new Line(String.join(" · ", traits.stream().map(t ->
+                (t.role().equals("读取") ? "需要" : t.role()) + t.label()).toList()), JADE));
         var rules = TechniqueTraits.heartLinks();
         var attack = rules.attack().get(id);
         if (attack != null) {
