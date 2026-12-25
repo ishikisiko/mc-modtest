@@ -71,29 +71,37 @@ def mesh_fragments(mesh,grid):
             if not yes and start is not None:
                 yield [ix/grid,low,start/grid,(ix+1)/grid,high,iz/grid];start=None
 
-def add_box(cells,b,role,uv=None):
+def artwork_uv(axis, low, high, start, end):
+    """题匾和舆图按落地方块的同一套像素边界配准，整幅图不跨入相邻纹理。"""
+    u0 = 16 * (start[0] - low[0]) / (high[0] - low[0])
+    u1 = 16 * (end[0] - low[0]) / (high[0] - low[0])
+    if axis == 'z':
+        v0 = 16 * (high[1] - end[1]) / (high[1] - low[1])
+        v1 = 16 * (high[1] - start[1]) / (high[1] - low[1])
+    else:
+        v0 = 16 * (start[2] - low[2]) / (high[2] - low[2])
+        v1 = 16 * (end[2] - low[2]) / (high[2] - low[2])
+    uv = (u0, v0, u1, v1)
+    north = (16-u1, v0, 16-u0, v1) if axis == 'z' else uv
+    return tuple(round(value, 5) for value in uv * 4 + north + uv)
+
+
+def add_box(cells,b,role,art_axis=None):
     lo=[round(b[i]*16) for i in range(3)];hi=[max(lo[i]+1,round(b[i+3]*16)) for i in range(3)]
+    if art_axis:
+        art_low, art_high = tuple(lo), tuple(hi)
     lo[0]=max(0,lo[0]);lo[1]=max(-16,lo[1]);lo[2]=max(0,lo[2]);hi[0]=min(SITE_SIZE[0]*16,hi[0]);hi[2]=min(SITE_SIZE[1]*16,hi[2])
     if any(lo[i]>=hi[i] for i in range(3)):return
     for y in range(lo[1]//16,(hi[1]+15)//16):
         for z in range(lo[2]//16,(hi[2]+15)//16):
             for x in range(lo[0]//16,(hi[0]+15)//16):
                 off=(x*16,y*16,z*16);a=tuple(max(0,lo[i]-off[i]) for i in range(3));b=tuple(min(16,hi[i]-off[i]) for i in range(3));p=a+b+(role,)
-                if uv:
-                    uvdata=[]
-                    for face in ('west','east','down','up','north','south'):
-                        global_lo=[off[i]+a[i] for i in range(3)];global_hi=[off[i]+b[i] for i in range(3)]
-                        if uv['axis']=='z':
-                            u0=(global_lo[0]-uv['lo'][0])/(uv['hi'][0]-uv['lo'][0])*16;u1=(global_hi[0]-uv['lo'][0])/(uv['hi'][0]-uv['lo'][0])*16
-                            v0=(uv['hi'][1]-global_hi[1])/(uv['hi'][1]-uv['lo'][1])*16;v1=(uv['hi'][1]-global_lo[1])/(uv['hi'][1]-uv['lo'][1])*16
-                            if face=='north':u0,u1=16-u1,16-u0
-                        else:
-                            u0=(global_lo[0]-uv['lo'][0])/(uv['hi'][0]-uv['lo'][0])*16;u1=(global_hi[0]-uv['lo'][0])/(uv['hi'][0]-uv['lo'][0])*16
-                            v0=(global_lo[2]-uv['lo'][2])/(uv['hi'][2]-uv['lo'][2])*16;v1=(global_hi[2]-uv['lo'][2])/(uv['hi'][2]-uv['lo'][2])*16
-                        uvdata.extend(round(n,5) for n in (u0,v0,u1,v1))
-                    p+=tuple(uvdata)
+                if art_axis:
+                    start = [off[i]+a[i] for i in range(3)]
+                    end = [off[i]+b[i] for i in range(3)]
+                    p += artwork_uv(art_axis, art_low, art_high, start, end)
                 key=x,y+1,z
-                if p[:6]==FULL and not uv:cells[key]=[p]
+                if p[:6]==FULL and not art_axis:cells[key]=[p]
                 else:cells[key].append(p)
 
 def carve_openings(raw,openings):
@@ -182,10 +190,12 @@ def compile_components():
     special={}
     for i,s in enumerate(scene['signs']):
         x,y,z=s['p'];w,h=s['size'];b=[x-w/2,y-h/2,z-.035,x+w/2,y+h/2,z+.035];role='plaque_'+str(i)
-        special[role]=dict(kind='plaque',text=s['text'],size=[w,h]);add_box(raw,b,role,dict(axis='z',lo=[v*16 for v in b[:3]],hi=[v*16 for v in b[3:]]))
+        special[role]=dict(kind='plaque',text=s['text'],size=[w,h])
+        add_box(raw, b, role, art_axis='z')
     for i,m in enumerate(scene['maps']):
         x,y,z=m['p'];w,d=m['size'];b=[x-w/2,y-.015,z-d/2,x+w/2,y+.015,z+d/2];role='map_'+str(i)
-        special[role]=dict(kind='map',map=m['kind']);add_box(raw,b,role,dict(axis='y',lo=[v*16 for v in b[:3]],hi=[v*16 for v in b[3:]]))
+        special[role]=dict(kind='map',map=m['kind'])
+        add_box(raw, b, role, art_axis='y')
     carve_openings(raw,access.get('openings',[]))
     # 室内木地板覆盖同一高度的底层草面，防止重叠材质改变完成面。
     for position,pieces in raw.items():

@@ -82,17 +82,16 @@ class Catalog:
     def texture(self, name):
         return self.textures.setdefault(name, len(self.textures))
 
-    def model(self, boxes, palette, lettering):
+    def model(self, boxes, palette, lettering, particle):
         # 整面默认沿用方块坐标。只有跨格图案、裁过的底面和旋转的柜顶需要单独记 UV。
         parts = []
-        particle = palette[boxes[0][6]]['texture'] if boxes else self.books['textures'][0]
-        if particle in lettering:
-            particle = lettering[particle]['texture']
         for bounds, role, faces in exposed(boxes, palette):
             spec = palette[role]
             masks = defaultdict(int)
             for side, (uv, _) in faces.items():
                 texture, uv, rotation = finish(spec, side, uv, lettering)
+                if particle is None:
+                    particle = texture
                 custom = (*uv, rotation) if rotation or uv != default_uv(bounds, side) else ()
                 key = (self.texture(texture), spec['layer'], spec.get('light', 0), *custom)
                 skin = self.finishes.setdefault(key, len(self.finishes))
@@ -100,20 +99,22 @@ class Catalog:
             for skin, mask in masks.items():
                 base = self.bases.setdefault((self.box(bounds), mask), len(self.bases))
                 parts.extend((base, skin))
+        if particle is None:
+            raise ValueError('构件缺少可取样的破坏粒子材质')
         key = (self.texture(particle), *parts)
         return self.models.setdefault(key, len(self.models))
 
-    def profile(self, profile, palette, lettering, mesh):
+    def profile(self, profile, palette, lettering, mesh, family):
         if mesh:
             # 独立高精度家具只在这里登记物理体积；网格仍在客户端陈设目录。
             profile['boxes'] = self.volume(profile['boxes'])
         else:
-            self.appearance(profile, palette, lettering)
+            self.appearance(profile, palette, lettering, family)
         for name in ('collision', 'occlusion'):
             profile[name] = self.volume(profile[name])
         profile['translucent'] = {key: self.volume(boxes) for key, boxes in profile['translucent'].items()}
 
-    def appearance(self, profile, palette, lettering):
+    def appearance(self, profile, palette, lettering, family):
         pieces, rows = [], []
         for b in profile['boxes']:
             if b[6] == self.books['marker_role']:
@@ -124,7 +125,11 @@ class Catalog:
             raise ValueError('构件缺少体积')
         if rows:
             profile['books'] = rows
-        profile['model'] = self.model(pieces, palette, lettering)
+        # 街坊的柜体、窗棂常有整块被包住的内衬，破坏粒子沿用第一个外露面的材质。
+        particle = None
+        if family != 'quarters':
+            particle = palette[pieces[0][6]]['texture'] if pieces else self.books['textures'][0]
+        profile['model'] = self.model(pieces, palette, lettering, particle)
         profile['boxes'] = self.volume(profile.pop('outline', pieces))
 
     def add(self, name, raw):
@@ -141,7 +146,7 @@ class Catalog:
             for spec in palette.values():
                 spec['opaque'] = spec['layer'] == 'solid'
             for profile in bank['profiles']:
-                self.profile(profile, palette, lettering, bank.get("mesh"))
+                self.profile(profile, palette, lettering, bank.get("mesh"), name)
         self.families[name] = family
 
     def data(self):

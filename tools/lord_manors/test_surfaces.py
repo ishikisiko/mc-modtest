@@ -1,8 +1,10 @@
 import unittest
+from collections import defaultdict
 
 from tools.lord_manors.check_models import audit_model,model_layers
 from tools.lord_manors.generate import model
 from tools.lord_manors.surfaces import FACES,cropped_uv
+from tools.qianji.components import add_box
 
 
 DEFS={role:{'id':'manor_test_'+role,'role':role,'opaque':role!='window'}
@@ -81,6 +83,18 @@ class SurfaceTest(unittest.TestCase):
         result=self.build(profile)
         north=[f['uv'] for e in result['elements'] for name,f in e['faces'].items() if name=='north' and f['texture']=='#plaque_0']
         self.assertEqual([[2,3,10,9]],north)
+
+    def test_fractional_artwork_stays_inside_one_sprite_and_meets_at_block_seams(self):
+        for axis in ("z", "y"):
+            cells = defaultdict(list)
+            add_box(cells, [0.12, 0.23, 0.29, 1.87, 0.91, 0.87], "art", art_axis=axis)
+            left, right = (cells[x, 1, 0][0][7:] for x in (0, 1))
+            self.assertTrue(all(0 <= n <= 16 for n in left + right))
+            self.assertEqual((0, 0, 8, 16), left[:4])
+            self.assertEqual((8, 0, 16, 16), right[:4])
+            if axis == "z":
+                self.assertEqual(right[:4], left[16:20])
+                self.assertEqual(left[:4], right[16:20])
 
 
 if __name__=='__main__':unittest.main()
