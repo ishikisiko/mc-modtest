@@ -10,16 +10,15 @@ import java.util.zip.GZIPInputStream;
 /** 当前构建的共享几何与原始资源；不依赖客户端，也不保存世界状态。 */
 public final class PackedResourceStore implements AutoCloseable {
     public static final String ROOT="yuanxian_packed/";
-    private static final int SCHEMA = 2;
+    private static final int SCHEMA = 3;
     private static final Set<String> BINARY = Set.of("bytes", "mesh_parts", "mesh", "city_rows");
     @FunctionalInterface public interface Source { InputStream open(String path) throws IOException; }
     public record Entry(String path,int group,int index,String sha256,int bytes) { }
     private record Chunk(String path,String codec,int bytes,String sha256,int count) { }
-    private record Group(int bytes,JsonArray json,List<byte[]> binary) { }
+    private record Group(int bytes,List<byte[]> binary) { }
     private final Source source;
     private final Map<String,Entry> entries;
     private final List<Chunk> chunks;
-    private final List<int[]> templates;
     private final int maxFile,maxGroup,cacheBudget,cacheGroups;
     private final Map<Integer,Group> cache=new LinkedHashMap<>(16,.75f,true);
     private int cachedBytes;
@@ -50,17 +49,11 @@ public final class PackedResourceStore implements AutoCloseable {
             JsonArray a=array(row,5);String path=a.get(0).getAsString(),codec=a.get(1).getAsString();
             int bytes=number(a.get(2)),count=number(a.get(4));String sha=a.get(3).getAsString();
             if(!validPath(path)||!path.startsWith(ROOT)||!path.endsWith(".gz")||!groupPaths.add(path)
-                    ||(!BINARY.contains(codec) && !codec.equals("models") && !codec.equals("templates"))||bytes<1||bytes>maxGroup||count<1||count>4096||!validHash(sha))
+                    ||!BINARY.contains(codec)||bytes<1||bytes>maxGroup||count<1||count>4096||!validHash(sha))
                 throw new IOException("共享资源分组记录错误："+path);
             groups.add(new Chunk(path,codec,bytes,sha,count));
         }
         chunks=List.copyOf(groups);
-        List<int[]> geometry=new ArrayList<>();
-        for(JsonElement row:manifest.getAsJsonArray("templates")){
-            JsonArray a=array(row,2);int group=number(a.get(0)),index=number(a.get(1));
-            requireRecord(group,index,"templates");geometry.add(new int[]{group,index});
-        }
-        templates=List.copyOf(geometry);
         Map<String,Entry> files=new LinkedHashMap<>();
         for(JsonElement row:manifest.getAsJsonArray("entries")){
             JsonArray a=array(row,5);String path=a.get(0).getAsString(),sha=a.get(3).getAsString();
@@ -69,7 +62,7 @@ public final class PackedResourceStore implements AutoCloseable {
                     ||bytes<0||bytes>maxFile||!validHash(sha)||group<0||group>=chunks.size())throw new IOException("共享资源路径或大小错误："+path);
             requireRecord(group,index,chunks.get(group).codec);
             String codec = chunks.get(group).codec;
-            if(codec.equals("templates") || codec.equals("mesh_parts") || (codec.equals("city_rows") && index == 0)
+            if(codec.equals("mesh_parts") || (codec.equals("city_rows") && index == 0)
                     ||files.putIfAbsent(path,new Entry(path,group,index,sha,bytes))!=null
                     ||files.size()>positive(limits,"max_entries"))throw new IOException("共享资源重复或数量越界："+path);
         }
@@ -81,29 +74,13 @@ public final class PackedResourceStore implements AutoCloseable {
         if(!validPath(path))throw new IOException("非法共享资源路径："+path);
         Entry entry=entries.get(path);if(entry==null)return null;
         Group group=group(entry.group);byte[] value;
-        if (group.binary != null) {
-            byte[] record = group.binary.get(entry.index);
-            value = switch (chunks.get(entry.group).codec) {
-                case "mesh" -> SharedObj.restore(record, entry.bytes, this::meshPart);
-                case "city_rows" -> CapitalTileRows.restore(group.binary.getFirst(), record, entry.bytes, maxGroup, entry.sha256);
-                case "bytes" -> record;
-                default -> throw new IOException("内部资源分量没有逻辑路径");
-            };
-        }
-        else{
-            JsonArray recipe=array(group.json.get(entry.index),2);int template=number(recipe.get(0));
-            if(template<0||template>=templates.size())throw new IOException("几何模板编号越界："+path);
-            int[] location=templates.get(template);JsonArray constants=group(location[0]).json.get(location[1]).getAsJsonArray();
-            JsonArray parameters=recipe.get(1).getAsJsonArray();
-            if(constants.size()!=parameters.size()+1)throw new IOException("几何模板参数数量不符："+path);
-            ByteArrayOutputStream out=new ByteArrayOutputStream(Math.min(entry.bytes,maxFile));
-            for(int i=0;i<constants.size();i++){
-                out.write(constants.get(i).getAsString().getBytes(StandardCharsets.UTF_8));
-                if(i<parameters.size())out.write(parameters.get(i).getAsString().getBytes(StandardCharsets.UTF_8));
-                if(out.size()>maxFile)throw new IOException("恢复模型超过大小限制："+path);
-            }
-            value=out.toByteArray();
-        }
+        byte[] record = group.binary.get(entry.index);
+        value = switch (chunks.get(entry.group).codec) {
+            case "mesh" -> SharedObj.restore(record, entry.bytes, this::meshPart);
+            case "city_rows" -> CapitalTileRows.restore(group.binary.getFirst(), record, entry.bytes, maxGroup, entry.sha256);
+            case "bytes" -> record;
+            default -> throw new IOException("内部资源分量没有逻辑路径");
+        };
         if(value.length!=entry.bytes||!sha(value).equals(entry.sha256))throw new IOException("共享资源恢复摘要不符："+path);
         return new ByteArrayInputStream(value);
     }
@@ -120,24 +97,16 @@ public final class PackedResourceStore implements AutoCloseable {
         try(var gzip=new GZIPInputStream(new ByteArrayInputStream(packed))){
             raw=gzip.readNBytes(chunk.bytes+1);if(raw.length!=chunk.bytes)throw new IOException("共享资源分组解压大小错误："+chunk.path);
         }
-        if(BINARY.contains(chunk.codec)){
-            List<byte[]> values=new ArrayList<>();
-            try(var in=new DataInputStream(new ByteArrayInputStream(raw))){
-                if(in.readInt()!=0x4d565242||in.readUnsignedByte()!=1||in.readInt()!=chunk.count)throw new IOException("共享资源二进制头错误");
-                for(int i=0;i<chunk.count;i++){
-                    int bytes=in.readInt();if(bytes<0||bytes>maxFile||bytes>in.available())throw new IOException("共享资源二进制长度越界");
-                    values.add(in.readNBytes(bytes));
-                }
-                if(in.read()!=-1)throw new IOException("共享资源二进制存在尾部数据");
+        List<byte[]> values=new ArrayList<>();
+        try(var in=new DataInputStream(new ByteArrayInputStream(raw))){
+            if(in.readInt()!=0x4d565242||in.readUnsignedByte()!=1||in.readInt()!=chunk.count)throw new IOException("共享资源二进制头错误");
+            for(int i=0;i<chunk.count;i++){
+                int bytes=in.readInt();if(bytes<0||bytes>maxFile||bytes>in.available())throw new IOException("共享资源二进制长度越界");
+                values.add(in.readNBytes(bytes));
             }
-            found=new Group(raw.length,null,List.copyOf(values));
-        }else{
-            JsonArray json;
-            try{json=JsonParser.parseString(new String(raw,StandardCharsets.UTF_8)).getAsJsonArray();}
-            catch(RuntimeException error){throw new IOException("共享资源JSON格式错误："+chunk.path,error);}
-            if(json.size()!=chunk.count)throw new IOException("共享资源JSON记录数量错误");
-            found=new Group(raw.length,json,null);
+            if(in.read()!=-1)throw new IOException("共享资源二进制存在尾部数据");
         }
+        found=new Group(raw.length,List.copyOf(values));
         if(found.bytes<=cacheBudget){
             cache.put(id,found);cachedBytes+=found.bytes;
             while(cachedBytes>cacheBudget||cache.size()>cacheGroups){

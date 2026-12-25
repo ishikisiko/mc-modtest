@@ -112,20 +112,25 @@ class Scene:
 
  def roof(self,x,y,z,w,d,kind='xieshan',rise=6,over=2.5,inner=None):
   # 同一材质族保留不同屋顶形制；瓦面使用带竖向搭接的阶梯构造。
-  step=1.;left=x-over;front=z-over;W=w+2*over;D=d+2*over;cx=x+w/2;cz=z+d/2
-  nx=math.ceil(W/step);nz=math.ceil(D/step);dx=W/nx;dz=D/nz
+  # 檐口向外取整，瓦垄固定为一格。整排瓦共用同一个横截面。
+  left=math.floor(x-over+.3)
+  front=math.floor(z-over+.3)
+  nx=max(2,math.ceil(x+w+over-.3)-left)
+  nz=max(2,math.ceil(z+d+over-.3)-front)
+  y=round(y*4)/4
+  cx,cz=left+nx/2,front+nz/2
   hx=w*.15 if kind=='xieshan' else 0
   grid=[]
   for iz in range(nz):
-   row=[];zz=front+(iz+.5)*dz;uz=abs(zz-cz)/(D/2)
+   row=[];zz=front+iz+.5;uz=abs(zz-cz)/(nz/2)
    for ix in range(nx):
-    xx=left+(ix+.5)*dx;ux=abs(xx-cx)/(W/2)
+    xx=left+ix+.5;ux=abs(xx-cx)/(nx/2)
     if inner and inner[0]<=xx<=inner[0]+inner[2] and inner[1]<=zz<=inner[1]+inner[3]:row.append(None);continue
     hz=rise*(1-uz)**1.55
     if kind=='hip' or kind=='ring':h=min(hz,rise*(1-ux)**1.55)
-    elif kind=='lean':h=rise*((zz-front)/D)**1.5
+    elif kind=='lean':h=rise*((zz-front)/nz)**1.5
     elif kind=='xieshan' and abs(xx-cx)>w/2-hx:
-     u=(abs(xx-cx)-(w/2-hx))/(over+hx);h=min(hz,rise*.4*(1-u)**1.5)
+     u=(abs(xx-cx)-(w/2-hx))/(over+hx);h=min(hz,rise*.4*max(0,1-u)**1.5)
     else:h=hz
     edge_up=.55*max(0,(uz-.82)/.18)**2
     corner_up=1.2*max(0,(ux-.75)/.25)**2*max(0,(uz-.7)/.3)**2
@@ -146,40 +151,52 @@ class Scene:
      if 0<=j<nz:
       neighbor.extend(grid[j][k][0] for k in range(a,b) if grid[j][k] is not None)
     low=min(neighbor)-.35
-    self.box(left+a*dx,y+low,front+iz*dz,(b-a)*dx,h-low+.35,dz+.035,mat,'roof')
+    self.box(left+a,y+low,front+iz,b-a,h-low+.35,1,mat,'roof')
   # 檐口的木基层、椽尾和瓦当跟随曲线，瓦面之外仍能读出承托构造。
   rich=self.part in ('gate','hall','core','envoy')
   for iz,sign in [(0,-1),(nz-1,1)]:
-   zz=front if sign<0 else front+D
+   zz=front if sign<0 else front+nz
    for ix in range(0,nx,2):
     v=grid[iz][ix]
     if v is None:continue
-    hh=v[0];xx=left+(ix+.4)*dx
-    self.box(xx,y+hh-.46,zz-.22,1.55,.22,.45,'wood_dark','roof')
+    hh=v[0];xx=left+ix+.4
+    self.box(xx,y+hh-.46,zz-.22,min(1.55,left+nx-xx),.22,.45,'wood_dark','roof')
     self.beam([xx+.3,y+hh-.23,zz+sign*.3],[xx+.3,y+hh+.05,zz-sign*1.5],.2,.24,'wood','roof')
     if rich:
      self.box(xx+.05,y+hh+.1,zz+sign*.08,.6,.22,.2,'tile_dark','roof')
      self.box(xx+.22,y+hh+.06,zz+sign*.16,.25,.14,.15,'bronze_dark','roof')
   if kind in ('xieshan','gable'):
-   end=x+hx if kind=='xieshan' else x
-   # 屋顶端部有完整山墙与木构收边。
-   for xx in [end,x+w-hx-.4 if kind=='xieshan' else x+w-.4]:
+   # 山墙按主坡的实际列边界收口，外露一像素，避免瓦片切碎山花。
+   if kind=='xieshan':
+    columns=[ix for ix in range(nx) if abs(left+ix+.5-cx)<=w/2-hx]
+    start,end=left+columns[0],left+columns[-1]+1
+   else:
+    start,end=round(x),round(x+w)
+   for xx in [start-1/16,end-.4]:
     for iz in range(nz):
-     zz=front+(iz+.5)*dz;uz=abs(zz-cz)/(D/2);hh=rise*(1-uz)**1.55
-     lower=rise*.4 if kind=='xieshan' else 0
-     if hh>lower+.2:self.box(xx,y+lower,front+iz*dz,.4,hh-lower,dz,'plaster','roof')
+     hh=grid[iz][nx//2][0]
+     lower=round(rise*.4*4)/4 if kind=='xieshan' else 0
+     if hh>lower+.2:self.box(xx,y+lower,front+iz,.4+1/16,hh-lower,1,'plaster','roof')
     self.beam([xx+.15,y+rise*.42,cz-d*.22],[xx+.15,y+rise-.2,cz],.28,.35,'wood_dark','roof')
     self.beam([xx+.15,y+rise-.2,cz],[xx+.15,y+rise*.42,cz+d*.22],.28,.35,'wood_dark','roof')
-   rlen=w-2*hx
-   self.box(x+hx-.7,y+rise+.25,cz-.45,rlen+1.4,.5,.9,'tile_dark','roof')
-   self.box(x+hx-.9,y+rise+.7,cz-.18,rlen+1.8,.22,.36,'bronze_dark','roof')
+   # 偶数排时最高一排的中心离屋脊半格，脊座下沿仍要搭住瓦面。
+   bottom=min(rise+.25,grid[nz//2][nx//2][0]+.25)
+   self.box(start-.7,y+bottom,cz-.45,end-start+1.4,rise+.75-bottom,.9,'tile_dark','roof')
+   self.box(start-.9,y+rise+.7,cz-.18,end-start+1.8,.22,.36,'bronze_dark','roof')
    if self.part in ('core','hall','gate'):
-    for xx,sign in [(x+hx,-1),(x+w-hx,1)]:
+    for xx,sign in [(start,-1),(end,1)]:
      for i in range(3):self.box(xx+sign*(.35+i*.4)-.3,y+rise+.85+i*.45,cz-.3,.6,.55,.6,'bronze','roof')
    else:
-    for xx in [x+hx-.3,x+w-hx-.3]:self.box(xx,y+rise+.5,cz-.4,.6,.65,.8,'tile_dark','roof')
+    for xx in [start-.3,end-.3]:self.box(xx,y+rise+.5,cz-.4,.6,.65,.8,'tile_dark','roof')
   elif kind=='hip' and not inner:
-   self.box(cx-w*.18,y+rise+.4,cz-.4,w*.36,.5,.8,'tile_dark','roof')
+   peak=max(tile[0] for row in grid for tile in row)
+   top=[(ix,iz) for iz,row in enumerate(grid) for ix,tile in enumerate(row) if tile[0]==peak]
+   x0,x1=min(p[0] for p in top),max(p[0] for p in top)+1
+   z0,z1=min(p[1] for p in top),max(p[1] for p in top)+1
+   if x1-x0>=z1-z0:
+    self.box(left+x0-.5,y+peak-.05,cz-.375,x1-x0+1,.5,.75,'tile_dark','roof')
+   else:
+    self.box(cx-.375,y+peak-.05,front+z0-.5,.75,.5,z1-z0+1,'tile_dark','roof')
 
  def front_module(self,origin_x,origin_z,angle,fn):
   start=len(self.boxes);ms=len(self.meshes);sg=len(self.signs);li=len(self.lamps);bc=len(self.bookcases);fn()
@@ -220,17 +237,18 @@ class Scene:
    for xx in [cx-rw/2,cx+rw/2]:self.box(xx,cy-rh/2,z-.07,.1,rh,.18,'bronze_dark','window')
 
  def facade(self,length,y,h,profile='public',entry=False,rich=False,bays=None):
-  bays=bays or max(3,round(length/6));bays+=1 if bays%2==0 else 0;bay=length/bays
+  bays=bays or max(3,round(length/6));bays+=1 if bays%2==0 else 0
+  # 用相邻两根柱的实际间距排窗。余数分摊给各开间，入口仍在中间。
+  posts=[round(i*length/bays) for i in range(bays+1)]
   colw=1 if rich else .65
-  for i in range(bays+1):
-   px=i*bay
+  for px in posts:
    self.column(px,y,0,h,colw,rich)
    self.dougong(px,y+h-.5,0,.9 if rich else .65,style=self.part)
-  for i in range(bays):
-   a=i*bay+colw/2+.12;ww=bay-colw-.24;mid=entry and i==bays//2
+  for i,(left,right) in enumerate(zip(posts,posts[1:])):
+   a=left+colw/2+.12;ww=right-left-colw-.24;mid=entry and i==bays//2
    if profile=='open':
     if not mid and i%2==0:
-     self.beam([i*bay,y+h-2,0],[i*bay+1.8,y+h-.2,0],.25,.4,'wood','frame')
+     self.beam([left,y+h-2,0],[left+1.8,y+h-.2,0],.25,.4,'wood','frame')
     continue
    if mid:
     dh=min(h-1.5,9 if rich else 5.3)
@@ -270,6 +288,9 @@ class Scene:
   if rich:self.box(-.6,y+h+.15,-.6,length+1.2,.2,1.2,'bronze_dark','frame')
 
  def body(self,x,y,z,w,d,h,profile='public',side=None,entry=True,back_entry=False,rich=False,floor=True,front_open=False,bays=None,west_entry=False,east_entry=False):
+  w,d=round(x+w)-round(x),round(z+d)-round(z)
+  x,z=round(x),round(z)
+  y,h=round(y*4)/4,round(h*4)/4
   if floor:self.floor(x,y+.04,z,w,d,'floor','floor')
   self.front_module(x,z,0,lambda:self.facade(w,y,h,'open' if front_open else profile,entry,rich,bays))
   self.front_module(x+w,z,-90,lambda:self.facade(d,y,h,side or profile,east_entry,False))

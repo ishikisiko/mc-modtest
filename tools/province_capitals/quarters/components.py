@@ -1,6 +1,7 @@
 """共用城主府的可见面、方块状态、物品和掉落规则。每个构件的几何完全由形制和朝向决定。"""
 
 import json
+import math
 from collections import defaultdict
 from functools import lru_cache
 
@@ -8,9 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 from province_capitals.renovation.gate_fittings import FONT
 from province_capitals.renovation.landmarks import save_png, write_json
 
-from tools.lord_manors.generate import bank_resources
-from tools.lord_manors.generate import model as component_model
-from tools.tianheng.components import ASSETS, DATA, Output
+from tools.tianheng.components import ASSETS, DATA
 
 from .kit import DIRS
 
@@ -35,6 +34,28 @@ def lettering(key):
     return pic
 
 
+def sign_sheet(output, keys):
+    """八州店招共用字面。每格保留原始 64×64 像素，四周留同色边以隔开远景的采样。"""
+    if not keys:
+        return {}
+    size, border = 64, 8
+    stride = size + 2 * border
+    columns = math.ceil(math.sqrt(len(keys)))
+    rows = math.ceil(len(keys) / columns)
+    image = Image.new("RGB", (columns * stride, rows * stride))
+    path = "block/quarters/signs"
+    result = {}
+    for i, key in enumerate(sorted(keys)):
+        tile = lettering(key)
+        x, y = (i % columns) * stride, (i // columns) * stride
+        image.paste(tile.getpixel((0, 0)), (x, y, x + stride, y + stride))
+        x, y = x + border, y + border
+        image.paste(tile, (x, y))
+        result[key] = dict(texture="yuanxian:" + path, rect=[x, y, size, size, image.width, image.height])
+    save_png(output / ASSETS / "textures" / (path + ".png"), image)
+    return result
+
+
 def north_profile(boxes):
     """蓝图正面朝南，游戏雕构以朝北为未旋转状态。碰撞、格心轴和正面题字一起转半周。"""
     materials = []
@@ -48,33 +69,20 @@ def north_profile(boxes):
     return profile, materials
 
 
-def block_model(part, materials, region):
-    profile, faces = part
-    specs = {f"m{i}": dict(id=f"m{i}", opaque=True) for i in range(len(faces))}
-    data = component_model(profile, specs, region)
-    textures = {}
-    for element in data["elements"]:
-        for side, face in element["faces"].items():
-            tex = faces[int(face["texture"][2:])]
-            if isinstance(tex, tuple):
-                which = {"up": 1, "down": 2, "north": 3}.get(side, 0)
-                tex = tex[which] if which < len(tex) else tex[0]
-            if side == "up":
-                u, v, U, V = face["uv"]
-                face.update(uv=[16 - U, 16 - V, 16 - u, 16 - v], rotation=180)
-            face["texture"] = "#" + textures.setdefault(materials[tex], f"t{len(textures)}")
-    data["textures"] = {role: tex for tex, role in textures.items()}
-    data["textures"]["particle"] = next(iter(textures))
-    return data
+def finish(texture, references):
+    # 街区原稿朝南。柜面的木纹和正面题字随柜体转向，顶面保持原作者的纹理方向。
+    keys = texture if isinstance(texture, tuple) else (texture,)
+    sides = {face: references[key] for face, key in zip(("up", "down", "north"), keys[1:])}
+    return dict(texture=references[keys[0]], layer="solid", sides=sides, rotate_top=True)
 
 
 def export_textures(w, output, keys):
     references = {}
     for key in sorted(keys):
-        if key.startswith(("minecraft:", "yuanxian:")):
+        if key.startswith(("minecraft:", "yuanxian:", "glyph:")):
             references[key] = key
             continue
-        image = lettering(key) if key.startswith("glyph:") else w.k.textures[key]
+        image = w.k.textures[key]
         slug = key.split("/", 1)[-1] if key.startswith("quarter:") else key
         slug = "".join(c if c.isascii() and c.isalnum() else f"_{ord(c):x}" for c in slug).lower()
         path = f"block/quarters/{w.r}/{slug}"
@@ -100,7 +108,6 @@ def emit(w, output):
         )
         groups["stone" if stone else "wood", full].append((code, profile, mats))
     textures = export_textures(w, output, keys)
-    writer = Output(output)
     banks = []
     states = {}
     variants = {}
@@ -119,12 +126,10 @@ def emit(w, output):
                 name="州城构件",
                 sound=sound,
                 full=full,
-                profiles=[(profile, mats) for _, profile, mats in parts],
+                profiles=[],
+                palette={},
             )
-            bank_resources(
-                writer, bank, textures, w.r, {}, model_factory=block_model, asset_root=ASSETS, data_root=DATA
-            )
-            bank["profiles"] = []
+            roles = {}
             for code, profile, mats in parts:
                 name = w.k.parts[code][0]
                 lit = (
@@ -133,10 +138,16 @@ def emit(w, output):
                     or any(t in mats for t in (w.k.mat("light"), w.k.mat("red_lamp")))
                 )
                 shape = [FULL] if full else [box[:6] for box in profile]
+                local = {}
+                for i, mat in enumerate(mats):
+                    role = roles.setdefault(mat, f"m{len(roles)}")
+                    bank["palette"][role] = finish(mat, textures)
+                    local[f"m{i}"] = role
                 bank["profiles"].append(
                     dict(
                         name=name,
-                        boxes=shape,
+                        boxes=[[*box[:6], local[box[6]]] for box in profile],
+                        outline=shape,
                         collision=shape,
                         occlusion=shape if full else [],
                         translucent={},
@@ -173,6 +184,9 @@ def combine(output, regions):
             banks.append(bank)
         if data["shops"]:
             markets[region] = data["shops"]
-    write_json(directory / "catalog.json", dict(schema=1, banks=banks, markets=markets))
+    glyphs = {key for bank in banks for spec in bank["palette"].values()
+              for key in [spec["texture"], *spec["sides"].values()] if key.startswith("glyph:")}
+    write_json(directory / "catalog.json", dict(schema=1, banks=banks, markets=markets,
+                                                lettering=sign_sheet(output, glyphs)))
     for region in regions:
         (directory / f"{region}.json").unlink()

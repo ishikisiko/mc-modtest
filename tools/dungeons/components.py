@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from tools import block_relief
 from tools.language_assets import language_text, load_language
-from tools.lord_manors.generate import bank_resources, model
+from tools.lord_manors.surfaces import bind_materials
 from tools.lord_manors.geometry import FULL, canonical, cells
 from tools.qianji.generate_assets import png, texture
 from tools.tianheng.components import ASSETS, DATA, Output
@@ -138,13 +138,6 @@ def solid_state(role):
 
 def carved_state(index, turn):
     return f"yuanxian:dungeon_carved_{index // 32}[facing={DIRECTIONS[turn]},shape={index % 32}]"
-
-
-def native_model(profile, materials, name):
-    value = model(profile, materials, name)
-    for part in (value, *value.get("children", {}).values()):
-        part["textures"] = {k: v.replace("/lord_manors/", "/dungeon/") for k, v in part["textures"].items()}
-    return value
 
 
 def finish(role, kind):
@@ -293,19 +286,10 @@ def export(out: Output, bank, roles, settings, write_language):
         pieces = bank[offset : offset + 32]
         pieces += pieces[:1] * (32 - len(pieces))
         group = dict(id=f"dungeon_carved_{offset // 32}", name="古迹建筑构件", profiles=pieces)
-        bank_resources(
-            out,
-            group,
-            surfaces,
-            "dungeon",
-            names,
-            model_factory=native_model,
-            asset_root=ASSETS,
-            data_root=DATA,
-        )
+        names['block.yuanxian.' + group['id']] = group['name']
         group["profiles"] = [
             dict(
-                boxes=[p[:7] for p in parts],
+                boxes=list(parts),
                 collision=collision(parts),
                 occlusion=[],
                 translucent={},
@@ -313,6 +297,7 @@ def export(out: Output, bank, roles, settings, write_language):
             )
             for parts in pieces
         ]
+        bind_materials(group, surfaces, 'dungeon')
         banks.append(group)
     out.json(
         DATA / "dungeon/components/catalog.json",

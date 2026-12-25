@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.237.0
+
+- 城主府、千机阁、天衡殿、街区、古迹和野外小结构共用一份建筑构件目录。客户端按实际使用的形状和朝向生成模型，柜面、题字与玻璃可以在同一底框上更换材质。各州店招共用字图。
+- 千机阁按整格排瓦和开间，脊座接到瓦顶。七座城主府调整梁柱、屋面和门窗的切格位置，保留匾额、窗棂和雕像纹样。构件编号重新分配，请在新世界查看。
+
 ## 0.236.0
 
 - 新世界的七州野外会出现四种破庙。土地庙、山神庙、沙中佛堂和树缠庙分别提供草铺、毡铺、织毯铺和竹榻，过夜能回满生命，不会改变重生点。

@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import shutil
 
-from tools.runtime_resources.pack import CONFIG, ResourceFiles, bank_sizes, pack
+from tools.runtime_resources.pack import CONFIG, pack
 
 from .catalog import JOBS, RES, ROOT
 from .files import digest, encode, inventory, load, publishing, sha, write
@@ -32,19 +32,12 @@ def assembly_inputs(build, folder, owners, hashes):
     config = load(CONFIG)
     assets = 'assets/' + config['namespace'] + '/'
     data = 'data/' + config['namespace'] + '/'
-    banks = bank_sizes(ResourceFiles(resource_layers(build, hashes, owners)), config)
-    write(folder / 'banks.json', banks)
-    # 只有构件目录登记的方块状态和掉落与模型共组。普通方块的这两份 JSON 保持直存。
-    linked = set(config['catalogs'])
-    for ident in banks:
-        linked.add(assets + 'blockstates/' + ident + '.json')
-        linked.add(data + 'loot_table/blocks/' + ident + '.json')
     models = assets + 'models/'
     extensions = tuple(config['client_model_extensions'])
     structures = data + 'structure/'
     encoded, textures, plain = {}, {}, {}
     for path, checksum in hashes.items():
-        if (path in linked or (path.startswith(models) and path.endswith(extensions))
+        if ((path.startswith(models) and path.endswith(extensions))
                 or (path.startswith(structures) and path.endswith('.nbt'))):
             target = encoded
         elif path.startswith('assets/') and path.endswith('.png'):
@@ -84,8 +77,7 @@ def assemble(build, reference, db, verify_all, budget, *, textures=False):
     with publishing(build / 'yx/packed' / ('textures' if textures else 'groups')) as out:
         resources = out / 'resources'
         report = pack(raw, layers=layers, output=resources, cache_path=db,
-                      reference_jar=reference, verify_all=verify_all, cache_bytes=budget,
-                      split_banks={} if textures else None)
+                      reference_jar=reference, verify_all=verify_all, cache_bytes=budget)
         if report['decoded_now'] + report['verified_by_digest'] != report['logical_files']:
             raise ValueError('逻辑资源没有完整覆盖')
         if textures:

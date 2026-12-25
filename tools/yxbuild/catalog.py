@@ -9,6 +9,7 @@ import json
 import shlex
 import sys
 from pathlib import Path
+from tools.yxbuild import architecture
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = 'src/main/resources/'
@@ -379,6 +380,8 @@ job('generateTownMaps', 'town_maps', '-m tools.yxbuild.cities maps',
     [*CITY_CODE, 'tools/gen_town_maps.py', 'tools/gen_meridian_figure.py', 'tools/buildgen/nbtread.py'],
     upstream={V11: [FINAL_CITIES, 'resources/data/yuanxian/worldplan/frozen_v11.json'],
               **{'map_' + r: ['resources/**'] for r in REGIONS}})
+job('yxArchitectureCatalog', 'architecture', '-m tools.yxbuild.architecture',
+    ['tools/yxbuild/architecture.py', 'tools/lord_manors/surfaces.py'], upstream=architecture.inputs())
 job('generateRoadPorts', 'roads', '-m tools.yxbuild.gates merge',
     [*ROAD_CODE, 'config/roads/**', 'tools/ningyuan_tree/vanilla_templates.json', LANG, TAGS],
     tracked=True, upstream={V11: [FINAL_CITIES], **{'gate_' + r: ['port.json'] for r in REGIONS},

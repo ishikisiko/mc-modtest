@@ -7,7 +7,8 @@ from PIL import Image
 
 from tools import block_relief
 from tools.language_assets import language_text, load_language
-from tools.lord_manors.generate import bank_resources, model
+from tools.lord_manors.generate import model
+from tools.lord_manors.surfaces import bind_materials
 from tools.lord_manors.geometry import FULL, canonical, cells
 from tools.tianheng.components import ASSETS, DATA
 
@@ -170,13 +171,13 @@ def export(out, bank, solids, language, names, write_language):
             out.put(ASSETS / f"textures/block/wayside/wayside_{role}.png", texture(role))
     rows = []
     for ident, wet, profiles in bank.groups():
-        bank_resources(out, dict(id=ident, name="野外营造构件", profiles=profiles), materials, "wayside", texts,
-                       model_factory=native_model, asset_root=ASSETS, data_root=DATA)
+        texts["block.yuanxian." + ident] = "野外营造构件"
         rows.append(dict(id=ident, name="野外营造构件", waterlogged=wet, profiles=[dict(
             boxes=[b[:7] for b in p], collision=collision(p),
             occlusion=[b[:6] for b in p if b[6] not in GLASS] if any(b[6] in GLASS for b in p) else [],
             translucent={"wayside_" + role: [b[:6] for b in p if b[6] == role] for role in {b[6] for b in p} & GLASS},
             sound=footstep(p, materials), light_level=max(LIGHT.get(b[6], 0) for b in p)) for p in profiles]))
+        bind_materials(rows[-1], materials, "wayside")
     out.json(COMPONENTS, dict(schema=1, materials=[m for r, m in materials.items() if r in solids], banks=rows,
                               layout={}, strength=STRENGTH, explosion_resistance=RESISTANCE))
     original = load_language(language.read_text())

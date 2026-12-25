@@ -24,8 +24,8 @@ ASSETS = 'assets/yuanxian/'
 DATA = 'data/yuanxian/'
 # 注册、碰撞和启动时用到的定义仍随核心提供。方块掉落不得依赖客户端模型。
 CORE_DATA = {
-    'sect_blueprints/court_components.json.gz', 'housing/details.json', 'lord_manors/catalog.json',
-    'dungeon/components/catalog.json', 'story/first_crafts.json', 'expedition/rules.json',
+    'sect_blueprints/court_components.json.gz', 'housing/details.json', 'architecture/catalog.json',
+    'story/first_crafts.json', 'expedition/rules.json',
     'regiongen/settlement_board.json', 'worldplan/atlas_city_travel.json',
 }
 WORLD = ('capitals/', 'dungeon/', 'expedition/', 'housing/', 'lord_manors/', 'regiongen/',
@@ -73,21 +73,16 @@ def part_for(path, block_ids):
 def partition(build):
     raw = build / 'yx/raw'
     inventory, authors = load(raw / 'inventory.json'), load(raw / 'owners.json')
-    sizes = load(raw / 'banks.json')
     states = ASSETS + 'blockstates/'
     block_ids = {key[len(states):] for key in inventory if key.startswith(states)}
-    parts = {name: dict(files={}, banks={}) for name in PARTS}
+    parts = {name: dict(files={}) for name in PARTS}
     for path, sha in inventory.items():
         part = part_for(path, block_ids)
         if part == 'guide' and authors[path] != 'static':
             raise ValueError('指南须经 guidebook 或静态指南目录发布：' + path)
         parts[part]['files'][path] = [authors[path], sha]
-    for ident in sizes:
-        if (states + ident + '.json' not in parts['blocks']['files']
-                or ASSETS + 'models/item/' + ident + '.json' not in parts['blocks']['files']
-                or DATA + 'loot_table/blocks/' + ident + '.json' not in parts['core']['files']):
-            raise ValueError('构件组的状态、物品模型或掉落表缺失：' + ident)
-    parts['blocks']['banks'] = sizes
+    if DATA + 'architecture/catalog.json' not in parts['core']['files']:
+        raise ValueError('核心缺少建筑构件总目录')
     with publishing(build / 'yx/content/inputs') as out:
         for name, part in parts.items():
             write(out / (name + '.json'), part)
@@ -145,7 +140,7 @@ def build_part(build, name, reference, cache, budget, verify_all):
     with publishing(root / name) as out:
         resources = out / 'resources'
         report = pack(build / 'yx/raw', layers=layers, output=resources, cache_path=cache,
-                      reference_jar=reference, verify_all=verify_all, cache_bytes=budget, split_banks=spec['banks'])
+                      reference_jar=reference, verify_all=verify_all, cache_bytes=budget)
         if name == 'core':
             write(resources / MARKER, dict(schema=1))
         else:

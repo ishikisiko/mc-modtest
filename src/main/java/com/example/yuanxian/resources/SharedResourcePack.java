@@ -111,11 +111,13 @@ public final class SharedResourcePack extends AbstractPackResources {
         if (requested != type) return null;
         String path = type.getDirectory() + "/" + name.getNamespace() + "/" + name.getPath();
         if (store.contains(path)) return () -> store.open(path);
-        return bundle != null && bundle.contains(path) ? () -> bundle.open(path) : null;
+        if (bundle != null && bundle.contains(path)) return () -> bundle.open(path);
+        return name.getNamespace().equals("yuanxian") ? ComponentResources.of(type).get(name.getPath()) : null;
     }
 
     @Override public void listResources(PackType requested, String namespace, String prefix, ResourceOutput output) {
         if (requested != type) return;
+        if (namespace.equals("yuanxian")) ComponentResources.of(type).list(prefix, output);
         String root = type.getDirectory() + "/" + namespace + "/";
         String start = prefix.isEmpty() ? root : root + prefix + "/";
         for (String path : store.entries().keySet()) {

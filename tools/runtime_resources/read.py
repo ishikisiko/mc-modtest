@@ -6,7 +6,7 @@ from pathlib import Path
 from zipfile import Path as ArchivePath
 
 from . import city_rows, mesh_parts, reference_deflate
-from .model import digest, restore_model, valid_path
+from .model import digest, valid_path
 from .records import decode_records
 
 
@@ -36,8 +36,6 @@ class DirectoryResources:
             raise ValueError('资源分组解压长度错误：' + name)
         if codec in ('bytes', 'city_rows', 'mesh', 'mesh_parts'):
             decoded = decode_records(raw, self.manifest['limits']['max_file_bytes'])
-        elif codec in ('models', 'templates'):
-            decoded = json.loads(raw)
         else:
             raise ValueError('未知资源分组格式：' + codec)
         if len(decoded) != count:
@@ -61,11 +59,7 @@ class DirectoryResources:
         rows = self.group(group)
         value = rows[index]
         codec = self.manifest['chunks'][group][1]
-        if codec == 'models':
-            template, parameters = value
-            tg, ti = self.manifest['templates'][template]
-            value = restore_model(self.group(tg)[ti], parameters)
-        elif codec == 'city_rows' and index > 0:
+        if codec == 'city_rows' and index > 0:
             limit = self.manifest['limits']['max_group_bytes']
             record = value
             value = city_rows.restore(rows[0], record, limit)

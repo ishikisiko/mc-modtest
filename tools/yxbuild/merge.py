@@ -10,13 +10,14 @@ from pathlib import Path
 from tools.language_assets import language_difference
 from tools.validate_language_assets import validate
 
-from .catalog import FRAGMENTS, JOBS, RES, ROOT
+from .catalog import FRAGMENTS, JOBS, RES, ROOT, architecture
 from .files import digest, encode, inventory, load, publishing, save, sha, verify, write
 from .ownership import REGISTRY, combine, entries, paths, registry_bytes
 from .resources import assembly_inputs, indexed_sources, layer_path
 from .stage import tracked_name
 
-EXCLUDES = ('data/yuanxian/structure/cultivation_sect_*.nbt',
+EXCLUDES = (*('data/yuanxian/' + path for _, path in architecture.SOURCES.values()),
+            'data/yuanxian/structure/cultivation_sect_*.nbt',
             'data/yuanxian/settlement_meta/cultivation_sect_*.json',
             'data/yuanxian/function/place/cultivation_sect_*.mcfunction')
 NPC_SOURCES = ('assets/yuanxian/npc/*_model.json', 'assets/yuanxian/npc/*_animations.json')

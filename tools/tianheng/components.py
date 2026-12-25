@@ -128,15 +128,6 @@ def compile_architecture():
     return roles, mats, data['textures'], bank, indices, choices
 
 
-def block_model(profile,mats,city):
-    from tools.lord_manors.generate import model as native_model
-    value=native_model(profile,mats,city)
-    for part in (value, *value.get('children', {}).values()):
-        for k,v in part['textures'].items():
-            part['textures'][k]=v.replace('/lord_manors/','/tianheng/')
-    return value
-
-
 FINISHES = {
     'foot': 'block', 'stone': 'stone', 'pave': 'paving', 'ashlar': 'stone',
     'wall': 'plaster', 'earth': 'stone', 'dirt': 'earth', 'jade': 'jade', 'porcelain': 'jade',
@@ -149,7 +140,7 @@ FINISHES = {
 
 def export(directory):
     from tools.foliage import foliage
-    from tools.lord_manors.generate import bank_resources
+    from tools.lord_manors.surfaces import bind_materials
     _,mats,images,profiles,_,choices=compile_architecture()
     out=Output(directory)
     names={}
@@ -177,8 +168,7 @@ def export(directory):
         pieces+=pieces[:1]*(32-len(pieces))
         bank={'id':f'tianheng_carved_{offset//32}','name':'天衡殿精雕构件',
               'profiles':[[box for box,_ in parts] for parts in pieces]}
-        bank_resources(out,bank,mats,'tianheng',names,model_factory=block_model,
-                       asset_root=ASSETS,data_root=DATA)
+        names['block.yuanxian.'+bank['id']]=bank['name']
         bank['profiles']=[{
             'boxes':[box for box,_ in parts],
             'collision':[box[:6] for box,solid in parts if solid],
@@ -186,6 +176,7 @@ def export(directory):
             'translucent':{},
             'light_level':max(mats[box[6]]['light_level'] for box,_ in parts),
         } for parts in pieces]
+        bind_materials(bank, mats, 'tianheng')
         banks.append(bank)
     out.json(DATA/'tianheng/components/catalog.json',dict(schema=1,materials=list(mats.values()),
              banks=banks,layout={},strength=2.0,explosion_resistance=5.0))

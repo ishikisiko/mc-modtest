@@ -1,18 +1,12 @@
 package com.example.yuanxian.market;
 
-import com.example.yuanxian.manor.ManorCatalog;
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.manor.ManorPresentation;
 import com.example.yuanxian.qianji.QianjiCatalog;
 import com.example.yuanxian.qianji.QianjiComponentBlock;
-import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.serialization.MapCodec;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -80,14 +74,7 @@ final class QuarterBlock extends QianjiComponentBlock {
     }
 
     static JsonObject catalog() {
-        try (var in = new InputStreamReader(BuiltinResources.open("data/yuanxian/quarters/catalog.json"),
-                StandardCharsets.UTF_8)) {
-            var entries = JsonParser.parseReader(in).getAsJsonObject();
-            if (entries.get("schema").getAsInt() != 1) throw new IOException("州城单格构件目录格式无效");
-            return entries;
-        } catch (IOException error) {
-            throw new UncheckedIOException(error);
-        }
+        return ArchitectureCatalog.get().family("quarters");
     }
 
     private static Map<String, Map<BlockPos, Sale>> counters(JsonObject markets) {
@@ -117,12 +104,11 @@ final class QuarterBlock extends QianjiComponentBlock {
         for (var row : data.getAsJsonArray("banks")) {
             var entry = row.getAsJsonObject();
             String id = entry.get("id").getAsString();
-            var profiles = new ArrayList<ManorCatalog.Profile>();
+            var profiles = ArchitectureCatalog.get().profiles(id);
             var lights = new ArrayList<Integer>();
             var names = new ArrayList<String>();
             for (var profile : entry.getAsJsonArray("profiles")) {
                 var shape = profile.getAsJsonObject();
-                profiles.add(ManorCatalog.Profile.fromJson(shape));
                 lights.add(shape.get("light_level").getAsInt());
                 names.add(shape.get("name").getAsString());
             }

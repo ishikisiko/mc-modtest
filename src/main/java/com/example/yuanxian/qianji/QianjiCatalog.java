@@ -2,8 +2,7 @@ package com.example.yuanxian.qianji;
 
 import com.example.yuanxian.manor.ManorCatalog;
 import com.google.gson.*;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import java.util.*;
 
 /** 总舵构件由作者几何生成，材质、模型与碰撞共用同一目录。 */
@@ -27,8 +26,17 @@ public final class QianjiCatalog {
         }
         for(var e:root.getAsJsonArray("banks")){
             var b=e.getAsJsonObject();String id=b.get("id").getAsString();if(!ids.add(id))throw new IllegalArgumentException("千机阁构件重复");
-            List<ManorCatalog.Profile> profiles=new ArrayList<>();List<Integer> lights=new ArrayList<>();Map<Integer,ProceduralBookcaseOutline> bookcases=new HashMap<>();
-            for(var p:b.getAsJsonArray("profiles")){var v=p.getAsJsonObject();if(v.getAsJsonArray("boxes").asList().stream().anyMatch(box->box.getAsJsonArray().get(6).getAsString().equals(ProceduralBooks.rules().markerRole())))bookcases.put(profiles.size(),new ProceduralBookcaseOutline(v));profiles.add(ManorCatalog.Profile.fromJson(v));int light=v.get("light_level").getAsInt();if(light<0||light>15)throw new IllegalArgumentException("千机阁光照越界");lights.add(light);}
+            var profiles = ArchitectureCatalog.get().profiles(id);
+            var lights = new ArrayList<Integer>();
+            var bookcases = new HashMap<Integer, ProceduralBookcaseOutline>();
+            for (var row : b.getAsJsonArray("profiles")) {
+                var part = profiles.get(lights.size());
+                if (!part.books().isEmpty())
+                    bookcases.put(lights.size(), new ProceduralBookcaseOutline(part.outline(), part.books()));
+                int light = row.getAsJsonObject().get("light_level").getAsInt();
+                if (light < 0 || light > 15) throw new IllegalArgumentException("建筑构件光照越界");
+                lights.add(light);
+            }
             if(profiles.size()!=32)throw new IllegalArgumentException("千机阁构件状态不齐全");bb.add(new Bank(id,List.copyOf(profiles),List.copyOf(lights),Map.copyOf(bookcases)));
         }
         if(mm.isEmpty()||bb.isEmpty()||bb.size()>2048)throw new IllegalArgumentException("千机阁构件规模无效");materials=List.copyOf(mm);banks=List.copyOf(bb);
@@ -39,9 +47,7 @@ public final class QianjiCatalog {
     public static QianjiCatalog get(){return Holder.INSTANCE;}
     public static QianjiCatalog tianheng(){return TianhengHolder.INSTANCE;}
     static QianjiCatalog dungeons(){return DungeonHolder.INSTANCE;}
-    private static QianjiCatalog read(String place){
-        try(var in=QianjiCatalog.class.getResourceAsStream("/data/yuanxian/"+place+"/components/catalog.json")){
-            if(in==null)throw new IllegalStateException("缺少建筑构件目录 "+place);return new QianjiCatalog(JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject());
-        }catch(java.io.IOException e){throw new IllegalStateException(e);}
+    private static QianjiCatalog read(String place) {
+        return new QianjiCatalog(ArchitectureCatalog.get().family(place));
     }
 }

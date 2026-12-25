@@ -1,5 +1,6 @@
 package com.example.yuanxian.wilderness.dungeon;
 
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.FieldNamingPolicy;
@@ -254,7 +255,7 @@ public final class DungeonRules {
         placement = catalog.placement();
         combat = catalog.combat();
         forms = List.copyOf(catalog.forms());
-        if (catalog.schema() != 3 || !catalog.componentsSha256().equals(WorldPlanRules.sha256(text("components/catalog.json", 8 << 20)))
+        if (catalog.schema() != 3 || !catalog.componentsSha256().equals(ArchitectureCatalog.get().family("dungeon").get("source_sha256").getAsString())
                 || !forms.stream().map(Form::id).toList().equals(List.of("pagoda","tomb","fort"))
                 || placement.setsPerRegion() != 2 || placement.preferredDistance() < placement.minimumDistance()
                 || placement.skirt() < 1 || placement.skirt() > 64 || placement.grid() < 16

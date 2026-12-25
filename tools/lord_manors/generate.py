@@ -15,8 +15,9 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tools'))
 from tools.gen_alchemy_assets import png
 from tools.lord_manors.geometry import cells,canonical,add_plaques,FULL
-from tools.lord_manors.surfaces import FACES,visible,cropped_uv
-from tools.lord_manors.construction import prepare,source_identity
+from tools.lord_manors.surfaces import FACES, bind_materials, exposed, layer
+from tools.lord_manors.component_grid import standardize
+from tools.lord_manors.construction import source_identity
 from tools.lord_manors.native_trees import attach as native_trees,place as place_trees,GENERATED as TREE_SOURCE
 from tools.lord_manors import presentation
 from tools.lord_manors import town_materials
@@ -142,52 +143,23 @@ def plaque_texture(city,index,cfg):
     return png(rows)
 
 
-def render_type(profile,definitions):
-    if any(not definitions[b[6]]['opaque'] and definitions[b[6]]['role'] not in ('leaf','leaf_light','pine') for b in profile):return 'minecraft:translucent'
-    if any(not definitions[b[6]]['opaque'] for b in profile):return 'minecraft:cutout'
-    return 'minecraft:solid'
-
-
-def model(profile,definitions,city):
-    refs={};elements=[]
-    for index,b in enumerate(profile):
-        role=b[6];ref=definitions[role]['id'];refs[role]='yuanxian:block/lord_manors/'+ref
-        lo=b[:3];hi=b[3:6];faces={};patches=[]
-        for face_index,surface in enumerate(FACES):
-            face,axis,positive,u,_,v,_=surface
-            rectangles=visible(profile,index,surface,definitions)
-            if not rectangles:continue
-            if face in ('north','south'):
-                uv=[16-hi[0],16-hi[1],16-lo[0],16-lo[1]] if face=='north' else [lo[0],16-hi[1],hi[0],16-lo[1]]
-            elif face in ('east','west'):
-                uv=[lo[2],16-hi[1],hi[2],16-lo[1]] if face=='west' else [16-hi[2],16-hi[1],16-lo[2],16-lo[1]]
-            else:uv=[lo[0],lo[2],hi[0],hi[2]]
-            if len(b)==11 and face=='north':uv=list(b[7:11])
-            if len(b)==31:uv=list(b[7+face_index*4:11+face_index*4])
-            face_data={'texture':'#'+role,'uv':uv}
-            # 玻璃不能使用木框的实心遮挡轮廓做整面剔除；客户端按相邻材质裁切透明面。
-            if definitions[role]['opaque'] and (hi if positive else lo)[axis] == (16 if positive else 0):face_data['cullface']=face
-            whole=(lo[u],lo[v],hi[u],hi[v])
-            if rectangles==[whole]:faces[face]=face_data
-            else:
-                for rect in rectangles:
-                    low=list(lo);high=list(hi)
-                    low[u],low[v],high[u],high[v]=rect
-                    patches.append({'from':low,'to':high,'faces':{face:{**face_data,'uv':cropped_uv(b,surface,rect,uv)}}})
-        if faces:elements.append({'from':list(lo),'to':list(hi),'faces':faces})
-        elements.extend(patches)
-    refs['particle']=next(iter(refs.values()))
-    layers=defaultdict(list)
-    for element in elements:
-        by_layer=defaultdict(dict)
-        for face,data in element['faces'].items():
-            role=data['texture'].removeprefix('#')
-            by_layer[render_type([(0,0,0,1,1,1,role)],definitions)][face]=data
-        for layer,faces in by_layer.items():layers[layer].append({**element,'faces':faces})
+def model(profile, definitions, city):
+    """床等独立模型及离线回读也使用构件目录的可见面算法。"""
+    refs = {b[6]: 'yuanxian:block/lord_manors/' + definitions[b[6]]['id'] for b in profile}
+    refs['particle'] = next(iter(refs.values()))
+    layers = defaultdict(list)
+    for box, role, visible in exposed(profile, definitions):
+        faces = {}
+        for side, (uv, cull) in visible.items():
+            faces[side] = {'texture': '#' + role, 'uv': uv}
+            if cull:
+                faces[side]['cullface'] = side
+        render = 'minecraft:' + layer(definitions[role])
+        layers[render].append({'from': list(box[:3]), 'to': list(box[3:6]), 'faces': faces})
     base={'parent':'minecraft:block/block','ambientocclusion':True,'textures':refs}
     if len(layers)==1:
-        layer,geometry=next(iter(layers.items()))
-        return {**base,'ambientocclusion':layer!='minecraft:translucent','render_type':layer,'elements':geometry}
+        render,geometry=next(iter(layers.items()))
+        return {**base,'ambientocclusion':render!='minecraft:translucent','render_type':render,'elements':geometry}
     # NeoForge 内置 composite 按子模型渲染层提交四边形，不能把木框/墙与窗玉一起排序为透明面。
     order=[layer for layer in ('minecraft:solid','minecraft:cutout','minecraft:translucent') if layer in layers]
     children={layer.split(':')[1]:{**base,'ambientocclusion':layer!='minecraft:translucent','render_type':layer,'elements':layers[layer]} for layer in order}
@@ -234,28 +206,12 @@ def material_recipe(writer,ident,recipe):
         'requirements':[['has_material','has_recipe']], 'rewards':{'recipes':[rid]}})
 
 
-def bank_resources(writer,bank,definitions,city,names,model_factory=model,*,asset_root=ASSET,data_root=DATA):
-    ident=bank['id'];states={};overrides=[];children=[]
-    for i,profile in enumerate(bank['profiles']):
-        part=f'{ident}/shape_{i}'
-        writer.json(asset_root/f'models/block/{part}.json',model_factory(profile,definitions,city))
-        for turn,facing in enumerate(FACINGS):states[f'facing={facing},shape={i}']={'model':'yuanxian:block/'+part,'y':turn*90}
-        overrides.append({'predicate':{'custom_model_data':i+1},'model':'yuanxian:block/'+part})
-        children.append({'type':'minecraft:item','name':'yuanxian:'+ident,
-            'conditions':[{'condition':'minecraft:block_state_property','block':'yuanxian:'+ident,'properties':{'shape':str(i)}}],
-            'functions':[{'function':'minecraft:set_components','components':{'minecraft:block_state':{'shape':str(i)},'minecraft:custom_model_data':i+1}}]})
-    writer.json(asset_root/f'blockstates/{ident}.json',{'variants':states})
-    writer.json(asset_root/f'models/item/{ident}.json',{'parent':f'yuanxian:block/{ident}/shape_0','overrides':overrides})
-    writer.json(data_root/f'loot_table/blocks/{ident}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:alternatives','children':children}]}]})
-    names['block.yuanxian.'+ident]=bank['name']
-
-
 def construct_city(city,cfg,writer,names,display_rules,display):
     scene=read(INPUT/f'cities/{city}.json');identity=scene['identity']
     if identity['group']!='civic' or identity['archetype'] not in get_group('civic').archetype_roster:raise ValueError('七府必须经现有 civic/lord_manor 家族')
     construction_rules=read(INPUT/'structure_rules.json');city_rules=construction_rules['cities'][city]
     source_identity(ROOT/INPUT/f'cities/{city}.json',city_rules)
-    scene,construction=prepare(scene,city_rules,construction_rules)
+    scene,construction=standardize(scene,city_rules,construction_rules,cfg,ROOT)
     scene=native_trees(scene,city)
     source_boxes=presentation.source_boxes(scene,cfg['leaf_roles'])
     raw=cells(scene,cfg.get('engraved_roles',[]),cfg['leaf_roles']);add_plaques(raw,scene)
@@ -280,7 +236,8 @@ def construct_city(city,cfg,writer,names,display_rules,display):
         bank={'id':f'manor_{city}_carved_{bank_index}','name':cfg['city_names'][city]+'式建筑构件',
               'profiles':[list(map(list,p)) for p in part]}
         display['banks'][bank['id']]={'city':city,'profiles':[presentation.profile_info(p,uses[tuple(map(tuple,p))],display_rules) for p in part]}
-        bank_resources(writer,bank,definitions,city,names);banks.append(bank)
+        names['block.yuanxian.'+bank['id']]=bank['name']
+        banks.append(bank)
     for m in materials:
         display['materials'][m['id']]={'city':city,'name':'block.yuanxian.'+m['id'],
                                        'materials':['manor_material.yuanxian.'+m['role']]}
@@ -321,6 +278,7 @@ def construct_city(city,cfg,writer,names,display_rules,display):
             'translucent':{definitions[role]['id']:[b[:6] for b in profile if b[6]==role]
                            for role in sorted({b[6] for b in profile if not definitions[b[6]]['opaque']})}}
             for profile in bank['profiles']]
+        bind_materials(bank, definitions, 'lord_manors')
     writer.json(DATA/f'lord_manors/{city}.json',manifest)
     print(json.dumps({k:manifest[k] for k in ('city','blocks','profiles','materials','banks','size')},ensure_ascii=False),flush=True)
     return materials,banks,manifest

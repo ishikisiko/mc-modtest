@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tools'))
 from tools.qianji.components import compile_components,identity,FACINGS
-from tools.lord_manors.generate import bank_resources,model as block_model
+from tools.lord_manors.surfaces import bind_materials
 from tools.language_assets import language_text,load_language
 from tools.qianji import bookcases
 from tools import block_relief
@@ -15,11 +15,6 @@ from PIL import Image,ImageDraw,ImageFont
 ASSET=Path('src/main/resources/assets/yuanxian');DATA=Path('src/main/resources/data/yuanxian')
 
 def encoded(v):return (json.dumps(v,ensure_ascii=False,separators=(',',':'))+'\n').encode()
-def retarget(v):
-    if isinstance(v,str):return v.replace('yuanxian:block/lord_manors/qianji_','yuanxian:block/qianji/qianji_')
-    if isinstance(v,list):return [retarget(x) for x in v]
-    if isinstance(v,dict):return {k:retarget(x) for k,x in v.items()}
-    return v
 class Writer:
     def __init__(self,check):self.check=check;self.expected=set();self.bad=[]
     def put(self,path,b):
@@ -27,7 +22,7 @@ class Writer:
         if self.check:
             if not p.is_file() or p.read_bytes()!=b:self.bad.append(str(path))
         else:p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
-    def json(self,p,d):self.put(p,encoded(retarget(d)))
+    def json(self,p,d):self.put(p,encoded(d))
     def finish(self):
         owned=[]
         for base in [ASSET/'textures/block/qianji',DATA/'qianji/components']:
@@ -112,9 +107,10 @@ def export(check=False):
     banks=[]
     for off in range(0,len(d['profiles']),cfg['bank_size']):
         rows=d['profiles'][off:off+32];rows+=rows[:1]*(32-len(rows));bank={'id':f'qianji_carved_{off//32}','name':'千机阁建筑构件','profiles':[list(map(list,p)) for p in rows]}
-        bank_resources(writer,bank,defs,'qianji',names,model_factory=bookcases.model)
+        names['block.yuanxian.'+bank['id']]=bank['name']
         bank['profiles']=[dict(boxes=list(p),collision=[b[:6] for b in p if defs[b[6]]['collides']],occlusion=[b[:6] for b in p if defs[b[6]]['opaque']],
             translucent={defs[role]['id']:[b[:6] for b in p if b[6]==role] for role in sorted({b[6] for b in p if b[6]!=bookcases.ROLE and not defs[b[6]]['opaque']})},light_level=max(defs[b[6]]['light_level'] for b in p)) for p in rows]
+        bind_materials(bank, defs, 'qianji')
         banks.append(bank)
     access=d['access']
     targets=[dict(id=r['id']+'_'+str(i+1),position=l['target']) for r in access['rooms'] for i,l in enumerate(r['levels'])]+access.get('extra_targets',[])

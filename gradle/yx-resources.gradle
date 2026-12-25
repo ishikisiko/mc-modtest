@@ -15,7 +15,8 @@ def packaged = yxJobs.findAll { owner, job -> job['package'] }
 def checkers = yxJobs.findAll { owner, job -> job.check }
 def runner = yxPython
 def toolInputs = ['tools/yxbuild/files.py', 'tools/yxbuild/ownership.py', 'tools/yxbuild/merge.py',
-                  'tools/yxbuild/stage.py', 'tools/yxbuild/catalog.py', 'tools/language_assets.py',
+                  'tools/yxbuild/stage.py', 'tools/yxbuild/catalog.py', 'tools/yxbuild/architecture.py',
+                  'tools/lord_manors/surfaces.py', 'tools/language_assets.py',
                   'tools/validate_language_assets.py']
 def sourceLanguage = fileTree('src/main/resources/assets/yuanxian/lang') { include '*.json' }
 def off = providers.gradleProperty('yxReuse').getOrElse('on') == 'off'

@@ -72,3 +72,59 @@ def cropped_uv(box,face,rect,uv):
         if not forward:a,b=1-b,1-a
         result.append((round(start+(end-start)*a,6),round(start+(end-start)*b,6)))
     return [result[0][0],result[1][0],result[0][1],result[1][1]]
+
+
+def default_uv(box, face):
+    x, y, z, right, top, back = box[:6]
+    if face == 'north':
+        return [16-right, 16-top, 16-x, 16-y]
+    if face == 'south':
+        return [x, 16-top, right, 16-y]
+    if face == 'west':
+        return [z, 16-top, back, 16-y]
+    if face == 'east':
+        return [16-back, 16-top, 16-z, 16-y]
+    return [x, z, right, back]
+
+
+def exposed(profile, definitions):
+    """每个体块先发完整面，随后发裁过的余面；题匾和跨格浮雕沿用整幅纹理的坐标。"""
+    for index, box in enumerate(profile):
+        role = box[6]
+        faces, patches = {}, []
+        for number, surface in enumerate(FACES):
+            face, axis, positive, u, _, v, _ = surface
+            rectangles = visible(profile, index, surface, definitions)
+            if not rectangles:
+                continue
+            uv = default_uv(box, face)
+            if len(box) == 11 and face == 'north':
+                uv = list(box[7:11])
+            if len(box) == 31:
+                uv = list(box[7+number*4:11+number*4])
+            cull = definitions[role]['opaque'] and box[axis+3 if positive else axis] == (16 if positive else 0)
+            if rectangles == [(box[u], box[v], box[u+3], box[v+3])]:
+                faces[face] = uv, cull
+                continue
+            for rect in rectangles:
+                part = list(box[:6])
+                part[u], part[v], part[u+3], part[v+3] = rect
+                patches.append((part, role, {face: (cropped_uv(box, surface, rect, uv), cull)}))
+        if faces:
+            yield box[:6], role, faces
+        yield from patches
+
+
+def layer(material):
+    if material['opaque']:
+        return 'solid'
+    return 'cutout' if material['role'] in ('leaf', 'leaf_light', 'pine') else 'translucent'
+
+
+def bind_materials(bank, definitions, folder):
+    """只记录这组实际引用的表面。未注册为整块的题匾、舆图和装饰也会入表。"""
+    roles = {box[6] for profile in bank['profiles'] for box in profile['boxes']}
+    bank['palette'] = {
+        role: dict(texture=f"yuanxian:block/{folder}/{definitions[role]['id']}", layer=layer(definitions[role]))
+        for role in sorted(roles) if role in definitions
+    }

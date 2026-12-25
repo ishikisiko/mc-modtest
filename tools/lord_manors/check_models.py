@@ -7,6 +7,7 @@ from collections import Counter
 from functools import lru_cache
 import json
 from pathlib import Path
+from tools.lord_manors.generate import model as build_model
 
 ROOT=Path(__file__).resolve().parents[2]
 # 使用带空边的 18³ 格点位图，独立于生成器的矩形差集。
@@ -88,8 +89,10 @@ def audit(root=ROOT):
     for bank in catalog['banks']:
         city=bank['id'].split('_')[1]
         for shape,p in enumerate(bank['profiles']):
-            path=root/f'src/main/resources/assets/yuanxian/models/block/{bank["id"]}/shape_{shape}.json'
-            model=json.loads(path.read_text());opaque=opaque_by_city[city]|{b[6] for b in p['boxes'] if b[6].startswith('plaque_')}
+            definitions = {role: dict(id=spec['texture'].rsplit('/', 1)[1], role=role, opaque=spec['layer']=='solid')
+                           for role, spec in bank['palette'].items()}
+            model=build_model(p['boxes'],definitions,city)
+            opaque=opaque_by_city[city]|{b[6] for b in p['boxes'] if b[6].startswith('plaque_')}
             layers={**layers_by_city[city],**{b[6]:'minecraft:solid' for b in p['boxes'] if b[6].startswith('plaque_')}}
             result=audit_model(model,p['boxes'],opaque,layers);profiles+=1;old_faces+=6*len(p['boxes']);new_faces+=result['quads'];max_quads=max(max_quads,result['quads'])
             expected={m['id']:[b[:6] for b in p['boxes'] if b[6]==role]
@@ -97,7 +100,7 @@ def audit(root=ROOT):
             result['translucent_shape_errors']=int(p.get('translucent')!=expected)
             if any(result[k] for k in result if k!='quads'):
                 city_counts[city]+=1
-                if len(bad)<8:bad.append({'model':str(path.relative_to(root)),**result})
+                if len(bad)<8:bad.append({'bank':bank['id'],'shape':shape,**result})
     return {'status':'fail' if city_counts or base_bad else 'pass','profiles':profiles,'invalid_profiles':sum(city_counts.values()),
             'invalid_translucent_material_models':base_bad,
             'cities_with_errors':dict(city_counts),'original_quads':old_faces,'visible_quads':new_faces,'max_profile_quads':max_quads,'examples':bad}

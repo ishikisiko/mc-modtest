@@ -1,17 +1,7 @@
 {
-  "schema": 2,
+  "schema": 3,
   "root": "yuanxian_packed",
   "namespace": "yuanxian",
-  "catalogs": [
-    "data/yuanxian/lord_manors/catalog.json",
-    "data/yuanxian/qianji/components/catalog.json",
-    "data/yuanxian/tianheng/components/catalog.json",
-    "data/yuanxian/quarters/catalog.json",
-    "data/yuanxian/dungeon/components/catalog.json",
-    "data/yuanxian/wilderness/landmark/components/catalog.json"
-  ],
-  "models_per_group": 32,
-  "templates_per_group": 128,
   "files_per_group": 32,
   "client_model_extensions": [".json", ".obj", ".mtl"],
   "shared_mesh_roots": ["assets/yuanxian/models/equipment/forging"],

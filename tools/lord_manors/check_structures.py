@@ -8,8 +8,9 @@ import json
 from pathlib import Path
 import sys
 
-from tools.lord_manors.construction import prepare,source_identity,bounds,title_box
+from tools.lord_manors.construction import source_identity,bounds,title_box
 from tools.lord_manors.check_models import volume_bits
+from tools.lord_manors.component_grid import standardize
 from tools.buildgen.nbtread import read_gzipped_nbt,state_string
 from tools.lord_manors.native_trees import load as load_native_trees
 
@@ -55,7 +56,8 @@ def audit(root=ROOT,runtime=None):
     cities={};issues=[]
     for city,cfg in rules['cities'].items():
         source_path=auth/f'cities/{city}.json';source_identity(source_path,cfg)
-        source=json.loads(source_path.read_text());scene,construction=prepare(source,cfg,rules)
+        source=json.loads(source_path.read_text())
+        scene,construction=standardize(source,cfg,rules,json.loads((auth/'config.json').read_text()),root)
         manifest=json.loads((data/f'lord_manors/{city}.json').read_text())
         if manifest['construction']['checks']!='pass':raise ValueError('施工合同未通过')
         if manifest['construction']['roof_joints']!=construction['roof_joints']:raise ValueError('施工记录不是当前输入')

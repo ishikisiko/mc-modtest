@@ -2,10 +2,9 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 import gzip
 import json
-import re
 import struct
 from pathlib import Path
 import shutil
@@ -13,53 +12,14 @@ import time
 import zlib
 
 from . import cache, city_rows, mesh_parts, reference_deflate
-from .model import digest, restore_model, valid_path
+from .model import digest, valid_path
 from .records import MAX_RECORDS, batches, decode_records, encode_records
 
 CONFIG = Path(__file__).with_name('packing.json')
-VARIABLE_FIELDS = frozenset(('textures', 'texture', 'uv', 'book_regions'))
 
 
 def encoded(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-
-
-def factor_model(blob):
-    """模板保存精确几何文本；每个实例提供材质绑定和 UV 字面量。"""
-    model = json.loads(blob)
-    constants = ['']
-    parameters = []
-
-    def text(value):
-        constants[-1] += value
-
-    def emit(value):
-        if isinstance(value, dict):
-            text('{')
-            for i, (key, item) in enumerate(value.items()):
-                if i:
-                    text(',')
-                text(encoded(key).decode() + ':')
-                if key in VARIABLE_FIELDS:
-                    parameters.append(encoded(item).decode())
-                    constants.append('')
-                else:
-                    emit(item)
-            text('}')
-        elif isinstance(value, list):
-            text('[')
-            for i, item in enumerate(value):
-                if i:
-                    text(',')
-                emit(item)
-            text(']')
-        else:
-            text(encoded(value).decode())
-
-    emit(model)
-    constants[-1] += '\n'
-    assert restore_model(constants, parameters) == blob, '构件模型必须逐字节恢复'
-    return constants, parameters
 
 
 def png_recompress(blob, level=9):
@@ -119,21 +79,8 @@ class ResourceFiles:
         return actual
 
 
-def bank_sizes(inputs, cfg):
-    sizes = {}
-    for name in cfg['catalogs']:
-        value = (inputs / name).read_bytes()
-        inputs.checksum(name, value)
-        for bank in json.loads(value)['banks']:
-            ident = bank['id']
-            if ident in sizes:
-                raise ValueError('构件组重复：' + ident)
-            sizes[ident] = len(bank['profiles'])
-    return sizes
-
-
 def pack(directory, report=None, config_path=CONFIG, reference_jar=None, *, output=None,
-         cache_path=None, cache_bytes=1 << 30, verify_all=False, layers=None, split_banks=None):
+         cache_path=None, cache_bytes=1 << 30, verify_all=False, layers=None):
     cfg = json.loads(config_path.read_text())
     if layers is None:
         layers = {file.relative_to(directory).as_posix(): (directory, None)
@@ -149,12 +96,12 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None, *, outp
             raise ValueError('打包结果必须使用原始树以外的空目录')
         output.mkdir(parents=True, exist_ok=True)
     with cache.store(cache_path, cfg, reference_jar, cache_bytes) as store:
-        return _pack(directory, output or directory, report, cfg, reference_jar, store, verify_all, layers, split_banks)
+        return _pack(directory, output or directory, report, cfg, reference_jar, store, verify_all, layers)
 
 
-def _pack(directory, output, report, cfg, reference_jar, store, verify_all, layers, split_banks):
+def _pack(directory, output, report, cfg, reference_jar, store, verify_all, layers):
     started = time.monotonic()
-    if cfg['schema'] != 2 or not valid_path(cfg['root']):
+    if cfg['schema'] != 3 or not valid_path(cfg['root']):
         raise ValueError('资源打包配置错误')
     if (not 1 <= cfg['files_per_group'] < MAX_RECORDS or
             not 13 + cfg['max_file_bytes'] <= cfg['max_group_bytes'] or
@@ -173,14 +120,8 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
     temporary.mkdir(parents=True)
     chunks = []
     entries = []
-    templates = []
-    template_ids = {}
-    template_uses = Counter()
-    template_buildings = defaultdict(set)
-    recipes = []
     sources = set()
     inputs = ResourceFiles(layers)
-    banks = bank_sizes(inputs, cfg) if split_banks is None else split_banks
 
     def chunk(codec, payload, count):
         if len(payload) > cfg['max_group_bytes']:
@@ -232,48 +173,6 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
             record(name, group, i, value)
         return sum(row[:1] == b'R' for row in rows[1:])
 
-    linked_models = []
-    for ident, count in sorted(banks.items()):
-        names = [f'assets/{namespace}/models/block/{ident}/shape_{i}.json' for i in range(count)]
-        for off in range(0, len(names), cfg['models_per_group']):
-            batch = names[off:off + cfg['models_per_group']]
-            instances = []
-            values = [(inputs / name).read_bytes() for name in batch]
-            basis = encoded([(name, digest(value)) for name, value in zip(batch, values)])
-            factored = store.lookup('model_factors', basis)
-            if factored is None:
-                models = [factor_model(value) for value in values]
-                if store.db is not None:
-                    store.put('model_factors', basis, zlib.compress(encoded(models), 1))
-            else:
-                models = json.loads(zlib.decompress(factored))
-            # 模板编号属于本轮完整有序遍历，不能从局部缓存恢复旧编号。
-            for constants, parameters in models:
-                key = digest(encoded(constants))
-                if key not in template_ids:
-                    template_ids[key] = len(templates)
-                    templates.append(constants)
-                template = template_ids[key]
-                assert templates[template] == constants, '共享模板摘要冲突'
-                instances.append([template, parameters])
-                template_uses[template] += 1
-                building = 'qianji' if ident.startswith('qianji_') else re.split('_(?:carved|wet)_', ident)[0]
-                template_buildings[template].add(building)
-            number = chunk('models', encoded(instances), len(instances))
-            for i, name in enumerate(batch):
-                record(name, number, i, values[i])
-        linked = [f'assets/{namespace}/blockstates/{ident}.json', f'assets/{namespace}/models/item/{ident}.json']
-        if split_banks is None:
-            linked.append(f'data/{namespace}/loot_table/blocks/{ident}.json')
-            raw_group(linked)
-        else:
-            linked_models.extend(linked)
-
-    if split_banks is not None:
-        # 专服只加载方块掉落。拆分时不允许它与客户端几何共用压缩组。
-        raw_group(linked_models)
-        raw_group(sorted(name for name in layers if name.startswith(f'data/{namespace}/loot_table/blocks/')))
-
     other_models = defaultdict(list)
     nbt_groups = defaultdict(list)
     models = f'assets/{namespace}/models/'
@@ -302,11 +201,6 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
 
     shared_meshes = mesh_parts.pack_meshes(meshes, inputs, cfg, chunk, record, raw_group, split_mesh)
 
-    for off in range(0, len(templates), cfg['templates_per_group']):
-        batch = templates[off:off + cfg['templates_per_group']]
-        number = chunk('templates', encoded(batch), len(batch))
-        recipes.extend([number, i] for i in range(len(batch)))
-
     eligible = [name for folder, names in sorted(nbt_groups.items()) if (folder + '/').startswith(city_roots) for name in names]
     reproducible_tiles = set()
     unchecked = {}
@@ -334,7 +228,7 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
     if len(entries) > cfg['max_entries']:
         raise ValueError('资源清单条目越界')
     limits = {k: cfg[k] for k in ('max_entries', 'max_file_bytes', 'max_group_bytes', 'max_manifest_bytes', 'cache_bytes', 'cache_groups')}
-    manifest = dict(schema=cfg['schema'], namespace=namespace, limits=limits, chunks=chunks, templates=recipes, entries=entries)
+    manifest = dict(schema=cfg['schema'], namespace=namespace, limits=limits, chunks=chunks, entries=entries)
     blob = encoded(manifest) + b'\n'
     if len(blob) > cfg['max_manifest_bytes']:
         raise ValueError('资源清单体积越界')
@@ -347,9 +241,8 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
     by_group = defaultdict(list)
     for name, group, index, checksum, size in entries:
         by_group[group].append([name, index, checksum, size])
-    # 实例证明还绑定了本次模板表或 OBJ 分量表。变化时重验所有相关引用。
+    # 网格回读证明必须同时绑定本次 OBJ 分量表。
     dependencies = {
-        'models': digest(encoded([recipes, [(i, c[3]) for i, c in enumerate(chunks) if c[1] == 'templates']])),
         'mesh': digest(encoded([(i, c[3]) for i, c in enumerate(chunks) if c[1] == 'mesh_parts'])),
     }
     restored = 0
@@ -393,10 +286,7 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
                 path.write_bytes(after)
                 changed_pngs += 1
                 png_saved += len(before) - len(after)
-    result = dict(logical_files=len(entries), physical_chunks=len(chunks), model_instances=sum(template_uses.values()),
-                  shared_geometry_templates=len(templates), repeated_template_references=sum(v - 1 for v in template_uses.values()),
-                  cross_building_templates=sum(len(v) > 1 for v in template_buildings.values()),
-                  cross_building_model_instances=sum(template_uses[k] for k, v in template_buildings.items() if len(v) > 1),
+    result = dict(logical_files=len(entries), physical_chunks=len(chunks),
                   other_model_resources=sum(len(v) for v in other_models.values()),
                   structures=sum(len(v) for v in nbt_groups.values()), pngs_checked=pngs, pngs_recompressed=changed_pngs,
                   png_raw_bytes_saved=png_saved, manifest_bytes=len(blob), shared_meshes=shared_meshes, literal_meshes=len(meshes) - shared_meshes,

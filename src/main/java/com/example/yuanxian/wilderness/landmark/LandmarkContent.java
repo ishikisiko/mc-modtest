@@ -1,15 +1,9 @@
 package com.example.yuanxian.wilderness.landmark;
 
-import com.example.yuanxian.manor.ManorCatalog;
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.qianji.QianjiCatalog;
 import com.example.yuanxian.qianji.QianjiComponentBlock;
-import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +15,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** 野外小结构的整格材质与细构件。模型、碰撞、声音和含水由同一份切片目录给出。 */
 public final class LandmarkContent {
-    private static final String CATALOG = "data/yuanxian/wilderness/landmark/components/catalog.json";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("yuanxian");
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("yuanxian");
     /** 供客户端找出带玻璃的构件。 */
@@ -41,12 +34,11 @@ public final class LandmarkContent {
         for (var row : data.getAsJsonArray("banks")) {
             var entry = row.getAsJsonObject();
             String id = entry.get("id").getAsString();
-            var profiles = new ArrayList<ManorCatalog.Profile>();
+            var profiles = ArchitectureCatalog.get().profiles(id);
             var lights = new ArrayList<Integer>();
             var sounds = new ArrayList<SoundType>();
             for (var profile : entry.getAsJsonArray("profiles")) {
                 var shape = profile.getAsJsonObject();
-                profiles.add(ManorCatalog.Profile.fromJson(shape));
                 lights.add(shape.get("light_level").getAsInt());
                 sounds.add(sound(shape.get("sound").getAsString()));
             }
@@ -69,13 +61,7 @@ public final class LandmarkContent {
     }
 
     static JsonObject catalog() {
-        try (var in = new InputStreamReader(BuiltinResources.open(CATALOG), StandardCharsets.UTF_8)) {
-            var data = JsonParser.parseReader(in).getAsJsonObject();
-            if (data.get("schema").getAsInt() != 1) throw new IOException("野外小结构构件目录格式无效");
-            return data;
-        } catch (IOException error) {
-            throw new UncheckedIOException(error);
-        }
+        return ArchitectureCatalog.get().family("wayside");
     }
 
     private static SoundType sound(String name) {

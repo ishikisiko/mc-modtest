@@ -1,6 +1,6 @@
 package com.example.yuanxian.qianji;
 
-import com.google.gson.*;
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,21 +9,12 @@ import net.minecraft.world.phys.shapes.*;
 
 /** 服务器和客户端选框使用相同的位置算法；书册间隙保留为空，行走碰撞仍来自原木构。 */
 public final class ProceduralBookcaseOutline {
-    private final List<double[]> frame;
+    private final ArchitectureCatalog.Volume frame;
     private final List<ProceduralBooks.Region> regions;
     private final Map<List<Integer>,VoxelShape> cache=new LinkedHashMap<>(4,.75f,true);
-    public ProceduralBookcaseOutline(JsonObject profile){
-        List<double[]> body=new ArrayList<>();List<ProceduralBooks.Region> rows=new ArrayList<>();
-        for(var item:profile.getAsJsonArray("boxes")){
-            var b=item.getAsJsonArray();
-            if(b.get(6).getAsString().equals(ProceduralBooks.rules().markerRole())){
-                var r=new JsonArray();for(int i:new int[]{0,1,2,3,4,5,7,8})r.add(b.get(i));
-                rows.add(ProceduralBooks.Region.fromJson(r));
-            }else{
-                double[] box=new double[6];for(int i=0;i<6;i++)box[i]=b.get(i).getAsDouble();body.add(box);
-            }
-        }
-        frame=List.copyOf(body);regions=List.copyOf(rows);
+    public ProceduralBookcaseOutline(ArchitectureCatalog.Volume frame, List<ProceduralBooks.Region> rows) {
+        this.frame = frame;
+        regions = List.copyOf(rows);
     }
     public boolean hasBooks(){return !regions.isEmpty();}
     public synchronized VoxelShape shape(Direction facing,BlockPos pos){
@@ -31,8 +22,7 @@ public final class ProceduralBookcaseOutline {
         var rules=ProceduralBooks.rules();List<Integer> key=new ArrayList<>();key.add(turn);
         for(var r:regions){boolean alongX=(r.facing()%2==0)^(turn%2!=0);key.add(ProceduralBooks.pattern(alongX?pos.getX():pos.getZ(),pos.getY(),r.rowY(),rules));}
         var found=cache.get(key);if(found!=null)return found;
-        VoxelShape result=Shapes.empty();
-        for(double[] b:frame)result=Shapes.or(result,box(b,turn));
+        VoxelShape result = frame.shape(facing);
         for(int i=0;i<regions.size();i++)for(var b:ProceduralBooks.generate(regions.get(i),key.get(i+1),rules))
             result=Shapes.or(result,box(new double[]{b.x0(),b.y0(),b.z0(),b.x1(),b.y1(),b.z1()},turn));
         result=result.optimize();cache.put(List.copyOf(key),result);

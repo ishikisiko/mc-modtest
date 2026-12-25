@@ -1,14 +1,12 @@
 package com.example.yuanxian.manor;
 
 import com.mojang.serialization.MapCodec;
-import java.util.Map;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BlockItemStateProperties;
-import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -40,8 +38,9 @@ public final class ManorComponentBlock extends Block implements ArchitecturalCom
     @Override protected BlockState rotate(BlockState state,Rotation rotation){return state.setValue(FACING,rotation.rotate(state.getValue(FACING)));}
     @Override public BlockState getStateForPlacement(BlockPlaceContext context){return defaultBlockState().setValue(FACING,context.getHorizontalDirection().getOpposite());}
     @Override public ItemStack getCloneItemStack(BlockState state,HitResult target,LevelReader level,BlockPos pos,Player player) {
-        int shape=state.getValue(SHAPE);var stack=new ItemStack(asItem());
-        stack.set(DataComponents.BLOCK_STATE,new BlockItemStateProperties(Map.of("shape",Integer.toString(shape))));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(shape+1));return stack;
+        return ArchitecturalComponent.stack(state);
+    }
+    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return super.getDrops(state, ArchitecturalComponent.drops(state, params));
     }
 }
