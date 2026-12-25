@@ -253,6 +253,7 @@ public final class EconomyMenu extends AbstractContainerMenu {
         super.broadcastChanges();
     }
     public static void writeOpening(RegistryFriendlyByteBuf buf, BlockPos pos, boolean linlang, String site, int sect, long day, long token, List<Row> rows, List<String> bidders, String marketView) {
+        if (rows.size() > OPENING_ROWS) throw new IllegalArgumentException("开场货单行数越界");
         buf.writeBlockPos(pos); buf.writeBoolean(linlang); buf.writeUtf(site, 96); buf.writeVarInt(sect); buf.writeVarLong(day); buf.writeLong(token); writeRows(buf, rows);
         buf.writeVarInt(bidders.size());
         for (String bidder : bidders) buf.writeUtf(bidder, 64);

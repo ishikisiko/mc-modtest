@@ -13,10 +13,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
-/** Resource-owned presentation only: six explicit art overrides, shared category symbols and grade colours. */
+/** 功法图标、品阶颜色和任务书共用的单句简介。 */
 public final class PanelAssets {
     private static final ResourceLocation CONFIG = ResourceLocation.fromNamespaceAndPath("yuanxian", "cultivation_panel.json");
+    private static final ResourceLocation BRIEFS = ResourceLocation.fromNamespaceAndPath("yuanxian", "technique_briefs.json");
     private static volatile Look look;
+    private static volatile Map<ResourceLocation, String> briefs = Map.of();
 
     public record Grade(int color, int text, int wash, int label, int edge) {}
     public record Icon(ResourceLocation texture, int size) {}
@@ -30,11 +32,19 @@ public final class PanelAssets {
     private PanelAssets() {}
 
     public static void reload(ResourceManager resources) {
-        try (Reader reader = resources.openAsReader(CONFIG)) {
+        try (Reader reader = resources.openAsReader(CONFIG); Reader text = resources.openAsReader(BRIEFS)) {
+            var entries = new HashMap<ResourceLocation, String>();
+            JsonParser.parseReader(text).getAsJsonObject().entrySet().forEach(e ->
+                    entries.put(ResourceLocation.parse(e.getKey()), e.getValue().getAsString()));
             look = decode(JsonParser.parseReader(reader).getAsJsonObject());
+            briefs = Map.copyOf(entries);
         } catch (IOException | RuntimeException e) {
             throw new IllegalStateException("Cannot read H panel presentation resources", e);
         }
+    }
+
+    static String brief(ResourceLocation id) {
+        return briefs.getOrDefault(id, "");
     }
 
     static Look decode(JsonObject root) {

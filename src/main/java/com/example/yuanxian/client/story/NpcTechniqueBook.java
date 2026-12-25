@@ -5,10 +5,11 @@ import com.example.yuanxian.client.cultivation.panel.PanelAssets;
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
 import com.example.yuanxian.client.cultivation.panel.TechniqueTiles;
 import com.example.yuanxian.client.story.StoryLayout.Rect;
-import com.example.yuanxian.cultivation.data.TechniqueTraits;
+import com.example.yuanxian.client.combat.TechniqueDemo;
 import com.example.yuanxian.npc.NpcDialogueDetails;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -24,6 +25,9 @@ final class NpcTechniqueBook {
     private final Rect list, description;
     private final int rowHeight;
     private int selected = -1, scroll, readScroll, readHeight, headingHeight;
+    private TechniqueDemo demo;
+    private long started;
+    private int stageHeight;
 
     NpcTechniqueBook(PanelContext context, NpcDialogueDetails details, StoryLayout.Dossier layout) {
         this.context = context;
@@ -56,6 +60,9 @@ final class NpcTechniqueBook {
         readScroll = 0;
         var entry = entries.get(index);
         var reading = TechniqueTiles.npcDetails(context, entry.technique(), details.realm());
+        demo = reading.demo();
+        started = Util.getMillis();
+        stageHeight = Math.clamp(description.height() / 3, 48, 82);
         text.clear();
         readHeight = 3;
         var title = CultivationInkTheme.brush(entry.technique().name());
@@ -69,14 +76,10 @@ final class NpcTechniqueBook {
         append(type, 38, entry.color());
         headingHeight = Math.max(39, readHeight + 4);
         readHeight = headingHeight + 5;
+        if (demo != null) readHeight += stageHeight + 5;
         for (var line : reading.practice()) append(line.getString(), 2, CultivationInkTheme.JADE);
         if (!reading.practice().isEmpty()) readHeight += 4;
         for (var line : reading.effects()) append(line.getString(), 2, CultivationInkTheme.INK);
-        for (var trait : TechniqueTraits.of(entry.technique().id())) {
-            readHeight += 5;
-            append(trait.label() + "（" + trait.role() + "）", 2, CultivationInkTheme.RED);
-            append(trait.description(), 2, CultivationInkTheme.INK);
-        }
         readHeight += 6;
         for (var line : reading.study()) append(line.getString(), 2, CultivationInkTheme.MUTED);
         readHeight += 3;
@@ -145,6 +148,9 @@ final class NpcTechniqueBook {
         g.enableScissor(description.x(), description.y(), description.right(), description.bottom());
         PanelAssets.draw(g, entry.icon(), x, y + 1, 33);
         g.fill(x, y + headingHeight, description.right() - 5, y + headingHeight + 1, CultivationInkTheme.GOLD);
+        int stageY = y + headingHeight + 5;
+        if (demo != null && stageY + stageHeight > description.y() && stageY < description.bottom())
+            demo.draw(g, x, stageY, description.width() - 9, stageHeight, (Util.getMillis() - started) / 50.0);
         for (var row : text) {
             int top = y + row.y();
             if (top >= description.bottom()) break;

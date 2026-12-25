@@ -3,6 +3,7 @@ package com.example.yuanxian.client.combat;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.art.LockedSwordDefinition;
 import com.example.yuanxian.combat.art.RealmArtTimeline;
+import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatSkillDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.elemental.ElementalRules;
@@ -105,18 +106,26 @@ public final class TechniqueDemo {
     }
 
     private Clip weapon(ArtDefinition art) {
-        record Swing(double start, double z, com.example.yuanxian.combat.definition.AttackMoveDefinition move,
-                     List<ArtRibbonShape.Quad> mesh) {}
+        record Swing(double start, double z, double distance, AttackMoveDefinition move,
+                     List<ArtRibbonShape.Quad> mesh, float scaleX, float scaleZ) {}
         var swings = new ArrayList<Swing>();
         double start = 0, z = 0;
         for (int i = 0; i < art.phases().size(); i++) {
-            var phase = growth.phase(art.phases().get(i));
-            var move = art.move(i, growth);
-            var mesh = ArtRibbonShape.mesh(phase.fx(), phase.reach(), phase.shape().equals("ring") ? 360 : phase.arc(),
-                    phase.height(), phase.width(), art.particleCount(), false);
-            swings.add(new Swing(start, z, move, mesh));
-            z += move.step().map(step -> step.maximumDistance()).orElse(0.0);
-            start += move.totalTicks();
+            // 只取原招的动作时刻。升炼后的步幅和枪芒长度可能超过基础招式的录入上限，
+            // 在局部坐标里缩放，不拿成长后的尺寸重新构造基础动作。
+            var base = art.phases().get(i);
+            var phase = growth.phase(base);
+            var move = art.move(i, 1);
+            var mesh = ArtRibbonShape.mesh(base.fx(), base.reach(), phase.shape().equals("ring") ? 360 : phase.arc(),
+                    base.height(), base.width(), art.particleCount(), false);
+            float scaleZ = (float) (phase.reach() / base.reach());
+            float scaleX = phase.shape().equals("line") ? (float) (phase.width() / base.width()) : scaleZ;
+            double distance = phase.stepDistance() > 0 ? phase.stepDistance()
+                    : move.step().map(step -> step.maximumDistance()).orElse(0.0);
+            swings.add(new Swing(start, z, distance, move, mesh, scaleX, scaleZ));
+            z += distance;
+            int recovery = move.totalTicks() - move.activeEndTick() - 1;
+            start += i == art.phases().size() - 1 && i > 0 ? move.activeEndTick() + 1 + growth.recovery(recovery) : move.totalTicks();
             if (phase.shape().equals("line")) stage.area(z + phase.reach(), phase.width(), phase.height() + 1);
             else stage.area(z, phase.reach(), phase.height() + 1);
         }
@@ -126,14 +135,17 @@ public final class TechniqueDemo {
             double time = tick - swing.start();
             var move = swing.move();
             var step = move.step().orElse(null);
-            double advance = step == null ? 0 : step.maximumDistance() * unit(time - step.actionTick());
+            double advance = step == null ? 0 : swing.distance() * unit(time - step.actionTick());
             g.pose().translate(0, 0, swing.z() + advance);
             actor.strike(move.id(), time, move.activeStartTick());
             figure(g, Vec3.ZERO, -1, true);
             if (time < move.activeStartTick() && swing.start() == 0 && art.guardReduction() > 0)
                 shield(g, false, .8);
             double fade = 1 - Math.max(0, time - move.activeEndTick()) / art.fxLifetimeTicks();
-            if (time >= move.activeStartTick() && fade > 0) ribbons(g, swing.mesh(), color, fade);
+            if (time >= move.activeStartTick() && fade > 0) {
+                g.pose().scale(swing.scaleX(), 1, swing.scaleZ());
+                ribbons(g, swing.mesh(), color, fade);
+            }
         });
     }
 

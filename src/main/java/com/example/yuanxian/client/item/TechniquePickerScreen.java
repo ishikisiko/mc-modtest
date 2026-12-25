@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.item;
 
 import com.example.yuanxian.client.cultivation.ClientCultivationState;
+import com.example.yuanxian.client.cultivation.panel.TechniquePreview;
 import com.example.yuanxian.cultivation.TechniqueProgress;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
@@ -21,7 +22,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -174,7 +174,6 @@ final class TechniquePickerScreen extends Screen {
             var option = filtered.get(index);
             String label = (option == selected ? "• " : "") + option.name();
             row.setMessage(Component.literal(font.plainSubstrByWidth(label, 132)));
-            row.setTooltip(Tooltip.create(Component.literal(option.name() + "\n" + option.id())));
         }
         manual = entry == null ? ItemStack.EMPTY : TechniquePicker.manual(minecraft.level.registryAccess(), entry.id());
         growth = entry == null ? null : TechniqueGrowth.definition(RULES, entry.id(), ignored -> entry.definition()).orElse(null);
@@ -244,6 +243,14 @@ final class TechniquePickerScreen extends Screen {
             line(g, "由厚土圣胎传承。", 120);
         }
         line(g, feedback, 202);
+        for (int i = 0; i < rows.size(); i++) {
+            if (!rows.get(i).isMouseOver(mouseX, mouseY)) continue;
+            var entry = filtered.get(page * ROWS + i);
+            if (hasAltDown() || !TechniquePreview.show(g, List.of(entry.id()), mouseX, mouseY))
+                g.renderComponentTooltip(font, List.of(Component.literal(entry.name()), Component.literal(entry.id().toString())),
+                        mouseX, mouseY);
+            return;
+        }
         if (!manual.isEmpty() && mouseX >= left + 154 && mouseX < left + 170 && mouseY >= top + 54 && mouseY < top + 70)
             g.renderTooltip(font, manual, mouseX, mouseY);
     }

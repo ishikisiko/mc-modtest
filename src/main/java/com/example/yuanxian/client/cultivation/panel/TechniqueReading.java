@@ -4,6 +4,7 @@ import com.example.yuanxian.aptitude.AptitudeLearning;
 import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.aptitude.AptitudeRuntime;
 import com.example.yuanxian.client.cultivation.ClientCultivationState;
+import com.example.yuanxian.cultivation.data.HeartLinkRules;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueTraits;
@@ -11,6 +12,7 @@ import com.example.yuanxian.cultivation.fate.FateReworkRules;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowth;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules;
 import com.example.yuanxian.cultivation.study.StudyStart;
+import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.exploration.treasure.TreasureRules;
 import com.example.yuanxian.item.TechniqueManualItem;
 import java.util.ArrayList;
@@ -26,48 +28,58 @@ record TechniqueReading(String title, String kind, String status, int statusColo
     record Line(String text, int color) {}
     enum Source { CATALOGUE, MANUAL, FRAGMENT }
 
-    static TechniqueReading read(PanelContext c, ResourceLocation id, TechniqueDefinition d, Source source, int comprehension) {
+    static TechniqueReading read(PanelContext c, ResourceLocation id, TechniqueDefinition d, Source source,
+                                 int comprehension, boolean expanded) {
         var profile = c.profile();
         var progress = profile == null ? null : profile.learnedTechniques().get(id);
         var rules = TechniqueGrowthRules.bundled();
         var growth = TechniqueGrowth.definition(rules, id, key -> c.technique(key).orElse(null)).orElse(null);
         boolean starter = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID.equals(id);
-        var requirements = id.equals(FateReworkRules.HEART_ID) ? List.of("由厚土圣胎传授")
+        var requirements = id.equals(FateReworkRules.HEART_ID) ? List.of("传授：厚土圣胎")
                 : requirements(c, d, growth, starter);
         var status = status(c, id, d);
         var lines = new ArrayList<Line>();
+        String brief = PanelAssets.brief(id);
+        if (!brief.isBlank()) lines.add(new Line(brief, INK));
         var effects = new ArrayList<Component>();
         TechniqueTiles.effects(effects, c, id, d, progress, profile == null
                 ? d.requirements().minimumRealm().orElse(null) : profile.realmId());
-        if (!effects.isEmpty()) lines.add(new Line(effects.removeFirst().getString(), JADE));
-        for (String line : requirements) lines.add(new Line(line, status.color() == RED ? RED : INK));
+        int shown = Math.min(2, effects.size());
+        for (int i = 0; i < shown; i++) lines.add(new Line(effects.get(i).getString(), JADE));
+        if (progress == null || expanded)
+            for (String line : requirements) lines.add(new Line(line, INK));
         if (source == Source.FRAGMENT) {
             lines.add(new Line(c.text("item.yuanxian.technique_fragment.use", TreasureRules.INSTANCE.fragments()), JADE));
         } else if (source == Source.MANUAL && progress == null) {
-            String use = starter ? "右键学习" : c.text("tooltip.yuanxian.manual.use");
-            if (comprehension > 0) use += " · " + c.text("tooltip.yuanxian.manual.comprehension",
-                    TechniqueManualItem.comprehensionPercent(comprehension, d.study().points()));
-            lines.add(new Line(use, JADE));
+            var use = new ArrayList<String>();
+            if (status.color() == JADE) use.add(starter ? "右键学习" : c.text("tooltip.yuanxian.manual.use"));
+            if (comprehension > 0) use.add(c.text("tooltip.yuanxian.manual.comprehension",
+                    TechniqueManualItem.comprehensionPercent(comprehension, d.study().points())));
+            if (!use.isEmpty()) lines.add(new Line(String.join(" · ", use), JADE));
         }
-        for (var line : effects) lines.add(new Line(line.getString(), INK));
-        for (var trait : TechniqueTraits.of(id))
-            lines.add(new Line(trait.label() + "（" + trait.role() + "）" + trait.description(), JADE));
+        if (expanded) {
+            for (int i = shown; i < effects.size(); i++) lines.add(new Line(effects.get(i).getString(), INK));
+            traits(lines, id);
+        }
         if (progress != null) {
             String stage = growth == null ? "" : rules.stageNames().get(growth.stage(progress.masteryPoints())) + " · ";
             lines.add(new Line(stage + "熟练度 " + progress.masteryPoints(), JADE));
-            if (growth != null && growth.stage(progress.masteryPoints()) > 0)
+            if (expanded && growth != null && growth.stage(progress.masteryPoints()) > 0)
                 lines.add(new Line(TechniqueGrowthPage.currentEffects(growth, progress), JADE));
-        } else if (!starter && !id.equals(FateReworkRules.HEART_ID)) {
+        } else if (expanded && !starter && !id.equals(FateReworkRules.HEART_ID)) {
             var study = d.study();
             String gates = study.gates() == 0 ? "" : "，过 " + study.gates() + " 关，每关消耗 " + study.gateStabilityCost() + " 点稳定度";
             lines.add(new Line("研读需 " + study.points() + " 点" + gates, MUTED));
         }
-        var heritage = new ArrayList<Component>();
-        TechniqueTiles.heritage(heritage, c, id);
-        for (var entry : heritage) lines.add(new Line(entry.getString(), MUTED));
+        if (expanded) {
+            var heritage = new ArrayList<Component>();
+            TechniqueTiles.heritage(heritage, c, id);
+            for (var entry : heritage) lines.add(new Line(entry.getString(), MUTED));
+        }
         var groups = new ArrayList<String>();
         groups.add(TechniqueTiles.grade(c, d));
         groups.add(TechniqueTiles.category(c, d));
+        if (d.isCore()) groups.add(HeartTechniques.slot(d).title());
         String school = TechniqueTiles.school(c, d).map(Component::getString).orElse("");
         if (!school.isBlank()) groups.add(school);
         for (String element : TechniqueTiles.elements(c, d))
@@ -75,6 +87,42 @@ record TechniqueReading(String title, String kind, String status, int statusColo
         String prefix = source == Source.FRAGMENT ? "残卷 · " : "";
         return new TechniqueReading(prefix + c.text(d.translationKey()), String.join(" · ", groups),
                 status.text(), status.color(), List.copyOf(lines));
+    }
+
+    static void traits(List<Line> lines, ResourceLocation id) {
+        var traits = TechniqueTraits.of(id);
+        if (traits.isEmpty()) return;
+        lines.add(new Line(String.join(" · ", traits.stream().map(t -> t.role() + t.label()).toList()), JADE));
+        var rules = TechniqueTraits.heartLinks();
+        var attack = rules.attack().get(id);
+        if (attack != null) {
+            String bonus = "";
+            if (attack.use() == HeartLinkRules.AttackUse.STRIKE) bonus = "伤害 +" + attack.percent() + "% · ";
+            else if (attack.state() == TechniqueTraits.ContactState.ARMOR_BREAK)
+                bonus = "护甲 -" + attack.percent() + "%，持续 " + TechniqueArtText.seconds(rules.armorTicks()) + " · ";
+            lines.add(new Line(bonus + "同栏间隔 " + TechniqueArtText.seconds(attack.cooldown()), INK));
+        }
+        var defense = rules.defense().get(id);
+        if (defense != null) {
+            String bonus = switch (defense.use()) {
+                case SHIELD -> "护盾上限为生命上限的 " + defense.healthPercent() + "% · ";
+                case MEND -> "最多回复生命上限的 " + defense.healthPercent() + "% · ";
+                case RETALIATE -> "";
+            };
+            lines.add(new Line(bonus + "同栏间隔 " + TechniqueArtText.seconds(rules.defenseCooldown()), INK));
+        }
+        var spirit = rules.spirit().get(id);
+        if (spirit != null) lines.add(new Line("最多回灵 " + spirit.qi() + " · 同栏间隔 "
+                + TechniqueArtText.seconds(rules.spiritCooldown()), INK));
+        var passive = rules.passive().get(id);
+        if (passive != null) {
+            String label = switch (passive.use()) {
+                case DURATION -> "持续时间";
+                case STACK_DAMAGE -> "每层增伤效果";
+                case ABSORPTION -> "护盾吸收量";
+            };
+            lines.add(new Line(label + " +" + passive.percent() + "%", INK));
+        }
     }
 
     private static List<String> requirements(PanelContext c, TechniqueDefinition d,
@@ -93,18 +141,20 @@ record TechniqueReading(String title, String kind, String status, int statusColo
         if (minimum > 0) AptitudeLearning.weapon(c.registries(), d)
                 .ifPresent(weapon -> conditions.add(AptitudeRuntime.name(weapon) + "资质 ≥ " + minimum));
         var result = new ArrayList<String>();
-        result.add("研读要求：" + (conditions.isEmpty() ? "觉醒灵根" : String.join(" · ", conditions)));
+        result.add("研读：" + (conditions.isEmpty() ? "觉醒灵根" : String.join(" · ", conditions)));
         d.previous().ifPresent(previous -> {
             String book = "《" + c.techniqueName(previous).getString() + "》";
             if (growth != null && growth.requirePreviousMastery())
                 result.add("前置：" + book + "圆满" + (growth.requirePreviousInsight() ? "并完成参悟" : ""));
-            else result.add("需先学会" + book);
+            else result.add("前置：" + book);
         });
         return result;
     }
 
     private static Line status(PanelContext c, ResourceLocation id, TechniqueDefinition d) {
         if (c.profile() == null) return new Line("", MUTED);
+        if (id.equals(FateReworkRules.HEART_ID) && !c.profile().learnedTechniques().containsKey(id))
+            return new Line("天命专属", MUTED);
         var refusal = StudyStart.learnRefusal(id, c.profile(), key -> c.technique(key).orElse(null),
                 key -> c.realm(key).orElse(null), key -> c.element(key).isPresent());
         if (refusal.isPresent()) {

@@ -12,13 +12,13 @@ import org.joml.Matrix4f;
 
 /** 预览采用固定斜视角，按整招的覆盖范围取景，镜头不随每次命中改变。 */
 final class TechniqueStage {
-    private static final float YAW = 65, PITCH = 22;
+    private static final float YAW = 70, PITCH = 21;
     private static final double Y = Math.toRadians(YAW), P = Math.toRadians(PITCH);
     private static final Vec3 RIGHT = new Vec3(Math.cos(Y), 0, Math.sin(Y));
     private static final Vec3 UP = new Vec3(Math.sin(Y) * Math.sin(P), Math.cos(P), -Math.cos(Y) * Math.sin(P));
     private static final Vec3 EYE = RIGHT.cross(UP).scale(180);
     private double left = -1.5, right = 1.5, low = -.55, high = 2.5;
-    private float scale;
+    private float actorScale;
 
     void include(Vec3 point) {
         double x = point.dot(RIGHT), y = point.dot(UP);
@@ -62,18 +62,24 @@ final class TechniqueStage {
 
     void begin(GuiGraphics g, int x, int y, int width, int height) {
         g.enableScissor(x, y, x + width, y + height);
-        g.fillGradient(x, y, x + width, y + height, 0xff12222c, 0xff314b48);
+        g.fillGradient(x, y, x + width, y + height, 0xff101e28, 0xff2d4845);
         g.flush();
-        scale = (float) Math.min((width - 16) / (right - left), (height - 10) / (high - low));
+        // 长射程招式也要能看清起手。放大人物后，把头顶和剑尖的空间计入取景。
+        double actorUnit = Math.min(16, height * .19);
+        double available = height - 10;
+        float scale = (float) Math.min((width - 20) / (right - left), available / (high - low));
+        scale = (float) Math.min(scale, (available - 2.35 * actorUnit) / -low);
+        actorScale = Math.clamp((float) (actorUnit / scale), 1, 6);
+        double ceiling = Math.max(high, 2.35 * actorScale);
         var poses = g.pose();
         poses.pushPose();
         poses.translate(x + width * .5 - (left + right) * .5 * scale,
-                y + height * .5 + (low + high) * .5 * scale, 100);
+                y + height * .5 + (low + ceiling) * .5 * scale, 100);
         poses.scale(scale, -scale, scale);
         poses.mulPose(Axis.XP.rotationDegrees(PITCH));
         poses.mulPose(Axis.YP.rotationDegrees(YAW));
-        double step = Math.max(1, Math.ceil(12 / scale));
-        double end = (right - left + Math.abs(left)) * 1.6;
+        double step = Math.max(1, Math.ceil(16 / scale));
+        double end = Math.max(Math.abs(left), Math.abs(right)) + Math.max(width, height / Math.sin(P)) / scale;
         double line = .26 / scale;
         for (double i = 0; i <= end; i += step) {
             groundLine(g, i, end, line);
@@ -82,7 +88,7 @@ final class TechniqueStage {
     }
 
     private static void groundLine(GuiGraphics g, double i, double end, double line) {
-        int color = 0x385e928a;
+        int color = 0x225e928a;
         stroke(g, new Vec3(i, -.05, -end), new Vec3(i, -.05, end), line, color);
         stroke(g, new Vec3(-end, -.05, i), new Vec3(end, -.05, i), line, color);
     }
@@ -93,7 +99,7 @@ final class TechniqueStage {
         g.disableScissor();
     }
 
-    float actorScale() { return Math.clamp(9 / scale, 1, 5); }
+    float actorScale() { return actorScale; }
 
     static void realm(GuiGraphics g, RealmArtTimeline art, double tick, TechniqueCombatGrowth growth) {
         var mesh = RealmArtMeshes.get(art);

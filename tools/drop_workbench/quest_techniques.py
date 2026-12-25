@@ -8,11 +8,13 @@ from pathlib import Path
 import re
 
 from tools.drop_workbench import techniques
+from tools.language_assets import load_language
 
 ROOT = Path(__file__).resolve().parents[2]
 QUESTS = ROOT / 'modpack/config/ftbquests/quests'
 CHAPTER = QUESTS / 'chapters/technique_atlas.snbt'
 LANG = QUESTS / 'lang/zh_cn.snbt'
+BRIEFS = ROOT / 'src/main/resources/assets/yuanxian/technique_briefs.json'
 PREFIX = '595804'
 CHAPTER_ID = PREFIX + '0000000000'
 GRADES = (1, 2)
@@ -59,33 +61,6 @@ def subtitle(row, grade):
     else:
         kind = '身法 · ' + row['effect']['name']
     return f"{row['realm']} · {grade} · {kind}"
-
-
-def description(row, previous_id):
-    effect = row['effect']
-    lines = []
-    if note := effect.get('note'):
-        lines.append(note)
-    for field in ('base', 'extra', 'stats', 'phases'):
-        for label, value in effect.get(field, []):
-            if label == '游戏内换取秘籍':
-                label = '天衡殿秘籍基价'
-            value = re.sub(r'（[0-9.]+ tick）', '', value).replace('格/tick', '格/刻')
-            lines.append(f'{label}：{value}')
-    if combo := row.get('combo'):
-        lines.extend([f"普攻连招：{combo['description']}",
-                      f"普攻射程：{combo['range']}。各段伤害倍率：{'、'.join(combo['steps'])}。"])
-    lines.extend(f"{trait['label']}：{trait['description']}" for trait in row['traits'])
-    lines.extend(['', f"&e研读要求&r：已觉醒灵根，至少达到{row['realm']}。"])
-    for label, value in row['learning']:
-        if label == '前置功法' and previous_id:
-            # 正文链接可以直接翻到前一门，不给图鉴节点添加任务依赖。
-            link = dict(text=value.removesuffix('已学'), color='green', underlined=True,
-                        clickEvent=dict(action='change_page', value=previous_id))
-            lines.append(json.dumps(['', '前置功法：', link], ensure_ascii=False, separators=(',', ':')))
-        else:
-            lines.append(f'{label}：{value}')
-    return lines
 
 
 def layout(catalogue, rows, definitions):
@@ -138,6 +113,12 @@ def layout(catalogue, rows, definitions):
 def generate():
     catalogue = techniques.build(ROOT)
     definitions = techniques.registry(ROOT / 'src/main/resources/data/yuanxian', 'technique')
+    briefs = load_language(BRIEFS.read_text(encoding='utf-8'))
+    if briefs.keys() != definitions.keys():
+        raise ValueError(f'功法简介与注册目录不符：{briefs.keys() ^ definitions.keys()}')
+    for key, brief in briefs.items():
+        if not re.fullmatch(r'[^。！？；\r\n]+。', brief):
+            raise ValueError(f'{key} 的功法简介应为一句话：{brief}')
     rows = [row for row in catalogue['techniques'] if row['grade'] in GRADES]
     ids = {key: f'{PREFIX}01{index:08X}' for index, key in enumerate(sorted(row['id'] for row in rows), 1)}
     expected = {key for key, definition in definitions.items() if definition['grade'] in GRADES}
@@ -146,7 +127,7 @@ def generate():
     images, quests = [], []
     text = {
         f'chapter.{CHAPTER_ID}.title': '功法图鉴',
-        f'chapter.{CHAPTER_ID}.chapter_subtitle': ['圆形为黄阶，菱形为玄阶。悬停查看演示，点击查看功法详情。'],
+        f'chapter.{CHAPTER_ID}.chapter_subtitle': ['圆形为黄阶，菱形为玄阶。悬停看演示，按住 Shift 查看数值。'],
     }
     for x, y, name, row in layout(catalogue, rows, definitions):
         image_id = f'{PREFIX}03{len(images) + 1:08X}'
@@ -160,15 +141,15 @@ def generate():
         technique = row['id']
         quest_id = ids[technique]
         image['click_action'] = 'open_quest:' + quest_id
+        image['tags'] = ['yuanxian_technique/' + technique.split(':')[1]]
         grade = row['grade']
         item = f"yuanxian:manual_{row['category']}_{techniques.CORE_GRADES[grade]}"
         icon = dict(id=item, components={'yuanxian:technique': technique})
         quests.append(dict(disable_toast=True, icon=icon, id=quest_id, optional=True,
-                           shape='circle' if grade == 1 else 'diamond', tasks=[], x=x, y=y))
-        previous = definitions[technique].get('lineage', {}).get('previous')
+                           shape='circle' if grade == 1 else 'diamond', tags=['yuanxian_technique_atlas'], tasks=[], x=x, y=y))
         text[f'quest.{quest_id}.title'] = name
         text[f'quest.{quest_id}.quest_subtitle'] = subtitle(row, catalogue['grades'][grade])
-        text[f'quest.{quest_id}.quest_desc'] = description(row, ids.get(previous))
+        text[f'quest.{quest_id}.quest_desc'] = [briefs[technique]]
     if len(quests) != len(rows):
         raise ValueError('有功法未排入对应境界。')
     # 打开章节时聚焦左上区域第二排的中间，让入门功法和组名同时可见。

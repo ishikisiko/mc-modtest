@@ -3,6 +3,7 @@ package com.example.yuanxian.client.cultivation.panel;
 import com.example.yuanxian.combat.runtime.PoiseRules;
 import com.example.yuanxian.cultivation.technique.DefenseHeartText;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
+import com.example.yuanxian.client.combat.TechniqueDemo;
 import com.example.yuanxian.client.cultivation.ManualIcons;
 import com.example.yuanxian.combat.SkillBindingRules;
 import com.example.yuanxian.cultivation.TechniqueProgress;
@@ -161,7 +162,14 @@ public final class TechniqueTiles {
         return lines;
     }
 
-    public record NpcReading(String discipline, List<Component> practice, List<Component> effects, List<Component> study) {}
+    static TechniqueDemo demo(PanelContext c, ResourceLocation id, TechniqueDefinition definition, TechniqueProgress progress) {
+        var growth = TechniqueCombatGrowth.fromProgress(progress, id, definition);
+        int color = definition.elements().isEmpty() ? 0xffe9cb82 : c.elementColor(definition.elements().getFirst());
+        return new TechniqueDemo(id, definition, growth, color);
+    }
+
+    public record NpcReading(String discipline, List<Component> practice, List<Component> effects, List<Component> study,
+                             TechniqueDemo demo) {}
 
     /** This reader shares the H panel's definitions but never its player's progress, slots or controls. */
     public static NpcReading npcDetails(PanelContext c, NpcDialogueDetails.Technique row, ResourceLocation realm) {
@@ -180,9 +188,16 @@ public final class TechniqueTiles {
         }
         if (d == null) {
             lines.add(Component.literal("当前无法读取这门功法的资料。"));
-            return new NpcReading("", practice, lines, List.of());
+            return new NpcReading("", practice, lines, List.of(), null);
         }
+        String brief = PanelAssets.brief(id);
+        if (!brief.isBlank()) lines.add(Component.literal(brief));
+        HeartTechniques.method(d).ifPresent(heart ->
+                lines.add(Component.literal("栏位 " + heart.slot().title() + " · " + heart.direction().title())));
         effects(lines, c, id, d, progress, realm);
+        var traits = new ArrayList<TechniqueReading.Line>();
+        TechniqueReading.traits(traits, id);
+        for (var line : traits) lines.add(Component.literal(line.text()));
         var conditions = new ArrayList<Component>();
         study(conditions, c, id, d);
         String school = school(c, d).map(Component::getString).orElse("");
@@ -191,7 +206,7 @@ public final class TechniqueTiles {
         for (String element : elements(c, d)) {
             if (!school.equals(element) && !school.equals(element + "法")) disciplines.add(element);
         }
-        return new NpcReading(String.join(" · ", disciplines), practice, lines, conditions);
+        return new NpcReading(String.join(" · ", disciplines), practice, lines, conditions, demo(c, id, d, progress));
     }
 
     static Optional<Component> school(PanelContext c, TechniqueDefinition d) {
@@ -245,7 +260,6 @@ public final class TechniqueTiles {
     }
 
     private static void heartDetails(List<Component> lines, PanelContext c, TechniqueDefinition definition, HeartMethod heart) {
-        lines.add(Component.literal("栏位 " + heart.slot().title() + " · " + heart.direction().title()));
         String elements = definition.elements().isEmpty() ? "五行"
                 : String.join("、", elements(c, definition));
         switch (heart) {

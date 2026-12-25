@@ -71,6 +71,15 @@ class TianhengAuctionTest {
             EconomyMenu.writeOpening(buf, net.minecraft.core.BlockPos.ZERO, false, FIRST_CITY, 0, 1, 2,
                     java.util.Collections.nCopies(EconomyMenu.OPENING_ROWS, lot), List.of(), "store");
             assertTrue(buf.readableBytes() < 32600);
+            buf.clear();
+            assertThrows(IllegalArgumentException.class, () -> EconomyMenu.writeOpening(buf,
+                    net.minecraft.core.BlockPos.ZERO, false, FIRST_CITY, 0, 1, 2,
+                    java.util.Collections.nCopies(EconomyMenu.OPENING_ROWS + 1, lot), List.of(), "store"));
+            assertEquals(0, buf.readableBytes());
+            var page = new EconomyRowsPayload(3, 2, java.util.Collections.nCopies(EconomyMenu.MAX_ROWS, lot), "books/named");
+            EconomyRowsPayload.STREAM_CODEC.encode(buf, page);
+            assertEquals(page, EconomyRowsPayload.STREAM_CODEC.decode(buf));
+            assertEquals(0, buf.readableBytes());
         } finally {
             buf.release();
         }
@@ -249,7 +258,10 @@ class TianhengAuctionTest {
             var roster = new AuctionRosterPayload(9, -1234L, List.of("张石", "刘笙"));
             AuctionRosterPayload.STREAM_CODEC.encode(buf, roster);
             assertEquals(roster, AuctionRosterPayload.STREAM_CODEC.decode(buf));
-            assertThrows(IllegalArgumentException.class, () -> new EconomyIntentPayload(9, 0, 4, 48, 0, 0));
+            var lastBook = new EconomyIntentPayload(9, 0, 4, EconomyMenu.MAX_ROWS - 1, 0, 0);
+            EconomyIntentPayload.STREAM_CODEC.encode(buf, lastBook);
+            assertEquals(lastBook, EconomyIntentPayload.STREAM_CODEC.decode(buf));
+            assertThrows(IllegalArgumentException.class, () -> new EconomyIntentPayload(9, 0, 4, EconomyMenu.MAX_ROWS, 0, 0));
             assertThrows(IllegalArgumentException.class, () -> new EconomyIntentPayload(9, 0, 4, 7, 0, 3));
         } finally {
             buf.release();
