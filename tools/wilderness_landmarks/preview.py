@@ -86,11 +86,20 @@ class Baker:
         space, name = asset.split(":", 1) if ":" in asset else ("minecraft", asset)
         return f"assets/{space}/{kind}/{name}{suffix}"
 
-    def lights(self, compiled):
-        """构件目录里写好的发光等级，夜晚视图用它算方块光。"""
+    def load_components(self, compiled):
+        """从本次切片的构件目录读取形状、表面和发光等级，分组预览使用自己的形状编号。"""
         catalog = json.loads((compiled / carve.COMPONENTS).read_text())
+        self.banks = {"yuanxian:" + b["id"]: b for b in catalog["banks"]}
         self.levels = {"yuanxian:" + m["id"]: m["light_level"] for m in catalog["materials"]}
-        self.levels |= {"yuanxian:" + b["id"]: [p["light_level"] for p in b["profiles"]] for b in catalog["banks"]}
+        self.levels |= {key: [p["light_level"] for p in b["profiles"]] for key, b in self.banks.items()}
+
+    def component(self, kind, state):
+        bank = self.banks[kind]
+        materials = {role: dict(id=spec["texture"].rsplit("/", 1)[-1], role=role, opaque=spec["layer"] == "solid")
+                     for role, spec in bank["palette"].items()}
+        profile = bank["profiles"][int(state["shape"])]
+        desc = carve.native_model(profile["boxes"], materials, bank["id"])
+        return self.bake(desc, {"y": 90 * carve.FACINGS.index(state["facing"])}, None)
 
     def level(self, kind, state):
         if kind == "minecraft:copper_bulb" and state["lit"] != "true":
@@ -133,8 +142,7 @@ class Baker:
                 return [first(value)]
         raise ValueError((block, state))
 
-    def bake(self, spec, tint):
-        desc = self.model(spec["model"])
+    def bake(self, desc, spec, tint):
         out = []
         for part in (desc["children"].values() if "children" in desc else (desc,)):
             clear = part.get("render_type", "").endswith("translucent")
@@ -217,8 +225,10 @@ class Baker:
                 faces = self.chest(kind.split(":")[1].split("_")[0], state["facing"])
             elif kind.endswith("_sign"):
                 faces = self.sign(kind, state)
+            elif kind in self.banks:
+                faces = self.component(kind, state)
             else:
-                faces = [f for spec in self.specs(kind, state) for f in self.bake(spec, tint)]
+                faces = [f for spec in self.specs(kind, state) for f in self.bake(self.model(spec["model"]), spec, tint)]
             full = kind.startswith(("yuanxian:wayside_", "minecraft:")) and len(faces) >= 6 and \
                 sum(1 for f in faces if f[3] >= 0 and not f[4]) >= 6 and all(v in (0, 1) for f in faces for p in f[0] for v in (round(q, 5) for q in p)) \
                 and "leaves" not in kind and "glass" not in kind
@@ -344,7 +354,7 @@ def main():
     elif not args.compiled:
         landmarks.generate(compiled)
     baker = Baker(Resources(args.jar, compiled))
-    baker.lights(compiled)
+    baker.load_components(compiled)
     data = json.loads((compiled / landmarks.RESOURCE).read_text())
     title = "野外小结构"
     if args.drafts:

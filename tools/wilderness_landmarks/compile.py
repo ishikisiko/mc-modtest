@@ -71,8 +71,8 @@ class Site:
         clash = sorted(p for p in self.fixed if p in self.solid or p in self.carved)
         if clash:
             raise ValueError(f"功能方块位置还有构件 {form['id']} {clash}")
-        if form["terrain"] == "land":
-            # 整格埋在土里的细构件换不来外观，只会在地里留下空洞。
+        if form["terrain"] in ("land", "frozen_shore", "chasm"):
+            # 埋在地面以下的板角、绳索不能替换整格冰壳或桥头踏面。舱内已挖空的格子保留。
             self.carved = {p: v for p, v in self.carved.items() if p[1] >= self.surface[p[2]][p[0]]}
         self.air = set()
         for x0, y0, z0, x1, y1, z1 in m.rooms:

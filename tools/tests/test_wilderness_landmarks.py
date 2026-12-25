@@ -117,13 +117,19 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
                 continue
             for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0)):
                 self.assertIn((x+dx, y+dy, z+dz), ship)
+        self.assertEqual(ship[5, -1, 9], "minecraft:packed_ice")
         bridge = self.forms["lava_chain_bridge"]
+        deck = blocks(bridge)
         lava = tuple(bridge["markers"]["lava"])
         self.assertEqual(self.sites["lava_chain_bridge"].model.pools[lava], "lava")
-        self.assertNotIn(lava, blocks(bridge))
+        self.assertNotIn(lava, deck)
         self.assertFalse(any(s.startswith(("minecraft:water", "minecraft:lava", "yuanxian:wayside_wet_"))
                              for s in bridge["palette"]))
         self.assertEqual(bridge["markers"]["far_end"][0], bridge["size"][0]-1)
+        for x in (0, 1, 14, 15):
+            for z in (4, 5):
+                self.assertIn(deck[x, -1, z], {"minecraft:basalt", "minecraft:smooth_basalt",
+                                               "minecraft:blackstone", "minecraft:tuff"})
 
     def test_regional_sites_keep_their_beds_bridge_and_inscriptions(self):
         data = json.loads(self.pack)
@@ -187,7 +193,8 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
                 missing = np.argwhere(drawn & ~placed) // 16
                 buried = {(x, y+low, z) for y, z, x in map(tuple, np.unique(missing, axis=0).tolist())}
                 # 只有整格埋在土里的细构件不放。
-                self.assertTrue(all(form["terrain"] == "land" and y < form["surface"][z][x] for x, y, z in buried))
+                self.assertTrue(all(form["terrain"] in ("land", "frozen_shore", "chasm")
+                                    and y < form["surface"][z][x] for x, y, z in buried))
 
     def test_fine_parts_carry_the_look(self):
         for key, form in self.forms.items():

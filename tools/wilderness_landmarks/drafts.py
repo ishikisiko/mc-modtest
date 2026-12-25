@@ -25,7 +25,7 @@ def sites(group=None, only=()):
         key = row["id"]
         if group not in (None, row["group"]) or only and key not in only:
             continue
-        form, treasure = official[key]
+        form, treasure = official.get(key, ({}, row.get("treasure")))
         result.append(Site(row | form, treasure, BUILDERS.get(key)))
     return result
 
