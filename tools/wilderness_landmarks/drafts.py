@@ -6,15 +6,10 @@ from tempfile import TemporaryDirectory
 
 from tools.tianheng.components import Output
 
-from . import beds, carve, compile as landmarks, crossings, frontier, support
+from . import beds, carve, compile as landmarks, crossings, support
 from .compile import AUTHOR, LANGUAGE, RESOURCE, Site
 
 BUILDERS = {
-    "oak_treehouse": frontier.oak_treehouse,
-    "icebound_ferry": frontier.icebound_ferry,
-    "salt_caravan": frontier.salt_caravan,
-    "lava_chain_bridge": frontier.lava_chain_bridge,
-    "crystal_shrine": frontier.crystal_shrine,
     "border_stele": partial(crossings.border_stele, preview_road=True),
 }
 
@@ -30,7 +25,7 @@ def sites(group=None, only=()):
         key = row["id"]
         if group not in (None, row["group"]) or only and key not in only:
             continue
-        form, treasure = official.get(key, ({}, row.get("treasure")))
+        form, treasure = official[key]
         result.append(Site(row | form, treasure, BUILDERS.get(key)))
     return result
 
@@ -56,5 +51,5 @@ def generate(out, group=None, only=()):
         _, profiles = carve.export(out, bank, {r for s in loaded for r in s.solid.values()}, language, names, True)
     beds.export(out)
     out.put(RESOURCE, json.dumps({"forms": forms}, ensure_ascii=False, separators=(",", ":")).encode())
-    print(f"{len(forms)} 座草案，{profiles} 种细构件，{sum(len(f['blocks']) for f in forms)} 格")
+    print(f"{len(forms)} 座小结构，{profiles} 种细构件，{sum(len(f['blocks']) for f in forms)} 格")
     return loaded

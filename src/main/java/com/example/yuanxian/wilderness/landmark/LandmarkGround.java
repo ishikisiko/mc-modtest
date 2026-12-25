@@ -23,6 +23,8 @@ final class LandmarkGround {
 
     static void grade(LandmarkLayout.Site site, FieldBiomeLayout terrain, LandmarkRules rules, ChunkAccess chunk) {
         var mode = site.form().terrain();
+        boolean chasm = mode == LandmarkRules.Terrain.CHASM;
+        boolean naturalPool = chasm || mode == LandmarkRules.Terrain.FROZEN_SHORE;
         int pool = waterline(site, terrain);
         var here = chunk.getPos();
         int x0 = Math.max(site.origin().getX() - SKIRT, here.getMinBlockX());
@@ -31,9 +33,16 @@ final class LandmarkGround {
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
             var column = terrain.surface(x, z);
             int away = away(site, x, z);
-            if (away > SKIRT || column.lava()) continue;
-            int waterline = mode == LandmarkRules.Terrain.LAND || mode == LandmarkRules.Terrain.LIFT ? column.liquidY() : pool;
-            shape(chunk, x, z, column.height(), settled(site, rules, x, z, away, column), away == 0, waterline);
+            if (away > SKIRT || column.lava() != chasm) continue;
+            // 冰船、铁索桥的模板自带冰壳和桥台。只整干岸，保留周围冰盖和桥下的天然熔岩。
+            if (naturalPool && column.height() < column.liquidY()) continue;
+            int height = settled(site, rules, x, z, away, column);
+            int waterline = switch (mode) {
+                case LAND, LIFT -> column.liquidY();
+                case FROZEN_SHORE, CHASM -> height;
+                default -> pool;
+            };
+            shape(chunk, x, z, column.height(), height, away == 0, waterline);
         }
     }
 
@@ -64,6 +73,11 @@ final class LandmarkGround {
             return goal < actual - cut || goal > actual + fill ? actual : goal;
         }
         int surface = site.surfaceAt(Math.clamp(x, site.origin().getX(), site.maxX()), Math.clamp(z, site.origin().getZ(), site.maxZ()));
+        if (mode == LandmarkRules.Terrain.CHASM && surface < 0) {
+            // 干岸伸到桥孔里时，仅削去高出桥台轮廓的岩石，最低削到熔岩面。
+            int bank = Math.max(base + surface, site.marker("lava").getY() + 1);
+            return away == 0 ? Math.min(actual, bank) : actual;
+        }
         int goal = goal(mode, surface, base, away, actual, wet);
         // 选址按结构基准限制高差，画成土丘或溪床的列再加上它自己的高低。
         int deepest = mode == LandmarkRules.Terrain.LAND ? fill : fill + UNDERWATER_FILL;

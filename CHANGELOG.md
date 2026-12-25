@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.238.0
+
+- 新世界的东荒栎冠水洼有栎冠树屋，沿树干登上木台后可以在屋里用草铺过夜。北原镜冰洼地有冰封旧渡，从船侧破口可以进入冰面下的船舱。西漠盐镜荒盆有盐壳商车。
+- 魔域的熔沟铁索桥横跨灰脊熔沟里的天然熔岩，两端接回岸坡。紫晶沉沟的晶噬小庙里，紫晶穿过屋顶，入夜后能看到晶尖发光。五处各有一个个人探索箱。
+
 ## 0.237.0
 
 - 城主府、千机阁、天衡殿、街区、宗门、古迹和野外小结构共用一份建筑构件目录。客户端按实际使用的形状和朝向生成模型，柜面、题字与玻璃可以在同一底框上更换材质。各州店招共用字图。

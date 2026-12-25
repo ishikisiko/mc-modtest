@@ -17,7 +17,7 @@ import java.util.Set;
 
 /** Content, density and named use positions are immutable within a world. */
 public final class LandmarkRules {
-    public enum Terrain { LAND, SHORE, SUBMERGED, BRIDGE, LIFT }
+    public enum Terrain { LAND, SHORE, SUBMERGED, BRIDGE, LIFT, FROZEN_SHORE, CHASM }
     public enum Layer { BASE, WILD, REGIONAL }
 
     public record Cell(BlockPos pos, int state) {}

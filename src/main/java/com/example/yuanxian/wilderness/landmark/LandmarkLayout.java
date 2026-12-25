@@ -217,7 +217,7 @@ public final class LandmarkLayout {
             var rejected = new EnumMap<Reject, Integer>(Reject.class);
             var random = new SplittableRandom(WildernessRules.mix(world.seed() ^ WildernessRules.mix(id.hashCode())));
             if (form.terrain() == LandmarkRules.Terrain.BRIDGE) {
-                if (chooseRiver(id, form, region, random, rejected)) return;
+                if (chooseWaterside(id, form, region, LandmarkRules.Layer.REGIONAL, random, rejected)) return;
             } else {
                 var host = world.regions().stream().filter(r -> r.id().equals(region)).findFirst().orElseThrow();
                 int radius = rules.terrain("regional_survey_radius");
@@ -235,26 +235,35 @@ public final class LandmarkLayout {
             shortfalls.put(id, "本州没有合适的" + (form.terrain() == LandmarkRules.Terrain.BRIDGE ? "窄水道" : "野外空地") + rejected);
         }
 
-        /** 在有水的地貌里探测窄水道。先查桥心，再用两端台阶和桥外一列复查岸高。 */
-        private boolean chooseRiver(String id, LandmarkRules.Form form, String region, SplittableRandom random,
-                                    Map<Reject, Integer> rejected) {
+        /** 先从相应地貌里找水面、冰湖或熔岩，再按各自的入口和桥头复查岸线。 */
+        private boolean chooseWaterside(String id, LandmarkRules.Form form, String region, LandmarkRules.Layer layer,
+                                        SplittableRandom random, Map<Reject, Integer> rejected) {
+            var fluid = switch (form.terrain()) {
+                case CHASM -> ProvincialBiomeRules.Fluid.LAVA;
+                case FROZEN_SHORE -> ProvincialBiomeRules.Fluid.ICE;
+                default -> ProvincialBiomeRules.Fluid.WATER;
+            };
             int step = rules.terrain("river_survey_step");
             var centers = new ArrayList<BlockPos>();
             for (var site : fields.provincialSites()) {
                 var profile = site.profile();
-                if (!profile.region().equals(region) || profile.terrain().fluid() != ProvincialBiomeRules.Fluid.WATER) continue;
+                if (!profile.region().equals(region) || profile.terrain().fluid() != fluid) continue;
+                if (!form.biome().isEmpty() && !profile.biome().equals(form.biome())) continue;
                 int radius = Math.max(profile.width(), profile.depth()) / 2;
                 for (int dx = -radius; dx <= radius; dx += step) for (int dz = -radius; dz <= radius; dz += step)
                     centers.add(new BlockPos(site.x() + dx, 0, site.z() + dz));
             }
             java.util.Collections.shuffle(centers, new java.util.Random(random.nextLong()));
+            var rotations = form.terrain() == LandmarkRules.Terrain.FROZEN_SHORE
+                    ? List.of(Rotation.values()) : List.of(Rotation.NONE, Rotation.CLOCKWISE_90);
             for (var center : centers) {
                 var column = fields.surface(center.getX(), center.getZ());
-                if (!wet(column) || column.lava()) continue;
-                for (Rotation rotation : List.of(Rotation.NONE, Rotation.CLOCKWISE_90)) {
+                if (!wet(column) || column.lava() != (fluid == ProvincialBiomeRules.Fluid.LAVA)) continue;
+                if (!form.biome().isEmpty() && !isBiome(column, form.biome())) continue;
+                for (Rotation rotation : rotations) {
                     int x = center.getX() - (swapsAxes(rotation) ? form.depth() : form.width()) / 2;
                     int z = center.getZ() - (swapsAxes(rotation) ? form.width() : form.depth()) / 2;
-                    var fit = fit(id, form, LandmarkRules.Layer.REGIONAL, rotation, x, z, rejected, region, null);
+                    var fit = fit(id, form, layer, rotation, x, z, rejected, region, null);
                     if (fit != null) {
                         found.add(fit.site());
                         return true;
@@ -285,6 +294,13 @@ public final class LandmarkLayout {
             boolean seekRoad=layer==LandmarkRules.Layer.BASE&&!coast&&!routePoints.isEmpty()
                 &&found.stream().filter(s->s.layer()==LandmarkRules.Layer.BASE&&s.road()!=null).count()<roadTarget;
             var rejected=new EnumMap<Reject,Integer>(Reject.class);
+            if (form.terrain() == LandmarkRules.Terrain.CHASM || form.terrain() == LandmarkRules.Terrain.FROZEN_SHORE) {
+                if (!chooseWaterside(id, form, form.region(), layer, random, rejected)) {
+                    String reason = form.terrain() == LandmarkRules.Terrain.CHASM ? "没有两岸可通行的窄熔沟" : "没有适合靠船的冰岸";
+                    shortfalls.put(id, reason + " " + rejected);
+                }
+                return;
+            }
             if (form.marker("waterfall_view") != null && chooseOverlook(id, form, layer, seed, rejected)) return;
             if(form.terrain()==LandmarkRules.Terrain.BRIDGE){
                 var points=new ArrayList<>(crossings.computeIfAbsent(form.id(),unused->surveyCrossings(form,sites)));
@@ -493,6 +509,19 @@ public final class LandmarkLayout {
             int y=shore.height()-form.surfaceAt(form.entry().getX(),form.entry().getZ());
             switch(form.terrain()){
                 case LAND -> { if(wet(shore)||wet(center))return reject(rejected,Reject.WATER); }
+                case FROZEN_SHORE -> {
+                    y = center.liquidY();
+                    var bank = form.marker("bank");
+                    if (!wet(shore) || shore.liquidY() != y
+                            || !joinsDeck(atColumn(form, rotation, x, z, bank), y + bank.getY())
+                            || !joinsDeck(atColumn(form, rotation, x, z, bank.north()), y + bank.getY()))
+                        return reject(rejected, Reject.WATER);
+                }
+                case CHASM -> {
+                    if (wet(shore) || wet(atColumn(form, rotation, x, z, form.marker("far_end"))))
+                        return reject(rejected, Reject.WATER);
+                    y = center.liquidY() - 1 - form.marker("lava").getY();
+                }
                 case SUBMERGED -> {
                     y=center.liquidY()-1;
                     if(!wet(center)||center.lava()||center.height()>y-2||center.height()<y-8)
@@ -537,7 +566,8 @@ public final class LandmarkLayout {
                 .mapToDouble(s->Math.abs(s.road().station()-link.station())).min().orElse(Double.POSITIVE_INFINITY);
             if(nearestStop<rules.terrain("road_step_min"))return reject(rejected,Reject.SPACING);
             var temp=new Site(id,form,layer,new BlockPos(x,y,z),rotation,link,null,stele == null ? null : stele.inscription());
-            int skirt = stele == null ? 0 : LandmarkGround.SKIRT;
+            int skirt = stele != null || form.terrain() == LandmarkRules.Terrain.CHASM
+                    || form.terrain() == LandmarkRules.Terrain.FROZEN_SHORE ? LandmarkGround.SKIRT : 0;
             if(temp.minY()<minY||temp.maxY()>=maxY||roads.intersects(world,roadRules,x-skirt,temp.minY(),z-skirt,xx+skirt,temp.maxY(),zz+skirt)
                 ||mines.intersects(x,temp.minY(),z,xx,temp.maxY(),zz)
                 ||habitats.sites().stream().anyMatch(s->s.x()+habitats.rules().integer("site_radius")+margin>=x
@@ -600,6 +630,8 @@ public final class LandmarkLayout {
             var mode=form.terrain();
             int fill=rules.terrain("maximum_foundation_depth"),cut=rules.terrain("maximum_terrain_cut");
             if(mode==LandmarkRules.Terrain.LIFT)return liftClear(site,cut)&&landingsHold(site)&&leadsAway(site);
+            if (mode == LandmarkRules.Terrain.CHASM || mode == LandmarkRules.Terrain.FROZEN_SHORE)
+                return fitsBanks(site, cut, fill);
             if (site.layer() == LandmarkRules.Layer.REGIONAL && mode == LandmarkRules.Terrain.LAND) {
                 for (int x = site.origin().getX(); x <= site.maxX(); x++) for (int z = site.origin().getZ(); z <= site.maxZ(); z++) {
                     var col = fields.surface(x, z);
@@ -616,6 +648,51 @@ public final class LandmarkLayout {
                     if(!wet(col)||delta>cut||delta< -fill-2)return false;
                 } else if(mode==LandmarkRules.Terrain.LAND&& (delta>cut||delta< -fill))return false;
                 else if(mode!=LandmarkRules.Terrain.LAND&& (delta>cut+1||delta< -fill-4))return false;
+            }
+            return true;
+        }
+
+        /** 冰壳和桥台按同一液面施工。绕开落差、异种液体和需要大幅削填的岸坡。 */
+        private boolean fitsBanks(Site site, int cut, int fill) {
+            var form = site.form();
+            boolean chasm = form.terrain() == LandmarkRules.Terrain.CHASM;
+            int level = chasm ? site.marker("lava").getY() + 1 : site.origin().getY();
+            if (chasm && !spansLava(site, level)) return false;
+            for (int x = site.origin().getX(); x <= site.maxX(); x++) for (int z = site.origin().getZ(); z <= site.maxZ(); z++) {
+                var column = fields.surface(x, z);
+                if (!isBiome(column, form.biome())) return false;
+                if (wet(column)) {
+                    if (column.liquidY() != level) return false;
+                } else {
+                    int ground = Math.max(level, site.origin().getY() + site.surfaceAt(x, z));
+                    if (column.height() < ground - fill || column.height() > ground + cut) return false;
+                }
+            }
+            return true;
+        }
+
+        /** 桥下要有贯穿占地的熔岩，桥头两侧各留两格宽的干地，沿施工后的坡面能走出占地。 */
+        private boolean spansLava(Site site, int level) {
+            var form = site.form();
+            int mid = form.marker("lava").getX();
+            for (int z = 0; z < form.depth(); z++) {
+                var pos = site.block(new BlockPos(mid, 0, z));
+                var column = fields.surface(pos.getX(), pos.getZ());
+                if (!column.lava() || !wet(column) || column.liquidY() != level) return false;
+            }
+            for (var end : List.of(form.entry(), form.marker("far_end"))) {
+                int step = end.getX() == 0 ? -1 : 1;
+                for (int dz = -1; dz <= 0; dz++) {
+                    int last = site.origin().getY();
+                    for (int n = 0; n <= LandmarkGround.SKIRT + 1; n++) {
+                        var at = site.block(end.offset(n * step, 0, dz));
+                        var column = fields.surface(at.getX(), at.getZ());
+                        if (wet(column) || !isBiome(column, form.biome())) return false;
+                        int height = settled(site, at.getX(), at.getZ(), column);
+                        if (Math.abs(height - last) > 1) return false;
+                        last = height;
+                    }
+                }
             }
             return true;
         }

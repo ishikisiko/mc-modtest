@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 from tools.tianheng.components import Output
 
-from . import beds, carve, crossings, pagodas, pavilions, ruins, scenery, towers, wayside
+from . import beds, carve, crossings, frontier, pagodas, pavilions, ruins, scenery, towers, wayside
 
 ROOT = Path(__file__).resolve().parents[2]
 AUTHOR = ROOT / "blueprints/wilderness/landmarks"
@@ -37,6 +37,11 @@ BUILDERS = {
     "red_wind_tower": towers.red_wind_tower,
     "pine_pagoda": pagodas.wood_pagoda,
     "lotus_pagoda": pagodas.stone_pagoda,
+    "oak_treehouse": frontier.oak_treehouse,
+    "icebound_ferry": frontier.icebound_ferry,
+    "salt_caravan": frontier.salt_caravan,
+    "lava_chain_bridge": frontier.lava_chain_bridge,
+    "crystal_shrine": frontier.crystal_shrine,
     "earth_temple": ruins.earth_temple,
     "mountain_shrine": ruins.mountain_shrine,
     "desert_grotto": ruins.desert_grotto,
@@ -75,6 +80,17 @@ class Site:
         self.dry = set(self.air)
         taken = set(self.solid) | set(self.carved) | set(self.fixed)
         self.air -= taken
+        # 冰壳包住船舱，玄武岩桥台立在熔沟两侧。保留原版地块，给船壳、舱内空气和桥柱让位。
+        if form["terrain"] in ("frozen_shore", "chasm"):
+            for pos, material in m.earth.items():
+                if pos in taken or pos in self.air:
+                    continue
+                if form["terrain"] == "frozen_shore":
+                    if material not in ("packed_ice", "snow_block"):
+                        continue
+                elif pos[1] < self.marks["lava"][1]:
+                    continue
+                self.fixed[pos] = "minecraft:" + material
         # 陆上结构自带的溪湾和水洼直接放水。水岸结构用当地水面。
         self.water = {p: "minecraft:water" if isinstance(v, str) else f"minecraft:water[level={v}]"
                       for p, v in m.pools.items() if form["terrain"] == "land" and p not in taken and p not in self.air}
@@ -179,10 +195,11 @@ def generate(out, write_language=False):
     if regional != {f["id"] for f in forms if "biome" not in f}:
         raise ValueError("普通野外和官道的选址表与名录不一致")
     ids = {form["id"] for form in forms} - regional
-    for name, (base, extra) in {"small": (30, 8), "medium": (33, 10), "large": (36, 12)}.items():
+    for name in ("small", "medium", "large"):
         budget = rules["budgets"][name]
-        if set(budget["base"]) != ids or not set(budget["wild"]) <= ids or \
-                sum(budget["base"].values()) != base or sum(budget["wild"].values()) != extra:
+        counts = [*budget["base"].values(), *budget["wild"].values()]
+        if set(budget["base"]) != ids or not set(budget["wild"]) <= ids or not all(
+                type(n) is int and 1 <= n <= 8 for n in counts):
             raise ValueError(f"野外小结构的数量表无效 {name}")
     out = Output(out)
     names = json.loads((AUTHOR / "materials.json").read_text())

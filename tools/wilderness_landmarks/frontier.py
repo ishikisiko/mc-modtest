@@ -1,4 +1,4 @@
-"""五座补空白群系的小结构草案：栎冠树屋、冰封旧渡、盐壳商车、熔沟铁索桥、晶噬小庙。"""
+"""栎冠树屋、冰封旧渡、盐壳商车、熔沟铁索桥和晶噬小庙。"""
 from math import atan2, ceil, cos, degrees, floor, hypot, pi, radians, sin
 
 from .geometry import Model
@@ -524,6 +524,7 @@ def icebound_ferry():
     grow(m, "stone_slab", [(1, 1, 0), (15, 0, 12), (0, 0, 12)])
     grow(m, "snow[layers=2]", [(0, 2, 0), (9, 2, 0), (10, 1, 0)])
     m.approach(9.4, 0, 11.9)
+    m.marks["bank"] = [5, 1, 0]
     return m
 
 
@@ -884,6 +885,9 @@ def lava_chain_bridge():
         m.earth[x, -7, z] = "blackstone"
         m.earth[x, -6, z] = role
     m.water(0, 0, 16, 10, -7, -5, "lava")
+    # 施工时用这一格对齐天然熔岩的最上层，桥外的熔沟保持原貌。
+    m.marks["lava"] = [7, max(y for _, y, _ in m.pools), 5]
+    m.marks["far_end"] = [15, 0, 5]
 
     mid = 8.0
     deck = lambda x: .52-.36*(1-min(1, abs(x-mid)/4.6)**2)
@@ -1321,7 +1325,9 @@ def crystal_shrine():
     m.part(11.12, .06, 11.98, 11.5, .46, 12.38, "dark_stone")
     m.part(11.55, 0, 11.75, 11.7, .78, 12.6, "void_tile")
 
-    # 地上的晶簇用原版紫水晶。
+    # 地上的晶簇用原版紫水晶，庙后两簇下方铺实底。
+    m.fix("amethyst_block", 8, 0, 1)
+    m.fix("amethyst_block", 9, 1, 0)
     for x, y, z in ((9, 0, 2), (8, 0, 2), (9, 0, 1), (10, 0, 2), (6, 0, 2), (5, 0, 2), (6, 0, 1), (12, 0, 4), (12, 0, 5), (10, 1, 2), (8, 1, 1)):
         if not any(p[0] < x+1 and p[3] > x and p[1] < y+1 and p[4] > y and p[2] < z+1 and p[5] > z and p[6] not in ("crystal_face", "crystal_dark", "crystal_lit", "crystal_mid") for p in m.parts):
             m.fix("amethyst_block" if roll(x, z, 2) < .6 else "budding_amethyst", x, y, z)

@@ -58,15 +58,15 @@
   ],
   "budgets": {
     "large": {
-      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":3,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":2,"shell_beacon":2,"red_windbreak":3,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":3},
+      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"oak_treehouse":1,"icebound_ferry":1,"salt_caravan":1,"lava_chain_bridge":1,"crystal_shrine":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":3,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":2,"shell_beacon":2,"red_windbreak":3,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":3},
       "wild": {"creek_rest":1,"creek_lookout":1,"cascade_pavilion":1,"wind_hearth":1,"snow_windsock":1,"tidal_nets":1,"coral_window":1,"red_windbreak":1,"rain_root_house":1,"reed_landing":2,"cloud_pavilion":1}
     },
     "medium": {
-      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":2,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":1,"shell_beacon":2,"red_windbreak":2,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":3},
+      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"oak_treehouse":1,"icebound_ferry":1,"salt_caravan":1,"lava_chain_bridge":1,"crystal_shrine":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":2,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":1,"shell_beacon":2,"red_windbreak":2,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":3},
       "wild": {"creek_rest":1,"creek_lookout":1,"cascade_pavilion":1,"snow_windsock":1,"tidal_nets":1,"red_windbreak":1,"rain_root_house":1,"reed_landing":2,"cloud_pavilion":1}
     },
     "small": {
-      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":2,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":1,"shell_beacon":1,"red_windbreak":1,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":2},
+      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"oak_treehouse":1,"icebound_ferry":1,"salt_caravan":1,"lava_chain_bridge":1,"crystal_shrine":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":2,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":1,"shell_beacon":1,"red_windbreak":1,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":2},
       "wild": {"creek_rest":1,"creek_lookout":1,"cascade_pavilion":1,"red_windbreak":1,"rain_root_house":1,"reed_landing":2,"cloud_pavilion":1}
     }
   },

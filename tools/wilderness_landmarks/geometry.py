@@ -1,4 +1,4 @@
-"""十八种野外小结构的作者几何。构件以 1/16 格为最小单位，和游戏模型的像素一一对应。"""
+"""野外小结构的作者几何。构件以 1/16 格为最小单位，和游戏模型的像素一一对应。"""
 from math import floor
 
 PALETTE = {
@@ -113,7 +113,7 @@ class Model:
     def __init__(self, width, depth, seed):
         self.w, self.d, self.seed = width, depth, seed
         self.cells = {}
-        # 地形和水面只用于选址高程与预览，不施工。
+        # 地形提供选址高程和预览。切片时按地貌保留水洼、冰壳与熔沟桥台。
         self.earth = {}
         self.pools = {}
         self.parts = []

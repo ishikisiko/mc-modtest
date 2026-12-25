@@ -85,10 +85,10 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
     def test_resource_carries_both_density_layers_and_all_forms(self):
         self.assertEqual(self.digest, hashlib.sha256(self.pack).hexdigest())
         self.assertLess(len(self.pack), 2 << 20)
-        self.assertEqual(len(self.forms), 24)
-        self.assertEqual(sum(f["kind"] == "travel" for f in self.forms.values()), 13)
-        self.assertEqual(len({f["region"] for f in self.forms.values()}), 7)
-        for size, expected in [("small", (30, 8)), ("medium", (33, 10)), ("large", (36, 12))]:
+        self.assertEqual(len(self.forms), 29)
+        self.assertEqual(sum(f["kind"] == "travel" for f in self.forms.values()), 14)
+        self.assertEqual(len({f["region"] for f in self.forms.values()}), 8)
+        for size, expected in [("small", (35, 8)), ("medium", (38, 10)), ("large", (41, 12))]:
             counts = json.loads(self.pack)["budgets"][size]
             self.assertEqual((sum(counts["base"].values()), sum(counts["wild"].values())), expected)
         self.assertTrue(all(max(f["size"]) <= 16 for f in self.forms.values()))
@@ -99,6 +99,32 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
             boxes = [pos for pos, block in blocks(form).items() if "_treasure_chest" in block]
             self.assertEqual(boxes, [tuple(form["markers"]["treasure"])], form["id"])
 
+    def test_frontier_sites_keep_their_biomes_ice_shell_and_natural_lava(self):
+        data = json.loads(self.pack)
+        locations = {"oak_treehouse": "oak_hollows", "icebound_ferry": "mirror_ice_hollows",
+                     "salt_caravan": "salt_mirror_basin", "lava_chain_bridge": "ash_lava_channels",
+                     "crystal_shrine": "amethyst_sink_rift"}
+        for key, biome in locations.items():
+            self.assertEqual(self.forms[key]["biome"], biome)
+            self.assertNotIn(key, data["roadside_forms"])
+            self.assertFalse(support.floating(self.sites[key]), key)
+            for slots in data["budgets"].values():
+                self.assertEqual(slots["base"][key], 1)
+        ship = blocks(self.forms["icebound_ferry"])
+        # 冰面以下的船舱四壁和舱底不能有直接进水的缺口。
+        for (x, y, z), state in ship.items():
+            if y >= 0 or state.startswith(("minecraft:packed_ice", "minecraft:snow_block")):
+                continue
+            for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0)):
+                self.assertIn((x+dx, y+dy, z+dz), ship)
+        bridge = self.forms["lava_chain_bridge"]
+        lava = tuple(bridge["markers"]["lava"])
+        self.assertEqual(self.sites["lava_chain_bridge"].model.pools[lava], "lava")
+        self.assertNotIn(lava, blocks(bridge))
+        self.assertFalse(any(s.startswith(("minecraft:water", "minecraft:lava", "yuanxian:wayside_wet_"))
+                             for s in bridge["palette"]))
+        self.assertEqual(bridge["markers"]["far_end"][0], bridge["size"][0]-1)
+
     def test_regional_sites_keep_their_beds_bridge_and_inscriptions(self):
         data = json.loads(self.pack)
         hosts = data["regional_sites"]
@@ -106,7 +132,7 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
         beds = {"earth_temple": "straw", "mountain_shrine": "fur", "desert_grotto": "rug", "rooted_hall": "bamboo"}
         self.assertEqual({r for key in beds for r in hosts[key]["regions"]},
                          {"donghuang", "lingyue", "zhongzhou", "beiyuan", "ximo", "nanjiang", "donghai"})
-        for key, kind in beds.items():
+        for key, kind in (beds | {"oak_treehouse": "straw"}).items():
             form = self.forms[key]
             x, y, z = form["markers"]["bed"]
             grid = blocks(form)
@@ -171,7 +197,8 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
                 self.assertGreaterEqual(len({CARVED.fullmatch(s).group(1, 4) for s in carved}), 40)
 
     def test_player_reaches_every_chest_and_use_point(self):
-        beyond = {"shell_beacon": {"light_left", "light_center", "light_right"}, "reed_landing": {"raft"}}
+        beyond = {"shell_beacon": {"light_left", "light_center", "light_right"}, "reed_landing": {"raft"},
+                  "lava_chain_bridge": {"lava"}}
         tops = {"snow_watch_tower": 9, "red_wind_tower": 9, "pine_pagoda": 9, "root_cable": 18}
         with get_context("fork").Pool(min(4, cpu_count() or 1)) as pool:
             for key, found in pool.imap_unordered(survey, self.forms):
@@ -216,7 +243,8 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
                          {(-3, "lower"), (-2, "upper")})
 
     def test_authored_creeks_and_the_waterfall_are_real_and_hold_still(self):
-        wet = {"creek_rest", "creek_lookout", "cascade_pavilion", "shell_beacon", "rain_root_house"}
+        wet = {"creek_rest", "creek_lookout", "cascade_pavilion", "shell_beacon", "rain_root_house",
+               "oak_treehouse", "salt_caravan"}
         for key, form in self.forms.items():
             grid = blocks(form)
             water = {p: s for p, s in grid.items() if s.startswith("minecraft:water")}

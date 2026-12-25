@@ -195,7 +195,7 @@ above and link the relevant contract. Update only affected documentation.
 
 八州古迹：[每州两套塔院、古陵和山寨的选址、古陵换室与守灯配对、分房战斗、同行、原版箱战利品与个人奖励](../features/provincial-dungeons.md)。江湖榜战斗秘境的分轮布局与恢复见[每轮布局](../features/combat-quest-runtime.md#每轮布局)。
 
-野外行旅与观光：[二十四种小结构、破庙铺位、廊桥与州界碑亭选址、个人奖励箱和功法残卷](../features/wilderness-landmarks.md)。
+野外行旅与观光：[二十九种小结构、树屋与破庙铺位、冰封旧渡和熔沟铁索桥的选址、个人奖励箱和功法残卷](../features/wilderness-landmarks.md)。
 
 怪物掉落：[默认随模组更新、显式外置覆盖、管理员热重载、场景条件与查询导出](../features/monster-drops.md)。[源仙工作台](../../tools/drop_workbench/README.md)可编辑统一掉落表、按类别查阅功法效果与学习条件，也可[分段回看招式](https://assets.ishiki333hhh.win/drop-workbench/#previews)。
 

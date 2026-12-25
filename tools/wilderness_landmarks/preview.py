@@ -1,7 +1,7 @@
 """野外小结构的网页预览：用打包后的方块模型和贴图拼出每座结构。
 
 python3 -m tools.wilderness_landmarks.preview <输出目录> --jar <含本模组其他方块的安装包，或分包目录>
-加 --drafts 组名 时改为预览 drafts.json 里还没进游戏的那一组草案。
+加 --drafts 组名 时按 drafts.json 的机位和说明预览一组结构。
 """
 import argparse
 import base64
@@ -332,7 +332,7 @@ def main():
     parser.add_argument("--jar", type=Path, required=True)
     parser.add_argument("--compiled", type=Path, help="compile --out 的目录；省略时现场生成")
     parser.add_argument("--only", default="")
-    parser.add_argument("--drafts", choices=sorted(drafts.catalogue()["groups"]), help="预览一组草案")
+    parser.add_argument("--drafts", choices=sorted(drafts.catalogue()["groups"]), help="按组预览结构")
     parser.add_argument("--old", type=Path, help="旧版 landmarks.json，用于对比")
     parser.add_argument("--field", type=Path, help="field_check 写出的 field.json，加入实地一栏")
     args = parser.parse_args()
