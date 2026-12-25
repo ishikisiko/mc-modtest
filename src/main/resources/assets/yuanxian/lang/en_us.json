@@ -2984,5 +2984,6 @@
   "move.yuanxian.zhu_jiuyin_shut": "瞑为夜",
   "move.yuanxian.zhu_jiuyin_winter": "吹为冬",
   "move.yuanxian.zhu_jiuyin_summer": "呼为夏",
-  "move.yuanxian.zhu_jiuyin_coil": "铜罩扣灯"
+  "move.yuanxian.zhu_jiuyin_coil": "铜罩扣灯",
+  "hud.yuanxian.sky_boss.health": "%1$s/%2$s"
 }

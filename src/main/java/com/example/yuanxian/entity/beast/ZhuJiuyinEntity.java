@@ -121,7 +121,7 @@ public final class ZhuJiuyinEntity extends FinalBossEntity {
             if (!restored) {
                 // 刷怪蛋以地面为落点。为盘身留出净高，在空中召唤时保持给定位置。
                 restored = true;
-                double rise = DRAGON.peakBase();
+                double rise = DRAGON.spawnRise();
                 if (!level().noCollision(this, getBoundingBox().move(0, -1, 0))
                         && getY() + rise + getBbHeight() < level().getMaxBuildHeight()
                         && level().noCollision(this, getBoundingBox().expandTowards(0, rise, 0)))
@@ -275,7 +275,17 @@ public final class ZhuJiuyinEntity extends FinalBossEntity {
     }
 
     public Vec3 peakBase(int index) {
-        return flight().point(index).add(0, -DRAGON.peakBase(), 0);
+        Vec3 mark = flight().point(index);
+        return clip(mark.add(0, .25, 0), mark.add(0, -DRAGON.peakBase(), 0));
+    }
+
+    @Override protected boolean clear(Vec3 from, Vec3 to) {
+        if (shownMove().filter(move -> move.animation().equals("see")).isPresent()) {
+            for (var peak : ice) {
+                if (peak.bounds(level().getGameTime()).clip(from, to).isPresent()) return false;
+            }
+        }
+        return super.clear(from, to);
     }
 
     @Override protected void release(BeastMoveDefinition move, SkyBattleRules.Action action, int stage, int tick) {

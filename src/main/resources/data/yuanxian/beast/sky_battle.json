@@ -11,6 +11,7 @@
   "stoneDefense": 4,
   "lampAttack": 0.02,
   "viewerRange": 112,
+  "maxFlightStep": 10,
   "experience": 100,
   "air": {
     "dash": 20,
@@ -36,6 +37,7 @@
     "flameTurn": 0.075,
     "breathSpeed": 1.12,
     "iceLifetime": 640,
+    "spawnRise": 9.6,
     "peakBase": 10,
     "coilRadius": 8.6,
     "coilTurns": 1.62,

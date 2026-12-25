@@ -31,9 +31,6 @@ public final class DragonSpine {
         return previous[index].lerp(current[index], partial);
     }
 
-    public Vec3 forward(int index, float partial) {
-        return point(Math.max(0, index - 1), partial).subtract(point(Math.min(COUNT - 1, index + 1), partial)).normalize();
-    }
 
     public boolean ready() { return lastHead != null; }
 

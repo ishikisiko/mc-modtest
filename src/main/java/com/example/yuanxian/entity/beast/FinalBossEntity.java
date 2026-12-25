@@ -136,7 +136,6 @@ public abstract class FinalBossEntity extends BeastEntity {
     public final boolean opening() { return entityData.get(OPEN); }
     public final boolean secondPhase() { return entityData.get(SECOND); }
     public final boolean intact(int part) { return part < 0 || (entityData.get(BROKEN) & 1 << part) == 0; }
-    protected final LivingEntity opponent() { return opponent; }
     protected final Vec3 targetFeet() { return opponent == null ? flight.focus() : opponent.position(); }
     protected final Vec3 targetCenter() {
         return opponent == null ? flight.focus().add(0, 1, 0) : opponent.getBoundingBox().getCenter();
@@ -257,7 +256,7 @@ public abstract class FinalBossEntity extends BeastEntity {
 
     protected final void flyTo(Vec3 destination) {
         Vec3 step = destination.subtract(position());
-        if (step.lengthSqr() > 100) step = step.normalize().scale(10);
+        if (step.lengthSqr() > Mth.square(RULES.maxFlightStep())) step = step.normalize().scale(RULES.maxFlightStep());
         AABB swept = getBoundingBox().expandTowards(step);
         if (!level().getWorldBorder().isWithinBounds(swept) || swept.maxY > level().getMaxBuildHeight()
                 || swept.minY < level().getMinBuildHeight()
@@ -283,12 +282,13 @@ public abstract class FinalBossEntity extends BeastEntity {
     protected final void hit(BeastMoveDefinition move, AABB bounds, Vec3 origin, boolean melee, Predicate<AABB> intersects) {
         var victims = hits.computeIfAbsent(strikeIndex, ignored -> new HashSet<>());
         if (victims.size() >= move.maximumTargets()) return;
-        CombatDodgeService.shadows(this, origin, (actor, box) -> isVictim(actor, opponent) && intersects.test(box));
+        CombatDodgeService.shadows(this, origin, (actor, box) -> isVictim(actor, opponent)
+                && intersects.test(box) && clear(origin, box.getCenter()));
         for (var victim : level().getEntitiesOfClass(LivingEntity.class, bounds, actor -> isVictim(actor, opponent))) {
             if (victims.size() >= move.maximumTargets()) break;
             if (victims.contains(victim.getId()) || !intersects.test(victim.getBoundingBox())) continue;
             var center = victim.getBoundingBox().getCenter();
-            if (clip(origin, center).distanceToSqr(center) > .01) continue;
+            if (!clear(origin, center)) continue;
             victims.add(victim.getId());
             float yaw = BeastGeometry.yawToward(center.x - origin.x, center.z - origin.z);
             DamageSource source = melee ? damageSources().mobAttack(this) : new CombatImpact.RangedMob(this, origin);
@@ -304,7 +304,24 @@ public abstract class FinalBossEntity extends BeastEntity {
         });
     }
 
+    protected boolean clear(Vec3 from, Vec3 to) {
+        return clip(from, to).distanceToSqr(to) <= .01;
+    }
+
     protected final Vec3 clip(Vec3 from, Vec3 to) {
+        // 视为昼的光柱可能越过玩家的模拟距离。到未加载区块前截止。
+        AABB bounds = new AABB(from, to);
+        if (!level().hasChunksAt(BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
+                BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))) {
+            Vec3 end = from;
+            int samples = Mth.ceil(from.distanceTo(to));
+            for (int i = 0; i <= samples; i++) {
+                var point = from.lerp(to, i / (double) Math.max(1, samples));
+                if (!level().hasChunkAt(BlockPos.containing(point))) break;
+                end = point;
+            }
+            to = end;
+        }
         var result = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         return result.getType() == HitResult.Type.MISS ? to : result.getLocation();
     }
@@ -344,7 +361,8 @@ public abstract class FinalBossEntity extends BeastEntity {
                 durability.length - Integer.bitCount(entityData.get(BROKEN)) + (dragon() ? 0 : 1));
         if (opening() || isMoveShown()) status.append(" · ");
         status.append(remaining);
-        var hp = Component.literal(Mth.ceil(getHealth()) + "/" + Mth.ceil(getMaxHealth()));
+        // 原版会把纯字面量参数压成 String。用有键的组件让远端仍能识别首领条的生命字段。
+        var hp = Component.translatable("hud.yuanxian.sky_boss.health", Mth.ceil(getHealth()), Mth.ceil(getMaxHealth()));
         bar.setName(Component.translatable(BossBarPresentation.SKY_KEY, getDisplayName(), realm, status, hp));
         bar.setColor(opening() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.RED);
     }
@@ -385,6 +403,9 @@ public abstract class FinalBossEntity extends BeastEntity {
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        // /summon 也会读一次不带 NoGravity 的实体标签，覆盖构造时的悬停设置。
+        setNoGravity(true);
+        setPersistenceRequired();
         if (!(level() instanceof ServerLevel)) return;
         StatsRuntime.applyRealm(this, RULES.realm(), RULES.stage());
         var saved = tag.getCompound("SkyParts");

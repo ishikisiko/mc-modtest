@@ -7,7 +7,7 @@ import math
 from functools import lru_cache
 from pathlib import Path
 
-from . import anim, build, undead
+from . import anim, build, cuboid, undead
 from .builder import Builder
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,13 +91,29 @@ def paint(_texel):
     return None
 
 
+def extra_outputs(built):
+    """FTB 的实体头像直接取本体面部和冠角，不能把整张分区图集当作头像。"""
+    from . import preview
+    mesh = preview.Mesh(built.model, preview.rows_to_array(built.texture), preview.rows_to_array(built.glow))
+    face = {"head", "crown", "hair"} if built.name == YAN else {
+        "head", "antlers", "mane_top", "mane_left", "mane_right", "jaw", "candle"}
+    mesh.polys = {bone: panels for bone, panels in mesh.polys.items() if bone in face}
+    quads = mesh.world(anim.posed_matrices(built.model))
+    angle = (.18, .11, -1) if built.name == YAN else (.64, .26, -1)
+    frame = preview.fit_frame(quads, angle, 64, 64, margin=1.02, ss=1)
+    pixels = preview.render(quads, frame, bg=(0, 0, 0), ground=False, cull=False).load()
+    icon = [[(*pixels[x, y], 255 if any(pixels[x, y]) else 0) for x in range(64)] for y in range(64)]
+    path = build.RESOURCES / f"assets/ftblibrary/textures/faces/yuanxian/{built.name}.png"
+    return undead.extra_outputs(built) | {path: build.pngio.encode_png(icon)}
+
+
 def pose(angles):
     result = {bone: {"rotation": undead.model_axes(v)} for bone, v in angles.items()}
     if "root" in angles:
         # 飞身时以髋关节为中心转身，位置由服务端脚底坐标给出。
         hip = (0, 51.2, 0)
-        matrix = undead.cuboid.mat_rot_zyx(*map(math.radians, angles["root"]))
-        x, y, z = undead.cuboid.mat_apply(matrix, hip)
+        matrix = cuboid.mat_rot_zyx(*map(math.radians, angles["root"]))
+        x, y, z = cuboid.mat_apply(matrix, hip)
         result["root"]["position"] = (-x, hip[1] - y, z)
     return result
 
@@ -171,6 +187,7 @@ def data_outputs():
     index = read(resources / "data/yuanxian/beast/index.json")
     labels = {
         "entity.yuanxian.sky_boss.bossbar": "%1$s · %2$s · %3$s · %4$s",
+        "hud.yuanxian.sky_boss.health": "%1$s/%2$s",
         "hud.yuanxian.sky_boss.open": "破绽",
         "hud.yuanxian.sky_boss.stones": "石阶 %s",
         "hud.yuanxian.sky_boss.lamps": "角灯 %s",
