@@ -1,6 +1,8 @@
 package com.example.yuanxian.wilderness.dungeon;
 
 import com.example.yuanxian.combat.runtime.CombatActors;
+import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
+import com.example.yuanxian.entity.beast.TombCorpseKingEntity.Charge;
 import com.example.yuanxian.entity.npc.RidgeReaverEntity;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import com.example.yuanxian.wilderness.dungeon.DungeonLayout.Site;
@@ -59,6 +61,7 @@ final class DungeonSkills {
         forget(fight);
         for (Slot slot : fight.slots) {
             if (slot.spawned && !slot.dead && level.getEntity(slot.id) instanceof Mob mob && mob.isAlive()) {
+                if (mob instanceof TombCorpseKingEntity king) king.encounter(Charge.NONE, List.of());
                 if (mob.isNoAi()) release(mob);
                 if (mob.getTarget() != null) returnHome(level,mob,slot);
             }
@@ -78,6 +81,7 @@ final class DungeonSkills {
             if (!room.contains(local,rules.leash())) {
                 casts.remove(slot.id);
                 dashes.remove(slot.id);
+                if (mob instanceof TombCorpseKingEntity king) king.encounter(Charge.NONE, List.of());
                 if (mob.isNoAi()) release(mob);
                 returnHome(level,mob,slot);
                 continue;
@@ -89,7 +93,12 @@ final class DungeonSkills {
             boolean boss = slot.guard.rank() == Rank.BOSS;
             boolean locked = switch (site.form().id()) {
                 case "pagoda" -> pagoda(site,progress,fight,slot,level,mob,target,rules,players,boss);
-                case "tomb" -> (boss || site.hasLamp(fight.room)) && charge(level,fight,mob,target,rules,players);
+                case "tomb" -> {
+                    if (!boss && !site.hasLamp(fight.room)) yield false;
+                    Charge phase = charge(level,fight,mob,target,rules,players);
+                    if (mob instanceof TombCorpseKingEntity king) king.encounter(phase, players);
+                    yield phase != Charge.NONE;
+                }
                 case "fort" -> boss && guardCombo(level,fight,mob,target,rules,players);
                 default -> false;
             };
@@ -200,27 +209,29 @@ final class DungeonSkills {
         }
     }
 
-    private boolean charge(ServerLevel level, Fight fight, Mob mob, ServerPlayer target,
-                           Combat rules, List<ServerPlayer> players) {
+    private Charge charge(ServerLevel level, Fight fight, Mob mob, ServerPlayer target,
+                          Combat rules, List<ServerPlayer> players) {
         var spec = rules.tomb();
         UUID id = mob.getUUID();
         if (target != null && fight.time % spec.period() == 1) casts.put(id,new Cast(Move.CHARGE,mob,target));
         var cast = casts.get(id);
-        if (cast == null) return false;
+        if (cast == null) return Charge.NONE;
         if (cast.stagger > 0) {
             if (--cast.stagger == 0) casts.remove(id);
-            return true;
+            return Charge.CRASH;
         }
         int age = cast.age++;
         if (age < spec.warning()) {
             if (age%5 == 0) trace(level,cast.start,cast.direction,spec.charge()*spec.chargeSpeed());
             face(mob,cast.direction);
+            return Charge.BRACE;
         } else if (age < spec.warning()+spec.charge()) {
             advance(mob,cast.direction,spec.chargeSpeed());
             touch(cast,mob,players,spec.chargeReach(),rules);
             if (mob.horizontalCollision) {
                 cast.stagger = spec.stun();
                 for (var p : players) DungeonRuntime.hint(p,mob.getName().getString()+"撞停了。");
+                return Charge.CRASH;
             }
         } else {
             for (var player : players) if (player.distanceToSqr(mob) <= spec.shockRadius()*spec.shockRadius())
@@ -228,7 +239,7 @@ final class DungeonSkills {
             level.sendParticles(ParticleTypes.CLOUD,mob.getX(),mob.getY()+.2,mob.getZ(),36,2,.1,2,.05);
             casts.remove(id);
         }
-        return true;
+        return Charge.RUSH;
     }
 
     private boolean guardCombo(ServerLevel level, Fight fight, Mob mob, ServerPlayer target,

@@ -124,6 +124,11 @@ public final class ModItems {
                     props -> new DeferredSpawnEggItem(ModEntities.THUNDER_TIGER,
                             0xB9C0C6, 0x252930, props));
 
+    public static final DeferredItem<DeferredSpawnEggItem> TOMB_CORPSE_KING_SPAWN_EGG =
+            ITEMS.registerItem("tomb_corpse_king_spawn_egg",
+                    props -> new DeferredSpawnEggItem(ModEntities.TOMB_CORPSE_KING,
+                            0x254644, 0xC99551, props));
+
     public static final DeferredItem<DeferredSpawnEggItem> LOTUS_GUARD_SPAWN_EGG =
             ITEMS.registerItem("lotus_guard_spawn_egg",
                     props -> new DeferredSpawnEggItem(ModEntities.LOTUS_GUARD,
@@ -581,6 +586,7 @@ public final class ModItems {
                         output.accept(DEMON_WOLF_SPAWN_EGG.get());
                         output.accept(THUNDER_TIGER_SPAWN_EGG.get());
                         output.accept(LOTUS_GUARD_SPAWN_EGG.get());
+                        output.accept(TOMB_CORPSE_KING_SPAWN_EGG.get());
                         HUMAN_BOSS_EGGS.forEach(egg -> output.accept(egg.get()));
                         output.accept(LANTERN_CARRIER_SPAWN_EGG.get());
                         output.accept(CLIFF_RAY_SPAWN_EGG.get());

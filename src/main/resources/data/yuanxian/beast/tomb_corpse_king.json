@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "entity": "yuanxian:tomb_corpse_king",
+  "attributes": {
+    "max_health": 24,
+    "attack_damage": 3,
+    "movement_speed": 0.22,
+    "follow_range": 42,
+    "armor": 2,
+    "knockback_resistance": 0.35,
+    "step_height": 1
+  },
+  "chase": {
+    "speed_modifier": 1.0,
+    "move_gap_ticks": 18,
+    "cancelled_cooldown_ticks": 30
+  },
+  "stagger": {"animation": "stagger"},
+  "moves": [
+    {
+      "id": "yuanxian:tomb_corpse_king_grab",
+      "animation": "grab",
+      "total_ticks": 34,
+      "windup_ticks": 14,
+      "turn_lock_tick": 9,
+      "active_ticks": [14, 16],
+      "immune_ticks": [13, 16],
+      "damage_multiplier": 1.0,
+      "maximum_targets": 2,
+      "use_range": [0, 2.55],
+      "cooldown_ticks": 34,
+      "weight": 2,
+      "lunge": {"tick": 12, "forward_min": 0, "forward_max": 0, "up": 0},
+      "hit": {"forward": [-0.1, 2.45], "half_width": 0.88, "height": [0.4, 2.45]},
+      "knockback": {"strength": 0.22, "lift": 0.03}
+    },
+    {
+      "id": "yuanxian:tomb_corpse_king_cleave",
+      "animation": "cleave",
+      "total_ticks": 54,
+      "windup_ticks": 24,
+      "turn_lock_tick": 16,
+      "active_ticks": [24, 26],
+      "immune_ticks": [20, 26],
+      "damage_multiplier": 1.35,
+      "maximum_targets": 4,
+      "use_range": [0, 3.2],
+      "cooldown_ticks": 42,
+      "weight": 2,
+      "lunge": {"tick": 22, "forward_min": 0, "forward_max": 0, "up": 0},
+      "hit": {"forward": [-0.1, 3.1], "half_width": 1.25, "height": [0.1, 2.65]},
+      "knockback": {"strength": 0.5, "lift": 0.12}
+    }
+  ]
+}

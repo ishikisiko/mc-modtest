@@ -2949,5 +2949,13 @@
   "combat.yuanxian.art.taixu_shen.description": "长按闪身可继续虚化 1.2 秒，期间能穿过敌人，不能进攻、施法或服药。",
   "cultivation.technique.yuanxian.buhuai_shen": "不坏身",
   "combat.yuanxian.art.buhuai_shen.description": "护住全身，单次损失至多为最大生命的一成。可继续进攻，最多持续 2 秒。",
-  "item.yuanxian.gengjin_handle": "庚金柄"
+  "item.yuanxian.gengjin_handle": "庚金柄",
+  "entity.yuanxian.tomb_corpse_king": "镇陵尸王",
+  "item.yuanxian.tomb_corpse_king_spawn_egg": "镇陵尸王刷怪蛋",
+  "entity.yuanxian.tomb_corpse_king.bossbar": "%1$s · %2$s · %3$s",
+  "entity.yuanxian.tomb_corpse_king.brace": "蓄力冲撞",
+  "entity.yuanxian.tomb_corpse_king.rush": "冲锋",
+  "entity.yuanxian.tomb_corpse_king.crash": "撞停",
+  "move.yuanxian.tomb_corpse_king_grab": "探爪",
+  "move.yuanxian.tomb_corpse_king_cleave": "劈钺"
 }

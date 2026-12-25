@@ -4,6 +4,7 @@ import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.LotusGuardEntity;
 import com.example.yuanxian.entity.beast.HumanBossEntity;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
+import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
 import java.util.Map;
 import java.util.Optional;
 import java.util.List;
@@ -134,7 +135,8 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
         root.getAllParts().forEach(ModelPart::resetPose);
         ThunderTigerEntity tiger = beast instanceof ThunderTigerEntity value ? value : null;
         boolean presentation = tiger != null && (tiger.isPresentationShown() || tiger.isHurtShown())
-                || beast instanceof LotusGuardEntity lotus && lotus.isPresentationShown();
+                || beast instanceof LotusGuardEntity lotus && lotus.isPresentationShown()
+                || beast instanceof TombCorpseKingEntity king && king.isPresentationShown();
         if (beast instanceof HumanBossEntity boss) {
             presentation |= boss.isPresentationShown() || boss.isMoveShown();
             if (bones.containsKey("dose_0")) {

@@ -54,23 +54,27 @@ def model_axes(v):
 
 def build_model(name):
     variant = entry(name)
-    builder = Builder("yuanxian:" + name, look={"bone": "head", "max_yaw": 35, "max_pitch": 25},
-                      shadow_radius=variant["physical"]["shadow_radius"])
+    return build_rig(name, source(name), variant["physical"]["shadow_radius"], appearance()["model_scale"])
+
+
+def build_rig(name, data, shadow_radius, scale, *, max_yaw=35, max_pitch=25):
+    builder = Builder("yuanxian:" + name, look={"bone": "head", "max_yaw": max_yaw, "max_pitch": max_pitch},
+                      shadow_radius=shadow_radius)
     model = builder.model
-    model.scale = appearance()["model_scale"]
-    for joint in source(name)["bones"]:
+    model.scale = scale
+    for joint in data["bones"]:
         builder.bone(joint["name"], joint["parent"], at_local=model_axes(joint["pivot"]),
                      rot=model_axes(joint["rotation"]))
     # Only gait measurement uses these boxes. The surface renderer never draws them.
     builder.box_local("body", "torso", (-6, -19, -4), (12, 19, 8))
-    model.strike = {k: model_axes(v) for k, v in source(name).get("strike", {}).items()}
+    model.strike = {k: model_axes(v) for k, v in data.get("strike", {}).items()}
     model.soles = {}
     for side in ("left", "right"):
         bone = "leg_" + side
         height = -model.bone(bone).pivot[1]
         # Derive both the gait proxy and the ground correction from the actual
         # toe and heel extents. Animated poses are shared between the two meshes.
-        foot = [v for tier in ("near", "far") for box in source(name)[tier] if box["bone"] == bone
+        foot = [v for tier in ("near", "far") for box in data[tier] if box["bone"] == bone
                 for v in corners(box) if v[1] > height - 5]
         if not foot or abs(max(v[1] for v in foot) - height) > .001:
             raise ValueError(name + " 缺少着地的脚底：" + bone)
@@ -102,7 +106,11 @@ def corners(box):
 
 
 def atlas(name):
-    width, height, pixels = decode_png_rgba((ART / "looks" / (name + ".png")).read_bytes())
+    return read_atlas(ART / "looks" / (name + ".png"))
+
+
+def read_atlas(path):
+    width, height, pixels = decode_png_rgba(path.read_bytes())
     # Source alpha: 0 outside an island, 255 diffuse, otherwise additive intensity.
     blank = (0, 0, 0, 0)
     diffuse = [[blank] * width for _ in range(height)]
@@ -146,14 +154,17 @@ def surface_parts(model, boxes, eyes):
 
 
 def finalize(built):
-    data = source(built.name)
-    built.texture, built.glow = atlas(built.name)
+    finish_surface(built, source(built.name), atlas(built.name), appearance()["far_distance"])
+
+
+def finish_surface(built, data, textures, far_distance):
+    built.texture, built.glow = textures
     model = built.model
     model.texture_size = (len(built.texture[0]), len(built.texture))
     built.surface = {
         "schema": 1, "id": model.id,
         "parts": surface_parts(model, data["near"], built.glow),
-        "far_distance": appearance()["far_distance"],
+        "far_distance": far_distance,
         "far_parts": surface_parts(model, data["far"], built.glow),
     }
     model.surface = built.surface

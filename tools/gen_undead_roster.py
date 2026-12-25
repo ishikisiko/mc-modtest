@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CATALOGUE=ROOT/'tools/undead_roster/catalogue.json'
+TOMB_KING = "tomb_corpse_king"
 def catalogue(): return json.loads(CATALOGUE.read_text())
 def variants(): return catalogue()['variants']
 def names(): return tuple(v['id'] for v in variants())
@@ -37,13 +38,14 @@ def outputs(root=ROOT):
     lang=json.loads((res/'assets/yuanxian/lang/zh_cn.json').read_text())
     index=json.loads((res/'data/yuanxian/beast/index.json').read_text())
     # Other families share this index. Replace our block in place instead of moving it to the end.
-    owned = ['yuanxian:' + v['id'] for v in c['variants']]
+    # 尸王也使用亡灵标签，但不加入按州替换的自然生成池。
+    owned = ['yuanxian:' + v['id'] for v in c['variants']] + ['yuanxian:' + TOMB_KING]
     entries = index['beasts']
     start = next((i for i, key in enumerate(entries) if key in owned), len(entries))
     index['beasts'] = entries[:start] + owned + [key for key in entries[start:] if key not in owned]
     add('data/yuanxian/beast/index.json',index)
     for tag in ('undead','sensitive_to_smite','inverted_healing_and_harm'):
-        add('data/minecraft/tags/entity_type/'+tag+'.json',{'replace':False,'values':['yuanxian:'+v['id'] for v in c['variants']]})
+        add('data/minecraft/tags/entity_type/'+tag+'.json',{'replace':False,'values':owned})
     guide=['---','navigation:','  title: 行尸与骸弓','  parent: topics/wilds.md','  position: 30','  icon: minecraft:bone','---','','# 行尸与骸弓','','行尸有拖步二连抓与扑攫，骸弓有停步蓄射与近身弓扫。观察起手，避开锁向攻击，在收招时反击。','','通用款与八洲特色款按夜间怪物规则低权重出现。特色款只在所属洲域出现；自然出生境界只决定一次，搬迁与重载不重抽。原版僵尸与骷髅继续保留。','','掉落沿用腐肉和骨头，不额外增加材料或配方。','']
     for v in c['variants']:
         n=v['id'];add(f'data/yuanxian/beast/{n}.json',beast_data(v,c))
@@ -55,7 +57,23 @@ def outputs(root=ROOT):
         guide.extend(['## '+v['name']+'（'+v['region_name']+'）','',v['habitat']+'。',''])
         for move in v['moves']:guide.extend(['- '+move['name']+'：'+move['counter']])
         guide.append('')
-    add('assets/yuanxian/lang/zh_cn.json',lang)
+    encounters = json.loads((root / 'blueprints/wilderness/dungeons/encounters.json').read_text())
+    title = next(form['boss'] for form in encounters['forms'] if form['id'] == 'tomb')
+    labels = {
+        f'entity.yuanxian.{TOMB_KING}': title,
+        f'item.yuanxian.{TOMB_KING}_spawn_egg': title + '刷怪蛋',
+        f'entity.yuanxian.{TOMB_KING}.bossbar': '%1$s · %2$s · %3$s',
+        f'entity.yuanxian.{TOMB_KING}.brace': '蓄力冲撞',
+        f'entity.yuanxian.{TOMB_KING}.rush': '冲锋',
+        f'entity.yuanxian.{TOMB_KING}.crash': '撞停',
+        f'move.yuanxian.{TOMB_KING}_grab': '探爪',
+        f'move.yuanxian.{TOMB_KING}_cleave': '劈钺',
+    }
+    fallback = json.loads((res / 'assets/yuanxian/lang/en_us.json').read_text())
+    add('assets/yuanxian/lang/en_us.json', fallback | labels)
+    add('assets/yuanxian/lang/zh_cn.json', lang | labels)
+    add(f'assets/yuanxian/models/item/{TOMB_KING}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+    add(f'data/yuanxian/loot_table/entities/{TOMB_KING}.json', {'type': 'minecraft:entity', 'pools': []})
     out[root/'guidebook/getting_started/undead_roster.md']=('\n'.join(guide).rstrip()+'\n').encode()
     return out
 

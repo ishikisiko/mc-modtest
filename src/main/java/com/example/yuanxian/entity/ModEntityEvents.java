@@ -65,6 +65,8 @@ public final class ModEntityEvents {
         var lotus = BeastDefinitions.bundled().require(LotusGuardEntity.ID);
         LotusGuardRules.validateMoves(lotus);
         event.put(ModEntities.LOTUS_GUARD.get(), BeastEntity.createAttributes(lotus).build());
+        event.put(ModEntities.TOMB_CORPSE_KING.get(),
+                BeastEntity.createAttributes(BeastDefinitions.bundled().require(ModEntities.TOMB_CORPSE_KING.getId())).build());
         for (var type : ModEntities.HUMAN_BOSSES.values()) {
             var definition = BeastDefinitions.bundled().require(type.getId());
             HumanBossRules.get().check(definition);

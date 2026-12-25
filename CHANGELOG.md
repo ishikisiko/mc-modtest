@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.234.1
+
+- 四种沉渊古陵的镇棺殿都由独立的镇陵尸王镇守。它头戴冕冠，右手持青铜钺，左腕悬着断链。近身时会探爪或举钺下劈，冲锋时可引它撞上殿柱。战区内的玩家能从首领血条看到它的境界和当前动作。
+
 ## 0.234.0
 
 - 选天命时可以搭配同类的不同词条，点数预算、灵根条件和同一词条不能重复的规则照常生效。

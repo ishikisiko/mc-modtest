@@ -14,6 +14,31 @@ import org.junit.jupiter.api.Test;
 final class UndeadAssetsTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/yuanxian");
 
+    @Test void tombKingBakesOutsideTheRegionalSpawnPool() throws Exception {
+        var id = ResourceLocation.parse("yuanxian:tomb_corpse_king");
+        assertTrue(UndeadRules.get().variants().stream().noneMatch(v -> v.id().equals(id.getPath())));
+        String prefix = "beast/" + id.getPath();
+        try (var mr = Files.newBufferedReader(ASSETS.resolve(prefix + "_model.json"));
+             var ar = Files.newBufferedReader(ASSETS.resolve(prefix + "_animations.json"))) {
+            var model = BeastModelFile.parse(prefix, id, mr);
+            var clips = BeastAnimationFile.parse(prefix, id, ar);
+            var definition = BeastDefinitions.bundled().require(id);
+            clips.check(prefix, model, definition);
+            for (String name : new String[]{"brace", "rush", "crash", "hurt", "death"})
+                assertEquals(name.equals("rush"), clips.clip(name).orElseThrow().loop(), name);
+            var gait = BeastGait.rates(model, clips, definition, "walk", "run");
+            assertTrue(gait.walkFootSpeed() > 0 && gait.runFootSpeed() > 0);
+            try (var reader = Files.newBufferedReader(ASSETS.resolve(model.surfaceMesh().getPath()))) {
+                var surface = BeastSurfaceMesh.parse(prefix, model, reader);
+                var rendered = new BeastModel<>(model.toLayerDefinition().bakeRoot(), model,
+                        clips.toAnimationDefinitions(), gait, surface);
+                int close = countDraw(rendered, surface.near(), 0);
+                int far = countDraw(rendered, surface.far(), surface.farDistanceSquared());
+                assertTrue(far < close);
+            }
+        }
+    }
+
     @Test void everyRegionalModelBakesAndMatchesItsServerMoves() throws Exception {
         for (var variant : UndeadRules.get().variants()) {
             var id = ResourceLocation.fromNamespaceAndPath("yuanxian", variant.id());

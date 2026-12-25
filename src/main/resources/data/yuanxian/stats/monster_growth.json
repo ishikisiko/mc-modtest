@@ -138,7 +138,7 @@
     },
     "corpse": {
       "name": "尸身", "health": "fast", "attack": "slow", "defense": "medium",
-      "entities": ["wandering_corpse", "beiyuan_corpse", "donghai_corpse", "donghuang_corpse", "lingyue_corpse", "moyu_corpse", "nanjiang_corpse", "ximo_corpse", "zhongzhou_corpse"]
+      "entities": ["wandering_corpse", "beiyuan_corpse", "donghai_corpse", "donghuang_corpse", "lingyue_corpse", "moyu_corpse", "nanjiang_corpse", "ximo_corpse", "zhongzhou_corpse", "tomb_corpse_king"]
     },
     "bone": {
       "name": "骨身", "health": "slow", "attack": "fast", "defense": "slow",

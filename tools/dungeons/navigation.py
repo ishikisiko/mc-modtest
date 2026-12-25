@@ -122,7 +122,7 @@ def choose_stands(scene, room, visited, occupied):
     candidates = [p for p in points if p != marker]
     wide = set(filter(clearance, candidates))
     roster = [item.lstrip("+@") for wave in room["waves"] for item in wave]
-    if not wide and set(roster) & {"stele_guardian", "wandering_sword", "mirror_wraith", "ember_toad"}:
+    if not wide and set(roster) & {"stele_guardian", "wandering_sword", "mirror_wraith", "ember_toad", "tomb_corpse_king"}:
         raise ValueError((scene.key, room["id"], "大型守卫缺少净空"))
     selected = []
     # 从宽位开始，将备选点分散在不同侧。实际出场还要重新检查玩家距离、碰撞与脚下支撑。

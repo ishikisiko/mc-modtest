@@ -185,7 +185,8 @@ class DungeonLayoutTest {
             }
             assertTrue(counts.size() > 1);
             var boss = form.room("boss");
-            assertEquals(List.of(List.of(DungeonRules.Guard.parse("@corpse"))), boss.waves());
+            assertEquals(List.of(List.of(DungeonRules.Guard.parse("@tomb_corpse_king"))), boss.waves());
+            assertEquals(DungeonRules.Guard.parse("+corpse"), form.lampGuard());
             assertTrue(boss.automatic(boss.marker().above()));
             assertTrue(boss.contains(form.chest(form.red().get(1)).pos(), 0));
         }

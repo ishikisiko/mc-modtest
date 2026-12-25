@@ -10,6 +10,7 @@ import com.example.yuanxian.entity.beast.FrostplumePheasantEntity;
 import com.example.yuanxian.entity.beast.LanternSporelingEntity;
 import com.example.yuanxian.entity.beast.DemonWolfEntity;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
+import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
 import com.example.yuanxian.entity.beast.LotusGuardEntity;
 import com.example.yuanxian.entity.beast.HumanBossEntity;
 import com.example.yuanxian.entity.beast.LanternCarrierEntity;
@@ -79,6 +80,12 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .updateInterval(1)
                     .build(id.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TombCorpseKingEntity>> TOMB_CORPSE_KING =
+            ENTITY_TYPES.register("tomb_corpse_king", id -> EntityType.Builder
+                    .of(TombCorpseKingEntity::new, MobCategory.MONSTER)
+                    .sized(1.5F, 3.8F).eyeHeight(2.82F)
+                    .clientTrackingRange(16).updateInterval(1).build(id.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<LotusGuardEntity>> LOTUS_GUARD =
             ENTITY_TYPES.register("lotus_guard", id -> {

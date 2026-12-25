@@ -189,6 +189,13 @@ def _melee(model, move):
     return _move_clip(move, poses)
 
 
+def grounded_leg(model, bone, angle, lift):
+    """Offset the hip by the rotated sole's depth so the planted foot stays on the floor."""
+    rotation = cuboid.mat_rot_zyx(math.radians(angle), 0, 0)
+    ground = max(cuboid.mat_apply_dir(rotation, point)[1] for point in model.soles[bone])
+    return {"rotation": (angle, 0, 0), "position": (0, ground + model.bone(bone).pivot[1] + lift, 0)}
+
+
 def _stride(model, corpse, name, amplitude):
     keys = []
     for step in range(17):
@@ -198,11 +205,8 @@ def _stride(model, corpse, name, amplitude):
         for side, sign in (("left", 1), ("right", -1)):
             bone = "leg_" + side
             angle = swing * sign
-            rotation = cuboid.mat_rot_zyx(math.radians(angle), 0, 0)
-            ground = max(cuboid.mat_apply_dir(rotation, point)[1] for point in model.soles[bone])
             lift = 3 * max(0, -sign * math.cos(phase))
-            stride[bone] = {"rotation": (angle, 0, 0),
-                            "position": (0, ground + model.bone(bone).pivot[1] + lift, 0)}
+            stride[bone] = grounded_leg(model, bone, angle, lift)
             arm = "arm_" + side
             if corpse:
                 stride[arm] = {"rotation": (-23 - angle*.51, 0, 0)}

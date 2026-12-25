@@ -1,0 +1,2160 @@
+{
+  "schema": 1,
+  "id": "yuanxian:tomb_corpse_king",
+  "clips": {
+    "idle": {
+      "length": 2.6,
+      "loop": true,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 1.3, "value": [4.5, -4.0, 1.0], "interp": "linear"},
+            {"time": 2.6, "value": [3.0, -5.0, 1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [6.0, 0.0, 4.0], "interp": "linear"},
+            {"time": 1.3, "value": [4.0, -2.0, 4.0], "interp": "linear"},
+            {"time": 2.6, "value": [6.0, 0.0, 4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-5.0, -4.0, -8.0], "interp": "linear"},
+            {"time": 1.3, "value": [-5.0, -4.0, -8.0], "interp": "linear"},
+            {"time": 2.6, "value": [-5.0, -4.0, -8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 1.3, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 2.6, "value": [-8.0, 10.0, -3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-6.0, 7.0, 5.0], "interp": "linear"},
+            {"time": 1.3, "value": [-8.0, 7.0, 5.0], "interp": "linear"},
+            {"time": 2.6, "value": [-6.0, 7.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [11.0, -23.0, 8.0], "interp": "linear"},
+            {"time": 1.3, "value": [13.0, -21.0, 8.0], "interp": "linear"},
+            {"time": 2.6, "value": [11.0, -23.0, 8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 1.3, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 2.6, "value": [10.0, -5.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 1.3, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 2.6, "value": [-4.0, 5.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 1.3, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 2.6, "value": [-3.0, -2.0, -7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.3, "value": [3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.6, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.3, "value": [2.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.6, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "walk": {
+      "length": 1.0,
+      "loop": true,
+      "channels": [
+        {
+          "bone": "leg_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [6.506, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [12.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [15.706, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [17.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [15.706, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [12.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [6.506, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [-6.506, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [-12.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [-15.706, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [-17.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [-15.706, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [-12.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [-6.506, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_left",
+          "target": "position",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [0.0, 1.62, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [0.0, 2.559, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [0.0, 2.958, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 3.055, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [0.0, 4.489, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [0.0, 5.387, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [0.0, 5.316, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [0.0, 4.211, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [0.0, 3.356, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [0.0, 1.849, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [0.0, 0.204, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [0.0, 0.318, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [0.0, 0.528, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [0.0, 0.515, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "coat_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [4.294, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [7.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [10.366, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [11.22, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [10.366, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [7.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [4.294, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [-4.294, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [-7.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [-10.366, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [-11.22, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [-10.366, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [-7.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [-4.294, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [-6.506, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [-12.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [-15.706, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [-17.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [-15.706, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [-12.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [-6.506, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [6.506, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [12.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [15.706, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [17.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [15.706, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [12.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [6.506, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_right",
+          "target": "position",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [0.0, 4.954, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [0.0, 4.722, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [0.0, 3.625, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 2.121, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [0.0, 2.094, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [0.0, 1.894, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [0.0, 1.259, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [0.0, 0.877, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [0.0, 1.193, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [0.0, 1.182, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [0.0, 1.137, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [0.0, 2.713, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [0.0, 4.021, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [0.0, 4.573, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 4.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "coat_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [-4.294, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [-7.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [-10.366, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [-11.22, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [-10.366, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [-7.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [-4.294, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [4.294, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [7.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [10.366, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [11.22, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [10.366, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [7.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [4.294, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "skirt_back",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [2.928, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [5.409, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [7.068, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [7.65, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [7.068, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [5.409, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [2.928, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [2.928, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [5.409, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [7.068, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [7.65, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [7.068, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [5.409, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [2.928, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [-2.679, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [-4.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [-6.467, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [-7.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [-6.467, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [-4.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [-2.679, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [2.679, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [4.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [6.467, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [7.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [6.467, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [4.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [2.679, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 0.0625, "value": [4.21, 0.0, 2.772], "interp": "linear"},
+            {"time": 0.125, "value": [7.778, 0.0, 2.121], "interp": "linear"},
+            {"time": 0.1875, "value": [10.163, 0.0, 1.148], "interp": "linear"},
+            {"time": 0.25, "value": [11.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [10.163, 0.0, -1.148], "interp": "linear"},
+            {"time": 0.375, "value": [7.778, 0.0, -2.121], "interp": "linear"},
+            {"time": 0.4375, "value": [4.21, 0.0, -2.772], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 0.5625, "value": [-4.21, 0.0, -2.772], "interp": "linear"},
+            {"time": 0.625, "value": [-7.778, 0.0, -2.121], "interp": "linear"},
+            {"time": 0.6875, "value": [-10.163, 0.0, -1.148], "interp": "linear"},
+            {"time": 0.75, "value": [-11.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [-10.163, 0.0, 1.148], "interp": "linear"},
+            {"time": 0.875, "value": [-7.778, 0.0, 2.121], "interp": "linear"},
+            {"time": 0.9375, "value": [-4.21, 0.0, 2.772], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [1.148, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [2.121, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [2.772, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [2.772, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [2.121, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [1.148, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [-1.148, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [-2.121, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [-2.772, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [-3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [-2.772, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [-2.121, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [-1.148, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [0.0, 1.148, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [0.0, 2.121, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [0.0, 2.772, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 3.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [0.0, 2.772, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [0.0, 2.121, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [0.0, 1.148, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [0.0, -1.148, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [0.0, -2.121, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [0.0, -2.772, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [0.0, -3.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [0.0, -2.772, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [0.0, -2.121, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [0.0, -1.148, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [5.531, 0.0, 0.765], "interp": "linear"},
+            {"time": 0.125, "value": [6.828, 0.0, 1.414], "interp": "linear"},
+            {"time": 0.1875, "value": [7.696, 0.0, 1.848], "interp": "linear"},
+            {"time": 0.25, "value": [8.0, 0.0, 2.0], "interp": "linear"},
+            {"time": 0.3125, "value": [7.696, 0.0, 1.848], "interp": "linear"},
+            {"time": 0.375, "value": [6.828, 0.0, 1.414], "interp": "linear"},
+            {"time": 0.4375, "value": [5.531, 0.0, 0.765], "interp": "linear"},
+            {"time": 0.5, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [5.531, 0.0, -0.765], "interp": "linear"},
+            {"time": 0.625, "value": [6.828, 0.0, -1.414], "interp": "linear"},
+            {"time": 0.6875, "value": [7.696, 0.0, -1.848], "interp": "linear"},
+            {"time": 0.75, "value": [8.0, 0.0, -2.0], "interp": "linear"},
+            {"time": 0.8125, "value": [7.696, 0.0, -1.848], "interp": "linear"},
+            {"time": 0.875, "value": [6.828, 0.0, -1.414], "interp": "linear"},
+            {"time": 0.9375, "value": [5.531, 0.0, -0.765], "interp": "linear"},
+            {"time": 1.0, "value": [4.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "run": {
+      "length": 1.0,
+      "loop": true,
+      "channels": [
+        {
+          "bone": "leg_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [9.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [18.385, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [24.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [26.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [24.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [18.385, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [9.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [-9.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [-18.385, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [-24.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [-26.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [-24.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [-18.385, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [-9.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_left",
+          "target": "position",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [0.0, 2.254, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [0.0, 3.133, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [0.0, 3.181, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 3.096, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [0.0, 4.712, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [0.0, 5.962, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [0.0, 5.949, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [0.0, 4.264, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [0.0, 2.886, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [0.0, 0.742, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [0.0, -1.18, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [0.0, -0.789, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [0.0, 0.057, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [0.0, 0.569, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "coat_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [6.567, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [12.134, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [15.854, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [17.16, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [15.854, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [12.134, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [6.567, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [-6.567, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [-12.134, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [-15.854, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [-17.16, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [-15.854, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [-12.134, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [-6.567, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [-9.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [-18.385, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [-24.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [-26.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [-24.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [-18.385, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [-9.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [9.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [18.385, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [24.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [26.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [24.021, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [18.385, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [9.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_right",
+          "target": "position",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [0.0, 5.398, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [0.0, 4.955, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [0.0, 3.413, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 1.696, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [0.0, 1.882, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [0.0, 2.126, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [0.0, 1.702, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [0.0, 1.12, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [0.0, 1.064, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [0.0, 0.511, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [0.0, 0.22, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [0.0, 2.042, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [0.0, 3.893, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [0.0, 4.816, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 4.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "coat_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [-6.567, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [-12.134, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [-15.854, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [-17.16, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [-15.854, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [-12.134, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [-6.567, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [6.567, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [12.134, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [15.854, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [17.16, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [15.854, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [12.134, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [6.567, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "skirt_back",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [4.477, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [8.273, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [10.809, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [11.7, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [10.809, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [8.273, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [4.477, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [4.477, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [8.273, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [10.809, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [11.7, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [10.809, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [8.273, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [4.477, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [-2.679, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [-4.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [-6.467, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [-7.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [-6.467, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [-4.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [-2.679, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [2.679, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [4.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [6.467, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [7.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [6.467, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [4.95, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [2.679, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 0.0625, "value": [4.21, 0.0, 2.772], "interp": "linear"},
+            {"time": 0.125, "value": [7.778, 0.0, 2.121], "interp": "linear"},
+            {"time": 0.1875, "value": [10.163, 0.0, 1.148], "interp": "linear"},
+            {"time": 0.25, "value": [11.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [10.163, 0.0, -1.148], "interp": "linear"},
+            {"time": 0.375, "value": [7.778, 0.0, -2.121], "interp": "linear"},
+            {"time": 0.4375, "value": [4.21, 0.0, -2.772], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 0.5625, "value": [-4.21, 0.0, -2.772], "interp": "linear"},
+            {"time": 0.625, "value": [-7.778, 0.0, -2.121], "interp": "linear"},
+            {"time": 0.6875, "value": [-10.163, 0.0, -1.148], "interp": "linear"},
+            {"time": 0.75, "value": [-11.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [-10.163, 0.0, 1.148], "interp": "linear"},
+            {"time": 0.875, "value": [-7.778, 0.0, 2.121], "interp": "linear"},
+            {"time": 0.9375, "value": [-4.21, 0.0, 2.772], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [1.148, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [2.121, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [2.772, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [2.772, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [2.121, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [1.148, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [-1.148, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [-2.121, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [-2.772, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [-3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [-2.772, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [-2.121, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [-1.148, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [0.0, 1.148, 0.0], "interp": "linear"},
+            {"time": 0.125, "value": [0.0, 2.121, 0.0], "interp": "linear"},
+            {"time": 0.1875, "value": [0.0, 2.772, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 3.0, 0.0], "interp": "linear"},
+            {"time": 0.3125, "value": [0.0, 2.772, 0.0], "interp": "linear"},
+            {"time": 0.375, "value": [0.0, 2.121, 0.0], "interp": "linear"},
+            {"time": 0.4375, "value": [0.0, 1.148, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [0.0, -1.148, 0.0], "interp": "linear"},
+            {"time": 0.625, "value": [0.0, -2.121, 0.0], "interp": "linear"},
+            {"time": 0.6875, "value": [0.0, -2.772, 0.0], "interp": "linear"},
+            {"time": 0.75, "value": [0.0, -3.0, 0.0], "interp": "linear"},
+            {"time": 0.8125, "value": [0.0, -2.772, 0.0], "interp": "linear"},
+            {"time": 0.875, "value": [0.0, -2.121, 0.0], "interp": "linear"},
+            {"time": 0.9375, "value": [0.0, -1.148, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0625, "value": [5.531, 0.0, 0.765], "interp": "linear"},
+            {"time": 0.125, "value": [6.828, 0.0, 1.414], "interp": "linear"},
+            {"time": 0.1875, "value": [7.696, 0.0, 1.848], "interp": "linear"},
+            {"time": 0.25, "value": [8.0, 0.0, 2.0], "interp": "linear"},
+            {"time": 0.3125, "value": [7.696, 0.0, 1.848], "interp": "linear"},
+            {"time": 0.375, "value": [6.828, 0.0, 1.414], "interp": "linear"},
+            {"time": 0.4375, "value": [5.531, 0.0, 0.765], "interp": "linear"},
+            {"time": 0.5, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5625, "value": [5.531, 0.0, -0.765], "interp": "linear"},
+            {"time": 0.625, "value": [6.828, 0.0, -1.414], "interp": "linear"},
+            {"time": 0.6875, "value": [7.696, 0.0, -1.848], "interp": "linear"},
+            {"time": 0.75, "value": [8.0, 0.0, -2.0], "interp": "linear"},
+            {"time": 0.8125, "value": [7.696, 0.0, -1.848], "interp": "linear"},
+            {"time": 0.875, "value": [6.828, 0.0, -1.414], "interp": "linear"},
+            {"time": 0.9375, "value": [5.531, 0.0, -0.765], "interp": "linear"},
+            {"time": 1.0, "value": [4.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "grab": {
+      "length": 1.7,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.45, "value": [7.0, 12.0, 2.0], "interp": "linear"},
+            {"time": 0.7, "value": [13.0, 28.0, -5.0], "interp": "linear"},
+            {"time": 0.8, "value": [13.0, 28.0, -5.0], "interp": "linear"},
+            {"time": 1.05, "value": [7.0, 12.0, 2.0], "interp": "linear"},
+            {"time": 1.7, "value": [3.0, -5.0, 1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [6.0, 0.0, 4.0], "interp": "linear"},
+            {"time": 0.45, "value": [3.0, -19.0, 3.0], "interp": "linear"},
+            {"time": 0.7, "value": [1.0, -24.0, 6.0], "interp": "linear"},
+            {"time": 0.8, "value": [1.0, -24.0, 6.0], "interp": "linear"},
+            {"time": 1.05, "value": [3.0, -19.0, 3.0], "interp": "linear"},
+            {"time": 1.7, "value": [6.0, 0.0, 4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-5.0, -4.0, -8.0], "interp": "linear"},
+            {"time": 0.45, "value": [-37.0, -17.0, -14.0], "interp": "linear"},
+            {"time": 0.7, "value": [-61.75, 9.88, -18.55], "interp": "linear"},
+            {"time": 0.8, "value": [-61.75, 9.88, -18.55], "interp": "linear"},
+            {"time": 1.05, "value": [-37.0, -17.0, -14.0], "interp": "linear"},
+            {"time": 1.7, "value": [-5.0, -4.0, -8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.45, "value": [-25.0, 1.0, -4.0], "interp": "linear"},
+            {"time": 0.7, "value": [15.98, -17.98, 0.57], "interp": "linear"},
+            {"time": 0.8, "value": [15.98, -17.98, 0.57], "interp": "linear"},
+            {"time": 1.05, "value": [-25.0, 1.0, -4.0], "interp": "linear"},
+            {"time": 1.7, "value": [-8.0, 10.0, -3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-6.0, 7.0, 5.0], "interp": "linear"},
+            {"time": 0.45, "value": [-6.0, -2.0, 5.0], "interp": "linear"},
+            {"time": 0.7, "value": [-6.0, -2.0, 19.0], "interp": "linear"},
+            {"time": 0.8, "value": [-6.0, -2.0, 19.0], "interp": "linear"},
+            {"time": 1.05, "value": [-6.0, -2.0, 5.0], "interp": "linear"},
+            {"time": 1.7, "value": [-6.0, 7.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [11.0, -23.0, 8.0], "interp": "linear"},
+            {"time": 0.45, "value": [52.0, -23.0, 18.0], "interp": "linear"},
+            {"time": 0.7, "value": [34.03, -39.69, -0.82], "interp": "linear"},
+            {"time": 0.8, "value": [34.03, -39.69, -0.82], "interp": "linear"},
+            {"time": 1.05, "value": [52.0, -23.0, 18.0], "interp": "linear"},
+            {"time": 1.7, "value": [11.0, -23.0, 8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [6.0, -12.0, -2.0], "interp": "linear"},
+            {"time": 0.7, "value": [6.0, -12.0, -2.0], "interp": "linear"},
+            {"time": 0.8, "value": [6.0, -12.0, -2.0], "interp": "linear"},
+            {"time": 1.05, "value": [6.0, -12.0, -2.0], "interp": "linear"},
+            {"time": 1.7, "value": [10.0, -5.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.45, "value": [-4.0, -2.0, 3.0], "interp": "linear"},
+            {"time": 0.7, "value": [-4.0, -2.0, 3.0], "interp": "linear"},
+            {"time": 0.8, "value": [-4.0, -2.0, 3.0], "interp": "linear"},
+            {"time": 1.05, "value": [-4.0, -2.0, 3.0], "interp": "linear"},
+            {"time": 1.7, "value": [-4.0, 5.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.45, "value": [-11.0, -12.0, -4.0], "interp": "linear"},
+            {"time": 0.7, "value": [-22.0, -2.0, -12.0], "interp": "linear"},
+            {"time": 0.8, "value": [-22.0, -2.0, -12.0], "interp": "linear"},
+            {"time": 1.05, "value": [-11.0, -12.0, -4.0], "interp": "linear"},
+            {"time": 1.7, "value": [-3.0, -2.0, -7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [-6.0, 4.0, 4.0], "interp": "linear"},
+            {"time": 0.7, "value": [-6.0, 4.0, 4.0], "interp": "linear"},
+            {"time": 0.8, "value": [-6.0, 4.0, 4.0], "interp": "linear"},
+            {"time": 1.05, "value": [-6.0, 4.0, 4.0], "interp": "linear"},
+            {"time": 1.7, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [20.0, -4.0, 4.0], "interp": "linear"},
+            {"time": 0.7, "value": [-2.36, 3.28, 4.94], "interp": "linear"},
+            {"time": 0.8, "value": [-2.36, 3.28, 4.94], "interp": "linear"},
+            {"time": 1.05, "value": [20.0, -4.0, 4.0], "interp": "linear"},
+            {"time": 1.7, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.05, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.7, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "cleave": {
+      "length": 2.7,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.8, "value": [-5.0, -7.0, 9.0], "interp": "linear"},
+            {"time": 0.85, "value": [-5.0, -7.0, 9.0], "interp": "linear"},
+            {"time": 1.0, "value": [-1.0, -15.0, 7.0], "interp": "linear"},
+            {"time": 1.1, "value": [5.0, -24.0, 5.0], "interp": "linear"},
+            {"time": 1.2, "value": [11.0, -31.0, 2.0], "interp": "linear"},
+            {"time": 1.3, "value": [16.0, -39.0, -3.0], "interp": "linear"},
+            {"time": 1.55, "value": [16.0, -39.0, -3.0], "interp": "linear"},
+            {"time": 2.1, "value": [10.0, -20.0, 2.0], "interp": "linear"},
+            {"time": 2.7, "value": [3.0, -5.0, 1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [6.0, 0.0, 4.0], "interp": "linear"},
+            {"time": 0.8, "value": [11.0, 16.0, -5.0], "interp": "linear"},
+            {"time": 0.85, "value": [11.0, 16.0, -5.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 25.0, -2.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 25.0, -2.0], "interp": "linear"},
+            {"time": 1.2, "value": [0.0, 25.0, -2.0], "interp": "linear"},
+            {"time": 1.3, "value": [0.0, 25.0, -2.0], "interp": "linear"},
+            {"time": 1.55, "value": [0.0, 25.0, -2.0], "interp": "linear"},
+            {"time": 2.1, "value": [5.0, 18.0, -4.0], "interp": "linear"},
+            {"time": 2.7, "value": [6.0, 0.0, 4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-5.0, -4.0, -8.0], "interp": "linear"},
+            {"time": 0.8, "value": [-13.0, -14.0, -14.0], "interp": "linear"},
+            {"time": 0.85, "value": [-13.0, -14.0, -14.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, -16.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 0.0, -16.0], "interp": "linear"},
+            {"time": 1.2, "value": [0.0, 0.0, -16.0], "interp": "linear"},
+            {"time": 1.3, "value": [0.0, 0.0, -16.0], "interp": "linear"},
+            {"time": 1.55, "value": [0.0, 0.0, -16.0], "interp": "linear"},
+            {"time": 2.1, "value": [0.0, -1.0, -15.0], "interp": "linear"},
+            {"time": 2.7, "value": [-5.0, -4.0, -8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.8, "value": [-27.0, 8.0, -3.0], "interp": "linear"},
+            {"time": 0.85, "value": [-27.0, 8.0, -3.0], "interp": "linear"},
+            {"time": 1.0, "value": [-6.0, 7.0, -6.0], "interp": "linear"},
+            {"time": 1.1, "value": [-6.0, 7.0, -6.0], "interp": "linear"},
+            {"time": 1.2, "value": [-6.0, 7.0, -6.0], "interp": "linear"},
+            {"time": 1.3, "value": [-6.0, 7.0, -6.0], "interp": "linear"},
+            {"time": 1.55, "value": [-6.0, 7.0, -6.0], "interp": "linear"},
+            {"time": 2.1, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 2.7, "value": [-8.0, 10.0, -3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-6.0, 7.0, 5.0], "interp": "linear"},
+            {"time": 0.8, "value": [-38.0, 16.0, 104.0], "interp": "linear"},
+            {"time": 0.85, "value": [-38.0, 16.0, 104.0], "interp": "linear"},
+            {"time": 1.0, "value": [-9.76, -13.41, 97.19], "interp": "linear"},
+            {"time": 1.1, "value": [2.1, -30.81, 90.32], "interp": "linear"},
+            {"time": 1.2, "value": [-9.55, -43.33, 101.13], "interp": "linear"},
+            {"time": 1.3, "value": [-26.65, -38.7, 122.32], "interp": "linear"},
+            {"time": 1.55, "value": [-26.65, -38.7, 122.32], "interp": "linear"},
+            {"time": 2.1, "value": [-2.55, -22.95, 58.13], "interp": "linear"},
+            {"time": 2.7, "value": [-6.0, 7.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [11.0, -23.0, 8.0], "interp": "linear"},
+            {"time": 0.8, "value": [46.0, -25.0, 11.0], "interp": "linear"},
+            {"time": 0.85, "value": [46.0, -25.0, 11.0], "interp": "linear"},
+            {"time": 1.0, "value": [3.0, -18.0, 17.0], "interp": "linear"},
+            {"time": 1.1, "value": [3.0, -18.0, 17.0], "interp": "linear"},
+            {"time": 1.2, "value": [3.0, -18.0, 17.0], "interp": "linear"},
+            {"time": 1.3, "value": [3.0, -18.0, 17.0], "interp": "linear"},
+            {"time": 1.55, "value": [3.0, -18.0, 17.0], "interp": "linear"},
+            {"time": 2.1, "value": [11.0, -23.0, 8.0], "interp": "linear"},
+            {"time": 2.7, "value": [11.0, -23.0, 8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.8, "value": [5.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [5.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [6.44, -60.89, -8.14], "interp": "linear"},
+            {"time": 1.1, "value": [0.52, -78.24, -4.52], "interp": "linear"},
+            {"time": 1.2, "value": [-0.15, -83.4, -3.32], "interp": "linear"},
+            {"time": 1.3, "value": [-4.94, -73.97, -4.04], "interp": "linear"},
+            {"time": 1.55, "value": [-4.94, -73.97, -4.04], "interp": "linear"},
+            {"time": 2.1, "value": [3.32, -38.58, -9.38], "interp": "linear"},
+            {"time": 2.7, "value": [10.0, -5.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.8, "value": [-16.0, 9.0, 36.0], "interp": "linear"},
+            {"time": 0.85, "value": [-16.0, 9.0, 36.0], "interp": "linear"},
+            {"time": 1.0, "value": [-19.0, 2.0, 26.0], "interp": "linear"},
+            {"time": 1.1, "value": [-28.0, -3.0, 16.0], "interp": "linear"},
+            {"time": 1.2, "value": [-24.0, -9.0, -3.0], "interp": "linear"},
+            {"time": 1.3, "value": [-24.0, -9.0, -3.0], "interp": "linear"},
+            {"time": 1.55, "value": [-24.0, -9.0, -3.0], "interp": "linear"},
+            {"time": 2.1, "value": [-18.0, -2.0, 15.0], "interp": "linear"},
+            {"time": 2.7, "value": [-4.0, 5.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.8, "value": [-7.0, -4.0, -6.0], "interp": "linear"},
+            {"time": 0.85, "value": [-7.0, -4.0, -6.0], "interp": "linear"},
+            {"time": 1.0, "value": [5.0, 0.0, -7.0], "interp": "linear"},
+            {"time": 1.1, "value": [5.0, 0.0, -7.0], "interp": "linear"},
+            {"time": 1.2, "value": [5.0, 0.0, -7.0], "interp": "linear"},
+            {"time": 1.3, "value": [5.0, 0.0, -7.0], "interp": "linear"},
+            {"time": 1.55, "value": [5.0, 0.0, -7.0], "interp": "linear"},
+            {"time": 2.1, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 2.7, "value": [-3.0, -2.0, -7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8, "value": [-30.118, 37.71, -118.215], "interp": "linear"},
+            {"time": 0.85, "value": [-30.118, 37.71, -118.215], "interp": "linear"},
+            {"time": 1.0, "value": [-5.59, 24.12, -83.02], "interp": "linear"},
+            {"time": 1.1, "value": [8.49, 13.38, -58.82], "interp": "linear"},
+            {"time": 1.2, "value": [17.48, -3.21, -61.14], "interp": "linear"},
+            {"time": 1.3, "value": [21.45, -14.91, -87.93], "interp": "linear"},
+            {"time": 1.55, "value": [21.45, -14.91, -87.93], "interp": "linear"},
+            {"time": 2.1, "value": [42.31, 9.82, -52.48], "interp": "linear"},
+            {"time": 2.7, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8, "value": [5.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [5.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [8.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 1.1, "value": [8.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 1.2, "value": [8.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 1.3, "value": [8.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 1.55, "value": [8.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 2.1, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.7, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.8, "value": [13.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [13.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [13.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [13.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.2, "value": [13.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.3, "value": [13.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.55, "value": [13.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.1, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.7, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "brace": {
+      "length": 2.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.9, "value": [20.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 2.0, "value": [24.0, 9.0, 4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [6.0, 0.0, 4.0], "interp": "linear"},
+            {"time": 0.9, "value": [-12.0, -15.0, -2.0], "interp": "linear"},
+            {"time": 2.0, "value": [-13.0, -14.0, -2.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-5.0, -4.0, -8.0], "interp": "linear"},
+            {"time": 0.9, "value": [-40.0, -9.0, -20.0], "interp": "linear"},
+            {"time": 2.0, "value": [-56.0, -4.0, -9.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.9, "value": [-29.0, 21.0, -3.0], "interp": "linear"},
+            {"time": 2.0, "value": [-23.0, 16.0, 12.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-6.0, 7.0, 5.0], "interp": "linear"},
+            {"time": 0.9, "value": [0.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 2.0, "value": [14.0, 9.0, 21.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [11.0, -23.0, 8.0], "interp": "linear"},
+            {"time": 0.9, "value": [46.0, 0.0, 29.0], "interp": "linear"},
+            {"time": 2.0, "value": [32.0, -7.0, 15.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 2.0, "value": [8.0, -5.0, 1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.9, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 2.0, "value": [5.0, 2.0, 19.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.9, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 2.0, "value": [-16.0, 0.0, -9.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 2.0, "value": [-1.0, -8.0, -1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 2.0, "value": [13.0, -5.0, -1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.0, "value": [9.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [12.0, -2.0, 0.0], "interp": "linear"},
+            {"time": 2.0, "value": [16.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "rush": {
+      "length": 0.3667,
+      "loop": true,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.0229, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.0458, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.0687, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.0917, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.1146, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.1375, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.1604, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.1833, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.2062, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.2292, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.2521, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.275, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.2979, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.3208, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.3438, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.3667, "value": [24.0, 9.0, 4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.0229, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.0458, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.0687, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.0917, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.1146, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.1375, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.1604, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.1833, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.2062, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.2292, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.2521, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.275, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.2979, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.3208, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.3438, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.3667, "value": [-13.0, -14.0, -2.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.0229, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.0458, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.0687, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.0917, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.1146, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.1375, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.1604, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.1833, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.2062, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.2292, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.2521, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.275, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.2979, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.3208, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.3438, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.3667, "value": [14.0, 9.0, 21.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.0229, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.0458, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.0687, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.0917, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.1146, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.1375, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.1604, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.1833, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.2062, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.2292, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.2521, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.275, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.2979, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.3208, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.3438, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.3667, "value": [-1.0, -8.0, -1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.0229, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.0458, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.0687, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.0917, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.1146, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.1375, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.1604, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.1833, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.2062, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.2292, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.2521, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.275, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.2979, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.3208, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.3438, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.3667, "value": [-56.0, -4.0, -9.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.0229, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.0458, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.0687, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.0917, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.1146, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.1375, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.1604, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.1833, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.2062, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.2292, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.2521, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.275, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.2979, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.3208, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.3438, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.3667, "value": [-23.0, 16.0, 12.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.0229, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.0458, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.0687, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.0917, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.1146, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.1375, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.1604, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.1833, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.2062, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.2292, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.2521, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.275, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.2979, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.3208, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.3438, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.3667, "value": [13.0, -5.0, -1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.0229, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.0458, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.0687, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.0917, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.1146, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.1375, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.1604, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.1833, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.2062, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.2292, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.2521, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.275, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.2979, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.3208, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.3438, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.3667, "value": [32.0, -7.0, 15.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [9.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.0229, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.0458, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.0687, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.0917, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.1146, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.1375, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.1604, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.1833, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.2062, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.2292, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.2521, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.275, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.2979, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.3208, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.3438, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.3667, "value": [8.0, -5.0, 1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.0229, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.0458, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.0687, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.0917, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.1146, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.1375, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.1604, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.1833, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.2062, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.2292, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.2521, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.275, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.2979, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.3208, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.3438, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.3667, "value": [5.0, 2.0, 19.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.0229, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.0458, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.0687, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.0917, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.1146, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.1375, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.1604, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.1833, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.2062, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.2292, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.2521, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.275, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.2979, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.3208, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.3438, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.3667, "value": [-16.0, 0.0, -9.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [16.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [12.246, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [22.627, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [29.564, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [32.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [29.564, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [22.627, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [12.246, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [-12.246, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [-22.627, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [-29.564, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [-32.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [-29.564, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [-22.627, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [-12.246, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_left",
+          "target": "position",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [0.0, 2.588, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [0.0, 3.21, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [0.0, 2.807, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [0.0, 2.51, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [0.0, 4.337, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [0.0, 6.038, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [0.0, 6.284, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [0.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [0.0, 4.215, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [0.0, 2.286, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [0.0, -0.474, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [0.0, -2.658, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [0.0, -2.005, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [0.0, -0.542, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [0.0, 0.52, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "coat_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [8.082, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [14.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [19.512, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [21.12, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [19.512, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [14.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [8.082, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [-8.082, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [-14.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [-19.512, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [-21.12, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [-19.512, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [-14.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [-8.082, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [-12.246, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [-22.627, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [-29.564, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [-32.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [-29.564, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [-22.627, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [-12.246, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [12.246, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [22.627, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [29.564, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [32.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [29.564, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [22.627, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [12.246, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_right",
+          "target": "position",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [0.0, 5.607, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [0.0, 4.81, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [0.0, 2.762, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [0.0, 0.819, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [0.0, 1.231, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [0.0, 1.982, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [0.0, 1.911, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [0.0, 1.197, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [0.0, 0.686, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [0.0, -0.43, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [0.0, -0.966, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [0.0, 1.101, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [0.0, 3.514, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [0.0, 4.892, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [0.0, 4.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "coat_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [-8.082, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [-14.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [-19.512, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [-21.12, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [-19.512, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [-14.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [-8.082, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [8.082, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [14.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [19.512, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [21.12, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [19.512, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [14.934, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [8.082, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "skirt_back",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0229, "value": [5.511, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0458, "value": [10.182, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0687, "value": [13.304, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.0917, "value": [14.4, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1146, "value": [13.304, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1375, "value": [10.182, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1604, "value": [5.511, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1833, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2062, "value": [5.511, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2292, "value": [10.182, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2521, "value": [13.304, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.275, "value": [14.4, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2979, "value": [13.304, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3208, "value": [10.182, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3438, "value": [5.511, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3667, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "crash": {
+      "length": 4.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [24.0, 9.0, 4.0], "interp": "linear"},
+            {"time": 0.2, "value": [22.0, -2.0, 11.0], "interp": "linear"},
+            {"time": 3.5, "value": [22.0, -2.0, 11.0], "interp": "linear"},
+            {"time": 4.0, "value": [3.0, -5.0, 1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-13.0, -14.0, -2.0], "interp": "linear"},
+            {"time": 0.2, "value": [21.0, 3.0, 2.0], "interp": "linear"},
+            {"time": 3.5, "value": [21.0, 3.0, 2.0], "interp": "linear"},
+            {"time": 4.0, "value": [6.0, 0.0, 4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [14.0, 9.0, 21.0], "interp": "linear"},
+            {"time": 0.2, "value": [-36.0, -5.0, 15.0], "interp": "linear"},
+            {"time": 3.5, "value": [-36.0, -5.0, 15.0], "interp": "linear"},
+            {"time": 4.0, "value": [-6.0, 7.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-1.0, -8.0, -1.0], "interp": "linear"},
+            {"time": 0.2, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 4.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-56.0, -4.0, -9.0], "interp": "linear"},
+            {"time": 0.2, "value": [-10.0, 5.0, -12.0], "interp": "linear"},
+            {"time": 3.5, "value": [-10.0, 5.0, -12.0], "interp": "linear"},
+            {"time": 4.0, "value": [-5.0, -4.0, -8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-23.0, 16.0, 12.0], "interp": "linear"},
+            {"time": 0.2, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 3.5, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 4.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [13.0, -5.0, -1.0], "interp": "linear"},
+            {"time": 0.2, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.5, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 4.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [32.0, -7.0, 15.0], "interp": "linear"},
+            {"time": 0.2, "value": [-8.0, -12.0, -3.0], "interp": "linear"},
+            {"time": 3.5, "value": [-8.0, -12.0, -3.0], "interp": "linear"},
+            {"time": 4.0, "value": [11.0, -23.0, 8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2, "value": [10.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 3.5, "value": [10.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 4.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [8.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.2, "value": [15.0, 3.0, 0.0], "interp": "linear"},
+            {"time": 3.5, "value": [15.0, 3.0, 0.0], "interp": "linear"},
+            {"time": 4.0, "value": [10.0, -5.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [5.0, 2.0, 19.0], "interp": "linear"},
+            {"time": 0.2, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 3.5, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 4.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-16.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 0.2, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 3.5, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 4.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.2, "value": [-4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.5, "value": [-4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 4.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "stagger": {
+      "length": 0.5,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.1, "value": [-6.0, -1.0, 3.0], "interp": "linear"},
+            {"time": 0.5, "value": [3.0, -5.0, 1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [6.0, 0.0, 4.0], "interp": "linear"},
+            {"time": 0.1, "value": [-7.0, -13.0, -2.0], "interp": "linear"},
+            {"time": 0.5, "value": [6.0, 0.0, 4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-5.0, -4.0, -8.0], "interp": "linear"},
+            {"time": 0.1, "value": [-2.0, 0.0, -15.0], "interp": "linear"},
+            {"time": 0.5, "value": [-5.0, -4.0, -8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.1, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.5, "value": [-8.0, 10.0, -3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-6.0, 7.0, 5.0], "interp": "linear"},
+            {"time": 0.1, "value": [-4.0, -8.0, 13.0], "interp": "linear"},
+            {"time": 0.5, "value": [-6.0, 7.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [11.0, -23.0, 8.0], "interp": "linear"},
+            {"time": 0.1, "value": [15.0, -14.0, 5.0], "interp": "linear"},
+            {"time": 0.5, "value": [11.0, -23.0, 8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [10.0, -5.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.1, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.5, "value": [-4.0, 5.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.1, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.5, "value": [-3.0, -2.0, -7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [7.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [8.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "hurt": {
+      "length": 0.4,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.1, "value": [-1.95, -2.8, 2.1], "interp": "linear"},
+            {"time": 0.4, "value": [3.0, -5.0, 1.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [6.0, 0.0, 4.0], "interp": "linear"},
+            {"time": 0.1, "value": [-1.15, -7.15, 0.7], "interp": "linear"},
+            {"time": 0.4, "value": [6.0, 0.0, 4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-5.0, -4.0, -8.0], "interp": "linear"},
+            {"time": 0.1, "value": [-3.35, -1.8, -11.85], "interp": "linear"},
+            {"time": 0.4, "value": [-5.0, -4.0, -8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.1, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.4, "value": [-8.0, 10.0, -3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-6.0, 7.0, 5.0], "interp": "linear"},
+            {"time": 0.1, "value": [-4.9, -1.25, 9.4], "interp": "linear"},
+            {"time": 0.4, "value": [-6.0, 7.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [11.0, -23.0, 8.0], "interp": "linear"},
+            {"time": 0.1, "value": [13.2, -18.05, 6.35], "interp": "linear"},
+            {"time": 0.4, "value": [11.0, -23.0, 8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.4, "value": [10.0, -5.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.1, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.4, "value": [-4.0, 5.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.1, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.4, "value": [-3.0, -2.0, -7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [4.4, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [3.85, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "death": {
+      "length": 1.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, -5.0, 1.0], "interp": "linear"},
+            {"time": 0.15, "value": [-6.0, -1.0, 3.0], "interp": "linear"},
+            {"time": 0.3, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [6.0, 0.0, 4.0], "interp": "linear"},
+            {"time": 0.15, "value": [-7.0, -13.0, -2.0], "interp": "linear"},
+            {"time": 0.3, "value": [12.0, -16.0, 7.0], "interp": "linear"},
+            {"time": 0.45, "value": [12.0, -16.0, 7.0], "interp": "linear"},
+            {"time": 0.6, "value": [12.0, -16.0, 7.0], "interp": "linear"},
+            {"time": 0.7, "value": [12.0, -16.0, 7.0], "interp": "linear"},
+            {"time": 0.85, "value": [12.0, -16.0, 7.0], "interp": "linear"},
+            {"time": 1.0, "value": [12.0, -16.0, 7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-5.0, -4.0, -8.0], "interp": "linear"},
+            {"time": 0.15, "value": [-2.0, 0.0, -15.0], "interp": "linear"},
+            {"time": 0.3, "value": [9.0, 2.0, -21.0], "interp": "linear"},
+            {"time": 0.45, "value": [9.0, 2.0, -21.0], "interp": "linear"},
+            {"time": 0.6, "value": [9.0, 2.0, -21.0], "interp": "linear"},
+            {"time": 0.7, "value": [9.0, 2.0, -21.0], "interp": "linear"},
+            {"time": 0.85, "value": [9.0, 2.0, -21.0], "interp": "linear"},
+            {"time": 1.0, "value": [9.0, 2.0, -21.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.15, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.3, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.45, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.6, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.7, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 0.85, "value": [-8.0, 10.0, -3.0], "interp": "linear"},
+            {"time": 1.0, "value": [-8.0, 10.0, -3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "arm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-6.0, 7.0, 5.0], "interp": "linear"},
+            {"time": 0.15, "value": [-4.0, -8.0, 13.0], "interp": "linear"},
+            {"time": 0.3, "value": [17.0, -2.0, 18.0], "interp": "linear"},
+            {"time": 0.45, "value": [17.0, -2.0, 18.0], "interp": "linear"},
+            {"time": 0.6, "value": [17.0, -2.0, 18.0], "interp": "linear"},
+            {"time": 0.7, "value": [17.0, -2.0, 18.0], "interp": "linear"},
+            {"time": 0.85, "value": [17.0, -2.0, 18.0], "interp": "linear"},
+            {"time": 1.0, "value": [17.0, -2.0, 18.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "chain",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [11.0, -23.0, 8.0], "interp": "linear"},
+            {"time": 0.15, "value": [15.0, -14.0, 5.0], "interp": "linear"},
+            {"time": 0.3, "value": [69.0, -12.0, -4.0], "interp": "linear"},
+            {"time": 0.45, "value": [69.0, -12.0, -4.0], "interp": "linear"},
+            {"time": 0.6, "value": [69.0, -12.0, -4.0], "interp": "linear"},
+            {"time": 0.7, "value": [69.0, -12.0, -4.0], "interp": "linear"},
+            {"time": 0.85, "value": [69.0, -12.0, -4.0], "interp": "linear"},
+            {"time": 1.0, "value": [69.0, -12.0, -4.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "hand_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [10.0, -5.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [0.0, -2.0, -8.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, -2.0, -8.0], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, -2.0, -8.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, -2.0, -8.0], "interp": "linear"},
+            {"time": 0.85, "value": [0.0, -2.0, -8.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, -2.0, -8.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.15, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.3, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.45, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.6, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.7, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 0.85, "value": [-4.0, 5.0, 5.0], "interp": "linear"},
+            {"time": 1.0, "value": [-4.0, 5.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "shoulder_left",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.15, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.3, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.45, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.6, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.7, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 0.85, "value": [-3.0, -2.0, -7.0], "interp": "linear"},
+            {"time": 1.0, "value": [-3.0, -2.0, -7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "root",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [-4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [-18.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [-40.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [-72.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [-90.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [-87.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [-90.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "root",
+          "target": "position",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.94, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [0.0, 4.163, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 9.694, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 18.056, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 27.811, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [0.0, 24.039, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 27.811, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "jaw",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [7.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [10.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [10.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [10.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [10.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [10.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [10.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "cape",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [8.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [-9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [-9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [-9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [-9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [-9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [-9.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "forearm_right",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [-3.0, 13.0, -8.0], "interp": "linear"},
+            {"time": 0.45, "value": [-3.0, 13.0, -8.0], "interp": "linear"},
+            {"time": 0.6, "value": [-3.0, 13.0, -8.0], "interp": "linear"},
+            {"time": 0.7, "value": [-3.0, 13.0, -8.0], "interp": "linear"},
+            {"time": 0.85, "value": [-3.0, 13.0, -8.0], "interp": "linear"},
+            {"time": 1.0, "value": [-3.0, 13.0, -8.0], "interp": "linear"}
+          ]
+        }
+      ]
+    }
+  }
+}

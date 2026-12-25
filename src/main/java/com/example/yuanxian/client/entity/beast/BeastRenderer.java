@@ -5,6 +5,7 @@ import com.example.yuanxian.entity.beast.BeastDefinitions;
 import com.example.yuanxian.entity.beast.BeastDataException;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
+import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.IOException;
 import java.io.Reader;
@@ -108,6 +109,7 @@ public class BeastRenderer<T extends BeastEntity> extends MobRenderer<T, BeastMo
     protected float getFlipDegrees(T beast) {
         return beast instanceof ThunderTigerEntity || beast instanceof com.example.yuanxian.entity.beast.LotusGuardEntity
                 || beast instanceof com.example.yuanxian.entity.beast.FieldEncounterBoss
+                || beast instanceof TombCorpseKingEntity
                 ? 0.0F : super.getFlipDegrees(beast);
     }
 

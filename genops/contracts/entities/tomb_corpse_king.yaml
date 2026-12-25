@@ -1,0 +1,136 @@
+schema_version: 1
+project:
+  mod_id: yuanxian
+  java_package: com.example.yuanxian
+  minecraft_version: 1.21.1
+  neoforge_version: 21.1.233
+  java_version: 21
+data_sources:
+  server_data: data/yuanxian/beast/tomb_corpse_king.json
+  encounter: blueprints/wilderness/dungeons/encounters.json
+entity:
+  id: tomb_corpse_king
+  resource_location: yuanxian:tomb_corpse_king
+  display_name:
+    zh_cn: 镇陵尸王
+    en_us: 镇陵尸王
+  kind: undead
+  base_class: com.example.yuanxian.entity.beast.BeastEntity
+  java_class: com.example.yuanxian.entity.beast.TombCorpseKingEntity
+  mob_category: monster
+  temperament: boss
+physical:
+  width: 1.5
+  height: 3.8
+  eye_height: 2.82
+  shadow_radius: 0.98
+  client_tracking_range: 16
+  summonable: true
+  saveable: true
+attributes:
+  source: data/yuanxian/beast/tomb_corpse_king.json#attributes
+  registered:
+    - max_health
+    - attack_damage
+    - movement_speed
+    - follow_range
+    - armor
+    - knockback_resistance
+    - step_height
+behavior:
+  goals:
+    - priority: 0
+      id: float
+    - priority: 2
+      id: beast_attack
+    - priority: 5
+      id: stroll
+    - priority: 6
+      id: look
+  target_goals:
+    - priority: 1
+      id: retaliate
+    - priority: 2
+      id: nearest_opponent
+  combat:
+    source: data/yuanxian/beast/tomb_corpse_king.json#moves
+    charge: blueprints/wilderness/dungeons/encounters.json#combat.tomb
+    policy: 探爪和劈钺按锁向时点结算。冲锋打断当前近战，撞柱后停顿，未撞停才震地。
+  moves:
+    - id: yuanxian:tomb_corpse_king_grab
+      animation: grab
+    - id: yuanxian:tomb_corpse_king_cleave
+      animation: cleave
+  stagger:
+    animation: stagger
+state:
+  synced:
+    - name: move
+    - name: move_tick
+    - name: staggered
+    - name: charge_phase
+  persisted:
+    - wilderness_birth
+    - dungeon_site
+    - dungeon_room
+    - health
+  transient: [move_timeline, charge_phase, victims, boss_bar_viewers]
+rendering:
+  route: vanilla
+  renderer: BeastRenderer
+  generator: tools/beastgen/defs/tomb_corpse_king.py
+  source: art/entities/tomb_corpse_king
+  geo: yuanxian:beast/tomb_corpse_king_surface.json
+  animation: yuanxian:beast/tomb_corpse_king_animations.json
+  base_texture: yuanxian:textures/entity/tomb_corpse_king/tomb_corpse_king.png
+  glow_texture: yuanxian:textures/entity/tomb_corpse_king/tomb_corpse_king_eyes.png
+  final_texture_size:
+    width: 1024
+    height: 512
+  bones: [root, body, head, jaw, crown, cape, skirt_back, coat_left, coat_right, leg_left, leg_right, shoulder_left, shoulder_right, arm_left, arm_right, forearm_left, forearm_right, hand_left, hand_right, weapon, chain]
+  animations:
+    - id: idle
+      loop: true
+    - id: walk
+      loop: true
+    - id: run
+      loop: true
+    - id: grab
+      loop: false
+    - id: cleave
+      loop: false
+    - id: brace
+      loop: false
+    - id: rush
+      loop: true
+    - id: crash
+      loop: false
+    - id: stagger
+      loop: false
+    - id: hurt
+      loop: false
+    - id: death
+      loop: false
+spawn:
+  natural: false
+  biome_modifier: null
+  spawn_placement: null
+  route: 镇棺殿的唯一首领位，与掌灯校尉和普通守卫分开生成。
+  spawn_egg: yuanxian:tomb_corpse_king_spawn_egg
+items:
+  primary_color: "254644"
+  secondary_color: "C99551"
+loot:
+  pools: []
+  policy: 通关后按古陵原规则开启赤匣，补战沿用原有个人资格。
+sound:
+  source: 复用原版僵尸的环境、起手、受击和死亡音效。
+acceptance:
+  human_verdict_status: preview_approved
+  preview: https://assets.ishiki333hhh.win/previews/tomb-king-20261225/
+  build: true
+  dedicated_server_start: false
+  summon_test: false
+  save_reload_test: false
+  human_verdict_required: true
+  runtime_visual: not_verified

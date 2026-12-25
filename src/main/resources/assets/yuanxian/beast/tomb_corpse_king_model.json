@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "id": "yuanxian:tomb_corpse_king",
+  "texture": {"width": 1024, "height": 512},
+  "look": {"bone": "head", "max_yaw": 30, "max_pitch": 22},
+  "shadow_radius": 0.98,
+  "scale": 0.5,
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "pivot": [0.0, 24.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_right",
+      "parent": "root",
+      "pivot": [-7.84, -41.6, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-13.5325, 39.6, -10.1347],
+          "size": [19.0, 2.0, 24.0],
+          "uv": [40, 26],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "leg_left",
+      "parent": "root",
+      "pivot": [7.84, -41.6, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-5.3019, 39.6, -16.6947],
+          "size": [19.0, 2.0, 24.0],
+          "uv": [40, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "skirt_back",
+      "parent": "root",
+      "pivot": [0.0, -44.8, 2.08],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "coat_left",
+      "parent": "root",
+      "pivot": [7.456, -48.0, -0.432],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "coat_right",
+      "parent": "root",
+      "pivot": [-7.456, -48.0, -0.432],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "pivot": [0.0, -41.6, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-6.0, -19.0, -4.0],
+          "size": [12.0, 19.0, 8.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "cape",
+      "parent": "body",
+      "pivot": [0.0, -31.552, 8.752],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "pivot": [0.0, -36.32, -4.864],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "pivot": [0.3184, -6.556, -2.2522],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "crown",
+      "parent": "head",
+      "pivot": [0.7501, -22.0682, -1.4458],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "arm_right",
+      "parent": "body",
+      "pivot": [-19.824, -29.408, -1.968],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shoulder_right",
+      "parent": "body",
+      "pivot": [-19.824, -29.408, -1.968],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "forearm_right",
+      "parent": "arm_right",
+      "pivot": [-9.856, 20.544, -0.08],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "hand_right",
+      "parent": "forearm_right",
+      "pivot": [-8.448, 4.432, -20.656],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "weapon",
+      "parent": "hand_right",
+      "pivot": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "arm_left",
+      "parent": "body",
+      "pivot": [19.824, -29.408, -1.968],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shoulder_left",
+      "parent": "body",
+      "pivot": [19.824, -29.408, -1.968],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "forearm_left",
+      "parent": "arm_left",
+      "pivot": [11.152, 19.888, -2.528],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "chain",
+      "parent": "forearm_left",
+      "pivot": [15.7229, 11.9548, -12.5767],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "hand_left",
+      "parent": "forearm_left",
+      "pivot": [5.584, 15.744, -13.472],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    }
+  ],
+  "surface_mesh": "yuanxian:beast/tomb_corpse_king_surface.json"
+}
