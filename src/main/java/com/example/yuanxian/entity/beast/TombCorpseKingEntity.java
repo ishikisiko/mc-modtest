@@ -65,11 +65,10 @@ public final class TombCorpseKingEntity extends BeastEntity {
 
     /** 只让本场战斗的玩家看到血条，避免在头顶的另一层墓室也显示。 */
     public void encounter(Charge phase, List<ServerPlayer> players) {
-        if (!phase.clip.equals(entityData.get(CHARGE_CLIP))) {
-            // 冲锋期间地宫会停掉普通 AI。不能在恢复 AI 后继续结算半途暂停的劈钺。
-            if (phase != Charge.NONE) cancelCurrentMove(definition().chase().cancelledCooldownTicks());
-            entityData.set(CHARGE_CLIP, phase.clip);
-        }
+        // 地宫在冲锋时暂停普通 AI，脱战时还会把首领移回守位。两者都要中止未完成的攻击。
+        if (isMoveRunning() && (phase != Charge.NONE || players.isEmpty()))
+            cancelCurrentMove(definition().chase().cancelledCooldownTicks());
+        entityData.set(CHARGE_CLIP, phase.clip);
         if (players.isEmpty()) {
             healthBar.removeAllPlayers();
             return;
@@ -135,7 +134,11 @@ public final class TombCorpseKingEntity extends BeastEntity {
         return presentation.isEmpty() ? super.clipAnimationStates() : presentation;
     }
 
-    @Override public AABB getBoundingBoxForCulling() { return super.getBoundingBoxForCulling().inflate(2); }
+    // 钺刃劈出时会越过躯干数格。仅扩大渲染可见范围，仍按躯干判定受击。
+    @Override public AABB getBoundingBoxForCulling() {
+        return super.getBoundingBoxForCulling().inflate(3, 1.5, 3);
+    }
+
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.ZOMBIE_AMBIENT; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ZOMBIE_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.ZOMBIE_DEATH; }
