@@ -68,8 +68,8 @@
     "candidate_attempts": 3000,
     "clearance": 24,
     "surface_relief": 52,
-    "alternates": 4,
-    "alternate_spacing": 300
+    "alternates": 8,
+    "alternate_spacing": 600
   },
   "land_cells": {
     "size": 460,

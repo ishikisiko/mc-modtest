@@ -142,7 +142,9 @@ public final class HeavenStair {
         if (edge == HeavenStairModel.FAR) return null;
         double fine = noise(seed ^ FINE, wx / 13.0, wz / 13.0);
         if (edge < 2.5 + fine * 3) return PEAK_BIOME;
-        return edge < 42 + noise(seed ^ BROAD, wx / 38.0, wz / 38.0) * 17 + fine * 5 ? FOOTHILL_BIOME : null;
+        // 三层噪声叠出伸进伸出的山脚林，最窄处只剩十来格，最宽处铺满接坡。
+        double reach = 34 + noise(seed ^ BROAD, wx / 74.0, wz / 74.0) * 38 + noise(seed ^ ROUGH, wx / 31.0, wz / 31.0) * 17 + fine * 6;
+        return edge < Math.max(8, reach) ? FOOTHILL_BIOME : null;
     }
 
     /** 山体占用的格子。装饰可以落在山脚一圈没有构件的地面以上。 */
