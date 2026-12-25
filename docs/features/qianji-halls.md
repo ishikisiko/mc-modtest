@@ -33,6 +33,6 @@
 
 `probe` 读取已加载总舵的31个功能点，报告实际站立空间、方块光和阵枢绑定；它只读取这些点的状态。`phase` 设置周期内的秒数后继续正常播放，仅管理员可调用。
 
-建筑方案、材质、层高、分档和署区布置的输入位于 `blueprints/qianji/`，生成器位于 `tools/qianji/`。`headquarters.py` 维护总舵作者几何，`infill.py` 平移各楼体、建立台基与阶廊，`components.py` 生成细分构件，`generate_assets.py` 导出模型、碰撞、语言与贴图，`generate_atmosphere.py` 导出阵纹、云纹和异象网格。正式 NBT 使用同一份构件模型。中州由 `infill_export.py` 在当前城域内施工，逐格回读切片，核对保留楼体、地块外原路及原始方块实体，迁移任务榜与阵枢。七州街坊按实际建筑占地重新施工地面和城墙。官道出口从最终城市门洞与道路重新导出。
+建筑方案、材质、层高、分档和署区布置的输入位于 `blueprints/qianji/`，生成器位于 `tools/qianji/`。`headquarters.py` 维护总舵作者几何，`infill.py` 平移各楼体、建立台基与阶廊，`components.py` 生成细分构件，`generate_assets.py` 导出形状、碰撞、语言与贴图，形状并入[建筑构件总目录](runtime-resource-packing.md)，`generate_atmosphere.py` 导出阵纹、云纹和异象网格。正式 NBT 使用同一份构件模型。中州由 `infill_export.py` 在当前城域内施工，逐格回读切片，核对保留楼体、地块外原路及原始方块实体，迁移任务榜与阵枢。七州街坊按实际建筑占地重新施工地面和城墙。官道出口从最终城市门洞与道路重新导出。
 
 本次世界生成改动请使用新修仙世界。开发者的体素检查、原生读回与玩家外观接受度分别记录。

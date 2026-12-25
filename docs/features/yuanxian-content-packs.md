@@ -91,6 +91,8 @@ config/yuanxian/tuning/data/yuanxian/recipe/alchemy_array_casing.json
 
 例如修改入门页，把完整 Markdown 放在 `config/yuanxian/appearance/assets/yuanxian/guides/yuanxian/cultivation/getting_started/initiation.md`。普通贴图、模型和语言文件也沿用包内路径。用 F3+T 重载客户端资源。启动时创建的固定几何或特效参数需要重启客户端。服务端不向玩家分发这些美术文件。
 
+0.237.0 起，细分建筑构件由[总目录](runtime-resource-packing.md)生成。需要单独替换一个造型时，把模型放在 `config/yuanxian/appearance/assets/yuanxian/models/block/<组名>/shape_<编号>.json`，编号取当前方块状态的 `shape`。同组的其他编号继续使用内置模型。下方的提取命令用于包里实际保存的普通资源。
+
 部分模型和结构经过共享压缩。整合包作者可在源码目录用以下命令列出模型、还原一个文件。默认输出根为 `build/overrides/`，指定 `--out` 时填写实例根或整合包的覆盖目录。工具不会覆盖已经编辑过的同名文件。
 
 ```sh

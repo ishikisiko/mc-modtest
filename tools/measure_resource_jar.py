@@ -18,7 +18,7 @@ def measure(jar):
         for name, group, *_ in manifest['entries']:
             category = 'capital_tiles' if name.startswith(city) else 'equipment_meshes' if name.startswith(mesh) else 'other'
             references[group].add(category)
-        physical = {}
+        physical = {'data/yuanxian/architecture/catalog.json': 'architecture_catalog'}
         for i, (name, codec, *_) in enumerate(manifest['chunks']):
             scopes = references[i]
             if codec == 'mesh_parts':

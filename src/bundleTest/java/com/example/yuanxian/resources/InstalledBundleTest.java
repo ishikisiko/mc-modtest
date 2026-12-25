@@ -4,6 +4,7 @@ import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.kitchen.KitchenRules;
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.sect.SectBlueprint;
 import com.example.yuanxian.sim.commerce.SupplyRules;
 import com.example.yuanxian.sim.fate.NpcFatePool;
@@ -12,9 +13,15 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.StreamSupport;
 import net.minecraft.SharedConstants;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.fml.loading.LoadingModList;
 import org.junit.jupiter.api.Test;
 
@@ -43,10 +50,12 @@ class InstalledBundleTest {
             assertFalse(NpcFatePool.bundled().entries().isEmpty());
             readOne(server, "data/yuanxian/structure/province_capitals/", ".nbt");
             assertFalse(server.paths("assets/yuanxian/blockstates/").iterator().hasNext());
-            try (var core = PackedResourceStore.classpath()) {
-                String loot = core.entries().keySet().stream().filter(n -> n.contains("/loot_table/blocks/")).findFirst().orElseThrow();
-                assertTrue(core.open(loot).readAllBytes().length > 0);
+            try (var ordinary = BuiltinResources.open("data/yuanxian/loot_table/blocks/qianji_glass.json")) {
+                assertNotNull(ordinary);
+                assertTrue(ordinary.read() >= 0);
             }
+            assertFalse(ArchitectureCatalog.get().ids().isEmpty());
+            readComponent(PackType.SERVER_DATA, "loot_table/blocks/");
         }
         try (var client = BuiltinResources.mount(folder, jar, version, true)) {
             readOne(client, "assets/yuanxian/models/block/", ".json");
@@ -55,6 +64,24 @@ class InstalledBundleTest {
             readOne(client, "assets/yuanxian/guides/", ".md");
             client.clearCaches();
             readOne(client, "assets/yuanxian/blockstates/", ".json");
+            readComponent(PackType.CLIENT_RESOURCES, "blockstates/");
+            readComponent(PackType.CLIENT_RESOURCES, "models/block/");
+            readComponent(PackType.CLIENT_RESOURCES, "models/item/");
+        }
+    }
+
+    private static void readComponent(PackType type, String prefix) throws IOException {
+        var location = new PackLocationInfo("test/installed", Component.literal("构件目录"),
+                PackSource.BUILT_IN, Optional.empty());
+        var catalog = ArchitectureCatalog.get();
+        String id = catalog.ids().stream().filter(name -> !catalog.fixed(name)).findFirst().orElseThrow();
+        var key = ResourceLocation.fromNamespaceAndPath("yuanxian", prefix + id + ".json");
+        try (var pack = new SharedResourcePack(location, type, PackedResourceStore.classpath())) {
+            var source = pack.getResource(type, key);
+            assertNotNull(source, key::toString);
+            try (var stream = source.get()) {
+                assertTrue(stream.read() >= 0, key::toString);
+            }
         }
     }
 

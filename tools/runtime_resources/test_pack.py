@@ -61,7 +61,7 @@ class RuntimeResourcesTest(unittest.TestCase):
         glyphs = {"glyph:plaque:灵": dict(texture="yuanxian:block/quarters/signs", rect=[8, 8, 64, 64, 160, 80])}
         box = [0, 0, 4, 16, 16, 12]
         for role in palette:
-            catalog.model([[*box, role]], palette, glyphs)
+            catalog.model([[*box, role]], palette, glyphs, particle=None)
         self.assertEqual([tuple(box)], list(catalog.bounds))
         wood, glass, sign = catalog.models
         self.assertEqual(wood[1], glass[1])
@@ -74,11 +74,20 @@ class RuntimeResourcesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             catalog.volume([[0, 0, 0, 17, 1, 1]])
 
+    def test_counter_particle_uses_visible_wood_instead_of_hidden_lining(self):
+        catalog = Catalog(dict(marker_role="books"))
+        palette = {name: dict(opaque=True, texture="yuanxian:block/" + name, layer="solid")
+                   for name in ("lining", "wood")}
+        shape = [[2, 2, 2, 14, 14, 14, "lining"], [0, 0, 0, 16, 16, 16, "wood"]]
+        row = dict(boxes=shape, collision=[], occlusion=[], translucent={})
+        catalog.profile(row, palette, {}, mesh=None, family="quarters")
+        self.assertEqual(catalog.textures["yuanxian:block/wood"], next(iter(catalog.models))[0])
+
     def test_book_rows_remain_parameters_and_do_not_create_a_static_mesh(self):
         catalog = Catalog(dict(marker_role="books", textures=["yuanxian:block/book"]))
         box = [0, 1, 2, 3, 4, 5]
         row = dict(boxes=[[*box, "books", 0, -8]], collision=[], occlusion=[], translucent={})
-        catalog.profile(row, {}, {}, None)
+        catalog.profile(row, {}, {}, mesh=None, family="qianji")
         self.assertEqual([[*box, 0, -8]], row["books"])
         self.assertEqual([], list(catalog.bases))
         self.assertEqual([(0,)], list(catalog.models))
