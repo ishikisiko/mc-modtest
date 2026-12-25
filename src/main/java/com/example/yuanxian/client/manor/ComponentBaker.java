@@ -32,6 +32,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.NamedRenderTypeManager;
 import net.neoforged.neoforge.client.RenderTypeGroup;
 import net.neoforged.neoforge.client.model.CompositeModel;
+import net.neoforged.neoforge.client.model.ExtraFaceData;
 import org.joml.Vector3f;
 
 /** 每次资源重载创建一份。只绑定本轮图集；可见面在首次使用时烘焙，并跨楼宇共用。 */
@@ -94,7 +95,6 @@ final class ComponentBaker {
         }
         if (!profile.books().isEmpty())
             model = new ProceduralBooksModel(model, profile.books(), books, rotation);
-        if (!profile.translucentMaterials().isEmpty()) model = new ManorGlassModel(model);
         return model;
     }
 
@@ -113,8 +113,10 @@ final class ComponentBaker {
             Direction cull = finish.layer() == Layer.SOLID && onBoundary(b, side) ? side : null;
             faces.put(side, new BlockElementFace(cull, -1, "#surface", region));
         }
+        int light = finish.light();
+        var faceData = light == 0 ? ExtraFaceData.DEFAULT : new ExtraFaceData(-1, light, light, false);
         var element = new BlockElement(new Vector3f(b.x(), b.y(), b.z()),
-                new Vector3f(b.x1(), b.y1(), b.z1()), faces, null, true);
+                new Vector3f(b.x1(), b.y1(), b.z1()), faces, null, light == 0, faceData);
         var result = new ArrayList<Face>(faces.size());
         faces.forEach((side, face) -> {
             Direction cull = face.cullForDirection() == null ? null : key.rotation.getRotation().rotateTransform(side);

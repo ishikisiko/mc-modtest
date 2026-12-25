@@ -1,14 +1,10 @@
 package com.example.yuanxian.sect;
 
+import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.manor.ManorCatalog;
-import com.example.yuanxian.resources.BuiltinResources;
-import com.google.gson.JsonParser;
+import com.example.yuanxian.manor.ManorComponentBlock;
 import com.mojang.serialization.MapCodec;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.zip.GZIPInputStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -41,29 +37,25 @@ public final class SectCourtContent {
             .sized(2, .25F).clientTrackingRange(10).updateInterval(1).noSummon().build("yuanxian:sect_lift"));
 
     public static void register(IEventBus bus) {
-        try (var input = BuiltinResources.open("data/yuanxian/sect_blueprints/court_components.json.gz")) {
-            if (input == null) throw new IllegalStateException("缺少宗门建筑雕构目录");
-            try (var source = new InputStreamReader(new GZIPInputStream(input), StandardCharsets.UTF_8)) {
-                var banks = JsonParser.parseReader(source).getAsJsonArray();
-                for (var entry : banks) {
-                    var bank = entry.getAsJsonObject();
-                    var shapes = bank.getAsJsonArray("shapes").asList().stream().map(element -> {
-                        var shape = element.getAsJsonObject();
-                        return new Carving(ManorCatalog.Profile.fromJson(shape), shape.get("light").getAsInt());
-                    }).toList();
-                    if (shapes.size() != 32) throw new IllegalArgumentException("宗门建筑雕构状态不齐全");
-                    boolean fullCube = bank.get("full_cube").getAsBoolean();
-                    BLOCKS.register(bank.get("id").getAsString(), () -> {
-                        var properties = BlockBehaviour.Properties.of().strength(2, 6)
-                            .lightLevel(state -> shapes.get(state.getValue(CarvingBlock.SHAPE)).light());
-                        if (fullCube) properties.sound(SoundType.WOOD);
-                        else properties.noOcclusion();
-                        return new CarvingBlock(shapes, properties);
-                    });
-                }
+        var catalog = ArchitectureCatalog.get();
+        for (var entry : catalog.family("sect").getAsJsonArray("banks")) {
+            var bank = entry.getAsJsonObject();
+            String id = bank.get("id").getAsString();
+            var profiles = catalog.profiles(id);
+            var shapes = new java.util.ArrayList<Carving>();
+            for (var row : bank.getAsJsonArray("profiles")) {
+                int light = row.getAsJsonObject().get("light").getAsInt();
+                if (light < 0 || light > 15) throw new IllegalArgumentException("宗门构件亮度越界");
+                shapes.add(new Carving(profiles.get(shapes.size()), light));
             }
-        } catch (IOException error) {
-            throw new IllegalStateException("无法读取宗门建筑雕构", error);
+            boolean fullCube = bank.get("full_cube").getAsBoolean();
+            BLOCKS.register(id, () -> {
+                var properties = BlockBehaviour.Properties.of().strength(2, 6)
+                        .lightLevel(state -> shapes.get(state.getValue(CarvingBlock.SHAPE)).light());
+                if (fullCube) properties.sound(SoundType.WOOD);
+                else properties.noOcclusion();
+                return new CarvingBlock(List.copyOf(shapes), properties);
+            });
         }
         BLOCKS.register(bus);
         ENTITIES.register(bus);
@@ -72,7 +64,7 @@ public final class SectCourtContent {
     private record Carving(ManorCatalog.Profile profile, int light) { }
 
     private static final class CarvingBlock extends Block {
-        private static final IntegerProperty SHAPE = IntegerProperty.create("shape", 0, 31);
+        private static final IntegerProperty SHAPE = ManorComponentBlock.SHAPE;
         private final List<Carving> shapes;
         private final MapCodec<CarvingBlock> codec;
 

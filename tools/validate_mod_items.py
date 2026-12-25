@@ -913,6 +913,20 @@ def validate() -> list[str]:
     lang = load_json(LANG)
     zh_lang = load_json(ZH_LANG)
     items_text = MOD_ITEMS.read_text(encoding="utf-8")
+    catalog = load_json(ROOT / "src/main/resources/data/yuanxian/lord_manors/catalog.json")
+    components = {bank["id"]: bank for bank in catalog["banks"]}
+    for ident, bank in components.items():
+        palette = bank.get("palette", {})
+        if len(bank["profiles"]) != 32 or not palette:
+            errors.append(f"incomplete_component_bank:{ident}")
+        for profile in bank["profiles"]:
+            for box in profile["boxes"]:
+                if box[6] not in palette:
+                    errors.append(f"missing_component_surface:{ident}:{box[6]}")
+        for spec in palette.values():
+            texture = spec["texture"].removeprefix("yuanxian:")
+            if not (ASSET_ROOT / "textures" / (texture + ".png")).is_file():
+                errors.append(f"missing_component_texture:{ident}:{texture}")
     rockery_text = ROCKERY_BLOCK.read_text(encoding="utf-8") if ROCKERY_BLOCK.exists() else ""
 
     if not items:
@@ -920,7 +934,10 @@ def validate() -> list[str]:
 
     for item_id in sorted(items):
         item_model = ASSET_ROOT / "models" / "item" / f"{item_id}.json"
-        if not item_model.exists():
+        if item_id in components:
+            if item_model.exists():
+                errors.append(f"duplicate_component_model:{item_id}")
+        elif not item_model.exists():
             errors.append(f"missing_item_model:{item_model.relative_to(ROOT)}")
         else:
             validate_model(item_model, errors)
@@ -935,6 +952,10 @@ def validate() -> list[str]:
         if item_id not in blocks:
             errors.append(f"missing_block_registration:{item_id}")
         blockstate = ASSET_ROOT / "blockstates" / f"{item_id}.json"
+        if item_id in components:
+            if blockstate.exists():
+                errors.append(f"duplicate_component_state:{item_id}")
+            continue
         if not blockstate.exists():
             errors.append(f"missing_blockstate:{blockstate.relative_to(ROOT)}")
         else:

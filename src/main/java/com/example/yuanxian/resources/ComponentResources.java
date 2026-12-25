@@ -22,16 +22,19 @@ final class ComponentResources {
 
     private ComponentResources(PackType type) {
         var result = new HashMap<String, IoSupplier<InputStream>>();
-        for (String id : ArchitectureCatalog.get().ids()) {
+        var catalog = ArchitectureCatalog.get();
+        for (String id : catalog.ids()) {
             if (type == PackType.SERVER_DATA) {
-                result.put("loot_table/blocks/" + id + ".json", DROP);
+                if (!catalog.fixed(id)) result.put("loot_table/blocks/" + id + ".json", DROP);
             } else {
-                String model = "yuanxian:block/" + id;
+                String mesh = catalog.mesh(id);
+                String model = mesh == null ? "yuanxian:block/" + id : mesh;
                 result.put("blockstates/" + id + ".json", json("{\"variants\":{\"\":{\"model\":\"" + model + "\"}}}"));
+                if (mesh != null) continue;
                 result.put("models/block/" + id + ".json", json("""
                         {"parent":"minecraft:block/block","loader":"yuanxian:architecture","bank":"%s"}
                         """.formatted(id)));
-                result.put("models/item/" + id + ".json", json("{\"parent\":\"" + model + "\"}"));
+                if (!catalog.fixed(id)) result.put("models/item/" + id + ".json", json("{\"parent\":\"" + model + "\"}"));
             }
         }
         files = Map.copyOf(result);

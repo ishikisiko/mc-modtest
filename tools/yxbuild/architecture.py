@@ -1,7 +1,8 @@
-"""把六个导出器的构件合并为同一个目录。体积、可见面和材质分别共用。"""
+"""把各导出器的构件合并为同一个目录。体积、可见面和材质分别共用。"""
 from __future__ import annotations
 
 from collections import defaultdict
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -15,6 +16,7 @@ SOURCES = {
     'tianheng': ('tianheng', 'tianheng/components/catalog.json'),
     'quarters': ('province_capitals_v11', 'quarters/catalog.json'),
     'dungeon': ('province_capitals_v11', 'dungeon/components/catalog.json'),
+    'sect': ('sect_blueprints', 'sect_blueprints/court_components.json.gz'),
     'wayside': ('province_capitals_v11', 'wilderness/landmark/components/catalog.json'),
 }
 BOOKS = 'qianji/components/bookcases.json'
@@ -67,7 +69,7 @@ class Catalog:
 
     def box(self, box):
         key = tuple(box[:6])
-        if (len(key) != 6 or not all(isinstance(v, int) for v in key)
+        if (len(key) != 6 or not all(isinstance(v, (int, float)) and v*8 == int(v*8) for v in key)
                 or not all(0 <= key[i] < key[i+3] <= 16 for i in range(3))):
             raise ValueError(('构件体积越出单格', key))
         return self.bounds.setdefault(key, len(self.bounds))
@@ -89,10 +91,10 @@ class Catalog:
         for bounds, role, faces in exposed(boxes, palette):
             spec = palette[role]
             masks = defaultdict(int)
-            for side, (uv, cull) in faces.items():
+            for side, (uv, _) in faces.items():
                 texture, uv, rotation = finish(spec, side, uv, lettering)
                 custom = (*uv, rotation) if rotation or uv != default_uv(bounds, side) else ()
-                key = (self.texture(texture), spec['layer'], *custom)
+                key = (self.texture(texture), spec['layer'], spec.get('light', 0), *custom)
                 skin = self.finishes.setdefault(key, len(self.finishes))
                 masks[skin] |= SIDES[side]
             for skin, mask in masks.items():
@@ -101,7 +103,17 @@ class Catalog:
         key = (self.texture(particle), *parts)
         return self.models.setdefault(key, len(self.models))
 
-    def profile(self, profile, palette, lettering):
+    def profile(self, profile, palette, lettering, mesh):
+        if mesh:
+            # 独立高精度家具只在这里登记物理体积；网格仍在客户端陈设目录。
+            profile['boxes'] = self.volume(profile['boxes'])
+        else:
+            self.appearance(profile, palette, lettering)
+        for name in ('collision', 'occlusion'):
+            profile[name] = self.volume(profile[name])
+        profile['translucent'] = {key: self.volume(boxes) for key, boxes in profile['translucent'].items()}
+
+    def appearance(self, profile, palette, lettering):
         pieces, rows = [], []
         for b in profile['boxes']:
             if b[6] == self.books['marker_role']:
@@ -114,9 +126,6 @@ class Catalog:
             profile['books'] = rows
         profile['model'] = self.model(pieces, palette, lettering)
         profile['boxes'] = self.volume(profile.pop('outline', pieces))
-        for name in ('collision', 'occlusion'):
-            profile[name] = self.volume(profile[name])
-        profile['translucent'] = {key: self.volume(boxes) for key, boxes in profile['translucent'].items()}
 
     def add(self, name, raw):
         family = json.loads(raw)
@@ -128,11 +137,11 @@ class Catalog:
             if bank['id'] in self.banks or len(bank['profiles']) != 32:
                 raise ValueError('重复的构件组或形状不齐：' + bank['id'])
             self.banks.add(bank['id'])
-            palette = bank.pop('palette')
+            palette = bank.pop('palette', {})
             for spec in palette.values():
                 spec['opaque'] = spec['layer'] == 'solid'
             for profile in bank['profiles']:
-                self.profile(profile, palette, lettering)
+                self.profile(profile, palette, lettering, bank.get("mesh"))
         self.families[name] = family
 
     def data(self):
@@ -146,7 +155,9 @@ def build():
     books['textures'] = ['yuanxian:block/qianji/qianji_' + role for role in books['book_roles']]
     catalog = Catalog(books)
     for family, paths in SOURCES.items():
-        catalog.add(family, source(*paths).read_bytes())
+        path = source(*paths)
+        raw = path.read_bytes()
+        catalog.add(family, gzip.decompress(raw) if path.suffix == '.gz' else raw)
     dest = Path('build/generated/architecture/resources') / OUTPUT
     dest.parent.mkdir(parents=True, exist_ok=True)
     data = catalog.data()

@@ -66,6 +66,8 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
     @Override public ItemOverrides getOverrides() { return items; }
 
     BakedModel forState(BlockState state) {
+        int shape = state.getValue(ManorComponentBlock.SHAPE);
+        if (choices[shape].length == 1) return choices[shape][0];
         int turn = switch (state.getValue(ManorComponentBlock.FACING)) {
             case NORTH -> 0;
             case EAST -> 1;
@@ -73,7 +75,7 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
             case WEST -> 3;
             default -> throw new IllegalArgumentException("建筑构件只接受水平朝向");
         };
-        return choices[state.getValue(ManorComponentBlock.SHAPE)][turn];
+        return choices[shape][turn];
     }
 
     static final class Loader implements IGeometryLoader<Geometry> {
@@ -84,7 +86,8 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
         Loader(ResourceManager resources) {
             // 只加载玩家实际提供的单形状覆盖。默认资源不枚举或还原逐形状 JSON。
             var files = resources.listResources("models/block", id -> id.getNamespace().equals("yuanxian")
-                    && id.getPath().contains("/shape_"));
+                    && (id.getPath().contains("/shape_") || id.getPath().startsWith("models/block/sect_courts/")
+                    || id.getPath().startsWith("models/block/sect_furniture/")));
             for (var file : files.keySet()) {
                 var match = SHAPE.matcher(file.getPath());
                 if (!match.matches()) continue;
@@ -95,11 +98,26 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
                     replacements.computeIfAbsent(id, key -> new HashMap<>()).put(shape, model);
                 }
             }
+            for (var entry : ArchitectureCatalog.get().family("sect").getAsJsonArray("banks")) {
+                var bank = entry.getAsJsonObject();
+                if (bank.has("mesh")) continue;
+                String id = bank.get("id").getAsString();
+                var slots = bank.getAsJsonArray("profiles");
+                for (int i = 0; i < slots.size(); i++) {
+                    String path = bank.has("model_root") ? bank.get("model_root").getAsString() + "/" + i
+                            : slots.get(i).getAsJsonObject().get("model_path").getAsString();
+                    var file = ResourceLocation.fromNamespaceAndPath("yuanxian", "models/" + path + ".json");
+                    if (files.containsKey(file))
+                        replacements.computeIfAbsent(id, key -> new HashMap<>()).put(i, file.withPath(path));
+                }
+            }
         }
 
         @Override public Geometry read(JsonObject json, JsonDeserializationContext context) {
             String id = json.get("bank").getAsString();
-            return new Geometry(this, ArchitectureCatalog.get().profiles(id), replacements.getOrDefault(id, Map.of()));
+            var catalog = ArchitectureCatalog.get();
+            if (catalog.mesh(id) != null) throw new IllegalArgumentException("陈设需要专用网格：" + id);
+            return new Geometry(this, catalog.profiles(id), replacements.getOrDefault(id, Map.of()), catalog.fixed(id));
         }
 
         synchronized ComponentBaker baker(Function<Material, TextureAtlasSprite> getter) {
@@ -114,8 +132,10 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
         private final Map<Integer, ResourceLocation> replacements;
         private ComponentModel baked;
         private boolean resolved;
+        private final boolean fixed;
 
-        Geometry(Loader loader, List<ManorCatalog.Profile> profiles, Map<Integer, ResourceLocation> replacements) {
+        Geometry(Loader loader, List<ManorCatalog.Profile> profiles, Map<Integer, ResourceLocation> replacements, boolean fixed) {
+            this.fixed = fixed;
             this.loader = loader;
             this.profiles = profiles;
             this.replacements = replacements;
@@ -132,10 +152,10 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
             if (baked != null) return baked;
             var renderer = loader.baker(getter);
             var transforms = context.getTransforms();
-            BakedModel[][] choices = new BakedModel[profiles.size()][ROTATIONS.length];
+            BakedModel[][] choices = new BakedModel[profiles.size()][fixed ? 1 : ROTATIONS.length];
             for (int i = 0; i < choices.length; i++) {
                 var replacement = replacements.get(i);
-                for (int turn = 0; turn < ROTATIONS.length; turn++) {
+                for (int turn = 0; turn < choices[i].length; turn++) {
                     var rotation = ROTATIONS[turn];
                     choices[i][turn] = replacement == null
                             ? new Deferred(renderer, profiles.get(i), rotation, transforms)
@@ -189,7 +209,10 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
         @Override public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType layer) {
             return model().useAmbientOcclusion(state, data, layer);
         }
-        @Override public boolean useAmbientOcclusion() { return model().useAmbientOcclusion(); }
+        @Override public boolean useAmbientOcclusion() {
+            return !profile.books().isEmpty() || profile.model().parts().stream()
+                    .anyMatch(p -> p.finish().layer() != ArchitectureCatalog.Layer.TRANSLUCENT);
+        }
         @Override public boolean isGui3d() { return true; }
         @Override public boolean usesBlockLight() { return true; }
         @Override public boolean isCustomRenderer() { return false; }

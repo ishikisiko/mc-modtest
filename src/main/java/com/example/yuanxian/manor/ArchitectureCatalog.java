@@ -24,20 +24,21 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 六类建筑只读一次总目录。体积不包含材质；客户端用同一批坐标绘制表面。 */
+/** 各类建筑只读一次总目录。体积不包含材质；客户端用同一批坐标绘制表面。 */
 public final class ArchitectureCatalog {
     public static final String PATH = "data/yuanxian/architecture/catalog.json";
-    private static final Set<String> FAMILIES = Set.of("lord_manors", "qianji", "tianheng", "quarters", "dungeon", "wayside");
+    private static final Set<String> FAMILIES = Set.of("lord_manors", "qianji", "tianheng", "quarters", "dungeon", "wayside", "sect");
 
-    public record Box(int x, int y, int z, int x1, int y1, int z1) {
+    public record Box(float x, float y, float z, float x1, float y1, float z1) {
         public Box {
-            if (x < 0 || y < 0 || z < 0 || x >= x1 || y >= y1 || z >= z1 || x1 > 16 || y1 > 16 || z1 > 16)
+            if (!(x >= 0 && y >= 0 && z >= 0 && x < x1 && y < y1 && z < z1 && x1 <= 16 && y1 <= 16 && z1 <= 16))
                 throw new IllegalArgumentException("建筑构件越出方块");
         }
 
         static Box read(JsonArray row) {
             if (row.size() != 6) throw new IllegalArgumentException("建筑体积坐标不完整");
-            return new Box(number(row, 0), number(row, 1), number(row, 2), number(row, 3), number(row, 4), number(row, 5));
+            return new Box(row.get(0).getAsFloat(), row.get(1).getAsFloat(), row.get(2).getAsFloat(),
+                    row.get(3).getAsFloat(), row.get(4).getAsFloat(), row.get(5).getAsFloat());
         }
 
         VoxelShape shape(int turn) {
@@ -87,12 +88,18 @@ public final class ArchitectureCatalog {
     }
 
     public enum Layer { SOLID, CUTOUT, TRANSLUCENT }
-    public record Finish(ResourceLocation texture, Layer layer, UV uv) {}
+    public record Finish(ResourceLocation texture, Layer layer, int light, UV uv) {
+        public Finish {
+            if (light < 0 || light > 15) throw new IllegalArgumentException("构件表面亮度无效");
+        }
+    }
     public record Part(Base base, Finish finish) {}
     public record Model(ResourceLocation particle, List<Part> parts) {}
 
     private final JsonObject families;
     private final Map<String, List<ManorCatalog.Profile>> banks = new HashMap<>();
+    private final Set<String> fixed = new java.util.HashSet<>();
+    private final Map<String, String> meshes = new HashMap<>();
     private final List<ResourceLocation> textures;
     private final List<ResourceLocation> bookTextures;
 
@@ -124,9 +131,12 @@ public final class ArchitectureCatalog {
             for (var bank : family.getAsJsonArray("banks")) {
                 var group = bank.getAsJsonObject();
                 String id = group.get("id").getAsString();
+                if (!id.matches("[a-z0-9_]+")) throw new IllegalArgumentException("无效的建筑构件组名");
+                if (entry.getKey().equals("sect")) fixed.add(id);
+                if (group.has("mesh")) meshes.put(id, ResourceLocation.parse(group.get("mesh").getAsString()).toString());
                 var profiles = new ArrayList<ManorCatalog.Profile>();
                 for (var row : group.getAsJsonArray("profiles"))
-                    profiles.add(profile(row.getAsJsonObject(), volumes, models));
+                    profiles.add(profile(row.getAsJsonObject(), volumes, models, meshes.containsKey(id)));
                 if (profiles.size() != 32 || banks.putIfAbsent(id, List.copyOf(profiles)) != null)
                     throw new IllegalArgumentException("重复的构件组或形状不齐：" + id);
             }
@@ -134,7 +144,7 @@ public final class ArchitectureCatalog {
     }
 
     // 解析后只保留各自注册所需的名称、声音、亮度等属性，避免常驻第二套几何数据。
-    private static ManorCatalog.Profile profile(JsonObject row, List<Volume> volumes, List<Model> models) {
+    private static ManorCatalog.Profile profile(JsonObject row, List<Volume> volumes, List<Model> models, boolean mesh) {
         var outline = volumes.get(index(row.remove("boxes")));
         var collision = volumes.get(index(row.remove("collision")));
         var occlusion = volumes.get(index(row.remove("occlusion")));
@@ -142,18 +152,18 @@ public final class ArchitectureCatalog {
         for (var entry : row.remove("translucent").getAsJsonObject().entrySet())
             glass.put(entry.getKey(), volumes.get(index(entry.getValue())));
         var books = rows(row, "books", ProceduralBooks.Region::fromJson);
-        var model = models.get(index(row.remove("model")));
-        if (books.size() > 32 || books.isEmpty() && (model.parts().isEmpty() || outline.boxes.isEmpty()))
+        var model = mesh ? null : models.get(index(row.remove("model")));
+        if (books.size() > 32 || books.isEmpty() && (outline.boxes.isEmpty() || !mesh && model.parts().isEmpty()))
             throw new IllegalArgumentException("构件缺少体积、可见面或书架区域过多");
         return new ManorCatalog.Profile(outline, collision, occlusion, Map.copyOf(glass), model, books);
     }
 
     private Finish finish(JsonArray row) {
-        if (row.size() != 2 && row.size() != 7) throw new IllegalArgumentException("构件材质字段错误");
+        if (row.size() != 3 && row.size() != 8) throw new IllegalArgumentException("构件材质字段错误");
         var layer = Layer.valueOf(row.get(1).getAsString().toUpperCase(java.util.Locale.ROOT));
-        UV uv = row.size() == 2 ? null : new UV(row.get(2).getAsFloat(), row.get(3).getAsFloat(),
-                row.get(4).getAsFloat(), row.get(5).getAsFloat(), number(row, 6));
-        return new Finish(textures.get(number(row, 0)), layer, uv);
+        UV uv = row.size() == 3 ? null : new UV(row.get(3).getAsFloat(), row.get(4).getAsFloat(),
+                row.get(5).getAsFloat(), row.get(6).getAsFloat(), number(row, 7));
+        return new Finish(textures.get(number(row, 0)), layer, number(row, 2), uv);
     }
 
     private static int index(JsonElement value) { return value.getAsBigDecimal().intValueExact(); }
@@ -171,6 +181,8 @@ public final class ArchitectureCatalog {
 
     public List<ResourceLocation> textures() { return textures; }
     public List<ResourceLocation> bookTextures() { return bookTextures; }
+    public boolean fixed(String id) { return fixed.contains(id); }
+    public String mesh(String id) { return meshes.get(id); }
     public Set<String> ids() { return java.util.Collections.unmodifiableSet(banks.keySet()); }
     public List<ManorCatalog.Profile> profiles(String id) { return Objects.requireNonNull(banks.get(id), id); }
     public JsonObject family(String name) { return Objects.requireNonNull(families.getAsJsonObject(name), name); }

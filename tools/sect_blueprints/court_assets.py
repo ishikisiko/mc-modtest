@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from lord_manors.generate import model
+from lord_manors.surfaces import layer
 from province_capitals.regional.v2.common import write_json
 from language_assets import language_text, load_language
 from sect_blueprints.furnishings import BANK_SIZE, Furnishings
@@ -64,7 +65,7 @@ def surface_model(boxes, materials):
 
 def physics(boxes, materials):
     return {
-        'boxes': [box[:6] for box in boxes],
+        'boxes': boxes,
         'collision': [box[:6] for box in boxes if materials[box[6]]['collides']],
         'occlusion': [box[:6] for box in boxes if materials[box[6]]['opaque']],
         'translucent': {},
@@ -149,9 +150,16 @@ def export_court_assets(source: Path, out: Path):
                 bank = len(banks)
                 name = f'sect_detail_{bank:03d}'
                 names['block.yuanxian.' + name] = labels[kind]
-                banks.append({'id': name, 'shapes': [], 'full_cube': kind == 'lacquer'})
+                banks.append({'id': name, 'profiles': [], 'full_cube': kind == 'lacquer',
+                              'palette': {}, 'model_root': f'block/sect_courts/{bank:03d}'})
             body = physics(boxes, materials)
-            banks[-1]['shapes'].append(body)
+            banks[-1]['profiles'].append(body)
+            for box in boxes:
+                key = box[6]
+                spec = materials[key]
+                sides = dict(up=spec['end'], down=spec['end']) if 'end' in spec else {}
+                banks[-1]['palette'][key] = dict(texture=spec['side'], sides=sides,
+                                                layer=layer(dict(spec, role=key)), light=spec.get('face_light', 0))
             state = block_state(bank * BANK_SIZE + shape)
             if banks[-1]['full_cube']:
                 catalog.lacquer[original] = state
@@ -162,18 +170,12 @@ def export_court_assets(source: Path, out: Path):
                 # 四角包边的独立方灯，有上下接点，没有横向挑臂。
                 if len(boxes) == 9 and min(b[1] for b in boxes) == 0:
                     catalog.pendants[kind] = original
-            write_json(assets/f'models/block/sect_courts/{bank:03d}/{shape}.json',
-                       surface_model(boxes, materials))
     if catalog.pendants.keys() != lighting['lanterns'].keys():
         raise ValueError('宗门吊灯缺少独立方灯形制')
 
-    for bank, row in enumerate(banks):
-        variants = {f'shape={shape}': {'model': f'yuanxian:block/sect_courts/{bank:03d}/{shape}'}
-                    for shape in range(len(row['shapes']))}
-        # Each bank uses the same state property. Pad the last bank with its first valid shape.
-        variants.update((f'shape={i}', variants['shape=0']) for i in range(len(variants), BANK_SIZE))
-        write_json(assets/f'blockstates/{row["id"]}.json', {'variants': variants})
-        row['shapes'].extend([row['shapes'][0]]*(BANK_SIZE-len(row['shapes'])))
+    for row in banks:
+        profiles = row['profiles']
+        profiles.extend([profiles[0]] * (BANK_SIZE - len(profiles)))
     lift_models(assets)
     return catalog
 
@@ -182,7 +184,7 @@ def finish_assets(catalog, out, write_language=False):
     # 家具只编译正式布局真正用到的朝向与尺寸；织毯需要读取实际地板后再定材质。
     catalog.furnishings.export(out/'assets/yuanxian', catalog.banks, catalog.names)
     sync_names(catalog.names, write_language)
-    raw = json.dumps(catalog.banks, ensure_ascii=False, separators=(',', ':')).encode()
+    raw = json.dumps(dict(schema=1, banks=catalog.banks), ensure_ascii=False, separators=(',', ':')).encode()
     target = out/'data/yuanxian/sect_blueprints/court_components.json.gz'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(gzip.compress(raw, mtime=0))

@@ -24,7 +24,7 @@ ASSETS = 'assets/yuanxian/'
 DATA = 'data/yuanxian/'
 # 注册、碰撞和启动时用到的定义仍随核心提供。方块掉落不得依赖客户端模型。
 CORE_DATA = {
-    'sect_blueprints/court_components.json.gz', 'housing/details.json', 'architecture/catalog.json',
+    'housing/details.json', 'architecture/catalog.json',
     'story/first_crafts.json', 'expedition/rules.json',
     'regiongen/settlement_board.json', 'worldplan/atlas_city_travel.json',
 }

@@ -209,24 +209,22 @@ class Furnishings:
                 ident = members[0][0]
                 names['block.yuanxian.' + ident] = self.titles[key]
                 rows = members + [members[0]]*(BANK_SIZE-len(members))
-                banks.append({'id': ident, 'full_cube': key == RUG, 'shapes': [p for _, p, _ in rows]})
-                variants = {}
+                bank = dict(id=ident, full_cube=key == RUG, profiles=[p for _, p, _ in rows])
+                banks.append(bank)
                 if key != RUG:
+                    # 细木作仍以 1/128 格网格编网。碰撞、光照和方块入口由总目录提供。
+                    bank['mesh'] = base
                     meshes[ident] = [mesh for _, _, mesh in rows]
-                for i, (_, _, model) in enumerate(rows):
-                    ref = base
-                    if key == RUG:
-                        tex, block = model
-                        side, bottom = SUBSTRATES[block]
-                        stem = f"rug_{tex}_{block.split(':')[1]}"
-                        ref += '/' + stem
-                        if i < len(members):
-                            write_json(assets/f'models/block/sect_furniture/{stem}.json', {
-                                'parent': 'minecraft:block/cube_bottom_top',
-                                'textures': {'top': f'{base}/rug_{tex}', 'side': 'minecraft:block/'+side,
-                                             'bottom': 'minecraft:block/'+bottom}})
-                    variants[f'shape={i}'] = {'model': ref}
-                write_json(assets/f'blockstates/{ident}.json', {'variants': variants})
+                    continue
+                bank['palette'] = {}
+                for i, (_, piece, model) in enumerate(rows):
+                    tex, block = model
+                    side, bottom = SUBSTRATES[block]
+                    role = f'rug_{tex}_{block.split(":")[1]}'
+                    bank['palette'][role] = dict(texture='minecraft:block/' + side, layer='solid',
+                                                 sides=dict(up=f'{base}/rug_{tex}', down='minecraft:block/' + bottom))
+                    bank['profiles'][i] = dict(piece, boxes=[[0, 0, 0, 16, 16, 16, role]],
+                                               model_path='block/sect_furniture/' + role)
         # 模型只发给客户端。每组记录资源名，随后是 32 份带面数的局部网格。
         stream = bytearray(struct.pack('>4sH', b'YXF1', len(meshes)))
         for name, cells in meshes.items():
