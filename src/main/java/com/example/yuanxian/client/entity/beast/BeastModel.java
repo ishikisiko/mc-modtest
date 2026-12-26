@@ -147,7 +147,13 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
         if (beast instanceof NascentBossEntity boss)
             presentation |= boss.isMoveShown() || boss.down() || boss.isDeadOrDying() || boss.isStaggerShown();
         if (beast instanceof HumanBossEntity boss) {
-            presentation |= boss.isPresentationShown() || boss.isMoveShown();
+            presentation |= boss.isPresentationShown() || boss.isMoveShown() || boss.resident();
+            if (bones.containsKey("carried_sword")) bones.get("carried_sword").visible = !boss.resident();
+            if (boss.resident()) {
+                var residence = clips.get("residence");
+                if (residence != null) net.minecraft.client.animation.KeyframeAnimations.animate(this, residence,
+                        (long) ((boss.residenceTicks() + ageInTicks - beast.tickCount) * 50), 1, motionScratch);
+            }
             if (bones.containsKey("dose_0")) {
                 bones.get("dose_0").visible = boss.dosesUsed() < 2;
                 bones.get("dose_1").visible = boss.dosesUsed() < 1;

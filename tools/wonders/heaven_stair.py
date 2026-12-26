@@ -14,7 +14,6 @@ from tools.dungeons.craft import (
     bracket, brush, facade, hip_roof, lamp, line, nameplate, panel, post, rail, stone_lamp, suspended,
 )
 from tools.dungeons.geometry import LAND, MATERIAL, ROOF, World, octarea
-from tools.dungeons.trees import limb
 
 from .terrain import Profile, ledges, noise, noise3, spread
 from .trees import pine, plant, tree
@@ -999,37 +998,10 @@ def hanging_hall(g):
 
 def thunder_terrace(g):
     y = G + 166
-    # 遭过雷的老松靠外崖生长：朝石阶的一面焦黑，枝叶全压向崖外。
-    trunk = [(26, 0, 130), (26, 4, 129), (28, 8, 128), (30, 12, 126), (32, 14, 124)]
-    wood = {}
-    for a, b in zip(trunk, trunk[1:]):
-        limb(wood, a, b)
-    for a, b in [((29, 11, 127), (23, 14, 128)), ((28, 8, 128), (32, 10, 131)), ((31, 13, 125), (37, 15, 125)), ((32, 14, 124), (30, 18, 122))]:
-        limb(wood, a, b)
-    wood[26, 0, 130] = "bark"
-    burnt = {}
-    for px, py, pz in wood:
-        if py <= 12 and pz >= 126:
-            burnt[px - 1, py, pz] = "coal"
-            if py <= 5:
-                burnt[px, py, pz - 1] = "coal"
-                wood = {**wood, (px + 1, py, pz): "bark"}
-    for (px, py, pz), role in [*burnt.items(), *wood.items()]:
-        g.set(role, px, y + py, pz)
-    for a, b in zip(trunk[:3], trunk[1:4]):
-        g.beam("blue", (a[0] - 1.56, y + a[1] + 0.4, a[2]), (b[0] - 1.56, y + b[1] - 0.4, b[2]), 0.14)
-    # 劈断的一枝留着白茬。
-    g.beam("coal", (25, y + 5.5, 129), (22, y + 7.5, 127), 0.75)
-    g.beam("endgrain", (22, y + 7.5, 127), (21.5, y + 8, 126.5), 0.5)
-    with g.layer(LAND):
-        for cx, cy, cz, r in [(38, 15, 125, 3), (34, 16, 122, 4), (30, 18, 122, 3), (35, 18, 125, 3), (23, 15, 128, 3), (33, 10, 132, 3), (28, 16, 126, 2)]:
-            for dx, dz in octarea(r):
-                d = hypot(dx, dz)
-                if d > r - 0.4 and g.rng.random() < 0.4:
-                    continue
-                for v in range(1 + (d < r * 0.8) + (d < r * 0.4)):
-                    if not g.get(cx + dx, y + cy + v, cz + dz):
-                        g.set("needles" if v == 0 else "pine", cx + dx, y + cy + v, cz + dz)
+    # 保留雷击后的焦痕，松树本身由游戏在岩台上生长。
+    for x, z in [(26, 130), (25, 130), (25, 129), (24, 129), (23, 128)]:
+        g.set("coal", x, y - 1, z)
+    pine(g, 26, y, 130, 9)
     for x in range(6, 36):
         for z in range(121, 138):
             if g.get(x, y - 1, z) in STONES and not g.get(x, y, z) and float(noise(x, z, 5, 51)) > 0.1:
@@ -1140,7 +1112,7 @@ def sky_stair(g):
                 g.box("limestone", x, y + i + 1, z0 + s * 3, 0.7, 1.1, 0.7)
                 g.box("ivory", x, y + i + 2.1, z0 + s * 3, 0.9, 0.25, 0.9)
     top = y + 18
-    for x, dy, dz, w in [(51.5, 0.4, -1.6, 1.6), (53, 0.9, 1.4, 1.4), (47.6, -3.4, 4.2, 0.9), (50.8, -2.7, -4.4, 1.0),
+    for x, dy, dz, w in [(51.5, -3.4, -1.6, 1.6), (53, -3.1, 1.4, 1.4), (47.6, -3.4, 4.2, 0.9), (50.8, -2.7, -4.4, 1.0),
                          (45, -5.8, -2.2, 0.9)]:
         g.box("limestone", x, top + dy, z0 + dz, w, 0.7, w)
         g.box("ashlar", x + 0.1, top + dy - 0.55, z0 + dz, w * 0.6, 0.6, w * 0.6)
@@ -1309,7 +1281,7 @@ def route():
 
 
 def build(dressed=True):
-    """dressed 为假时不放行人和云海，游戏取用这一份。"""
+    """游戏只接收树种和种植位置，预览才绘制示意树、行人和云海。"""
     g = World("heaven_stair", "通天之阶", (126, FRONT, BACK, 246), 29)
     land = mountain(g)
     greenery(g, land)
@@ -1325,8 +1297,8 @@ def build(dressed=True):
     thunder_terrace(g)
     summit(g)
     sky_stair(g)
-    g.planted = plant(g)
     if dressed:
+        g.planted = plant(g)
         travellers(g)
         clouds(g, land)
     g.route, g.marks = route()

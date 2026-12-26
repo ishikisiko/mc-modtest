@@ -81,7 +81,7 @@ public final class ArenaRelicItem extends Item {
         switch (kind) {
             case FUSHAN_FIST_NOTES, CINNABAR_NOTES, TIDE_SWORD_NOTES -> {
                 if (!CultivationService.getProfile(server).awakened()) return fail(server, stack, "开灵后才能研读。");
-                if (!AptitudeRuntime.add(server, kind.aptitude, rules.notesGain(), stack.getHoverName().getString()))
+                if (!AptitudeRuntime.add(server, kind.aptitude, rules.notesGain(), "研读首胜手记"))
                     return fail(server, stack, AptitudeRuntime.name(kind.aptitude) + "资质已达上限。");
                 if (!server.getAbilities().instabuild) stack.shrink(1);
                 return InteractionResultHolder.success(stack);

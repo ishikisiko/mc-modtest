@@ -634,6 +634,37 @@ function compile(name, config) {
     p.wind = 0.13 * sin(full * q);
     return p;
   });
+  // 住处的动作不进入选招器。拳击落点与服务端练功声在第 10、20、30 刻对齐。
+  clip('residence', i === 1 ? 44 : 72, i !== 1, (q, t) => {
+    const p = restAt(i, 0, 0);
+    const v = sin(full * q);
+    if (i === 0) {
+      p.drop = 12.3 + .37 * v;
+      p.pitch = 9 + 1.3 * v;
+      p.stride = 1;
+      p.turn += 8 * v;
+      p.right = [-7.4, 29.4 + v, 18];
+      p.left = [7, 33 + v, 15];
+    } else if (i === 1) {
+      const tick = t * 20;
+      const right = hold(tick, 3, 10, 11, 17) + hold(tick, 23, 30, 32, 41);
+      const left = hold(tick, 13, 20, 21, 27);
+      p.right = blendVec(p.right, [-5, 40, 31], right);
+      p.left = blendVec(p.left, [3, 39, 30], left);
+      p.twist += 37 * right - 21 * left;
+      p.turn -= 27 * right - 15 * left;
+      p.drop += 2.8 * (right + left);
+      p.pitch += 4.6 * (right + left);
+      p.wind = .3 * (right + left);
+    } else {
+      p.pitch += 7 + 3 * v;
+      p.tilt += 13 - 3 * v;
+      p.turn += v * 14;
+      p.right = [-10 + 6 * cos(full * q), 27 - 3 * v, 18 + 4 * v];
+      p.left = [8, 31 + 2 * v, 16];
+    }
+    return p;
+  });
   clip('walk', 20, true, (q) => gait(i, q, false));
   clip('run', 15, true, (q) => gait(i, q, true));
   for (const [name, ticks, strength] of [

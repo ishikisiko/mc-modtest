@@ -84,6 +84,8 @@ public abstract class BeastEntity extends Monster implements StaggerResistant, M
     /** {@code /yuanxian beast debug on}: log move starts, ends, staggers and hits taken (server). */
     private static volatile boolean debugLog;
 
+    private static final EntityDataAccessor<Long> RESIDENCE =
+            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> DATA_MOVE =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_STAGGERED =
@@ -191,6 +193,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant, M
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        builder.define(RESIDENCE, -1L);
         builder.define(DATA_MOVE, 0);
         builder.define(DATA_STAGGERED, false);
         builder.define(DATA_MOVE_TICK, -1);
@@ -825,6 +828,13 @@ public abstract class BeastEntity extends Monster implements StaggerResistant, M
     protected boolean registerMoveVictim(BeastMoveDefinition move, LivingEntity victim) {
         return victims.size() < move.maximumTargets() && victims.add(victim.getId());
     }
+
+    /** 守场期间的姿态和声音以同一服务器刻为起点；普通召唤和测试实体维持原来的待机。 */
+    public final void residence(long start) { entityData.set(RESIDENCE, start); }
+    public final boolean resident() { return entityData.get(RESIDENCE) >= 0; }
+    public final long residenceTicks() { return Math.max(0, level().getGameTime() - entityData.get(RESIDENCE)); }
+
+    @Override public boolean isAttackable() { return !resident() && super.isAttackable(); }
 
     @Override public boolean canAttack(LivingEntity candidate) {
         return com.example.yuanxian.wilderness.arena.ArenaRuntime.opponent(this,candidate) && super.canAttack(candidate);

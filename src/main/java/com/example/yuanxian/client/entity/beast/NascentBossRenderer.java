@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -70,7 +71,12 @@ public final class NascentBossRenderer<T extends NascentBossEntity> extends Beas
         for (int i = 0; i < 3; i++) {
             bones.get("spot_" + i).visible = fan.visible && i < bird.marks().size() && tick < PLUME.pullAt(i);
         }
-        boolean spread = fan.visible && tick >= PLUME.slideAt() - 4 && tick < PLUME.recallAt() + 2
+        if (bird.resident()) {
+            float flap = .46F + .46F * (float) Math.sin(bird.clipTime(partial) * .39);
+            bones.get("span_l").zRot += flap;
+            bones.get("span_r").zRot -= flap;
+        }
+        boolean spread = bird.resident() || fan.visible && tick >= PLUME.slideAt() - 4 && tick < PLUME.recallAt() + 2
                 || move != null && move.animation().equals("sweep") && tick > 4 && tick < move.totalTicks() - 4;
         bones.get("span_l").visible = spread;
         bones.get("span_r").visible = spread;
@@ -123,6 +129,9 @@ public final class NascentBossRenderer<T extends NascentBossEntity> extends Beas
                 if (!bird.unique(i) && tick >= mark.tick()) continue;
                 Vec3 point = tick < mark.tick() ? mark.at().add(0, 11, 0).lerp(mark.end(),
                         Mth.clamp(1 - (mark.tick() - tick) / 8, 0, 1)) : bird.feather(i, tick);
+                // 初次落翎可以命中脚下。镜头在羽片内部时保留地面提示，不让近裁面遮满屏幕。
+                var eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(point);
+                if (eye.horizontalDistanceSqr() < .64 && eye.y > -.3 && eye.y < PLUME.height() + .25) continue;
                 float angle = (float) Math.atan2(bird.getX() - point.x, bird.getZ() - point.z);
                 draw(part, poses, out, point.subtract(feet), angle, 1, light);
             }

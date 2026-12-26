@@ -2,6 +2,7 @@ package com.example.yuanxian.wilderness.arena;
 
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.FinalBossEntity;
 import com.example.yuanxian.entity.beast.HumanBossEntity;
 import com.example.yuanxian.entity.beast.PeiShoudengEntity;
 import com.example.yuanxian.entity.beast.HumanBossRules;
@@ -86,8 +87,10 @@ public final class ArenaRuntime {
     public static boolean opponent(BeastEntity actor, LivingEntity target) {
         if (!(actor.level() instanceof ServerLevel level) || !bound(actor)) return true;
         var r=round(level,actor);
-        return r!=null && r.phase==Phase.FIGHT && target instanceof ServerPlayer player
-                && playing(player) && r.players.contains(player.getUUID());
+        if (r==null || r.phase!=Phase.FIGHT || !(target instanceof ServerPlayer player)
+                || !playing(player) || !r.players.contains(player.getUUID())) return false;
+        var site=site(level,r.key);
+        return site!=null && site.near(player.blockPosition(),reach(site,rules(level)));
     }
 
     static int reach(Site site,ArenaRules.Encounter rules) {
@@ -172,11 +175,18 @@ public final class ArenaRuntime {
         if (!ready(level,at) || round.primary!=null || level.getDifficulty()==Difficulty.PEACEFUL) return null;
         var type=BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("yuanxian",site.id()));
         if (type==null || !(type.create(level) instanceof BeastEntity boss)) return null;
-        float yaw=site.turn().rotate(site.kind()==Landform.PEAK ? Direction.WEST : Direction.NORTH).toYRot();
+        Direction facing=switch (site.kind()) {
+            case PEAK, SHORE -> Direction.WEST;
+            case RIDGE -> Direction.SOUTH;
+            default -> Direction.NORTH;
+        };
+        float yaw=site.turn().rotate(facing).toYRot();
         if (!stand(level,boss,at,yaw)) return null;
         boss.setPersistenceRequired();
         boss.setNoAi(true);
         boss.setInvulnerable(true);
+        boss.residence(level.getGameTime());
+        if (site.kind()==Landform.FEN) boss.setNoGravity(true);
         boss.getPersistentData().putString(TAG,site.id());
         round.primary=boss.getUUID();
         round.lastPosition=boss.blockPosition();
@@ -344,11 +354,11 @@ public final class ArenaRuntime {
         boolean present=false;
         int radius=reach(site,rule);
         for (var player:level.players()) {
-            if (!playing(player) || !site.near(player.blockPosition(),radius)) continue;
+            if (!player.isAlive() || player.isSpectator() || !site.near(player.blockPosition(),radius)) continue;
             present=true;
             if (!site.trigger().getCenter().closerThan(player.blockPosition(),14)) continue;
             if (now>=r.hints.getOrDefault(player.getUUID(),0L)) {
-                tell(player,site.form().hint());
+                tell(player,player.isCreative() ? "切换到生存或冒险模式即可邀战。" : site.form().hint());
                 r.hints.put(player.getUUID(),now+rule.hintInterval());
             }
         }
@@ -361,17 +371,21 @@ public final class ArenaRuntime {
             r.primary=null;
             ArenaLedger.get(level).setDirty();
         }
-        if (boss==null && (site.form().human() || site.form().sky() || site.kind()==Landform.RIFT))
+        if (boss==null && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)
+                && (site.form().human() || site.form().sky() || site.kind()==Landform.RIFT))
             boss=spawn(level,site,r,site.home());
         if (boss==null) return;
         r.missingSince=-1;
+        if (!boss.resident()) boss.residence(now);
         if (site.kind()==Landform.LAKE) ArenaScene.sleeping(level,site);
-        if (site.kind()==Landform.RIDGE && now%rule.practicePeriod()==0) {
-            boss.swing(InteractionHand.MAIN_HAND);
-            for (int i=0;i<3;i++)
-                level.playSound(null,boss.blockPosition(),SoundEvents.PLAYER_ATTACK_STRONG,SoundSource.HOSTILE,.8f,.78f+i*.1f);
-            if (ArenaLedger.get(level).find("zhu_jiuyin")!=null && ArenaLedger.get(level).find("zhu_jiuyin").victories.isEmpty())
-                level.playSound(null,site.block(0,0,18),SoundEvents.AMBIENT_CAVE.value(),SoundSource.AMBIENT,1,.52f);
+        if (site.kind()==Landform.RIDGE) {
+            int age=(int)(now%rule.practicePeriod());
+            boss.residence(now-age);
+            if (age==10 || age==20 || age==30)
+                level.playSound(null,boss.blockPosition(),SoundEvents.PLAYER_ATTACK_STRONG,SoundSource.HOSTILE,1.4f,.7f+age*.01f);
+            var dragon=ArenaLedger.get(level).find("zhu_jiuyin");
+            if (age==50 && (dragon==null || dragon.victories.isEmpty()) && level.getRandom().nextDouble()<rule.echoChance())
+                level.playSound(null,site.block(0,0,18),SoundEvents.AMBIENT_CAVE.value(),SoundSource.AMBIENT,2,.52f);
         }
     }
 
@@ -412,6 +426,7 @@ public final class ArenaRuntime {
             }
             long lift=age-8L*rule.lightingInterval();
             if (lift<0) return;
+            boss.residence(-1);
             if (lift==0 || r.previousCue==7) {
                 ArenaScene.rise(level,layout,site,r,boss,0);
                 r.previousCue=8;
@@ -429,11 +444,19 @@ public final class ArenaRuntime {
             if (site.kind()==Landform.SHORE)
                 ArenaScene.apply(level,layout,site,r,p -> p.getX()<0);
             if (site.form().human()) {
+                boss.residence(-1);
                 boss.setNoAi(false);
                 boss.getNavigation().moveTo(site.start().getX()+.5,site.start().getY(),site.start().getZ()+.5,1.12);
             }
         }
-        if (age<duration) return;
+        if (age<duration) {
+            if (site.kind()==Landform.FEN) {
+                double t=(double)age/duration;
+                double y=site.home().getY()+(site.start().getY()-site.home().getY())*t*t*(3-2*t);
+                boss.setPos(site.home().getX()+.5,y,site.home().getZ()+.5);
+            }
+            return;
+        }
         var players=nearby(level,site,r);
         if (players.isEmpty() || !ready(level,site.start())) {
             ArenaCombat.end(level,site,r,false);
@@ -441,6 +464,8 @@ public final class ArenaRuntime {
         }
         boss.getNavigation().stop();
         var target=players.getFirst();
+        if (site.kind()==Landform.PEAK)
+            target=players.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(site.home().getCenter()))).orElseThrow();
         float yaw=(float)Math.toDegrees(Math.atan2(site.start().getX()+.5-target.getX(),target.getZ()-site.start().getZ()-.5));
         if (!stand(level,boss,site.start(),yaw)) {
             ArenaCombat.end(level,site,r,false);
@@ -450,15 +475,27 @@ public final class ArenaRuntime {
         r.phase=Phase.FIGHT;
         r.lastPresent=r.since=now;
         r.lastPosition=boss.blockPosition();
+        boss.residence(-1);
+        if (site.kind()==Landform.FEN) boss.setNoGravity(false);
         boss.setInvulnerable(false);
         boss.setNoAi(false);
         boss.setTarget(target);
+        if (site.kind()==Landform.PEAK && boss instanceof FinalBossEntity sky)
+            ArenaScene.launch(level,site,sky,players);
         if (boss instanceof PeiShoudengEntity pei && !pei.begin()) {
             tell(target,"朱棺旁的空地被挡住了。清出位置后再放棺。");
             ArenaCombat.end(level,site,r,false);
             return;
         }
         ArenaLedger.get(level).setDirty();
+    }
+
+    private static void rescue(ServerLevel level,Site site,BeastEntity actor,BlockPos at) {
+        if (!actor.isAlive() || actor.getY()>=site.center().getY()-3 || !ready(level,at)) return;
+        if (actor instanceof PeiShoudengEntity master && master.spirit()) return;
+        actor.stopForScript();
+        actor.fallDistance=0;
+        stand(level,actor,at,actor.getYRot());
     }
 
     private static void fight(ServerLevel level,Site site,Round r,ArenaRules.Encounter rule,long now) {
@@ -474,6 +511,11 @@ public final class ArenaRuntime {
             return;
         }
         r.missingSince=-1;
+        if (site.kind()==Landform.RIFT) {
+            rescue(level,site,boss,site.start());
+            if (r.corpse!=null && level.getEntity(r.corpse) instanceof BeastEntity king)
+                rescue(level,site,king,site.home());
+        }
         if (!site.near(boss.blockPosition(),reach(site,rule))) {
             ArenaCombat.end(level,site,r,false);
             return;

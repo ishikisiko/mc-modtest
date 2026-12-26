@@ -735,7 +735,9 @@ function fighter(p, i, options = {}) {
   hands(c, i, -1, pose.right, pose);
   hands(c, i, 1, pose.left, pose);
   if (i === 0) {
-    sword(c, pose.right, pose.blade);
+    const carried = joint(c, 0, 0, 0);
+    named(carried, 'carried_sword');
+    sword(carried, pose.right, pose.blade);
     {
       const stock = joint(c, 10.79, 29.53, 1.44, 65, -4, 0);
       block(stock, 'inkSilk', 0, -9, 0, 3.35, 32.6, 3.17);

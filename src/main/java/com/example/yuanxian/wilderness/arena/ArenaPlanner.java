@@ -185,6 +185,17 @@ public final class ArenaPlanner {
             if (kind == Landform.SHORE) {
                 var sea=origin.offset(new BlockPos(0,0,24).rotate(turn));
                 if (fields.height(sea.getX(),sea.getZ())>=base) continue;
+                // 入口后面应当接陆地，避开只有一列露出水面的沙洲。
+                for (int dx : new int[]{-16, 0, 16}) {
+                    var land=origin.offset(new BlockPos(dx,0,-38).rotate(turn));
+                    var bank=fields.surface(land.getX(),land.getZ());
+                    if (bank.height()<=bank.liquidY()) cost+=36;
+                }
+            }
+            for (var tree : form.trees()) {
+                var at=origin.offset(new BlockPos(tree.x(),0,tree.z()).rotate(turn));
+                var soil=fields.surface(at.getX(),at.getZ());
+                if (soil.height()<soil.liquidY() || soil.lava()) cost+=8;
             }
             // 取场地轮廓、入口和接坡上的样本，避免峡谷架空或一面深挖。
             int stride=Math.max(1,form.columns().size()/48);

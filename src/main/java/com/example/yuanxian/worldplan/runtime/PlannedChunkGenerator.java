@@ -292,7 +292,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
                 lotusMountain,foldedRidge,structuresEnabled?landmarks:null,structuresEnabled?dungeons:null,structuresEnabled?arenas:null)){
             super.applyBiomeDecoration(level,chunk,structures);
             FieldBiomeSurface.placeMarkers(fieldSites.values(),chunk);
-            HeavenStairPlacement.place(plan().heavenStair().orElse(null),level,chunk);
+            HeavenStairPlacement.place(plan().heavenStair().orElse(null),level,chunk,this);
             if(structuresEnabled){
                 PlannedCity.placeSlice(plan(),level,chunk);
                 CapitalGamePlacement.placeSlice(plan(),level,chunk);

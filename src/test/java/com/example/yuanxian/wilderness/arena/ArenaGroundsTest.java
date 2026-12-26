@@ -1,0 +1,110 @@
+package com.example.yuanxian.wilderness.arena;
+
+import com.example.yuanxian.wilderness.arena.ArenaLedger.Phase;
+import com.example.yuanxian.wilderness.arena.ArenaLedger.Round;
+import com.example.yuanxian.worldplan.FrozenRulesEncoding;
+import com.example.yuanxian.worldplan.WorldPlanRules;
+import com.google.gson.JsonParser;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ArenaGroundsTest {
+    @Test void generatedDrawingsKeepRootsOutsideConstructionAfterRotation() throws Exception {
+        String path = "/data/yuanxian/worldgen/world_preset/cultivation.json";
+        try (var in = getClass().getResourceAsStream(path)) {
+            assertNotNull(in);
+            var generator = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonObject("dimensions").getAsJsonObject("minecraft:overworld")
+                    .getAsJsonObject("generator");
+            var rules = new WorldPlanRules(FrozenRulesEncoding.decode(generator.get("rules").getAsString()));
+            var forms = rules.dungeons.arenas().grounds();
+            assertEquals(Set.of("han_fushan","wen_jiansu","lu_tingzhou","yan_dengzhen","zhu_jiuyin",
+                    "pei_shoudeng","zhaopo_peacock"), forms.stream().map(ArenaRules.Form::id).collect(Collectors.toSet()));
+            assertEquals(forms.size(), forms.stream().map(ArenaRules.Form::reward).distinct().count());
+            var center = new BlockPos(-17, 100, 15);
+            for (var form : forms) {
+                assertFalse(form.palette().stream().anyMatch(name -> name.startsWith("minecraft:")
+                        && (name.contains("_leaves") || name.contains("_log"))), form.id());
+                for (var rotation : Rotation.values()) {
+                    var site = new ArenaLayout.Site(form, center, rotation, BoundingBox.fromCorners(center,center).inflatedBy(160));
+                    var layout = new ArenaLayout(List.of(site), Map.of());
+                    if (form.landform() == ArenaRules.Landform.PEAK) {
+                        assertTrue(form.columns().isEmpty());
+                        assertTrue(form.airEntry().getY() < form.home().getY());
+                        continue;
+                    }
+                    var marker = site.trigger().getCenter();
+                    assertTrue(form.columns().stream().anyMatch(c -> {
+                        if (c.runs().length == 0) return false;
+                        var p = site.block(c.x(), 0, c.z());
+                        var trigger = site.trigger();
+                        if (trigger.minX() > p.getX() || trigger.maxX() < p.getX()
+                                || trigger.minZ() > p.getZ() || trigger.maxZ() < p.getZ()) return false;
+                        for (int i = 0; i < c.runs().length; i += 3) {
+                            if (p.getY()+c.runs()[i] <= trigger.maxY() && p.getY()+c.runs()[i+1] > trigger.minY()) return true;
+                        }
+                        return false;
+                    }), form.id() + " " + marker);
+                    for (var tree : form.trees()) {
+                        var p = site.block(tree.x(), 0, tree.z());
+                        assertFalse(layout.reserved(p.getX(),p.getY(),p.getZ()), form.id() + " " + tree);
+                        assertNotNull(layout.slice(new net.minecraft.world.level.ChunkPos(p)));
+                    }
+                    for (var column : form.columns()) {
+                        var p = site.block(column.x(), column.height(), column.z());
+                        assertEquals(column.owns(), layout.reserved(p.getX(),p.getY(),p.getZ()));
+                    }
+                }
+            }
+        }
+    }
+
+    @Test void blendedApronReachesBothBanksWithoutOvershooting() {
+        for (int rise : List.of(-24,-8,0,13,24)) {
+            int previous = 64;
+            for (int distance = 0; distance <= 12; distance++) {
+                int y = ArenaPlacement.blend(64+rise,64,distance,12);
+                assertTrue(rise >= 0 ? previous <= y : previous >= y);
+                previous = y;
+            }
+            assertEquals(64+rise, previous);
+        }
+    }
+
+    @Test void savedRoundSeparatesTheSummonAndRemembersEachFirstWin() {
+        var r = new Round("pei_shoudeng");
+        UUID guest = UUID.randomUUID(), veteran = UUID.randomUUID();
+        r.primary = UUID.randomUUID();
+        r.corpse = UUID.randomUUID();
+        r.phase = Phase.FIGHT;
+        r.players.addAll(List.of(guest,veteran));
+        r.victories.add(veteran);
+        r.contributors.add(guest);
+        r.placed.set(522);
+        r.lastPosition = new BlockPos(-74,148,22);
+        var saved = new CompoundTag();
+        r.save(saved);
+        var restored = new Round(r.key);
+        restored.load(saved);
+        assertTrue(restored.active());
+        assertTrue(restored.owns(r.primary));
+        assertTrue(restored.owns(r.corpse));
+        assertFalse(restored.owns(guest));
+        assertEquals(Set.of(guest,veteran), restored.players);
+        assertEquals(Set.of(guest), restored.contributors);
+        assertEquals(Set.of(veteran), restored.victories);
+        assertEquals(r.placed, restored.placed);
+        assertEquals(r.lastPosition, restored.lastPosition);
+    }
+}

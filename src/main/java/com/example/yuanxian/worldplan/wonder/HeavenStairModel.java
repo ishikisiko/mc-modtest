@@ -14,11 +14,15 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
 import java.util.zip.GZIPInputStream;
 
 /** 通天之阶的施工列。坐标为模型本地坐标，镇口朝 z 负方向，y 从模型底面算起。 */
 final class HeavenStairModel {
     record Arena(String name, int x, int y, int z, double radius) {}
+    record Tree(int y, ResourceLocation feature) {}
 
     /** 列在接坡范围以外。 */
     static final int FAR = 127;
@@ -32,6 +36,7 @@ final class HeavenStairModel {
     final int minX, minZ, width, depth, margin, top;
     final int[] gate, summit;
     final List<Arena> arenas;
+    final Map<Integer, Tree> trees;
     final List<String> palette;
     private final int span, columns, runs;
     private final byte[] data;
@@ -73,6 +78,16 @@ final class HeavenStairModel {
                     stage.get("radius").getAsDouble()));
         }
         arenas = List.copyOf(stages);
+        var roots = new HashMap<Integer, Tree>();
+        for (var value : json.getAsJsonArray("trees")) {
+            var entry = value.getAsJsonArray();
+            int index = column(entry.get(0).getAsInt(), entry.get(2).getAsInt());
+            int y = entry.get(1).getAsInt();
+            if (index < 0 || y < 1 || y >= size[1] || roots.put(index,
+                    new Tree(y, ResourceLocation.parse(entry.get(3).getAsString()))) != null)
+                throw new IOException("通天之阶树木根位无效");
+        }
+        trees = Map.copyOf(roots);
         var states = new ArrayList<String>();
         for (var value : json.getAsJsonArray("palette")) states.add(value.getAsString());
         palette = List.copyOf(states);

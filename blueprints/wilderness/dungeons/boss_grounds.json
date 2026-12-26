@@ -3,16 +3,16 @@
   "encounter": {
     "visit_period": 10, "hint_interval": 160, "reset_ticks": 160, "retry_ticks": 80,
     "human_radius": 46, "field_radius": 54, "sky_radius": 134,
-    "summon_delay": 50, "lighting_interval": 10, "stair_interval": 4, "wake_ticks": 80,
-    "medicine_price": 3, "wake_cost": 100, "practice_period": 140, "step_timeout": 600,
+    "lighting_interval": 10, "stair_interval": 4, "wake_ticks": 80,
+    "medicine_price": 3, "wake_cost": 100, "practice_period": 140, "echo_chance": 0.35, "step_timeout": 600,
     "pillar_reach": 2.1, "join_limit": 6, "dismount_ticks": 30
   },
   "grounds": [
     {
       "id": "han_fushan", "title": "伏山拳场", "region": "beiyuan", "biome": "yuanxian:wind_frost_steppe",
       "landform": "ridge", "entry": [0,-3,-32], "home": [-2,0,1], "start": [1,0,-4],
-      "trigger": [9,1,1,15,5,9], "hint": "右击铜钟或撞木，邀韩伏山比武。",
-      "trees": [["spruce",-25,-3],["spruce",-15,-11],["spruce",21,-3],["spruce",20,12],["spruce",-21,-16]],
+      "trigger": [10,1,1,13,5,8], "hint": "右击铜钟或撞木，邀韩伏山比武。",
+      "trees": [["spruce",-25,-3],["spruce",-18,-13],["spruce",21,-3],["spruce",20,12],["spruce",-21,-16]],
       "reward": "yuanxian:fushan_fist_notes"
     },
     {
@@ -24,14 +24,14 @@
     },
     {
       "id": "lu_tingzhou", "title": "沉舟剑坞", "region": "donghai", "biome": "",
-      "landform": "shore", "entry": [0,2,-26], "home": [-14,5,3], "start": [0,5,1],
+      "landform": "shore", "entry": [0,2,-26], "home": [-18,6,3], "start": [0,5,1],
       "trigger": [-18,5,1,-16,8,3], "hint": "右击船头的剑，邀陆停舟比剑。",
-      "trees": [["oak",19,-21],["oak",25,-24],["oak",-19,-25]],
+      "trees": [["oak",17,-34],["oak",11,-37],["oak",-16,-35],["oak",-22,-31]],
       "reward": "yuanxian:tide_sword_notes"
     },
     {
       "id": "yan_dengzhen", "title": "峰外双阙", "region": "zhongzhou", "biome": "yuanxian:heaven_stair",
-      "landform": "peak", "entry": [42,217,150], "home": [59,226,150], "start": [94,168,114],
+      "landform": "peak", "entry": [42,217,150], "home": [59,226,150], "start": [94,168,114], "air_entry": [91,172,99],
       "trigger": [40,214,147,43,218,153], "hint": "在断阶尽头右击石阶，向晏登真邀战。",
       "trees": [], "reward": "yuanxian:heaven_stair_core"
     },
@@ -49,10 +49,10 @@
     },
     {
       "id": "zhaopo_peacock", "title": "落翎洲", "region": "nanjiang", "biome": "yuanxian:floating_reed_fen",
-      "landform": "fen", "entry": [0,0,-35], "home": [0,0,4], "start": [0,0,4],
-      "trigger": [-4,-1,-27,0,3,-24], "hint": "右击栈道尽头的金翎，引出照魄孔雀。",
+      "landform": "fen", "entry": [0,0,-35], "home": [0,14,4], "start": [0,0,4],
+      "trigger": [-3,-1,-26,-2,2,-24], "hint": "右击栈道尽头的金翎，引出照魄孔雀。",
       "flat": [-22,21,-20,19],
-      "trees": [["swamp_oak",-32,-14],["oak",30,19],["swamp_oak",34,-4],["oak",-15,29],["oak",-27,-22]],
+      "trees": [["swamp_oak",-32,-14],["oak",32,22],["swamp_oak",34,-4],["oak",-15,29],["oak",-27,-22]],
       "reward": "yuanxian:soul_eye_plume"
     }
   ]

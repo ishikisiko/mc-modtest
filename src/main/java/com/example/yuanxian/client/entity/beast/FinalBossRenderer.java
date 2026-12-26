@@ -47,6 +47,15 @@ public final class FinalBossRenderer<T extends FinalBossEntity> extends BeastRen
 
     static void pose(FinalBossEntity boss, Map<String, ModelPart> bones, float partial, float pitch) {
         if (boss instanceof YanDengzhenEntity yan) {
+            if (boss.resident()) {
+                bones.get("root").y += 26;
+                bones.get("leg_left").xRot -= 1.38F;
+                bones.get("leg_right").xRot -= 1.38F;
+                bones.get("leg_left").yRot -= .7F;
+                bones.get("leg_right").yRot += .7F;
+                bones.get("head").xRot += .25F;
+                bones.get("coat_front").xRot -= 1.15F;
+            }
             bones.get("crown").visible = !yan.secondPhase();
             bones.get("loose").visible = yan.secondPhase();
             var shard = bones.get("shard");
@@ -61,6 +70,11 @@ public final class FinalBossRenderer<T extends FinalBossEntity> extends BeastRen
             bones.get("bell").visible = false;
             bones.get("flame").visible = false;
             bones.get("whisker").visible = false;
+            if (boss.resident()) {
+                bones.get("lid_left").yRot = 0;
+                bones.get("lid_right").yRot = 0;
+                bones.get("jaw").xRot = 0;
+            }
             bones.get("head").xRot += pitch * Mth.DEG_TO_RAD;
         }
     }

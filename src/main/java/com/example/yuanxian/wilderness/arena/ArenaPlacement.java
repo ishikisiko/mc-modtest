@@ -13,14 +13,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.Feature;
 
 /** 场地只认当前区块的施工列。先接坡，再让群系撒草木，最后落下实体构件。 */
 public final class ArenaPlacement {
@@ -64,7 +62,11 @@ public final class ArenaPlacement {
                 // 细微的凹凸只作用在过渡带中间。最后一圈原封不动，连原有水面一并保留。
                 if (c.distance() >= rim || natural.lava()) continue;
                 double offset=RegionGeometry.noise(seed ^ 0x52494dL, x/6., z/6.);
-                height=blend(from,height,c.distance()+offset,rim);
+                double fade=Math.sin(Math.PI*c.distance()/rim);
+                height=blend(from,height,c.distance()+offset*fade*2,rim);
+                // 苇沼的浅水顺原有水位绕过沙洲，岸边的高处和天然缓坡保留。
+                if (kind==Landform.FEN && water==base-1 && from<=water+2 && c.distance()<5+offset*2)
+                    height=Math.min(height,water-1);
                 if (height==from) continue;
                 if (from<water && kind!=Landform.SHORE && kind!=Landform.FEN && kind!=Landform.LAKE)
                     height=Math.min(height,water-1);
@@ -83,7 +85,7 @@ public final class ArenaPlacement {
                     ? Blocks.STONE.defaultBlockState() : top;
             if (c.owns()) {
                 if (kind==Landform.LAKE) top=stone=Blocks.BLUE_ICE.defaultBlockState();
-                if (kind==Landform.RIDGE) top=Blocks.SNOW_BLOCK.defaultBlockState();
+                // 冻原原本就是雪斑和裸岩相间，外圈保留该列地皮，避免沿施工图出现方形雪界。
                 if (kind==Landform.FEN) top=(height<surface ? Blocks.MUD : Blocks.GRASS_BLOCK).defaultBlockState();
                 if (kind==Landform.SHORE && height<surface) top=Blocks.GRAVEL.defaultBlockState();
             }
@@ -123,18 +125,14 @@ public final class ArenaPlacement {
         }
     }
 
-    /** 只选树种、种植点和土壤，树干、枝叶、藤蔓与存活检查都由原版 TreeFeature 负责。 */
-    private static void grow(WorldGenLevel level, ChunkAccess chunk, ChunkGenerator generator, BlockPos root, ArenaRules.Tree tree) {
-        var configured=level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).get(tree.feature());
-        if (configured==null || configured.feature()!=Feature.TREE) throw new IllegalArgumentException("场地树种无效：" + tree.feature());
-        int y=chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,root.getX()&15,root.getZ()&15)+1;
-        var pos=root.atY(y);
-        if (!level.ensureCanWrite(pos) || WorldPlanVegetationPlacement.reserved(level,pos)) return;
-        var soil=chunk.getBlockState(pos.below());
-        if (soil.is(BlockTags.LOGS) || soil.hasBlockEntity() || !soil.blocksMotion()) return;
-        var random=RandomSource.create(level.getSeed() ^ pos.asLong());
-        boolean patch=!soil.is(BlockTags.DIRT);
-        if (patch) chunk.setBlockState(pos.below(),Blocks.GRASS_BLOCK.defaultBlockState(),false);
-        if (!configured.place(level,generator,random,pos) && patch) chunk.setBlockState(pos.below(),soil,false);
+    /** 树位若碰上岸边的水、天然洞口或已有树冠，在所属区块的小范围内另找落脚处。 */
+    private static void grow(WorldGenLevel level, ChunkAccess chunk, ChunkGenerator generator,
+                             BlockPos root, ArenaRules.Tree tree) {
+        for (var at : BlockPos.withinManhattan(root, 4, 0, 4)) {
+            if (!chunk.getPos().equals(new net.minecraft.world.level.ChunkPos(at))) continue;
+            int y=chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,at.getX()&15,at.getZ()&15)+1;
+            if (Math.abs(y-root.getY())>7 || at.distManhattan(root)>4) continue;
+            if (WorldPlanVegetationPlacement.plant(level,chunk,generator,at.atY(y),tree.feature())) return;
+        }
     }
 }

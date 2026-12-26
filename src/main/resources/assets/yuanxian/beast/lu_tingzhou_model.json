@@ -323,99 +323,106 @@
       "cubes": []
     },
     {
-      "name": "joint_153",
+      "name": "carried_sword",
       "parent": "joint_2",
+      "pivot": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_154",
+      "parent": "carried_sword",
       "pivot": [-5.801, -14.2943, -3.252],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_154",
-      "parent": "joint_2",
+      "name": "joint_155",
+      "parent": "carried_sword",
       "pivot": [-5.0991, -15.4381, -0.8603],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_155",
-      "parent": "joint_2",
+      "name": "joint_156",
+      "parent": "carried_sword",
       "pivot": [-5.6161, -14.5956, -2.6219],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_156",
-      "parent": "joint_2",
+      "name": "joint_157",
+      "parent": "carried_sword",
       "pivot": [-6.4377, -13.2568, -5.4213],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_157",
-      "parent": "joint_2",
+      "name": "joint_158",
+      "parent": "carried_sword",
       "pivot": [-6.6853, -12.8533, -6.265],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_158",
-      "parent": "joint_2",
+      "name": "joint_159",
+      "parent": "carried_sword",
       "pivot": [-6.5938, -13.0024, -5.9532],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_159",
-      "parent": "joint_2",
+      "name": "joint_160",
+      "parent": "carried_sword",
       "pivot": [-8.5037, -9.8899, -12.4612],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_160",
-      "parent": "joint_2",
+      "name": "joint_161",
+      "parent": "carried_sword",
       "pivot": [-8.647, -9.6563, -12.9496],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_161",
-      "parent": "joint_2",
+      "name": "joint_162",
+      "parent": "carried_sword",
       "pivot": [-8.4391, -9.9952, -12.241],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_162",
-      "parent": "joint_2",
+      "name": "joint_163",
+      "parent": "carried_sword",
       "pivot": [-10.4373, -6.7388, -19.0498],
       "rotation": [60.7021, 0.0, -148.4652],
       "cubes": []
     },
     {
-      "name": "joint_163",
-      "parent": "joint_2",
-      "pivot": [-4.8841, -15.7885, -0.1277],
-      "rotation": [0.0, 0.0, -45.0],
-      "cubes": []
-    },
-    {
       "name": "joint_164",
-      "parent": "joint_2",
+      "parent": "carried_sword",
       "pivot": [-4.8841, -15.7885, -0.1277],
       "rotation": [0.0, 0.0, -45.0],
       "cubes": []
     },
     {
       "name": "joint_165",
-      "parent": "joint_2",
+      "parent": "carried_sword",
+      "pivot": [-4.8841, -15.7885, -0.1277],
+      "rotation": [0.0, 0.0, -45.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_166",
+      "parent": "carried_sword",
       "pivot": [-4.7894, -15.9428, 0.195],
       "rotation": [0.0, 0.0, 7.0],
       "cubes": []
     },
     {
       "name": "blade_tip",
-      "parent": "joint_2",
+      "parent": "carried_sword",
       "pivot": [-10.6069, -6.4625, -19.6276],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []

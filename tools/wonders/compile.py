@@ -30,6 +30,7 @@ GROWTH = [(0.17, "short_grass"), (0.20, "fern"), (0.208, "azure_bluet"), (0.214,
 class Stair:
     scene: design.World
     parts: dict
+    plantings: list
 
     @property
     def bank(self):
@@ -49,7 +50,9 @@ def load():
     scene.parts = [
         p for p in scene.parts if not p[0] & dressed and PALETTE[p[0] & 255][0] != "foam"
     ]
-    return Stair(scene, components.profiles(scene))
+    # 不交给古迹的静态树模型合并器，避免它把根位提前烘成原木和树叶。
+    plantings, scene.plantings = scene.plantings, []
+    return Stair(scene, components.profiles(scene), plantings)
 
 
 def outline(alive):
@@ -177,15 +180,23 @@ def write(out, stair, indices):
         states[y, z - scene.z0, x - scene.x0] = code(components.carved_state(indices[profile], turn, len(indices)))
     pour(scene, states, code)
     alive = scene.terrain > 0
-    # 山脚线外只会伸出几枝树梢，裁掉。
+    # 山脚线以外不施工，细碎草丛除外。
     loose = {PALETTE[n][0] for n in np.unique((scene.cells & 255)[:, ~alive]) if n}
-    if loose - {"pine", "needles", "sprig", "fern", "bush", "bark", "bark_x", "bark_z"} or any(
+    if loose - {"sprig", "fern", "bush"} or any(
         not alive[z - scene.z0, x - scene.x0] for x, _, z in stair.parts
     ):
         raise ValueError(("山脚线以外有悬空的构件", loose))
     states[:, ~alive] = 0
     shape = outline(np.pad(alive, MARGIN))
     core = shape[MARGIN:-MARGIN, MARGIN:-MARGIN]
+    # 只存根位。上方已有屋檐、牌楼或步道的位置不挪走建筑去种树。
+    trees = {}
+    for x, y, z, _, kind, _ in stair.plantings:
+        u, v = x - scene.x0, z - scene.z0
+        if not alive[v, u] or y < 1 or not states[y-1, v, u] or states[y:y+7, v, u].any():
+            continue
+        feature = {"pine": "spruce", "gold": "birch", "red": "cherry"}.get(kind, "oak")
+        trees[x, z] = [int(x), int(y), int(z), "minecraft:" + feature]
     grow(scene, states, code, core)
 
     height, depth, width = states.shape
@@ -217,7 +228,7 @@ def write(out, stair, indices):
         summit=[0, design.G + summit["e"], summit["arena"][1]],
         arenas=[dict(name=t["name"], center=[t["arena"][0], design.G + t["e"], t["arena"][1]], radius=t["arena"][2])
                 for t in design.TERRACES if "arena" in t],
-        palette=list(palette), runs=len(runs), columns_sha256=hashlib.sha256(raw).hexdigest(),
+        trees=list(trees.values()), palette=list(palette), runs=len(runs), columns_sha256=hashlib.sha256(raw).hexdigest(),
     ))
     out.put(BASE / "heaven_stair.json", meta)
     print(f"通天之阶 {width}×{depth}，{len(runs)} 段，{int((states > 0).sum())} 格，{len(palette)} 种状态，镇口 z={gate}")

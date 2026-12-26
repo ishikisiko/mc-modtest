@@ -1,13 +1,20 @@
 package com.example.yuanxian.wilderness.arena;
 
+import com.example.yuanxian.combat.runtime.SkyBattleAir;
 import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.BeastGeometry;
+import com.example.yuanxian.entity.beast.FinalBossEntity;
 import com.example.yuanxian.wilderness.arena.ArenaLayout.Site;
 import com.example.yuanxian.wilderness.arena.ArenaLedger.Round;
 import com.example.yuanxian.wilderness.arena.ArenaRules.Landform;
+import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
@@ -72,9 +79,48 @@ final class ArenaScene {
         level.playSound(null,pos,SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.BLOCKS,1.8f,.48f+.12f*n);
     }
 
+    /** 峰顶上方放不下登天坠。只有已取得本场御空能力的邀战者才随石阶离开山峰。 */
+    static void launch(ServerLevel level, Site site, FinalBossEntity boss, List<ServerPlayer> players) {
+        var air = site.block(site.form().airEntry());
+        int offset = 0;
+        for (var player : players) {
+            if (!site.home().closerThan(player.blockPosition(), 8)) continue;
+            if (!SkyBattleAir.offer(player, boss)) {
+                ArenaRuntime.tell(player, "切换到修仙战斗模式后，可御空追到双阙下方。");
+                continue;
+            }
+            Vec3 at = Vec3.atBottomCenterOf(air.above(offset));
+            offset += 2;
+            if (!level.hasChunkAt(BlockPos.containing(at))
+                    || !level.noCollision(player, player.getBoundingBox().move(at.subtract(player.position())))) continue;
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            move(player, at, boss.position());
+        }
+    }
+
+    static void returnToStairs(ServerLevel level, Site site, ServerPlayer player) {
+        if (site.kind() != Landform.PEAK || !level.hasChunkAt(site.entrance())) return;
+        for (int dy = 0; dy <= 2; dy++) {
+            Vec3 at = Vec3.atBottomCenterOf(site.entrance().above(dy));
+            if (!level.noCollision(player, player.getBoundingBox().move(at.subtract(player.position())))) continue;
+            move(player, at, site.center().getCenter());
+            return;
+        }
+    }
+
+    private static void move(ServerPlayer player, Vec3 at, Vec3 toward) {
+        float yaw = BeastGeometry.yawToward(toward.x-at.x, toward.z-at.z);
+        player.fallDistance = 0;
+        player.setDeltaMovement(Vec3.ZERO);
+        player.connection.teleport(at.x, at.y, at.z, yaw, 5);
+    }
+
     static void rise(ServerLevel level, ArenaLayout layout, Site site, Round round, BeastEntity boss, double fraction) {
         if (fraction==0) {
             apply(level,layout,site,round,p -> true);
+            for (var player : ArenaRuntime.nearby(level,site,round))
+                player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, ArenaRuntime.rules(level).wakeTicks(), 0, false, false));
             level.playSound(null,site.home(),SoundEvents.GLASS_BREAK,SoundSource.BLOCKS,6,.55f);
             level.playSound(null,site.home(),SoundEvents.ENDER_DRAGON_GROWL,SoundSource.HOSTILE,4,.76f);
         }

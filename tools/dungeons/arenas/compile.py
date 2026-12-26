@@ -96,7 +96,7 @@ def cells(g, y0, hidden):
 def floor(kind, x, z):
     """返回施工基面（脚底坐标）。地表以外的列不参与施工，水岸和桥面各有独立的边界。"""
     if kind == "ridge":
-        if -22 <= x <= 17 and -15 <= z <= 13:
+        if octdist(x, z + 3) <= 11.5 or -21 <= x <= -9 and -1 <= z <= 10:
             return -2
         if abs(x) <= 4 and -37 <= z <= -15:
             return -3
@@ -121,8 +121,8 @@ def floor(kind, x, z):
             return 0
         if -35 <= x <= 34 and -23 <= z <= 30:
             return -int(13 + noise(x, z, 6) * 3)
-        if abs(x) <= 9 and -50 < z < -20:
-            return -min(16, 2 * min(-20 - z, 50 + z))
+        if abs(x) <= 9 + round(2 * noise(x, z, 5)) and -50 < z < -20:
+            return -min(16 + round(2 * noise(x, z, 4)), 2 * min(-20 - z, 50 + z))
     if kind == "fen":
         if -22 <= x <= 21 and -20 <= z <= 19 or octdist((x + 0.5) * 0.89, z + 0.5) <= 25 + noise(x, z, 5):
             return 0
@@ -194,6 +194,8 @@ def compile_sites(bank, roles):
             continue
         module, y0 = PLACES[kind]
         g = module.build()
+        if g.plantings:
+            raise ValueError(f"{kind} 的树位必须交给群系树生成器")
         original = cells(g, y0, ACTIVE)
         changed = cells(g, y0, REST)
         # 冰盖下已经留出了深沟。破冰只揭开沟心，给祭坛留一道完整的退路。

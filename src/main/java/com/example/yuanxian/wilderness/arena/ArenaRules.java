@@ -26,12 +26,12 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
     }
 
     public record Encounter(int visitPeriod, int hintInterval, int resetTicks, int retryTicks, int humanRadius,
-                            int fieldRadius, int skyRadius, int summonDelay, int lightingInterval, int stairInterval,
-                            int wakeTicks, int medicinePrice, int wakeCost, int practicePeriod, int stepTimeout,
+                            int fieldRadius, int skyRadius, int lightingInterval, int stairInterval,
+                            int wakeTicks, int medicinePrice, int wakeCost, int practicePeriod, double echoChance, int stepTimeout,
                             double pillarReach, int joinLimit, int dismountTicks) {
         public Encounter {
             if (visitPeriod < 1 || resetTicks < visitPeriod || retryTicks < 1 || hintInterval < visitPeriod
-                    || humanRadius < 1 || fieldRadius < 1 || skyRadius < 1 || summonDelay < 1
+                    || humanRadius < 1 || fieldRadius < 1 || skyRadius < 1 || echoChance < 0 || echoChance > 1
                     || lightingInterval < 1 || stairInterval < 1 || wakeTicks < 1
                     || medicinePrice < 1 || wakeCost < 1 || practicePeriod < visitPeriod || stepTimeout < 1
                     || pillarReach <= 0 || joinLimit < 1 || joinLimit > 16 || dismountTicks < 1)
@@ -50,7 +50,7 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
     public record Change(BlockPos at, int rest, int active) {}
 
     public record Form(String id, String title, String region, String biome, Landform landform,
-                       BlockPos entry, BlockPos home, BlockPos start, int[] trigger, String hint,
+                       BlockPos entry, BlockPos home, BlockPos start, BlockPos airEntry, int[] trigger, String hint,
                        List<Tree> trees, ResourceLocation reward, List<String> palette,
                        List<Column> columns, List<Change> changes) {
         public Form {
@@ -58,6 +58,7 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
             palette = List.copyOf(palette);
             columns = List.copyOf(columns);
             changes = List.copyOf(changes);
+            if ((landform == Landform.PEAK) != (airEntry != null)) throw new IllegalArgumentException("峰侧空战入口无效");
             if (trigger.length != 6 || reward == null || palette.isEmpty() || !palette.getFirst().equals("minecraft:air")
                     || !id.matches("[a-z0-9_]+") || (landform == Landform.PEAK) != columns.isEmpty())
                 throw new IllegalArgumentException("首领场地定义无效：" + id);

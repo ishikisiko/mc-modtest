@@ -115,6 +115,7 @@ final class ArenaCombat {
         ArenaLedger.get(level).setDirty();
         if (site!=null && victory) {
             for (var player:ArenaRuntime.nearby(level,site,r)) {
+                ArenaScene.returnToStairs(level,site,player);
                 UUID id=player.getUUID();
                 if (!r.contributors.contains(id)) continue;
                 if (!r.victories.add(id)) {

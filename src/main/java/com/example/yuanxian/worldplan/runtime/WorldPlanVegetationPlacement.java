@@ -14,6 +14,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.TagKey;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -71,6 +76,30 @@ public final class WorldPlanVegetationPlacement {
         if (decoration == null || decoration.world != world) return false;
         for (var box : decoration.clearance) if (box.isInside(pos)) return true;
         return false;
+    }
+
+    /** 与群系装饰共用原版整株 Feature。树干和树冠由树种决定，生长失败时归还原土。 */
+    public static boolean plant(WorldGenLevel level, ChunkAccess chunk, ChunkGenerator generator,
+                                BlockPos root, ResourceLocation feature) {
+        if (!chunk.getPos().equals(new ChunkPos(root)) || !level.ensureCanWrite(root) || reserved(level, root))
+            return false;
+        var soilPos = root.below();
+        var soil = chunk.getBlockState(soilPos);
+        if (!soil.blocksMotion() || !soil.getFluidState().isEmpty() || soil.hasBlockEntity()
+                || soil.is(BlockTags.LOGS) || soil.is(BlockTags.LEAVES) || !chunk.getBlockState(root).canBeReplaced())
+            return false;
+        var configured = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).get(feature);
+        if (configured == null || configured.feature() != Feature.TREE)
+            throw new IllegalArgumentException("场地树种无效：" + feature);
+        boolean patch = !soil.is(BlockTags.DIRT);
+        if (patch) chunk.setBlockState(soilPos, Blocks.GRASS_BLOCK.defaultBlockState(), false);
+        boolean grown = false;
+        try {
+            grown = configured.place(level, generator, RandomSource.create(level.getSeed() ^ root.asLong()), root);
+            return grown;
+        } finally {
+            if (patch && !grown) chunk.setBlockState(soilPos, soil, false);
+        }
     }
 
     public static boolean grow(WorldGenRegion world, BooleanSupplier placeCore) {

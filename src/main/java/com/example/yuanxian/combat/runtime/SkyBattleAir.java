@@ -44,16 +44,17 @@ public final class SkyBattleAir {
                 && !TribulationManager.isActive(player) && !MeditationManager.active(player);
     }
 
-    public static void offer(ServerPlayer player, FinalBossEntity boss) {
-        if (!eligible(player, boss)) return;
+    public static boolean offer(ServerPlayer player, FinalBossEntity boss) {
+        if (!eligible(player, boss)) return false;
         var other = BATTLES.get(player.getUUID());
-        if (other != null && other != boss && eligible(player, other) && player.distanceToSqr(other) < player.distanceToSqr(boss)) return;
+        if (other != null && other != boss && eligible(player, other) && player.distanceToSqr(other) < player.distanceToSqr(boss)) return false;
         BATTLES.put(player.getUUID(), boss);
         var attribute = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (!attribute.hasModifier(FLIGHT)) {
             attribute.addTransientModifier(new AttributeModifier(FLIGHT, 1, AttributeModifier.Operation.ADD_VALUE));
             player.displayClientMessage(Component.translatable("hud.yuanxian.sky_boss.air"), true);
         }
+        return true;
     }
 
     static boolean airborne(LivingEntity actor) {

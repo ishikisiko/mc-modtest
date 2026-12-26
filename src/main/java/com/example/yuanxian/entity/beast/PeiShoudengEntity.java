@@ -225,9 +225,10 @@ public final class PeiShoudengEntity extends NascentBossEntity {
                     cancelCurrentMove(definition().chase().cancelledCooldownTicks());
                     return;
                 }
-                if (tick == move.activeTicks().first() && king() != null) {
+                var summoned = king();
+                if (tick == move.activeTicks().first() && summoned != null) {
                     entityData.set(LINKED, true);
-                    king().pact().hold(Charge.NONE);
+                    summoned.pact().hold(Charge.NONE);
                     playSound(SoundEvents.CHAIN_PLACE, 2, .6F);
                 }
             }
@@ -276,7 +277,15 @@ public final class PeiShoudengEntity extends NascentBossEntity {
         Vec3 axis = mark.end().subtract(mark.at()).normalize();
         Vec3 from = king.position();
         double step = Math.min(SOUL.chargeSpeed(), Math.max(0, mark.end().subtract(from).dot(axis)));
-        king.move(MoverType.SELF, axis.scale(step));
+        // 渡台边有深沟。冲到桥头或侧崖时先探脚下，不能把唯一一具尸王送进沟底。
+        Vec3 travel = axis.scale(step);
+        Vec3 foot = from.add(travel);
+        AABB support = new AABB(foot.x - .35, foot.y - 1.1, foot.z - .35, foot.x + .35, foot.y + .04, foot.z + .35);
+        if (!level().getBlockCollisions(king, support).iterator().hasNext()) {
+            cancelCurrentMove(move.cooldownTicks());
+            return;
+        }
+        king.move(MoverType.SELF, travel);
         king.setDeltaMovement(Vec3.ZERO);
         AABB path = king.getBoundingBox().expandTowards(from.subtract(king.position())).inflate(.16, 0, .16);
         if (path.intersects(getBoundingBox())) {
