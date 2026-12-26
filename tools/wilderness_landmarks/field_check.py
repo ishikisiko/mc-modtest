@@ -15,7 +15,7 @@ import time
 
 from tools.yunshan.natural_terrain import decode_section, read_region, section_state
 
-from .carve import FACINGS
+from tools.architecture_kit.catalogue import FACINGS
 
 MARGIN = 12
 ROTATIONS = {"NONE": 0, "CLOCKWISE_90": 1, "CLOCKWISE_180": 2, "COUNTERCLOCKWISE_90": 3}

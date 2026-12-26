@@ -26,7 +26,7 @@ class ManorCompositeModelTest {
         var cutCounts = new java.util.HashMap<String, Integer>();
         for (var row : catalog.family("wayside").getAsJsonArray("banks")) {
             var bank = row.getAsJsonObject();
-            if (bank.has("cuts")) cutCounts.put(bank.get("id").getAsString(), bank.getAsJsonArray("cuts").size());
+            cutCounts.put(bank.get("id").getAsString(), bank.getAsJsonArray("cuts").size());
         }
         assertTrue(cutCounts.containsValue(1));
         assertTrue(cutCounts.values().stream().anyMatch(n -> n > 1 && n < 32));

@@ -56,24 +56,20 @@ public final class LandmarkContent {
             boolean waterside = entry.get("waterlogged").getAsBoolean();
             banks.add(bank);
             var block = BLOCKS.register(id, () -> {
-                // 细栏杆、薄墙也要挡住水流，并能承托告示牌和拉杆。碰撞仍取切片原形。
+                // 细栏杆、薄墙也要挡住水流，并能承托告示牌和拉杆。碰撞仍取建材原形。
                 var properties = BlockBehaviour.Properties.of().strength(strength, resistance).forceSolidOn()
                         .lightLevel(state -> bank.lights().get(ArchitecturalComponent.shape(state)));
                 return LandmarkBlock.create(bank, List.copyOf(sounds), properties, waterside);
             });
-            if (entry.has("cuts")) {
-                var names = new ArrayList<String>();
-                for (var name : entry.getAsJsonArray("cuts")) names.add(name.getAsString());
-                STOCK.add(block);
-                ITEMS.registerItem(id, properties -> new BlockItem(block.get(), properties) {
-                    @Override public Component getName(ItemStack stack) {
-                        int shape = ManorPresentation.shape(stack);
-                        return Component.literal(names.get(shape < names.size() ? shape : 0));
-                    }
-                });
-            } else {
-                ITEMS.registerSimpleBlockItem(block);
-            }
+            var names = new ArrayList<String>();
+            for (var name : entry.getAsJsonArray("cuts")) names.add(name.getAsString());
+            STOCK.add(block);
+            ITEMS.registerItem(id, properties -> new BlockItem(block.get(), properties) {
+                @Override public Component getName(ItemStack stack) {
+                    int shape = ManorPresentation.shape(stack);
+                    return Component.literal(names.get(shape < names.size() ? shape : 0));
+                }
+            });
         }
         BANKS = List.copyOf(banks);
     }

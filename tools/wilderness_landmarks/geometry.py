@@ -1,6 +1,5 @@
 """野外小结构的作者几何。构件以 1/16 格为最小单位，和游戏模型的像素一一对应。"""
 from functools import cache
-from math import floor
 
 from tools.architecture_kit import Frame
 from tools.architecture_kit.catalogue import PRINT_ROLES
@@ -134,10 +133,9 @@ class Model:
         self.w, self.d, self.seed = width, depth, seed
         self.cells = {}
         self.frame = Frame()
-        # 地形提供选址高程和预览。切片时按地貌保留水洼、冰壳与熔沟桥台。
+        # 地形提供选址高程和预览。按地貌保留水洼、冰壳与熔沟桥台。
         self.earth = {}
         self.pools = {}
-        self.parts = []
         self.pins = []
         self.entry = None
         # 用真实方块摆放的功能物件、用途点和必须保持干燥的房间。
@@ -146,17 +144,17 @@ class Model:
         self.rooms = []
         self.landings = []      # 索道站台 [x0, z0, x1, z1, 地面高度]，两端都含
 
-    def cell(self, x, y, z, material, cut=False):
+    def cell(self, x, y, z, material):
         assert 0 <= x < self.w and 0 <= z < self.d, (self.seed, x, y, z, material)
         assert material in PALETTE, material
-        self.cells[x, y, z] = (material, cut)
+        self.cells[x, y, z] = material
 
-    def fill(self, x0, y0, z0, x1, y1, z1, material, cut=False, alternate=None):
+    def fill(self, x0, y0, z0, x1, y1, z1, material, *, alternate=None):
         for y in range(y0, y1):
             for z in range(z0, z1):
                 for x in range(x0, x1):
                     tint = alternate if alternate and (x * 23 + z * 31 + y * 17) % 11 < 3 else material
-                    self.cell(x, y, z, tint, cut)
+                    self.cell(x, y, z, tint)
 
     def clear(self, x0, y0, z0, x1, y1, z1):
         for y in range(y0, y1):
@@ -164,21 +162,6 @@ class Model:
                 for x in range(x0, x1):
                     self.cells.pop((x, y, z), None)
                     self.earth.pop((x, y, z), None)
-
-    def part(self, x0, y0, z0, x1, y1, z1, material, cut=False):
-        bounds = []
-        for low, high in ((x0, x1), (y0, y1), (z0, z1)):
-            assert low < high, (self.seed, low, high, material)
-            lo, hi = round(low * 16), round(high * 16)
-            if lo == hi:
-                lo = floor(low * 16)
-                hi = lo + 1
-            bounds.append((lo / 16, hi / 16))
-        box = tuple(a for a, _ in bounds) + tuple(b for _, b in bounds)
-        ax, ay, az, bx, by, bz = box
-        assert 0 <= ax < bx <= self.w and 0 <= az < bz <= self.d and ay < by, (self.seed, box, material)
-        assert material in PALETTE, material
-        self.parts.append((*box, material, cut))
 
     def ground(self, kind, height=None, bottom=-3):
         foot, mid, top, spots = GROUND[kind]
@@ -230,102 +213,8 @@ class Model:
         for x, y, z in points:
             self.cell(x, y - 1, z, material)
 
-    def post(self, x, z, y0, y1, material="bark", width=.625, cut=False):
-        r = width / 2
-        self.part(x + .5 - r, y0, z + .5 - r, x + .5 + r, y1, z + .5 + r, material, cut)
-
-    def rail(self, x0, z0, x1, z1, y, material="dark_oak", height=1.125):
-        assert (x0 == x1) != (z0 == z1), (x0, z0, x1, z1)
-        if x0 == x1:
-            start, stop = sorted((z0, z1))
-            a, b = x0 + .5, z0 + .5
-            for z in sorted(set(range(start, stop + 1, 2)) | {stop}):
-                self.post(x0, z, y, y + height, material, .25)
-            for rise in (.31, .72):
-                self.part(a - .09, y + rise, start + .5, a + .09, y + rise + .13, stop + .5, material)
-        else:
-            start, stop = sorted((x0, x1))
-            b = z0 + .5
-            for x in sorted(set(range(start, stop + 1, 2)) | {stop}):
-                self.post(x, z0, y, y + height, material, .25)
-            for rise in (.31, .72):
-                self.part(start + .5, y + rise, b - .09, stop + .5, y + rise + .13, b + .09, material)
-
-    def steps(self, x, z, width, count, y0, material, dx=0, dz=-1, rise=.5):
-        for i in range(count):
-            cx, cz = x + i * dx, z + i * dz
-            xspan, zspan = (1, width) if dx else (width, 1)
-            self.part(cx, y0 - .25, cz, cx + xspan, y0 + (i + 1) * rise, cz + zspan, material)
-
-    def gable(self, x0, z0, x1, z1, y, tile, fascia, rise=.5):
-        for z in range(z0, z1):
-            level = min(z - z0, z1 - z - 1)
-            top = y + level * rise
-            inset = 0 if level < 2 else .25
-            self.part(x0 + inset, top - .18, z, x1 - inset, top, z + 1, fascia, cut=True)
-            self.part(x0 + inset, top, z, x1 - inset, top + .19, z + 1, tile, cut=True)
-            for x in range(x0 + 1, x1 - 1):
-                self.part(x - .06, top + .19, z + .06, x + .06, top + .25, z + .94, tile, cut=True)
-        mid = (z0 + z1) / 2
-        highest = y + ((z1 - z0 - 1) // 2) * rise
-        self.part(x0, highest + .19, mid - .18, x1, highest + .5, mid + .18, tile, cut=True)
-        for x in (x0, x1 - 1):
-            self.part(x, highest + .37, mid - .25, x + .65, highest + .69, mid + .25, tile, cut=True)
-
-    def hip(self, x0, z0, x1, z1, y, tile, fascia):
-        for inset in range((min(x1 - x0, z1 - z0) + 1) // 2):
-            a, b, c, d = x0 + inset, z0 + inset, x1 - inset, z1 - inset
-            if a >= c or b >= d:
-                break
-            h = y + inset * .55
-            self.part(a, h - .17, b, c, h + .13, d, tile, cut=True)
-            if inset == 0:
-                for cx, cz in ((a, b), (a, d - 1), (c - 1, b), (c - 1, d - 1)):
-                    self.part(cx, h - .14, cz, cx + 1, h + .24, cz + 1, fascia, cut=True)
-            for xi in range(a + 1, c - 1):
-                for edge in (b, d - 1):
-                    self.part(xi - .0625, h + .13, edge, xi + .0625, h + .18, edge + 1, tile, cut=True)
-
-    def lean(self, x0, z0, x1, z1, y, material, fall=.33, frame="bark"):
-        for z in range(z0, z1):
-            top = y + (z - z0) * fall
-            self.part(x0, top - .16, z, x1, top, z + 1, frame, cut=True)
-            self.part(x0, top, z, x1, top + .18, z + 1, material, cut=True)
-            for x in range(x0 + 1, x1, 2):
-                self.part(x - .0625, top + .18, z, x + .0625, top + .25, z + 1, material, cut=True)
-
-    def rubble(self, x, y, z, mat="cobble", tall=1, size=.8):
-        skirt = (1 - size) / 2
-        self.part(x + skirt, y, z + skirt, x + 1 - skirt, y + tall * .54, z + 1 - skirt, mat)
-        if tall > .55:
-            self.part(x + .25, y + tall * .54, z + .19, x + .83, y + tall, z + .70, mat)
-
-    def lamp(self, x, y, z, glow="warm", frame="iron", hanging=False):
-        self.part(x - .27, y, z - .27, x + .27, y + .12, z + .27, frame)
-        self.part(x - .20, y + .12, z - .20, x + .20, y + .62, z + .20, glow)
-        for dx in (-.20, .13):
-            for dz in (-.20, .13):
-                self.part(x + dx, y + .12, z + dz, x + dx + .07, y + .62, z + dz + .07, frame)
-        self.part(x - .29, y + .62, z - .29, x + .29, y + .75, z + .29, frame)
-        if hanging:
-            self.part(x - .06, y + .75, z - .06, x + .06, y + 1.22, z + .06, frame)
-
-    def barrel(self, x, y, z, body="oak", cap="dark_oak"):
-        self.part(x + .11, y, z + .11, x + .89, y + .78, z + .89, body)
-        for height in (.10, .62):
-            self.part(x + .08, y + height, z + .08, x + .92, y + height + .12, z + .92, cap)
-        self.part(x + .16, y + .78, z + .16, x + .84, y + .85, z + .84, body)
-
-    def plant(self, x, y, z, mat="reed", size=1, bloom=None):
-        for ox, oz, length in ((.24,.24,.83),(.50,.54,1),(.73,.32,.64),(.36,.69,.55)):
-            length = max(.13, round(length * size * 16) / 16)
-            self.part(x + ox - .06, y, z + oz - .06, x + ox + .06, y + length, z + oz + .06, mat)
-            if bloom and length > size * .72:
-                self.part(x + ox - .16, y + length, z + oz - .15,
-                          x + ox + .16, y + length + .18, z + oz + .15, bloom)
-
     def native_tree(self, x, z, sample):
-        """根部落在地表，整株作为原版方块参与切片时的占位检查。"""
+        """根部落在地表，整株作为原版方块参与占位检查。"""
         ground = max((b for a, b, c in self.earth if a == x and c == z), default=None)
         if ground is None:
             raise ValueError(("树根下没有地面", sample, x, z))

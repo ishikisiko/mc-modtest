@@ -3,8 +3,6 @@ from collections import deque
 
 import numpy as np
 
-from tools.lord_manors.geometry import clockwise
-
 from .carve import collision
 
 WIDTH, HEIGHT, STEP = 10, 29, 9     # 0.6、1.8、0.6 格
@@ -16,7 +14,7 @@ class Volume:
 
     def __init__(self, site):
         w, d = site.size
-        occupied = {*site.solid, *site.carved, *site.fixed}
+        occupied = {*site.solid, *site.pieces, *site.fixed}
         top = max(y for _, y, _ in occupied) + 4
         grid = np.zeros(((top + LOW) * 16, (d + 2*MARGIN) * 16, (w + 2*MARGIN) * 16), bool)
         for z in range(-MARGIN, d + MARGIN):
@@ -26,12 +24,9 @@ class Volume:
         for pos in occupied | site.air:
             cell = self.cell(*pos)
             grid[cell] = False
-            if pos in site.carved:
-                profile, turn = site.carved[pos]
-                for _ in range(turn):
-                    profile = clockwise(profile)
+            if pos in site.pieces:
                 view = grid[cell]
-                for a, b, c, e, f, g in collision(profile):
+                for a, b, c, e, f, g in collision(site.pieces[pos].oriented):
                     view[b:f, c:g, a:e] = True
             elif "_way_bed[" in site.fixed.get(pos, ""):
                 grid[cell][:9] = True

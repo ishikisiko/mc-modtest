@@ -52,7 +52,7 @@ BUILDERS = {
 
 
 class Site:
-    """一座结构切好的格子。solid、carved、fixed、air 互不重叠。"""
+    """一座结构的占格。整块、通用件、功能方块和净空互不重叠。"""
 
     def __init__(self, form, treasure, builder=None):
         self.form, self.model = form, (builder or BUILDERS[form["id"]])()
@@ -67,18 +67,15 @@ class Site:
         self.marks = dict(m.marks)
         if treasure:
             self.place_chest(treasure)
-        self.solid, self.carved = carve.split(m)
-        clash = sorted(p for p in self.fixed if p in self.solid or p in self.carved)
+        self.solid, self.pieces = m.cells, m.frame.pieces
+        clash = (self.solid.keys() & self.pieces.keys()) | (self.fixed.keys() & (self.solid.keys() | self.pieces.keys()))
         if clash:
-            raise ValueError(f"功能方块位置还有构件 {form['id']} {clash}")
-        if form["terrain"] in ("land", "frozen_shore", "chasm"):
-            # 埋在地面以下的板角、绳索不能替换整格冰壳或桥头踏面。舱内已挖空的格子保留。
-            self.carved = {p: v for p, v in self.carved.items() if p[1] >= self.surface[p[2]][p[0]]}
+            raise ValueError(f"同一格不能重复施工 {form['id']} {sorted(clash)}")
         self.air = set()
         for x0, y0, z0, x1, y1, z1 in m.rooms:
             self.air |= {(x, y, z) for x in range(x0, x1) for y in range(y0, y1) for z in range(z0, z1)}
         self.dry = set(self.air)
-        taken = set(self.solid) | set(self.carved) | set(self.fixed)
+        taken = set(self.solid) | set(self.pieces) | set(self.fixed)
         self.air -= taken
         # 冰壳包住船舱，玄武岩桥台立在熔沟两侧。保留原版地块，给船壳、舱内空气和桥柱让位。
         if form["terrain"] in ("frozen_shore", "chasm"):
@@ -99,10 +96,6 @@ class Site:
 
     def place_chest(self, treasure):
         chest, key = tuple(treasure["pos"]), self.form["id"]
-        if "stand" in treasure:
-            # 半格高的地面上垫一块木台或石台，箱子落在整格高度。
-            x, y, z = chest
-            self.model.part(x, y-.5, z, x+1, y, z+1, treasure["stand"])
         if treasure["tier"] not in ("common", "rare", "legendary") or treasure["facing"] not in SIDES:
             raise ValueError(f"宝箱设置无效 {key}")
         if chest in self.fixed:
@@ -121,29 +114,27 @@ class Site:
         if self.form["terrain"] not in ("shore", "bridge"):
             return []
         lowest = {}
-        for x, y, z in {**self.solid, **self.carved}:
+        for x, y, z in self.solid.keys() | self.pieces.keys():
             lowest[x, z] = min(lowest.get((x, z), y), y)
         feet = []
         for (x, z), y in sorted(lowest.items()):
-            profile = self.carved.get((x, y, z), ((),))[0]
-            standing = [b for b in profile if b[1] == 0]
+            piece = self.pieces.get((x, y, z))
+            standing = [b for b in piece.boxes if b[1] == 0] if piece else []
             if y < 0 and ((x, y, z) in self.solid or standing and all(b[4] == 16 for b in standing)):
                 feet.append((x, y, z))
         return feet
 
-    def states(self, bank):
+    def states(self):
         out = {p: AIR for p in self.air}
         out |= {p: carve.solid_state(role) for p, role in self.solid.items()}
         out |= self.water
         flooded = self.form["terrain"] == "land"
-        for pos, (profile, turn) in self.carved.items():
-            part = self.model.frame.pieces.get(pos)
-            wet = self.wet(pos)
-            out[pos] = part.state(wet, flooded) if part else bank.state(profile, turn, wet, flooded)
+        for pos, piece in self.pieces.items():
+            out[pos] = piece.state(self.wet(pos), flooded)
         return out | self.fixed
 
-    def pack(self, bank):
-        blocks = self.states(bank)
+    def pack(self):
+        blocks = self.states()
         w, d = self.size
         key = self.form["id"]
         if not all(0 <= x < w and 0 <= z < d and -9 <= y <= 40 for x, y, z in blocks) or max(w, d) > 16:
@@ -181,15 +172,11 @@ def generate(out, write_language=False):
     rules = json.loads((AUTHOR / "placement.json").read_text())
     loaded = sites()
     variants = steles(rules["border_routes"])
-    bank = carve.Bank()
-    for site in [*loaded, *variants.values()]:
-        bank.collect(site)
-    bank.freeze()
-    forms = [site.pack(bank) for site in loaded]
-    base = next(s for s in loaded if s.form["id"] == "border_stele").states(bank)
+    forms = [site.pack() for site in loaded]
+    base = next(s for s in loaded if s.form["id"] == "border_stele").states()
     inscriptions = {}
     for route, site in variants.items():
-        states = site.states(bank)
+        states = site.states()
         if states.keys() != base.keys():
             raise ValueError(f"碑文改变了州界碑亭的占地 {route}")
         inscriptions[route] = [[*pos, states[pos]] for pos in sorted(states) if states[pos] != base[pos]]
@@ -207,7 +194,7 @@ def generate(out, write_language=False):
     out = Output(out)
     names = json.loads((AUTHOR / "materials.json").read_text())
     solids = {role for site in loaded for role in site.solid.values()}
-    surfaces, profiles = carve.export(out, bank, solids, LANGUAGE, names, write_language)
+    surfaces, profiles = carve.export(out, solids, LANGUAGE, names, write_language)
     beds.export(out)
     data = json.dumps({**rules, "forms": forms}, ensure_ascii=False, separators=(",", ":")).encode()
     out.put(RESOURCE, data)

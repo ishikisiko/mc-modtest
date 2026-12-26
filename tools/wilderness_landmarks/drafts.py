@@ -31,23 +31,19 @@ def sites(group=None, only=()):
 
 
 def generate(out, group=None, only=()):
-    """与正式结构走同一条切片流程，语言文件写到临时副本。"""
+    """与正式结构读取相同的建材目录，语言文件写到临时副本。"""
     loaded = sites(group, only)
     for site in loaded:
         loose = support.floating(site)
         if loose:
             raise ValueError(f"{site.form['name']}有悬空的构件 {loose[:5]}")
-    bank = carve.Bank()
-    for site in loaded:
-        bank.collect(site)
-    bank.freeze()
-    forms = [site.pack(bank) for site in loaded]
+    forms = [site.pack() for site in loaded]
     names = json.loads((AUTHOR / "materials.json").read_text())
     out = Output(out)
     with TemporaryDirectory() as scratch:
         language = Path(scratch) / LANGUAGE.name
         language.write_text(LANGUAGE.read_text())
-        _, profiles = carve.export(out, bank, {r for s in loaded for r in s.solid.values()}, language, names, True)
+        _, profiles = carve.export(out, {r for s in loaded for r in s.solid.values()}, language, names, True)
     beds.export(out)
     out.put(RESOURCE, json.dumps({"forms": forms}, ensure_ascii=False, separators=(",", ":")).encode())
     print(f"{len(forms)} 座小结构，{profiles} 种细构件，{sum(len(f['blocks']) for f in forms)} 格")

@@ -1,8 +1,8 @@
 """栎冠树屋、冰封旧渡、盐壳商车、熔沟铁索桥和晶噬小庙。"""
-from math import atan2, ceil, cos, degrees, floor, hypot, pi, radians, sin
+from math import hypot
 
 from .geometry import Model
-from .joinery import (PX, boards, brace, glyph, jar, lantern, line, lobes, pole, ribbon, roll, seat, stroke, table)
+from .joinery import lobes, roll
 
 
 def bough(m, a, b, log="oak_log"):
@@ -22,26 +22,10 @@ def bough(m, a, b, log="oak_log"):
             m.fix(f"{log}[axis={axis}]", x, y, z)
 
 
-def give_way(m, spare=()):
-    """细构件伸进真实方块的部分裁掉。spare 是留给宝箱的格子。"""
-    kept, held = [], {*m.fixed, *spare}
-    for p in m.parts:
-        spans = [range(floor(p[i]), ceil(p[i+3])) for i in range(3)]
-        cells = [(x, y, z) for x in spans[0] for y in spans[1] for z in spans[2]]
-        if not any(c in held for c in cells):
-            kept.append(p)
-            continue
-        for c in cells:
-            if c not in held:
-                kept.append((*(max(p[i], c[i]) for i in range(3)), *(min(p[i+3], c[i]+1) for i in range(3)), *p[6:]))
-    m.parts = kept
-
-
 def grow(m, state, spots):
     """真实花草。被构件占住的格子跳过。"""
     for x, y, z in spots:
-        if (x, y, z) in m.cells or (x, y, z) in m.fixed or (x, y, z) in m.frame.pieces or any(
-                p[0] < x+1 and p[3] > x and p[1] < y+1 and p[4] > y and p[2] < z+1 and p[5] > z for p in m.parts):
+        if (x, y, z) in m.cells or (x, y, z) in m.fixed or (x, y, z) in m.frame.pieces:
             continue
         m.fix(state, x, y, z)
 
@@ -136,7 +120,7 @@ def oak_treehouse():
     f.put(4, 9, 11, "lantern", "lamp")
     lobes(m, ((9.9, 14.3, 7.4, 4.3, 1.9, 4.0), (13.3, 12.2, 5.0, 2.8, 1.7, 3.2), (4.0, 12.6, 11.9, 3.1, 1.25, 2.4),
               (6.0, 13.8, 3.4, 3.6, 1.4, 2.9), (13.2, 11.6, 11.9, 2.5, 1.35, 2.3), (8.8, 13.3, 11.4, 2.9, 1.3, 2.5), (1.9, 12.9, 6.4, 1.7, .9, 1.9)),
-          (0, 0, 16, 15), ("leaf", "leaf"), 10)
+          10)
     m.path([(9, 0, 13), (9, 0, 14), (10, 0, 14), (9, 0, 12), (8, 0, 13)], "gravel")
     grow(m, "mossy_cobblestone", [(14, 0, 10), (15, 1, 1)])
     grow(m, "mossy_cobblestone_slab", [(12, 0, 13), (13, 0, 10), (8, 0, 1)])
@@ -238,41 +222,6 @@ def icebound_ferry():
     m.approach(9.4, 0, 11.9)
     m.marks["bank"] = [5, 1, 0]
     return m
-
-
-def disc(m, plane, u, v, r0, r1, w0, w1, mat, gap=None):
-    """逐像素的圆环，r0 为 0 时是圆饼。plane 为 xy 时竖着，xz 时平放。gap(角度) 为真的地方缺一块。"""
-    runs = []
-    n = ceil(r1*16)
-    for k in range(-n, n):
-        h = (k+.5)/16
-        if abs(h) >= r1:
-            continue
-        far, near = (r1*r1-h*h)**.5, max(0, r0*r0-h*h)**.5
-        for a, b in ((-far, -near), (near, far)) if near else ((-far, far),):
-            a, b = round((u+a)*16)/16, round((u+b)*16)/16
-            if b <= a or gap and gap(degrees(atan2(h, (a+b)/2-u))):
-                continue
-            last = next((r for r in runs if r[0] == a and r[1] == b and r[3] == k), None)
-            if last:
-                last[3] = k+1
-            else:
-                runs.append([a, b, k, k+1])
-    for a, b, k0, k1 in runs:
-        c, d = v+k0/16, v+k1/16
-        m.part(*((a, c, w0, b, d, w1) if plane == "xy" else (a, w0, c, b, w1, d)), mat)
-
-
-def mound(m, cx, cz, rx, rz, h, mats, y=0, keep=None):
-    """贴地结起来的一片壳，边缘薄、中间高，高低不匀。"""
-    for i in range(floor((cx-rx)*4), ceil((cx+rx)*4)):
-        for k in range(floor((cz-rz)*4), ceil((cz+rz)*4)):
-            x, z = i/4, k/4
-            d = ((x+.125-cx)/rx)**2+((z+.125-cz)/rz)**2
-            if d >= 1 or x < 0 or z < 0 or x+.25 > m.w or z+.25 > m.d or keep and not keep(x, z):
-                continue
-            top = h*(1-d)**.7*(.55+.45*roll(i, k, 3))
-            m.part(x, y, z, x+.25, y+max(.0625, top), z+.25, mats[0] if roll(i, k, 8) < .72 else mats[-1])
 
 
 def salt_caravan():

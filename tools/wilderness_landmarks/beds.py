@@ -2,11 +2,13 @@
 
 每张床长两格，枕头朝北。床面做到 9 像素高，和原版床齐平，人躺下去才贴得住。
 """
+from math import floor
+
+from tools.lord_manors.geometry import cells
 from tools.tianheng.components import ASSETS, DATA
 
 from . import carve
-from .geometry import Model
-from .joinery import PX, roll
+from .joinery import roll
 
 SUPPORT = 9          # 躺卧面的像素高度
 TURNS = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -21,12 +23,23 @@ DISPLAY = {
 
 
 def px(m, x0, y0, z0, x1, y1, z1, mat):
-    m.part(*(v/16 for v in (x0, y0, z0, x1, y1, z1)), mat)
+    """床是双格功能方块，用像素画完后只在床头、床脚间分一次。"""
+    bounds = []
+    for low, high in ((x0, x1), (y0, y1), (z0, z1)):
+        if high <= low:
+            raise ValueError(("铺位体积无效", low, high))
+        start, stop = round(low), round(high)
+        if start == stop:
+            start, stop = floor(low), floor(low)+1
+        bounds.append((start, stop))
+    centre = tuple((a+b)/32 for a, b in bounds)
+    size = tuple((b-a)/16 for a, b in bounds)
+    m.append((*centre, *size, mat, ""))
 
 
 def straw():
     """几块旧木板垫在砖上，上面摊一层干草，搭一条打过补丁的粗布。"""
-    m = Model(1, 2, 51)
+    m = []
     for z in (3, 14, 25):
         for x in (1, 6, 11):
             px(m, x, 0, z, x+4, 2, z+3, "light_brick" if (x+z) % 3 else "dressed")
@@ -69,7 +82,7 @@ def straw():
 
 def fur():
     """半边圆木垫底，铺毡子和皮子。"""
-    m = Model(1, 2, 52)
+    m = []
     for z in (2, 10, 19, 27):
         px(m, 0, 0, z, 16, 3, z+3, "bark")
         px(m, 0, 1, z+.4, 16, 2, z+2.6, "bark")
@@ -115,7 +128,7 @@ def fur():
 
 def rug():
     """夯土矮台，铺一条织花厚毯，毯边垂着流苏。"""
-    m = Model(1, 2, 53)
+    m = []
     px(m, 1, 0, 1, 15, 6, 31, "clay_course")
     px(m, 0, 0, 0, 16, 1, 32, "sandstone")
     px(m, 0, 5, 0, 16, 7, 32, "wind_sill")
@@ -156,7 +169,7 @@ def rug():
 
 def bamboo():
     """竹架竹面的凉榻，铺一张草席，脚头叠着薄被。"""
-    m = Model(1, 2, 54)
+    m = []
     for x in (1, 13):
         for z in (1, 15, 29):
             px(m, x, 0, z, x+2, 6, z+2, "wet_bamboo")
@@ -198,7 +211,7 @@ BEDS = {"straw_way_bed": straw, "fur_way_bed": fur, "rug_way_bed": rug, "bamboo_
 
 def halves(build):
     """北半格是床头，南半格是床脚。"""
-    pieces = {pos: tuple(v) for pos, v in carve.cells({"boxes": carve.boxes(build())}).items()}
+    pieces = {pos: tuple(v) for pos, v in cells({"boxes": build()}).items()}
     if set(pieces) != {(0, 0, 0), (0, 0, 1)}:
         raise ValueError(f"铺位越出两格 {build.__name__} {sorted(pieces)}")
     return {"head": pieces[0, 0, 0], "foot": pieces[0, 0, 1]}

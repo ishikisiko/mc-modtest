@@ -4,24 +4,6 @@ from tools.architecture_kit.drawing import eave_ring, ring
 from .geometry import Model
 
 
-def ridge(m, x0, z0, x1, z1, y, deep, cap, end="bronze_pat"):
-    """屋脊：垫瓦、脊筒和两头的脊饰。"""
-    along = x1-x0 > z1-z0
-    m.part(x0, y-.1875, z0, x1, y+.0625, z1, deep, True)
-    if along:
-        m.part(x0+.0625, y+.0625, z0+.125, x1-.0625, y+.25, z1-.125, cap, True)
-        for a, b in ((x0, x0+.4375), (x1-.4375, x1)):
-            m.part(a, y+.125, z0+.0625, b, y+.375, z1-.0625, deep, True)
-            c = a+.0625 if a == x0 else a+.1875
-            m.part(c, y+.375, z0+.125, c+.1875, y+.5625, z1-.125, end, True)
-    else:
-        m.part(x0+.125, y+.0625, z0+.0625, x1-.125, y+.25, z1-.0625, cap, True)
-        for a, b in ((z0, z0+.4375), (z1-.4375, z1)):
-            m.part(x0+.0625, y+.125, a, x1-.0625, y+.375, b, deep, True)
-            c = a+.0625 if a == z0 else a+.1875
-            m.part(x0+.125, y+.375, c, x1-.125, y+.5625, c+.1875, end, True)
-
-
 def creek_rest():
     """背墙朝溪，前檐短而高；茶牌独立落在右边石座上。"""
     m = Model(11, 9, 3)

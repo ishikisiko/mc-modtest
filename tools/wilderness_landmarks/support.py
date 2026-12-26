@@ -1,7 +1,6 @@
 """找出没有和地面连在一起的构件。相邻的面、棱、角碰到都算接上。"""
 import numpy as np
 
-from tools.lord_manors.geometry import clockwise
 
 NEAR = [(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if (a, b, c) >= (0, 0, 0)]
 
@@ -16,10 +15,8 @@ def floating(site):
     cells = {p: [(0, 0, 0, 16, 16, 16, "地面")] for p in land}
     cells |= {p: [(0, 0, 0, 16, 16, 16, role)] for p, role in site.solid.items()}
     cells |= {p: [(0, 0, 0, 16, 16, 16, state)] for p, state in site.fixed.items()}
-    for pos, (profile, turn) in site.carved.items():
-        for _ in range(turn):
-            profile = clockwise(profile)
-        cells[pos] = profile
+    for pos, piece in site.pieces.items():
+        cells[pos] = piece.oriented
     boxes, first = [], {}
     for pos, shape in cells.items():
         first[pos] = len(boxes), len(boxes)+len(shape)

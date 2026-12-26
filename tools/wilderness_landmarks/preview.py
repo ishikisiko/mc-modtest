@@ -20,6 +20,8 @@ from PIL import Image, ImageChops
 
 from tools.runtime_resources.read import DirectoryResources
 
+from tools.architecture_kit.catalogue import FACINGS
+
 from . import carve, compile as landmarks, drafts
 
 HERE = Path(__file__).resolve().parent
@@ -101,7 +103,7 @@ class Baker:
                      for role, spec in bank["palette"].items()}
         profile = bank["profiles"][int(state["shape"])]
         desc = carve.native_model(profile["boxes"], materials, bank["id"])
-        return self.bake(desc, {"y": 90 * carve.FACINGS.index(state["facing"])}, None)
+        return self.bake(desc, {"y": 90 * FACINGS.index(state["facing"])}, None)
 
     def level(self, kind, state):
         if kind == "minecraft:copper_bulb" and state["lit"] != "true":

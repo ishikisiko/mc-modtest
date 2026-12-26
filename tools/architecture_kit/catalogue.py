@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from functools import cache
 
+from tools.lord_manors.geometry import clockwise
+
 from .shapes import SHAPES
 
 
@@ -40,7 +42,7 @@ STOCK = {
     "pine": Stock("松木", "tower_pine", "wood_trim", "dark_oak",
                   (*WOOD, *RAFTERS, "purlin", "lattice", "through", "lintel", "panel", "rail", "deck", "idol", "head")),
     "lacquer": Stock("朱漆木", "lacquer", "lacquer_trim", "dark_oak", (*WOOD, "lattice", "lintel", "panel", "rail")),
-    "plaster": Stock("灰泥", "pagoda_wall", "lacquer", "lacquer_trim", ("framed",)),
+    "plaster": Stock("灰泥夹壁", "pagoda_wall", "lacquer", "lacquer_trim", ("framed",)),
     "lotus": Stock("白石", "lotus_stone", "lotus_ash", "lotus_carve",
                    ("ledge", "high_ledge", "mitre", "high_mitre", "spindle", "lotus", "slit", "niche",
                     "arch", "bevel", "soffit", "band", "crown")),
@@ -143,6 +145,14 @@ class Piece:
     def boxes(self):
         return pattern(self.material, self.cut)[1]
 
+    @property
+    @cache
+    def oriented(self):
+        boxes = self.boxes
+        for _ in range(self.turn):
+            boxes = clockwise(boxes)
+        return boxes
+
     def state(self, wet=False, flooded=False):
         stock = STOCK[self.material]
         variants = stock.wet if wet else stock.cuts
@@ -161,9 +171,10 @@ def groups():
         for wet, cuts in ((False, stock.cuts), (True, stock.wet)):
             if not cuts:
                 continue
+            material_name = "可含水" + stock.name if wet else stock.name
             profiles = []
             for cut in cuts:
                 title, boxes = pattern(material, cut)
-                name = stock.name if len(stock.cuts) == 1 else stock.name + "·" + title
+                name = material_name if len(cuts) == 1 else material_name + "·" + title
                 profiles.append((name, boxes))
-            yield group_id(material, wet), stock.name, wet, profiles
+            yield group_id(material, wet), material_name, wet, profiles
