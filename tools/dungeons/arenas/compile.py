@@ -26,6 +26,10 @@ PLACES = {
     "fen": (island, island.Y),
 }
 WHOLE = {
+    "bank_grass": "short_grass",
+    "bank_fern": "fern",
+    "rush_bottom": "tall_grass[half=lower]",
+    "rush_top": "tall_grass[half=upper]",
     "oasis": "water",
     "tidal": "water",
     "ice": "packed_ice",
@@ -106,7 +110,7 @@ def floor(kind, x, z):
         if -30 <= x <= 30 and -27 <= z <= 20:
             return 0
         if 0 <= x <= 7 and -39 <= z < -27:
-            return 0 if z >= -30 else -1
+            return 0
     if kind == "shore":
         if octdist(0.79 * x, z + 23) <= 9.3:
             return 2
@@ -120,24 +124,30 @@ def floor(kind, x, z):
         if abs(x) <= 11 and -54 <= z <= -50:
             return 0
         if -35 <= x <= 34 and -23 <= z <= 30:
-            return -int(13 + noise(x, z, 6) * 3)
+            return ferry.bank(x, z)
         if abs(x) <= 9 + round(2 * noise(x, z, 5)) and -50 < z < -20:
-            return -min(16 + round(2 * noise(x, z, 4)), 2 * min(-20 - z, 50 + z))
+            return -min(ferry.CHANNEL_DEPTH + round(2 * noise(x, z, 4)), 2 * min(-20 - z, 50 + z))
     if kind == "fen":
-        if -22 <= x <= 21 and -20 <= z <= 19 or octdist((x + 0.5) * 0.89, z + 0.5) <= 25 + noise(x, z, 5):
+        if island.on_bank(x, z):
             return 0
         if abs(x) <= 3 and -42 <= z <= -24:
             return -3 if -40 < z < -26 else 0
     return None
 
 
-def core(g, kind, y0, points):
+def core(g, spec, y0, points):
+    kind = spec["landform"]
     grade = {}
     for z in range(g.z0, g.z1 + 1):
         for x in range(g.x0, g.x1 + 1):
             height = floor(kind, x, z)
             if height is not None:
                 grade[x, z] = height
+    if "flat" in spec:
+        x0, x1, z0, z1 = spec["flat"]
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                grade[x, z] = 0
     for x, y, z in points:
         # 杆件底下沿用甲板、渡桥或洲岸所处的实际地面。
         base = {"ridge": -2, "salt": 0, "lake": 0, "fen": -1, "shore": -4, "rift": 0}[kind]
@@ -198,13 +208,15 @@ def compile_sites(bank, roles):
             raise ValueError(f"{kind} 的树位必须交给群系树生成器")
         original = cells(g, y0, ACTIVE)
         changed = cells(g, y0, REST)
+        if kind == "fen":
+            island.fringe(original, changed, spec["flat"])
         # 冰盖下已经留出了深沟。破冰只揭开沟心，给祭坛留一道完整的退路。
         if kind == "lake":
             for pos, m in original.items():
                 if m == "glassice" and pos[1] == -1 and math.hypot(pos[0] * 0.71, pos[2]) < 10.2:
                     changed.pop(pos, None)
         shape(spec, original, changed)
-        ground = core(g, kind, y0, original.keys() | changed.keys())
+        ground = core(g, spec, y0, original.keys() | changed.keys())
         surface = skirt(ground, cfg["survey"]["rim"])
         drawing = Drawing(spec, surface, original, changed)
         drawing.catalogue(bank, roles)

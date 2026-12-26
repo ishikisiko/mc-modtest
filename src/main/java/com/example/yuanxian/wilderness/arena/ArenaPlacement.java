@@ -68,7 +68,8 @@ public final class ArenaPlacement {
                 if (kind==Landform.FEN && water==base-1 && from<=water+2 && c.distance()<5+offset*2)
                     height=Math.min(height,water-1);
                 if (height==from) continue;
-                if (from<water && kind!=Landform.SHORE && kind!=Landform.FEN && kind!=Landform.LAKE)
+                // 冰面以下的湖床抬升后仍盖一层冰，避免碎石沿冰渊外缘露出一整圈。
+                if (from<water && kind!=Landform.SHORE && kind!=Landform.FEN)
                     height=Math.min(height,water-1);
             }
             boolean wet=kind==Landform.SHORE || kind==Landform.FEN;
@@ -83,11 +84,13 @@ public final class ArenaPlacement {
             if (!top.blocksMotion()) top=Blocks.STONE.defaultBlockState();
             var stone = top.is(BlockTags.DIRT) || top.is(BlockTags.SAND) || top.is(Blocks.GRAVEL)
                     ? Blocks.STONE.defaultBlockState() : top;
-            if (c.owns()) {
-                if (kind==Landform.LAKE) top=stone=Blocks.BLUE_ICE.defaultBlockState();
-                // 冻原原本就是雪斑和裸岩相间，外圈保留该列地皮，避免沿施工图出现方形雪界。
-                if (kind==Landform.FEN) top=(height<surface ? Blocks.MUD : Blocks.GRASS_BLOCK).defaultBlockState();
-                if (kind==Landform.SHORE && height<surface) top=Blocks.GRAVEL.defaultBlockState();
+            if (c.owns() && kind==Landform.LAKE) top=stone=Blocks.BLUE_ICE.defaultBlockState();
+            // 浮毯苇沼退水后留下泥岸。东海浅滩用沙，沿用岸上原有的草皮和岩石。
+            if (kind==Landform.FEN && (c.owns() || from<water))
+                top=(height<=surface ? Blocks.MUD : Blocks.GRASS_BLOCK).defaultBlockState();
+            if (kind==Landform.SHORE) {
+                if (height<surface && c.owns()) top=Blocks.GRAVEL.defaultBlockState();
+                if (height>=surface && (from<water || top.is(Blocks.DIRT))) top=Blocks.SAND.defaultBlockState();
             }
             // 真正开挖的只有地表到新地坪之间。保留坡下矿层和非施工列的天然洞口。
             int bottom = Math.min(bed,height)-1;

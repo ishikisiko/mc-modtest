@@ -1,11 +1,22 @@
-"""悬棺渡概念场景；喧闹的机关放在岸边，渡台中间留给冲锋。"""
+"""悬棺渡。绞盘、悬棺和石锚都在渡台两侧，台心留给冲阵。"""
 
 from math import cos, pi, sin
 
 from .. import craft
+from ..geometry import noise
 from .common import ACTIVE, REST, TAU, landscape, lantern, rim, tiled_roof, torch
 
 Y = 30
+CHANNEL_DEPTH = 16
+BED = Y - CHANNEL_DEPTH
+
+
+def bank(x, z):
+    """沟心沿着渡台，靠岸的石壁在相邻石锚间逐渐收窄。"""
+    edge = min(x + 36, 35 - x, z + 24, 31 - z)
+    depth = CHANNEL_DEPTH - 3 + noise(x, z, 6) * 3
+    slope = min(1, max(0, (edge + 2 * noise(x, z, 4, 17)) / 5))
+    return -round(depth * slope)
 
 
 def amethyst(g, x, y, z, scale):
@@ -132,7 +143,7 @@ def tower(g, x, z, h):
 
 def platform(g):
     # 40 × 36 格连续石面，铰盘、灯座和铁索均在外侧。
-    g.fill("charrock", -21, 12, -19, 20, Y - 4, 27)
+    g.fill("charrock", -21, BED, -20, 20, Y - 4, 27)
     g.fill("slate", -23, Y - 4, -20, 22, Y - 2, 28)
     g.floor("stoneink", -23, Y, -20, 22, 28)
     g.floor("duskstone", -20, Y, -18, 19, 17)
@@ -187,7 +198,10 @@ def platform(g):
         g.box("brass", x + 1.79 * s, Y + 0.7, -19.83, 0.24, 2.05, 0.25)
         g.box("wood", x + 2.14 * s, Y + 2.52, -19.8, 0.94, 0.26, 0.28)
         chain(g, (x + 1.63 * s, Y + 1.78, -19.86), (21 * s, Y + 5.4, -21), 0.9, 0.18)
-        g.fill("charrock", int(21 * s) - 1, Y - 6, -23, int(21 * s) + 1, Y, -20)
+        # 绞盘的两座桥墩与下方的沟底咬合，沿桥面向渡台逐渐加厚。
+        pier = 21 * s
+        g.fill("charrock", pier - 1, BED, -23, pier + 1, Y, -20)
+        g.fill("basanite", pier - 2, BED, -24, pier + 2, Y - 8, -20)
         g.box("onyx", 21 * s, Y, -21, 0.72, 6.07, 0.78)
         g.box("brass", 21 * s, Y + 5.37, -21, 0.92, 0.18, 0.98)
     g.fill("basanite", -11, 5, -54, 10, Y - 1, -50)
@@ -269,13 +283,18 @@ def build():
             for k in (-1, 1):
                 xx = round(x + sign * 8 + k * 1.54)
                 height = round(h + 10 + j * 1.89)
-                g.fill("basanite", xx - 1, Y - 3, z + 3, xx + 1, height, z + 5)
+                g.fill("basanite", xx - 1, BED, z + 3, xx + 1, height, z + 5)
+                # 主岩柱贯入沟底，较矮的石脊接回两侧的天然崖面。
+                for dz in (-1, 1):
+                    foot = z + 4 + dz * 2
+                    cap = Y + round(2 + 4 * noise(xx, foot, 3, 74))
+                    g.fill("basanite", xx - 1, BED, foot, xx + 1, cap, foot + dz)
                 if k == sign:
                     amethyst(g, xx, height, z + 4, 1.19)
     for i in range(7):
         x = -24 + i * 8
         h = Y + g.rng.randint(2, 7)
-        g.fill("charrock", x - 4, Y - 3, 30, x + 3, h, 33)
+        g.fill("charrock", x - 4, BED, 30, x + 3, h, 33)
         if i % 2 == 0:
             amethyst(g, x, h, 31, 1.61)
     return g

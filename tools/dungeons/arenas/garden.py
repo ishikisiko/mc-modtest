@@ -302,9 +302,8 @@ def place(g, part, dx=0, dy=0, dz=0):
 def ground(g):
     g.floor("brick", -29, Y, -26, 29, 19)
     g.floor("sandtile", -28, Y, -25, 28, 18)
-    for z in range(-39, -25):
-        g.floor("sandtile", 1, Y if z >= -30 else Y - 1, z, 6, z)
-    floor_steps(g, 3.5, Y, -30.5, 6, 2, material="sandtile", trim="brick")
+    # 门道跟院坪齐平，盐地上无需专门下挖一段低一格的路槽。
+    g.floor("sandtile", 1, Y, -39, 6, -26)
     for a, b in [(-30, -1), (8, 30)]:
         wall(g, a, -27, b, -27, Y, 1.31)
     wall(g, 30, -27, 30, 20, Y, 1.8)

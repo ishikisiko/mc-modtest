@@ -43,7 +43,6 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
 
     /** 坐标相对于场地基准点。runs 只含建筑和特殊地面，不把周边空气、树木烘在图纸里。 */
     public record Column(int x, int z, int height, int distance, int[] runs) {
-        int ceiling() { return runs.length == 0 ? height : Math.max(height, runs[runs.length - 2]); }
         boolean owns() { return distance == 0; }
     }
 

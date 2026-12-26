@@ -36,6 +36,7 @@ class ArenaGroundsTest {
             for (var form : forms) {
                 assertFalse(form.palette().stream().anyMatch(name -> name.startsWith("minecraft:")
                         && (name.contains("_leaves") || name.contains("_log"))), form.id());
+                if (form.landform() == ArenaRules.Landform.RIFT) checkFoundations(form);
                 for (var rotation : Rotation.values()) {
                     var site = new ArenaLayout.Site(form, center, rotation, BoundingBox.fromCorners(center,center).inflatedBy(160));
                     var layout = new ArenaLayout(List.of(site), Map.of());
@@ -66,6 +67,20 @@ class ArenaGroundsTest {
                         assertEquals(column.owns(), layout.reserved(p.getX(),p.getY(),p.getZ()));
                     }
                 }
+            }
+        }
+    }
+
+    private static void checkFoundations(ArenaRules.Form form) {
+        // 铁索和悬棺允许离地；支承它们的玄武岩石锚与桥墩必须一直落在沟床上。
+        var foundations = Set.of("minecraft:smooth_basalt", "minecraft:tuff");
+        for (var col : form.columns()) {
+            int floor = col.height();
+            int[] runs = col.runs();
+            for (int i = 0; i < runs.length; i += 3) {
+                if (foundations.contains(form.palette().get(runs[i + 2])))
+                    assertTrue(runs[i] <= floor, "柱脚悬空：" + col.x() + ", " + col.z());
+                floor = Math.max(floor, runs[i + 1]);
             }
         }
     }

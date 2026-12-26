@@ -17,7 +17,7 @@
     },
     {
       "id": "wen_jiansu", "title": "丹砂别院", "region": "ximo", "biome": "yuanxian:salt_mirror_basin",
-      "landform": "salt", "entry": [4,-1,-35], "home": [10,2,10], "start": [4,0,-7],
+      "landform": "salt", "entry": [4,0,-35], "home": [10,2,10], "start": [4,0,-7],
       "trigger": [9,1,8,13,4,10], "hint": "右击药桌拿一枚归元丹，潜行右击则把两枚都留给温见素。右击温见素可买丹。",
       "trees": [["oak",-35,5],["oak",-35,-15],["acacia",36,-12],["oak",34,11]],
       "flat": [-12,19,-23,4], "reward": "yuanxian:cinnabar_notes"

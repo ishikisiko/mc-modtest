@@ -4,10 +4,35 @@ import itertools
 from math import cos, pi, sin
 
 from .. import craft
-from ..geometry import octdist
+from ..geometry import noise, octdist
 from .common import REST, TAU, landscape, rim
 
 Y = 14
+
+
+def on_bank(x, z):
+    return octdist((x + 0.5) * 0.89, z + 0.5) <= 25 + 2.4 * noise(x, z, 5)
+
+
+def fringe(original, changed, flat):
+    """战斗区以外的草岸才长苇丛。沿水线成片分布，给石拱、栈桥和拾翎入口留空。"""
+    x0, x1, z0, z1 = flat
+    for x in range(-32, 32):
+        for z in range(-28, 28):
+            if x0 <= x <= x1 and z0 <= z <= z1 or abs(x) < 5 and z < 0 or not on_bank(x, z):
+                continue
+            if any((x, y, z) in original for y in (-1, 0, 1)):
+                continue
+            patch = noise(x, z, 3.8, 46)
+            if patch < -0.32:
+                original[x, -1, z] = changed[x, -1, z] = "moss"
+            if patch + noise(x, z, 1, 60) < 0.45:
+                continue
+            if patch > 0.3:
+                original[x, 0, z] = changed[x, 0, z] = "rush_bottom"
+                original[x, 1, z] = changed[x, 1, z] = "rush_top"
+            else:
+                original[x, 0, z] = changed[x, 0, z] = "bank_grass" if patch >= 0 else "bank_fern"
 
 
 def stone_eye(g, x, y, z, h):
