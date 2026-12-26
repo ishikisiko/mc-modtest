@@ -61,6 +61,11 @@
       "knockback": {
         "strength": 0.61,
         "lift": 0.1
+      },
+      "maneuver": {
+        "kind": "lava_bank",
+        "ticks": 12,
+        "distance": 1.5
       }
     },
     {

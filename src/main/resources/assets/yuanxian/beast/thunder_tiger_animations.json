@@ -15685,6 +15685,82 @@
           ]
         }
       ]
+    },
+    "tactic_bound": {
+      "length": 1.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "chest",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-6.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-6.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [10.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [10.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [6.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [6.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "front_left_upper",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-27.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-27.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "front_right_upper",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-18.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-18.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "hind_left_upper",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [21.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [21.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "hind_right_upper",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [27.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [27.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        }
+      ]
     }
   }
 }

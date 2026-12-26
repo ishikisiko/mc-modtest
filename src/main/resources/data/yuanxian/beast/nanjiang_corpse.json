@@ -105,7 +105,13 @@
       "immune_ticks": [
         0,
         0
-      ]
+      ],
+      "maneuver": {
+        "kind": "miasma_back",
+        "ticks": 8,
+        "distance": 1,
+        "far": 2.5
+      }
     }
   ]
 }

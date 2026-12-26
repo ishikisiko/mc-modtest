@@ -129,6 +129,13 @@ public final class BeastTideRuntime {
         return battle != null && battle.guards.containsKey(npc.ledgerPersonId());
     }
 
+    public static boolean guardStep(NpcEntity npc, Vec3 point) {
+        if (!isGuard(npc)) return true;
+        var battle = active((ServerLevel)npc.level());
+        return battle != null && TideFront.near(battle, point)
+                && TideFront.outside(battle, point) == TideFront.outside(battle, npc.position());
+    }
+
     private static boolean defender(TideSavedData.Battle battle, Entity entity) {
         if (entity instanceof NpcEntity npc) return battle.guards.containsKey(npc.ledgerPersonId());
         return entity instanceof ServerPlayer player && activePlayer(player) && TideFront.near(battle, player.position());

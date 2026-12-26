@@ -243,6 +243,16 @@ public final class ThunderTigerEntity extends BeastEntity {
     @Override protected boolean moveEligible(BeastMoveDefinition move, LivingEntity target) {
         return !isHornBroken() || !isThunderMove(move);
     }
+    @Override protected boolean prefersMove(BeastMoveDefinition move, LivingEntity target) {
+        return move.animation().equals("roar") && !isHornBroken() && !target.onGround()
+                && target.getY() > getY() + move.hit().high() * .5;
+    }
+
+    @Override protected boolean tacticalPoint(Vec3 point) {
+        if (isHornBroken() || isPresentationShown()) return false;
+        return lairCenter == null || point.distanceToSqr(Vec3.atBottomCenterOf(lairCenter))
+                <= Mth.square(rules().bounds().homeRadius());
+    }
     @Override protected int moveGapTicks() { return isEnraged() ? rules().phaseTwo().moveGapTicks() : super.moveGapTicks(); }
     private static boolean isThunderMove(BeastMoveDefinition move) { return move.animation().equals("thunder_stomp") || move.animation().equals("roar"); }
     @Override public boolean forceMove(ResourceLocation move) {

@@ -118,6 +118,42 @@
           ]
         }
       ]
+    },
+    "tactic_climb": {
+      "length": 1.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [24.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [24.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "blade1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-36.0, 0.0, 14.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-36.0, 0.0, 14.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "blade_neg_1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-36.0, 0.0, -14.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-36.0, 0.0, -14.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        }
+      ]
     }
   }
 }

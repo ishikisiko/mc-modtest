@@ -22,6 +22,7 @@
     {
       "id": "yuanxian:tide_mud_crab_claw",
       "animation": "claw",
+      "maneuver": {"kind": "crab_bank", "ticks": 10, "distance": 2, "far": 5},
       "total_ticks": 32,
       "windup_ticks": 13,
       "turn_lock_tick": 11,

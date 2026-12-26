@@ -228,6 +228,172 @@
           ]
         }
       ]
+    },
+    "tactic_bank_left": {
+      "length": 1.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [3.0, 0.0, 27.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [3.0, 0.0, 27.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-5.0, 14.0, -17.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-5.0, 14.0, -17.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "wing1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [0.0, -42.0, 24.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [0.0, -42.0, 24.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "wingtip1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [0.0, -31.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [0.0, -31.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "wing_neg_1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-7.0, 5.0, 10.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-7.0, 5.0, 10.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        }
+      ]
+    },
+    "tactic_bank_right": {
+      "length": 1.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [3.0, 0.0, -27.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [3.0, 0.0, -27.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-5.0, -14.0, 17.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-5.0, -14.0, 17.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "wing_neg_1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [0.0, 42.0, -24.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [0.0, 42.0, -24.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "wingtip_neg_1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [0.0, 31.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [0.0, 31.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "wing1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.34, "value": [-7.0, -5.0, -10.0], "interp": "catmullrom"},
+            {"time": 0.67, "value": [-7.0, -5.0, -10.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        }
+      ]
+    },
+    "tactic_rise": {
+      "length": 1.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.2, "value": [-17.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.42, "value": [-12.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.62, "value": [-17.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.82, "value": [-12.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.2, "value": [11.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.42, "value": [9.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.62, "value": [11.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.82, "value": [9.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "wing1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.2, "value": [0.0, 0.0, -20.0], "interp": "catmullrom"},
+            {"time": 0.42, "value": [0.0, 0.0, 32.0], "interp": "catmullrom"},
+            {"time": 0.62, "value": [0.0, 0.0, -20.0], "interp": "catmullrom"},
+            {"time": 0.82, "value": [0.0, 0.0, 32.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "wing_neg_1",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.2, "value": [0.0, 0.0, 20.0], "interp": "catmullrom"},
+            {"time": 0.42, "value": [0.0, 0.0, -32.0], "interp": "catmullrom"},
+            {"time": 0.62, "value": [0.0, 0.0, 20.0], "interp": "catmullrom"},
+            {"time": 0.82, "value": [0.0, 0.0, -32.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        }
+      ]
     }
   }
 }

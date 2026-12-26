@@ -61,7 +61,12 @@
       "immune_ticks": [
         0,
         0
-      ]
+      ],
+      "maneuver": {
+        "kind": "gu_side",
+        "ticks": 12,
+        "distance": 2
+      }
     },
     {
       "animation": "bow_sweep",

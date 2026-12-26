@@ -36,7 +36,7 @@ public final class BeastDataLoader {
     private static final Set<String> MOVE_FIELDS = Set.of(
             "id", "animation", "total_ticks", "windup_ticks", "turn_lock_tick", "active_ticks", "immune_ticks",
             "damage_multiplier", "maximum_targets", "use_range", "cooldown_ticks", "weight", "lunge", "hit",
-            "knockback");
+            "knockback", "maneuver");
     private static final Set<String> LUNGE_FIELDS = Set.of("tick", "forward_min", "forward_max", "up");
     private static final Set<String> HIT_FIELDS = Set.of("forward", "half_width", "height");
     private static final Set<String> KNOCKBACK_FIELDS = Set.of("strength", "lift");
@@ -196,7 +196,7 @@ public final class BeastDataLoader {
                 new BeastTickRange(immune[0], immune[1]),
                 damageMultiplier, maximumTargets,
                 new BeastMoveDefinition.UseRange(useRange[0], useRange[1]),
-                cooldown, weight, lungeValue, hitValue, knockbackValue));
+                cooldown, weight, lungeValue, hitValue, knockbackValue, BeastManeuver.read(move)));
     }
 
     private static JsonObject read(ResourceOpener opener, String file, String listedIn, String listedAt) {

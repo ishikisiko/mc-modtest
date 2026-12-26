@@ -46,6 +46,8 @@ public final class FieldEncounterBoss extends BeastEntity {
             SynchedEntityData.defineId(FieldEncounterBoss.class, EntityDataSerializers.BOOLEAN);
 
     private final FieldBossPart[] parts;
+    private final TideBreach breach;
+    private float exposedYaw;
     private final ServerBossEvent healthBar;
     private final Set<ServerPlayer> observers = new HashSet<>();
     private final AnimationState hurt = new AnimationState(), death = new AnimationState();
@@ -68,6 +70,7 @@ public final class FieldEncounterBoss extends BeastEntity {
                 new FieldBossPart(this, 1.65F, 1.4F, -13.4, -1.4, .18, false)
         } : new FieldBossPart[0];
         if (isDragon()) setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
+        breach = isDragon() ? new TideBreach(this) : null;
         healthBar = new ServerBossEvent(getDisplayName(), baseColor(), BossEvent.BossBarOverlay.PROGRESS);
         var presentation = new LinkedHashMap<>(super.clipAnimationStates());
         presentation.put("hurt", hurt);
@@ -90,6 +93,7 @@ public final class FieldEncounterBoss extends BeastEntity {
     public boolean steleSet() { return entityData.get(STELE_SET); }
     public boolean exposed() { return entityData.get(EXPOSED); }
     public void setFieldPhase(boolean exposed, boolean steleSet) {
+        if (exposed && !exposed()) exposedYaw = getYRot();
         entityData.set(EXPOSED, exposed);
         entityData.set(STELE_SET, steleSet);
     }
@@ -168,6 +172,7 @@ public final class FieldEncounterBoss extends BeastEntity {
         if (site != null && !site.contains(getBlockX(), getBlockZ())) {
             setTarget(null);
             cancelCurrentMove(definition().chase().cancelledCooldownTicks());
+            stopScriptMovement();
         }
         if (site != null && getTarget() == null && !isMoveRunning() && tickCount % 20 == 0
                 && distanceToSqr(Vec3.atBottomCenterOf(site.home())) > 10 * 10) {
@@ -175,6 +180,13 @@ public final class FieldEncounterBoss extends BeastEntity {
             getNavigation().moveTo(home.x, home.y, home.z, .88);
         }
         super.customServerAiStep();
+        if (breach != null) {
+            breach.observe(getTarget());
+            breach.tick();
+        } else if (exposed()) {
+            getNavigation().stop();
+            faceYaw(exposedYaw);
+        }
         if (tickCount % 10 == 0) {
             for (var observer : observers) updateObserver(observer,site);
         }
@@ -184,11 +196,51 @@ public final class FieldEncounterBoss extends BeastEntity {
                 ? "entity.yuanxian.tide_dragon.reflux" : "entity.yuanxian.stele_ape.recovery", getDisplayName()) : getDisplayName());
     }
 
+    @Override protected boolean scriptMoving() { return breach != null && breach.busy() || exposed(); }
+
+    @Override protected void stopScriptMovement() {
+        if (breach != null) breach.stop();
+    }
+
+    @Override protected boolean beforeSelection(LivingEntity target, double distance) {
+        return breach != null && fieldHome != null && breach.tryBegin(target, distance);
+    }
+
+    @Override protected boolean tacticalPoint(Vec3 feet) {
+        var site = site();
+        if (site == null) return fieldHome == null;
+        if (!site.contains((int)Math.floor(feet.x), (int)Math.floor(feet.z))) return false;
+        return isDragon() || !exposed() && feet.x + getBbWidth() * .5 <= site.bridgeA().getX() + 1;
+    }
+
+    @Override protected Vec3 maneuverAnchor(BeastManeuver variant, LivingEntity target) {
+        var site = site();
+        if (isDragon() || site == null || exposed() || steleSet()
+                || target.getX() < site.bridgeB().getX() || getX() > site.bridgeA().getX()) return null;
+        Vec3 head = Vec3.atBottomCenterOf(site.bridgeA());
+        if (!variant.accepts(head.subtract(position()).horizontalDistance())) return null;
+        return head.subtract(getBbWidth() * .5, 0, 0);
+    }
+
+    @Override protected boolean chase(LivingEntity target) {
+        var site = site();
+        if (!isDragon() && site != null && target.getX() > site.bridgeA().getX()) {
+            if (steleSet() || exposed()) {
+                getNavigation().stop();
+                return true;
+            }
+            var point = Vec3.atBottomCenterOf(site.bridgeA()).subtract(getBbWidth() * .5, 0, 0);
+            return getNavigation().moveTo(point.x, point.y, point.z, definition().chase().speedModifier());
+        }
+        return super.chase(target);
+    }
+
     @Override protected boolean moveEligible(BeastMoveDefinition move, LivingEntity target) {
         var site = site();
         return switch (move.animation()) {
             case "surge" -> site != null && FieldArenaEncounter.idle((ServerLevel) level(), kind());
             case "reflux" -> false;
+            case "sweep" -> !exposed() && (!isDragon() || target.getY() - getY() <= move.hit().high());
             case "stele" -> site != null && FieldArenaEncounter.idle((ServerLevel) level(), kind())
                     && distanceToSqr(Vec3.atBottomCenterOf(site.bridgeA())) <= launchDistanceSquared()
                     && target.distanceToSqr(Vec3.atBottomCenterOf(site.bridgeB())) <= launchDistanceSquared();
@@ -241,6 +293,7 @@ public final class FieldEncounterBoss extends BeastEntity {
     }
 
     public void startReflux() {
+        if (breach != null && breach.reflux()) return;
         cancelCurrentMove(definition().chase().cancelledCooldownTicks());
         forceMove(beastId().withPath(DRAGON + "_reflux"));
     }

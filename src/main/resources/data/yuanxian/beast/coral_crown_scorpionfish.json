@@ -61,6 +61,12 @@
       "knockback": {
         "strength": 0.52,
         "lift": 0.09
+      },
+      "maneuver": {
+        "kind": "reef_swim",
+        "ticks": 12,
+        "distance": 2.5,
+        "height": 0.65
       }
     }
   ]

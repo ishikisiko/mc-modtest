@@ -26,7 +26,15 @@ final class FieldBossPart extends PartEntity<FieldEncounterBoss> {
     }
 
     void place(Vec3 origin, Vec3 forward) {
-        setPos(origin.add(forward.x * along + forward.z * across, height, forward.z * along - forward.x * across));
+        setPos(at(origin, forward));
+    }
+
+    private Vec3 at(Vec3 origin, Vec3 forward) {
+        return origin.add(forward.x * along + forward.z * across, height, forward.z * along - forward.x * across);
+    }
+
+    net.minecraft.world.phys.AABB boxAt(Vec3 origin, Vec3 forward) {
+        return dimensions.makeBoundingBox(at(origin, forward));
     }
 
     @Override public EntityDimensions getDimensions(Pose pose) { return dimensions; }

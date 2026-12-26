@@ -61,6 +61,13 @@
       "knockback": {
         "strength": 0.44,
         "lift": 0.14
+      },
+      "maneuver": {
+        "kind": "frost_bound",
+        "ticks": 8,
+        "distance": 2.4,
+        "height": 0.72,
+        "near": 3
       }
     }
   ]

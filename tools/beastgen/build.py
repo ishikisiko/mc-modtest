@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from .. import gen_qingfeng_sword_model as pngio
-from . import anim, cuboid, paint
+from . import anim, cuboid, mobility, paint
 
 REPO = Path(__file__).resolve().parents[2]
 RESOURCES = REPO / "src/main/resources"
@@ -88,7 +88,8 @@ class Built:
         if hasattr(self.d, "authored_texture"):
             self.texture = self.d.authored_texture(self.model, self.texture)
         self.glow = paint.image(self.model, self.d.glow, self.texels)
-        self.clips = self.d.clips(self.model, self.server)
+        self.clips = list(self.d.clips(self.model, self.server))
+        self.clips.extend(mobility.clips(self.server))
         self.model_doc = cuboid.model_json(self.model)
         self.anim_doc = anim.clips_json(self.model.id, self.clips)
         if hasattr(self.d, "finalize"):

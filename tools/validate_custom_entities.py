@@ -528,7 +528,25 @@ def check_beast_data(data: Any, entity_id: str) -> list[str]:
 
 def check_beast_move(move: Any, path: str, move_ids: set[str], clips: set[str]) -> list[str]:
     errors: list[str] = []
-    if not _fields(move, path, BEAST_MOVE_FIELDS, errors):
+    allowed = BEAST_MOVE_FIELDS
+    if isinstance(move, dict) and 'maneuver' in move:
+        allowed = allowed | {'maneuver'}
+        variant = move['maneuver']
+        if not isinstance(variant, dict) or not {'kind', 'ticks', 'distance'} <= variant.keys():
+            errors.append(f"invalid_maneuver:{path}")
+        else:
+            timing = {'ticks', 'prepare_ticks', 'finish_ticks', 'gap'}
+            distances = {'distance', 'height', 'width', 'near', 'far', 'angle'}
+            if variant.keys() - timing - distances - {'kind'} or not isinstance(variant['kind'], str) or not NAME_PATTERN.fullmatch(variant['kind']):
+                errors.append(f"invalid_maneuver_type:{path}")
+            if any(not is_int(variant[k]) or not 0 < variant[k] <= (1200 if k == 'gap' else 100)
+                   for k in variant.keys() & timing):
+                errors.append(f"invalid_maneuver_timing:{path}")
+            if any(not _rule(variant[k], "non_negative") for k in variant.keys() & distances) or (
+                    variant.get('far', float('inf')) < variant.get('near', 0) or variant['distance'] > 32
+                    or variant.get('angle', 0) > 180 or max(variant.get('height', 0), variant.get('width', 0)) > 16):
+                errors.append(f"invalid_maneuver_distance:{path}")
+    if not _fields(move, path, allowed, errors):
         return errors
     move_id, clip = move["id"], move["animation"]
     if not isinstance(move_id, str) or not ID_PATTERN.match(move_id):

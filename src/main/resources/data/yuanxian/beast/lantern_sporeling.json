@@ -105,6 +105,11 @@
       "knockback": {
         "strength": 0.25,
         "lift": 0.04
+      },
+      "maneuver": {
+        "kind": "spore_edge",
+        "ticks": 10,
+        "distance": 2
       }
     }
   ]

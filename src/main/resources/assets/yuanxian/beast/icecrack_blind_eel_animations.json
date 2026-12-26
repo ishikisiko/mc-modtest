@@ -182,6 +182,32 @@
           ]
         }
       ]
+    },
+    "tactic_swim": {
+      "length": 1.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.28, "value": [22.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.73, "value": [-16.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        },
+        {
+          "bone": "tail",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.28, "value": [-17.0, 18.0, 0.0], "interp": "catmullrom"},
+            {"time": 0.73, "value": [11.0, -23.0, 0.0], "interp": "catmullrom"},
+            {"time": 1.0, "value": [0.0, 0.0, 0.0], "interp": "catmullrom"}
+          ]
+        }
+      ]
     }
   }
 }

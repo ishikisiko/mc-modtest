@@ -61,6 +61,12 @@
       "knockback": {
         "strength": 0.18,
         "lift": 0.07
+      },
+      "maneuver": {
+        "kind": "cut_side",
+        "ticks": 8,
+        "distance": 1.8,
+        "near": 3
       }
     },
     {
@@ -149,6 +155,13 @@
       "knockback": {
         "strength": 0.28,
         "lift": 0.1
+      },
+      "maneuver": {
+        "kind": "swallow_back",
+        "ticks": 14,
+        "distance": 0,
+        "far": 2,
+        "angle": 35
       }
     },
     {
@@ -193,6 +206,16 @@
       "knockback": {
         "strength": 0.12,
         "lift": 0.04
+      },
+      "maneuver": {
+        "kind": "star_rise",
+        "ticks": 12,
+        "distance": 0,
+        "height": 3,
+        "near": 3,
+        "far": 7,
+        "prepare_ticks": 10,
+        "finish_ticks": 14
       }
     }
   ]

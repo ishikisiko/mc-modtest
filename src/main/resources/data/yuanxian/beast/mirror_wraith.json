@@ -61,6 +61,11 @@
         "forward_min": 0,
         "forward_max": 0,
         "up": 0
+      },
+      "maneuver": {
+        "kind": "echo_step",
+        "ticks": 10,
+        "distance": 1.5
       }
     },
     {

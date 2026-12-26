@@ -38,6 +38,7 @@ public final class CliffRayEntity extends FoldedRidgeBeast {
     private static final double HOOK_OFFSET = 20.559 / 16;
     private static final double FEET_OVER_WALL_BASE = .32;
     private @Nullable Perch perch;
+    private @Nullable Perch lastPerch;
     private @Nullable Perch approach;
     private int searchDelay;
     private int approachLeft;
@@ -210,6 +211,7 @@ public final class CliffRayEntity extends FoldedRidgeBeast {
     }
 
     private void release() {
+        if (perch != null) lastPerch = perch;
         perch = null;
         approach = null;
         entityData.set(PERCHED, false);
@@ -220,6 +222,7 @@ public final class CliffRayEntity extends FoldedRidgeBeast {
                                               @Nullable CliffRayEntity ray, Vec3 from) {
         BlockPos origin = BlockPos.containing(from);
         Perch best = null;
+        Perch fallback = null;
         double nearest = Double.POSITIVE_INFINITY;
         for (BlockPos wall : BlockPos.betweenClosed(origin.offset(-RULES.horizontal(), -RULES.vertical(), -RULES.horizontal()),
                 origin.offset(RULES.horizontal(), RULES.vertical(), RULES.horizontal()))) {
@@ -228,11 +231,20 @@ public final class CliffRayEntity extends FoldedRidgeBeast {
                 var point = new Perch(wall.immutable(), face);
                 double distance = from.distanceToSqr(point.position());
                 if (distance >= nearest || !validPerch(level, site, type, ray, point)) continue;
+                if (ray != null) {
+                    var opponent = ray.getTarget();
+                    boolean overhead = opponent != null && point.position().y > opponent.getY()
+                            && point.position().subtract(opponent.position()).horizontalDistance() < ray.getBbWidth();
+                    if (overhead || point.equals(ray.lastPerch)) {
+                        if (fallback == null || point.equals(ray.lastPerch)) fallback = point;
+                        continue;
+                    }
+                }
                 best = point;
                 nearest = distance;
             }
         }
-        return best;
+        return best == null ? fallback : best;
     }
 
     private static boolean validPerch(ServerLevelAccessor level, FoldedRidge site, EntityType<?> type,

@@ -38,6 +38,7 @@
       "period": 180,
       "cast": [0, 60, 120],
       "dash": 10,
+      "dash_warning": 10,
       "dash_period": 120,
       "dash_speed": 0.74,
       "return_delay": 12,
@@ -49,6 +50,7 @@
     },
     "tomb": {
       "period": 240,
+      "shift_ticks": 14, "shift_distance": 3, "line_width": 2,
       "warning": 40,
       "charge": 22,
       "charge_speed": 0.85,
@@ -58,6 +60,7 @@
       "guard_ratio": 0.45
     },
     "fort": {
+      "shift_ticks": 10, "shift_distance": 1.5,
       "calls": [100, 260, 420],
       "guard": 36,
       "period": 150,

@@ -48,6 +48,12 @@
     "tide_write_batch": 180,
     "bridge_width": 5,
     "weak_point_multiplier": 1.27,
-    "stele_launch_range": 27
+    "stele_launch_range": 27,
+    "breach": {
+      "earliest_remaining": 100, "latest_remaining": 51,
+      "hover_ticks": 10, "min_height": 4, "max_height": 8,
+      "near": 9, "far": 18, "distance": 18, "peak": 4.5,
+      "lock_tick": 12, "launch_tick": 24, "land_tick": 50
+    }
   }
 }

@@ -22,6 +22,7 @@
     {
       "id": "yuanxian:hook_jaw_scorpion_claw",
       "animation": "claw",
+      "maneuver": {"kind": "scorpion_back", "ticks": 6, "distance": 1.2},
       "total_ticks": 28,
       "windup_ticks": 11,
       "turn_lock_tick": 9,

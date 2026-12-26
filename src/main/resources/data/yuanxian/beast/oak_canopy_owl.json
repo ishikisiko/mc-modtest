@@ -61,6 +61,13 @@
       "knockback": {
         "strength": 0.48,
         "lift": 0.18
+      },
+      "maneuver": {
+        "kind": "canopy",
+        "ticks": 14,
+        "distance": 4,
+        "near": 2,
+        "far": 4
       }
     }
   ]

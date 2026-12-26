@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.jetbrains.annotations.Nullable;
 import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.entity.tactics.MotionCue;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.animation.AnimationDefinition;
@@ -123,8 +124,11 @@ public class NpcModel<T extends NpcEntity> extends HierarchicalModel<T> {
         }
         if (npc.combatEngaged()) {
             String ready = com.example.yuanxian.client.combat.NpcHeldWeapon.readyClip(npc);
+            long cue = npc.motionCue();
+            float progress = MotionCue.progress(cue, npc.level().getGameTime(), ageInTicks - npc.tickCount);
+            AnimationDefinition posture = cue == 0 || progress >= 1 ? null : combatClips.get(MotionCue.kind(cue).clip());
             Map<String, net.minecraft.client.model.geom.PartPose> locomotion = new java.util.HashMap<>();
-            if (limbSwingAmount > 0) {
+            if (limbSwingAmount > 0 && posture == null) {
                 animateWalk(walk, limbSwing, limbSwingAmount, walkRate, WALK_SCALE);
                 bones.forEach((name, bone) -> {
                     if (name.equals("root") || name.startsWith("leg_") || name.startsWith("skirt_")
@@ -136,6 +140,10 @@ public class NpcModel<T extends NpcEntity> extends HierarchicalModel<T> {
             net.minecraft.client.animation.KeyframeAnimations.animate(this, combatClips.getOrDefault(ready, idle),
                     (long) (ageInTicks * 50), 1, animationScratch);
             locomotion.forEach((name, pose) -> bones.get(name).loadPose(pose));
+            if (posture != null) {
+                net.minecraft.client.animation.KeyframeAnimations.animate(this, posture,
+                        (long) (progress * 1000), 1, animationScratch);
+            }
             if (npc instanceof com.example.yuanxian.entity.npc.RidgeReaverEntity reaver && reaver.guarding()) {
                 bones.get("arm_right").xRot=-1.1F; bones.get("forearm_right").xRot=-.9F;
             }

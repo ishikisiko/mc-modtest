@@ -22,6 +22,7 @@
     {
       "id": "yuanxian:lantern_carrier_sweep",
       "animation": "sweep",
+      "maneuver": {"kind": "lantern_block", "ticks": 8, "distance": 1},
       "total_ticks": 36,
       "windup_ticks": 15,
       "turn_lock_tick": 9,

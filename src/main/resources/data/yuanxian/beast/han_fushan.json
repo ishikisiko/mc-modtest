@@ -61,6 +61,11 @@
       "knockback": {
         "strength": 0.39,
         "lift": 0.13
+      },
+      "maneuver": {
+        "kind": "elbow",
+        "ticks": 1,
+        "distance": 0
       }
     },
     {
@@ -105,6 +110,11 @@
       "knockback": {
         "strength": 0.88,
         "lift": 0.19
+      },
+      "maneuver": {
+        "kind": "shoulder",
+        "ticks": 8,
+        "distance": 1
       }
     },
     {
@@ -193,6 +203,15 @@
       "knockback": {
         "strength": 0.31,
         "lift": 0.58
+      },
+      "maneuver": {
+        "kind": "uppercut",
+        "ticks": 14,
+        "distance": 0,
+        "height": 1.25,
+        "near": 1.5,
+        "far": 4,
+        "prepare_ticks": 8
       }
     }
   ]

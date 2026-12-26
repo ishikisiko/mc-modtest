@@ -105,6 +105,12 @@
       "knockback": {
         "strength": 0.25,
         "lift": 0.04
+      },
+      "maneuver": {
+        "kind": "armor_turn",
+        "ticks": 10,
+        "distance": 0,
+        "angle": 75
       }
     }
   ]

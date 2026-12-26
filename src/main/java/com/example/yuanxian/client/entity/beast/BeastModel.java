@@ -6,6 +6,7 @@ import com.example.yuanxian.entity.beast.HumanBossEntity;
 import com.example.yuanxian.entity.beast.FinalBossEntity;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
 import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
+import com.example.yuanxian.entity.tactics.MotionCue;
 import java.util.Map;
 import java.util.Optional;
 import java.util.List;
@@ -38,6 +39,7 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
     private final float maxYawDegrees;
     private final float maxPitchDegrees;
     private final Map<String, AnimationDefinition> clips;
+    private final org.joml.Vector3f motionScratch = new org.joml.Vector3f();
     private final BeastGait.Rates gait;
     @Nullable private final BeastSurfaceMesh surfaceMesh;
     private final Map<String, List<ModelPart>> surfaceChains;
@@ -164,7 +166,17 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
             lookBone.xRot += Mth.clamp(headPitch, -maxPitchDegrees, maxPitchDegrees) * Mth.DEG_TO_RAD;
         }
         float time = beast.clipTime(ageInTicks - beast.tickCount);
+        long cue = beast.motionCue();
+        float phase = MotionCue.progress(cue, beast.level().getGameTime(), ageInTicks - beast.tickCount);
+        MotionCue kind = phase < 1 && !beast.isStaggerShown() && beast.isAlive() ? MotionCue.kind(cue) : MotionCue.NONE;
+        AnimationDefinition posture = null;
+        if (kind != MotionCue.NONE) {
+            posture = clips.get(kind.clip());
+            if (posture == null) posture = clips.get(kind.clip() + (MotionCue.side(cue) > 0 ? "_left" : "_right"));
+        }
+        boolean returning = posture != null && (kind == MotionCue.BANK || kind == MotionCue.RISE);
         for (Map.Entry<String, AnimationState> entry : beast.clipAnimationStates().entrySet()) {
+            if (returning) continue;
             if (tiger != null && "hurt".equals(entry.getKey()) && !tiger.isHurtShown()) continue;
             if (presentation && BeastEntity.IDLE_CLIP.equals(entry.getKey())) {
                 continue;
@@ -186,12 +198,17 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
             FinalBossRenderer.pose(boss, bones, ageInTicks - beast.tickCount, headPitch);
         }
         // A move or flinch owns the legs; the run cycle must not play over a pounce in flight.
-        if (!beast.isMoveShown() && !beast.isStaggerShown() && !presentation) {
+        if (!beast.isMoveShown() && !beast.isStaggerShown() && !presentation
+                && (posture == null || kind == MotionCue.STEP || kind == MotionCue.RETREAT)) {
             AnimationDefinition locomotion = clips.get(beast.locomotionClip());
             if (locomotion != null) {
                 float speed = BeastEntity.RUN_CLIP.equals(beast.locomotionClip()) ? gait.run() : gait.walk();
                 animateWalk(locomotion, limbSwing, limbSwingAmount, speed, WALK_SCALE);
             }
+        }
+        if (posture != null) {
+            net.minecraft.client.animation.KeyframeAnimations.animate(this, posture,
+                    (long) (phase * 1000), 1, motionScratch);
         }
     }
 }

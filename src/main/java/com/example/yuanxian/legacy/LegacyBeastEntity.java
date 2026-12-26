@@ -1,6 +1,8 @@
 package com.example.yuanxian.legacy;
 
 import com.example.yuanxian.entity.beast.*;
+import com.example.yuanxian.entity.tactics.Footwork;
+import com.example.yuanxian.wilderness.dungeon.DungeonRuntime;
 import com.example.yuanxian.combat.runtime.*;
 import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.stats.DamageType;
@@ -32,6 +34,8 @@ public final class LegacyBeastEntity extends BeastEntity {
     private BlockPos anchor;
     private Vec3 echoPoint;
     private long echoObserved,restUntil;
+    private int orbitSide = 1;
+    private long shiftedObservation = -1;
     public LegacyBeastEntity(EntityType<? extends LegacyBeastEntity> type,Level level) {super(type,level);xpReward=variant().data().get("experience").getAsInt();}
     @Override protected ResourceLocation beastId() {return EntityType.getKey(getType());}
     public LegacyRules.Beast variant() {return rules().beast(beastId().getPath());}
@@ -46,6 +50,34 @@ public final class LegacyBeastEntity extends BeastEntity {
     @Override protected void registerGoals() {super.registerGoals();goalSelector.addGoal(1,new SwordOrbit());}
     @Override protected boolean isVictim(LivingEntity e,LivingEntity target) {return super.isVictim(e,target)&&CombatActors.mayHarm(this,e)&&hasLineOfSight(e);}
     @Override public boolean tryStartMove(LivingEntity target) {return !dormant()&&level().getGameTime()>=restUntil&&super.tryStartMove(target);}
+    @Override protected boolean tacticalPoint(Vec3 point) {
+        return anchor == null || anchor.getCenter().distanceToSqr(point) <= Math.pow(rules().number("anchor_pursuit_range"),2);
+    }
+    @Override protected boolean maneuverAllowed(BeastManeuver v, LivingEntity target) {
+        if (v.kind() == BeastManeuver.Kind.EMBER_SIDE) return heat() > 0;
+        return echoPoint != null && echoObserved != shiftedObservation
+                && level().getGameTime() - echoObserved + v.ticks() <= rules().ticks("mirror_delay_ticks");
+    }
+    @Override protected Vec3 maneuverAnchor(BeastManeuver v, LivingEntity target) {
+        if (echoPoint == null) return null;
+        Vec3 side = Footwork.left(Footwork.direction(position(),echoPoint)).scale(v.distance());
+        for (int sign : new int[]{1,-1}) {
+            Vec3 end = position().add(side.scale(sign));
+            if (Footwork.water(this, end)) continue;
+            for (var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                Vec3 nearby = end.add(direction.getStepX(),0,direction.getStepZ());
+                if (Footwork.water(this, nearby) || Footwork.water(this, nearby.subtract(0,1,0))) return end;
+            }
+        }
+        return null;
+    }
+    @Override protected void onManeuver(BeastManeuver v, LivingEntity target, int side) {
+        if (mirror()) shiftedObservation = echoObserved;
+    }
+    @Override protected void onMoveFinished(BeastMoveDefinition move) {
+        if (sword() && move.animation().equals("thrust") && !attackHit() && runningMoveTick() >= move.activeTicks().last())
+            orbitSide = -orbitSide;
+    }
     @Override protected boolean moveEligible(BeastMoveDefinition move,LivingEntity target) {
         if(!mirror())return true;
         boolean echo=variant().mode(move.animation()).equals("echo");
@@ -185,7 +217,19 @@ public final class LegacyBeastEntity extends BeastEntity {
             if(tryStartMove(target))return;
             if(tickCount%rules().ticks("decision_ticks")==0){
                 var away=position().subtract(target.position()).multiply(1,0,1).normalize();var side=new Vec3(-away.z,0,away.x);
-                var at=target.position().add(away.scale(rules().number("sword_orbit_radius"))).add(side.scale(rules().number("sword_orbit_offset")));getNavigation().moveTo(at.x,at.y,at.z,rules().number("sword_orbit_speed"));
+                if (DungeonRuntime.scriptedBoss(LegacyBeastEntity.this) || !hasLineOfSight(target)) {
+                    getNavigation().stop();
+                    return;
+                }
+                var center = target.position().add(away.scale(rules().number("sword_orbit_radius")));
+                for (int sign : new int[]{orbitSide, -orbitSide}) {
+                    var at = center.add(side.scale(sign * rules().number("sword_orbit_offset")));
+                    if (!tacticalPoint(at) || !Footwork.fits(LegacyBeastEntity.this, at, Footwork.Medium.GROUND)) continue;
+                    if (getNavigation().moveTo(at.x, at.y, at.z, rules().number("sword_orbit_speed"))) {
+                        orbitSide = sign;
+                        break;
+                    }
+                }
             }
         }
     }

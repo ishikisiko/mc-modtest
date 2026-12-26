@@ -105,7 +105,12 @@
       "immune_ticks": [
         0,
         0
-      ]
+      ],
+      "maneuver": {
+        "kind": "sand_follow",
+        "ticks": 8,
+        "distance": 1
+      }
     }
   ]
 }

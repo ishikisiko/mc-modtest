@@ -136,6 +136,23 @@ public final class HumanBossEntity extends BeastEntity {
 
     @Override protected boolean canLaunchMove() { return onGround() || isInWater(); }
 
+    @Override protected boolean preparedInAir(BeastMoveDefinition move) {
+        return art(move).kind() == Kind.STAR_SWORDS || art(move).kind() == Kind.JADE_MIST;
+    }
+
+    @Override protected boolean maneuverAllowed(BeastManeuver v, LivingEntity target) {
+        if (canTakePill()) return false;
+        if (v.kind() == BeastManeuver.Kind.UPPERCUT) {
+            Vec3 forward = com.example.yuanxian.entity.tactics.Footwork.direction(position(), target.position());
+            var upper = fighter.arts().values().stream().filter(a -> a.kind() == Kind.SKY_PUNCH).findFirst().orElseThrow();
+            var end = position().add(forward.scale(upper.steps().getFirst().distance()));
+            return new com.example.yuanxian.entity.tactics.CombatRoute(this)
+                    .arc(end, v.ticks(), v.height(), com.example.yuanxian.entity.tactics.Footwork.Medium.AIR)
+                    .lands(com.example.yuanxian.entity.tactics.Footwork.Medium.GROUND);
+        }
+        return true;
+    }
+
     @Override protected boolean moveEligible(BeastMoveDefinition move, LivingEntity target) {
         return switch (art(move).kind()) {
             case RESTORE_PILL -> canTakePill();
@@ -148,6 +165,9 @@ public final class HumanBossEntity extends BeastEntity {
 
     @Override protected boolean prefersMove(BeastMoveDefinition move, LivingEntity target) {
         var kind = art(move).kind();
+        if (kind == Kind.RETURNING_WIND && tactics().trail().circling() != 0) return true;
+        if ((kind == Kind.STAR_SWORDS || kind == Kind.JADE_MIST) && move.maneuver() != null
+                && move.maneuver().accepts(target.getY() - getY()) && tactics().ready(move.maneuver())) return true;
         return kind == Kind.RESTORE_PILL || kind == Kind.SKY_PUNCH
                 && target.getY() - getY() >= HumanBossRules.get().uppercut().highTarget();
     }
@@ -194,6 +214,7 @@ public final class HumanBossEntity extends BeastEntity {
     }
 
     @Override protected void onMoveFinished(BeastMoveDefinition move) {
+        showMotion(com.example.yuanxian.entity.tactics.MotionCue.NONE, 0, 0);
         if (art(move).kind() == Kind.LINGERING_CUT && runningMoveTick() >= art(move).beat(3))
             redirectMove(lockedMoveYaw() + HumanBossRules.get().sweep().returnYaw());
         action = null;

@@ -313,6 +313,26 @@ public final class QuestRuntime {
         if(group.required())return map.groups().stream().filter(g->g.required()&&g.stage()<group.stage()).allMatch(g->groupDone(r,g.id()));
         return map.groups().stream().filter(QuestMap.Group::required).min(Comparator.comparingInt(QuestMap.Group::stage)).map(g->groupDone(r,g.id())).orElse(false);
     }
+
+    /** A leap may not skip a closed encounter or leave the loaded instance's playing volume. */
+    public static boolean tacticalPoint(Mob mob, BlockPos feet) {
+        if (!mob.getPersistentData().hasUUID(TAG)) return true;
+        if (!(mob.level() instanceof ServerLevel level)) return false;
+        var r = state(level.getServer()).instances.get(mob.getPersistentData().getUUID(TAG));
+        if (r == null || !level.dimension().equals(key(r.id))
+                || !(r.state.equals("RUNNING") || r.state.equals("GOAL"))) return false;
+        var map = QuestMap.get(r);
+        var local = feet.subtract(pos(map, new int[3]));
+        if (local.getX() < 0 || local.getX() >= map.size()[0] || local.getZ() < 0 || local.getZ() >= map.size()[2]
+                || local.getY() < 0 || local.getY() >= map.size()[1]) return false;
+        int clearance = rules().integer("spawn_clear_radius");
+        for (var group : map.groups()) {
+            var encounter = r.encounters.get(group.id());
+            if (encounter == null || encounter.state.equals("ACTIVE") || encounter.state.equals("DONE")) continue;
+            for (var actor : group.actors()) if (feet.closerThan(pos(map, actor.pos()), clearance)) return false;
+        }
+        return true;
+    }
     private static boolean spawn(ServerLevel level,QuestState.Instance r,QuestState.Slot slot,QuestMap.Actor actor){
         if(level.getDifficulty()==Difficulty.PEACEFUL)return false;
         var map=QuestMap.get(r);var at=pos(map,actor.pos());
@@ -353,6 +373,7 @@ public final class QuestRuntime {
             if(entity instanceof Mob mob){
                 mob.setNoAi(false);mob.setNoGravity(false);
                 if(mob.distanceToSqr(Vec3.atCenterOf(home))>Math.pow(rules().integer("leash_radius"),2)){
+                    com.example.yuanxian.entity.tactics.Footwork.takeOver(mob);
                     if(level.noCollision(mob.getBoundingBox().move(Vec3.atBottomCenterOf(home).subtract(mob.position()))))mob.teleportTo(home.getX()+.5,home.getY(),home.getZ()+.5);
                     mob.getNavigation().stop();mob.setTarget(null);
                 }
@@ -419,7 +440,16 @@ public final class QuestRuntime {
                 }else if(!Set.of("BUILDING","LIGHTING").contains(r.state)){
                     if(r.state.equals("RUNNING"))r.state="SUSPENDED";
                     if(r.expiresAt==0)r.expiresAt=System.currentTimeMillis()+rules().integer("retention_millis");
-                    if(level!=null){for(var s:r.slots)if(level.getEntity(s.id) instanceof Mob mob){mob.setNoAi(true);mob.setNoGravity(true);mob.setTarget(null);mob.setDeltaMovement(Vec3.ZERO);}tickets(level,r,List.of());}
+                    if (level != null) {
+                        for (var s : r.slots) if (level.getEntity(s.id) instanceof Mob mob) {
+                            if (!mob.isNoAi()) com.example.yuanxian.entity.tactics.Footwork.takeOver(mob);
+                            mob.setNoAi(true);
+                            mob.setNoGravity(true);
+                            mob.setTarget(null);
+                            mob.setDeltaMovement(Vec3.ZERO);
+                        }
+                        tickets(level, r, List.of());
+                    }
                     var bar=BARS.get(r.id);if(bar!=null)bar.removeAllPlayers();
                     boolean ended=r.party.stream().noneMatch(id->{var m=state(server).members.get(id);return m!=null&&m.instance.equals(r.id)&&m.result.equals("ACTIVE");});
                     if(ended||r.state.equals("RECLAIMING")||r.expiresAt<System.currentTimeMillis())reclaim(server,r);

@@ -105,7 +105,12 @@
       "immune_ticks": [
         0,
         0
-      ]
+      ],
+      "maneuver": {
+        "kind": "grasp_follow",
+        "ticks": 10,
+        "distance": 1.2
+      }
     }
   ]
 }

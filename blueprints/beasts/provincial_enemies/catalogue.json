@@ -100,6 +100,11 @@
           "knockback": {
             "strength": 0.62,
             "lift": 0.17
+          },
+          "maneuver": {
+            "kind": "bank_charge",
+            "ticks": 8,
+            "distance": 1.5
           }
         }
       ]
@@ -198,6 +203,13 @@
           "knockback": {
             "strength": 0.48,
             "lift": 0.18
+          },
+          "maneuver": {
+            "kind": "canopy",
+            "ticks": 14,
+            "distance": 4,
+            "near": 2,
+            "far": 4
           }
         }
       ]
@@ -296,6 +308,11 @@
           "knockback": {
             "strength": 0.55,
             "lift": 0.2
+          },
+          "maneuver": {
+            "kind": "cliff_climb",
+            "ticks": 16,
+            "distance": 3
           }
         }
       ]
@@ -394,6 +411,11 @@
           "knockback": {
             "strength": 0.48,
             "lift": 0.1
+          },
+          "maneuver": {
+            "kind": "falls_slide",
+            "ticks": 10,
+            "distance": 2
           }
         }
       ]
@@ -492,6 +514,13 @@
           "knockback": {
             "strength": 0.44,
             "lift": 0.14
+          },
+          "maneuver": {
+            "kind": "frost_bound",
+            "ticks": 8,
+            "distance": 2.4,
+            "height": 0.72,
+            "near": 3
           }
         }
       ]
@@ -590,6 +619,13 @@
           "knockback": {
             "strength": 0.39,
             "lift": 0.11
+          },
+          "maneuver": {
+            "kind": "ice_dive",
+            "ticks": 12,
+            "distance": 2,
+            "height": 1.5,
+            "finish_ticks": 8
           }
         }
       ]
@@ -688,6 +724,11 @@
           "knockback": {
             "strength": 0.71,
             "lift": 0.16
+          },
+          "maneuver": {
+            "kind": "hammer_back",
+            "ticks": 8,
+            "distance": 1.5
           }
         }
       ]
@@ -786,6 +827,12 @@
           "knockback": {
             "strength": 0.52,
             "lift": 0.09
+          },
+          "maneuver": {
+            "kind": "reef_swim",
+            "ticks": 12,
+            "distance": 2.5,
+            "height": 0.65
           }
         }
       ]
@@ -885,6 +932,17 @@
           "knockback": {
             "strength": 0.61,
             "lift": 0.15
+          },
+          "maneuver": {
+            "kind": "vulture_arc",
+            "ticks": 12,
+            "distance": 6,
+            "height": 0.75,
+            "width": 4.5,
+            "prepare_ticks": 7,
+            "finish_ticks": 21,
+            "near": 3,
+            "far": 5
           }
         }
       ]
@@ -983,6 +1041,11 @@
           "knockback": {
             "strength": 0.45,
             "lift": 0.11
+          },
+          "maneuver": {
+            "kind": "sand_slide",
+            "ticks": 7,
+            "distance": 1.8
           }
         }
       ]
@@ -1081,6 +1144,13 @@
           "knockback": {
             "strength": 0.47,
             "lift": 0.12
+          },
+          "maneuver": {
+            "kind": "root_drop",
+            "ticks": 14,
+            "distance": 2,
+            "height": 2.5,
+            "finish_ticks": 6
           }
         }
       ]
@@ -1179,6 +1249,11 @@
           "knockback": {
             "strength": 0.38,
             "lift": 0.07
+          },
+          "maneuver": {
+            "kind": "reed_step",
+            "ticks": 8,
+            "distance": 1
           }
         }
       ]
@@ -1277,6 +1352,11 @@
           "knockback": {
             "strength": 0.61,
             "lift": 0.1
+          },
+          "maneuver": {
+            "kind": "lava_bank",
+            "ticks": 12,
+            "distance": 1.5
           }
         },
         {
@@ -1420,6 +1500,11 @@
           "knockback": {
             "strength": 0.5,
             "lift": 0.11
+          },
+          "maneuver": {
+            "kind": "crystal_edge",
+            "ticks": 10,
+            "distance": 2
           }
         },
         {
@@ -1563,6 +1648,11 @@
           "knockback": {
             "strength": 0.58,
             "lift": 0.18
+          },
+          "maneuver": {
+            "kind": "ford_block",
+            "ticks": 12,
+            "distance": 2
           }
         }
       ]
@@ -1661,6 +1751,12 @@
           "knockback": {
             "strength": 0.4,
             "lift": 0.12
+          },
+          "maneuver": {
+            "kind": "fox_feint",
+            "ticks": 12,
+            "distance": 2,
+            "width": 1
           }
         }
       ]

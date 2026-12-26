@@ -61,6 +61,11 @@
       "knockback": {
         "strength": 0.58,
         "lift": 0.18
+      },
+      "maneuver": {
+        "kind": "ford_block",
+        "ticks": 12,
+        "distance": 2
       }
     }
   ]

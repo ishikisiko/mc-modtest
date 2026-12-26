@@ -191,7 +191,13 @@
             "strength": 0.25,
             "lift": 0.04
           },
-          "_mode": "bolt"
+          "_mode": "bolt",
+          "maneuver": {
+            "kind": "talisman_back",
+            "ticks": 12,
+            "distance": 0,
+            "far": 3
+          }
         },
         {
           "id": "yuanxian:ash_talismanist_sigil",
@@ -394,7 +400,14 @@
             "strength": 0.25,
             "lift": 0.04
           },
-          "_mode": "melee"
+          "_mode": "melee",
+          "maneuver": {
+            "kind": "badger_charge",
+            "ticks": 8,
+            "distance": 1.5,
+            "near": 4.5,
+            "far": 8
+          }
         }
       ],
       "body_scale": 1.5,
@@ -552,7 +565,13 @@
             "strength": 0.25,
             "lift": 0.04
           },
-          "_mode": "melee"
+          "_mode": "melee",
+          "maneuver": {
+            "kind": "armor_turn",
+            "ticks": 10,
+            "distance": 0,
+            "angle": 75
+          }
         }
       ],
       "body_scale": 1.5,
@@ -710,7 +729,14 @@
             "strength": 0.25,
             "lift": 0.04
           },
-          "_mode": "bolt"
+          "_mode": "bolt",
+          "maneuver": {
+            "kind": "bird_back",
+            "ticks": 8,
+            "distance": 0,
+            "height": 0.55,
+            "far": 3
+          }
         }
       ],
       "body_scale": 1.5,
@@ -868,7 +894,12 @@
             "strength": 0.25,
             "lift": 0.04
           },
-          "_mode": "field"
+          "_mode": "field",
+          "maneuver": {
+            "kind": "spore_edge",
+            "ticks": 10,
+            "distance": 2
+          }
         }
       ],
       "body_scale": 1.5,

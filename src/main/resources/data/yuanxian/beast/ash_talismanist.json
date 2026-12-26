@@ -61,6 +61,12 @@
       "knockback": {
         "strength": 0.25,
         "lift": 0.04
+      },
+      "maneuver": {
+        "kind": "talisman_back",
+        "ticks": 12,
+        "distance": 0,
+        "far": 3
       }
     },
     {

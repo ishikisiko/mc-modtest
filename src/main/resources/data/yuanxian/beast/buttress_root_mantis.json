@@ -61,6 +61,13 @@
       "knockback": {
         "strength": 0.47,
         "lift": 0.12
+      },
+      "maneuver": {
+        "kind": "root_drop",
+        "ticks": 14,
+        "distance": 2,
+        "height": 2.5,
+        "finish_ticks": 6
       }
     }
   ]

@@ -61,6 +61,11 @@
       "knockback": {
         "strength": 0.62,
         "lift": 0.17
+      },
+      "maneuver": {
+        "kind": "bank_charge",
+        "ticks": 8,
+        "distance": 1.5
       }
     }
   ]

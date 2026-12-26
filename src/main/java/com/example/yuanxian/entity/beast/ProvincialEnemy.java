@@ -118,6 +118,7 @@ public final class ProvincialEnemy extends BeastEntity {
     }
 
     @Override public void travel(Vec3 input) {
+        if (manualTravel()) return;
         if (rule().behavior() == Behavior.SWIM && isEffectiveAi() && isInWater()) {
             moveRelative(.044F, input);
             move(MoverType.SELF, getDeltaMovement());
@@ -177,6 +178,8 @@ public final class ProvincialEnemy extends BeastEntity {
             case AWAY_LAVA, AWAY_CRYSTAL -> !nearNativeTerrain();
         };
     }
+
+    @Override protected void recheckTerrain() { contextValidUntil = Long.MIN_VALUE; }
 
     private boolean nearNativeTerrain() {
         long now = level().getGameTime();

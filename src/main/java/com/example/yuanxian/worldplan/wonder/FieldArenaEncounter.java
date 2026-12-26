@@ -52,6 +52,7 @@ public final class FieldArenaEncounter extends SavedData {
         final Set<UUID> surgeVictims = new HashSet<>();
         Phase phase = Phase.IDLE;
         long endsAt;
+        boolean breachUsed;
 
         boolean owns(UUID id, BlockPos at) {
             return at != null && at.equals(home) && id.equals(progress.boss());
@@ -181,6 +182,7 @@ public final class FieldArenaEncounter extends SavedData {
         slot.incoming.addAll(FieldArenaTerrain.tide(level, field, site));
         if (slot.incoming.isEmpty()) return;
         slot.phase = Phase.FLOOD;
+        slot.breachUsed = false;
         slot.endsAt = level.getGameTime() + RULES.tideHoldTicks();
         slot.surgeVictims.clear();
         level.playSound(null, site.marker(), SoundEvents.BUCKET_EMPTY, SoundSource.HOSTILE, 4, .65F);
@@ -269,6 +271,32 @@ public final class FieldArenaEncounter extends SavedData {
     }
 
     private static long column(int x, int z) { return (long)x << 32 | z & 0xFFFFFFFFL; }
+
+    public static long floodRemaining(ServerLevel level, FieldEncounterBoss boss) {
+        var slot = get(level).slots.get(Kind.TIDE);
+        return slot.phase == Phase.FLOOD && loadedBoss(level, slot) == boss
+                ? Math.max(0L, slot.endsAt - level.getGameTime()) : 0;
+    }
+
+    public static boolean breachAvailable(ServerLevel level, FieldEncounterBoss boss) {
+        return floodRemaining(level, boss) > 0 && !get(level).slots.get(Kind.TIDE).breachUsed;
+    }
+
+    public static boolean claimBreach(ServerLevel level, FieldEncounterBoss boss) {
+        if (!breachAvailable(level, boss)) return false;
+        get(level).slots.get(Kind.TIDE).breachUsed = true;
+        return true;
+    }
+
+    /** Read only the water that this tide actually placed. Missing and unloaded columns stay dry. */
+    public static BlockPos waterSheet(ServerLevel level, Vec3 point) {
+        var slot = get(level).slots.get(Kind.TIDE);
+        if (slot.phase != Phase.FLOOD) return null;
+        BlockPos cell = BlockPos.containing(point);
+        var wet = slot.water.get(column(cell.getX(), cell.getZ()));
+        return wet != null && level.hasChunkAt(wet) && level.getBlockState(wet).is(ModBlocks.ENCOUNTER_TIDE_SHEET.get())
+                ? wet : null;
+    }
 
     private static void applyCurrent(ServerLevel level, Site site, Slot slot, FieldEncounterBoss boss) {
         for (ServerPlayer player : level.players()) {

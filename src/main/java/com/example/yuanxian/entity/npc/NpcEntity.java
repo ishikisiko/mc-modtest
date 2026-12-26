@@ -1,5 +1,6 @@
 package com.example.yuanxian.entity.npc;
 
+import com.example.yuanxian.entity.tactics.MotionCue;
 import com.example.yuanxian.portrait.NpcColours;
 import com.example.yuanxian.sim.runtime.life.NpcLifeGoal;
 import java.util.List;
@@ -98,6 +99,8 @@ public abstract class NpcEntity extends PathfinderMob {
 
     private static final EntityDataAccessor<CompoundTag> DATA_COMBAT =
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Long> DATA_MANEUVER =
+            SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.LONG);
     static final String COMBAT_INITIALIZED_TAG = "NpcCombatInitialized";
     boolean combatInitialized;
     long combatEpoch = -1;
@@ -159,6 +162,7 @@ public abstract class NpcEntity extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(DATA_LEDGER_PERSON, NO_LEDGER_PERSON);
         builder.define(DATA_COMBAT, new CompoundTag());
+        builder.define(DATA_MANEUVER, 0L);
         builder.define(DATA_LOOK, LOOK_DEFAULT);
         builder.define(DATA_LEDGER_ROLE, ROLE_NONE);
         builder.define(DATA_COLOURS, NpcColours.NONE);
@@ -360,6 +364,11 @@ public abstract class NpcEntity extends PathfinderMob {
     @Override public void remove(RemovalReason reason) {
         if (!level().isClientSide()) NpcCombatRuntime.leaving(this);
         super.remove(reason);
+    }
+
+    public long motionCue() { return entityData.get(DATA_MANEUVER); }
+    void showMotion(MotionCue cue, int ticks) {
+        entityData.set(DATA_MANEUVER, cue.pack(level().getGameTime(), ticks, 0));
     }
 
     public CompoundTag combatState() { return entityData.get(DATA_COMBAT); }

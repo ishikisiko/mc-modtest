@@ -25,6 +25,7 @@ final class HumanBossAttack {
     private final HumanBossEntity owner;
     private final BeastMoveDefinition move;
     private final Art art;
+    private final HumanBossFootwork footwork;
     private final @Nullable UUID opponent;
     private final List<Set<UUID>> touched = new ArrayList<>();
     private final Set<UUID> hurt = new HashSet<>();
@@ -38,6 +39,7 @@ final class HumanBossAttack {
         this.owner = owner;
         this.move = move;
         this.art = art;
+        footwork = new HumanBossFootwork(owner, move, art);
         var target = owner.getTarget();
         opponent = target == null ? null : target.getUUID();
         lastAim = target == null ? owner.position().add(owner.getLookAngle().scale(move.hit().far()))
@@ -65,11 +67,15 @@ final class HumanBossAttack {
             owner.mark(HumanBossMotion.lock(owner.position(), owner.lockedMoveYaw()));
         }
         for (var step : art.steps()) {
-            if (tick == step.start()) stepBlocked = false;
+            if (tick == step.start()) {
+                stepBlocked = false;
+                footwork.startStep(step, opponent(), opponent != null && hurt.contains(opponent));
+            }
             if (tick > step.start() && tick <= step.end() && !stepBlocked) {
-                Vec3 delta = BeastGeometry.forward(owner.lockedMoveYaw()).scale(step.displacement(tick));
+                Vec3 delta = footwork.step(step, tick);
                 Vec3 proposed = previousFeet.add(delta);
-                if (insideWorld(proposed)) {
+                if (insideWorld(proposed) && com.example.yuanxian.entity.tactics.Footwork.movable(owner)
+                        && com.example.yuanxian.entity.tactics.Footwork.inBounds(owner, proposed)) {
                     owner.move(MoverType.SELF, delta);
                     // MoveControl ticks after the attack. Its old hold point is now behind us,
                     // which would turn the body back toward the start of a forward step.
@@ -80,6 +86,7 @@ final class HumanBossAttack {
                 }
             }
         }
+        footwork.tick(tick, opponent());
         switch (art.kind()) {
             case LINGERING_CUT -> {
                 if (tick >= art.beat(1) && tick <= art.beat(2)) {

@@ -66,6 +66,7 @@
     {
       "id": "yuanxian:stele_ape_stele",
       "animation": "stele",
+      "maneuver": {"kind": "ape_step", "ticks": 14, "distance": 6, "near": 4, "far": 10, "prepare_ticks": 10, "finish_ticks": 6, "gap": 200},
       "total_ticks": 104,
       "windup_ticks": 36,
       "turn_lock_tick": 11,

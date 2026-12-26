@@ -143,6 +143,27 @@ def _clip(model, name, keys, ticks, loop=False, notes=None, table=sword.BASIC_SW
     return anim.Clip(name, ticks / 20, loop, frames, notes or {})
 
 
+def intercepts():
+    """Offsets from the equipped weapon's ready pose. Actual attacks keep their own clips."""
+    poses = {
+        "brace": {"body": (12, -5, 0), "head": (-10, 0, 0), "leg_right": (13, 0, 0),
+                  "leg_left": (-17, 0, 0), "arm_left": (-19, 7, 8)},
+        "bound": {"body": (14, 0, 0), "head": (-9, 0, 0), "leg_right": (-38, 0, 0),
+                  "leg_left": (29, 0, 0), "arm_left": (16, 0, 17)},
+        "rise": {"body": (-8, 0, -6), "head": (7, 0, 4), "leg_right": (-23, 0, 0),
+                 "leg_left": (17, 0, 0), "arm_left": (9, 0, 28)},
+        "aim": {"body": (4, 11, 0), "head": (-4, -9, 0), "arm_right": (-70, 0, -20),
+                "arm_left": (-42, 0, 0), "leg_right": (12, 0, 0), "leg_left": (-9, 0, 0)},
+        "descend": {"body": (-3, 0, 0), "arm_left": (-8, 0, 21),
+                    "leg_right": (14, 0, 0), "leg_left": (-12, 0, 0)},
+    }
+    for name, offsets in poses.items():
+        pose = {bone: {"rotation": angles} for bone, angles in offsets.items()}
+        yield anim.Clip("tactic_" + name, 1, False, [
+            anim.Key(0, {}), anim.Key(.27, pose), anim.Key(.72, pose), anim.Key(1, {}),
+        ])
+
+
 def clips(model, table=sword.BASIC_SWORD):
     moves = sword.bind(table, sword.combat_styles()[table.style_id])
     result = []

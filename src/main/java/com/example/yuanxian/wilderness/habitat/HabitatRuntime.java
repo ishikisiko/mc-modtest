@@ -61,6 +61,12 @@ public final class HabitatRuntime {
 
     public static boolean tagged(LivingEntity entity) { return entity.getPersistentData().contains(TAG); }
 
+    public static boolean tacticalPoint(Mob mob, BlockPos feet) {
+        if (!tagged(mob)) return true;
+        var c = member(mob);
+        return c != null && c.site().contains(feet.getX(), feet.getZ(), c.rules().integer("pursuit_radius"));
+    }
+
     static Context member(Mob mob) {
         if (!(mob.level() instanceof ServerLevel level) || !tagged(mob)) return null;
         var layout = layout(level);

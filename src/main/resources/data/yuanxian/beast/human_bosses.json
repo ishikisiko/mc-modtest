@@ -1,5 +1,9 @@
 {
   "schema": 1,
+  "mobility": {
+    "ground_gap": 60,
+    "air_gap": 160
+  },
   "body": {
     "width": 0.6,
     "height": 1.9,

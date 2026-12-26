@@ -105,6 +105,13 @@
       "knockback": {
         "strength": 0.25,
         "lift": 0.04
+      },
+      "maneuver": {
+        "kind": "bird_back",
+        "ticks": 8,
+        "distance": 0,
+        "height": 0.55,
+        "far": 3
       }
     }
   ]

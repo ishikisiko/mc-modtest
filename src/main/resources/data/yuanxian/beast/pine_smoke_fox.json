@@ -61,6 +61,12 @@
       "knockback": {
         "strength": 0.4,
         "lift": 0.12
+      },
+      "maneuver": {
+        "kind": "fox_feint",
+        "ticks": 12,
+        "distance": 2,
+        "width": 1
       }
     }
   ]

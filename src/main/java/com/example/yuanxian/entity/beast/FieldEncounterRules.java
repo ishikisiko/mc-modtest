@@ -17,7 +17,18 @@ public final class FieldEncounterRules {
     public record Beast(Body body, String realm, int stage, int nearWater, int nearWaterDepth, int maximumLight) {}
     public record Encounter(int checkTicks, int tideHoldTicks, int tideReturnTicks, int steleHoldTicks,
                             int maxTideBlocks, int tideWriteBatch, int bridgeWidth, float weakPointMultiplier,
-                            int steleLaunchRange) {}
+                            int steleLaunchRange, Breach breach) {}
+    public record Breach(int earliestRemaining, int latestRemaining, int hoverTicks, double minHeight,
+                         double maxHeight, double near, double far, double distance, double peak,
+                         int lockTick, int launchTick, int landTick) {
+        public Breach {
+            if (latestRemaining <= landTick || earliestRemaining < latestRemaining || hoverTicks < 1
+                    || !(minHeight > 0 && maxHeight >= minHeight && near > 0 && far >= near
+                    && distance > 0 && distance <= 32 && peak > 0 && peak <= 16)
+                    || lockTick < 0 || launchTick - lockTick < 10 || landTick <= launchTick)
+                throw new IllegalArgumentException("回潮螭截击时点或距离无效");
+        }
+    }
 
     private static final class Bundled {
         private static final FieldEncounterRules INSTANCE = load();
@@ -56,11 +67,17 @@ public final class FieldEncounterRules {
                         entry.has("maximum_light") ? integer(entry, "maximum_light", 0, 15) : 15));
             }
             var e = root.getAsJsonObject("encounter");
+            var b = e.getAsJsonObject("breach");
+            var breach = new Breach(integer(b, "earliest_remaining", 1, 600), integer(b, "latest_remaining", 1, 600),
+                    integer(b, "hover_ticks", 1, 100), b.get("min_height").getAsDouble(), b.get("max_height").getAsDouble(),
+                    b.get("near").getAsDouble(), b.get("far").getAsDouble(), b.get("distance").getAsDouble(),
+                    b.get("peak").getAsDouble(), integer(b, "lock_tick", 0, 100), integer(b, "launch_tick", 1, 100),
+                    integer(b, "land_tick", 1, 200));
             var encounter = new Encounter(integer(e, "check_ticks", 1, 60), integer(e, "tide_hold_ticks", 30, 600),
                     integer(e, "tide_return_ticks", 20, 200), integer(e, "stele_hold_ticks", 30, 600),
                     integer(e, "max_tide_blocks", 1, 12000), integer(e, "tide_write_batch", 8, 256),
                     integer(e, "bridge_width", 1, 9), e.get("weak_point_multiplier").getAsFloat(),
-                    integer(e, "stele_launch_range", 8, 48));
+                    integer(e, "stele_launch_range", 8, 48), breach);
             if (encounter.bridgeWidth() % 2 != 1 || !(encounter.weakPointMultiplier() > 1 && encounter.weakPointMultiplier() <= 2))
                 throw new IllegalArgumentException("field encounter weak point or bridge width");
             return new FieldEncounterRules(definitions, encounter);

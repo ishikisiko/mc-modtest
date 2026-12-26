@@ -25,7 +25,8 @@ public record BeastMoveDefinition(
         int weight,
         Lunge lunge,
         HitBox hit,
-        Knockback knockback) {
+        Knockback knockback,
+        BeastManeuver maneuver) {
 
     public BeastMoveDefinition {
         Objects.requireNonNull(id, "id");

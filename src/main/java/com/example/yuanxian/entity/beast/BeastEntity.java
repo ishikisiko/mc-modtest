@@ -7,6 +7,8 @@ import com.example.yuanxian.stats.StatsRules;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import com.example.yuanxian.tide.BeastTideRuntime;
 import com.example.yuanxian.wilderness.BeastBirth;
+import com.example.yuanxian.entity.tactics.MotionCue;
+import com.example.yuanxian.entity.tactics.Footwork;
 import net.minecraft.nbt.CompoundTag;
 import java.util.Arrays;
 import java.util.Collections;
@@ -89,6 +91,8 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     /** The move tick the server last ran (-1 when none), so client clips can follow it. */
     private static final EntityDataAccessor<Integer> DATA_MOVE_TICK =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DATA_MANEUVER =
+            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.LONG);
     /** A client move clip that has drifted this many ticks from the server's move tick is re-anchored. */
     static final int CLIP_RESYNC_TICKS = 2;
     /**
@@ -127,6 +131,9 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     private int staggerShowTicks;
     private boolean wasStunned;
     private BeastBirth wildernessBirth;
+    private final BeastTactics tactics = new BeastTactics(this);
+    private LivingEntity moveOpponent;
+    private boolean controlledTravel;
 
     protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
         super(entityType, level);
@@ -187,6 +194,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         builder.define(DATA_MOVE, 0);
         builder.define(DATA_STAGGERED, false);
         builder.define(DATA_MOVE_TICK, -1);
+        builder.define(DATA_MANEUVER, 0L);
     }
 
     @Override
@@ -217,6 +225,15 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tactics.save(tag);
+        var cooldowns = new CompoundTag();
+        for (int i = 0; i < readyAt.length; i++) {
+            long delay = readyAt[i] - beastTicks;
+            if (i == moveIndex) delay = Math.max(delay, definition().move(i).cooldownTicks());
+            if (delay > 0) cooldowns.putLong(definition().move(i).id().toString(), delay);
+        }
+        tag.put("MoveCooldowns", cooldowns);
+        tag.putLong("MoveGap", Math.max(0, lastMoveEnd + moveGapTicks() - beastTicks));
         if (wildernessBirth == null) return;
         CompoundTag birth = new CompoundTag();
         birth.putString("realm", wildernessBirth.realm().realmId());
@@ -231,6 +248,11 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     public void readAdditionalSaveData(CompoundTag tag) {
         // Permanent realm modifiers are restored by LivingEntity before it reads Health.
         super.readAdditionalSaveData(tag);
+        tactics.load(tag);
+        var cooldowns = tag.getCompound("MoveCooldowns");
+        for (int i = 0; i < readyAt.length; i++)
+            readyAt[i] = beastTicks + Math.max(0, cooldowns.getLong(definition().move(i).id().toString()));
+        lastMoveEnd = beastTicks + Math.max(0, tag.getLong("MoveGap")) - moveGapTicks();
         wildernessBirth = null;
         if (!tag.contains("wilderness_birth", 10)) return;
         CompoundTag birth = tag.getCompound("wilderness_birth");
@@ -387,7 +409,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
      */
     @Override
     public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
-        if (!level().isClientSide() || !isMoveShown()) {
+        if (!level().isClientSide() || !isMoveShown() && motionCue() == 0L) {
             super.lerpTo(x, y, z, yRot, xRot, steps);
             return;
         }
@@ -404,8 +426,25 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     public void aiStep() {
         if (!level().isClientSide()) {
             beastTicks++;
+            controlledTravel = false;
+            tactics.beginTick();
         }
         super.aiStep();
+    }
+
+    public long motionCue() { return entityData.get(DATA_MANEUVER); }
+    public void showMotion(MotionCue cue, int ticks, int side) {
+        entityData.set(DATA_MANEUVER, cue.pack(level().getGameTime(), ticks, side));
+    }
+    protected final void takeMovement() {
+        controlledTravel = true;
+        Footwork.halt(this);
+        setDeltaMovement(Vec3.ZERO);
+        fallDistance = 0;
+    }
+    protected final boolean manualTravel() { return !level().isClientSide() && (controlledTravel || tactics.moved()); }
+    @Override public void travel(Vec3 input) {
+        if (!manualTravel()) super.travel(input);
     }
 
     @Override
@@ -416,6 +455,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
 
         boolean stunned = CombatReactionService.isStunned(this);
         if (stunned) {
+            tactics.abort();
             if (!wasStunned) {
                 staggerShowTicks = STAGGER_SHOW_TICKS;
             }
@@ -432,13 +472,18 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         }
         entityData.set(DATA_STAGGERED, stunned || staggerShowTicks > 0);
 
+        if (!stunned) tactics.tick(target);
         if (forcedMove != NO_MOVE && !stunned) {
             int index = forcedMove;
             forcedMove = NO_MOVE;
             startMove(index);
         }
         if (moveIndex != NO_MOVE) {
-            tickMove(moveTarget(target));
+            LivingEntity aimed = moveTarget(moveOpponent);
+            if (moveOpponent != null && !aimLocked && (aimed == null || !aimed.isAlive()
+                    || aimed.level() != level() || !canAttack(aimed))) {
+                endMove(definition().chase().cancelledCooldownTicks());
+            } else tickMove(aimed);
         }
         updatePoise();
     }
@@ -450,14 +495,56 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     }
 
     public boolean isMoveRunning() {
-        return moveIndex != NO_MOVE || forcedMove != NO_MOVE;
+        return moveIndex != NO_MOVE || forcedMove != NO_MOVE || tactics.busy() || scriptMoving();
+    }
+
+    protected boolean scriptMoving() { return false; }
+    protected void stopScriptMovement() {}
+    final boolean isSiegeMove() { return moveIndex != NO_MOVE && siegeAim != null; }
+    final BeastTactics tactics() { return tactics; }
+    protected boolean tacticalPoint(Vec3 feet) { return true; }
+    protected boolean tacticalDestination(Vec3 feet) { return tacticalPoint(feet); }
+    protected boolean maneuverAllowed(BeastManeuver v, LivingEntity target) { return true; }
+    protected Vec3 maneuverAnchor(BeastManeuver v, LivingEntity target) { return null; }
+    protected void onManeuver(BeastManeuver v, LivingEntity target, int side) {}
+    protected void blockedManeuver(BeastManeuver v) {}
+    protected int maneuverInterval(BeastManeuver v, int interval) { return interval; }
+    protected boolean attackHit() { return tactics.hit(); }
+    protected boolean beforeSelection(LivingEntity target, double distance) { return false; }
+    protected void recheckTerrain() {}
+    protected final boolean moveReady(int index) {
+        return beastTicks >= readyAt[index] && beastTicks - lastMoveEnd >= moveGapTicks();
+    }
+    protected final void consumeMove(int index, int cooldown) {
+        readyAt[index] = beastTicks + cooldown;
+        lastMoveEnd = beastTicks;
+    }
+    final void abandonPreparation(int index) { consumeMove(index, definition().chase().cancelledCooldownTicks()); }
+
+    final boolean startPrepared(int index, LivingEntity target) {
+        recheckTerrain();
+        var move = definition().move(index);
+        double distance = position().subtract(target.position()).horizontalDistance();
+        if (!moveReady(index) || !move.useRange().contains(distance)
+                || !canLaunchMove() && !preparedInAir(move) || !moveEligible(move, target)
+                || !hasLineOfSight(target) || !canAttack(target)) return false;
+        startMove(index);
+        return true;
+    }
+
+    protected boolean preparedInAir(BeastMoveDefinition move) { return false; }
+
+    public final void stopForScript() {
+        cancelCurrentMove(definition().chase().cancelledCooldownTicks());
+        stopScriptMovement();
+        showMotion(MotionCue.NONE, 0, 0);
+        getNavigation().stop();
     }
 
     /** 取物器暂停战斗时清理当前招式；正式出生身体不接受此操作。 */
     public void cancelTestMove() {
         if (!level().isClientSide() && getPersistentData().contains(com.example.yuanxian.item.TestUnitRuntime.TAG)) {
-            forcedMove = NO_MOVE;
-            if (moveIndex != NO_MOVE) endMove(definition().chase().cancelledCooldownTicks());
+            stopForScript();
         }
     }
 
@@ -510,19 +597,26 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     }
 
     public boolean tryStartMove(LivingEntity target) {
-        if (isMoveRunning() || !canLaunchMove() || CombatReactionService.isStaggered(this)
+        if (isMoveRunning() || CombatReactionService.isStaggered(this)
                 || !getSensing().hasLineOfSight(target)) {
             return false;
         }
+        tactics.observe(target);
+        if (tactics.approach(target)) return true;
+        if (!canLaunchMove()) return false;
         BeastDefinition definition = definition();
         double distance = BeastGeometry.horizontalDistance(getX(), getZ(), target.getX(), target.getZ());
+        if (beforeSelection(target, distance)) return true;
         int index = BeastMoveSelector.select(
                 definition.moves(), distance, beastTicks, eligibleReadyAt(target, distance), lastMoveEnd,
                 moveGapTicks(), random::nextInt);
         if (index == BeastMoveSelector.NONE) {
             return false;
         }
-        startMove(index);
+        if (!tactics.before(index, target)) {
+            if (!tactics.original(index, target, distance)) return false;
+            startMove(index);
+        }
         return true;
     }
 
@@ -535,6 +629,8 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         if (index.isEmpty()) {
             return false;
         }
+        tactics.abort();
+        stopScriptMovement();
         if (moveIndex != NO_MOVE) {
             clearMove();
         }
@@ -606,11 +702,14 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     protected void onMoveTick(BeastMoveDefinition move, int tick) {}
     protected void onMoveFinished(BeastMoveDefinition move) {}
     protected void cancelCurrentMove(int cooldown) {
+        tactics.abort();
         forcedMove = NO_MOVE;
         if (moveIndex != NO_MOVE) endMove(cooldown);
     }
 
     private void startMove(int index) {
+        tactics.started();
+        moveOpponent = liveTarget();
         siegeAim = null;
         staggerShowTicks = 0;
         entityData.set(DATA_STAGGERED, false);
@@ -641,6 +740,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         }
         if (move.locksAt(moveTick)) {
             lockAim(move, target);
+            tactics.locked();
         }
         if (aimLocked) {
             faceYaw(lockedYaw);
@@ -654,13 +754,15 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
             com.example.yuanxian.tide.BeastTideRuntime.impact(this, move, impactYaw(move));
             strike(move, target);
         }
+        if (moveIndex == NO_MOVE) return;
+        if (moveTick == move.activeTicks().last() + 1) tactics.recovery(move, target);
         if (moveTick + 1 >= move.totalTicks()) {
             endMove(move.cooldownTicks());
         }
         }
     }
 
-    private void faceYaw(float yaw) {
+    final void faceYaw(float yaw) {
         setYRot(yaw);
         setYBodyRot(yaw);
         setYHeadRot(yaw);
@@ -760,6 +862,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         if (!hurt) {
             return false;
         }
+        if (victim.getHealth() < health) tactics.landedHit();
         if (!CombatReactionService.steady(victim, source)) knockBack(victim, knockback, yaw, before);
         EnchantmentHelper.doPostAttackEffects(serverLevel, victim, source);
         setLastHurtMob(victim);
@@ -789,12 +892,15 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     private void endMove(int cooldownTicks) {
         debug("end {} at move tick {}, cooldown {}", definition().move(moveIndex).id(), moveTick, cooldownTicks);
         onMoveFinished(definition().move(moveIndex));
+        tactics.finished(definition().move(moveIndex));
         readyAt[moveIndex] = beastTicks + cooldownTicks;
         lastMoveEnd = beastTicks;
         clearMove();
     }
 
     private void clearMove() {
+        moveOpponent = null;
+        siegeAim = null;
         moveIndex = NO_MOVE;
         moveTick = -1;
         aimLocked = false;
@@ -870,6 +976,8 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     public void die(DamageSource source) {
         super.die(source);
         if (!level().isClientSide()) {
+            tactics.abort();
+            stopScriptMovement();
             forcedMove = NO_MOVE;
             if (moveIndex != NO_MOVE) {
                 clearMove();

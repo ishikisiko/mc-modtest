@@ -3,7 +3,6 @@ package com.example.yuanxian.entity.beast;
 import com.example.yuanxian.wilderness.ExpeditionRules;
 import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
-import com.example.yuanxian.combat.runtime.CombatStepService;
 import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.stats.DamageType;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
@@ -25,7 +24,9 @@ import net.minecraft.world.phys.*;
 /** Bounded ordinary attacks. All damage still enters StatsRuntime and vanilla hurt once. */
 public abstract class RosterBeastEntity extends BeastEntity {
     private Vec3 anchor;
-    private long lastSeen,nextRetreat;
+    private long lastSeen;
+    private boolean turned;
+    private boolean retreated;
     private final List<Bolt> bolts=new ArrayList<>();
     private final List<Field> fields=new ArrayList<>();
     protected RosterBeastEntity(EntityType<? extends BeastEntity> type,Level level){super(type,level);xpReward=ExpeditionRules.get().mob(beastId().getPath()).get("experience").getAsInt();refreshDimensions();}
@@ -37,6 +38,46 @@ public abstract class RosterBeastEntity extends BeastEntity {
     private boolean fungus(){return beastId().getPath().equals("lantern_sporeling");}
     private boolean lizard(){return beastId().getPath().equals("redplate_lizard");}
     @Override protected void registerGoals(){super.registerGoals();goalSelector.addGoal(1,new SpacingGoal());}
+    @Override protected boolean maneuverAllowed(BeastManeuver v, LivingEntity target) {
+        if (v.kind() == BeastManeuver.Kind.ARMOR_TURN) return !turned;
+        if (caster() || bird()) return !retreated;
+        return true;
+    }
+    @Override protected int maneuverInterval(BeastManeuver v, int interval) {
+        return caster() || bird() ? rules().ticks("retreat_interval") : interval;
+    }
+    @Override protected void onManeuver(BeastManeuver v, LivingEntity target, int side) {
+        if (lizard()) turned = true;
+        if (caster() || bird()) retreated = true;
+    }
+    @Override protected boolean prefersMove(BeastMoveDefinition move, LivingEntity target) {
+        if (lizard() && turned) return move.animation().equals("tail_sweep");
+        if (bird() && retreated) return move.animation().equals(distanceToSqr(target) <
+                Math.pow(definition().move(0).useRange().maximum(), 2) ? "peck" : "feathers");
+        return false;
+    }
+    @Override protected void onMoveFinished(BeastMoveDefinition move) {
+        turned = false;
+        retreated = false;
+    }
+    @Override protected Vec3 maneuverAnchor(BeastManeuver v, LivingEntity target) {
+        if (!fungus() || fields.isEmpty()) return null;
+        var field = fields.stream().min(Comparator.comparingDouble(f -> f.pos.distanceToSqr(position()))).orElseThrow();
+        double radius = rules().number("field_radius");
+        if (position().distanceToSqr(field.pos) > Math.pow(radius + v.distance(), 2)) return null;
+        Vec3 direction = com.example.yuanxian.entity.tactics.Footwork.direction(field.pos, target.position());
+        return field.pos.add(direction.scale(radius));
+    }
+    @Override protected boolean chase(LivingEntity target) {
+        if (fungus() && !fields.isEmpty()) {
+            var move = definition().moves().stream().filter(m -> m.maneuver() != null).findFirst().orElse(null);
+            if (move != null && maneuverAnchor(move.maneuver(), target) != null) {
+                getNavigation().stop();
+                return true;
+            }
+        }
+        return super.chase(target);
+    }
     @Override protected boolean isVictim(LivingEntity e,LivingEntity target){return super.isVictim(e,target)&&CombatActors.mayHarm(this,e)&&hasLineOfSight(e);}
     @Override protected void customServerAiStep(){
         long now=level().getGameTime();var t=getTarget();
@@ -115,10 +156,8 @@ public abstract class RosterBeastEntity extends BeastEntity {
         public void tick(){var t=getTarget();if(t==null||CombatReactionService.isStaggered(RosterBeastEntity.this))return;
             long now=level().getGameTime();if(now%rules().ticks("decision_ticks")!=0)return;
             getLookControl().setLookAt(t,30,30);
-            if(distanceToSqr(t)<9&&now>=nextRetreat){Vec3 away=position().subtract(t.position()).multiply(1,0,1).normalize();double d=CombatStepService.safeDistance(RosterBeastEntity.this,away,rules().number("retreat_distance"),1);
-                if(d>0){Vec3 p=position().add(away.scale(d));getNavigation().moveTo(p.x,p.y,p.z,1.1);if(bird()&&onGround()){setDeltaMovement(away.scale(.2).add(0,.18,0));hasImpulse=true;}}
-                nextRetreat=now+rules().ticks("retreat_interval");
-            }else if(!tryStartMove(t)&&distanceToSqr(t)>81)getNavigation().moveTo(t,1.0);
+            if (!tryStartMove(t) && distanceToSqr(t) > 81 && tactics().mayChase(t))
+                getNavigation().moveTo(t,1.0);
         }
     }
     private static final class Bolt{Vec3 pos;final Vec3 velocity;final double damage;final long action;int age;Bolt(Vec3 p,Vec3 v,double d,long action){pos=p;velocity=v;damage=d;this.action=action;}}

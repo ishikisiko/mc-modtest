@@ -6,6 +6,7 @@ import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.entity.beast.*;
+import com.example.yuanxian.entity.tactics.Footwork;
 import com.example.yuanxian.entity.npc.CultivatorEntity;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import java.util.*;
@@ -29,6 +30,10 @@ public final class UndeadEntity extends BeastEntity {
     private final List<Field> fields = new ArrayList<>();
     private final List<Wave> waves = new ArrayList<>();
     private final Set<UUID> projectiles = new HashSet<>();
+    private final Set<UUID> volley = new HashSet<>();
+    private boolean volleyHit;
+    private int volleySize;
+    private Field screenedBy;
     public UndeadEntity(EntityType<? extends UndeadEntity> type, Level level) {
         super(type, level);
         xpReward = rules().ticks("experience");
@@ -50,6 +55,75 @@ public final class UndeadEntity extends BeastEntity {
         goalSelector.addGoal(1, new ArcherStance());
     }
     @Override protected void strike(BeastMoveDefinition move, LivingEntity target) { /* event ticks below own each individual hit */ }
+    @Override protected boolean prefersMove(BeastMoveDefinition move, LivingEntity target) {
+        return variant().archer() && move.animation().equals("bow_sweep");
+    }
+
+    @Override protected boolean maneuverAllowed(BeastManeuver v, LivingEntity target) {
+        if (variant().archer() && v.kind().timing() != BeastManeuver.Timing.RECOVERY
+                && position().subtract(target.position()).horizontalDistance() <= definition().move(1).useRange().maximum())
+            return false;
+        return switch (v.kind()) {
+            case ARC_SIDE -> !arcClear(position(), target);
+            case BURST_SIDE -> volleySize > 0 && volley.size() == volleySize && !volleyHit
+                    && volley.stream().noneMatch(id -> ((ServerLevel)level()).getEntity(id) != null);
+            case GU_SIDE -> screening(target) != null;
+            default -> true;
+        };
+    }
+
+    private boolean arcClear(Vec3 from, LivingEntity target) {
+        Vec3 start = from.add(0, getEyeHeight() - rules().number("muzzle_drop"), 0);
+        Vec3 aim = target.position().add(0, rules().number("ground_aim_height"), 0);
+        double duration = Math.max(1, aim.subtract(start).horizontalDistance() / rules().number("arc_speed"));
+        Vec3 velocity = aim.subtract(start).scale(1 / duration).add(0, rules().number("projectile_gravity") * duration / 2, 0);
+        for (int tick = 0; tick < Math.min(duration, 4); tick++) {
+            Vec3 next = start.add(velocity);
+            if (!com.example.yuanxian.combat.runtime.CombatTargetLock.clear(this, start, next)) return false;
+            start = next;
+            velocity = velocity.add(0, -rules().number("projectile_gravity"), 0);
+        }
+        return true;
+    }
+
+    @Override protected boolean tacticalDestination(Vec3 point) {
+        return !variant().archer() || getTarget() == null || !variant().action("shot").projectile().equals("arc")
+                || arcClear(point, getTarget());
+    }
+
+    private Field screening(LivingEntity target) {
+        double radius = rules().number("field_radius");
+        return fields.stream().filter(f -> f != screenedBy && f.kind.equals("gu")
+                && new AABB(f.point, f.point).inflate(radius).clip(position(), target.position()).isPresent())
+                .findFirst().orElse(null);
+    }
+
+    @Override protected Vec3 maneuverAnchor(BeastManeuver v, LivingEntity target) {
+        Vec3 side = Footwork.left(Footwork.direction(position(), target.position())).scale(v.distance());
+        Vec3 best = null;
+        double bestRange = 0;
+        var field = screening(target);
+        for (int sign : new int[]{1, -1}) {
+            Vec3 candidate = position().add(side.scale(sign));
+            if (!Footwork.clear(this, position(), candidate, Footwork.Medium.GROUND)) continue;
+            if (field != null && candidate.distanceToSqr(field.point) <= position().distanceToSqr(field.point)) continue;
+            Vec3 eye = candidate.add(0, getEyeHeight(), 0);
+            Vec3 aim = target.getBoundingBox().getCenter();
+            Vec3 cross = Footwork.left(Footwork.direction(eye, aim));
+            double range = 0;
+            for (int edge = -1; edge <= 1; edge++) {
+                Vec3 end = aim.add(cross.scale(edge * target.getBbWidth()));
+                if (com.example.yuanxian.combat.runtime.CombatTargetLock.clear(this, eye, end)) range++;
+            }
+            if (range > bestRange) { bestRange = range; best = candidate; }
+        }
+        return best;
+    }
+
+    @Override protected void onManeuver(BeastManeuver v, LivingEntity target, int side) {
+        if (v.kind() == BeastManeuver.Kind.GU_SIDE) screenedBy = screening(target);
+        if (v.kind() == BeastManeuver.Kind.BURST_SIDE) volley.clear();
+    }
     @Override protected void onMoveTick(BeastMoveDefinition move, int tick) {
         var action = variant().action(move.animation());
         if (action.strikesAt(tick)) {
@@ -110,13 +184,26 @@ public final class UndeadEntity extends BeastEntity {
             var arrow = new UndeadArrowEntity(UndeadEntities.ARROW.get(), level);
             arrow.prepare(this, action, move.damageMultiplier());
             arrow.setPos(start); arrow.setDeltaMovement(velocity.yRot((float)Math.toRadians(degrees)));
-            if (level.addFreshEntity(arrow)) projectiles.add(arrow.getUUID());
+            if (level.addFreshEntity(arrow)) {
+                projectiles.add(arrow.getUUID());
+                if (action.projectile().equals("burst")) {
+                    if (runningMoveTick() == action.strikes().getFirst()) {
+                        volley.clear();
+                        volleyHit = false;
+                        volleySize = action.strikes().size();
+                    }
+                    if (volley.size() < volleySize) volley.add(arrow.getUUID());
+                }
+            }
         }
         playSound(SoundEvents.SKELETON_SHOOT, (float)rules().number("shoot_volume"), (float)rules().number("shoot_pitch"));
     }
     public boolean arrowHit(LivingEntity victim, UndeadArrowEntity arrow, double multiplier) {
         if (!mayHit(victim)) return false;
-        return StatsRuntime.hurt(this, victim, damageSources().arrow(arrow,this), StatsRuntime.outgoing(this,getAttributeValue(Attributes.ATTACK_DAMAGE),multiplier));
+        boolean accepted = StatsRuntime.hurt(this, victim, damageSources().arrow(arrow,this),
+                StatsRuntime.outgoing(this,getAttributeValue(Attributes.ATTACK_DAMAGE),multiplier));
+        if (accepted && volley.contains(arrow.getUUID())) volleyHit = true;
+        return accepted;
     }
     public void arrowImpact(UndeadRules.Action action, Vec3 point, Set<UUID> alreadyHit) {
         String kind = action.projectile();

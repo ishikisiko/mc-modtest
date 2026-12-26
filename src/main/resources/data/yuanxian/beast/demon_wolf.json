@@ -51,6 +51,7 @@
     {
       "id": "yuanxian:demon_wolf_pounce",
       "animation": "pounce",
+      "maneuver": {"kind": "pack", "ticks": 10, "distance": 2.5},
       "total_ticks": 50,
       "windup_ticks": 18,
       "turn_lock_tick": 13,

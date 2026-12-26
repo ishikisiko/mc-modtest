@@ -61,6 +61,17 @@
       "knockback": {
         "strength": 0.61,
         "lift": 0.15
+      },
+      "maneuver": {
+        "kind": "vulture_arc",
+        "ticks": 12,
+        "distance": 6,
+        "height": 0.75,
+        "width": 4.5,
+        "prepare_ticks": 7,
+        "finish_ticks": 21,
+        "near": 3,
+        "far": 5
       }
     }
   ]

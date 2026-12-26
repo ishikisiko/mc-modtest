@@ -14,6 +14,7 @@ import com.example.yuanxian.entity.tactics.ApproachSlots;
 import com.example.yuanxian.entity.tactics.CombatRoute;
 import com.example.yuanxian.entity.tactics.Footwork;
 import com.example.yuanxian.entity.tactics.Footwork.Medium;
+import com.example.yuanxian.entity.tactics.MotionCue;
 import com.example.yuanxian.entity.tactics.TacticalRules;
 import com.example.yuanxian.entity.tactics.TargetTrail;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
@@ -108,6 +109,7 @@ final class NpcIntercept {
             held = npc.getMainHandItem().getItem();
             remaining = flight.prepare();
             stage = Stage.PREPARE;
+            npc.showMotion(MotionCue.BRACE, remaining);
             Footwork.halt(npc);
             Footwork.face(npc, seen);
             return true;
@@ -208,6 +210,7 @@ final class NpcIntercept {
             }
             restoreLanding(flight.gap());
             stage = Stage.ASCEND;
+            npc.showMotion(flight.leap() ? MotionCue.BOUND : MotionCue.RISE, route.size());
             NpcCombatRuntime.checkpoint(npc);
         }
         if (stage == Stage.ASCEND) {
@@ -271,6 +274,9 @@ final class NpcIntercept {
         remaining = Math.max(0, TacticalRules.get().airWarning() - windup);
         slots.lockRush();
         stage = Stage.AIM;
+        Footwork.face(npc, npc.position().add(lockedDirection));
+        npc.setXRot(CombatAim.pitch(lockedDirection));
+        npc.showMotion(MotionCue.AIM, remaining + windup);
         return true;
     }
 
@@ -306,6 +312,7 @@ final class NpcIntercept {
         route = null;
         slots.release();
         int duration = flight == null ? 0 : flight.descend();
+        npc.showMotion(MotionCue.DESCEND, duration);
         if (duration == 0) return;
         Vec3 floor = Footwork.surface(npc, npc.position(), .05, flight.climb() + TacticalRules.get().footingDepth());
         if (floor != null && Footwork.fits(npc, floor, Medium.GROUND))
@@ -337,10 +344,12 @@ final class NpcIntercept {
         slots.release();
         remaining = flight == null ? TacticalRules.get().turnTicks() : flight.land();
         stage = Stage.LAND;
+        npc.showMotion(MotionCue.BRACE, remaining);
         NpcCombatRuntime.checkpoint(npc);
     }
 
     private void reset() {
+        if (stage != Stage.IDLE) npc.showMotion(MotionCue.NONE, 0);
         stage = Stage.IDLE;
         targetId = null;
         lockedDirection = null;

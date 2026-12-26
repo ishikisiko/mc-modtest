@@ -66,6 +66,7 @@
     {
       "id": "yuanxian:thunder_tiger_pounce",
       "animation": "pounce",
+      "maneuver": {"kind": "tiger_bound", "ticks": 12, "distance": 5, "height": 1.7, "near": 8, "far": 15},
       "total_ticks": 70,
       "windup_ticks": 28,
       "turn_lock_tick": 18,

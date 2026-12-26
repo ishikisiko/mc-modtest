@@ -30,6 +30,7 @@ def generate():
         if key not in groups:
             tables = (poses.BASIC_SPEAR, poses.BASIC_FIST, *poses.PROJECTED_TABLES)
             clips = [clip for table in tables for clip in combat.clips(model, table)]
+            clips.extend(combat.intercepts())
             groups[key] = {'looks': [], 'animation': anim.clips_json(model.id, clips)}
         groups[key]['looks'].append(definition.LOOK)
     for entity, groups in families.items():

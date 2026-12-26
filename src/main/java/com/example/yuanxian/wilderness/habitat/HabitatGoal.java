@@ -24,7 +24,11 @@ final class HabitatGoal extends Goal {
         if (retreat) {
             if (mob instanceof com.example.yuanxian.entity.npc.NpcEntity npc && npc.getTarget()!=null)
                 com.example.yuanxian.entity.npc.NpcCombatRuntime.disengage(npc);
-            else mob.setTarget(null);
+            else {
+                if (mob instanceof com.example.yuanxian.entity.beast.BeastEntity beast && beast.isMoveRunning())
+                    beast.stopForScript();
+                mob.setTarget(null);
+            }
         }
         if(now<nextMove)return;nextMove=now+c.rules().integer("navigation_interval_ticks");
         boolean guard = c.guard() || (c.kind().nightHunt() && !mob.level().isNight());

@@ -36,6 +36,7 @@ def combat_move(row, maximum):
         'hit': {'forward': [0, row['reach']], 'half_width': radius,
                 'height': [round(height - radius, 5), round(height + radius, 5)]},
         'knockback': dict(zip(('strength', 'lift'), row['push'], strict=True)),
+        **({'maneuver': row['maneuver']} if 'maneuver' in row else {}),
     }
 
 

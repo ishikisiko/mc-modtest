@@ -69,6 +69,17 @@ public final class LanternCarrierEntity extends FoldedRidgeBeast {
                 && move.hit().high() + getY() >= target.getY();
     }
 
+    @Override protected boolean tacticalPoint(net.minecraft.world.phys.Vec3 point) {
+        if (post == null) return true;
+        double radius = getAttributeValue(Attributes.FOLLOW_RANGE);
+        return post.distToCenterSqr(point.x, point.y, point.z) <= radius * radius
+                && ridge((ServerLevel)level()).filter(s -> inInterlayer(s, BlockPos.containing(point))).isPresent();
+    }
+
+    @Override protected net.minecraft.world.phys.Vec3 maneuverAnchor(BeastManeuver v, LivingEntity target) {
+        return post == null ? target.position() : net.minecraft.world.phys.Vec3.atBottomCenterOf(post);
+    }
+
     @Override
     protected void playWindupSound(BeastMoveDefinition move) {
         playSound(SoundEvents.ROOTED_DIRT_BREAK, .9F, .68F);

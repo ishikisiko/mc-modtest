@@ -514,7 +514,12 @@
           },
           "effect": "sand",
           "name": "扬沙扫臂",
-          "counter": "退到扇面之外；不会致盲或持续挡住画面。"
+          "counter": "退到扇面之外；不会致盲或持续挡住画面。",
+          "maneuver": {
+            "kind": "sand_follow",
+            "ticks": 8,
+            "distance": 1
+          }
         }
       ]
     },
@@ -598,7 +603,12 @@
           },
           "projectile": "spread",
           "name": "三矢横封",
-          "counter": "三支箭一次散射，从箭间空隙通过。"
+          "counter": "三支箭一次散射，从箭间空隙通过。",
+          "maneuver": {
+            "kind": "fan_side",
+            "ticks": 12,
+            "distance": 2
+          }
         },
         {
           "animation": "bow_sweep",
@@ -766,7 +776,12 @@
           },
           "effect": "push",
           "name": "合臂拍潮",
-          "counter": "侧移避开直行潮浪，注意岸边站位。"
+          "counter": "侧移避开直行潮浪，注意岸边站位。",
+          "maneuver": {
+            "kind": "tide_side",
+            "ticks": 10,
+            "distance": 1.5
+          }
         }
       ]
     },
@@ -850,7 +865,13 @@
           },
           "projectile": "tide",
           "name": "卷潮落箭",
-          "counter": "箭落点产生一次环浪，离开落点。"
+          "counter": "箭落点产生一次环浪，离开落点。",
+          "maneuver": {
+            "kind": "tide_back",
+            "ticks": 10,
+            "distance": 1.5,
+            "far": 6
+          }
         },
         {
           "animation": "bow_sweep",
@@ -1018,7 +1039,13 @@
           },
           "effect": "poison",
           "name": "蛊囊吐瘴",
-          "counter": "后退离开短程扇面，吐完后有收招。"
+          "counter": "后退离开短程扇面，吐完后有收招。",
+          "maneuver": {
+            "kind": "miasma_back",
+            "ticks": 8,
+            "distance": 1,
+            "far": 2.5
+          }
         }
       ]
     },
@@ -1102,7 +1129,12 @@
           },
           "projectile": "gu",
           "name": "钉蛊落箭",
-          "counter": "射地留下一片短时蛊区，换到干净地面。"
+          "counter": "射地留下一片短时蛊区，换到干净地面。",
+          "maneuver": {
+            "kind": "gu_side",
+            "ticks": 12,
+            "distance": 2
+          }
         },
         {
           "animation": "bow_sweep",
@@ -1270,7 +1302,12 @@
           },
           "effect": "grasp",
           "name": "锁向滑扑",
-          "counter": "锁向后横移，滑空撑地时反击。"
+          "counter": "锁向后横移，滑空撑地时反击。",
+          "maneuver": {
+            "kind": "ice_slide",
+            "ticks": 10,
+            "distance": 1.5
+          }
         }
       ]
     },
@@ -1523,7 +1560,12 @@
           },
           "effect": "grasp",
           "name": "伏地扫踝",
-          "counter": "退开低位长抓，伏地起身时反击。"
+          "counter": "退开低位长抓，伏地起身时反击。",
+          "maneuver": {
+            "kind": "ankle_step",
+            "ticks": 8,
+            "distance": 0.8
+          }
         }
       ]
     },
@@ -1607,7 +1649,12 @@
           },
           "projectile": "arc",
           "name": "荒林曲射",
-          "counter": "箭以弧线落到事先确定的位置，离开落点。"
+          "counter": "箭以弧线落到事先确定的位置，离开落点。",
+          "maneuver": {
+            "kind": "arc_side",
+            "ticks": 10,
+            "distance": 1.5
+          }
         },
         {
           "animation": "bow_sweep",
@@ -1775,7 +1822,12 @@
           },
           "effect": "push",
           "name": "踏步震掌",
-          "counter": "避开窄气浪，从侧面接近。"
+          "counter": "避开窄气浪，从侧面接近。",
+          "maneuver": {
+            "kind": "palm_side",
+            "ticks": 10,
+            "distance": 1.2
+          }
         }
       ]
     },
@@ -1859,7 +1911,12 @@
           },
           "projectile": "piercing",
           "name": "穿岚贯射",
-          "counter": "蓄势长、弹道窄，可贯穿实体，利用横移与墙体。"
+          "counter": "蓄势长、弹道窄，可贯穿实体，利用横移与墙体。",
+          "maneuver": {
+            "kind": "pierce_side",
+            "ticks": 12,
+            "distance": 2
+          }
         },
         {
           "animation": "bow_sweep",
@@ -2027,7 +2084,12 @@
           },
           "effect": "leech",
           "name": "蓄血重攫",
-          "counter": "蓄势明显，躲开重抓，避免让它靠命中回血。"
+          "counter": "蓄势明显，躲开重抓，避免让它靠命中回血。",
+          "maneuver": {
+            "kind": "grasp_follow",
+            "ticks": 10,
+            "distance": 1.2
+          }
         }
       ]
     },
@@ -2278,7 +2340,12 @@
             "lift": 0.03
           },
           "name": "旧兵横扫",
-          "counter": "注意兵器扩大后的触及范围，收招时接近。"
+          "counter": "注意兵器扩大后的触及范围，收招时接近。",
+          "maneuver": {
+            "kind": "corpse_flank",
+            "ticks": 12,
+            "distance": 2
+          }
         }
       ]
     },
@@ -2364,7 +2431,12 @@
           },
           "projectile": "burst",
           "name": "整弓三连",
-          "counter": "三箭短促点射，连续横移，射完整弓时逼近。"
+          "counter": "三箭短促点射，连续横移，射完整弓时逼近。",
+          "maneuver": {
+            "kind": "burst_side",
+            "ticks": 12,
+            "distance": 2
+          }
         },
         {
           "animation": "bow_sweep",

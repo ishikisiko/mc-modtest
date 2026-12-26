@@ -112,6 +112,6 @@ final class BeastMoveLogicTest {
                 move.id(), move.animation(), move.totalTicks(), move.windupTicks(), move.turnLockTick(),
                 move.activeTicks(), move.immuneTicks(), move.damageMultiplier(), move.maximumTargets(),
                 new BeastMoveDefinition.UseRange(minimum, maximum), move.cooldownTicks(), move.weight(),
-                move.lunge(), move.hit(), move.knockback());
+                move.lunge(), move.hit(), move.knockback(), move.maneuver());
     }
 }

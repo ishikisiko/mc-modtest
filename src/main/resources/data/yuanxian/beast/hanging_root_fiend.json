@@ -61,6 +61,11 @@
       "knockback": {
         "strength": 0.55,
         "lift": 0.2
+      },
+      "maneuver": {
+        "kind": "cliff_climb",
+        "ticks": 16,
+        "distance": 3
       }
     }
   ]

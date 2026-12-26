@@ -17,7 +17,7 @@ final class BeastBodyRotationControl extends BodyRotationControl {
 
     @Override
     public void clientTick() {
-        if (beast.isMoveShown()) {
+        if (beast.isMoveShown() || beast.motionCue() != 0) {
             float yaw = beast.getYRot();
             beast.setYBodyRot(yaw);
             beast.setYHeadRot(yaw);

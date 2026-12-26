@@ -105,6 +105,13 @@
       "knockback": {
         "strength": 0.25,
         "lift": 0.04
+      },
+      "maneuver": {
+        "kind": "badger_charge",
+        "ticks": 8,
+        "distance": 1.5,
+        "near": 4.5,
+        "far": 8
       }
     }
   ]

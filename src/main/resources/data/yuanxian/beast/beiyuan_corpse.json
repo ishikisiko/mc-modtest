@@ -105,7 +105,12 @@
       "immune_ticks": [
         0,
         0
-      ]
+      ],
+      "maneuver": {
+        "kind": "ice_slide",
+        "ticks": 10,
+        "distance": 1.5
+      }
     }
   ]
 }

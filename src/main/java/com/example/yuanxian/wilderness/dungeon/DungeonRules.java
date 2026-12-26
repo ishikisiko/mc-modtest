@@ -26,12 +26,14 @@ public final class DungeonRules {
     public record Placement(int setsPerRegion, int skirt, int buffer, int preferredDistance, int minimumDistance,
                             int samples, int grid, int maximumRelief, int preferredRelief,
                             int entranceRelief, int foundation) {}
-    public record Pagoda(int period, List<Integer> cast, int dash, int dashPeriod, double dashSpeed,
+    public record Pagoda(int period, List<Integer> cast, int dash, int dashPeriod, int dashWarning, double dashSpeed,
                          int returnDelay, int pause, double reach,
                          double arc, double width, double echoRadius) {}
     public record Tomb(int period, int warning, int charge, double chargeSpeed, double chargeReach,
+                       int shiftTicks, double shiftDistance, double lineWidth,
                        int stun, double shockRadius, double guardRatio) {}
     public record Fort(List<Integer> calls, int guard, int period, int strikeDelay, int strikes,
+                       int shiftTicks, double shiftDistance,
                        double reach, double arc, double guardRatio) {}
     public record Combat(int warning, int wavePause, int retreat, int spawnDistance, int roomLimit,
                          int siteLimit, int activeRooms, int partyLimit, int partyTimeout, int inviteTicks, double inviteRange,
@@ -254,6 +256,16 @@ public final class DungeonRules {
                 .create().fromJson(raw, Catalog.class);
         placement = catalog.placement();
         combat = catalog.combat();
+        var pagoda = combat.pagoda();
+        var tomb = combat.tomb();
+        var fort = combat.fort();
+        if (pagoda.dashWarning() < 1 || pagoda.dashWarning() >= pagoda.dashPeriod() / 2
+                || pagoda.dashWarning() + 2 * pagoda.dash() + pagoda.pause() >= pagoda.dashPeriod()
+                || tomb.shiftTicks() <= 0 || tomb.shiftTicks() + tomb.warning() + tomb.charge() + tomb.stun() >= tomb.period()
+                || !(tomb.lineWidth() > 0 && tomb.shiftDistance() > 0) || fort.shiftTicks() <= 0
+                || fort.shiftTicks() + fort.guard() + fort.strikes() * fort.strikeDelay() >= fort.period()
+                || !(fort.shiftDistance() > 0))
+            throw new IllegalArgumentException("古迹首领的换位与原招时钟冲突");
         forms = List.copyOf(catalog.forms());
         if (catalog.schema() != 3 || !catalog.componentsSha256().equals(ArchitectureCatalog.get().family("dungeon").get("source_sha256").getAsString())
                 || !forms.stream().map(Form::id).toList().equals(List.of("pagoda","tomb","fort"))

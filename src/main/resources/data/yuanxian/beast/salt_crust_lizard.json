@@ -61,6 +61,11 @@
       "knockback": {
         "strength": 0.45,
         "lift": 0.11
+      },
+      "maneuver": {
+        "kind": "sand_slide",
+        "ticks": 7,
+        "distance": 1.8
       }
     }
   ]

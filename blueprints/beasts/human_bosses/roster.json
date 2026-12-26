@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "mobility": {"ground_gap": 60, "air_gap": 160},
   "body": {
     "width": 0.6, "height": 1.9, "eye_height": 1.67, "shadow": 0.34,
     "tracking": 10, "observers": 32, "check_ticks": 10, "max_targets": 6
@@ -42,6 +43,7 @@
       "moves": [
         {
           "id": "lingering_cut", "name": "留锋斩",
+          "maneuver": {"kind": "cut_side", "ticks": 8, "distance": 1.8, "near": 3},
           "cues": ["draw", null, "cut", null, "return", null],
           "ticks": 53, "beats": [9, 12, 21, 33, 37], "active": [12, 36], "poise": [12, 21],
           "use": [0.7, 4.25], "cooldown": 69, "weight": 7,
@@ -57,6 +59,7 @@
         },
         {
           "id": "swallow_return", "name": "燕返",
+          "maneuver": {"kind": "swallow_back", "ticks": 14, "distance": 0, "far": 2, "angle": 35},
           "cues": ["draw", null, "moon", null, null],
           "ticks": 47, "beats": [10, 16, 32, 36], "active": [16, 32], "poise": [15, 19],
           "use": [0, 3.8], "cooldown": 60, "weight": 4,
@@ -65,6 +68,7 @@
         },
         {
           "id": "star_swords", "name": "悬星剑",
+          "maneuver": {"kind": "star_rise", "ticks": 12, "distance": 0, "height": 3, "near": 3, "far": 7, "prepare_ticks": 10, "finish_ticks": 14},
           "cues": ["draw", null, "star_1", "star_2", "star_3"],
           "ticks": 59, "beats": [11, 19, 27, 35], "active": [19, 50], "poise": [18, 20],
           "use": [1.55, 5.95], "cooldown": 78, "weight": 5,
@@ -81,6 +85,7 @@
       "moves": [
         {
           "id": "triple_break", "name": "三叠崩拳",
+          "maneuver": {"kind": "elbow", "ticks": 1, "distance": 0},
           "cues": ["brace", null, "jab", "jab", "gather", "strike", null],
           "ticks": 70, "beats": [6, 11, 20, 31, 41, 54], "active": [11, 54], "poise": [38, 43],
           "use": [0, 3.6], "cooldown": 52, "weight": 8,
@@ -89,6 +94,7 @@
         },
         {
           "id": "shoulder_rush", "name": "铁山靠",
+          "maneuver": {"kind": "shoulder", "ticks": 8, "distance": 1},
           "cues": ["brace", null, "shoulder", null, null],
           "ticks": 45, "beats": [9, 13, 23, 30], "active": [13, 23], "poise": [12, 23],
           "use": [1.7, 4.9], "cooldown": 44, "weight": 6,
@@ -104,6 +110,7 @@
         },
         {
           "id": "sky_punch", "name": "托天拳",
+          "maneuver": {"kind": "uppercut", "ticks": 14, "distance": 0, "height": 1.25, "near": 1.5, "far": 4, "prepare_ticks": 8},
           "cues": ["brace", null, "strike", null],
           "ticks": 52, "beats": [11, 17, 33], "active": [13, 33], "poise": [13, 19],
           "use": [0, 4.1], "cooldown": 49, "weight": 4,
@@ -121,6 +128,7 @@
       "moves": [
         {
           "id": "fire_lotus", "name": "火莲散",
+          "maneuver": {"kind": "lotus_back", "ticks": 8, "distance": 2, "far": 3},
           "cues": ["prepare", null, null, null, "blossom", null],
           "ticks": 59, "beats": [8, 13, 24, 33, 47], "active": [33, 47], "poise": [12, 15],
           "use": [0.85, 5], "cooldown": 52, "weight": 7,
@@ -135,6 +143,7 @@
         },
         {
           "id": "jade_mist", "name": "碧烟掌",
+          "maneuver": {"kind": "mist_rise", "ticks": 12, "distance": 2.5, "height": 2.5, "near": 2, "far": 5, "prepare_ticks": 10, "finish_ticks": 12},
           "cues": ["prepare", null, "vapor", null, null],
           "ticks": 67, "beats": [9, 15, 27, 54], "active": [15, 54], "poise": [14, 18],
           "use": [0, 4.86], "cooldown": 50, "weight": 4,

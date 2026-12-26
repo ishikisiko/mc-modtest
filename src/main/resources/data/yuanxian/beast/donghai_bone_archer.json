@@ -61,7 +61,13 @@
       "immune_ticks": [
         0,
         0
-      ]
+      ],
+      "maneuver": {
+        "kind": "tide_back",
+        "ticks": 10,
+        "distance": 1.5,
+        "far": 6
+      }
     },
     {
       "animation": "bow_sweep",

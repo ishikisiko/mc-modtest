@@ -16,6 +16,8 @@ def beast_data(v,c):
     for a in v['moves']:
         m={k:copy.deepcopy(a[k]) for k in ('animation','total_ticks','windup_ticks','turn_lock_tick','damage_multiplier','maximum_targets','use_range','cooldown_ticks','weight','lunge','hit','knockback')}
         m.update(id='yuanxian:'+v['id']+'_'+a['animation'],active_ticks=[min(a['strike_ticks']),max(a['strike_ticks'])],immune_ticks=[0,0])
+        if 'maneuver' in a:
+            m['maneuver'] = copy.deepcopy(a['maneuver'])
         moves.append(m)
     return dict(schema=1,entity='yuanxian:'+v['id'],attributes=v['attributes'],chase=c['chase'],stagger={'animation':'stagger'},moves=moves)
 def validate(c):

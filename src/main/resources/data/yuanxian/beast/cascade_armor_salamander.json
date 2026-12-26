@@ -61,6 +61,11 @@
       "knockback": {
         "strength": 0.48,
         "lift": 0.1
+      },
+      "maneuver": {
+        "kind": "falls_slide",
+        "ticks": 10,
+        "distance": 2
       }
     }
   ]

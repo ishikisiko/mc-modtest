@@ -61,6 +61,12 @@
       "knockback": {
         "strength": 0.27,
         "lift": 0.12
+      },
+      "maneuver": {
+        "kind": "lotus_back",
+        "ticks": 8,
+        "distance": 2,
+        "far": 3
       }
     },
     {
@@ -149,6 +155,16 @@
       "knockback": {
         "strength": 0.19,
         "lift": 0.05
+      },
+      "maneuver": {
+        "kind": "mist_rise",
+        "ticks": 12,
+        "distance": 2.5,
+        "height": 2.5,
+        "near": 2,
+        "far": 5,
+        "prepare_ticks": 10,
+        "finish_ticks": 12
       }
     },
     {

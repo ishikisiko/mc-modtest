@@ -13,10 +13,16 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 
 /** Extra beats and volumes for the three human bosses. Base damage and cooldowns stay in BeastDefinition. */
-public record HumanBossRules(int schema, Body body, Sweep sweep, Stars stars, Combo combo,
+public record HumanBossRules(int schema, Mobility mobility, Body body, Sweep sweep, Stars stars, Combo combo,
                              Uppercut uppercut, Lotus lotus, Wisps wisps, Mist mist, Pill pill,
                              Map<String, Sound> sounds, Map<String, Fighter> fighters) {
     private static final String FILE = "data/yuanxian/beast/human_bosses.json";
+
+    public record Mobility(int groundGap, int airGap) {
+        public Mobility {
+            if (groundGap <= 0 || airGap <= 0) throw new IllegalArgumentException("首领换位间隔必须为正");
+        }
+    }
 
     public record Body(float width, float height, float eyeHeight, float shadow, int tracking,
                        double observers, int checkTicks, int maxTargets) {}

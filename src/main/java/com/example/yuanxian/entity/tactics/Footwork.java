@@ -46,6 +46,20 @@ public final class Footwork {
         actor.setXxa(0);
     }
 
+    /** A room script or suspension takes control before moving a reused wild entity. */
+    public static void takeOver(Mob actor) {
+        if (actor instanceof BeastEntity beast) beast.stopForScript();
+        if (actor instanceof NpcEntity npc) {
+            npc.tactics().cancel();
+            com.example.yuanxian.combat.runtime.CombatDodgeService.clear(npc.getUUID());
+            com.example.yuanxian.combat.runtime.CombatGuardService.clear(npc.getUUID());
+            com.example.yuanxian.combat.session.CombatSessionManager.interruptNpc(npc,
+                    com.example.yuanxian.combat.session.CombatStopReason.DISALLOWED, true);
+        }
+        halt(actor);
+        actor.setDeltaMovement(Vec3.ZERO);
+    }
+
     public static boolean movable(Mob actor) {
         return actor.isAlive() && !actor.isRemoved() && !actor.isPassenger()
                 && !ControlService.isRooted(actor) && !CombatReactionService.isStaggered(actor);
@@ -58,8 +72,11 @@ public final class Footwork {
 
     public static boolean inBounds(Mob actor, Vec3 point) {
         BlockPos pos = BlockPos.containing(point);
-        if (!actor.isWithinRestriction(pos) || !DungeonRuntime.roomAllows(actor, pos)) return false;
+        if (!actor.isWithinRestriction(pos) || !DungeonRuntime.roomAllows(actor, pos)
+                || !com.example.yuanxian.quest.QuestRuntime.tacticalPoint(actor, pos)
+                || !com.example.yuanxian.wilderness.habitat.HabitatRuntime.tacticalPoint(actor, pos)) return false;
         if (actor instanceof NpcEntity && !SectTournamentRuntime.insideCourt(actor, point)) return false;
+        if (actor instanceof NpcEntity npc && !BeastTideRuntime.guardStep(npc, point)) return false;
         if (actor instanceof BeastEntity beast && BeastTideRuntime.isAttacker(beast)) {
             Vec3 delta = point.subtract(actor.position());
             if (BeastTideRuntime.limitAttackerMovement(beast, delta).distanceToSqr(delta) > EPSILON) return false;
