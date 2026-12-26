@@ -1,0 +1,1162 @@
+{
+	autofocus_id: "5958050100000008"
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "set_atlas"
+	group: ""
+	icon: {
+		id: "yuanxian:jindan_jinwu_chestplate"
+	}
+	id: "5958050000000000"
+	images: [
+		{
+			height: 0.45d
+			id: "5958050300000001"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.8d
+			x: -8.4d
+			y: -1.25d
+		}
+		{
+			height: 0.45d
+			id: "5958050300000002"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.8d
+			x: -4.2d
+			y: -1.25d
+		}
+		{
+			height: 0.45d
+			id: "5958050300000003"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.8d
+			x: 0d
+			y: -1.25d
+		}
+		{
+			height: 0.45d
+			id: "5958050300000004"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.8d
+			x: 4.2d
+			y: -1.25d
+		}
+		{
+			height: 0.45d
+			id: "5958050300000005"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 3.8d
+			x: 8.4d
+			y: -1.25d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000006"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -8.4d
+			y: 0.7d
+			click_action: "open_quest:5958050100000001"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000007"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: -8.4d
+			y: 1.12d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000008"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -8.4d
+			y: 3.5d
+			click_action: "open_quest:5958050100000002"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000009"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: -8.4d
+			y: 3.92d
+		}
+		{
+			height: 0.375d
+			id: "595805030000000A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -8.4d
+			y: 6.3d
+			click_action: "open_quest:5958050100000003"
+		}
+		{
+			height: 0.32d
+			id: "595805030000000B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: -8.4d
+			y: 6.72d
+		}
+		{
+			height: 0.375d
+			id: "595805030000000C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -4.2d
+			y: 0.7d
+			click_action: "open_quest:5958050100000004"
+		}
+		{
+			height: 0.32d
+			id: "595805030000000D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: -4.2d
+			y: 1.12d
+		}
+		{
+			height: 0.375d
+			id: "595805030000000E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -4.2d
+			y: 3.5d
+			click_action: "open_quest:5958050100000005"
+		}
+		{
+			height: 0.32d
+			id: "595805030000000F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: -4.2d
+			y: 3.92d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000010"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: -4.2d
+			y: 6.3d
+			click_action: "open_quest:5958050100000006"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000011"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: -4.2d
+			y: 6.72d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000012"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 0d
+			y: 0.7d
+			click_action: "open_quest:5958050100000007"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000013"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 0d
+			y: 1.12d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000014"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 0d
+			y: 3.5d
+			click_action: "open_quest:5958050100000008"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000015"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 0d
+			y: 3.92d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000016"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 0d
+			y: 6.3d
+			click_action: "open_quest:5958050100000009"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000017"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 0d
+			y: 6.72d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000018"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 4.2d
+			y: 0.7d
+			click_action: "open_quest:595805010000000A"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000019"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 4.2d
+			y: 1.12d
+		}
+		{
+			height: 0.375d
+			id: "595805030000001A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 4.2d
+			y: 3.5d
+			click_action: "open_quest:595805010000000B"
+		}
+		{
+			height: 0.32d
+			id: "595805030000001B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 4.2d
+			y: 3.92d
+		}
+		{
+			height: 0.375d
+			id: "595805030000001C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 4.2d
+			y: 6.3d
+			click_action: "open_quest:595805010000000C"
+		}
+		{
+			height: 0.32d
+			id: "595805030000001D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 4.2d
+			y: 6.72d
+		}
+		{
+			height: 0.375d
+			id: "595805030000001E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.4d
+			y: 0.7d
+			click_action: "open_quest:595805010000000D"
+		}
+		{
+			height: 0.32d
+			id: "595805030000001F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 8.4d
+			y: 1.12d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000020"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.4d
+			y: 3.5d
+			click_action: "open_quest:595805010000000E"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000021"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 8.4d
+			y: 3.92d
+		}
+		{
+			height: 0.375d
+			id: "5958050300000022"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.4d
+			y: 6.3d
+			click_action: "open_quest:595805010000000F"
+		}
+		{
+			height: 0.32d
+			id: "5958050300000023"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.76d
+			x: 8.4d
+			y: 6.72d
+		}
+	]
+	order_index: 4
+	quest_links: [ ]
+	quests: [
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:qi_tingyu_chestplate"
+			}
+			id: "5958050100000001"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958050200000001"
+					item: {
+						count: 1
+						id: "yuanxian:qi_tingyu_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000002"
+					item: {
+						count: 1
+						id: "yuanxian:qi_tingyu_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000003"
+					item: {
+						count: 1
+						id: "yuanxian:qi_tingyu_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000004"
+					item: {
+						count: 1
+						id: "yuanxian:qi_tingyu_boots"
+					}
+					type: "item"
+				}
+			]
+			x: -8.4d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:qi_moqing_chestplate"
+			}
+			id: "5958050100000002"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958050200000005"
+					item: {
+						count: 1
+						id: "yuanxian:qi_moqing_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000006"
+					item: {
+						count: 1
+						id: "yuanxian:qi_moqing_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000007"
+					item: {
+						count: 1
+						id: "yuanxian:qi_moqing_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000008"
+					item: {
+						count: 1
+						id: "yuanxian:qi_moqing_boots"
+					}
+					type: "item"
+				}
+			]
+			x: -8.4d
+			y: 2.8d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:qi_chixia_chestplate"
+			}
+			id: "5958050100000003"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958050200000009"
+					item: {
+						count: 1
+						id: "yuanxian:qi_chixia_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000000A"
+					item: {
+						count: 1
+						id: "yuanxian:qi_chixia_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000000B"
+					item: {
+						count: 1
+						id: "yuanxian:qi_chixia_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000000C"
+					item: {
+						count: 1
+						id: "yuanxian:qi_chixia_boots"
+					}
+					type: "item"
+				}
+			]
+			x: -8.4d
+			y: 5.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:zhuji_baiqing_lingyun_chestplate"
+			}
+			id: "5958050100000004"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "595805020000000D"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_baiqing_lingyun_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000000E"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_baiqing_lingyun_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000000F"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_baiqing_lingyun_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000010"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_baiqing_lingyun_boots"
+					}
+					type: "item"
+				}
+			]
+			x: -4.2d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:zhuji_yuheng_yizhuang_chestplate"
+			}
+			id: "5958050100000005"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958050200000011"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_yuheng_yizhuang_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000012"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_yuheng_yizhuang_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000013"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_yuheng_yizhuang_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000014"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_yuheng_yizhuang_boots"
+					}
+					type: "item"
+				}
+			]
+			x: -4.2d
+			y: 2.8d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:zhuji_wuyao_yeque_chestplate"
+			}
+			id: "5958050100000006"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958050200000015"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_wuyao_yeque_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000016"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_wuyao_yeque_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000017"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_wuyao_yeque_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000018"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_wuyao_yeque_boots"
+					}
+					type: "item"
+				}
+			]
+			x: -4.2d
+			y: 5.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:jindan_jinwu_chestplate"
+			}
+			id: "5958050100000007"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958050200000019"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_jinwu_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000001A"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_jinwu_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000001B"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_jinwu_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000001C"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_jinwu_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 0d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:jindan_taiyin_chestplate"
+			}
+			id: "5958050100000008"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "595805020000001D"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_taiyin_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000001E"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_taiyin_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000001F"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_taiyin_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000020"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_taiyin_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 0d
+			y: 2.8d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:jindan_zixiao_chestplate"
+			}
+			id: "5958050100000009"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958050200000021"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_zixiao_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000022"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_zixiao_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000023"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_zixiao_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000024"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_zixiao_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 0d
+			y: 5.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:yuanying_qingdi_chestplate"
+			}
+			id: "595805010000000A"
+			optional: true
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "5958050200000025"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_qingdi_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000026"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_qingdi_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000027"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_qingdi_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000028"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_qingdi_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 4.2d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:yuanying_xinghe_chestplate"
+			}
+			id: "595805010000000B"
+			optional: true
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "5958050200000029"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_xinghe_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000002A"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_xinghe_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000002B"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_xinghe_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000002C"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_xinghe_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 4.2d
+			y: 2.8d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:yuanying_jiuse_chestplate"
+			}
+			id: "595805010000000C"
+			optional: true
+			shape: "circle"
+			tasks: [
+				{
+					id: "595805020000002D"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_jiuse_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000002E"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_jiuse_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000002F"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_jiuse_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000030"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_jiuse_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 4.2d
+			y: 5.6d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:huashen_xuanji_chestplate"
+			}
+			id: "595805010000000D"
+			optional: true
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "5958050200000031"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_xuanji_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000032"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_xuanji_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000033"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_xuanji_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000034"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_xuanji_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 8.4d
+			y: 0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:huashen_dari_chestplate"
+			}
+			id: "595805010000000E"
+			optional: true
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "5958050200000035"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_dari_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000036"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_dari_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000037"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_dari_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "5958050200000038"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_dari_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 8.4d
+			y: 2.8d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "yuanxian:huashen_taixu_chestplate"
+			}
+			id: "595805010000000F"
+			optional: true
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "5958050200000039"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_taixu_helmet"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000003A"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_taixu_chestplate"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000003B"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_taixu_leggings"
+					}
+					type: "item"
+				}
+				{
+					id: "595805020000003C"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_taixu_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 8.4d
+			y: 5.6d
+		}
+	]
+}

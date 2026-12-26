@@ -38,15 +38,18 @@ def snbt(value, indent=''):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
 
-def merge_chinese(original, entries):
-    # 前三章由作者直接编辑。只替换本章的字符串和字符串列表，保留其他条目的原文及顺序。
-    key = rf'(?:chapter|quest|image)\.{PREFIX}[0-9A-F]{{10}}\.\w+'
+def merge_chinese(original, entries, prefix=PREFIX, label='功法图鉴'):
+    # 手编章节和其余图鉴各自保留原文与顺序；已存在本章条目时原位替换，避免各生成器互相改写顺序。
+    key = rf'(?:chapter|quest|image|task)\.{prefix}[0-9A-F]{{10}}\.\w+'
     string = r'"(?:[^"\\]|\\.)*"'
     block = rf'^[ \t]*{key}:[ \t]*(?:{string}|\[(?:{string}|[\s,])*\])[ \t]*\n'
+    first = re.search(block, original, flags=re.MULTILINE)
+    insert_at = first.start() if first else len(original) - 2
     rest = re.sub(block, '', original, flags=re.MULTILINE)
     if re.search(key, rest) or not rest.endswith('}\n'):
-        raise ValueError(f'{LANG} 的格式有变化，无法单独替换功法图鉴。')
-    return rest[:-2] + snbt(entries)[2:] + '\n'
+        raise ValueError(f'{LANG} 的格式有变化，无法单独替换{label}。')
+    body = snbt(entries)[2:-1]
+    return rest[:insert_at] + body + rest[insert_at:]
 
 
 def subtitle(row, grade):
