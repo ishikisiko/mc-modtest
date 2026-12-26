@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "yuanxian:soul_eye_plume"
+    },
+    {
+      "item": "minecraft:bamboo"
+    },
+    {
+      "item": "yuanxian:xuantie_ingot"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:soul_eye_fan",
+    "count": 1
+  }
+}

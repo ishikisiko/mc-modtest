@@ -1,5 +1,6 @@
 package com.example.yuanxian.wilderness.arena;
 
+import com.example.yuanxian.combat.session.PlumeScreen;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.HumanBossEntity;
 import com.example.yuanxian.entity.beast.PeiShoudengEntity;
@@ -29,6 +30,10 @@ final class ArenaCombat {
     static void register() {
         var bus=NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.HIGHEST,ArenaCombat::filter);
+        bus.addListener(EventPriority.HIGHEST,PlumeScreen::damage);
+        bus.addListener(PlumeScreen::projectile);
+        bus.addListener(PlumeScreen::tick);
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event) -> PlumeScreen.clear());
         bus.addListener(EventPriority.LOWEST,ArenaCombat::lastHit);
         bus.addListener(EventPriority.LOWEST,ArenaCombat::death);
         bus.addListener(EventPriority.LOWEST,ArenaCombat::drops);

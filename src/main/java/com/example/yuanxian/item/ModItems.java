@@ -184,6 +184,7 @@ public final class ModItems {
             ITEMS.registerItem("stele_ape_spawn_egg",
                     props -> new DeferredSpawnEggItem(ModEntities.STELE_APE, 0x8C664B, 0x41372D, props));
     private static final java.util.List<DeferredItem<? extends Item>> PROVINCIAL_ENCOUNTER_ITEMS = provincialEncounterItems();
+    private static final java.util.List<DeferredItem<ArenaRelicItem>> ARENA_RELICS = ArenaRelicItem.register(ITEMS);
     private static final java.util.List<DeferredItem<DeferredSpawnEggItem>> HUMAN_BOSS_EGGS = humanBossEggs();
 
     private static java.util.List<DeferredItem<DeferredSpawnEggItem>> humanBossEggs() {
@@ -604,6 +605,7 @@ public final class ModItems {
                         output.accept(YAN_DENGZHEN_SPAWN_EGG.get());
                         output.accept(ZHU_JIUYIN_SPAWN_EGG.get());
                         HUMAN_BOSS_EGGS.forEach(egg -> output.accept(egg.get()));
+                        ARENA_RELICS.forEach(relic -> output.accept(relic.get()));
                         output.accept(LANTERN_CARRIER_SPAWN_EGG.get());
                         output.accept(CLIFF_RAY_SPAWN_EGG.get());
                         output.accept(TIDE_MUD_CRAB_SPAWN_EGG.get());

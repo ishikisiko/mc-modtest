@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-from . import anim, build, sky_battle, undead
+from . import anim, build, relics, sky_battle, undead
 from .builder import Builder
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -131,7 +131,9 @@ def data_outputs():
             schema=1, entity=entity, attributes=row["attributes"],
             chase=dict(speed_modifier=1, move_gap_ticks=13, cancelled_cooldown_ticks=36),
             stagger=dict(animation="stagger"), moves=moves)
-    return {resources / key: (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode()
+    textures, items = relics.outputs(resources, labels)
+    docs.update(items)
+    return textures | {resources / key: (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode()
             for key, doc in docs.items()}
 
 

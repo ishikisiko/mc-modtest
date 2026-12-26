@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "yuanxian:cracked_corpse_bell"
+    },
+    {
+      "item": "yuanxian:chitong_ingot"
+    },
+    {
+      "item": "yuanxian:low_grade_spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:corpse_bell",
+    "count": 1
+  }
+}

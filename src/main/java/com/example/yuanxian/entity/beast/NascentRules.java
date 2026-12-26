@@ -28,7 +28,7 @@ public record NascentRules(String realm, Map<String, Fighter> fighters, Soul sou
     public record Artifacts(int bellDuration, int bellCooldown, int guardRange, double guardPower,
                             int screenDuration, int screenCooldown, double screenDistance,
                             double screenHalfWidth, double screenHeight, int notesGain, int lampDuration,
-                            int lampCooldown, int stepDuration, int stepCooldown) {}
+                            int lampCooldown, double lampRadius, int stepDuration, int stepCooldown, double stepLift) {}
 
     public NascentRules {
         fighters = Map.copyOf(fighters);

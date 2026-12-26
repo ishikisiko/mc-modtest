@@ -56,11 +56,13 @@
     "screenDistance": 2,
     "screenHalfWidth": 2.6,
     "screenHeight": 3.6,
-    "notesGain": 3,
+    "notesGain": 10,
     "lampDuration": 600,
     "lampCooldown": 1200,
+    "lampRadius": 20,
     "stepDuration": 120,
-    "stepCooldown": 600
+    "stepCooldown": 600,
+    "stepLift": 1.5
   },
   "fighters": {
     "pei_shoudeng": {

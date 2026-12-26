@@ -19,8 +19,8 @@
     "artifacts": {
       "bellDuration": 300, "bellCooldown": 1800, "guardRange": 18, "guardPower": 0.58,
       "screenDuration": 80, "screenCooldown": 500, "screenDistance": 2, "screenHalfWidth": 2.6,
-      "screenHeight": 3.6, "notesGain": 3, "lampDuration": 600, "lampCooldown": 1200,
-      "stepDuration": 120, "stepCooldown": 600
+      "screenHeight": 3.6, "notesGain": 10, "lampDuration": 600, "lampCooldown": 1200, "lampRadius": 20,
+      "stepDuration": 120, "stepCooldown": 600, "stepLift": 1.5
     },
     "fighters": {
       "pei_shoudeng": {"stage": 2, "health": 1200},
