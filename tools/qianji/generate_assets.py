@@ -92,6 +92,10 @@ def export(check=False):
     for key in list(names):
         if key.startswith('block.yuanxian.qianji_') or key=='itemGroup.yuanxian.qianji':del names[key]
     materials=[]
+    # 秘境和地牢仍取这张窗纸贴图；总舵的窗改用通用木作后不再需要窗纸整块。
+    if 'paper_window' not in defs:
+        writer.put(ASSET/'textures/block/qianji/qianji_paper_window.png',
+                   texture('paper_window', cfg['palette'], cfg, d['special']))
     for role,m in defs.items():
         if role==bookcases.ROLE:continue
         if role in d['special'] or role in bookcases.RULES['book_roles']:

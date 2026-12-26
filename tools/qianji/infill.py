@@ -165,16 +165,25 @@ def build_scene(scene_type):
         elif tree['kind']=='cherry':out.cherry(x,y,z,tree['height'])
         elif tree['kind']=='bamboo':out.bamboo(x,y,z,tree['height'])
         else:raise ValueError('总舵庭园树种无效')
-    names={r['id']:r['name']for r in access()['rooms']};parts=[]
+    names={r['id']:r['name']for r in access()['rooms']};parts=[];kit=[]
     for key in cfg['parts']:
         cells=[b for b in out.boxes if b[7]==key]
         extents=[box_bounds(b)for b in cells]
+        # 整件和匾额、书架等使用同一栋楼的地坪偏移。实际方块坐标比作者坐标高一格。
+        pieces = raw.frames[key].pieces
+        for (x, y, z), item in pieces.items():
+            a, b, c = translate((x, y, z), key)
+            if any(v != int(v) for v in (a, b, c)):
+                raise ValueError(("总舵建材必须落在整数格", key, x, y, z))
+            kit.append([int(a), int(b)+1, int(c), item.state(), key])
+            extents.append([a, b, c, a+1, b+1, c+1])
         bounds=[min(b[i]for b in extents)for i in range(3)]+[max(b[i]for b in extents)for i in range(3,6)]
         if bounds[0]<0 or bounds[2]<0 or bounds[3]>cfg['size'][0] or bounds[5]>cfg['size'][1]:raise ValueError('原尺寸楼体越出获准地块 '+key)
-        parts.append(dict(id=key,name=names.get(key,key),bounds=bounds,components=len(cells)))
+        parts.append(dict(id=key,name=names.get(key,key),bounds=bounds,components=len(cells)+len(pieces)))
     for box in out.boxes:
         if len(box)!=13 or not all(math.isfinite(v)for v in box[:6]) or min(box[3:6])<=0 or box[6]not in PALETTE:raise ValueError('总舵构件几何无效')
     scene=dict(id='zhongzhou_west_infill',name=cfg['name'],size=[cfg['size'][0],math.ceil(max(b[1]+b[4]/2 for b in out.boxes)),cfg['size'][1]],boxes=out.boxes,meshes=out.meshes,signs=out.signs,lamps=out.lamps,maps=out.maps,bookcases=out.bookcases,parts=parts,levels=out.floor_targets,tree_sites=out.tree_sites,terrain=out.terrain.tolist(),pads=[[x,z,y]for(x,z),y in out.pad_columns.items()],floor_by_part=out.floor_by_part)
+    scene["kit"] = kit
     return dict(palette=PALETTE,current=scene,design={**SPEC,'name':cfg['name'],'site':dict(plot=cfg['plot'],facing='east',retired_buildings=len(cfg['approved_retirements']))})
 
 

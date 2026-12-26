@@ -66,6 +66,13 @@ class Frame:
                 self.put(x, y, z, wood, "post")
         self.put(x, cap, z, wood, "joint")
 
+    def pier(self, x, z, base, cap, wood="pine", turn=0):
+        """较粗的檐柱，柱头可随檐口方向转动。"""
+        self.put(x, base, z, wood, "plinth", turn)
+        for y in range(base+1, cap):
+            self.put(x, y, z, wood, "pier", turn)
+        self.put(x, cap, z, wood, "corbel", turn)
+
     def flight(self, x, y, z, rise, width, material, turn=0):
         """从第一步的左侧开始，沿朝向逐格上升。相邻踏步之间用倒台阶托住。"""
         dx, dz = ((1, 0), (0, 1), (-1, 0), (0, -1))[turn]

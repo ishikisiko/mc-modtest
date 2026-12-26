@@ -106,7 +106,11 @@ class QianjiTests(unittest.TestCase):
         rx,ry,rz=m.spec['reader'];self.assertEqual({'floor'},{box[6] for box in data()['converted'][rx,ry-1,rz][0]})
         # 大殿中央从首层保留通高净空，夹层目标分别位于两侧回廊。
         from tools.qianji.infill import translate
-        x,y,z=translate([84,4,82],'hall');self.assertIn(y+.0625,collision.levels(round(x*4),round(z*4)))
+        # 厅堂铺地和前后门槛齐平，夹层保留两侧的回廊。
+        for z0 in (77.5, 82, 97.5):
+            x,y,z=translate([84,4,z0],'hall')
+            self.assertIn(y,collision.levels(round(x*4),round(z*4)))
+        x,y,z=translate([84,4,82],'hall')
         self.assertNotIn(translate([84,10.25,82],'hall')[1],collision.levels(round(x*4),round(z*4)))
         self.assertIn('hall_east_mezzanine',[t['id'] for t in m.targets])
         anchors=[p for p,s in m.blocks.items() if s.startswith('yuanxian:qianji_atmosphere_anchor[')]

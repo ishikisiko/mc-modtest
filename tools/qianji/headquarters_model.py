@@ -4,6 +4,7 @@ from collections import defaultdict,deque
 from functools import lru_cache
 import gzip,json,math
 from pathlib import Path
+from tools.architecture_kit.catalogue import from_state
 from .components import compile_components,identity,ROOT,FACINGS
 from tools.buildgen.massing import MassingGraph,Node
 from tools.buildgen.compound import BuildingSlot
@@ -18,7 +19,10 @@ class Collision:
         for (x,y,z),s in d['blocks'].items():self.columns[x,z].append((y,s))
     def shape(self,s):
         if s in self.shape_cache:return self.shape_cache[s]
-        if s.startswith('yuanxian:qianji_carved_'):
+        kit = from_state(s)
+        if kit:
+            boxes = [tuple(v/16 for v in b[:6]) for b in kit.oriented]
+        elif s.startswith('yuanxian:qianji_carved_'):
             bank=int(s.split('_carved_',1)[1].split('[',1)[0]);props=dict(p.split('=') for p in s.split('[',1)[1][:-1].split(','));index=bank*32+int(props['shape']);turn=FACINGS.index(props['facing']);raw=self.d['profiles'][min(index,len(self.d['profiles'])-1)];boxes=[]
             for b in raw:
                 if b[6] in self.noncollision:continue

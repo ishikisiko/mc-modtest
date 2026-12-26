@@ -39,6 +39,8 @@ def integrate(out):
     for name in ['headquarters.py','bookcases.py','components.py','headquarters_model.py','generate_assets.py','infill.py','infill_export.py']:
         p=ROOT/'tools/qianji'/name;inputs[str(p.relative_to(ROOT))]=sha(p.read_bytes())
     from qianji.infill import site
+    for p in (ROOT/'tools/qianji/joinery.py', ROOT/'tools/qianji/tower.py', *sorted((ROOT/'tools/architecture_kit').glob('*.py'))):
+        inputs[str(p.relative_to(ROOT))]=sha(p.read_bytes())
     inputs.update(site()['geometry'].hashes)
     for name in ['tools/player_estates/zhongzhou_plan.py','tools/player_estates/build_terraces.py']:inputs[name]=sha((ROOT/name).read_bytes())
     for f in ['tools/buildgen/groups.py','tools/buildgen/modset.py','tools/buildgen/style.py','tools/buildgen/massing.py','tools/buildgen/compound.py','exmod/mod_block_catalog.json']:inputs[f]=sha((ROOT/f).read_bytes())

@@ -1,7 +1,11 @@
 """中州千机阁已确认的建筑作者输入：各院、主阁与细部同源构造。"""
 from __future__ import annotations
-import json, math, hashlib, shutil, random
+from collections import defaultdict
+import json, math, random
 from pathlib import Path
+
+from tools.architecture_kit import Frame
+from . import joinery, tower
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -10,8 +14,12 @@ PALETTE=json.loads((ROOT/'blueprints/qianji/headquarters_materials.json').read_t
 
 class Scene:
  def __init__(self):
+  self.frames=defaultdict(Frame)
   self.boxes=[];self.meshes=[];self.signs=[];self.lamps=[];self.maps=[];self.bookcases=[];self.part='ground'
   self.bounds={};self.counts={};self.floor_targets=[];self.tree_sites=[]
+ @property
+ def kit(self):
+  return self.frames[self.part]
  def box(self,x,y,z,w,h,d,mat='stone',layer='body',yaw=0):
   if min(w,h,d)<=0:return
   a=math.radians(yaw)/2
@@ -78,18 +86,6 @@ class Scene:
   self.box(x-w*.63,y+.5,z-w*.63,w*1.26,.4,w*1.26,'carved','detail')
   self.box(x-w/2,y+.75,z-w/2,w,h-.75,w,'wood_red' if rich else 'wood_dark','frame')
   self.box(x-w*.62,y+h-.7,z-w*.62,w*1.24,.4,w*1.24,'bronze_dark' if rich else 'wood','frame')
- def dougong(self,x,y,z,scale=1,axis='front',style='civic'):
-  # 三层承托与横向拱臂分别建模；档楼采用较短的收敛形式。
-  rich=style in ('core','hall','gate');arms=3 if rich else 2
-  for i in range(arms):
-   yy=y+i*.4*scale;length=(1.2+i*.85)*scale;depth=(.6+i*.28)*scale
-   self.box(x-length/2,yy,z-depth/2,length,.28*scale,depth,'wood_red' if rich else 'wood','bracket')
-   for k in [-1,1]:
-    self.box(x+k*(length/2-.25*scale)-.15*scale,yy+.23*scale,z-depth/2,.3*scale,.35*scale,depth,'bronze_dark' if i==arms-1 and rich else 'wood_dark','bracket')
-  self.box(x-.28*scale,y-.3*scale,z-.9*scale,.56*scale,.5*scale,1.8*scale,'wood_dark','bracket')
-  if rich:
-   self.beam([x-1.6*scale,y+.7*scale,z],[x-.4*scale,y-.3*scale,z],.3*scale,.4*scale,'wood_red','bracket')
-   self.beam([x+1.6*scale,y+.7*scale,z],[x+.4*scale,y-.3*scale,z],.3*scale,.4*scale,'wood_red','bracket')
  def lantern(self,x,y,z,kind='hang',ceiling=None):
   # y 为灯罩底部；灯光跟随完整的铜框、灯罩和悬杆。
   if kind=='post':self.box(x-.14,y-2.8,z-.14,.28,2.8,.28,'wood_dark','detail')
@@ -140,7 +136,7 @@ class Scene:
     edge_up=.55*max(0,(uz-.82)/.18)**2
     corner_up=1.2*max(0,(ux-.75)/.25)**2*max(0,(uz-.7)/.3)**2
     h=round((h+edge_up+corner_up)*4)/4
-    mat='tile_edge' if ix in (0,nx-1) or iz in (0,nz-1) else 'tile_alt' if ((ix*13+iz*7)%31==0) else 'tile'
+    mat='tile_edge' if ix in (0,nx-1) or iz in (0,nz-1) else 'tile'
     row.append((h,mat))
    grid.append(row)
   for iz,row in enumerate(grid):
@@ -222,103 +218,11 @@ class Scene:
   for item in self.lamps[li:]:item['p']=point(item['p'])
   for item in self.bookcases[bc:]:item['p']=point(item['p']);item['yaw']=item.get('yaw',0)+angle
 
- def window(self,x,y,z,w,h,kind='lattice'):
-  self.box(x,y,z+.16,w,h,.12,'glass' if kind!='paper' else 'paper_window','window')
-  for xx in [x,x+w-.18]:self.box(xx,y,z,.18,h,.28,'wood_dark','window')
-  for yy in [y,y+h-.18]:self.box(x,yy,z,w,.18,.28,'wood_red','window')
-  self.box(x-.15,y-.18,z-.1,w+.3,.18,.42,'carved','window')
-  if kind=='horizontal':
-   for t in [.28,.62]:self.box(x,y+h*t,z-.04,w,.16,.22,'wood','window')
-   for t in [.25,.75]:self.box(x+w*t,y,z-.04,.15,h,.22,'wood','window')
-  elif kind=='paper':
-   for t in [.25,.5,.75]:self.box(x+w*t-.06,y,z-.04,.12,h,.2,'wood','window')
-   self.box(x,y+h*.52,z-.05,w,.12,.24,'wood','window')
-  elif kind=='seal':
-   cx=x+w/2;cy=y+h/2;r=min(w,h)*.4
-   for i in range(8):
-    a=math.radians(22.5+i*45);b=a+math.pi/4
-    self.beam([cx+math.cos(a)*r,cy+math.sin(a)*r,z-.1],[cx+math.cos(b)*r,cy+math.sin(b)*r,z-.1],.16,.22,'bronze_dark','window')
-   self.box(cx-.07,y,z-.06,.14,h,.2,'wood','window');self.box(x,cy-.07,z-.06,w,.14,.2,'wood','window')
-  else:
-   for t in [.33,.67]:self.box(x+w*t-.075,y,z-.03,.15,h,.23,'wood','window')
-   for t in [.3,.7]:self.box(x,y+h*t-.07,z-.03,w,.14,.23,'wood','window')
-   # 中间的回纹为一组有空隙的四边构件，远景仍能读出主窗格。
-   cx=x+w/2;cy=y+h/2;rw=min(w*.22,1.1);rh=min(h*.25,.9)
-   self.box(cx-rw/2,cy-rh/2,z-.07,rw,.1,.18,'bronze_dark','window');self.box(cx-rw/2,cy+rh/2,z-.07,rw,.1,.18,'bronze_dark','window')
-   for xx in [cx-rw/2,cx+rw/2]:self.box(xx,cy-rh/2,z-.07,.1,rh,.18,'bronze_dark','window')
-
- def facade(self,length,y,h,profile='public',entry=False,rich=False,bays=None):
-  bays=bays or max(3,round(length/6));bays+=1 if bays%2==0 else 0
-  # 用相邻两根柱的实际间距排窗。余数分摊给各开间，入口仍在中间。
-  posts=[round(i*length/bays) for i in range(bays+1)]
-  colw=1 if rich else .65
-  for px in posts:
-   self.column(px,y,0,h,colw,rich)
-   self.dougong(px,y+h-.5,0,.9 if rich else .65,style=self.part)
-  for i,(left,right) in enumerate(zip(posts,posts[1:])):
-   a=left+colw/2+.12;ww=right-left-colw-.24;mid=entry and i==bays//2
-   if profile=='open':
-    if not mid and i%2==0:
-     self.beam([left,y+h-2,0],[left+1.8,y+h-.2,0],.25,.4,'wood','frame')
-    continue
-   if mid:
-    dh=min(h-1.5,9 if rich else 5.3)
-    self.box(a,y+dh,0,ww,h-dh,.65,'wood_dark','wall')
-    for xx in [a,a+ww-.22]:self.box(xx,y,-.25,.22,dh,.4,'bronze_dark' if rich else 'wood_red','detail')
-    if rich:
-     self.box(a-.2,y+dh-.3,-.35,ww+.4,.4,.45,'wood_red','detail');self.seal(a+ww/2,y+dh+.8,-.36,.55)
-    continue
-   if profile in ('archive','vault'):
-    sy=3.2;wh=min(2.1,h-5);wy=y+sy
-    self.box(a,y,0,ww,sy,.65,'brick' if y<15 else 'plaster','wall')
-    self.box(a,wy+wh,0,ww,h-sy-wh,.65,'plaster','wall')
-    slit=.65;gap=.5;group=3*slit+2*gap;left=a+(ww-group)/2
-    self.box(a,wy,0,max(.1,left-a),wh,.65,'plaster','wall');self.box(left+group,wy,0,max(.1,a+ww-left-group),wh,.65,'plaster','wall')
-    for k in range(3):
-     self.window(left+k*(slit+gap),wy,-.05,slit,wh,'horizontal')
-     if k<2:self.box(left+k*(slit+gap)+slit,wy,0,gap,wh,.65,'plaster','wall')
-    if profile=='vault':
-     self.box(a+.2,y+.4,-.08,ww-.4,1.0,.22,'stone_dark','detail')
-     py=y+h-4.2
-     self.box(a+.3,py,-.1,ww-.6,2.3,.2,'wood_red','detail')
-     self.box(a+.5,py+.2,-.24,ww-1,1.9,.14,'bronze_dark','detail')
-     if i==bays//2:self.seal(a+ww/2,py+1.15,-.4,.68)
-   else:
-    sy=1.5 if h<9 else 2.1;wh=min(h-3.6,4.6 if rich else 3.4);wy=y+sy
-    self.box(a,y,0,ww,sy,.65,'stone' if profile=='stone' else 'plaster','wall')
-    self.box(a,wy+wh,0,ww,h-sy-wh,.65,'plaster','wall')
-    margin=.38 if ww<5 else .7;win=ww-2*margin
-    for xx in [a,a+ww-margin]:self.box(xx,wy,0,margin,wh,.65,'plaster','wall')
-    self.window(a+margin,wy,-.07,win,wh,{'council':'seal','envoy':'paper','office':'horizontal','public':'lattice','stone':'horizontal'}.get(profile,'lattice'))
-    if profile=='envoy':
-     for side in [a+.1,a+ww-.35]:self.box(side,wy,-.15,.24,wh,.42,'wood','detail')
-   if rich:
-    self.box(a,y+h-1.15,-.14,ww,.55,.3,'wood_red','detail')
-    self.box(a+.25,y+h-.98,-.19,max(.1,ww-.5),.08,.1,'bronze','detail')
-  self.box(-.6,y+h-.35,-.5,length+1.2,.55,1,'wood_dark','frame')
-  if rich:self.box(-.6,y+h+.15,-.6,length+1.2,.2,1.2,'bronze_dark','frame')
-
- def body(self,x,y,z,w,d,h,profile='public',side=None,entry=True,back_entry=False,rich=False,floor=True,front_open=False,bays=None,west_entry=False,east_entry=False):
-  w,d=round(x+w)-round(x),round(z+d)-round(z)
-  x,z=round(x),round(z)
-  y,h=round(y*4)/4,round(h*4)/4
-  if floor:self.floor(x,y+.04,z,w,d,'floor','floor')
-  self.front_module(x,z,0,lambda:self.facade(w,y,h,'open' if front_open else profile,entry,rich,bays))
-  self.front_module(x+w,z,-90,lambda:self.facade(d,y,h,side or profile,east_entry,False))
-  self.front_module(x+w,z+d,180,lambda:self.facade(w,y,h,side or profile,back_entry,False))
-  self.front_module(x,z+d,90,lambda:self.facade(d,y,h,side or profile,west_entry,False))
-  # 可见的横梁与端部斜撑连接四面墙体。
-  for xx in [x+2,x+w-2]:self.box(xx,y+h-.55,z,.55,.7,d,'wood_dark','frame')
-  for zz in [z+2,z+d-2]:self.box(x,y+h-.55,zz,w,.7,.55,'wood_dark','frame')
-
-  # 四根角柱上方，选在额枋内侧的半格。尺寸来自已经对齐的楼身。
-  return [(px,y+h+3/16,pz) for px in (x,x+w-.5) for pz in (z,z+d-.5)]
-
  def room_floor(self,x,y,z,w,d,hole=None):
-  if hole is None:self.floor(x,y+.04,z,w,d,'floor');return
+  if hole is None:self.floor(x,y,z,w,d,'floor');return
   hx,hz,hw,hd=hole
   for xx,zz,ww,dd in [(x,z,hx-x,d),(hx+hw,z,x+w-hx-hw,d),(hx,z,hw,hz-z),(hx,hz+hd,hw,z+d-hz-hd)]:
-   self.floor(xx,y+.04,zz,ww,dd,'floor')
+   self.floor(xx,y,zz,ww,dd,'floor')
  def internal_stair(self,hx,hz,low,high):
   count=round(high-low);r=(high-low)/(2*count);t=.49
   for i in range(count):
@@ -344,15 +248,6 @@ class Scene:
    for xx in [x+w-1.2,x+w-.35]:self.beam([xx,y,z-1.3],[xx,y+h+.1,z-.35],.13,.16,'wood_red','interior')
    for i in range(1,math.ceil(h/.45)):
     yy=i*.45;zz=z-1.3+.95*yy/(h+.1);self.box(x+w-1.2,y+yy,zz,.85,.1,.16,'wood','interior')
- def desk(self,x,y,z,w=4,d=1.7,mat='wood'):
-  self.box(x,y+1.05,z,w,.3,d,mat,'interior')
-  for xx in [x+.2,x+w-.6]:
-   for zz in [z+.15,z+d-.45]:self.box(xx,y,zz,.4,1.05,.3,'wood_dark','interior')
-  self.box(x+.4,y+1.35,z+.3,w*.35,.06,d*.55,'paper','interior')
-  self.box(x+w-.7,y+1.35,z+.3,.3,.46,.3,'ink','interior')
- def stool(self,x,y,z):
-  self.box(x-.55,y+.65,z-.45,1.1,.23,.9,'wood_red','interior')
-  for dx in [-.42,.25]:self.box(x+dx,y,z-.27,.17,.65,.54,'wood_dark','interior')
  def map_table(self,cx,y,cz,w=10,d=6):
   self.box(cx-w/2,y,cz-d/2,w,.65,d,'wood_dark','interior')
   self.box(cx-w/2-.2,y+.65,cz-d/2-.2,w+.4,.25,d+.4,'bronze_dark','interior')
@@ -363,19 +258,10 @@ class Scene:
    xx=cx+(u-.5)*(w-.55);zz=cz+(.5-v)*(d-.55)
    self.box(xx-.08,y+1.05,zz-.08,.16,.45,.16,'bronze_dark','interior')
    self.box(xx-.22,y+1.4,zz-.09,.44,.25,.18,'red','interior')
- def screen(self,x,y,z,length=8):
-  for xx in [x,x+length/2,x+length]:self.column(xx,y,z,3.7,.35)
-  self.box(x,y+.2,z,length,.8,.35,'wood','interior')
-  self.box(x,y+3.4,z,length,.3,.35,'wood_dark','interior')
-  for i in range(1,round(length/.6)):
-   self.box(x+i*.6,y+1,z,.11,2.4,.22,'wood_red','interior')
-  for yy in [y+1.6,y+2.7]:self.box(x,yy,z,length,.12,.22,'bronze_dark','interior')
  def council(self,cx,y,cz):
   self.prism(cx,y,cz,4.2,.8,'wood_dark',8,'interior')
   self.prism(cx,y+.8,cz,4.6,.3,'wood_red',8,'interior')
   self.prism(cx,y+1.1,cz,3.5,.05,'paper',8,'interior')
-  for i in range(8):
-   a=i*math.pi/4;self.stool(cx+math.cos(a)*5.8,y,cz+math.sin(a)*5.8)
  def gear(self,cx,y,cz,r=1,depth=.35):
   self.prism(cx,y,cz,r*.75,depth,'bronze_dark',12,'interior',0)
   for i in range(12):
@@ -460,7 +346,7 @@ def gate(s,inscription_stones=True):
  s.part='gate'
  # 中间门阙与两侧值守房独立成形，通道始终位于中轴。
  s.terrace(68,6,32,22,.45)
- s.body(72,.5,9,24,16,11,'public','stone',True,True,True,front_open=True,bays=3)
+ joinery.threshold(s)
  # 两侧厚石门墩支承主梁，正中保持八格以上净宽。
  for x in [70,94]:
   s.box(x,.5,7,4,7,20,'stone','body');s.box(x-.3,1,6.7,4.6,.6,20.6,'carved','detail')
@@ -469,18 +355,17 @@ def gate(s,inscription_stones=True):
  s.box(75.5,9.5,7.7,17,.8,1.4,'wood_red','frame')
  s.sign('千机阁',84,10.3,7.5,7,1.7)
  s.roof(70,12,8,28,18,'xieshan',5.8,3)
- seats=s.body(76,17.5,13,16,9,4.2,'office','archive',False,False,False)
+ seats=joinery.gate_tower(s)
  s.roof(75,22,12,18,11,'xieshan',4.8,2.8,seats=seats)
  for x in [74,94]:s.lantern(x,6.3,10,ceiling=11.3)
  # 西值守房为低歇山，东验符房增加侧向门廊，入口尺度相同而构造各异。
  s.terrace(52,11,16,17,0)
- seats=s.body(53,0,12,13,14,6.2,'stone','office',True)
+ seats=joinery.west_watch(s)
  s.roof(52.5,6.8,11.5,14,15,'hip',4.6,1.6,seats=seats)
  s.terrace(100,10,16,19,0)
- s.body(102,0,12,12,14,7.6,'office','envoy',True)
+ joinery.east_watch(s)
  s.roof(101,8.2,11,14,16,'gable',4.1,1.6)
  s.roof(100,4.7,9,15,3.5,'lean',1.3,1)
- s.desk(104,0,18,5,2);s.stool(108,0,22)
  # 门外照壁式铭石有独立底座、凹槽与铜铭，避免用巨大招牌占满主楼。
  for x in ([61,107] if inscription_stones else []):
   s.box(x-2,0,2,4,.7,2.5,'stone_dark','detail');s.box(x-1.5,.7,2.4,3,3.7,1.7,'stone','detail')
@@ -490,23 +375,20 @@ def public_court(s):
  s.part='office'
  # 西办事廊：面向前院的连续开放柜台，后部为卷柜和文书房。
  s.terrace(12,29,34,20,0)
- seats=s.body(15,0,32,28,13,6.3,'office','archive',True,False,front_open=True,bays=5)
+ seats=joinery.office(s)
  s.roof(14,7,31,30,15,'lean',3.1,2,seats=seats)
  for x in [17,25,33]:
-  s.desk(x,0,33.5,6,2.2);s.books(x+.5,0,43,5,3.4)
+  s.books(x+.5,0,43,5,3.4)
   s.lantern(x+3,4.3,32.5,ceiling=6.3)
  s.sign('委托受理',29,4.6,30.7,7.5,1.2,suspended=True)
  s.part='review'
- # 东侧核验房：独立门屋、候客长凳和可关闭的板门。
+ # 东侧核验房：门屋外设候客长凳。
  s.terrace(123,32,33,22,0)
- seats=s.body(126,0,36,26,14,7.5,'envoy','office',True,False,False,bays=3)
+ seats=joinery.review(s)
  s.roof(125,8.2,35,28,16,'gable',4.4,2,seats=seats)
  s.roof(132,5.5,31.7,14,4.5,'lean',1.8,1.5)
- for x in [128,144]:s.column(x,0,32,5.2,.6)
  s.sign('核验结算',139,4.5,34.7,6.6,1.1)
- s.desk(130,0,45,6,2);s.books(144,0,48,5,3)
- for z in [39,45]:
-  s.box(125,0,z,1,.7,3.6,'wood_dark','interior');s.box(124.8,.7,z,1.4,.25,3.6,'wood','interior')
+ s.books(144,0,48,5,3)
  # 前院树池、候客席与铜铭板分别布置，留出中轴视线。
  s.part='garden'
  for x,z,w,d in [(52,37,12,15),(104,42,13,15)]:
@@ -520,24 +402,16 @@ def public_court(s):
 def great_hall(s):
  s.part='hall';s.terrace(52,69,64,32,3)
  # 中殿与两翼有各自的屋面、门槛和檐廊。
- s.body(60,3,75,48,23,12.5,'council','public',True,True,True,bays=5)
- # 六格深前廊的成组梁架。
- for x in [60,69.6,79.2,88.8,98.4,108]:
-  s.column(x,3,70,8.5,1,True);s.dougong(x,11,70,1.15,style='hall')
-  s.beam([x,11.8,70],[x,15.6,75],.65,.8,'wood_red','frame')
+ seats=joinery.great_hall(s)
  s.box(58.5,11.9,69.5,51,.65,1.1,'wood_dark','frame')
  s.roof(58,12.4,69,52,7.4,'lean',3.2,2)
- s.roof(59,16.2,74,50,25,'xieshan',7.4,3)
- # 主殿上部保留短的采光颈部和第二重屋面。
- # 前廊低檐与正殿高屋面形成两重轮廓，厅堂上方保留完整的大屋架。
- for x,profile in [(48,'archive'),(110,'office')]:
-  s.body(x,3,80,10,17,6.9,profile,profile,True)
+ s.roof(59,16.2,74,50,25,'xieshan',7.4,3,seats=seats)
+ joinery.side_offices(s)
+ for x in (48,110):
   s.roof(x-.4,10.4,79.6,10.8,17.8,'gable',3.8,1.5)
  s.sign('总务大殿',84,10.1,69.1,8.7,1.7)
  # 室内以总图、议案台和两侧夹层组织，不以重复柜台塞满空间。
  s.map_table(84,3,87,14,7)
- for x in [65,96]:
-  for z in [80,91]:s.desk(x,3,z,5.5,2.2);s.stool(x+2.7,3,z+3.5)
  s.box(62,8.8,92,15,.45,5,'floor','interior');s.box(91,8.8,92,15,.45,5,'floor','interior')
  s.rail((62,9.25,92),(63.5,9.25,92));s.rail((67,9.25,92),(77,9.25,92));s.rail((91,9.25,92),(103.5,9.25,92))
  s.books(63,9.25,96,9,2.9);s.books(95,9.25,96,9,2.9)
@@ -557,21 +431,22 @@ def firewall(s,x,y,z,depth,peak):
 def archive_court(s):
  s.part='archive';s.terrace(10,72,33,67,3)
  # 前库的下部石墙、高侧小窗和防火山墙与主阁采用不同构造。
- s.body(13,3,76,26,24,7.3,'archive','archive',True)
- s.body(13,10.6,76,26,24,6.7,'archive','archive',False,floor=False)
- s.room_floor(13,10.6,76,26,24,[24.25,82,5.5,9]);s.internal_stair(24.25,82,3,10.6)
+ joinery.archive(s)
+ s.room_floor(14,10.6,78,24,21,[24.25,82,5.5,9]);s.internal_stair(24.25,82,3,10.6)
  s.roof(12.7,17.8,75.7,26.6,24.6,'gable',5.2,1.4)
  firewall(s,12.4,13.5,74.5,27,10.2);firewall(s,39,13.5,74.5,27,10.2)
  for z in [80,87,94]:s.books(15,3,z,8,4.5);s.books(31,3,z,6,4.5)
  s.sign('万卷档库',26,8.4,75.4,6,1.25)
  s.part='atlas'
  # 后部阅图楼偏向内院伸出，开窗比藏卷空间更大。
- for i,(y,h) in enumerate([(6,7.5),(14,8),(22.5,7)]):
-  seats=s.body(15+i*.75,y,113+i*.6,26-i*1.5,23-i*1.2,h,'public' if i==0 else 'office','archive',i==0,False,False,floor=False)
-  s.room_floor(15+i*.75,y,113+i*.6,26-i*1.5,23-i*1.2,[32,117,5.5,8.5] if i else None)
-  if i<2:s.internal_stair(32,117,y,[14,22.5][i])
-  if i<2:s.roof(15+i*.75,y+h-.5,113+i*.6,26-i*1.5,23-i*1.2,'ring',2,2,inner=[15+(i+1)*.75,113+(i+1)*.6,26-(i+1)*1.5,23-(i+1)*1.2])
-  else:s.roof(16.5,y+h+.3,114.2,23,20.6,'xieshan',5.4,2.2,seats=seats)
+ seats=joinery.atlas(s)
+ s.room_floor(16,14,114,24,21,[32,117,5.5,8.5])
+ s.room_floor(17,22.5,115,23,19,[32,117,5.5,8.5])
+ s.internal_stair(32,117,6,14)
+ s.internal_stair(32,117,14,22.5)
+ s.roof(15,13,113,26,23,'ring',2,2,inner=[16,114,24,21])
+ s.roof(16,21.5,114,24,21,'ring',2,2,inner=[17,115,23,19])
+ s.roof(16.5,29.8,114.2,23,20.6,'xieshan',5.4,2.2,seats=seats)
  s.map_table(26.5,6,122,8,5);s.books(18,14,133,18,3.5)
  s.part='garden'
  # 两栋楼之间为真正的阅卷小院，雨廊靠西布置。
@@ -586,44 +461,38 @@ def archive_court(s):
 def workshop_court(s):
  s.part='workshop';s.terrace(124,64,32,43,3)
  # 纵向的工坊以开放前门、承重斜撑和高侧风楼识别。
- seats=s.body(128,3,68,24,24,8.8,'office','office',True,False,False,front_open=True,bays=3)
+ seats=joinery.workshop(s)
  for x in [128,140,152]:
-  # 中撑下方没有侧柱，撑脚直接落在木地板上。
-  s.beam([x,3 if x==140 else 4,69],[x+(-3 if x==152 else 3),10.8,69],.65,.65,'wood_dark','frame')
+  if x != 140:
+   s.beam([x,4,69],[x+(-3 if x==152 else 3),10.8,69],.65,.65,'wood_dark','frame')
   s.beam([x,10.7,70],[x,14.6,80],.6,.65,'wood','frame')
   s.beam([x,14.6,80],[x,10.7,90],.6,.65,'wood','frame')
  s.roof(127,12.3,67,26,26,'gable',6,2,seats=seats)
  # 风楼从主屋面上升，窗扇与坡向配合；不使用主阁的层檐窗格。
- seats=s.body(131,16,76,18,8,3.8,'office','office',False)
+ seats=joinery.ventilator(s)
  s.roof(130.5,20.2,75.5,19,9,'gable',3.2,1.3,seats=seats)
  for x,z in [(133,74),(145,83)]:s.machine(x,3,z)
- for x,z in [(130,87),(141,88)]:s.desk(x,3,z,7,2.7)
  for xx in [130,150]:s.box(xx,3.2,69,.7,6.4,2.5,'wood_red','detail')
  s.sign('玄枢机造',140,9.2,67.4,7,1.3,suspended=True)
  s.part='storage'
  # 后库为低实墙石库，铜包角和宽门容纳器物搬运。
- s.body(127,3,96,27,9,5.4,'stone','archive',True)
+ joinery.storage(s)
  s.roof(126.5,9,95.5,28,10,'hip',3.2,1.2)
- for x in [130,136,143,149]:
-  s.box(x,3.04,99,3.1,2.46,3.1,'wood','interior');s.box(x-.08,3.8,98.92,3.26,.2,3.26,'bronze_dark','interior')
  s.part='workshop'
  for x in [128,152]:s.lantern(x,6.8,68.7,ceiling=11.8)
  s.bamboo(154.5,3,70,7);s.bamboo(153.8,3,92,8)
 
-def water_pavilion(s,cx,y,cz):
+def water_pavilion(s):
+ cx,y,cz=143,6.5,152
  s.prism(cx,4.8,cz,6.5,y-4.8,'stone',8,'base')
  s.prism(cx,y,cz,5.8,.3,'floor',8,'floor')
- for i in range(8):
-  a=(22.5+i*45)*math.pi/180;xx=cx+math.cos(a)*4.8;zz=cz+math.sin(a)*4.8;s.column(xx,y,zz,5.8,.48)
-  if i not in [2,3]:
-   b=a+math.pi/4;s.rail((xx,y,zz),(cx+math.cos(b)*4.8,y,cz+math.sin(b)*4.8),height=1.1,spacing=4)
+ joinery.pavilion(s)
  for k in range(10):
   t=k/9;r=7.5-6.3*t;yy=y+5.8+4.5*(t**1.2)
   # 八角亭逐层变陡，瓦层厚度至少要接到上一级的下沿。
   next_y=y+5.8+4.5*((k+1)/9)**1.2 if k<9 else yy
   s.prism(cx,yy,cz,r,max(.45,next_y-yy),'tile_edge' if k==0 else 'tile',8,'roof')
  s.prism(cx,y+10.4,cz,.6,1.1,'bronze_dark',8,'roof')
- s.desk(cx-1.8,y+.3,cz-.8,3.6,1.6);s.stool(cx,y+.3,cz+2.2)
 
 def envoy_court(s):
  s.part='envoy'
@@ -632,15 +501,12 @@ def envoy_court(s):
  s.box(127,5.02,130,24,1.14,32,'water','water')
  for x,z,w,d in [(124.5,124,30,2.3),(124.5,164,30,2.2),(123,125,2,41),(153.3,126,2,40)]:s.floor(x,6.35,z,w,d,'paving','ground')
  s.terrace(127,112,26,17,6)
- s.body(129,6,114,22,13,7.2,'envoy','envoy',True)
+ seats=joinery.guest_court(s)
  s.room_floor(128,14,112,24,17,[143,117,5.5,8])
- seats=s.body(130.5,14,115,19,11,6.6,'envoy','council',False,True,floor=False)
  s.internal_stair(143,117,6,14)
  s.roof(129.5,21.1,114,21,13,'xieshan',4.8,2.1,seats=seats)
  s.roof(127.5,12,111.5,25,4,'lean',1.9,1.2)
- s.rail((128,14,112),(152,14,112),height=1.25)
  s.sign('听雨院',140,10.2,112.3,5.2,1.1,suspended=True)
- s.desk(133,6,122,6,2);s.desk(134,14,123,6,1.8)
  # 水院后巷紧贴公共路幅，廊柱立在池岸石沿上，由挑梁承住巷道上方的瓦檐。
  for px in (135.25,138.25):
   s.box(px,6.35,165.5,.5,3.15,.5,'wood_dark','frame')
@@ -648,29 +514,21 @@ def envoy_court(s):
   s.beam([px+.25,7.5,165.75],[px+.25,9.6,168.25],.375,.375,'wood_dark','frame')
  s.box(134,10,168.25,6,1,.5,'wood_dark','frame')
  # 折廊用较低的卷棚轮廓连接水亭，保持水面可见。
+ joinery.water_walk(s)
  for x,z,w,d in [(128,128,4,31),(128,155,12,4)]:
   s.floor(x,6.4,z,w,d,'floor')
-  if d>w:
-   for zz in range(z,z+d+1,5):
-    s.column(x+.4,6.4,zz,4.3,.42);s.column(x+w-.4,6.4,zz,4.3,.42)
-    for xx in [x+.4,x+w-.4]:s.box(xx-.2,5,zz-.2,.4,1.4,.4,'wood_dark','frame')
-  else:
-   for xx in range(x,x+w+1,4):
-    s.column(xx,6.4,z+.4,4.3,.42);s.column(xx,6.4,z+d-.4,4.3,.42)
-    for zz in [z+.4,z+d-.4]:s.box(xx-.2,5,zz-.2,.4,1.4,.4,'wood_dark','frame')
   s.roof(x,11.1,z,w,d,'hip',1.7,1.1)
- water_pavilion(s,143,6.5,152)
+ water_pavilion(s)
  s.cherry(154,6.4,136,7);s.rock(150,6.4,164,.75)
  for x,y,z,w,d in [(126.7,6.25,135,2.4,5),(128,5.9,136,1.5,3),(129,5.55,136.3,1.2,2.4)]:s.floor(x,y,z,w,d,'carved','detail')
  s.lantern(125,9.15,140,kind='post');s.lantern(130,9.2,157,ceiling=10.7)
 
 def core(s):
  s.part='core';cx=84;cz=153;hole=[74,153,5.5,9]
- styles=['public','office','vault','council','open']
  for i,level in enumerate(SPEC['core_levels']):
   y=level['y'];h=level['height'];w=level['width'];d=level['depth'];x=cx-w/2;z=cz-d/2
   s.room_floor(x,y,z,w,d,hole)
-  s.body(x,y,z,w,d,h,styles[i],styles[i],i!=2,i==0,True,False,i==4,bays=5 if i<3 else 3,west_entry=i==1,east_entry=i==0)
+  tower.storey(s,i,level)
   # 层檐沿真实楼身展开。前廊、露台和局部抱厦另行安排。
   if i<4:
    nxt=SPEC['core_levels'][i+1];nw=nxt['width'];nd=nxt['depth']
@@ -684,16 +542,10 @@ def core(s):
   s.floor_targets.append(dict(part='core',floor=i+1,use=level['use'],y=y,height=h,rect=[x,z,w,d],stair_hole=hole))
   if i==0:
    # 首层两侧为档案核验位，中央保留通高总图空间。
-   for px in [68,100]:
-    for pz in [138,151,165]:s.column(px,y,pz,h,1.05,True);s.dougong(px,y+h-.7,pz,1,style='core')
-    s.box(px-.5,y+h-.6,136,1,1,31,'wood_dark','frame')
-   for pz in [138,165]:s.box(67.5,y+h-.5,pz-.5,33,1,1,'wood_red','frame')
    s.floor(75.5,y+.09,138,19,15,'paving_dark','interior')
    s.floor(76,y+.12,138.5,18,14,'paving','interior')
    s.floor(82.5,y+.14,132.5,3,6,'cloth','interior')
-   s.screen(60,y,147,10);s.screen(98,y,158,10)
    s.map_table(85,y,145,13,7);s.books(62,y,168,10,4.8);s.books(91,y,169,12,4.8)
-   for xx in [62,98]:s.desk(xx,y,140,7,2);s.stool(xx+3,y,143.5)
    # 东侧四格高的取卷夹廊连接来使高廊，仍属于首层大空间。
    s.floor(103,14.05,145,8,19,'floor','interior');s.rail((103,14,145),(103,14,149),height=1.1);s.rail((103,14,152.5),(103,14,164),height=1.1)
    for px,pz in [(104,146),(110,146),(104,163),(110,163)]:s.column(px,10,pz,4,.55)
@@ -701,7 +553,6 @@ def core(s):
    for px in [65,77,91,103]:s.lantern(px,y+6,134,ceiling=y+h-.5);s.lantern(px,y+7,169,ceiling=y+h-.5)
    s.sign('天枢总阁',84,20.1,130.9,10,2)
   elif i==1:
-   for xx,zz in [(63,139),(83,139),(93,154),(63,163)]:s.desk(xx,y,zz,7.2,2.6);s.stool(xx+3.5,y,zz+3.7)
    s.books(83,y,168,14,3.3)
    for px,pz in [(66,140),(103,140),(91,165)]:s.lantern(px,y+6,pz,ceiling=y+h-.5)
   elif i==2:
@@ -710,35 +561,31 @@ def core(s):
    for xx in [92,96]:s.box(xx,y+.4,158.8,.2,1.7,.3,'bronze','interior')
    for px,pz in [(68,144),(99,144),(91,163)]:s.lantern(px,y+5,pz,ceiling=y+h-.5)
   elif i==3:
-   s.council(87,y,149);s.books(84,y,165,13,3.2);s.desk(69,y,141,6,2.5)
+   s.council(87,y,149);s.books(84,y,164,13,3.2)
    for px,pz in [(70,143),(97,143),(94,161)]:s.lantern(px,y+6,pz,ceiling=y+h-.5)
   else:
-   s.body(81,y,154,12,8,5.8,'envoy','archive',True,False,False)
-   s.desk(85,y,159,5.4,1.9);s.books(82,y,161,8,3.3)
-   for a,b in [((70,y,142),(98,y,142)),((70,y,142),(70,y,164)),((98,y,142),(98,y,164))]:s.rail(a,b,height=1.15)
+   s.books(82,y,161,8,3.3)
    s.lantern(77,y+5,143,ceiling=y+h-.5);s.lantern(94,y+5,143,ceiling=y+h-.5)
  # 下层门廊独立挑出，十二格深度中的门、柱和梁有明确前后关系。
- for px in [61,72.5,95.5,107]:
-  s.column(px,10,127,8.7,1.2,True);s.dougong(px,18.1,127,1.35,style='core')
+ tower.portico(s)
  s.roof(58.5,19,125.7,51,8.8,'lean',4.8,2.2)
  s.sign('千机阁',84,16.3,125.4,9,1.7,suspended=True)
  # 西抱厦处理值事房，东抱厦处理议事露台；形状、标高与进深不同。
- s.floor(50,25,145,12,14,'floor');s.body(51,25,146,10,12,6.2,'office','envoy',True,east_entry=True)
+ tower.west_annex(s)
  s.roof(50.5,31.7,145.5,11,13,'xieshan',4,1.8)
  for px,pz in [(52,146),(60,156)]:s.beam([px+3,21,pz],[px,25,pz],.8,.8,'wood_dark','bracket')
- s.floor(99,51,145,11,10,'floor');s.body(100,51,146,9,8,5.5,'council','envoy',True)
+ tower.east_annex(s)
  s.roof(99.5,56.9,145.5,10,9,'hip',4,1.8)
  s.rail((99,51,144),(110,51,144),height=1.3)
  s.part='west_rear'
  # 两座后侧楼的高度、屋顶和用途各自安排，形成组合体块。
  s.terrace(42,150,14,23,10);s.stairs(49,144,6,10,6,.7)
- s.body(43,10,151,12,21,8.1,'archive','archive',True)
- seats=s.body(44,18.5,152,10,19,6.4,'office','archive',False,floor=False)
+ seats=joinery.western_files(s)
  s.room_floor(44,18.5,152,10,19,[45,154,5.5,8]);s.internal_stair(45,154,10,18.5)
  s.roof(43.5,25.4,151.5,11,20,'gable',4.5,1.5,seats=seats)
  s.part='east_rear'
  s.terrace(113.5,149.5,14,22,10)
- seats=s.body(115,10,151,11,18,6.8,'envoy','office',False,True)
+ seats=joinery.eastern_guests(s)
  s.roof(114,17.4,150,13,20,'hip',5.2,1.7,seats=seats)
  s.front_module(120.5,177,180,lambda:s.stairs(0,0,6,10,6,.7))
  s.person(84,10,128,'wood_red')

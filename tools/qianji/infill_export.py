@@ -9,6 +9,12 @@ from province_capitals.blueprint_plan.nbt_entities import block_entities,write_t
 from province_capitals.central.game_models import rotate_state
 from province_capitals.game.compile import resource_file,write,sha,life_inputs,decode_streets,encode_streets
 from buildgen.nbtread import read_gzipped_nbt,state_string
+from tools.architecture_kit.catalogue import VARIANTS
+
+
+def component(state):
+    return state.startswith("yuanxian:qianji_") or state.partition("[")[0] in VARIANTS
+
 
 def verify_existing_road_cut(world,x,z,feet,ground):
     if world.ground(x,z)!=ground:raise ValueError('旧路地形列与实际切片不一致 '+str((x,z,ground,world.ground(x,z))))
@@ -19,7 +25,7 @@ def component_summary():
     from .components import compile_components
     from .bookcases import ROLE
     d=compile_components()
-    return dict(profiles=len(d['profiles']),bookcases=len(d['scene'].get('bookcases',[])),
+    return dict(profiles=len(d['profiles']),shared_cells=len(d['scene']['kit']),bookcases=len(d['scene'].get('bookcases',[])),
                 procedural_profiles=sum(any(b[6]==ROLE for b in p)for p in d['profiles']))
 
 def refresh_components(out,city,inputs):
@@ -45,28 +51,35 @@ def refresh_components(out,city,inputs):
         if not(tile['x']<e and tile['x']+16>a and tile['z']<f and tile['z']+16>b):continue
         for(lx,y,lz),state in world.tile((tile['x']//16,tile['z']//16)).items():
             x,z=tile['x']+lx,tile['z']+lz
-            if a<=x<e and b<=z<f and state.startswith('yuanxian:qianji_'):owned[x,y,z]=state
+            if a<=x<e and b<=z<f and component(state):owned[x,y,z]=state
     changes={}
     for p,state in desired.items():
         current=world.get(p)
-        if p in owned or state.startswith('yuanxian:qianji_'):
+        if p in owned or component(state):
             if p not in owned and current!=AIR and current!=state:raise ValueError('构件更新覆盖非千机阁方块 '+str((p,current,state)))
             if current!=state:changes[p]=state
         elif current!=state:raise ValueError('构件更新改变非千机阁方块 '+str((p,current,state)))
     for p in owned.keys()-desired.keys():changes[p]=AIR
     for p,state in changes.items():world.set(p,state,'千机阁构件重导出')
     world.verify_life()
+    states = set()
     for tile in city['tiles']:
         key=tile['x']//16,tile['z']//16
-        if key not in world.dirty:continue
-        path=resource_file(out,tile['template'],template=True);entities=block_entities(path)
+        path=resource_file(out,tile['template'],template=True)
+        if key not in world.dirty:
+            # 总舵以外的建筑也使用同一批木作。按实际切片保留仍在使用的朝向。
+            _,saved=read_gzipped_nbt(path)
+            states.update(state_string(v) for v in saved['palette'])
+            continue
+        entities=block_entities(path)
         cells={p:(s,'qianji','component_refresh')for p,s in world.tile(key).items()}
         count,pal,_=write_tile(path,cells,world.height,entities)
         _,saved=read_gzipped_nbt(path);palette=[state_string(v)for v in saved['palette']]
+        states.update(palette)
         if {tuple(v['pos']):palette[v['state']]for v in saved['blocks']}!={p:v[0]for p,v in cells.items()}:raise ValueError('构件更新切片回读不一致')
         if block_entities(path)!=entities:raise ValueError('构件更新丢失原始方块实体')
         tile.update(block_count=count,palette_count=pal,bytes=path.stat().st_size,sha256=sha(path.read_bytes()))
-    city['palette_states']=sorted({s for s in city['palette_states']if not s.startswith('yuanxian:qianji_')}|{s for s in desired.values()if s.startswith('yuanxian:qianji_')})
+    city['palette_states']=sorted(states)
     previous.update(inputs=inputs,checks=checks)
     previous['infill']['components']=component_summary()
     write(out/'data/yuanxian/capitals/v4/capital_zhongzhou/city.json',city)

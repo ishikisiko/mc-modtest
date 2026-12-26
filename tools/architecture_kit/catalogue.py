@@ -44,9 +44,10 @@ STOCK = {
                     "bench", "brace", "bollard"), ("foot", "post")),
     "pine": Stock("松木", "tower_pine", "wood_trim", "dark_oak",
                   (*WOOD, *RAFTERS, "purlin", "lattice", "through", "lintel", "panel", "rail", "deck", "idol", "head",
-                   *FURNITURE, *SASH, "frieze")),
+                   *FURNITURE, *SASH, "frieze", "crosslight", "glazed", "pier", "plinth", "corbel")),
     "felt": Stock("毡面", "felt", "felt_edge", "tower_pine", ("bolster", "blanket")),
-    "lacquer": Stock("朱漆木", "lacquer", "lacquer_trim", "dark_oak", (*WOOD, "lattice", "lintel", "panel", "rail")),
+    "lacquer": Stock("朱漆木", "lacquer", "lacquer_trim", "dark_oak",
+                     (*WOOD, "lattice", "lintel", "panel", "rail", "plinth", "pier", "corbel", "glazed", "crosslight")),
     "plaster": Stock("灰泥夹壁", "pagoda_wall", "lacquer", "lacquer_trim", ("framed",)),
     "whitewash": Stock("松木灰墙", "winter_plaster", "tower_pine", "wood_trim", (*INFILL, "casement")),
     "green_plaster": Stock("青木灰墙", "pagoda_wall", "greenwood", "greenwood", (*INFILL, "casement")),
@@ -139,6 +140,13 @@ def placed(block, properties):
     if not 0 <= index < len(cuts):
         raise ValueError(("建材款式越界", block, index))
     return Piece(material, cuts[index], FACINGS.index(properties.get("facing", "north")))
+
+
+def from_state(state):
+    block, _, props = state.rstrip("]").partition("[")
+    if block not in VARIANTS:
+        return None
+    return placed(block, dict(item.split("=", 1) for item in props.split(",") if item))
 
 
 @cache

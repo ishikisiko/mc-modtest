@@ -162,14 +162,14 @@ def native_tree(site):
 def identity():
     paths=[SOURCE,bookcases.SOURCE,Path(bookcases.__file__),ROOT/'blueprints/qianji/headquarters_design.json',ROOT/'blueprints/qianji/zhongzhou_headquarters.json',ROOT/'blueprints/qianji/zhongzhou_infill.json',ROOT/'blueprints/qianji/lighting.json',ROOT/'tools/qianji/headquarters.py',ROOT/'tools/qianji/infill.py',Path(__file__),ROOT/'tools/lord_manors/geometry.py']
     paths.extend(ROOT/p for p in ['tools/player_estates/zhongzhou_plan.py','tools/player_estates/build_terraces.py'])
+    paths.extend((ROOT/'tools/qianji/joinery.py', ROOT/'tools/qianji/tower.py'))
+    paths.extend(sorted((ROOT/'tools/architecture_kit').glob('*.py')))
     from .infill import site
     return {**site()['geometry'].hashes,**{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}}
 
-@lru_cache(maxsize=1)
-def compile_components():
-    from .infill import build_scene as infill_scene,access as infill_access,finish_blocks
-    cfg=json.loads(SOURCE.read_text());scene=infill_scene(ConstructionScene)['current'];raw=defaultdict(list);water=[]
-    access=infill_access()
+def authored_cells(scene, cfg, access):
+    """先在原始雕件里留出通路，随后检查整件、灯和图文的占格。"""
+    raw=defaultdict(list);water=[]
     for b in scene['boxes']:
         if b[6]=='water':water.append(b);continue
         for part in box_fragments(b,cfg['rotation_grid']):
@@ -211,6 +211,16 @@ def compile_components():
                 raise ValueError('任务榜操作点侵入建筑构件 '+str((position,piece)))
         raw.pop(position,None)
     raw[rx,ry-1,rz]=[FULL+('floor',)]
+    return raw, water, special
+
+
+@lru_cache(maxsize=1)
+def compile_components():
+    from .infill import build_scene as infill_scene,access as infill_access,finish_blocks
+    cfg=json.loads(SOURCE.read_text())
+    scene=infill_scene(ConstructionScene)['current']
+    access=infill_access()
+    raw,water,special=authored_cells(scene,cfg,access)
     converted={};unique=set()
     for pos,pieces in raw.items():
         p,turn=canonical(tuple(sorted(set(pieces),key=repr)));converted[pos]=(p,turn)
@@ -257,7 +267,17 @@ def compile_components():
     # 委托榜保留真实交互，锚点控制同一座总舵的客户端动效。
     blocks[tuple(access['board'])]='yuanxian:jianghu_board[facing=north]'
     blocks[tuple(access['atmosphere_anchor'])]='yuanxian:qianji_atmosphere_anchor[facing=north]'
-    return finish_blocks(dict(scene=scene,config=cfg,blocks=blocks,converted=converted,profiles=profiles,roles=sorted(roles),special=special,identity=identity()))
+    for x, y, z, state, owner in scene["kit"]:
+        pos = x, y, z
+        if pos in blocks:
+            raise ValueError(("千机阁手工件与原作冲突", owner, pos, state, blocks[pos]))
+        blocks[pos] = state
+    result = finish_blocks(dict(scene=scene,config=cfg,blocks=blocks,converted=converted,profiles=profiles,roles=sorted(roles),special=special,identity=identity()))
+    for x, y, z, state, owner in scene["kit"]:
+        if result["blocks"].get((x, y, z)) != state:
+            raise ValueError(("总舵接路覆盖建材", owner, x, y, z, state))
+    result["construction_checks"]["shared_cells"] = len(scene["kit"])
+    return result
 
 if __name__=='__main__':
     d=compile_components();print(json.dumps(dict(blocks=len(d['blocks']),profiles=len(d['profiles']),banks=math.ceil(len(d['profiles'])/32),max_boxes=max(map(len,d['profiles'])),trees=len(d['scene']['tree_sites'])),ensure_ascii=False))
