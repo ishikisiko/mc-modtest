@@ -153,6 +153,8 @@ above and link the relevant contract. Update only affected documentation.
 
 [修行战斗锁敌、出手方向与追踪](../features/combat-target-lock.md)记录玩家控制、所有招式的目标配置与服务器命中规则。
 
+[修士、妖兽与首领的战斗走位方案](../features/previews/enemy-mobility-plan-20261226.html)按 0.241.0 核对修士的出手距离、48 种普通敌人和 10 名独立首领。[在线设计页](https://assets.ishiki333hhh.win/previews/enemy-mobility-plan-20261226/)可切换六组交手示例、查阅 115 个现有招式槽的时点。新增行为与数值仍是提案。
+
 [闪身、护身与韧性](42_movement_dodge.md)随 0.217.0 实装。[玩家指南](../../guidebook/getting_started/movement.md)列出六门闪身、十三门护身的用法与黄阶秘籍配方。[原设计页](../features/previews/movement-combat-20261222.html)和[在线推演](https://assets.ishiki333hhh.win/previews/movement-combat-20261222/)保留 0.216.0 的试算；实际惊鸿步补闪后会清除普通闪身冷却。
 
 观察技能：[炼气自动获得、手动绑定、按小境界判断修为与 NPC 名字显示](../features/observation.md)。

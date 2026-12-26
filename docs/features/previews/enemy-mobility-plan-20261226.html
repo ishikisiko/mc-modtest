@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>源仙｜修士、妖兽与首领的战斗走位方案</title>
+<style>
+:root {
+    --ink: #1b302e;
+    --muted: #556966;
+    --green: #146954;
+    --mint: #e3f0e9;
+    --paper: #f6f5ef;
+    --sheet: #fffefa;
+    --rule: #d7ddd4;
+    --copper: #9c551f;
+    --gold: #efcc91;
+    --dark: #122325;
+    --mono: "IBM Plex Mono", Consolas, monospace;
+    --face: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "WenQuanYi Zen Hei", sans-serif;
+}
+* { box-sizing:border-box }
+body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font:15px/1.68 var(--face); min-width:1100px; font-variant-numeric:tabular-nums;
+}
+a { color:var(--green); text-underline-offset:4px; text-decoration-thickness:1px }
+a:hover { text-decoration:underline; color:var(--copper) }
+button,input,select { font:inherit; color:inherit }
+button,summary,select { cursor:pointer }
+button { padding:0; border:0; background:none }
+button:hover { color:var(--green) }
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible {
+    outline:3px solid #bc873a; outline-offset:3px;
+}
+strong,b { font-weight:600 }
+h1,h2,h3,h4,p,ul,ol,dl,dd { margin:0 }
+h1,h2,h3,h4 { text-wrap:balance; line-height:1.36 }
+code { font: .88em/1.5 var(--mono); overflow-wrap:anywhere; color:#315b51 }
+[hidden] { display:none !important }
+[id] { scroll-margin-top:78px }
+.wrap { width:calc(100% - 76px); max-width:1460px; margin:0 auto }
+header { background:var(--dark); color:#f8f6e9; position:sticky; top:0; z-index:5 }
+header .wrap,nav,.spread,.tools,.key,.dash,.legend,.chapter>h2,.source-note { display:flex; align-items:center }
+header .wrap { min-height:57px; gap:27px }
+.brand { display:flex; align-items:center; font-size:16px; gap:15px; flex:none }
+.brand strong { font-family:"STSong","Songti SC","SimSun",serif; font-size:22px; color:var(--gold); letter-spacing:3px }
+.brand span { padding-left:14px; border-left:1px solid #ffffff35; line-height:1.05 }
+header a { text-decoration:none; color:inherit; white-space:nowrap }
+header a:hover { color:#fff; text-decoration:none }
+nav { height:57px; gap:clamp(14px,1.85vw,33px) }
+nav a { position:relative; display:flex; align-items:center; height:100%; font-size:14px; color:#c9d4cf }
+nav a[aria-current] { color:var(--gold) }
+nav a[aria-current]::after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--gold) }
+#paper { margin-left:auto; color:#ecdebf; font-size:13px; padding:5px 10px; border:1px solid #506262; border-radius:5px }
+#paper:hover { background:#ffffff11 }
+.intro { padding:24px 0 17px; align-items:end }
+h1 { font-size:clamp(26px,2.1vw,34px); font-weight:650; letter-spacing:.4px }
+.intro p { margin-top:6px; color:var(--muted) }
+.version { text-align:right; color:var(--muted); font-size:13px; line-height:1.8; flex:none }
+.version b { display:block; color:var(--copper); font-size:14px }
+.spread { justify-content:space-between; gap:16px }
+.showcase {
+    display:grid; grid-template-columns: 178px minmax(0,1.43fr) minmax(330px,1fr);
+    background:var(--sheet); border:1px solid #cdd6ce; box-shadow:0 4px 13px #10281c06;
+    border-radius:10px; overflow:hidden;
+}
+#cast { background:#1a2d2e; color:#d9e6e1; display:grid; grid-template-rows:repeat(6,1fr) }
+#cast a { text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:center; padding:6px 12px 6px 19px; border-bottom:1px solid #ffffff13; position:relative }
+#cast a:last-child { border:0 }
+#cast a:hover { background:#244041 }
+#cast a:focus-visible { outline-offset:-3px }
+#cast b { font-size:16px; font-weight:550 }
+#cast span { color:#a8bcb8; font-size:13px; line-height:1.5 }
+#cast a[aria-current] { color:#ffdc9b; background:#35403b; box-shadow:inset 4px 0 var(--gold) }
+#cast a[aria-current] span { color:#e7d3aa }
+#cast a[aria-current]::after { content:""; position:absolute; top:calc(50% - 5px); right:17px; border:solid var(--gold); border-width:0 2px 2px 0; display:inline-block; padding:4px; transform:rotate(-45deg) }
+#screen { background:#101e21; display:flex; flex-direction:column; justify-content:center; min-width:0 }
+.frame { position:relative; width:100% }
+.frame::before { content:""; display:block; box-sizing:content-box; padding-top:54.35%; height:102px }
+iframe { display:block; border:0; position:absolute; top:0; left:0; width:100%; height:100% }
+.legend { padding:4px 13px 10px; gap:15px; font-size:12px; color:#c6d4d2; white-space:nowrap }
+.legend span { display:inline-flex; gap:5px; align-items:center }
+.legend i { display:inline-block; width:13px; height:3px; background:var(--mark) }
+.legend a { margin-left:auto; color:#f1d79c }
+.case-info { padding:22px 24px; display:flex; flex-direction:column; justify-content:center }
+.case-info h2 { font-size:22px; margin-bottom:12px; font-weight:620 }
+.case-info p { font-size:14px; color:#40534f }
+.case-info dl { border-top:1px solid var(--rule); padding-top:12px; margin-top:16px; display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:9px; font-size:14px; line-height:1.55 }
+.case-info dt { color:var(--copper); font-weight:600 }
+.case-info .go { display:inline-block; margin-top:16px; font-weight:600; font-size:14px }
+.overview { margin:14px 0 0; display:grid; grid-template-columns:repeat(3,1fr); gap:20px }
+.overview>a { display:block; font-size:14px; color:var(--muted); text-decoration:none; padding:11px 0 3px; border-top:2px solid #b6c8bf }
+.overview>a:hover { border-color:var(--green) }
+.overview strong { color:var(--ink); display:block; font-size:16px; margin-bottom:3px }
+.overview a:hover strong { color:var(--green) }
+.chapter { margin-top:42px; padding-top:24px; border-top:1px solid #bdcdc3 }
+.chapter>h2 { font-size:26px; line-height:1.35; gap:16px; font-weight:650 }
+h3 { font-size:19px; margin:26px 0 10px }
+h4 { margin:0 0 6px; font-size:16px }
+h3:first-child { margin-top:0 }
+.lead { margin:8px 0 14px; color:var(--muted); max-width:105ch }
+.linenote { font-size:13px; line-height:1.7; margin:9px 0; color:var(--muted) }
+.hint { padding:13px 16px; border-left:3px solid #649d87; background:var(--mint); margin:12px 0; font-size:14px }
+.hint strong { color:#115943 }
+.explain { padding:14px 17px; margin-top:14px; color:#604724; background:#f4ebda; border-left:3px solid #c8a568; font-size:14px }
+.grid2,.grid3 { display:grid; gap:18px }
+.grid2 { grid-template-columns:1fr 1fr }
+.grid3 { grid-template-columns:repeat(3,1fr) }
+.panel { padding:18px 20px; border:1px solid var(--rule); background:var(--sheet); border-radius:7px; font-size:14px }
+.panel h3 { font-size:17px }
+.panel p+p { margin-top:8px }
+.panel strong { color:var(--green) }
+.metrics { border-radius:7px; overflow:clip; border:1px solid var(--rule); background:var(--sheet) }
+table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; text-align:left; line-height:1.62; color:#314644 }
+th,td { vertical-align:top; padding:11px 15px; overflow-wrap:anywhere; border-bottom:1px solid var(--rule) }
+thead th { background:#e8ede5; color:#475f55; font-weight:600; font-size:13px; vertical-align:middle }
+tbody th { color:var(--ink); font-weight:600; text-align:left }
+tbody tr:last-child>* { border-bottom:0 }
+tbody tr:hover>* { background-color:#f4f7ef }
+tbody th small { color:var(--muted); display:block; font-weight:400; margin-top:2px; font-size:12.5px }
+td em { color:var(--copper); font-style:normal; font-weight:550 }
+td strong { color:#195f50 }
+td a { text-decoration-thickness:1px }
+.minor td,.minor th { font-size:13.5px; padding:9px 13px }
+.strong-col tr>:nth-child(3) { color:#174f44 }
+details { margin-top:12px; background:var(--sheet); border:1px solid var(--rule); border-radius:7px }
+summary { padding:13px 17px; color:#185e50; font-weight:550 }
+details[open]>summary { border-bottom:1px solid var(--rule) }
+details p { padding:12px 16px; color:var(--muted); font-size:14px }
+:target:not(.chapter):not(main):not(.case-info) { outline:2px solid #b89657; outline-offset:-2px }
+.tools { flex-wrap:wrap; gap:8px; padding:13px 0 }
+.tools button { padding:6px 13px; background:var(--sheet); font-size:14px; border:1px solid #cbd3c9; border-radius:4px; text-decoration:none; white-space:nowrap }
+.tools button[aria-pressed=true] { background:var(--green); border-color:var(--green); color:white }
+.tools button:hover { border-color:var(--green) }
+.tools output { color:var(--muted); font-size:13px }
+.tools input[type=search] { margin-left:auto; flex:0 1 240px; min-width:150px; padding:6px 11px; border-radius:4px; border:1px solid #c6d2c8; background:var(--sheet); font-size:14px }
+.strip { margin-top:14px; background:var(--sheet); border:1px solid var(--rule); border-radius:7px; display:grid; grid-template-columns:minmax(305px, .89fr) minmax(480px, 1.9fr); gap:28px; align-items:center; padding:17px 22px }
+.strip h3 { margin:0 0 4px; font-size:18px }
+.strip p { color:var(--muted); font-size:13px }
+.strip .tools { padding:9px 0 }
+.strip .dash { gap:14px; font-size:14px }
+.strip input[type=range] { flex:1; min-width:40px; cursor:pointer; accent-color:var(--green) }
+.strip output { min-width:62px; color:var(--green); font-weight:600; font-size:16px; text-align:right }
+#chart { padding-bottom:26px }
+.band { display:grid; grid-template-columns:52px 1fr 82px 80px; gap:12px; align-items:center; min-height:36px; font-size:14px; color:#455954 }
+.band-value { font:14px var(--mono); text-align:right; color:var(--ink) }
+.band-note { font-size:13px; text-align:center }
+.track { position:relative; background:#e8ede5; height:13px; border-radius:2px }
+.track i { position:absolute; height:100%; inset:0 auto 0 0; background:#488d7a; border-radius:2px }
+.track .outer { background:#8fb9ac }
+.track::after { content:""; position:absolute; left:var(--distance); width:2px; top:-11.5px; height:36px; background:var(--copper) }
+.scale { position:absolute; top:22px; width:100%; font:11px var(--mono); color:var(--muted) }
+.scale span { position:absolute; transform:translateX(-50%) }
+#chart .band:last-child .track::after { bottom:0 }
+.good { color:var(--green); font-weight:600 }
+.kicker { color:var(--copper); font-weight:600 }
+#beast-tools { background:var(--paper); padding:10px 0 }
+#beasts,#moves { scroll-margin-top:119px }
+#beasts tr,#moves tr { scroll-margin-top:160px }
+.jump { display:flex; flex-wrap:wrap; gap:8px 0; margin:10px 0 12px; font-size:14px }
+.jump a { line-height:1.2; padding:0 15px; text-decoration:none; border-left:1px solid #bdcdc3 }
+.jump a:first-child { padding-left:0; border-left:0 }
+.jump a:hover { text-decoration:underline }
+#beasts td:first-of-type { color:var(--green) }
+#beasts tbody th a { font-size:14px; text-decoration:none; color:var(--ink) }
+#beasts tbody th a:hover { color:var(--green); text-decoration:underline }
+#beasts td:nth-child(3) { color:#263e39 }
+.unmatched { text-align:center; padding:25px; font-size:14px; color:var(--muted) }
+.note-list { list-style:none; padding:0 }
+.note-list li { padding-left:20px; position:relative }
+.note-list li::before { position:absolute; left:0; top:.64em; width:6px; height:6px; content:""; background:#659080 }
+.note-list li+li { margin-top:7px }
+#appendix table { font-variant-numeric:tabular-nums }
+#appendix td:not(:first-child),#appendix th:not(:first-child) { text-align:center }
+#appendix tbody th { font-size:13px }
+#appendix tbody th code { font-weight:400; display:block; font-size:12px }
+#appendix .tools { padding:10px 15px; background:var(--sheet) }
+@media screen {
+    #beast-tools,#appendix .tools { position:sticky; top:57px; z-index:3; min-height:58px }
+    #beasts thead,#moves thead { position:sticky; top:115px; z-index:2; box-shadow:0 1px var(--rule) }
+    #human-bosses + .metrics thead { position:sticky; top:57px; z-index:2 }
+    #boss-lu_tingzhou,#boss-han_fushan,#boss-wen_jiansu { scroll-margin-top:116px }
+}
+.source-note { gap:12px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin:18px 0 8px }
+footer { border-top:1px solid var(--rule); margin:32px 0 0; padding:18px 0 35px; font-size:13px; color:var(--muted) }
+@media(max-width:1240px) {
+    .wrap { width:calc(100% - 48px) }
+    header .wrap { gap:18px }
+    .showcase { grid-template-columns:150px 1.36fr 1fr }
+    .case-info { padding:15px 16px }
+    .case-info h2 { font-size:19px }
+    .case-info dl { row-gap:6px; margin-top:12px; padding-top:9px }
+    .case-info .go { margin-top:11px }
+    .case-info dl,.case-info p { font-size:13.5px }
+    th,td { padding:9px 11px }
+    .tools button { padding:5px 10px }
+    .tools input[type=search] { flex-basis:205px }
+}
+@media print {
+    @page { size:A4 landscape; margin:11mm }
+    body { background:white; min-width:0; font-size:10pt; line-height:1.46 }
+    .wrap { width:100%; max-width:none }
+    header,#cast,#screen,.tools,.go,.strip,.jump,.unmatched,footer a { display:none !important }
+    .showcase { display:grid; grid-template-columns:repeat(2,1fr); border:0; box-shadow:none; gap:12px }
+    .case-info[hidden],.case-info { display:block !important; border:1px solid var(--rule); padding:12px; break-inside:avoid }
+    .case-info dl,.case-info p,.minor td,.minor th,table,.panel,.hint,.explain { font-size:9.5pt }
+    #beasts tr[hidden],#appendix tr[hidden] { display:table-row !important }
+    h1 { font-size:20pt }
+    h2,h3,h4,summary { break-after:avoid }
+    tr,.panel,.explain,.hint { break-inside:avoid }
+    .metrics { overflow:visible }
+    thead { display:table-header-group }
+    a { color:inherit; text-decoration:none }
+    .chapter { margin-top:22px; padding-top:18px }
+    .chapter>h2 { font-size:17pt }
+    td,th { padding:7px }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <a class="brand" href="#overview"><strong>源仙</strong><span>战斗设计</span></a>
+        <nav aria-label="方案目录">
+            <a href="#overview" aria-current="location">交手预览</a>
+            <a href="#rules">共用规则</a>
+            <a href="#human">修士</a>
+            <a href="#ordinary">普通敌人</a>
+            <a href="#bosses">首领</a>
+            <a href="#encounters">特殊战场</a>
+            <a href="#delivery">实施与验收</a>
+            <a href="#appendix">查原招</a>
+        </nav>
+        <button id="paper" type="button">打印方案</button>
+    </div>
+</header>
+<main class="wrap" id="overview">
+    <div class="spread intro">
+        <div>
+            <h1>修士、妖兽与首领的战斗走位方案</h1>
+            <p>玩家后退、绕侧、升空时，敌人会改变起手位置。看清它何时定向，就能躲开攻击，甚至把它引向障碍。</p>
+        </div>
+        <div class="version"><b>设计稿，尚未实装</b>依据 0.241.0 · 2026-12-26</div>
+    </div>
+    <div class="showcase">
+        <div id="cast" aria-label="切换交手示例">
+            <a href="#case-sword" aria-current="true"><b>筑基剑修</b><span>斜闪后反刺</span></a>
+            <a href="#case-mage"><b>元婴法修</b><span>绕过石壁追空</span></a>
+            <a href="#case-wolf"><b>风脊霜狼</b><span>横跳后起扑</span></a>
+            <a href="#case-bird"><b>断风鹫</b><span>贴地回旋</span></a>
+            <a href="#case-tiger"><b>雷角山君</b><span>横跳后飞扑</span></a>
+            <a href="#case-dragon"><b>回潮螭</b><span>破水截击</span></a>
+        </div>
+        <div id="screen">
+            <div class="frame">
+                <iframe title="用两种玩家操作查看敌人的新旧动作" id="duel"
+                    src="https://assets.ishiki333hhh.win/previews/enemy-mobility-plan-20261226/duel.html#sword"></iframe>
+            </div>
+            <div class="legend">
+                <span><i style="--mark:#66e3dc"></i>玩家</span>
+                <span><i style="--mark:#f6b068"></i>敌人</span>
+                <span><i style="--mark:#f4766d"></i>攻击方向</span>
+                <a id="compare" href="https://assets.ishiki333hhh.win/previews/enemy-mobility-20261226/#sword" target="_blank" rel="noopener">打开双画面对照 ↗</a>
+            </div>
+        </div>
+        <section id="case-sword" class="case-info">
+            <h2>用一次斜闪抢回出剑距离</h2>
+            <p>玩家在 3.7 格外用枪直刺。剑修决定闪身时，如果侧前方能落脚，就斜闪 3.5 格。双方相距约 2.6 格，剑修有机会回身反刺；正后闪则会拉开到 6.9 格。</p>
+            <dl>
+                <dt>看哪里</dt><dd>看剑修的落脚点。落地后他需要转身，反刺没有无敌保护。</dd>
+                <dt>怎么躲</dt><dd>枪刺落空后向另一侧闪。距离超过剑招范围，剑修会放弃反刺。</dd>
+                <dt>限制</dt><dd>空闲时才能闪足全程。两侧都不安全就后闪或护身。</dd>
+            </dl>
+            <a class="go" href="#duelist">查看四种修士的选位规则 →</a>
+        </section>
+        <section id="case-mage" class="case-info" hidden>
+            <h2>法修越过石壁，再瞄准飞剑</h2>
+            <p>法修看到玩家升高 4 格以上，蓄势半秒。示例中他从石壁侧上方横跨 17 格，重新看见玩家后停住，朝这一刻的位置施放金芒术。</p>
+            <dl>
+                <dt>看哪里</dt><dd>金光亮起后，方向固定 0.6 秒。飞行轨迹本身没有伤害。</dd>
+                <dt>怎么躲</dt><dd>御剑横飞，或绕回石壁后。金芒被墙挡住，法修仍要落地。</dd>
+                <dt>限制</dt><dd>这名法修已经学过金芒术。起飞花 24 灵力，法术另付；落地后至少 10 秒不能再飞。</dd>
+            </dl>
+            <a class="go" href="#air">查看追空的距离、费用与落地规则 →</a>
+        </section>
+        <section id="case-wolf" class="case-info" hidden>
+            <h2>霜狼落地压头时才定向</h2>
+            <p>正扑在 0.30 秒定向。玩家持续后撤时，霜狼有机会先向侧前方跳 2.4 格，用 0.40 秒换个起点，落地才朝玩家的新位置蓄力。</p>
+            <dl>
+                <dt>看哪里</dt><dd>前爪落地后，狼头压低的瞬间才定向。横跳不会咬人。</dd>
+                <dt>怎么躲</dt><dd>在这组距离下，0.35 秒横闪能躲正扑，却会被侧扑追上。改在 0.75 秒闪，结果相反。</dd>
+                <dt>限制</dt><dd>正扑保留。换位后仍只有一口，起扑后不能拐弯。</dd>
+            </dl>
+            <a class="go" href="#mob-windridge_frost_wolf">查看霜狼的触发条件 →</a>
+        </section>
+        <section id="case-bird" class="case-info" hidden>
+            <h2>在断风鹫收翅时截住它</h2>
+            <p>断风鹫已经会俯冲。改动放在爪击结束以后：它从玩家身边掠过，收起内侧翅膀，借势贴地转弯，然后再爬升。</p>
+            <dl>
+                <dt>看哪里</dt><dd>收起哪侧翅膀，就往哪侧转。低飞窗口从 1.45 秒持续到 2.05 秒。</dd>
+                <dt>怎么打</dt><dd>站在原地离它约 5.3 格，向转弯处走两步能缩到约 3.3 格，凌霄枪的直刺就够得着。</dd>
+                <dt>限制</dt><dd>回程没有第二次爪击。山壁挡住弯道时提前爬升。</dd>
+            </dl>
+            <a class="go" href="#mob-windcut_vulture">查看飞行妖兽的动作 →</a>
+        </section>
+        <section id="case-tiger" class="case-info" hidden>
+            <h2>等山君落地，再站到它和石柱之间</h2>
+            <p>山君的气血降到一半后，若雷角还在，它有时会先横跳 5 格，落地才蓄力。玩家要根据它的新位置，重新站到它和石柱之间。</p>
+            <dl>
+                <dt>看哪里</dt><dd>侧跳开始后 1.50 秒，山君压肩定向。再过半秒，它才扑出。</dd>
+                <dt>怎么打</dt><dd>定向之后再横闪。山君撞柱会低头 4.8 秒，打中头部才能推进断角。</dd>
+                <dt>限制</dt><dd>没有撞柱时要躲开落点的余震。断角后停用侧跳变招。</dd>
+            </dl>
+            <a class="go" href="#boss-thunder_tiger">查看撞柱、断角与余震的先后关系 →</a>
+        </section>
+        <section id="case-dragon" class="case-info" hidden>
+            <h2>白浪指向哪里，螭首就从哪里掠过</h2>
+            <p>满潮时，回潮螭能沿直潮沟跃出一次，身体前移 18 格。悬停在水面上方 6 格虽然能躲开横扫，这时却正好在螭首的行进路线上。</p>
+            <dl>
+                <dt>看哪里</dt><dd>0.60 秒时水面白浪连成一条线，1.20 秒时出水。白浪固定后不再转弯。</dd>
+                <dt>怎么躲</dt><dd>驾剑横越白浪飞向岸边。也可以让岸边队友趁它起跳前打开旧闸。</dd>
+                <dt>限制</dt><dd>只有螭首造成一次伤害。退潮后仍有 2.9 秒可以打鳃，伤害提高 27%。</dd>
+            </dl>
+            <a class="go" href="#boss-tide_dragon">查看潮沟、旧闸与鳃侧弱点 →</a>
+        </section>
+    </div>
+    <div class="overview">
+        <a href="#human"><strong>修士先判断这一招够不够得着</strong>剑修会斜闪到玩家身侧，枪修尽量让对手留在枪尖附近。法修会绕开障碍，争取一次能看清目标的出手机会。</a>
+        <a href="#ordinary"><strong>48 种普通敌人分别处理</strong>有的在起手前换角度，有的在收招时暴露侧面。守点、重甲和伏击型敌人保留各自适合的打法。</a>
+        <a href="#bosses"><strong>10 名首领逐招安排</strong>首领换位后仍能利用石柱、旧闸、关碑和丹药时机。镇塔剑灵、黑风寨主等复用实体的遭遇另列规则。</a>
+    </div>
+    <p class="linenote">六个动作方向已确认。动画沿用上一版推演，只说明相对位置和操作时机。下文的新增距离、频率、耗灵及其余敌人的动作均为建议值。1 秒按 20 刻计算。</p>
+
+    <section class="chapter" id="rules">
+        <h2>一次交手里，敌人什么时候能换位置</h2>
+        <p class="lead">先改三个决定：在什么距离停步、从哪个位置起手、打空以后停在哪里。普攻、绝技、受击和弱点仍按各自原有规则结算。玩家沿用当前操作，没有新增按键。</p>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:14%"><col style="width:31%"><col style="width:29%"><col></colgroup>
+                <thead><tr><th>时机</th><th>敌人检查什么</th><th>能做的事</th><th>玩家可以怎样利用</th></tr></thead>
+                <tbody>
+                    <tr><th>接敌</th><td>能否攻击这个目标、视线、脚下、当前兵器或可用招式的实际范围。</td><td>直追、停在射程内、走到侧面或等候。目标已在有效位置时，优先出手。</td><td>让近战敌人绕障碍；用墙隔开远程和近战敌人。</td></tr>
+                    <tr><th>选位</th><td>只看已经发生的移动、可见前摇、实际飞行物和场地。一次只选一条路线。</td><td>普通敌人每次出招最多带一段额外准备动作或收势动作。额外动作默认没有伤害、无敌或霸体。</td><td>向后引出扑击，再向侧面走；主动逼近会后撤的射手。</td></tr>
+                    <tr><th>起手</th><td>到达真实起手点后再验距离、视线、冷却、灵力和站立条件。</td><td>条件不够就放弃后招。已经起手的招式按原时点锁向；有单独锁点的段落逐段执行。</td><td>站到石柱、墙角或对手射程边缘，诱导它选错方向。</td></tr>
+                    <tr><th>锁向与命中</th><td>锁定后使用当时的位置或方向。伤害段逐刻检查身体、武器、投射物或地面区域。</td><td>普通冲扑锁向后不转弯。已有的逐箭瞄准、导引和分段转向按原招保留。出手后不因切换仇恨转给新目标。</td><td>直线招横躲，弧形招走出扫过的范围；三枚分开发射的剑要分别看。</td></tr>
+                    <tr><th>收势</th><td>招式是否打完、失衡、撞柱、落地或进入专属弱点。</td><td>保留原收招、间隔与冷却。需要收翅、落地或回游时，走完这段才能再攻；不会补发落空的伤害。</td><td>近身打收招、截住回程或转向弱点，不用追着每一段位移跑。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3>同一只敌人升到更高境界后</h3>
+        <p class="linenote">读取出生时保存或遭遇分配的实际境界。玩家升级、重返原地，或把敌人引到邻州，都不会让同一个敌人重抽境界。下表的间隔只管新增的普通换位，不更改普攻、身法或原招的冷却。</p>
+        <div class="metrics">
+            <table class="strong-col">
+                <colgroup><col style="width:11%"><col style="width:31%"><col style="width:31%"><col></colgroup>
+                <thead><tr><th>大境界</th><th>修士如何应战</th><th>普通敌人如何应战</th><th>额外换位最短间隔</th></tr></thead>
+                <tbody>
+                    <tr><th>炼气</th><td>会选安全的侧闪或后闪。主动走位只在招式间隙进行，不抢进前摇。</td><td>本能动作已经可用，如獠猪刨地、妖狼分路；更常正面接近。</td><td>修士步法 4 秒，普通敌人 5 秒。</td></tr>
+                    <tr><th>筑基</th><td>能斜闪切入、试探枪距、利用终结步。会遁术才可主动施展。</td><td>允许在同伴已正面接敌时优先取得侧位；单只仍可直扑。</td><td>修士步法 3 秒，普通敌人 4 秒。</td></tr>
+                    <tr><th>金丹</th><td>用外放段决定起手距离。能仰射就先在地面仰射，需要时短跃换位。</td><td>有远程、飞行或攀附能力的物种优先找有高差的起点。地面重兽仍守地面。</td><td>修士步法 2.5 秒，普通敌人 3.5 秒。</td></tr>
+                    <tr><th>元婴</th><td>使用通玄三式。具备合适功法时可越过低障碍追空一次，出一招后落地。</td><td>可以根据目标最后一段横移，预先抢占一侧。锁向后照样能躲开。</td><td>修士步法 2 秒，普通敌人 3 秒。</td></tr>
+                    <tr><th>化神</th><td>沿用通玄增幅；普通修士扩大追空可选范围，仍要消耗灵力和落地。</td><td>沿用元婴的物种规则。晏登真和烛九阴继续使用专属空战。</td><td>修士步法 2 秒，普通敌人 3 秒。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="grid2" style="margin-top:16px">
+            <div class="panel">
+                <h3>怎样才算玩家在后退或绕圈</h3>
+                <p>每 4 刻记录一次可见位置，只留最近 12 刻。后撤指玩家自身在最近 8 刻沿远离敌人的方向移动至少 1.2 格。横绕指同侧横移至少 1.5 格，且这段时间远近变化不超过 1 格。贴身指水平间距不超过 2.5 格。</p>
+                <p>升空、跌落、击退、传送和跨维度分开判断。强制位移或掉线造成的跳变不算主动后撤。失去视线后只许走向最后的可见位置，重新看见才能更新瞄准。</p>
+            </div>
+            <div class="panel">
+                <h3>为什么还会看到原来的招式</h3>
+                <p>有招式可用时，沿用原冷却和权重挑选。普通敌人的进攻变招还要满足表中条件，且路线能走通。用过变招后，下次发动同一招要用原式。遇到障碍直接用原式，不反复重选。</p>
+                <p>额外间隔从离开起点开始算。若换位后不能出招，保留换位间隔，原招走取消冷却。若原本没有可用招式，可以先寻路恢复距离或视线，不能提前锁定下次攻击。</p>
+            </div>
+        </div>
+        <h3>路线、打断和多人交手</h3>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:16%"><col style="width:46%"><col></colgroup>
+                <thead><tr><th>条件</th><th>服务端如何处理</th><th>结果</th></tr></thead>
+                <tbody>
+                    <tr><th>同时需要几种动作</th><td>死亡、失衡、撤场和专属场地状态优先。正在执行的动作只接受原有合法打断。空闲时依次处理迫近的威胁、重伤撤离、场地机制、出招或追击。</td><td>只能有一个系统推动身体。招式中的闪身、护身和脱困继续服从原有时序。</td></tr>
+                    <tr><th>两侧都有空位</th><td>先排除越界、卡身、缺少落点和会离开生态环境的位置。其余按能否打到目标、能否躲开眼前攻击、是否挤占同伴位置、路线长短依次比较。防御时先比较能否避开。</td><td>相同条件下沿用上次绕行方向，直到该侧受阻。敌人不会在两侧来回抖动。</td></tr>
+                    <tr><th>路线临时受阻</th><td>地面逐段查支撑、台阶、门洞和全身净空。跳跃检查弧线和落点；游泳检查连续水体；攀附检查实际附着面。每刻移动前复核经过的碰撞体和区块。</td><td>地面停在最后可达点；空中中止伤害、降落或回栖。不能穿墙、越过未加载区块，或从未抵达的终点隔空命中。</td></tr>
+                    <tr><th>敌人已经锁向</th><td>新增长距离截击的最后定向提示至少 10 刻。未锁向时目标失效，放弃后招；锁向后目标离开，已释放的招式按原路径和敌我规则结束。原有短招保留原时间。</td><td>换仇恨不改变已经画出的线路。只有明确列出的段落能重新取点，玩家可以拿掩体挡住后段。</td></tr>
+                    <tr><th>有人打中敌人</th><td>普通顿帧同步暂停身体、动作和命中时钟。真正失衡才按原韧性规则打断；定身禁止新位移。已离手的攻击按原技能生命周期处理。</td><td>新增动作不重置韧性，也不额外赠送免伤。低头露角、背榫暴露等专属窗口不能被换位提前结束。</td></tr>
+                    <tr><th>同伴围攻</th><td>每个目标同时最多两名普通敌人主动贴近，分占不同侧；其中只能有一名使用新增突入或空中截击。其余可守位、走路、射击。相邻两次新增强突入的锁向点至少相隔 12 刻。</td><td>首领准备强突入时优先保留通道；小怪已起手的招式正常结束。不同玩家分别计数，换目标不会刷新自身冷却。</td></tr>
+                    <tr><th>击中多部位或多人</th><td>沿实际移动轨迹逐段检查。按施放、伤害段、目标主体去重。子部位决定倍率，主体决定次数。新位移本身没有额外命中，回潮螭的螭首是单独列明的新攻击。</td><td>同一次扑击跨过同一人几刻也只算一次。原本能分段打中的招式保留各段上限、挡伤、闪身判定影和削韧规则。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="hint"><strong>玩家实际看到什么：</strong>短动作靠肩、脚、翼尖和朝向提示。长距离攻击用持续可见的剑光、浪线或场地标记提示锁向与高度。预览里的双色轨迹、距离和时间轴只供评审，游戏内沿用当前血条和韧性条。</div>
+    </section>
+
+    <section class="chapter" id="human">
+        <h2>修士怎样选择距离和招式</h2>
+        <div class="jump">
+            <a href="#range-lab">首式距离试算</a><a href="#duelist">四种打法</a><a href="#identity">修士身份</a>
+            <a href="#loadout">邪修配招</a><a href="#defence">闪身与遁术</a><a href="#air">追空与落地</a>
+        </div>
+        <p class="lead">当前修士已经按境界使用不同的普攻，但主动接敌时只拿第一式的原始距离与水平命中样本试算。金丹剑修第一式的近身标称距离是 3 格，外放段可延伸至 6 格。对手站在 5 格外时，他可能继续追到近身才试着出剑。</p>
+        <div class="strip" id="range-lab">
+            <div>
+                <h3>同一距离，谁可以尝试起手</h3>
+                <p>假设双方同高、正面相对且没有障碍。浅色是高境界增加的距离，竖线是玩家的位置。</p>
+                <div class="tools" id="weapons" role="group" aria-label="选择兵器">
+                    <button data-family="sword" aria-pressed="true">剑</button>
+                    <button data-family="spear" aria-pressed="false">枪</button>
+                    <button data-family="fist" aria-pressed="false">拳套</button>
+                </div>
+                <label class="dash">玩家距离<input id="distance" type="range" min="0.5" max="14" step="0.1" value="5">
+                    <output id="distance-value" for="distance">5.0 格</output>
+                </label>
+            </div>
+            <div id="chart" aria-label="各境界首式标称范围对照"></div>
+        </div>
+        <p class="linenote">这里比较首式的标称范围，不能直接推断命中。实装时先选下一式，再以真实起点、俯仰、武器轨迹、目标受击部位和墙体做预判。命中帧仍然重新检测；玩家可以在这段时间离开。</p>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:17%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col></colgroup>
+                <thead><tr><th>当前普攻形态</th><th>剑 · 各式标称格数</th><th>枪 · 各式标称格数</th><th>拳 · 各式标称格数</th><th>建议的出手判断</th></tr></thead>
+                <tbody id="reach-data">
+                    <tr><th>炼气、筑基<small>基础五式</small></th><td>3 / 2.8 / 2.8 / 3 / 3.5</td><td>4.2 / 3.8 / 3.6 / 4 / 5</td><td>1.9 / 1.9 / 1.8 / 2 / 2.2</td><td>优先找本体接触点。连招下一式够不到时，走近或停手。</td></tr>
+                    <tr><th>金丹<small>五式带外放段</small></th><td>6 / 6.5 / 7 / 7.5 / 9</td><td>8 / 7.5 / 8.5 / 8.5 / 10.5</td><td>4.5 / 4.8 / 5 / 5.5 / 6.5</td><td>本体或外放任一可达即可起手。共用本次命中记录。</td></tr>
+                    <tr><th>元婴<small>通玄三式</small></th><td>11 / 10 / 14</td><td>12 / 11 / 15</td><td>8.5 / 9 / 11</td><td>按本式三维轨迹检查。第一式能打到，不保证第二式也够。</td></tr>
+                    <tr><th>化神<small>通玄三式增幅</small></th><td>12.32 / 11.2 / 15.68</td><td>13.2 / 12.1 / 16.5</td><td>9.69 / 10.26 / 12.54</td><td>沿用剑 ×1.12、枪 ×1.10、拳 ×1.14 的几何增幅。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3 id="duelist">兵器和已学功法决定走位</h3>
+        <p class="linenote">下表是空闲时希望站到的水平距离，单位为格。按炼气／筑基、金丹、元婴／化神三档列出。适合的招式已经能命中时可以直接出手，敌人不用先走到距离带中央。</p>
+        <div class="metrics">
+            <table class="strong-col">
+                <colgroup><col style="width:11%"><col style="width:21%"><col style="width:37%"><col></colgroup>
+                <thead><tr><th>打法</th><th>希望保持的距离</th><th>主动选择与接招</th><th>玩家能抓住的空隙</th></tr></thead>
+                <tbody>
+                    <tr><th>剑修</th><td>1.8–2.8<br>3–5.5<br>5–9</td><td>对方直刺时，优先斜闪到能反刺的一侧。横扫将到时，先看扫击外缘，不能安全切入就后撤或挡。对手一直侧绕，空闲时走 1.5 格截住去路。</td><td>斜闪结束后至少留 6 刻转身再起新招。看他跨向哪侧，向另一侧移，或用横扫守住落点。</td></tr>
+                    <tr><th>枪修</th><td>2.8–4<br>4.5–7<br>6–10</td><td>对手贴进 2 格时，有退路就斜退 1.5–2 格，再试直刺；背靠墙时用已可用的近招或护身。对方横移，移到其侧前方再立枪，枪尖出手后不追人转。</td><td>从侧面压进枪身，逼他交出退步。若刚退过，下一次贴身不能继续用相同动作拉开。</td></tr>
+                    <tr><th>拳修</th><td>0.8–1.7<br>1.5–3.6<br>2.5–6.5</td><td>先走到能封住后退路线的一侧。目标还在后退时，向前斜进最多 2 格，站稳后再出拳。对手正在蓄重击时先按护身条件处理。</td><td>迎着他原来的前进方向斜穿，让第一拳打空。拳势已起，不能在中途绕到玩家背后。</td></tr>
+                    <tr><th>法修</th><td>6–10<br>8–13<br>10–16</td><td>有可施放的远程术时，优先找到看得见玩家的侧位。遭遮挡先横移 2–4 格；敌人逼到 4 格内时只退一次。法术全在冷却或灵力不足，就按主手兵器应战。</td><td>挡住施法视线，沿另一侧逼近。定点术可以走出范围，发出的术法遵守原有追踪方式。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="grid2" style="margin-top:15px">
+            <div class="panel">
+                <h3>普攻中允许迈哪一步</h3>
+                <p>空闲步法用正常寻路和当前属性速度，走满目标距离或 12 刻就停。筑基起，普攻前段尚未锁向且没有专属垫步时，可以继续沿原方向侧移，每式最多 0.6 格。起手时就锁向的动作只在两式之间走位。进入命中段后不再改变起手方向。</p>
+                <p>终结式开始前只选一次：差一小步且脚下连续才前进；被贴身且后方安全才撤步；其余原地出招。前进读本式步长，撤步读兵器配置。原来 NPC 自动执行的垫步和新终结步不能在同一帧叠加。</p>
+            </div>
+            <div class="panel">
+                <h3>什么时候换招</h3>
+                <p>从当前已学且允许自动施放的招式里筛掉不合资格、灵力不足、冷却中、看不见目标、要求落地而未落地的选项。先选能解决当前距离或高度的招式，再按角色优先级选；同优先级优先用上一轮没出过的。</p>
+                <p>连段按原可缓存窗口提交，最多预留下一式。出手前如果武器、目标或动作阶段变了，丢掉失效意图。未触发任何战术条件时，照常走近、普攻或等待。</p>
+            </div>
+        </div>
+
+        <h3 id="identity">哪些修士获得这些动作</h3>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:17%"><col style="width:41%"><col></colgroup>
+                <thead><tr><th>身份</th><th>可以改变的行为</th><th>保持的边界</th></tr></thead>
+                <tbody>
+                    <tr><th>命簿修士<small>居民、宗门修士、散修</small></th><td>只在已有的战斗关系下选位、自卫、使用真实已学招式与境界基础防御。装备仍从攻击心法与兵器资质确定。</td><td>不新增仇恨来源。没有买到或读完的秘籍不能施放。战斗结束后恢复原生活与疗伤，远场不逐刻模拟走位。</td></tr>
+                    <tr><th>野外邪修</th><td>保持原出生数量、区域、兵器和天骄身份。按下表选择主动招式。天骄有更宽的招式选择，反应时间和玩家能看到的预警相同。</td><td>只改战斗搭配。掉书权重、抢夺、灵石、心法栏和装备损耗不变；不能通过切换兵器生成新招式。</td></tr>
+                    <tr><th>荒岭劫修</th><td>沿用正面架势。16 刻守势结束时，若对方还在正面 2–4 格，向空的一侧走 1.5 格再试剑招；100 刻一次的原守势节奏保留。</td><td>架势中不闪身，正面减伤只算一次。没有已学功法时只用步法和现有攻击。担任黑风寨主时服从战场脚本。</td></tr>
+                    <tr><th>测试修士、普通召唤</th><td>测试单位按显式武器、自动开关、已学列表与敌对设置行动。普通召唤沿用本身可用的基础能力。</td><td>不自动填满测试技能栏，不发放免费高阶秘籍。空手且无合法主动招时按原撤退处理。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3 id="loadout">邪修的主动招式怎样随境界变化</h3>
+        <p class="lead">目前野外邪修出生时最多抽一门兵器主动技，普通档最高黄阶，天骄档最高天阶。建议让普通高境邪修也有应对不同距离的能力。这里改变的是出生时能带的招式，玩家不会因此获得额外掉落。</p>
+        <div class="metrics">
+            <table class="minor">
+                <colgroup><col style="width:12%"><col style="width:20%"><col style="width:20%"><col></colgroup>
+                <thead><tr><th>境界</th><th>普通 · 上限</th><th>天骄 · 上限</th><th>择招顺序</th></tr></thead>
+                <tbody>
+                    <tr><th>炼气</th><td>1 门 · 黄阶</td><td>1 门 · 天阶内择优</td><td>选本兵器适用的一门。品阶上限不能跳过境界、资质、前置或传承要求。</td></tr>
+                    <tr><th>筑基</th><td>1 门 · 玄阶</td><td>2 门 · 天阶内择优</td><td>第一门保留本兵器招，第二门补不同距离或不同用途。</td></tr>
+                    <tr><th>金丹</th><td>2 门 · 玄阶</td><td>2 门 · 天阶内择优</td><td>从第二门开始，允许以符合自身灵根的五行常用术补远程；已有远程则优先脱身或近身招。</td></tr>
+                    <tr><th>元婴</th><td>2 门 · 地阶</td><td>3 门 · 天阶内择优</td><td>优先补对空，再补位移或范围。相同用途不重复挑两门位移技。</td></tr>
+                    <tr><th>化神</th><td>3 门 · 地阶</td><td>3 门 · 天阶内择优</td><td>同一套资格规则；只有实际分配到此境界的个体适用，不改地区出生范围。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="hint"><strong>选书细则：</strong>普通档的新上限只影响主动招式。保留现有心法、闪身、护身各自的抽取资格。补五行常用术时先检查资质最高的可用五行，同分按固定顺序；缺合法候选就少带一门。只选公开、前置齐全且有 NPC 执行器的条目，不给同一招重复占位。搭配在出生时确定并保存，重载和换目标不重抽。</p>
+        <p class="linenote">法修是一种当下打法。命簿修士得先研读对应的书；邪修需要按上表选中术法。近身仍用实际主手。新配给邪修的主动绝技之间至少相隔 20 刻，从上一门收招结束计，期间可以普攻、护身或走位；原招更长的冷却继续有效。天命触发、闪身、护身与同一绝技的后续段不算新的一门。</p>
+
+        <h3 id="defence">闪身、护身、遁术与撤退</h3>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:18%"><col style="width:40%"><col></colgroup>
+                <thead><tr><th>情况</th><th>出手规则</th><th>不能绕过的限制</th></tr></thead>
+                <tbody>
+                    <tr><th>危险将到</th><td>保留初次反应 8 刻、每 4 刻一次的决策。只检查当前可见的起手、有效攻击段和真实来袭轨迹。轻击能正面接住时优先护身。重招、侧后危险或正在蓄力且护身会断招时优先闪身。</td><td>不读取玩家尚未提交的方向、按键、预输入或将来落点。新加的威胁判断只用当时可观测的信息，碰撞与完美闪避仍由原服务判定。</td></tr>
+                    <tr><th>选闪身方向</th><td>根据角色朝向比较前、后、左右及四个斜向。先剔除会留在危险区的路线，再比较是否能接下一招。前闪仅用于已经看见的空隙，不穿过实体占位。没有安全位时尝试合法原地保护或护身。</td><td>只提交一次方向。地面闪身沿用已选身法；完美判定前 4 刻、冷却、耗灵和额外机会不变。不可换另一门绕过冷却。</td></tr>
+                    <tr><th>出招中闪身</th><td>蓄力或前摇暂停，位移最多 1.5 格；保护结束后从原进度续招。命中段先排队，收招时保留连段。惊鸿步脱困也按安全方向选点。</td><td>续招不重复扣灵、不重置命中次数、不把原先冻结的瞄准点带到新目标上。同招第二次闪身或遁术中闪身按原规则中断。</td></tr>
+                    <tr><th>主动使用遁术</th><td>金光遁用于直线抢位；入木遁必须有可用树木或藤蔓；化水遁穿过堵路者；火光遁在被压近时后跳；入地遁只在合格地面上前进。</td><td>须已学且有合法落点，沿用原费用、伤害、保护和冷却。只有原招允许穿人的段落才可以穿人。遁术结束后 40 刻内不发起追空，追空落地后 40 刻内不主动用遁术。</td></tr>
+                    <tr><th>负伤撤离</th><td>气血不高于 30% 时先找退路。沿背向、左右 45° 与 90° 依次试，拉开 10 格就脱离。被贴在 3 格内追满 30 刻或无路可走，持械者回身还击 80 刻。</td><td>沿用原追击锚点与 24 格边界；丢失目标 120 刻后脱战。原有可用的自救优先，撤离期间不为多打一招强行飞回。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="linenote">普通修士的境界基础防御依次是流云步与截锋式、游龙身与沉岳身、惊鸿步与周天罡气、照影身与金蝉身、太虚身与不坏身。已学优先级、兵器要求和特殊效果照旧。邪修与测试单位仍使用自己的配置。</p>
+
+        <h3 id="air">玩家飞起来后，谁能追上来</h3>
+        <p class="lead">先在地面尝试射击、仰击或横移找视线。能打到就不特意起飞。地面出手受阻、目标在追击范围内且整条路线与落点都可用时，才考虑主动升空。玩家御剑时可以靠横飞和遮挡脱离攻击。</p>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:14%"><col style="width:26%"><col style="width:30%"><col></colgroup>
+                <thead><tr><th>追空能力</th><th>触发条件</th><th>路线与代价</th><th>出手与破绽</th></tr></thead>
+                <tbody>
+                    <tr><th>炼气、筑基</th><td>射程内有高处目标。</td><td>只找地面高点或横移出掩体。没有额外飞行费用。</td><td>按原有俯仰与招式执行。够不到就停在可达处，离开追击范围会脱战。</td></tr>
+                    <tr><th>金丹短跃</th><td>目标高出 2–5 格，持续至少 10 刻，附近有能恢复视线的落点。</td><td>预备 8 刻，跃行 14 刻；水平最多 6 格，脚底最高比起点高 3 格。起跳花 10 灵力，落地后间隔 6 秒。</td><td>飞行途中没有攻击。落地站稳 6 刻，重查视线后再用原招。玩家可以趁它着地出手。</td></tr>
+                    <tr><th>元婴截击</th><td>最近看见目标高出至少 4 格。蓄势 10 刻期间仍在高处，或刚飞出视野、最后可见位置不超过 10 刻。</td><td>水平最多 18 格，最高离起点 8 格，最多 30 刻抵达。起飞花 24 灵力，落地后间隔 10 秒。</td><td>停稳后必须重新看见原目标。只许放一招，亮线至少 12 刻。收招后立即下降，正常下降最多 22 刻，落地再停 8 刻。</td></tr>
+                    <tr><th>化神截击</th><td>与元婴相同；仍受当前仇恨距离和锚点限制。</td><td>水平最多 22 格，最高 12 格，最多 34 刻抵达。起飞花 32 灵力，落地后间隔 8 秒。</td><td>仍只打一招，正常下降最多 26 刻，落地停 8 刻。不获得终局首领战的自由飞行或借力刷新。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="grid2" style="margin-top:15px">
+            <div class="panel">
+                <h3>空中允许哪些攻击</h3>
+                <p>元婴、化神可用当前兵器的通玄第一式，或已学的金芒术、水刃术、岩弹术。通玄首式沿原三维样本，金芒术沿冻结射线，水刃和岩弹沿起手方向放出。前摇不足 12 刻的部分，由截击姿态补足，原伤害帧的相对顺序不变。</p>
+                <p>金芒术示例：第 40 刻看见目标并固定方向；先提示 7 刻，再走原来的 5 刻前摇，第 52 刻判定。预警开始就冻结方向，正式起手不能再吸向移动后的目标。术法只按原值扣一次，入门金芒术为 1 灵力。</p>
+                <p>灵种术会锁定，灵火术有导引，保留在普通施法逻辑中。地面法阵、蓄力连段、遁术与其他绝技不加入这次空中截击。没有可用招时不腾空。金丹短跃只换落点，落地后不受这份空中招式名单限制。</p>
+            </div>
+            <div class="panel">
+                <h3>腾空失败、被打断或失去目标</h3>
+                <p>起飞前必须同时付得起飞行与预计招式费用，先检查路径再扣飞行费用。飞行本身没有伤害或额外无敌，移动期间不能插入闪身。停稳时若目标被遮住、已脱战或灵力不够，取消攻击，直接降落。</p>
+                <p>离地前被打断不扣费；离地后不退飞行费。尚未正式施放的术法不扣费，已施放的走原中断规则。碰到新墙、失衡或临时失去落点时，停止前进，优先落到已检查过的下方支撑；无支撑则受控下降，不穿墙、不瞬移、不续攻。</p>
+                <p>脱离、死亡、卸载或重登都清空临时路线和悬浮状态。重新出现时若还在空中，只做安全降落。冷却不因换目标或重新投射而刷新。</p>
+            </div>
+        </div>
+        <p class="explain"><strong>用遮挡消耗法修的灵力：</strong>法修有 25 灵力且金芒术已就绪，才够支付示例里的追空和一次入门金芒。玩家在他飞到侧面后再次退到岩壁后，他会白花 24 灵力，却不会朝墙后追射。地面同伴可以在他落地时抢先出手。</p>
+    </section>
+
+    <section class="chapter" id="ordinary">
+        <h2>普通敌人逐种安排</h2>
+        <p class="lead">按战斗方式查找：野外、折脊山脉与传承敌人共 14 种，八州地域妖兽 16 种，行尸与骸弓各 9 种。灰符术士虽然是人形，出招使用妖兽的时序，因此列在这里。</p>
+        <div class="grid3">
+            <div class="panel"><h4>起手前换位</h4><p>列出的准备时间加在原招前面。落地再开始原招第 0 刻，原来的前摇和命中时间都保留。例如霜狼多出 8 刻，扑咬窗口从第 14–19 刻移到第 22–27 刻。</p></div>
+            <div class="panel"><h4>收招时离开</h4><p>只在最后一个有效段结束后移动。能放进原收招就不延长；超出部分占用下一次空闲，不提前重置冷却。落空指没有产生有效伤害回执，投射物要等实际结果。</p></div>
+            <div class="panel"><h4>守位、转身与保留</h4><p>改寻路时只能在空闲期走。保持原样的敌人不加通用横跳。每一行只修改写出的动作，其余招式、原投射物、伤害段、效果和掉落照旧。</p></div>
+        </div>
+        <div class="tools" id="beast-tools" role="group" aria-label="筛选普通敌人">
+            <button data-filter="all" aria-pressed="true">全部</button>
+            <button data-filter="wild" aria-pressed="false">野外与遗迹</button>
+            <button data-filter="regional" aria-pressed="false">八州妖兽</button>
+            <button data-filter="corpse" aria-pressed="false">行尸</button>
+            <button data-filter="bow" aria-pressed="false">骸弓</button>
+            <output id="beast-count" aria-live="polite">48 种</output>
+            <input type="search" aria-label="按名称、地区、动作或实体 ID 筛选" id="beast-search" placeholder="名称、地区、动作或 ID">
+            <button id="reset-beasts">清除筛选</button>
+        </div>
+        <div class="metrics">
+            <table id="beasts">
+                <colgroup><col style="width:12%"><col style="width:8%"><col style="width:33%"><col style="width:26%"><col></colgroup>
+                <thead><tr><th>敌人 · 点名称查原招</th><th>动作</th><th>触发条件与改动</th><th>定向、限制与失败处理</th><th>玩家怎么应对</th></tr></thead>
+                <tbody>
+                    <tr id="mob-demon_wolf" data-group="wild">
+                        <th><a href="#base-demon_wolf">妖狼</a><small>野外</small></th>
+                        <td>分路</td>
+                        <td>同伴已正面接敌、目标在扑击距离时，第二只从侧面绕 2.5 格，用 10 刻走到起扑点，再用原扑击。独狼沿用撕咬和正扑。</td>
+                        <td>嚎叫仍只负责招呼同群。侧狼没有空位就留在外圈，不能同时抢扑。</td>
+                        <td>往包围圈较薄的一侧走，迫使两只狼从同一面接近。</td>
+                    </tr>
+                    <tr id="mob-thornback_badger" data-group="wild">
+                        <th><a href="#base-thornback_badger">荆背獾</a><small>野外</small></th>
+                        <td>起手</td>
+                        <td>目标侧绕、相距 4.5–8 格时，先蹭地侧挪 1.5 格，耗时 8 刻，再刨地冲撞。近处仍用拍击。</td>
+                        <td>刨地开始后沿用原锁向，冲锋被挡就停，撞空不补拍。</td>
+                        <td>等它刨完地再侧移，沿它的侧腹追过去。</td>
+                    </tr>
+                    <tr id="mob-redplate_lizard" data-group="wild">
+                        <th><a href="#base-redplate_lizard">赤甲蜥</a><small>野外</small></th>
+                        <td>转身</td>
+                        <td>玩家绕到背后时，空闲的赤甲蜥先用 10 刻转动最多 75°。下一次攻击前不再转第二遍。近处优先考虑尾扫。</td>
+                        <td>咬击与尾扫照旧。转身没有正面减伤；原有甲片减伤只在原动作的有效阶段生效。</td>
+                        <td>贴着转动方向绕过头部，等尾扫结束再打背。</td>
+                    </tr>
+                    <tr id="mob-frostplume_pheasant" data-group="wild">
+                        <th><a href="#base-frostplume_pheasant">寒翎雉</a><small>野外</small></th>
+                        <td>后撤</td>
+                        <td>目标进入 3 格时，原后跳改为斜后跳，8 刻内最多 3.2 格。落地后有射线就出羽矢，仍贴身就啄。</td>
+                        <td>后跳沿用原 50 刻间隔，不能与另一次后退叠加。羽矢出手后不追踪。</td>
+                        <td>看落地一侧，绕开第一根羽矢，赶在它再次后跳前贴近。</td>
+                    </tr>
+                    <tr id="mob-lantern_sporeling" data-group="wild">
+                        <th><a href="#base-lantern_sporeling">灯孢妖</a><small>野外</small></th>
+                        <td>守位</td>
+                        <td>保留原地根扫和抬伞布孢区。已放出的孢区仍在时，空闲追击只走到最近孢区靠敌人的边缘，最多走 2 格。</td>
+                        <td>原地预警和孢区不随本体滑动。远离原场地时恢复正常追击。</td>
+                        <td>离开孢区正面，从伞盖背面接近。</td>
+                    </tr>
+                    <tr id="mob-ash_talismanist" data-group="wild">
+                        <th><a href="#base-ash_talismanist">灰符术士</a><small>野外</small></th>
+                        <td>后撤</td>
+                        <td>被贴到 3 格内时，在原 3.2 格退路内优先找不会被墙挡住的斜后位。最多走 12 刻，随后选符弹或符阵。</td>
+                        <td>沿用 50 刻退步间隔。没有空位就留在原处；已经定下的符阵不跟人走。</td>
+                        <td>把术士压到墙边，等它退完再贴身。</td>
+                    </tr>
+                    <tr id="mob-tide_mud_crab" data-group="wild">
+                        <th><a href="#base-tide_mud_crab">泥甲潮蟹</a><small>三汊潮滩</small></th>
+                        <td>横移</td>
+                        <td>玩家距蟹身超过 3.6 格且不超过 5 格时，沿水线横爬最多 2 格，用 10 刻堵在玩家靠岸一侧。</td>
+                        <td>只走能站稳的岸地。停稳后仍需进入 3.6 格才能夹击。</td>
+                        <td>从水线另一端接近，抬钳时退半步。</td>
+                    </tr>
+                    <tr id="mob-hook_jaw_scorpion" data-group="wild">
+                        <th><a href="#base-hook_jaw_scorpion">钩颚砂蝎</a><small>赤砾风槽</small></th>
+                        <td>收势</td>
+                        <td>近钳落空且目标仍在面前时，命中帧后用 6 刻退 1.2 格，抬起尾部。</td>
+                        <td>原钳击完全结束并满足间隔后，才有资格再选尾刺。尾刺近端留空。</td>
+                        <td>贴进钩尾下方，或等它抬尾后向侧面走。</td>
+                    </tr>
+                    <tr id="mob-lantern_carrier" data-group="wild">
+                        <th><a href="#base-lantern_carrier">灯妖</a><small>折脊山脉</small></th>
+                        <td>守位</td>
+                        <td>玩家沿灯妖身侧移动、进入通道时，灯妖先向通道中心挪 1 格，耗时 8 刻，再尝试横扫。</td>
+                        <td>只在原夹层和守位半径内移动。脱战仍回原灯位，不能追到上层。</td>
+                        <td>引它向通道一侧，等灯扫过后从另一侧穿过。</td>
+                    </tr>
+                    <tr id="mob-cliff_ray" data-group="wild">
+                        <th><a href="#base-cliff_ray">岩鳐</a><small>折脊山脉</small></th>
+                        <td>回栖</td>
+                        <td>保留挂壁、脱壁和滑翔。掠过后首选与上次不同、且不在玩家正头顶的合法栖点。</td>
+                        <td>沿用原挂壁搜索和归巢时限。没有新墙面可回旧点；回栖无伤害。</td>
+                        <td>看它贴在哪面岩壁，离开该墙朝外的攻击扇面。</td>
+                    </tr>
+                    <tr id="mob-wandering_sword" data-group="wild">
+                        <th><a href="#base-wandering_sword">游剑妖</a><small>剑痕碑</small></th>
+                        <td>绕行</td>
+                        <td>沿用 4 格绕行半径，外侧受阻时把原来单向的 2 格侧偏换到另一侧。突刺落空后下一次绕行先试反向。</td>
+                        <td>不改变侧身突刺和横剑回旋的锁向。绑定剑碑的距离限制保留。</td>
+                        <td>引剑去柱旁，等它刺空后从回旋范围外回击。</td>
+                    </tr>
+                    <tr id="mob-mirror_wraith" data-group="wild">
+                        <th><a href="#base-mirror_wraith">照影妖</a><small>遗迹传承</small></th>
+                        <td>收势</td>
+                        <td>记录玩家真实出招的位置后，在原本等待的 24 刻内沿水岸挪 1.5 格，用 10 刻完成。</td>
+                        <td>只打记录点。失去合法视线不隔墙回击，不刷新旧点的存续时间。没有可用记录时照常近击。</td>
+                        <td>出手后就离开原位，沿相反方向接近。</td>
+                    </tr>
+                    <tr id="mob-ember_toad" data-group="wild">
+                        <th><a href="#base-ember_toad">吞火蟾</a><small>遗迹传承</small></th>
+                        <td>起手</td>
+                        <td>腹部已有火种且目标贴到 3 格内，喷吐前先向空侧蹬跳 2 格，耗时 10 刻。</td>
+                        <td>落地后从真实嘴部重新查遮挡。原跳击、蓄热耗用和余焰保留，侧跳不留火。</td>
+                        <td>盯住落地后的嘴，向外横移，再收取原喷吐留下的余焰。</td>
+                    </tr>
+                    <tr id="mob-stele_guardian" data-group="wild">
+                        <th><a href="#base-stele_guardian">守碑石灵</a><small>镇岳碑</small></th>
+                        <td>保留</td>
+                        <td>保留原地震波与近身下砸。它负责守住碑前的位置，已有向外扩散的攻击。</td>
+                        <td>不加追空、换位或二次震波。震波仍只击中经过波面的地面目标。</td>
+                        <td>越过波面，在石灵抬起双臂之后绕到侧边。</td>
+                    </tr>
+                    <tr id="mob-ochre_tusk_boar" data-group="regional">
+                        <th><a href="#base-ochre_tusk_boar">赭背獠猪</a><small>东荒</small></th>
+                        <td>起手</td>
+                        <td>对手横穿溪岸时，獠猪先向同岸空地斜进最多 1.5 格，用 8 刻摆正獠牙，再直冲。</td>
+                        <td>锁定后不折返。找不到同侧落脚点就原地起冲，不强行过河。</td>
+                        <td>看獠牙朝向，在它低头后横穿冲线。</td>
+                    </tr>
+                    <tr id="mob-oak_canopy_owl" data-group="regional">
+                        <th><a href="#base-oak_canopy_owl">栎冠伏鸮</a><small>东荒</small></th>
+                        <td>回栖</td>
+                        <td>俯冲完成后，若附近有树冠，从俯冲起手后的第 20 刻开始，用 14 刻飞回距地 2–4 格的枝叶旁，水平最多 4 格。</td>
+                        <td>只回可见且净空合适的树冠。爬升不伤人，下一次俯冲照常冷却。</td>
+                        <td>在树冠下面截它的回升路线，或贴近树干挡住下一次俯冲。</td>
+                    </tr>
+                    <tr id="mob-hanging_root_fiend" data-group="regional">
+                        <th><a href="#base-hanging_root_fiend">倒悬根魈</a><small>灵岳</small></th>
+                        <td>攀附</td>
+                        <td>目标在高处，近旁有连续崖面时，贴壁向上爬最多 3 格，用 16 刻靠近对手脚下的支点。</td>
+                        <td>到达平台或合法支面后才用原挥击。墙面中断就停止攀升，不隔墙取人。</td>
+                        <td>守住平台边缘，在它刚翻上来时打。</td>
+                    </tr>
+                    <tr id="mob-cascade_armor_salamander" data-group="regional">
+                        <th><a href="#base-cascade_armor_salamander">伏瀑甲鲵</a><small>灵岳</small></th>
+                        <td>横移</td>
+                        <td>玩家在瀑布边横绕时，沿浅水向侧前方滑最多 2 格，10 刻后再扑咬。</td>
+                        <td>只在连续岸面或可涉浅水滑行；不冲下瀑布。到位后只咬一次。</td>
+                        <td>退往干燥石台，等它滑出水线再靠近。</td>
+                    </tr>
+                    <tr id="mob-windridge_frost_wolf" data-group="regional">
+                        <th><a href="#base-windridge_frost_wolf">风脊霜狼</a><small>北原</small></th>
+                        <td>起手</td>
+                        <td>玩家后撤且在 3–4.8 格内时，向侧前方跳约 2.4 格，用 8 刻落地，再试原扑咬。</td>
+                        <td>落地后第 6 刻锁向，第 8 刻起扑，第 14–19 刻咬。正扑仍可用。无安全侧位就正扑。</td>
+                        <td>看前爪先落在哪里。别被横跳骗出闪身，等狼头压低才闪。</td>
+                    </tr>
+                    <tr id="mob-icecrack_blind_eel" data-group="regional">
+                        <th><a href="#base-icecrack_blind_eel">裂冰盲鳗</a><small>北原</small></th>
+                        <td>潜游</td>
+                        <td>目标在水中靠近冰盖时，先下潜最多 1.5 格，沿冰下前移最多 2 格，共 12 刻，再向上游回咬击高度。</td>
+                        <td>连续水体和头部净空都要成立。回升最多 8 刻；咬击仍按原高度，不穿冰。</td>
+                        <td>看冰下气泡集中处，沿水平方向游离。</td>
+                    </tr>
+                    <tr id="mob-tidal_hammer_shrimp" data-group="regional">
+                        <th><a href="#base-tidal_hammer_shrimp">潮沟锤虾</a><small>东海</small></th>
+                        <td>收势</td>
+                        <td>钳锤砸空后，沿来路弹退 1.5 格，用 8 刻收住，停在原水边。</td>
+                        <td>第 16 刻开始弹退，保留收招。向深水或悬空处退会被取消，不能再打一次。</td>
+                        <td>提前横移，向它原来的位置刺过去。</td>
+                    </tr>
+                    <tr id="mob-coral_crown_scorpionfish" data-group="regional">
+                        <th><a href="#base-coral_crown_scorpionfish">珊冠刺鲉</a><small>东海</small></th>
+                        <td>潜游</td>
+                        <td>玩家直游接近珊瑚时，先从侧下方游出 2.5 格，耗时 12 刻，再发起一次礁间冲刺。</td>
+                        <td>起手和终点均需在水中，冲刺不绕过珊瑚。目标上岸后停止拦截。</td>
+                        <td>让礁石隔在中间，等它冲过再反击。</td>
+                    </tr>
+                    <tr id="mob-windcut_vulture" data-group="regional">
+                        <th><a href="#base-windcut_vulture">断风鹫</a><small>西漠</small></th>
+                        <td>回旋</td>
+                        <td>爪击在第 21 刻结束。若前方及侧面有空域，再向前掠至玩家身后约 6 格；第 29–40 刻收翅低飞，第 41–61 刻爬升。</td>
+                        <td>第 22 刻起全程无伤害，原招 39 刻结束仍按原时点起算 62 刻冷却。回旋与爬升覆盖后续空闲期，不再开招。</td>
+                        <td>先侧让爪击，再向收翅一侧走两步。约第 38 刻用枪刺弯道。</td>
+                    </tr>
+                    <tr id="mob-salt_crust_lizard" data-group="regional">
+                        <th><a href="#base-salt_crust_lizard">盐壳盲蜥</a><small>西漠</small></th>
+                        <td>起手</td>
+                        <td>对手横移时，伏低贴地向反侧滑 1.8 格，用 7 刻换角度，再朝玩家直窜。</td>
+                        <td>只在连续平地上滑动。前腿撑地后按原锁向计时，不能途中再改道。</td>
+                        <td>先等它横滑结束，再横穿冲线。</td>
+                    </tr>
+                    <tr id="mob-buttress_root_mantis" data-group="regional">
+                        <th><a href="#base-buttress_root_mantis">板根螳</a><small>南疆</small></th>
+                        <td>攀附</td>
+                        <td>目标贴着树根绕圈时，沿相邻树干或树根攀到侧上方，最多升 2.5 格、横移 2 格，耗时 14 刻。</td>
+                        <td>从支点落回合法起手面，最多再用 6 刻。前镰张开后只剪一次；没有支撑则正面剪。</td>
+                        <td>退到开阔地，或守住它下树的落点。</td>
+                    </tr>
+                    <tr id="mob-reed_mat_snapper" data-group="regional">
+                        <th><a href="#base-reed_mat_snapper">苇沼咬鳖</a><small>南疆</small></th>
+                        <td>守位</td>
+                        <td>玩家靠近苇沼边缘时，在岸线内横挪 1 格，用 8 刻把头朝向最近的开口。张嘴后仍是短咬。</td>
+                        <td>不追上高岸，不在起咬后旋转。原咬击距离上限 3 格。</td>
+                        <td>看到头部探出水面就退一步，趁它缩头反击。</td>
+                    </tr>
+                    <tr id="mob-lava_channel_golem" data-group="regional">
+                        <th><a href="#base-lava_channel_golem">熔沟灰傀</a><small>魔域</small></th>
+                        <td>守位</td>
+                        <td>玩家横穿熔沟时，灰傀沿安全岸面挪 1.5 格，耗时 12 刻。到位后重新判断附近是否有熔岩。</td>
+                        <td>仍按原地形二选一：近熔岩吐息，远离熔岩出拳。不能跨熔沟，也不能保留旧位置的吐息资格。</td>
+                        <td>引它离开熔沟，迫使它改用短拳。</td>
+                    </tr>
+                    <tr id="mob-amethyst_echo_beast" data-group="regional">
+                        <th><a href="#base-amethyst_echo_beast">晶棘啸兽</a><small>魔域</small></th>
+                        <td>换位</td>
+                        <td>玩家撤出晶簇旁的正面时，沿晶簇边缘绕最多 2 格，用 10 刻找一条可见的攻击线。</td>
+                        <td>重新验晶簇环境，近晶簇用共鸣，远离时只能咬。晶簇阻挡攻击线，换位不会让声波穿墙。</td>
+                        <td>用晶簇挡住它，或把它引出共鸣范围。</td>
+                    </tr>
+                    <tr id="mob-old_ford_guard" data-group="regional">
+                        <th><a href="#base-old_ford_guard">旧渡石卫</a><small>中州</small></th>
+                        <td>守位</td>
+                        <td>玩家横渡时，石卫沿浅滩向渡口中央走 2 格，用 12 刻提前占位；站稳才横扫。</td>
+                        <td>只沿原浅滩或桥面走，不跳到深水对岸。扫杖锁向以后双脚固定。</td>
+                        <td>变换过河位置，或等杖尖经过再穿过。</td>
+                    </tr>
+                    <tr id="mob-pine_smoke_fox" data-group="regional">
+                        <th><a href="#base-pine_smoke_fox">松烟双尾狐</a><small>中州</small></th>
+                        <td>起手</td>
+                        <td>玩家持续回退时，双尾狐先向一侧晃身 1 格，再斜前移 2 格，合计 12 刻。第二步方向在第一步结束时固定。</td>
+                        <td>两步都不伤人。落脚后才选原扑咬。树根挡住第二步就收势，不瞬移越过。</td>
+                        <td>看第二步落点，向狐尾一侧闪，不要跟着第一次晃身转。</td>
+                    </tr>
+                    <tr id="mob-wandering_corpse" data-group="corpse">
+                        <th><a href="#base-wandering_corpse">游荡行尸</a><small>通用</small></th>
+                        <td>保留</td>
+                        <td>保留拖步二连抓和伏身扑攫，作为辨认行尸动作的基础。</td>
+                        <td>二连抓中间不重新选位；扑攫锁向后直进。</td>
+                        <td>先避第一抓，留意第二抓。扑攫落空后靠近。</td>
+                    </tr>
+                    <tr id="mob-donghuang_corpse" data-group="corpse">
+                        <th><a href="#base-donghuang_corpse">荒林尸</a><small>东荒</small></th>
+                        <td>起手</td>
+                        <td>玩家横绕且已进入 3.1 格时，先伏地挪向玩家脚边 0.8 格，耗时 8 刻，再扫踝。</td>
+                        <td>起身前不再跟转。扫踝后不自动补两抓。</td>
+                        <td>看它伏低时退开，从手臂扫过的一边还击。</td>
+                    </tr>
+                    <tr id="mob-lingyue_corpse" data-group="corpse">
+                        <th><a href="#base-lingyue_corpse">青岚行尸</a><small>灵岳</small></th>
+                        <td>横移</td>
+                        <td>震掌前有矮墙或同伴挡在窄路上时，先向侧面挪 1.2 格，用 10 刻找开口。</td>
+                        <td>第 20 刻锁向，第 28 刻放出一次窄气浪。气浪沿原方向走，实墙截断。</td>
+                        <td>看手掌抬起的位置，离开窄线。</td>
+                    </tr>
+                    <tr id="mob-beiyuan_corpse" data-group="corpse">
+                        <th><a href="#base-beiyuan_corpse">霜僵</a><small>北原</small></th>
+                        <td>收势</td>
+                        <td>滑扑落空且脚下是冰或积雪，判定结束后向原方向多滑最多 1.5 格，用 10 刻停住。</td>
+                        <td>原第 27 刻判定一次。多滑的这段不抓人，碰墙提前停，不给撞墙额外伤害。</td>
+                        <td>横闪让它滑过去，从背后追击。</td>
+                    </tr>
+                    <tr id="mob-donghai_corpse" data-group="corpse">
+                        <th><a href="#base-donghai_corpse">溺潮尸</a><small>东海</small></th>
+                        <td>横移</td>
+                        <td>目标在岸边时，先朝同一岸线的开口横拖 1.5 格，用 10 刻站稳再合臂拍潮。</td>
+                        <td>拍出的潮浪沿锁定方向走，经过拐角不会转弯。没有岸线仍可原地拍潮。</td>
+                        <td>沿岸横移避开浪头，在它收臂时接近。</td>
+                    </tr>
+                    <tr id="mob-ximo_corpse" data-group="corpse">
+                        <th><a href="#base-ximo_corpse">沙埋行尸</a><small>西漠</small></th>
+                        <td>起手</td>
+                        <td>对手站在扇面外缘并往一侧横移时，拖步跟半身位，最多 1 格，用 8 刻再扬沙。</td>
+                        <td>进入原招后第 16 刻锁向，第 24 刻只扫一次，不随玩家继续转。</td>
+                        <td>等它扬臂，反向绕出扇面。</td>
+                    </tr>
+                    <tr id="mob-nanjiang_corpse" data-group="corpse">
+                        <th><a href="#base-nanjiang_corpse">蛊斑行尸</a><small>南疆</small></th>
+                        <td>收势</td>
+                        <td>吐瘴以后，若玩家仍在 2.5 格内，侧退 1 格，耗时 8 刻，再停下喘息。</td>
+                        <td>侧退从原第 25 刻开始，吐瘴不跟随身体移动。没有空地就原地喘息。</td>
+                        <td>绕过吐瘴方向，向它退去的方向压近。</td>
+                    </tr>
+                    <tr id="mob-moyu_corpse" data-group="corpse">
+                        <th><a href="#base-moyu_corpse">血煞尸</a><small>魔域</small></th>
+                        <td>起手</td>
+                        <td>玩家靠近后开始后退时，重抓前先向前拖 1.2 格，用 10 刻追半步，再蓄势。</td>
+                        <td>第 24 刻定向后不再移动。只按原重抓实际造成的伤害回复生命。</td>
+                        <td>在它抬臂蓄力时从侧面离开，不让它吸血。</td>
+                    </tr>
+                    <tr id="mob-zhongzhou_corpse" data-group="corpse">
+                        <th><a href="#base-zhongzhou_corpse">古道尸卒</a><small>中州</small></th>
+                        <td>分路</td>
+                        <td>前方已有行尸贴身，尸卒用 12 刻从空侧横移 2 格，再举兵器横扫。</td>
+                        <td>不挤占同伴的切入位置。举兵器后不再绕后，横扫仍是一段。</td>
+                        <td>从两名敌人之间退出来，等兵器落下。</td>
+                    </tr>
+                    <tr id="mob-bone_archer" data-group="bow">
+                        <th><a href="#base-bone_archer">枯骨弓手</a><small>通用</small></th>
+                        <td>保留</td>
+                        <td>保留定步重箭和近身弓扫。停步后拉弦，出箭前锁点。</td>
+                        <td>射完放低弓，近身不连续后跳。</td>
+                        <td>利用拉弓时间走到侧面，绕过弓扫。</td>
+                    </tr>
+                    <tr id="mob-donghuang_bone_archer" data-group="bow">
+                        <th><a href="#base-donghuang_bone_archer">藤纹骸弓</a><small>东荒</small></th>
+                        <td>横移</td>
+                        <td>曲射上方有低檐时，先向外移 1.5 格，最多 10 刻找抛射空间。</td>
+                        <td>先查弧线开头的净空，出箭后仍按真实弹道碰撞，不隔墙直接结算。</td>
+                        <td>利用树冠、门楣或屋檐挡住曲射。</td>
+                    </tr>
+                    <tr id="mob-lingyue_bone_archer" data-group="bow">
+                        <th><a href="#base-lingyue_bone_archer">云纹骸弓</a><small>灵岳</small></th>
+                        <td>横移</td>
+                        <td>射线被前排挡住时，先向侧面移 2 格，用 12 刻寻找一条更长的可见射线。</td>
+                        <td>箭按原上限贯穿实体，碰实墙停止，不随被射者折转。</td>
+                        <td>队友不要排在一条直线上，借墙躲箭。</td>
+                    </tr>
+                    <tr id="mob-beiyuan_bone_archer" data-group="bow">
+                        <th><a href="#base-beiyuan_bone_archer">冻骨弓手</a><small>北原</small></th>
+                        <td>保留</td>
+                        <td>保留迟弦双箭。两箭之间站定，让玩家能看清第二次拉弦。</td>
+                        <td>两箭沿同一锁定点计算各自弹道。第二箭离弦以前不走位。</td>
+                        <td>横移后不要立即回原位，等第二箭穿过。</td>
+                    </tr>
+                    <tr id="mob-donghai_bone_archer" data-group="bow">
+                        <th><a href="#base-donghai_bone_archer">盐蚀骸弓</a><small>东海</small></th>
+                        <td>收势</td>
+                        <td>箭已射出，玩家在其 6 格内时，向岸的高侧撤 1.5 格，用 10 刻站稳。</td>
+                        <td>箭矢在真实落点产生一次环浪，不再叠直击。撤步不改箭落点。</td>
+                        <td>避开落点再追向高侧，不沿着浪圈走。</td>
+                    </tr>
+                    <tr id="mob-ximo_bone_archer" data-group="bow">
+                        <th><a href="#base-ximo_bone_archer">风蚀骸弓</a><small>西漠</small></th>
+                        <td>横移</td>
+                        <td>玩家一直沿同一方向横移时，先反向平移 2 格，用 12 刻展开扇形射界。</td>
+                        <td>站稳再拉弓。三箭共用一个锁点与原扇形夹角，出箭后不拐弯。</td>
+                        <td>用岩壁挡一侧扇面，或近身逼出弓扫。</td>
+                    </tr>
+                    <tr id="mob-nanjiang_bone_archer" data-group="bow">
+                        <th><a href="#base-nanjiang_bone_archer">蛊纹枯骨</a><small>南疆</small></th>
+                        <td>收势</td>
+                        <td>钉蛊落箭后，若已有自己的蛊区挡住直路，下一次接敌绕向蛊区外侧，最多 2 格、12 刻。</td>
+                        <td>不能在两块区域之间无限后退。蛊区位置与持续时间仍由实际落点决定。</td>
+                        <td>别穿过蛊区追击，沿外缘切到弓手侧面。</td>
+                    </tr>
+                    <tr id="mob-moyu_bone_archer" data-group="bow">
+                        <th><a href="#base-moyu_bone_archer">乌骨弓手</a><small>魔域</small></th>
+                        <td>守位</td>
+                        <td>迟爆箭命中地面后守住现位。若玩家逼近，待原弓手收招结束才选弓扫。</td>
+                        <td>爆点只按原延迟 14 刻爆发一次；不把爆点牵到玩家脚下。</td>
+                        <td>离开预警点后马上接近，预留一步躲弓扫。</td>
+                    </tr>
+                    <tr id="mob-zhongzhou_bone_archer" data-group="bow">
+                        <th><a href="#base-zhongzhou_bone_archer">遗迹骸弓</a><small>中州</small></th>
+                        <td>收势</td>
+                        <td>最后一箭离弦后，若上一轮三箭均未直击，向射界更宽的一侧换 2 格，用 12 刻完成。</td>
+                        <td>三发之间不位移、不逐箭换目标；只在上一轮结果已知时为下一轮选位。</td>
+                        <td>等第三箭射出后前压，逼它放弃下一轮远射。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p id="no-beasts" hidden class="unmatched">没有符合条件的敌人。可清除筛选，或搜“北原”“水”“守位”。</p>
+        </div>
+        <p class="linenote">表中“第几刻”均从原招起手计。横跳、移步等准备动作单列时长，不占原招的前摇。原招还未就绪时可以走路找位置，不能预付一个未就绪的攻击。点击敌人名称可查原招时点和冷却。</p>
+        <h3>地形和攻击方式的特殊处理</h3>
+        <div class="metrics">
+            <table class="minor">
+                <colgroup><col style="width:17%"><col style="width:43%"><col></colgroup>
+                <thead><tr><th>种类</th><th>服务端判断</th><th>玩家可以利用的规律</th></tr></thead>
+                <tbody>
+                    <tr><th>飞行、攀附</th><td>断风鹫和栎冠伏鸮沿用空中起手，锁点后只向原高度修正。断风鹫新增弯道的侧向宽度最多 4.5 格，低飞时脚底距地 0.4–1 格，回升到 3–5 格。岩鳐走独立栖点规则。</td><td>墙面、树冠和低顶都能截断路线。攀附类从墙面到平台看真实脚下支撑，不在半空凭空出近战。</td></tr>
+                    <tr><th>游水、涉水</th><td>盲鳗和刺鲉查整条水路，不跨干地。甲鲵、锤虾、咬鳖和石卫要能在岸面或浅水内稳定站立。出招仍要满足原有水陆条件。</td><td>上岸或离开水道能断开水中追击。浅水敌人不会为追人从高处扑进深水。</td></tr>
+                    <tr><th>站桩和区域攻击</th><td>重甲、震波、符阵和孢区维持原方向和来源。若表中写明原有退步或回栖间隔，就直接替换对应动作，不再叠加按境界计算的间隔。灯妖、守碑石灵、游剑妖保留夹层、守碑或激活范围。有独立间距控制的敌人不再同时运行一套通用后退。</td><td>离开原预警区就能绕到另一面。故意把守卫引离守点不会扩大其活动范围。</td></tr>
+                    <tr><th>行尸</th><td>九种行尸的拖步二连抓都在第 14、29 刻各抓一次，中间不重新瞄准。变动只加在表内特色招或者选位。滑扑、近抓不会因为触及同一人多个身体部位而多算伤害。</td><td>近身先看第二抓是否结束。窄气浪、地面潮浪、扇面吐瘴的反制位置各不相同。</td></tr>
+                    <tr><th>骸弓</th><td>移位先于拉弓，或在整轮发射完成后。拉弓第 22 刻固定瞄准点。冻骨弓手在第 30、44 刻放箭，遗迹骸弓在第 30、37、44 刻放箭，多箭共用该点。沿用真实箭的重力、速度和撞墙。2.2 格内优先检查近身弓扫，连续追近时不能一直后退。</td><td>箭从新位置发射，不能穿实墙。环浪、蛊区和迟爆只在实际落点结算。对双箭和三连箭，不要躲过第一箭就回原处。</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="chapter" id="bosses">
+        <h2>首领怎样利用场地与招式间隙</h2>
+        <div class="jump">
+            <a href="#boss-lotus_guard">伏莲兽</a><a href="#boss-thunder_tiger">雷角山君</a><a href="#boss-tide_dragon">回潮螭</a>
+            <a href="#boss-stele_ape">背碑石猿</a><a href="#boss-tomb_corpse_king">镇陵尸王</a>
+            <a href="#boss-lu_tingzhou">陆停舟</a><a href="#boss-han_fushan">韩伏山</a><a href="#boss-wen_jiansu">温见素</a>
+            <a href="#endgame">晏登真、烛九阴</a>
+        </div>
+        <p class="lead">10 名独立首领中，伏莲兽和两名化神首领保留现有战斗结构，其余 7 名有明确的动作改动。首领沿用原冷却和权重，满足条件才用变招。回潮螭的截击单独判断距离，每轮满潮最多一次。没有合适场地时仍能完整打完原战斗。</p>
+        <h3 id="boss-lotus_guard">伏莲兽 · 炼气九层</h3>
+        <div class="panel">
+            <p><strong>保留咬击、左侧拍击和右侧拍击。</strong>伏莲兽宽 9.2 格，侧拍时要把一侧甲片转给玩家看。原有转身和露甲已经能教会玩家绕侧。沿用场地内的缓慢追击，锁向后保持整片身体的朝向。</p>
+            <p>侧拍在第 30 刻命中，随后第 31–63 刻这一侧露出破绽，击中刚才拍地的那一侧可造成 1.55 倍伤害。合甲前不能用通用换位把弱点转走。咬击不额外开窗。</p>
+        </div>
+
+        <h3 id="boss-thunder_tiger">雷角山君 · 筑基初期</h3>
+        <div class="metrics">
+            <table class="strong-col">
+                <colgroup><col style="width:17%"><col style="width:32%"><col style="width:29%"><col></colgroup>
+                <thead><tr><th>招式</th><th>改动与触发</th><th>锁定与命中</th><th>反制</th></tr></thead>
+                <tbody>
+                    <tr><th>裂山爪</th><td>保留正面爪击和短垫步，作为近身威胁。</td><td>原第 8 刻锁向，第 18–21 刻在爪前判定。</td><td>贴近肩侧绕开，打它收爪的空隙。</td></tr>
+                    <tr><th>撼岳扑</th><td>气血降到一半后，雷角完好，目标在 8–15 格且原扑击可选时，首次合格扑击先横跳 5 格，耗时 12 刻。之后与正扑交替。</td><td>侧跳落地再走原 70 刻。从横跳开始算，第 30 刻定向、第 40 刻飞扑、第 41–57 刻判定。先查虎头实际扫过的柱体，再查扑击和落雷。</td><td>前爪落地后站到山君和石柱之间，等它压肩再横闪。侧跳擦柱不会露角。</td></tr>
+                    <tr><th>踏地惊雷</th><td>保留原地震圈与玩家脚下的标记。不能在震圈释放前带着圈追人。</td><td>第 16 刻定点，第 32 刻结算。第二阶段的后续震击继续检查原标记。</td><td>退出原圈，也要离开脚下的标记。</td></tr>
+                    <tr><th>山君雷啸</th><td>已有对空和远距能力。保留离地目标的高度标记，玩家持续御剑拉远时，在合法招式里优先选择它。</td><td>仍需 12–38 格的水平起手范围。第 12 刻冻结位置，第 28 刻结算，后续雷击不再找人。</td><td>听到蓄雷后移出标记，或用实墙遮断视线。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="hint"><strong>撞柱优先：</strong>横跳只检查自身通路与落点。选好起扑点后，山君不会为了避开石柱而改掉扑击方向。撼岳扑撞上有效洞府原柱时，立即停下并取消本次落雷，96 刻内只有真实头部累计受伤达到 14 才断角。没有撞柱且仍有角，第二阶段落地 18 刻后在落点半径 3.6 格内余震。断角后禁用雷击和侧跳，保留普通爪、扑。</p>
+
+        <h3 id="boss-tide_dragon">回潮螭 · 金丹中期</h3>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:19%"><col style="width:42%"><col></colgroup>
+                <thead><tr><th>阶段</th><th>动作与时点</th><th>玩家能改变什么</th></tr></thead>
+                <tbody>
+                    <tr><th>岸边横扫、涨潮</th><td>原横扫最高到脚底上方 4.8 格。涨潮仍从原招第 33 刻开始，满潮按原 180 刻计时。只有实际已经铺开的水道可用于起跳。</td><td>贴岸躲扫，或上高岸避水。水流对同一玩家每次涨潮仍只伤一次。</td></tr>
+                    <tr><th>选择一次截击</th><td>满潮剩余 51–100 刻，螭身站稳、横扫已冷却。目标在水面上方 4–8 格连续停留至少 10 刻，水平距躯干 9–18 格，预计螭首能掠过它所在的位置。</td><td>玩家一直横飞、起点缺水、前方没有 18 格连通的直潮沟，或整条螭身没有净空，就不出这招。继续保留普通攻击。</td></tr>
+                    <tr><th>白浪预警</th><td>以截击开始为第 0 刻。第 12 刻固定沿沟方向并显示白浪，第 24 刻起跳。白浪只提示螭首经过的水面投影，不造成伤害。</td><td>横向离开浪线、提前升高或飞到高岸。起跳前开旧闸立即取消截击，进入回潮。</td></tr>
+                    <tr><th>破水与落水</th><td>第 24–50 刻水平前移 18 格，脚底走峰高 4.5 格的抛物线。只沿实际螭首受击盒扫掠，取原横扫倍率 1.13 和最多 5 人，每人一次；尾部和落点无额外伤害。</td><td>离开螭首路线便可避开。在空中开闸，立即停伤并开启原弱点计时，沿余下安全弧段落水；遇突发障碍则就近下沉，不能穿岸。落地不再出招，等本轮退潮。</td></tr>
+                    <tr><th>回潮</th><td>沿用自然退潮或旧闸触发，原回潮动作没有第二次扑击。常规鳃侧暴露 58 刻，命中任一侧鳃的倍率为 1.27。预览中第 62 刻开始退潮只是这一次的取样。</td><td>可以从岸上帮队友开闸。直接打身体依然能击杀，无需强制开闸或打鳃。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="linenote">选招时，截击和横扫共用一个候选位置和 70 刻冷却。截击满足条件就用它代替横扫，白浪定向时消耗本轮机会。普通横扫仍只在 13 格内起手，13 格外可以单独满足截击条件。服务端按头部、两侧鳃、躯干和尾段检查整条路径，终点水面须能容纳整条身体。不能为跳跃临时挖沟、清墙或生成新水块。</p>
+
+        <h3 id="boss-stele_ape">背碑石猿 · 金丹中期</h3>
+        <div class="grid2">
+            <div class="panel">
+                <h4>沿着沟边抢到架碑点</h4>
+                <p>石猿宽 5.6 格，关碑桥宽 5 格。让玩家走桥，石猿在本岸移动。玩家退到对岸、关碑可用、石猿距本岸桥头 4–10 格时，可以先撑地，沿岸斜跨最多 6 格。抬掌预备 10 刻，跨步 14 刻，落脚 6 刻。最短间隔 10 秒。</p>
+                <p>要求落点容得下整只石猿，身后仍可接近。跨步不伤人，不越沟，不踩上玩家站立的桥面。落地后重查两端条件，失败就放弃落碑，恢复本岸追击。</p>
+            </div>
+            <div class="panel">
+                <h4>看清落碑方向，换岸打背</h4>
+                <p>保留横扫与落碑。近身或同岸用横扫，抬臂后第 11 刻定向，第 23 刻命中。落碑仍对齐现有两端，原招第 36 刻才尝试架桥；地面和石猿都不追着玩家转。</p>
+                <p>架桥成功后保留背榫暴露与 1.27 倍背击。原桥至少保持 135 刻，桥上仍有人就继续保留。暴露期不发动新跨步，也不靠快速转身把背榫藏起来。</p>
+            </div>
+        </div>
+        <h3 id="boss-tomb_corpse_king">镇陵尸王 · 境界随古陵所在州</h3>
+        <div class="panel">
+            <p><strong>改冲锋前的站位，保留两秒完整预警。</strong>左手近抓、右手举钺下劈的距离与时点照旧。第一轮在原处架势。之后若上一轮没有撞停，且目标仍在上一条冲线左右 2 格内，在下一轮蓄势前 14 刻，向可容身的一侧挪 3 格，转向玩家。若正在施招或侧面无路，跳过这一步。</p>
+            <p>每 240 刻的原冲锋时钟不延后。第 0 刻固定方向并打断原近战，蓄势 40 刻，直冲最多 22 刻，每刻 0.85 格。撞殿柱或实墙停 80 刻，取消终点震地；没撞停才按原规则在终点半径 6 格内震地。玩家看到冲线后仍有时间绕柱，冲锋不会拐进柱后。</p>
+            <p>这段由古陵战场调度。掌灯校尉保留原冲锋，不取得尸王的侧移；脱离房间、补战或重载，都不续接上一次的冲锋。</p>
+        </div>
+
+        <h3 id="human-bosses">三名人形首领的十二招</h3>
+        <p class="lead">陆停舟、韩伏山和温见素已有招式间的绕行。三人保留各自的间距，移动由本人的招式脚本驱动。每次只改一个出手角度或一次收势，不叠加普通修士的自动闪身、遁术和追空。</p>
+        <div class="metrics">
+            <table class="strong-col">
+                <colgroup><col style="width:15%"><col style="width:30%"><col style="width:32%"><col></colgroup>
+                <thead><tr><th>首领与招式</th><th>何时换位</th><th>每一段怎样瞄准和命中</th><th>玩家应对</th></tr></thead>
+                <tbody>
+                    <tr id="boss-lu_tingzhou"><th>陆停舟 · 留锋斩<small>金丹中期 · 剑修</small></th><td>玩家横绕，距离在 3–4.25 格时，可先斜移 1.8 格，用 8 刻切出新剑路，再开始原招。</td><td>第 9 刻定向，12–21 刻前进最多 4 格并记录真实剑路。第 33 刻只沿实际走过的线路反斩一次。</td><td>第一次闪到剑路外，等回斩掠过再进去。墙挡住的部分不会留锋。</td></tr>
+                    <tr><th>回风双斩</th><td>保留原地转身；对手贴身绕背时优先考虑。</td><td>第 9–18 刻扫 150°；第 24–37 刻从上一次停剑处再转一周。共用圆心，每段各算一次。</td><td>第一斩后离开剑圈，别从背后抢第二斩。</td></tr>
+                    <tr><th>燕返</th><td>被压到 2 格内且斜后有路时，原 2 格直退改为同长的 35° 斜退。无路用原式。</td><td>第 10 刻锁定，12–25 刻退步。第 16 刻向已锁位置释放月刃，按原释放锚点走直线，不追加回头追踪。</td><td>先躲月刃，再切向脚下退步的一侧。</td></tr>
+                    <tr><th>悬星剑</th><td>目标高出 3–7 格且有足够净空，原水平起手范围内可先腾起 3 格，预备 10 刻、上升 12 刻，定住后出剑。</td><td>第 19、27、35 刻分别瞄准原目标当时可见的位置。每剑飞 15 刻，释放后不改道。看不见时只取最后可见点，沿途碰墙截断。</td><td>连续换向躲三剑。第三剑离手后他在 14 刻内下降，仍要等原招结束才能再攻。</td></tr>
+                    <tr id="boss-han_fushan"><th>韩伏山 · 三叠崩拳<small>筑基后期 · 拳修</small></th><td>第一拳被躲到侧面时，第二段原有的 0.375 格垫步改向该侧，不额外增加距离。</td><td>第 11 刻短拳，第 20 刻肘扫；前两段保持原朝向。第 31 刻允许重瞄一次，第 41 刻拳劲沿新方向打出。</td><td>躲过短拳仍要防肘。等他第二次沉肩后，再横移出拳路。</td></tr>
+                    <tr><th>铁山靠</th><td>玩家一直后退且在原 1.7–4.9 格起手带内，先向空侧沉步 1 格，用 8 刻拉出斜线。</td><td>第 9 刻定向，13–23 刻最多撞出 4 格。只扫实际肩线，受阻不再前推。</td><td>让墙角截住肩线，趁他站稳前攻击侧背。</td></tr>
+                    <tr><th>振环</th><td>原地发劲，保留近身解围用途。</td><td>第 16–31 刻只有扩张中的环缘有伤害。起手圆心不移动，经过后的圈内安全。</td><td>等环缘快到时向内穿过，贴身还击。</td></tr>
+                    <tr><th>托天拳</th><td>目标高出 1.5–4 格时，先屈膝 8 刻。原前移 0.625 格期间配合短跃，脚底最高抬 1.25 格，第 26 刻前落地。</td><td>先按拳面实际高度上挑，第 17 刻从当时位置打出 35° 上仰拳劲。后段不跟人转。顶低用原地托天拳。</td><td>别一直垂直往上升，离开他抬拳的竖直平面。</td></tr>
+                    <tr id="boss-wen_jiansu"><th>温见素 · 火莲散<small>金丹初期 · 丹修</small></th><td>第 24 刻莲种已到位且玩家在 3 格内时，她可以在第 25–32 刻斜退 2 格。</td><td>第 8 刻定向，13–24 刻投种。种子碰墙就不绽放；成功时第 33–47 刻六瓣从原莲心展开，不随人走。</td><td>盯着莲心找花瓣间隙，别只顾追她。</td></tr>
+                    <tr><th>双萤绕身</th><td>保留原地施法。被贴身时用两圈萤火逼开玩家。</td><td>第 15–37 刻第一圈，38–59 刻第二圈。两道萤火分开检查遮挡，同圈共享命中次数。</td><td>看清两圈交界，等第二圈离开后再进。</td></tr>
+                    <tr><th>碧烟掌</th><td>玩家高出 2–5 格时，起手前可向空侧踏 2.5 格、升高最多 2.5 格，准备 10 刻、移动 12 刻。</td><td>停在施法点后第 9 刻定向，15–54 刻烟幕从固定高度展开，13 条烟带逐条判遮挡。之后 12 刻落地。</td><td>烟幕展开前向两边移，或改变高度避开烟面；落点可以守。</td></tr>
+                    <tr><th>归元丹</th><td>保留原地服药。优先级高于新换位，服药时不开闪身。</td><td>气血达到原 65%、30% 阈值时各有一格；第 9 刻用掉一格，第 29 刻回复最大生命的 8%。读档不能补药。</td><td>在抬手到吞服间打出失衡。药格已用而治疗尚未发生时，成功打断可阻止本次治疗。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="linenote">三名首领的新增地面换位各自共用 60 刻间隔，短跃或腾空各自共用 160 刻间隔，从本次动作结束时起算。原招冷却独立保留。变招的准备时间另算，表中原招的计时仍从原动作第 0 刻开始；升空后原发射物沿已经确认的轨迹继续。首领不使用普通修士的灵力账户。</p>
+
+        <h3 id="endgame">化神空战保留哪些内容</h3>
+        <div class="grid2">
+            <div class="panel" id="boss-yan_dengzhen">
+                <h4>晏登真 · 化神后期</h4>
+                <p>踏阶追身保留三段折返，落阶保留九处落点，问天一圭保留两段斩线，平天保留两次扫击，登天坠保留高空俯冲。每段继续按原提示、路径和破绽处理。</p>
+            </div>
+            <div class="panel" id="boss-zhu_jiuyin">
+                <h4>烛九阴 · 化神后期</h4>
+                <p>视为昼与瞑为夜保留绕飞路径，吹为冬保留五段，呼为夏保留移动中的周期攻击，铜罩扣灯保留原扣落范围。龙身分段、灯盏弱化及龙背借力照旧。</p>
+            </div>
+        </div>
+        <p class="linenote">两者继续使用 <code>FinalBossEntity</code> 与 <code>SkyFlight</code>。普通敌人新增的落地、转向和围攻限制不接管这两套招式；终局战给玩家的临时飞行也不会扩展到其他遭遇。</p>
+    </section>
+
+    <section class="chapter" id="encounters">
+        <h2>同一种敌人进入特殊战场后</h2>
+        <p class="lead">先看它由谁调度，再决定能不能走这一步。镇塔剑灵使用游剑妖的实体，黑风寨主使用荒岭劫修的实体。它们的战场动作单独处理，不能在折返途中又启动野外走位。</p>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:17%"><col style="width:42%"><col></colgroup>
+                <thead><tr><th>场景</th><th>建议动作</th><th>战场原有规则</th></tr></thead>
+                <tbody>
+                    <tr><th>镇妖浮屠塔院<small>镇塔剑灵</small></th><td>保留两段各 10 刻的往返，每刻最多 0.74 格。前段实际走到哪，后段就沿已走过的路径倒回；出发前 10 刻显示剑路，折返点亮起一次。撞墙不绕到墙后继续冲。</td><td>来回各有一次命中机会，结束后停 40 刻。箭印扇面、剑印直线及回剑、镜印旧点照旧。破印仍阻止下一次借招；剑路预警不推迟破印生效。</td></tr>
+                    <tr><th>沉渊古陵<small>掌灯校尉与镇陵尸王</small></th><td>只有尸王得到<a href="#boss-tomb_corpse_king">下一轮冲锋前的侧移</a>。守灯房里的地域行尸仍有自身动作；一旦开始校尉冲锋，立即让出移动权。</td><td>守灯房、灯纹、墓门和殿柱照旧。守卫不能越过房间边界提前惊动另一组，归位时先终止攻击。</td></tr>
+                    <tr><th>黑风悬崖大寨<small>黑风寨主</small></th><td>守势将开始且玩家一直贴在侧面时，在原定守势前用 10 刻并步 1.5 格，面向玩家举起兵器。进入守势后停止普通劫修的格挡和步法，不能叠两次减伤。</td><td>守势 36 刻，两次挥击相隔 12 刻，均按举起兵器时固定的 104° 扇面和 4.5 格距离。玩家可以绕背。夺哨、亲卫、应召援军与战果条件不变。</td></tr>
+                    <tr><th>野外群落与营地</th><td>群狼从不同方向接近。赤甲蜥守岩地，灯孢妖守孢区，望风劫修侧撤时给正面的同伴留路。首领采用实际分配的境界间隔。</td><td>不改呼援距离、在场人数、夜巡、巢地归属和撤营。参与支援前不抢占进攻位置。</td></tr>
+                    <tr><th>山寨清剿、兽巢讨伐</th><td>继承原物种和身份规则。只在本战区的已开放地面内选位，没有完整路线就用原招。精英与首领不因血量倍率得到额外位移。</td><td>不越闸、不绕进未开启的战区。战斗暂停、实例回收或所有玩家离场时清掉未完成动作，沿用原实体、生命和击杀回执。</td></tr>
+                    <tr><th>兽潮攻城</th><td>向城门推进、攻击城防与撤离时继续使用攻城站位，关闭普通绕侧和追空。与城外玩家或守军交手时只允许不越线的短位移。首领按放大后的实际体型查路，位移距离不翻倍。</td><td>不得跨门、翻墙或绕进城内。无伤害的换位不扣城防。守军沿用实际命簿能力与救护撤离。波次、撤退时限、战损和奖励不变。</td></tr>
+                    <tr><th>宗门比试、友好修士自卫</th><td>只对现有合法对手生效。比试双方同用场地约束，范围不足时取消长位移；居民脱离战斗后回到原生活目标。</td><td>不新增对玩家的敌意，不允许场外追击。跨阵营、同门、队友、观战者的伤害许可仍由原战斗系统决定。</td></tr>
+                    <tr><th>心魔试炼和原版生物</th><td>心魔继续使用绑定玩家的预警重击。原版僵尸、骷髅、远古守卫者、监守者、凋灵与末影龙等沿用自己的 AI。</td><td>地区境界加成、原版多部位和剧情挑战不接入这套新位移。不会把试炼或原版首领计入独立妖兽首领数量。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="linenote">塔院与山寨的新增预备动作在原定出手前安排。若与更高优先级脚本冲突，放弃本次额外位移，仍按原计划施放。补战只恢复原有的战果资格，不额外发奖励。</p>
+
+        <h3>八州能遇到什么样的对手</h3>
+        <p class="linenote">下表是当前普通妖兽与散修的地区抽取范围，以及使用当地高阶遭遇上限的场景。固定境界首领仍取自己的配置。地区差异来自会出现的物种和实际境界，不给同一只怪重复加属性。</p>
+        <div class="metrics">
+            <table class="minor">
+                <colgroup><col style="width:11%"><col style="width:22%"><col style="width:16%"><col></colgroup>
+                <thead><tr><th>地区</th><th>普通妖兽、散修</th><th>高阶遭遇上限</th><th>在该州最容易辨认的变化</th></tr></thead>
+                <tbody>
+                    <tr><th>东荒</th><td>炼气一层至炼气九层</td><td>筑基初期</td><td>獠猪沿岸斜进，伏鸮飞回树冠；妖狼同群时才会分面扑来。</td></tr>
+                    <tr><th>灵岳</th><td>炼气三层至筑基初期</td><td>筑基中期</td><td>根魈从崖边爬上来，甲鲵沿瀑布侧滑，窄气浪和贯射仍可用墙挡住。</td></tr>
+                    <tr><th>北原</th><td>炼气五层至筑基中期</td><td>筑基后期</td><td>霜狼落爪后再扑，霜僵扑空时滑过头；冻骨弓手始终在原地放完两箭。</td></tr>
+                    <tr><th>东海</th><td>筑基初期至金丹初期</td><td>金丹后期</td><td>锤虾砸空弹退，刺鲉沿礁游动；回潮螭只在满潮时截击低空目标。</td></tr>
+                    <tr><th>西漠</th><td>筑基初期至金丹初期</td><td>金丹后期</td><td>断风鹫飞过头后低空拐弯，盐壳盲蜥贴地换向，石猿守住桥头。</td></tr>
+                    <tr><th>南疆</th><td>金丹初期至元婴中期</td><td>元婴后期</td><td>板根螳从支点落下，苇沼咬鳖守开口；高境修士开始争取施术视线。</td></tr>
+                    <tr><th>魔域</th><td>金丹初期至元婴中期</td><td>元婴后期</td><td>熔沟灰傀与晶棘啸兽换位后重查地形，离开原生环境会改用短招。</td></tr>
+                    <tr><th>中州</th><td>金丹中期至元婴后期</td><td>化神后期</td><td>石卫守浅滩，双尾狐先晃身；高境修士能用较长距离的通玄招式和追空动作。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="linenote">妖兽目录共 72 项。剔除 14 种日常动物后计入 58 项战斗配置，含 48 种普通敌人与 10 名独立首领。余火甲虫仍只按原受击反击规则行动。邪修、命簿修士与荒岭劫修另走修士系统。</p>
+    </section>
+
+    <section class="chapter" id="delivery">
+        <h2>实施顺序与验收条件</h2>
+        <div class="jump">
+            <a href="#ownership">参数归属</a><a href="#six-checks">六组交手验收</a>
+            <a href="#all-checks">整体验收</a><a href="#sources">核对依据</a>
+        </div>
+        <p class="lead">以下是同一套改动的实现依赖。先让 AI 看懂现有的攻击距离，再接入位移，最后核对各个场景的例外。验收必须能从敌人自主选招走到玩家实际躲避和还击。</p>
+        <div class="metrics">
+            <table>
+                <colgroup><col style="width:17%"><col style="width:40%"><col></colgroup>
+                <thead><tr><th>工作项</th><th>改动入口</th><th>必须满足的结果</th></tr></thead>
+                <tbody>
+                    <tr><th>统一出手预判</th><td><code>NpcCombatGoal</code>、<code>BasicCombat</code>、<code>BasicCombatGeometry</code>、<code>CombatHitResolver</code>、<code>CombatSessionManager</code>。</td><td>从正式攻击中提取无副作用的几何查询。按实际形态、本式、俯仰、外放和退步判断，查询不能扣灵、进冷却或碰命中记录。正式结算以当刻实体位置为准。</td></tr>
+                    <tr><th>移动和占位</th><td><code>CombatStepService</code>、现有地面／空中／水下导航与战场范围判断。增加有时限的路线记录和同一目标的进攻位置预约。</td><td>一个角色同一时刻只有一个移动来源。记录施放序号、目标、起点、方向、已走段、下一处锁向和到期时间。前一动作取消后，旧序号不能推动新动作。</td></tr>
+                    <tr><th>修士主动与防御</th><td><code>NpcSkillRuntime</code>、<code>NpcEquipment</code>、<code>EvilCultivatorTechniques</code>、<code>CombatDodgeService</code>、<code>CombatArtActions</code>、<code>ElementalActions</code> 和 <code>ElementalTravel</code>。</td><td>修士只提交动作意图，服务端沿用玩家和修士共用的执行器。同步修改 AI 与战斗会话里原有的强制停步点；终结步替换同帧的默认位移。只在新增追空动作里冻结预警方向，不改玩家招式的指向。</td></tr>
+                    <tr><th>通用妖兽动作</th><td><code>BeastAttackGoal</code>、<code>BeastMoveSelector</code>、<code>BeastEntity</code>、动作定义和读取校验。给原来的单次冲量增加可选的准备段与收势段。</td><td>旧招未声明变体时原样执行。准备段结束再锁定原招起点；有专属位移的段落不能再吃一次原冲量。每段都有起止、介质、允许转向时点和受阻结果。</td></tr>
+                    <tr><th>物种专属控制</th><td><code>ProvincialEnemy</code>、<code>RosterBeastEntity</code>、<code>UndeadEntity</code>、<code>LegacyBeastEntity</code>、<code>CliffRayEntity</code>、<code>LanternCarrierEntity</code> 与 <code>FieldAmbientBeast</code>。</td><td>保留实际出箭时刻、已放出的区域、挂壁点、热量和旧位置记忆。相同目标不能让独立间距 AI、通用追击与招式位移同时运行。</td></tr>
+                    <tr><th>首领与遭遇</th><td><code>HumanBossAttack</code>、<code>HumanBossMotion</code>、<code>ThunderTigerEntity</code>、<code>FieldEncounterBoss</code>、<code>FieldArenaEncounter</code>、<code>DungeonSkills</code> 及兽潮、远征入口。</td><td>每个段落明确伤害来自原锁点、实际身体还是已走路线。旧闸、柱碰撞、弱点、药格、阵印和冲锋时钟只有各自原系统能修改。专属脚本先于通用动作。</td></tr>
+                    <tr><th>表现和存储</th><td>原模型、骨骼、动作生成器和客户端战斗时钟。修士档案通过 <code>WorldSim</code> 更新；其余实体沿用原存储入口。</td><td>仅同步动作起点、锁点、变段、受阻、结束与必要的跟踪快照。晚加入者看到当前阶段，不重播第一击。保存搭配、必要冷却、已用机会和战果；临时路线、中间瞄准、预约与命中缓存不跨重载。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3 id="ownership">配置和执行边界</h3>
+        <div class="grid2">
+            <div class="panel">
+                <h4>新参数由谁维护</h4>
+                <ul class="note-list">
+                    <li>修士战术新增到 <code>npc_combat/rules.json</code>；邪修搭配上限放在 <code>wilderness/evil_cultivator.json</code>。武器范围、身法、术法和原境界数值仍由各自配置给出。</li>
+                    <li>妖兽变体按完整实体 ID 与原招 ID 绑定，同一参数只在所属作者输入里维护。野外、传承、亡灵、地域妖兽和人形首领经原生成器导出；无生成器的手写招式仍在其原文件维护。</li>
+                    <li>专属场地沿用山君、潮沟和关碑、三类古迹及兽潮的原规则。客户端从权威阶段取动作，不另复制一套伤害或冷却表。</li>
+                </ul>
+            </div>
+            <div class="panel">
+                <h4>执行开销和失败恢复</h4>
+                <ul class="note-list">
+                    <li>沿用各类实体决策频率。每次地面最多试 8 个方向、空中最多试 3 条路线；只对最合适的一条做完整寻路。失败后 10 刻内不重试同一候选，改走原动作。</li>
+                    <li>只查已加载区块。在移动开始、沿途、落地重新验碰撞；多人占位按目标与维度分组，预约上限 40 刻，实际行动开始后随该动作到期。死亡、换目标或脚本接管立即释放。</li>
+                    <li>路线尚未结束时如果重新加载，读取已消费的机会和剩余冷却。需要落地后计时的动作，未落地时保留待结算标记，首次重新着地才开始计时。正常技能扣费和冷却只记一次。出现迟到的播放事件或重复回执时按实体、施放序号和阶段去重。重登不能补药、补灵或刷新追空机会。</li>
+                </ul>
+            </div>
+        </div>
+        <h3 id="six-checks">六组交手的验收标准</h3>
+        <p class="linenote">以下是待实装后验证的预期结果。固定初始站位、同一境界与相同玩家指令，只换一个条件。强制指定招式能检查轨迹；必须另看自然选招，才能确认 AI 会在正确的时机使用。</p>
+        <div class="metrics">
+            <table class="minor">
+                <colgroup><col style="width:15%"><col style="width:28%"><col style="width:30%"><col></colgroup>
+                <thead><tr><th>场景</th><th>用例</th><th>通过条件</th><th>反向检查</th></tr></thead>
+                <tbody>
+                    <tr><th><a href="#case-sword">剑修反刺</a></th><td>相距 3.7 格，已学游龙身、没有在出招，进入闪身分支。玩家直刺并前移 0.3 格。</td><td>空旷侧前方斜闪 3.5 格，约余 2.6 格；后闪约余 6.9 格。转身后只在剑路能到时反刺。</td><td>一侧为崖则选另一侧；双侧被堵不穿墙。出招中闪身仍最多 1.5 格。</td></tr>
+                    <tr><th><a href="#case-mage">法修追空</a></th><td>玩家御剑高出 6 格，地面射线被岩壁截住。法修有 25 灵力、无费用修饰，已学入门金芒术。</td><td>成行扣 24，成功施术再扣 1；定向后横移躲开，悬停会被原射线命中。一次飞行只有一招。</td><td>只有 24 灵力不飞。起飞后遮挡不再施术；扣费后才遮挡不退款。反复切仇恨也不能立刻再飞。</td></tr>
+                    <tr><th><a href="#case-wolf">霜狼侧扑</a></th><td>按预览的平地和初距约 3.75 格，分别在第 7、15 刻向同一侧闪身。</td><td>正扑对早闪落空、对晚闪咬中；横跳扑结果相反。侧移无伤，扑击最多命中一次。</td><td>侧边无落点退回正扑。落地后目标出界则停下，不能把扑击延长到射程外。</td></tr>
+                    <tr><th><a href="#case-bird">断风鹫回旋</a></th><td>先让开第一扑，分别在原地和弯道内侧向同一转弯点出枪。</td><td>示例第 38 刻，约 5.3 格的原地枪够不到，约 3.3 格的截击能碰到低飞的鸟。敌人回程不伤人。</td><td>临时堵住弯道时提前爬升，低顶下安全收势，不穿墙或连续俯冲。</td></tr>
+                    <tr><th><a href="#case-tiger">山君撞柱</a></th><td>二阶段雷角完好，对比原地等扑与侧跳后再站到柱前。</td><td>正确引扑会撞停、取消余震、露角 96 刻。只打躯干不能断角。破角后不再侧跳接扑。</td><td>斜擦不相交不能误触。没撞柱才落雷，不能在露角时同时攻击。</td></tr>
+                    <tr><th><a href="#case-dragon">回潮螭截击</a></th><td>同一轮满潮分别悬停、横飞；另测起跳前与起跳后开闸。</td><td>在螭首路线内命中一次，横飞避开；提前开闸取消，空中开闸立即停伤。鳃侧倍率照旧。</td><td>无直沟、断水、岸墙、有人筑墙时不能穿过去。旧闸不得再次生成潮水或补发本轮截击。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3 id="all-checks">覆盖整套改动的检查</h3>
+        <div class="metrics">
+            <table class="minor">
+                <colgroup><col style="width:21%"><col style="width:45%"><col></colgroup>
+                <thead><tr><th>检查对象</th><th>要做的检查</th><th>怎样判断通过</th></tr></thead>
+                <tbody>
+                    <tr><th>配置、生成与身份</th><td>逐项比对下方 58 个战斗定义和 115 个当前招式槽。核对新增变体、锁向顺序、动作长度、伤害段、失败出口，连同已有独立脚本一起查。</td><td>每个 ID 都有明确处理；同一字段只有一个作者来源。无效阶段、负冷却、锁点晚于命中、未知变体必须被拒绝。</td></tr>
+                    <tr><th>修士与实际射程</th><td>剑枪拳逐式查基础、外放、通玄和化神，比较标称距离内外、侧面、斜上方、墙后、多部位和退步。检查普通邪修、天骄、命簿与手配测试单位。</td><td>距离满足但几何不相交时不盲打；金丹不再无条件走回近战距离。外放和本体不重复伤人，技能数、品阶、前置与持久身份正确。</td></tr>
+                    <tr><th>48 种普通敌人</th><td>逐行验证一次触发和一次条件不满足，保留项对比原时序。近墙、阶梯、断崖、深浅水、树冠、冰盖、树根、熔沟和晶簇按适用物种检查。</td><td>准备段、收招段与原招不重叠结算。九种行尸保留二抓，九种骸弓逐箭检查。连续肢体擦碰、落地和转身不多算伤害。</td></tr>
+                    <tr><th>首领与专属规则</th><td>逐招查三名人形首领，特别检查回斩实走轨迹、三剑逐发方向、崩拳末段重瞄、服药中断。查伏莲兽侧甲、石猿架桥、尸王撞墙与终局空战。</td><td>固定段不跟踪，允许重瞄的段不丢失。桥上有人不撤桥，撞停不震地，弱点持续时间不缩短，原化神路径和玩家飞行来源保持独立。</td></tr>
+                    <tr><th>场景、多人和重载</th><td>同一玩家遭多人围攻、两人分开引敌、目标换人或隐入墙后、保存时正在追空、死亡和卸载。检查比试、守城和秘境脚本接管。</td><td>原目标与伤害归属正确，换位预约释放，未完成的攻击不重放。保护目标、城防、战果、仇恨和掉落按原规则只记一次。</td></tr>
+                    <tr><th>玩家感受与性能</th><td>在正常速度下以第一、第三人称看肩、爪、翼和浪线。用同一场地对比单挑和兽潮在场 14 只敌人、6 名守军时的寻路次数与服务端耗时。</td><td>每次新增强突入都能先看到定向信号。两种玩家应对产生可解释的不同结果。没有持续卡墙重算、跨区块加载或无限追空。手感、帧率与多人体验需实机另验。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="hint"><strong>难度怎么调：</strong>对同一名邪修，依次对比原行为、只修正射程、再加入走位、最后增加主动招式。记录首次出手距离、玩家能安全反击的时间和连续受击次数。若修正射程后已能有效压制玩家，先拉长换位间隔或减少连用绝技的机会。命中与画面对不上时先修轨迹，再调预警与收招。每种变招可单独停用。生命、攻击、肉身防御、原版减免、出生权重、战利品与经济系统保持不变。</p>
+
+        <details id="appendix">
+            <summary>查原招：58 个战斗定义、115 个招式槽的时点和范围</summary>
+            <p>取自 0.241.0 的妖兽索引和实际招式配置。名称优先用现有招名，没有单独译名时按动作描述。距离是选择招式的水平范围，起手为第 0 刻。表内时间未经本方案调整。通用有效段不代表段内每一刻都命中；亡灵列实际出手刻，人形首领按上文分段，场地与化神首领另走专属脚本。</p>
+            <div class="tools">
+                <output id="move-count" aria-live="polite">115 个招式槽</output>
+                <input type="search" id="move-search" placeholder="敌人、招名或 ID" aria-label="筛选现有招式">
+                <button id="clear-moves">显示全部</button>
+            </div>
+            <table class="minor" id="moves">
+                <colgroup><col style="width:31%"><col style="width:12%"><col style="width:8%"><col style="width:13%"><col style="width:9%"><col style="width:9%"><col></colgroup>
+                <thead><tr><th>敌人 · 招式</th><th>起手距离 / 格</th><th>锁向刻</th><th>有效段或出手刻</th><th>总刻数</th><th>冷却刻数</th><th>处理入口</th></tr></thead>
+                <tbody>
+                    <tr id="base-demon_wolf"><th><a href="#mob-demon_wolf">妖狼</a> · 撕咬<code>demon_wolf_bite</code></th>
+                        <td>0–3.4</td><td>4</td><td>10–12</td><td>28</td><td>24</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-demon_wolf">妖狼</a> · 扑击<code>demon_wolf_pounce</code></th>
+                        <td>4–8</td><td>13</td><td>19–30</td><td>50</td><td>120</td><td>物种规则</td></tr>
+                    <tr id="base-thornback_badger"><th><a href="#mob-thornback_badger">荆背獾</a> · 拍击<code>thornback_badger_swipe</code></th>
+                        <td>0–3.9</td><td>5</td><td>12–15</td><td>32</td><td>52</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-thornback_badger">荆背獾</a> · 冲撞<code>thornback_badger_charge</code></th>
+                        <td>4.5–10.5</td><td>17</td><td>24–27</td><td>58</td><td>78</td><td>物种规则</td></tr>
+                    <tr id="base-redplate_lizard"><th><a href="#mob-redplate_lizard">赤甲蜥</a> · 咬击<code>redplate_lizard_bite</code></th>
+                        <td>0–3.9</td><td>9</td><td>16–19</td><td>38</td><td>58</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-redplate_lizard">赤甲蜥</a> · 尾扫<code>redplate_lizard_tail_sweep</code></th>
+                        <td>0–4.5</td><td>17</td><td>24–27</td><td>58</td><td>78</td><td>物种规则</td></tr>
+                    <tr id="base-frostplume_pheasant"><th><a href="#mob-frostplume_pheasant">寒翎雉</a> · 啄击<code>frostplume_pheasant_peck</code></th>
+                        <td>0–3.3</td><td>5</td><td>12–15</td><td>30</td><td>50</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-frostplume_pheasant">寒翎雉</a> · 羽矢<code>frostplume_pheasant_feathers</code></th>
+                        <td>2–11</td><td>13</td><td>20–23</td><td>50</td><td>70</td><td>物种规则</td></tr>
+                    <tr id="base-lantern_sporeling"><th><a href="#mob-lantern_sporeling">灯孢妖</a> · 根扫<code>lantern_sporeling_root_sweep</code></th>
+                        <td>0–3.75</td><td>11</td><td>18–21</td><td>42</td><td>62</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-lantern_sporeling">灯孢妖</a> · 孢区<code>lantern_sporeling_spores</code></th>
+                        <td>1–8</td><td>12</td><td>30–33</td><td>66</td><td>86</td><td>物种规则</td></tr>
+                    <tr id="base-ash_talismanist"><th><a href="#mob-ash_talismanist">灰符术士</a> · 符弹<code>ash_talismanist_talisman</code></th>
+                        <td>2–12</td><td>15</td><td>22–25</td><td>48</td><td>68</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-ash_talismanist">灰符术士</a> · 符阵<code>ash_talismanist_sigil</code></th>
+                        <td>3–10</td><td>14</td><td>32–35</td><td>70</td><td>90</td><td>物种规则</td></tr>
+                    <tr id="base-tide_mud_crab"><th><a href="#mob-tide_mud_crab">泥甲潮蟹</a> · 蟹钳横扫<code>tide_mud_crab_claw</code></th>
+                        <td>0–3.6</td><td>11</td><td>13</td><td>32</td><td>36</td><td>物种规则</td></tr>
+                    <tr id="base-hook_jaw_scorpion"><th><a href="#mob-hook_jaw_scorpion">钩颚砂蝎</a> · 夹击<code>hook_jaw_scorpion_claw</code></th>
+                        <td>0–3.35</td><td>9</td><td>11</td><td>28</td><td>38</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-hook_jaw_scorpion">钩颚砂蝎</a> · 钩尾刺击<code>hook_jaw_scorpion_sting</code></th>
+                        <td>1.1–4.7</td><td>11</td><td>19</td><td>45</td><td>71</td><td>物种规则</td></tr>
+                    <tr id="base-lantern_carrier"><th><a href="#mob-lantern_carrier">灯妖</a> · 提灯横扫<code>lantern_carrier_sweep</code></th>
+                        <td>0–3</td><td>9</td><td>15–18</td><td>36</td><td>42</td><td>物种规则</td></tr>
+                    <tr id="base-cliff_ray"><th><a href="#mob-cliff_ray">岩鳐</a> · 掠击<code>cliff_ray_swoop</code></th>
+                        <td>2–9.5</td><td>11</td><td>11–26</td><td>40</td><td>62</td><td>物种规则</td></tr>
+                    <tr id="base-wandering_sword"><th><a href="#mob-wandering_sword">游剑妖</a> · 侧身突刺<code>wandering_sword_thrust</code></th>
+                        <td>0–6</td><td>14</td><td>20–22</td><td>54</td><td>40</td><td>传承守卫</td></tr>
+                    <tr><th><a href="#mob-wandering_sword">游剑妖</a> · 横剑回旋<code>wandering_sword_sweep</code></th>
+                        <td>0–3</td><td>8</td><td>14–16</td><td>38</td><td>40</td><td>传承守卫</td></tr>
+                    <tr id="base-mirror_wraith"><th><a href="#mob-mirror_wraith">照影妖</a> · 照影回击<code>mirror_wraith_echo</code></th>
+                        <td>0–10</td><td>20</td><td>26–28</td><td>56</td><td>40</td><td>传承守卫</td></tr>
+                    <tr><th><a href="#mob-mirror_wraith">照影妖</a> · 拂袖<code>mirror_wraith_swipe</code></th>
+                        <td>0–3</td><td>12</td><td>18–20</td><td>40</td><td>40</td><td>传承守卫</td></tr>
+                    <tr id="base-ember_toad"><th><a href="#mob-ember_toad">吞火蟾</a> · 吐出余焰<code>ember_toad_spit</code></th>
+                        <td>0–10</td><td>22</td><td>28–30</td><td>90</td><td>40</td><td>传承守卫</td></tr>
+                    <tr><th><a href="#mob-ember_toad">吞火蟾</a> · 扑压<code>ember_toad_hop</code></th>
+                        <td>0–4</td><td>12</td><td>18–20</td><td>48</td><td>40</td><td>传承守卫</td></tr>
+                    <tr id="base-stele_guardian"><th><a href="#mob-stele_guardian">守碑石灵</a> · 镇地震纹<code>stele_guardian_quake</code></th>
+                        <td>0–10</td><td>26</td><td>32–34</td><td>76</td><td>40</td><td>传承守卫</td></tr>
+                    <tr><th><a href="#mob-stele_guardian">守碑石灵</a> · 落掌<code>stele_guardian_slam</code></th>
+                        <td>0–4.25</td><td>18</td><td>24–26</td><td>56</td><td>40</td><td>传承守卫</td></tr>
+                    <tr id="base-ochre_tusk_boar"><th><a href="#mob-ochre_tusk_boar">赭背獠猪</a> · 河岸冲撞<code>ochre_tusk_boar_bank_charge</code></th>
+                        <td>0–5.7</td><td>10</td><td>15–19</td><td>34</td><td>48</td><td>物种规则</td></tr>
+                    <tr id="base-oak_canopy_owl"><th><a href="#mob-oak_canopy_owl">栎冠伏鸮</a> · 树冠俯扑<code>oak_canopy_owl_pool_swoop</code></th>
+                        <td>0–5.3</td><td>7</td><td>13–19</td><td>34</td><td>56</td><td>物种规则</td></tr>
+                    <tr id="base-hanging_root_fiend"><th><a href="#mob-hanging_root_fiend">倒悬根魈</a> · 攀根挥击<code>hanging_root_fiend_root_swing</code></th>
+                        <td>0–4.1</td><td>8</td><td>13–17</td><td>32</td><td>49</td><td>物种规则</td></tr>
+                    <tr id="base-cascade_armor_salamander"><th><a href="#mob-cascade_armor_salamander">伏瀑甲鲵</a> · 瀑边扑咬<code>cascade_armor_salamander_cascade_snap</code></th>
+                        <td>0–4.2</td><td>11</td><td>15–19</td><td>34</td><td>50</td><td>物种规则</td></tr>
+                    <tr id="base-windridge_frost_wolf"><th><a href="#mob-windridge_frost_wolf">风脊霜狼</a> · 雪地扑咬<code>windridge_frost_wolf_snow_pounce</code></th>
+                        <td>0–4.8</td><td>6</td><td>14–19</td><td>29</td><td>38</td><td>物种规则</td></tr>
+                    <tr id="base-icecrack_blind_eel"><th><a href="#mob-icecrack_blind_eel">裂冰盲鳗</a> · 冰下咬击<code>icecrack_blind_eel_icebreak_bite</code></th>
+                        <td>0–4</td><td>8</td><td>14–19</td><td>30</td><td>43</td><td>物种规则</td></tr>
+                    <tr id="base-tidal_hammer_shrimp"><th><a href="#mob-tidal_hammer_shrimp">潮沟锤虾</a> · 蓄锤敲击<code>tidal_hammer_shrimp_club_strike</code></th>
+                        <td>0–3.5</td><td>9</td><td>13–15</td><td>28</td><td>44</td><td>物种规则</td></tr>
+                    <tr id="base-coral_crown_scorpionfish"><th><a href="#mob-coral_crown_scorpionfish">珊冠刺鲉</a> · 礁间冲刺<code>coral_crown_scorpionfish_reef_rush</code></th>
+                        <td>0–4.7</td><td>9</td><td>14–19</td><td>30</td><td>41</td><td>物种规则</td></tr>
+                    <tr id="base-windcut_vulture"><th><a href="#mob-windcut_vulture">断风鹫</a> · 俯冲爪击<code>windcut_vulture_windcut_swoop</code></th>
+                        <td>0–6.1</td><td>10</td><td>16–21</td><td>39</td><td>62</td><td>物种规则</td></tr>
+                    <tr id="base-salt_crust_lizard"><th><a href="#mob-salt_crust_lizard">盐壳盲蜥</a> · 贴地冲刺<code>salt_crust_lizard_salt_edge_dash</code></th>
+                        <td>0–4.25</td><td>10</td><td>14–18</td><td>32</td><td>46</td><td>物种规则</td></tr>
+                    <tr id="base-buttress_root_mantis"><th><a href="#mob-buttress_root_mantis">板根螳</a> · 挥镰剪击<code>buttress_root_mantis_root_shear</code></th>
+                        <td>0–4.3</td><td>8</td><td>14–17</td><td>32</td><td>46</td><td>物种规则</td></tr>
+                    <tr id="base-reed_mat_snapper"><th><a href="#mob-reed_mat_snapper">苇沼咬鳖</a> · 苇边咬击<code>reed_mat_snapper_reed_latch</code></th>
+                        <td>0–3</td><td>10</td><td>14–17</td><td>34</td><td>54</td><td>物种规则</td></tr>
+                    <tr id="base-lava_channel_golem"><th><a href="#mob-lava_channel_golem">熔沟灰傀</a> · 熔沟吐息<code>lava_channel_golem_furnace_exhale</code></th>
+                        <td>0–5.8</td><td>13</td><td>17–22</td><td>40</td><td>67</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-lava_channel_golem">熔沟灰傀</a> · 岩拳<code>lava_channel_golem_basalt_fist</code></th>
+                        <td>0–2.65</td><td>8</td><td>14–17</td><td>31</td><td>44</td><td>物种规则</td></tr>
+                    <tr id="base-amethyst_echo_beast"><th><a href="#mob-amethyst_echo_beast">晶棘啸兽</a> · 晶簇共鸣<code>amethyst_echo_beast_crystal_resonance</code></th>
+                        <td>0–5.2</td><td>11</td><td>15–19</td><td>36</td><td>57</td><td>物种规则</td></tr>
+                    <tr><th><a href="#mob-amethyst_echo_beast">晶棘啸兽</a> · 晶牙近咬<code>amethyst_echo_beast_crystal_bite</code></th>
+                        <td>0–2.6</td><td>6</td><td>11–15</td><td>27</td><td>39</td><td>物种规则</td></tr>
+                    <tr id="base-old_ford_guard"><th><a href="#mob-old_ford_guard">旧渡石卫</a> · 横杖扫击<code>old_ford_guard_ford_staff_sweep</code></th>
+                        <td>0–4.05</td><td>10</td><td>15–19</td><td>34</td><td>53</td><td>物种规则</td></tr>
+                    <tr id="base-pine_smoke_fox"><th><a href="#mob-pine_smoke_fox">松烟双尾狐</a> · 扑咬<code>pine_smoke_fox_pine_root_feint</code></th>
+                        <td>0–4.5</td><td>6</td><td>14–18</td><td>29</td><td>39</td><td>物种规则</td></tr>
+                    <tr id="base-wandering_corpse"><th><a href="#mob-wandering_corpse">游荡行尸</a> · 拖步二连抓<code>wandering_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-wandering_corpse">游荡行尸</a> · 伏身扑攫<code>wandering_corpse_pounce</code></th>
+                        <td>2.15–3.8</td><td>16</td><td>27</td><td>58</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-donghuang_corpse"><th><a href="#mob-donghuang_corpse">荒林尸</a> · 拖步二连抓<code>donghuang_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-donghuang_corpse">荒林尸</a> · 伏地扫踝<code>donghuang_corpse_ankle_sweep</code></th>
+                        <td>0–3.1</td><td>16</td><td>24</td><td>52</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-lingyue_corpse"><th><a href="#mob-lingyue_corpse">青岚行尸</a> · 拖步二连抓<code>lingyue_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-lingyue_corpse">青岚行尸</a> · 踏步震掌<code>lingyue_corpse_qi_palm</code></th>
+                        <td>1–7</td><td>20</td><td>28</td><td>52</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-beiyuan_corpse"><th><a href="#mob-beiyuan_corpse">霜僵</a> · 拖步二连抓<code>beiyuan_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-beiyuan_corpse">霜僵</a> · 锁向滑扑<code>beiyuan_corpse_ice_pounce</code></th>
+                        <td>2.15–3.2</td><td>16</td><td>27</td><td>64</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-donghai_corpse"><th><a href="#mob-donghai_corpse">溺潮尸</a> · 拖步二连抓<code>donghai_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-donghai_corpse">溺潮尸</a> · 合臂拍潮<code>donghai_corpse_tide_palm</code></th>
+                        <td>0–5</td><td>16</td><td>24</td><td>52</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-ximo_corpse"><th><a href="#mob-ximo_corpse">沙埋行尸</a> · 拖步二连抓<code>ximo_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-ximo_corpse">沙埋行尸</a> · 扬沙扫臂<code>ximo_corpse_sand_sweep</code></th>
+                        <td>0–3.3</td><td>16</td><td>24</td><td>52</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-nanjiang_corpse"><th><a href="#mob-nanjiang_corpse">蛊斑行尸</a> · 拖步二连抓<code>nanjiang_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-nanjiang_corpse">蛊斑行尸</a> · 蛊囊吐瘴<code>nanjiang_corpse_gu_breath</code></th>
+                        <td>0–3.6</td><td>16</td><td>24</td><td>52</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-moyu_corpse"><th><a href="#mob-moyu_corpse">血煞尸</a> · 拖步二连抓<code>moyu_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-moyu_corpse">血煞尸</a> · 蓄血重攫<code>moyu_corpse_blood_grasp</code></th>
+                        <td>0–2.9</td><td>24</td><td>32</td><td>62</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-zhongzhou_corpse"><th><a href="#mob-zhongzhou_corpse">古道尸卒</a> · 拖步二连抓<code>zhongzhou_corpse_claw</code></th>
+                        <td>0–2.15</td><td>6</td><td>14、29</td><td>48</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-zhongzhou_corpse">古道尸卒</a> · 旧兵横扫<code>zhongzhou_corpse_weapon_sweep</code></th>
+                        <td>0–3.2</td><td>16</td><td>24</td><td>54</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-bone_archer"><th><a href="#mob-bone_archer">枯骨弓手</a> · 定步重箭<code>bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30</td><td>60</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-bone_archer">枯骨弓手</a> · 近身弓扫<code>bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-donghuang_bone_archer"><th><a href="#mob-donghuang_bone_archer">藤纹骸弓</a> · 荒林曲射<code>donghuang_bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30</td><td>60</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-donghuang_bone_archer">藤纹骸弓</a> · 近身弓扫<code>donghuang_bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-lingyue_bone_archer"><th><a href="#mob-lingyue_bone_archer">云纹骸弓</a> · 穿岚贯射<code>lingyue_bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30</td><td>60</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-lingyue_bone_archer">云纹骸弓</a> · 近身弓扫<code>lingyue_bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-beiyuan_bone_archer"><th><a href="#mob-beiyuan_bone_archer">冻骨弓手</a> · 迟弦双箭<code>beiyuan_bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30、44</td><td>68</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-beiyuan_bone_archer">冻骨弓手</a> · 近身弓扫<code>beiyuan_bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-donghai_bone_archer"><th><a href="#mob-donghai_bone_archer">盐蚀骸弓</a> · 卷潮落箭<code>donghai_bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30</td><td>60</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-donghai_bone_archer">盐蚀骸弓</a> · 近身弓扫<code>donghai_bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-ximo_bone_archer"><th><a href="#mob-ximo_bone_archer">风蚀骸弓</a> · 三矢横封<code>ximo_bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30</td><td>60</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-ximo_bone_archer">风蚀骸弓</a> · 近身弓扫<code>ximo_bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-nanjiang_bone_archer"><th><a href="#mob-nanjiang_bone_archer">蛊纹枯骨</a> · 钉蛊落箭<code>nanjiang_bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30</td><td>60</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-nanjiang_bone_archer">蛊纹枯骨</a> · 近身弓扫<code>nanjiang_bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-moyu_bone_archer"><th><a href="#mob-moyu_bone_archer">乌骨弓手</a> · 迟爆煞箭<code>moyu_bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30</td><td>60</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-moyu_bone_archer">乌骨弓手</a> · 近身弓扫<code>moyu_bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-zhongzhou_bone_archer"><th><a href="#mob-zhongzhou_bone_archer">遗迹骸弓</a> · 整弓三连<code>zhongzhou_bone_archer_shot</code></th>
+                        <td>2.2–16</td><td>22</td><td>30、37、44</td><td>70</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr><th><a href="#mob-zhongzhou_bone_archer">遗迹骸弓</a> · 近身弓扫<code>zhongzhou_bone_archer_bow_sweep</code></th>
+                        <td>0–2.2</td><td>8</td><td>16</td><td>40</td><td>36</td><td>亡灵出手刻</td></tr>
+                    <tr id="base-lotus_guard"><th><a href="#boss-lotus_guard">伏莲兽</a> · 咬击<code>lotus_guard_bite</code></th>
+                        <td>0–7</td><td>7</td><td>15</td><td>33</td><td>31</td><td>首领专属</td></tr>
+                    <tr><th><a href="#boss-lotus_guard">伏莲兽</a> · 左侧拍击<code>lotus_guard_left_slam</code></th>
+                        <td>1.7–7.2</td><td>9</td><td>30</td><td>78</td><td>111</td><td>首领专属</td></tr>
+                    <tr><th><a href="#boss-lotus_guard">伏莲兽</a> · 右侧拍击<code>lotus_guard_right_slam</code></th>
+                        <td>1.7–7.2</td><td>9</td><td>30</td><td>78</td><td>111</td><td>首领专属</td></tr>
+                    <tr id="base-thunder_tiger"><th><a href="#boss-thunder_tiger">雷角山君</a> · 裂山爪<code>thunder_tiger_claw</code></th>
+                        <td>0–5.8</td><td>8</td><td>18–21</td><td>44</td><td>40</td><td>首领专属</td></tr>
+                    <tr><th><a href="#boss-thunder_tiger">雷角山君</a> · 撼岳扑<code>thunder_tiger_pounce</code></th>
+                        <td>6–18</td><td>18</td><td>29–45</td><td>70</td><td>130</td><td>首领专属</td></tr>
+                    <tr><th><a href="#boss-thunder_tiger">雷角山君</a> · 踏地惊雷<code>thunder_tiger_thunder_stomp</code></th>
+                        <td>0–16</td><td>16</td><td>32–34</td><td>66</td><td>150</td><td>首领专属</td></tr>
+                    <tr><th><a href="#boss-thunder_tiger">雷角山君</a> · 山君雷啸<code>thunder_tiger_roar</code></th>
+                        <td>12–38</td><td>12</td><td>28–30</td><td>60</td><td>160</td><td>首领专属</td></tr>
+                    <tr id="base-tide_dragon"><th><a href="#boss-tide_dragon">回潮螭</a> · 横扫<code>tide_dragon_sweep</code></th>
+                        <td>0–13</td><td>11</td><td>22</td><td>54</td><td>70</td><td>场地机制</td></tr>
+                    <tr><th><a href="#boss-tide_dragon">回潮螭</a> · 涨潮<code>tide_dragon_surge</code></th>
+                        <td>5–58</td><td>11</td><td>33</td><td>96</td><td>175</td><td>场地机制</td></tr>
+                    <tr><th><a href="#boss-tide_dragon">回潮螭</a> · 回潮<code>tide_dragon_reflux</code></th>
+                        <td>0</td><td>11</td><td>19</td><td>52</td><td>96</td><td>场地机制</td></tr>
+                    <tr id="base-stele_ape"><th><a href="#boss-stele_ape">背碑石猿</a> · 横扫<code>stele_ape_sweep</code></th>
+                        <td>0–9.7</td><td>11</td><td>23</td><td>57</td><td>80</td><td>场地机制</td></tr>
+                    <tr><th><a href="#boss-stele_ape">背碑石猿</a> · 落碑<code>stele_ape_stele</code></th>
+                        <td>2–26</td><td>11</td><td>36</td><td>104</td><td>193</td><td>场地机制</td></tr>
+                    <tr id="base-tomb_corpse_king"><th><a href="#boss-tomb_corpse_king">镇陵尸王</a> · 探爪<code>tomb_corpse_king_grab</code></th>
+                        <td>0–2.55</td><td>9</td><td>14–16</td><td>34</td><td>34</td><td>首领专属</td></tr>
+                    <tr><th><a href="#boss-tomb_corpse_king">镇陵尸王</a> · 劈钺<code>tomb_corpse_king_cleave</code></th>
+                        <td>0–3.2</td><td>16</td><td>24–26</td><td>54</td><td>42</td><td>首领专属</td></tr>
+                    <tr id="base-lu_tingzhou"><th><a href="#boss-lu_tingzhou">陆停舟</a> · 留锋斩<code>lingering_cut</code></th>
+                        <td>0.7–4.25</td><td>9</td><td>12–36</td><td>53</td><td>69</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-lu_tingzhou">陆停舟</a> · 回风双斩<code>returning_wind</code></th>
+                        <td>0–2.02</td><td>9</td><td>9–37</td><td>51</td><td>42</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-lu_tingzhou">陆停舟</a> · 燕返<code>swallow_return</code></th>
+                        <td>0–3.8</td><td>10</td><td>16–32</td><td>47</td><td>60</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-lu_tingzhou">陆停舟</a> · 悬星剑<code>star_swords</code></th>
+                        <td>1.55–5.95</td><td>11</td><td>19–50</td><td>59</td><td>78</td><td>人形首领</td></tr>
+                    <tr id="base-han_fushan"><th><a href="#boss-han_fushan">韩伏山</a> · 三叠崩拳<code>triple_break</code></th>
+                        <td>0–3.6</td><td>6</td><td>11–54</td><td>70</td><td>52</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-han_fushan">韩伏山</a> · 铁山靠<code>shoulder_rush</code></th>
+                        <td>1.7–4.9</td><td>9</td><td>13–23</td><td>45</td><td>44</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-han_fushan">韩伏山</a> · 振环<code>bronze_wave</code></th>
+                        <td>0–2.77</td><td>11</td><td>16–31</td><td>47</td><td>63</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-han_fushan">韩伏山</a> · 托天拳<code>sky_punch</code></th>
+                        <td>0–4.1</td><td>11</td><td>13–33</td><td>52</td><td>49</td><td>人形首领</td></tr>
+                    <tr id="base-wen_jiansu"><th><a href="#boss-wen_jiansu">温见素</a> · 火莲散<code>fire_lotus</code></th>
+                        <td>0.85–5</td><td>8</td><td>33–47</td><td>59</td><td>52</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-wen_jiansu">温见素</a> · 双萤绕身<code>twin_flames</code></th>
+                        <td>0–2.65</td><td>9</td><td>15–59</td><td>72</td><td>55</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-wen_jiansu">温见素</a> · 碧烟掌<code>jade_mist</code></th>
+                        <td>0–4.86</td><td>9</td><td>15–54</td><td>67</td><td>50</td><td>人形首领</td></tr>
+                    <tr><th><a href="#boss-wen_jiansu">温见素</a> · 归元丹<code>restore_pill</code></th>
+                        <td>0–28</td><td>9</td><td>29</td><td>57</td><td>135</td><td>人形首领</td></tr>
+                    <tr id="base-yan_dengzhen"><th><a href="#boss-yan_dengzhen">晏登真</a> · 踏阶追身<code>yan_dengzhen_chase</code></th>
+                        <td>0–112</td><td>0</td><td>40–94</td><td>192</td><td>242</td><td>专属空战</td></tr>
+                    <tr><th><a href="#boss-yan_dengzhen">晏登真</a> · 落阶<code>yan_dengzhen_rain</code></th>
+                        <td>0–112</td><td>0</td><td>20–104</td><td>188</td><td>238</td><td>专属空战</td></tr>
+                    <tr><th><a href="#boss-yan_dengzhen">晏登真</a> · 问天一圭<code>yan_dengzhen_cleave</code></th>
+                        <td>0–112</td><td>0</td><td>50–92</td><td>192</td><td>242</td><td>专属空战</td></tr>
+                    <tr><th><a href="#boss-yan_dengzhen">晏登真</a> · 平天<code>yan_dengzhen_level</code></th>
+                        <td>0–112</td><td>0</td><td>44–97</td><td>184</td><td>234</td><td>专属空战</td></tr>
+                    <tr><th><a href="#boss-yan_dengzhen">晏登真</a> · 登天坠<code>yan_dengzhen_fall</code></th>
+                        <td>0–112</td><td>0</td><td>72–89</td><td>188</td><td>238</td><td>专属空战</td></tr>
+                    <tr id="base-zhu_jiuyin"><th><a href="#boss-zhu_jiuyin">烛九阴</a> · 视为昼<code>zhu_jiuyin_see</code></th>
+                        <td>0–112</td><td>0</td><td>28–126</td><td>208</td><td>258</td><td>专属空战</td></tr>
+                    <tr><th><a href="#boss-zhu_jiuyin">烛九阴</a> · 瞑为夜<code>zhu_jiuyin_shut</code></th>
+                        <td>0–112</td><td>0</td><td>82–100</td><td>192</td><td>242</td><td>专属空战</td></tr>
+                    <tr><th><a href="#boss-zhu_jiuyin">烛九阴</a> · 吹为冬<code>zhu_jiuyin_winter</code></th>
+                        <td>0–112</td><td>0</td><td>29–94</td><td>180</td><td>230</td><td>专属空战</td></tr>
+                    <tr><th><a href="#boss-zhu_jiuyin">烛九阴</a> · 呼为夏<code>zhu_jiuyin_summer</code></th>
+                        <td>0–112</td><td>0</td><td>24–114</td><td>200</td><td>250</td><td>专属空战</td></tr>
+                    <tr><th><a href="#boss-zhu_jiuyin">烛九阴</a> · 铜罩扣灯<code>zhu_jiuyin_coil</code></th>
+                        <td>0–112</td><td>0</td><td>79–90</td><td>200</td><td>250</td><td>专属空战</td></tr>
+                </tbody>
+            </table>
+            <p id="no-moves" class="unmatched" hidden>没有匹配的招式。</p>
+        </details>
+        <details id="sources">
+            <summary>核对依据与参数归属</summary>
+            <table class="minor">
+                <colgroup><col style="width:22%"><col></colgroup>
+                <tbody>
+                    <tr><th>范围与版本</th><td><code>fcbb062b0</code> · <code>src/main/resources/data/yuanxian/</code> 下的 <code>beast/index.json</code>、<code>beast/provincial_fauna.json</code>、<code>wilderness/rules.json</code>，名称来自 <code>assets/yuanxian/lang/zh_cn.json</code>。</td></tr>
+                    <tr><th>普攻与修士</th><td><code>combat/basic_combat.json</code>、<code>combat/style/</code>、<code>combat/defense.json</code>、<code>combat/poise.json</code>、<code>npc_combat/rules.json</code>、<code>wilderness/evil_cultivator.json</code>、<code>tools/combat_targeting/targeting.json</code>。</td></tr>
+                    <tr><th>普通敌人</th><td><code>tools/wilderness_roster/catalogue.json</code>、<code>tools/legacy_encounters/catalogue.json</code>、<code>tools/undead_roster/catalogue.json</code>、<code>blueprints/beasts/provincial_enemies/catalogue.json</code>、<code>beast/cliff_ray_perch.json</code>。骨骼和动画继续由 <code>tools/beastgen</code> 与 <code>tools/npcgen</code> 维护。</td></tr>
+                    <tr><th>首领</th><td><code>beast/lotus_guard_boss.json</code>、<code>beast/thunder_tiger_boss.json</code>、<code>beast/field_encounters.json</code>、<code>blueprints/beasts/human_bosses/roster.json</code>、<code>blueprints/beasts/sky_battle.json</code>、<code>blueprints/wilderness/dungeons/encounters.json</code>、<code>beast_tide/rules.json</code>。</td></tr>
+                    <tr><th>明确保留</th><td>日常动物：赭爪獾、叶颈麂、伞翼岩貂、泉盏螺、苔角雪羚、钻冰獭、梳脊海马、盐喙走禽、青斑树蜥、蒲伞沼蛙、余火甲虫、裂晶耳蝠、石汀鹭、青翎锦鸡。只保留原有逃逸、觅食、游水、滑翔或受击反击行为。小狐狸、坐骑和非战斗投影不加敌人战术。</td></tr>
+                </tbody>
+            </table>
+        </details>
+        <div class="source-note">
+            <a href="https://assets.ishiki333hhh.win/previews/enemy-mobility-20261226/" target="_blank" rel="noopener">六组原动作对照</a>
+            <a href="https://assets.ishiki333hhh.win/previews/final-bosses-20261226/" target="_blank" rel="noopener">化神首领空战参考</a>
+            <span>原有招式与新增建议已分开列出。演示用于判断动作关系，不作实机命中证明。</span>
+        </div>
+    </section>
+    <footer class="spread">
+        <span>源仙 · 敌方战斗走位设计稿　2026-12-26</span>
+        <a href="#overview">回到交手预览 ↑</a>
+    </footer>
+</main>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const selectAll = selector => [...document.querySelectorAll(selector)];
+const examples = selectAll("#cast a");
+const frame = byId("duel");
+const frameBase = frame.src.split("#")[0];
+const compareBase = byId("compare").href.split("#")[0];
+
+function selectExample(id) {
+    const panel = byId(id);
+    if (!panel || !panel.classList.contains("case-info")) return;
+    for (const section of selectAll(".case-info")) section.hidden = section !== panel;
+    for (const link of examples) {
+        if (link.hash === "#" + id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+    }
+    const scene = id.slice("case-".length);
+    const next = frameBase + "#" + scene;
+    if (frame.src !== next) frame.src = next;
+    byId("compare").href = compareBase + "#" + scene;
+}
+
+for (const link of examples) {
+    link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        selectExample(link.hash.slice(1));
+        history.replaceState(null, "", link.hash);
+    });
+}
+
+const familyNames = ["sword", "spear", "fist"];
+const reaches = selectAll("#reach-data tr").map(row =>
+    [...row.querySelectorAll("td")].slice(0, 3).map(cell => parseFloat(cell.textContent))
+);
+let family = 0;
+
+function displayReach() {
+    const distance = Number(byId("distance").value);
+    const chart = byId("chart");
+    const basic = reaches[0][family];
+    byId("distance-value").textContent = distance.toFixed(1) + " 格";
+    chart.style.setProperty("--distance", (100 * distance / 14) + "%");
+    chart.replaceChildren();
+    for (const [index, name] of ["炼气", "筑基", "金丹", "元婴", "化神"].entries()) {
+        const reach = reaches[Math.max(0, index - 1)][family];
+        const band = document.createElement("div");
+        band.className = "band";
+        const label = document.createElement("span");
+        label.textContent = name;
+        const track = document.createElement("div");
+        track.className = "track";
+        for (const [length, style] of [[reach, "outer"], [basic, "inner"]]) {
+            const mark = document.createElement("i");
+            mark.className = style;
+            mark.style.width = (length * 100 / 14) + "%";
+            track.append(mark);
+        }
+        if (index === 4) {
+            const scale = document.createElement("div");
+            scale.className = "scale";
+            for (let i = 0; i <= 14; i += 2) {
+                const tick = document.createElement("span");
+                tick.textContent = String(i);
+                tick.style.left = (i * 100 / 14) + "%";
+                scale.append(tick);
+            }
+            track.append(scale);
+        }
+        const amount = document.createElement("span");
+        amount.className = "band-value";
+        amount.textContent = reach + " 格";
+        const status = document.createElement("span");
+        status.className = "band-note";
+        if (distance <= reach) {
+            status.classList.add("good");
+            status.textContent = distance <= basic ? "范围内" : index === 2 ? "可试外放" : "可试通玄";
+        } else {
+            status.textContent = "须再接近";
+        }
+        band.append(label, track, amount, status);
+        chart.append(band);
+    }
+}
+
+const weaponButtons = selectAll("#weapons button");
+for (const button of weaponButtons) {
+    button.addEventListener("click", () => {
+        family = familyNames.indexOf(button.dataset.family);
+        for (const other of weaponButtons) other.setAttribute("aria-pressed", String(other === button));
+        displayReach();
+    });
+}
+byId("distance").addEventListener("input", displayReach);
+displayReach();
+
+function searchIndex(table) {
+    return selectAll(table + " tbody tr").map(row => ({
+        row, text: (row.id + " " + row.textContent).toLowerCase()
+    }));
+}
+
+const beasts = searchIndex("#beasts");
+const moves = searchIndex("#moves");
+const groupButtons = selectAll("#beast-tools [data-filter]");
+let group = "all";
+
+function applyFilters(rows, inputId, outputId, emptyId, unit, category = "all") {
+    const search = byId(inputId).value.trim().toLowerCase();
+    const table = rows[0].row.closest("table");
+    const aboveControls = table.getBoundingClientRect().top < 115;
+    let shown = 0;
+    for (const item of rows) {
+        const matchesGroup = category === "all" || category === item.row.dataset.group;
+        item.row.hidden = !matchesGroup || !item.text.includes(search);
+        if (!item.row.hidden) shown++;
+    }
+    byId(outputId).textContent = shown + " " + unit;
+    byId(emptyId).hidden = shown > 0;
+    if (aboveControls) table.scrollIntoView({block:"start"});
+}
+
+function showBeasts(category) {
+    group = category;
+    for (const button of groupButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === group));
+    }
+    applyFilters(beasts, "beast-search", "beast-count", "no-beasts", "种", group);
+}
+function showMoves() {
+    applyFilters(moves, "move-search", "move-count", "no-moves", "个招式槽");
+}
+function resetBeasts() {
+    byId("beast-search").value = "";
+    showBeasts("all");
+}
+function resetMoves() {
+    byId("move-search").value = "";
+    showMoves();
+}
+for (const button of groupButtons) button.addEventListener("click", () => showBeasts(button.dataset.filter));
+byId("beast-search").addEventListener("input", () => showBeasts(group));
+byId("move-search").addEventListener("input", showMoves);
+byId("reset-beasts").addEventListener("click", resetBeasts);
+byId("clear-moves").addEventListener("click", resetMoves);
+
+function followLink() {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    if (id.startsWith("case-")) {
+        selectExample(id);
+        byId("overview").scrollIntoView();
+        return;
+    }
+    const item = byId(id);
+    if (!item) return;
+    if (item.tagName === "DETAILS") item.open = true;
+    if (id.startsWith("mob-") && item.hidden) resetBeasts();
+    if (id.startsWith("base-")) {
+        if (item.hidden) resetMoves();
+        byId("appendix").open = true;
+    }
+    requestAnimationFrame(() => item.scrollIntoView({block:"start"}));
+}
+window.addEventListener("hashchange", followLink);
+for (const link of selectAll('a[href="#appendix"],a[href="#sources"]')) {
+    link.addEventListener("click", () => { byId(link.hash.slice(1)).open = true; });
+}
+followLink();
+
+const chapters = selectAll("header nav a");
+let lastChapter;
+function highlightChapter() {
+    const current = chapters.filter(link => byId(link.hash.slice(1)).getBoundingClientRect().top < 115).at(-1) || chapters[0];
+    if (lastChapter === current) return;
+    if (lastChapter) lastChapter.removeAttribute("aria-current");
+    current.setAttribute("aria-current", "location");
+    lastChapter = current;
+}
+document.addEventListener("scroll", highlightChapter, {passive:true});
+highlightChapter();
+
+let folded = [];
+window.addEventListener("beforeprint", () => {
+    folded = selectAll("details:not([open])");
+    for (const entry of folded) entry.open = true;
+});
+window.addEventListener("afterprint", () => {
+    for (const entry of folded) entry.open = false;
+});
+byId("paper").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
