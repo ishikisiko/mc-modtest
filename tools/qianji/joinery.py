@@ -128,7 +128,7 @@ def east_watch(s):
     for x, z in sorted(posts):
         s.kit.pier(x, z, 0, 3)
         s.box(x, 4, z, 1, 3, 1, "wood_dark", "frame")
-    shell(s, (102, 113, 12, 25), 0, 7, top=.875,
+    seats = shell(s, (102, 113, 12, 25), 0, 7, top=.875,
           openings={(x, 12): 5 for x in range(106, 110)},
           clear=posts, studs={(102, 18), (113, 18)},
           windows={(x, 12) for x in (103, 104, 111, 112)}
@@ -137,6 +137,7 @@ def east_watch(s):
           sill=1, lights=("sash_foot", "sash", "sash_top"), dado="stone")
     s.kit.desk(104, 0, 18, 5, "pine")
     s.kit.put(106, 0, 19, "pine", "chair", 2)
+    return seats
 
 
 
@@ -166,13 +167,13 @@ def great_hall(s):
 def side_offices(s):
     """西翼藏卷只开高窗，东翼接待室的窗台降到案边。"""
     s.floor(48, 3, 80, 10, 17, "floor")
-    shell(s, (48, 57, 80, 96), 3, 9, top=1.25, openings={(x, 80): 4 for x in range(52, 55)},
+    west = shell(s, (48, 57, 80, 96), 3, 9, top=1.25, openings={(x, 80): 4 for x in range(52, 55)},
           studs={(51, 80), (55, 80), (48, 88), (57, 88)},
           windows={(50, 80), (56, 80), (50, 96), (53, 96), (56, 96)}
           | {(x, z) for x in (48, 57) for z in (83, 84, 86, 90, 92, 93)},
           sill=3, lights=("crosslight",))
     s.floor(110, 3, 80, 10, 17, "floor")
-    shell(s, (110, 119, 80, 96), 3, 9, top=1.25, openings={(x, 80): 4 for x in range(113, 117)},
+    east = shell(s, (110, 119, 80, 96), 3, 9, top=1.25, openings={(x, 80): 4 for x in range(113, 117)},
           studs={(112, 80), (117, 80), (110, 88), (119, 88)},
           windows={(111, 80), (118, 80), (112, 96), (113, 96), (116, 96), (117, 96)}
           | {(x, z) for x in (110, 119) for z in (83, 84, 85, 86, 90, 91, 92, 93)},
@@ -180,6 +181,7 @@ def side_offices(s):
     s.kit.shelf(55, 3, 95, 6, 3, "pine", 2)
     s.kit.desk(112, 3, 90, 5, "pine")
     s.kit.put(114, 3, 91, "pine", "chair", 2)
+    return west, east
 
 
 def archive(s):

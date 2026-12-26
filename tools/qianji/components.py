@@ -186,8 +186,8 @@ def authored_cells(scene, cfg, access):
         x,y,z=s['p'];w,h=s['size'];b=[x-w/2,y-h/2,z-.035,x+w/2,y+h/2,z+.035];role='plaque_'+str(i)
         special[role]=dict(kind='plaque',text=s['text'],size=[w,h])
         add_box(raw, b, role, art_axis='z')
-    for i,m in enumerate(scene['maps']):
-        x,y,z=m['p'];w,d=m['size'];b=[x-w/2,y-.015,z-d/2,x+w/2,y+.015,z+d/2];role='map_'+str(i)
+    for m in scene['maps']:
+        x,y,z=m['p'];w,d=m['size'];b=[x-w/2,y-.015,z-d/2,x+w/2,y+.015,z+d/2];role='map_'+m['kind']
         special[role]=dict(kind='map',map=m['kind'])
         add_box(raw, b, role, art_axis='y')
     carve_openings(raw,access.get('openings',[]))
