@@ -8,6 +8,7 @@ from buildgen.groups import get_group
 from buildgen.massing import MassingGraph,Node
 from buildgen.compound import CompoundGraph,CompoundVariant,BuildingSlot,ParcelNode
 from buildgen.modset import load_modset
+from tools.architecture_kit.catalogue import VARIANTS
 ROOT=Path(__file__).resolve().parents[2]
 AIR='minecraft:air'
 
@@ -91,8 +92,8 @@ class Model:
                     for pz in [zz+dd//4,zz+dd*3//4]:self.box(px,feet,pz,2,hh,2,'column',layer)
                 for pz in [zz+dd//4,zz+dd*3//4]:self.box(xx,top-2,pz,ww,2,2,'beam',layer)
 
-            # 各层功能围绕中央通路布置，楼梯一侧不摆家具。
-            self.furnish(room['id'],plan['use'],xx+2,feet,zz+3,max(3,ww-14),dd-6)
+            if facade is None:
+                self.furnish(room['id'],plan['use'],xx+2,feet,zz+3,max(3,ww-14),dd-6)
             target=(xx+min(5,ww//3),feet,zz+min(5,dd//3))
             self.target(room['id']+'_'+str(level+1),target)
             levels.append(dict(use=plan['use'],floor_y=feet,clear_height=hh-1,storey_height=hh,box=[xx,zz,ww,dd],target=list(target)))
@@ -190,7 +191,7 @@ class Model:
             out=[]
             for y in range(self.h+1):
                 floor=self.blocks.get((x,y-1,z),AIR);a=self.blocks.get((x,y,z),AIR);b=self.blocks.get((x,y+1,z),AIR)
-                if floor.split('[',1)[0] not in (AIR,'minecraft:water','minecraft:lava') and not any(v in floor for v in ['fence','_sign[','_wall_sign[','type=bottom']) and a==AIR and b==AIR:out.append(y)
+                if walk_surface(floor) and a==AIR and b==AIR:out.append(y)
             cache[key]=out;return out
         seen={start};queue=deque([start]);remaining={tuple(t['position']) for t in self.targets}
         while queue and remaining:
@@ -203,6 +204,13 @@ class Model:
         bad=[t['id'] for t in self.targets if tuple(t['position']) in remaining]
         if bad:raise ValueError(f"{self.spec['id']} 实际体素不能从入口到达 {bad}")
         return dict(reachable_targets=len(self.targets),visited=len(seen),headroom=2,maximum_step=1)
+
+def walk_surface(state):
+    """分阁的通用件用于栏、柱和陈设，通达检查不能靠翻过家具完成。"""
+    block = state.partition('[')[0]
+    return (block not in (AIR, 'minecraft:water', 'minecraft:lava') and block not in VARIANTS
+            and not any(v in state for v in ('_fence', '_sign[', 'type=bottom')))
+
 
 # 本生成族的 roof 注册表；样式选择只使用注册 ID。
 def hip(m,x,y,z,w,d):
@@ -264,8 +272,13 @@ def build(ident,validate=True,*,facade=None):
     for i,v in enumerate(spec.get('platforms',[])):
         m.platform(*v);x,z,w,d,y=v;m.compound.parcel_nodes.append(ParcelNode('terrace_'+str(i),'platform',{(xx,zz) for xx in range(x,x+w) for zz in range(z,z+d)},dict(floor_y=y)))
     for room in spec['rooms']:m.hall(room,facade)
+    if facade is not None:
+        from .branch_walks import galleries
+        galleries(m, facade.region)
     for index,(a,b,y,width) in enumerate(spec.get('bridges',[])):
-        m.gallery(a,b,y,width);m.target('gallery_'+str(index),((a[0]+b[0])//2,y,(a[1]+b[1])//2))
+        if facade is None:
+            m.gallery(a,b,y,width)
+        m.target('gallery_'+str(index),((a[0]+b[0])//2,y,(a[1]+b[1])//2))
     # 主要院路沿作者声明的折线连接，并保留通行净空。
     for a,b in zip(spec['paths'],spec['paths'][1:]):
         x,y,z=a;xx,yy,zz=b
@@ -317,6 +330,10 @@ def build(ident,validate=True,*,facade=None):
         m.box(x-2,y-1,z-2,5,4,5,'base','detail');m.box(x-1,y+3,z-1,3,17,3,'metal','detail');m.box(x,y+20,z,1,4,1,'gold','detail')
     bx,by,bz=spec['board'];m.put(bx,by,bz,'yuanxian:jianghu_board[facing=north]','furniture')
     rx,ry,rz=spec['reader'];m.floor(rx,ry,rz,1,1,'floor');m.clear(rx,ry,rz,1,3,1);m.target('jianghu_board',spec['reader'])
+    if facade is not None:
+        # 围院在楼梯、院路和委托榜确定之后布置家具，再给空余的楼板补灯。
+        from .branch_rooms import furnish
+        furnish(m, facade.region)
     m.illuminate()
     legality=load_modset('full').palette_block_errors(sorted(set(m.blocks.values())))
     if legality:raise ValueError(str(legality))

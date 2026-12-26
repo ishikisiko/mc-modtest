@@ -1,5 +1,6 @@
 {
   "materials": {
+    "porch": "pine",
     "plaster": "minecraft:calcite",
     "foot": "minecraft:polished_deepslate",
     "post": "minecraft:stripped_dark_oak_log[axis=y]",
@@ -20,6 +21,7 @@
   },
   "provinces": {
     "donghuang": {
+      "porch": "lacquer",
       "panel": "minecraft:mangrove_planks",
       "glazing": "white"
     },
@@ -45,12 +47,14 @@
       "glazing": "light_gray"
     },
     "nanjiang": {
+      "porch": "lacquer",
       "plaster": "minecraft:bone_block[axis=y]",
       "wood": "minecraft:jungle_planks",
       "panel": "minecraft:mangrove_planks",
       "glazing": "white"
     },
     "moyu": {
+      "porch": "lacquer",
       "plaster": "minecraft:polished_tuff",
       "wood": "minecraft:mangrove_planks",
       "panel": "minecraft:polished_blackstone_bricks",

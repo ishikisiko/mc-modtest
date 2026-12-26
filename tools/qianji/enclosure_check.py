@@ -4,6 +4,7 @@ from collections import deque
 import numpy as np
 
 from qianji.enclosure import opening, perimeter, rules
+from qianji.model import walk_surface
 
 
 def audit(model, town, blocks, states, road, public_paths, surface_heights, outside_reached):
@@ -21,8 +22,7 @@ def audit(model, town, blocks, states, road, public_paths, surface_heights, outs
     for (xx,y,zz),s in model.blocks.items():
         if room[y,zz,xx]!=expected[s]:raise ValueError((town["variant"],"整院回读差异",xx,y,zz,s))
     gate_x,feet,gap=opening(model)
-    solid=np.array([v.split("[",1)[0] not in ("minecraft:air","minecraft:water","minecraft:lava") and
-                    not any(k in v for k in ("_fence","_sign","type=bottom")) for v in states])
+    solid=np.array([walk_surface(v) for v in states])
     walk=np.zeros_like(room,dtype=bool)
     walk[1:-1]=solid[room[:-2]] & (room[1:-1]==0) & (room[2:]==0)
     out_x,_,out_z=town["outside"]

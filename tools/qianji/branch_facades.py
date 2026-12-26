@@ -4,6 +4,8 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
+from tools.architecture_kit import Frame
+
 AIR = "minecraft:air"
 DESIGN = Path(__file__).resolve().parents[2] / "blueprints/qianji/studies/branch_facades.json"
 
@@ -44,6 +46,13 @@ class Face:
         for u in range(first, stop):
             self.put(u, y, depth, material)
 
+    def porch_pier(self, u, depth, height):
+        """仅用在正面门廊。柱础落在台面上，栌斗上缘与檐枋相接。"""
+        column = Frame()
+        column.pier(u, depth, 0, height-1, self.materials["porch"], 2)
+        for (x, y, z), piece in column.pieces.items():
+            self.put(x, y, z, piece.state())
+
     def pane(self, block):
         # 格扇随墙面转向；院落整体旋转时，原版连接方向由城市放置器一并旋转。
         ew, ns = ("true", "false") if self.along[0] else ("false", "true")
@@ -57,6 +66,7 @@ class Face:
 
 class BranchFacade:
     def __init__(self, region):
+        self.region = region
         spec = design()
         self.materials = spec["materials"] | spec["provinces"][region]
         self.uses = spec["buildings"]
@@ -162,13 +172,12 @@ class BranchFacade:
     def public_gallery(self, face, marks):
         """柱在檐下，厅墙后退两格。榜前有单独的小开口，沿廊可以走到正厅。"""
         h = face.height
-        for u in marks:
+        for u in (marks[0], marks[-1]):
             self.column(face, u, 0)
+        for u in marks[1:-1]:
+            face.porch_pier(u, 0, h-1)
         face.strip(0, face.width, h-1, 0, "wood")
         face.strip(0, face.width, h-1, 1, "panel")
-        for u in marks[1:-1]:
-            for s in (-1, 1):
-                face.put(u+s, h-2, 0, "panel")
         bx = face.model.spec["reader"][0] - face.origin[0]
         for u in range(max(1,bx-1), min(face.width-1,bx+2)):
             for y in range(min(4, h-2)):
@@ -198,11 +207,9 @@ class BranchFacade:
             # 门廊往外挑三格，给前柱补足台基与平台之间的高差。
             x, floor, z = face.origin
             xx, zz = x+u*face.along[0]-2*face.inward[0], z+u*face.along[1]-2*face.inward[1]
-            for y in range(face.model.terrain[zz*face.model.w+xx]+1-floor, 1):
+            for y in range(face.model.terrain[zz*face.model.w+xx]+1-floor, 0):
                 face.put(u, y, -2, "foot")
-            for y in range(1, h):
-                face.put(u, y, -2, "post")
-            face.put(u, h-1, -3, "wood")
+            face.porch_pier(u, -2, h)
             face.strip(u-1, u+2, h, -2, "wood")
         for depth in range(-3, 1):
             face.strip(left, right+1, h, depth, "panel")

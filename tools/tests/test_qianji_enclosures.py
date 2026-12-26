@@ -5,10 +5,33 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from qianji.enclosure import build_enclosed, check_wall, opening, perimeter, rules, variants
-from qianji.model import AIR
+from qianji.model import AIR, walk_surface
 
 
 class QianjiEnclosureTests(unittest.TestCase):
+    def test_gallery_doors_and_landings_are_open_across_the_whole_passage(self):
+        # 只核对各层目标会漏掉侧门处的窗台、被廊面切走的楼板和挑廊半层的断口。
+        def passage(x, y, z, width, depth):
+            for u in range(x, x+width):
+                for v in range(z, z+depth):
+                    self.assertTrue(walk_surface(model.blocks.get((u, y-1, v), AIR)), (u, y, v))
+                    for h in (y, y+1):
+                        self.assertEqual(AIR, model.blocks.get((u, h, v), AIR), (u, h, v))
+
+        model, _ = build_enclosed("lingyue", validate=False)
+        passage(22, 1, 18, 9, 3)
+        passage(25, 1, 16, 5, 7)
+        passage(32, 4, 48, 5, 2)
+        model, _ = build_enclosed("donghai", validate=False)
+        passage(40, 1, 24, 14, 5)
+        passage(59, 3, 50, 13, 5)
+        model, _ = build_enclosed("beiyuan", validate=False)
+        passage(48, 9, 23, 2, 32)
+        passage(42, 9, 53, 7, 3)
+        for step in range(5):
+            for x in (42, 43):
+                self.assertEqual(model.material["stairs"], model.blocks[x, 4+step, 48+step])
+
     def test_whole_branch_fits_each_authored_parcel(self):
         total=0
         for name,site in rules()["towns"].items():

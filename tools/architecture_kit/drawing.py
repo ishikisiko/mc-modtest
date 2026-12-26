@@ -3,6 +3,9 @@
 from .catalogue import Piece
 
 
+ALONG = ((1, 0), (0, 1), (-1, 0), (0, -1))
+
+
 def subtract_box(box, opening):
     """在实体中开一个长方形的洞；留下的各面沿用原有材质和用途。"""
     if any(min(box[i+3], opening[i+3]) <= max(box[i], opening[i]) for i in range(3)):
@@ -75,7 +78,7 @@ class Frame:
 
     def flight(self, x, y, z, rise, width, material, turn=0):
         """从第一步的左侧开始，沿朝向逐格上升。相邻踏步之间用倒台阶托住。"""
-        dx, dz = ((1, 0), (0, 1), (-1, 0), (0, -1))[turn]
+        dx, dz = ALONG[turn]
         for n in range(rise):
             for w in range(width):
                 a, c = x+dx*w+dz*n, z+dz*w-dx*n
@@ -85,14 +88,14 @@ class Frame:
 
     def desk(self, x, y, z, width, wood, turn=0):
         """两端立案脚，案面可以向左右续接。起点和朝向与屋脊一致。"""
-        dx, dz = ((1, 0), (0, 1), (-1, 0), (0, -1))[turn]
+        dx, dz = ALONG[turn]
         for i in range(width):
             cut = "trestle" if i in (0, width-1) else "counter"
             self.put(x+dx*i, y, z+dz*i, wood, cut, turn)
 
     def shelf(self, x, y, z, width, height, wood, turn=0):
         """下层存物，上层放书。书脊朝向 +Z，turn 沿水平方向旋转。"""
-        dx, dz = ((1, 0), (0, 1), (-1, 0), (0, -1))[turn]
+        dx, dz = ALONG[turn]
         for i in range(width):
             self.put(x+dx*i, y, z+dz*i, wood, "cabinet", turn)
             for j in range(1, height):
