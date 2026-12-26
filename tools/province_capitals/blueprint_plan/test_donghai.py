@@ -15,6 +15,9 @@ class DonghaiPlanTests(FormalCityCase):
                 old=p.original_terrain[z*p.width+x]
                 if old<water and (x,z) not in canal and p.ground(x,z)!=old:changed.append([x,z,old,p.ground(x,z)])
         self.assertEqual([],changed)
-        self.assertEqual(256,p.width)
+        # 宅地扩建在城西增加了用地，双埠和海床随原城区向东平移。
+        housing = p.layout['_housing']
+        self.assertEqual(housing['dimensions'][0], p.width)
+        self.assertEqual(256, p.width-housing['city_shift'][0])
         piers=[r for r in p.layout['roads'] if r['name'] in ('北埠','南埠')]
         self.assertEqual([56,51],[abs(r['points'][-1][0]-r['points'][0][0]) for r in piers])

@@ -7,7 +7,9 @@ class XimoFormalTests(FormalCityCase):
 
     def test_original_entry_and_oasis_courts_remain_public(self):
         p=self.planner
-        self.assertEqual(10,p.road_field[98,270]);self.assertTrue(p.walkable((98,10,270)))
+        sx, sz = p.layout['_housing']['city_shift']
+        self.assertEqual(10, p.road_field[98+sx, 270+sz])
+        self.assertTrue(p.walkable((98+sx, 10, 270+sz)))
         self.assertTrue(all(c['access']=='public' for c in p.courtyards))
 
 

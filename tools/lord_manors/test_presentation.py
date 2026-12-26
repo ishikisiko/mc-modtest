@@ -68,8 +68,8 @@ class PresentationTest(unittest.TestCase):
 
     def test_real_lingyue_window_is_named_per_state_and_preserves_all_materials(self):
         display = read('src/main/resources/data/yuanxian/lord_manors/presentation.json')
-        bank = display['banks']['manor_lingyue_carved_1']
-        info = bank['profiles'][13]
+        bank = display['banks']['manor_lingyue_carved_0']
+        info = bank['profiles'][30]
         self.assertEqual('lingyue', bank['city'])
         self.assertEqual('manor_part.yuanxian.window', info['name'])
         self.assertEqual(['manor_material.yuanxian.frame', 'manor_material.yuanxian.window', 'manor_material.yuanxian.wood'], info['materials'])

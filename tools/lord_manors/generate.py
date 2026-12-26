@@ -14,12 +14,14 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tools'))
 from tools.gen_alchemy_assets import png
+from tools.architecture_kit.catalogue import VARIANTS
 from tools.lord_manors.geometry import cells,canonical,add_plaques,FULL
 from tools.lord_manors.surfaces import FACES, bind_materials, exposed, layer
 from tools.lord_manors.component_grid import standardize
 from tools.lord_manors.construction import source_identity
 from tools.lord_manors.native_trees import attach as native_trees,place as place_trees,GENERATED as TREE_SOURCE
 from tools.lord_manors import presentation
+from tools.lord_manors.refit import project
 from tools.lord_manors import town_materials
 from tools import block_relief
 from tools.buildgen.groups import get_group
@@ -212,10 +214,14 @@ def construct_city(city,cfg,writer,names,display_rules,display):
     construction_rules=read(INPUT/'structure_rules.json');city_rules=construction_rules['cities'][city]
     source_identity(ROOT/INPUT/f'cities/{city}.json',city_rules)
     scene,construction=standardize(scene,city_rules,construction_rules,cfg,ROOT)
+    plan = project(city)
+    scene = plan.compose(scene, construction)
     scene=native_trees(scene,city)
     source_boxes=presentation.source_boxes(scene,cfg['leaf_roles'])
     raw=cells(scene,cfg.get('engraved_roles',[]),cfg['leaf_roles']);add_plaques(raw,scene)
-    roles=sorted({b[6] for parts in raw.values() for b in parts})
+    plan.check_sites(raw, source_boxes)
+    # 城防旗面、街巷窗格和墙基仍从各州府材表取整块。
+    roles=sorted({b[6] for parts in raw.values() for b in parts} | {"cloth", "window", "stone_dark"})
     if set(roles)&set(cfg['native_tree_only_roles']):raise ValueError('不能把树干或树冠注册成七府装饰材质')
     definitions={role:material(city,role,scene['materials'].get(role,'#3e3125'),cfg) for role in roles}
     materials=[]
@@ -252,9 +258,13 @@ def construct_city(city,cfg,writer,names,display_rules,display):
         for root in scene['edict_roots']:
             for index,part in enumerate(pillar['parts']):
                 p=tuple(a+b for a,b in zip(root,part['offset']));blocks[p]=f'yuanxian:demon_pact_pillar[facing=north,part={index}]'
+    if plan.pieces.keys() & (blocks.keys() | scene['native_tree_cells'].keys()):
+        raise ValueError("府内建材侵入原生树或镇魔柱：" + city)
+    blocks.update((pos, piece.state()) for pos, piece in plan.pieces.items())
     place_trees(blocks,scene)
     known={'yuanxian:'+m['id'] for m in materials}|{'yuanxian:'+b['id'] for b in banks}|{'yuanxian:demon_pact_pillar'}
     known.update(state.split('[',1)[0] for state in scene['native_tree_cells'].values())
+    known.update(VARIANTS)
     if {state.split('[',1)[0] for state in blocks.values()}-known:raise ValueError('七府原生调色板出现未注册构件')
     low,high=scene['native_tree_bounds'];size=[b-a for a,b in zip(low,high)]
     if any(not all(low[i]<=p[i]<high[i] for i in range(3)) for p in blocks):raise ValueError('真实树或建筑越出府邸地块边界')
@@ -265,6 +275,7 @@ def construct_city(city,cfg,writer,names,display_rules,display):
               'materials':len(materials),'banks':len(banks),'source_sha256':sha((ROOT/INPUT/f'cities/{city}.json').read_bytes()),'tiles':[],
               'cameras':scene['cameras'],'signs':[s[0] for s in scene.get('signs',[])],'effects':False,'city_binding':False}
     manifest['construction']={**construction,'rules_sha256':sha((ROOT/INPUT/'structure_rules.json').read_bytes()),'checks':'pass'}
+    manifest['kit'] = plan.manifest()
     manifest['native_trees']={'source_sha256':sha((ROOT/TREE_SOURCE).read_bytes()),'trees':scene['native_tree_records'],
                               'blocks':len(scene['native_tree_cells']),'kind':'minecraft_configured_features','checks':'pass'}
     for (x,z),states in sorted(tiles.items()):

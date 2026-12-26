@@ -31,7 +31,7 @@ class ManorGlassModelTest {
     }
     private static ManorCatalog.Profile window(){
         var bank=ManorCatalog.get().banks.stream().filter(b->b.id().equals("manor_lingyue_carved_1")).findFirst().orElseThrow();
-        return bank.profile(13);
+        return bank.profile(5);
     }
     private static List<ManorQuadClipper.Rect> mask(ManorCatalog.Profile profile,Direction face,String material){
         Direction inward=face.getOpposite();
@@ -49,10 +49,14 @@ class ManorGlassModelTest {
         return new BakedQuad(data,3,face,null,true,false);
     }
     @Test void realLingyueFrameWouldCullTheWholeGlassFaceUnderVanillaOcclusion(){
-        var profile=window();var border=Block.box(0,0,0,16,16,1).getFaceShape(Direction.EAST);
+        // 这一扇嵌在山墙里，西面前六像素是窗框和墙，其余十像素露出玻璃。
+        var profile=ManorCatalog.get().banks.stream().filter(b->b.id().equals("manor_lingyue_carved_0"))
+                .findFirst().orElseThrow().profile(25);
+        var border=Block.box(0,0,0,16,16,6).getFaceShape(Direction.EAST);
+        assertFalse(profile.occlusionShape(Direction.NORTH).getFaceShape(Direction.WEST).isEmpty());
         // Block.shouldRenderFace 对 canOcclude 邻块使用的原版 ONLY_FIRST 运算。
         assertFalse(Shapes.joinIsNotEmpty(profile.occlusionShape(Direction.NORTH).getFaceShape(Direction.WEST),border,BooleanOp.ONLY_FIRST),"旧 cullface 会让木框遮挡范围决定整块玻璃显隐");
-        var glass=quad(Direction.WEST,0,1.0/16,0,1,1);
+        var glass=quad(Direction.WEST,0,6.0/16,0,1,1);
         assertSame(glass,ManorQuadClipper.clip(glass,ManorGlassModel.faceMask(border,Shapes.empty(),Direction.WEST)).getFirst(),"实际外露玻璃必须保留");
     }
     @Test void adjacentRealSculptedGlassDropsTheSharedPlane(){
@@ -104,7 +108,7 @@ class ManorGlassModelTest {
             @Override public ItemOverrides getOverrides(){return ItemOverrides.EMPTY;}
         };
         var id=ResourceLocation.fromNamespaceAndPath("yuanxian","manor_lingyue_carved_1");
-        var world=new ModelResourceLocation(id,"facing=north,shape=13");var item=new ModelResourceLocation(id,"inventory");
+        var world=new ModelResourceLocation(id,"facing=north,shape=5");var item=new ModelResourceLocation(id,"inventory");
         var other=new ModelResourceLocation(ResourceLocation.withDefaultNamespace("stone"),"");
         Map<ModelResourceLocation,BakedModel> models=new HashMap<>(Map.of(world,original,item,original,other,original));
         assertEquals(EventBusSubscriber.Bus.MOD,ManorModelEvents.class.getAnnotation(EventBusSubscriber.class).bus());

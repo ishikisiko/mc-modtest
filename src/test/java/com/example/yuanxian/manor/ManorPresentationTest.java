@@ -21,11 +21,11 @@ class ManorPresentationTest {
         SharedConstants.tryDetectVersion();Bootstrap.bootStrap();
     }
     @Test void realWindowNameComesFromItsShapeAndIncludesEveryMaterial() {
-        var info=ManorPresentation.get().component("manor_lingyue_carved_1",13);
+        var info=ManorPresentation.get().component("manor_lingyue_carved_0",30);
         assertEquals("lingyue",info.city());
         assertEquals("manor_part.yuanxian.window",((TranslatableContents)info.name().getContents()).getKey());
         assertEquals(java.util.List.of("manor_material.yuanxian.frame","manor_material.yuanxian.window","manor_material.yuanxian.wood"),info.materials());
-        assertNotEquals(info.nameKey(),ManorPresentation.get().component("manor_lingyue_carved_1",0).nameKey());
+        assertNotEquals(info.nameKey(),ManorPresentation.get().component("manor_lingyue_carved_0",0).nameKey());
     }
     @Test void everyRegisteredShapeHasAnIndependentTranslatedDescription() throws Exception {
         try(var input=getClass().getResourceAsStream("/assets/yuanxian/lang/zh_cn.json")) {

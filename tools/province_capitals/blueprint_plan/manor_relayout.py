@@ -168,11 +168,17 @@ class ManorPlanner:
         cfg=self.layout['manor'];scene=read(cfg['scene']);manifest=read(cfg['manifest'])
         actual=hashlib.sha256((ROOT/cfg['scene']).read_bytes()).hexdigest()
         if actual!=manifest['source_sha256']:raise ValueError('府邸模板与 authored 几何不同源')
-        from lord_manors.construction import prepare
+        from lord_manors.component_grid import standardize
         rules_path=ROOT/'blueprints/lord_manors/structure_rules.json';rules=read('blueprints/lord_manors/structure_rules.json')
         if manifest['construction']['rules_sha256']!=hashlib.sha256(rules_path.read_bytes()).hexdigest():raise ValueError('默认城市与府邸施工合同不同源')
-        scene,construction=prepare(scene,rules['cities'][self.region],rules)
+        scene, construction = standardize(scene, rules['cities'][self.region], rules,
+                                          read('blueprints/lord_manors/config.json'), ROOT)
         if any(manifest['construction'].get(k)!=v for k,v in construction.items()):raise ValueError('默认城市施工掩膜与模板构造不一致')
+        from lord_manors.refit import project
+        kit = project(self.region)
+        if manifest["kit"] != kit.manifest():
+            raise ValueError("城主府的共用建材图纸与结构模板不同源：" + self.region)
+        scene = kit.compose(scene, construction)
         from lord_manors.native_trees import attach,GENERATED
         if manifest['native_trees']['source_sha256']!=hashlib.sha256((ROOT/GENERATED).read_bytes()).hexdigest():raise ValueError('默认城市与原版树形不同源')
         scene=attach(scene,self.region,ROOT)
@@ -181,7 +187,7 @@ class ManorPlanner:
         expected=[sx,sz,sx+(d if q%2 else w),sz+(w if q%2 else d)]
         if expected!=cfg['bounds']:raise ValueError('不能缩小或裁切府邸完整占地')
         # 独立样板的土块/静态水面不覆盖城市河海；建筑接触格仍使用原注册构件。
-        mask=set();ground={}
+        mask=set(kit.pieces);ground={}
         for b in scene['boxes']:
             x,y,z,bw,bh,bd,mat,group,role=b
             xa,xe=math.floor(x-bw/2),math.ceil(x+bw/2);za,ze=math.floor(z-bd/2),math.ceil(z+bd/2)
@@ -206,6 +212,7 @@ class ManorPlanner:
         delta=self.ground(min(self.width-1,fx),min(self.depth-1,fz))+1-source_y
         self.manor_offset=[sx,minimum[1]+delta,sz];self.manor_manifest=manifest;self.manor_ground_delta=delta
         transformed={};lowest={};contacts={}
+        pending = set(kit.pieces)
         for tile in manifest['tiles']:
             path=ROOT/'src/main/resources/data/yuanxian/structure'/ (tile['template'].split(':',1)[1]+'.nbt')
             if hashlib.sha256(path.read_bytes()).hexdigest()!=tile['sha256']:raise ValueError('府邸切片摘要不符')
@@ -213,12 +220,18 @@ class ManorPlanner:
             for cell in nbt['blocks']:
                 x,y,z=[a+b for a,b in zip(cell['pos'],tile['offset'])];world_src=(x+minimum[0],y+minimum[1],z+minimum[2])
                 if world_src not in mask:continue
+                if world_src in kit.pieces:
+                    if palette[cell['state']] != kit.pieces[world_src].state():
+                        raise ValueError(("府内建材方向或款式与施工图不符", self.region, world_src))
+                    pending.remove(world_src)
                 xx,zz=rotate_cell(x,z,w,d,q);pos=(sx+xx,y+minimum[1]+delta,sz+zz)
                 if not(0<=pos[1]<self.height):raise ValueError('府邸标高超出城市容量：'+str(pos))
                 transformed[pos]=rotated_state(palette[cell['state']],q);lowest[pos[0],pos[2]]=min(lowest.get((pos[0],pos[2]),999),pos[1])
                 native_ground=ground.get((world_src[0],world_src[2]))
                 if native_ground is not None and world_src[1]<=round(native_ground)+1:
                     contacts[pos[0],pos[2]]=min(contacts.get((pos[0],pos[2]),999),pos[1])
+        if pending:
+            raise ValueError(("府内模板缺少手工图纸中的建材", self.region, min(pending)))
         for (x,z),top in ground.items():
             u,v=rotate_cell(x-minimum[0],z-minimum[2],w,d,q);xx,zz=sx+u,sz+v
             if not(sx<=xx<expected[2] and sz<=zz<expected[3]) or self.is_wet(xx,zz):continue

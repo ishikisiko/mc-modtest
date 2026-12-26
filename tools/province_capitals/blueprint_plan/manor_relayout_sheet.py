@@ -1,5 +1,7 @@
 """从同次最终施工格制作可缩放总平面，不另造示意建筑。"""
 from html import escape
+from tools.architecture_kit import placed
+from tools.architecture_kit.materials import PALETTE
 
 from .manor_relayout import AIR,manor_catalog
 from .manor_relayout_preview import properties
@@ -17,7 +19,10 @@ def svg(planner,data):
             x+=key[0]*16;z+=key[1]*16
             if y<planner.ground(x,z) or y<top.get((x,z),(-1,''))[0]:continue
             base=state.split('[',1)[0]
-            if base in cubes:color=colors.get(cubes[base]['role'],'#746662')
+            piece = placed(base, properties(state))
+            if piece is not None:
+                color = PALETTE[max(piece.boxes, key=lambda b: b[4])[6]][0]
+            elif base in cubes:color=colors.get(cubes[base]['role'],'#746662')
             elif base in banks:
                 boxes=banks[base]['profiles'][int(properties(state)['shape'])]['boxes']
                 color=colors.get(max(boxes,key=lambda b:b[4])[-1],'#746662')

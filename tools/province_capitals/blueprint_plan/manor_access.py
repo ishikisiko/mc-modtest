@@ -2,6 +2,8 @@
 from functools import lru_cache
 import math
 import re
+from tools.architecture_kit import placed
+from tools.architecture_kit.materials import collision
 
 
 @lru_cache(maxsize=None)
@@ -11,6 +13,9 @@ def collision_boxes(state):
         return ()
     name = state.split('[', 1)[0]
     properties = dict(re.findall(r'(\w+)=([\w]+)', state))
+    piece = placed(name, properties)
+    if piece is not None:
+        return tuple(tuple(v/16 for v in b) for b in collision(piece.oriented))
     if '_carved_' in name:
         banks = {b['id']: b for b in manor_catalog()['banks']}
         bank = banks.get(name.split(':', 1)[1])

@@ -18,10 +18,18 @@ class FormalCityCase(unittest.TestCase):
     def test_only_declared_residences_are_retired_and_native_sizes_stay(self):
         p,d=self.planner,self.data;original={b['id']:b for b in p.source_city['buildings']}
         actual={v['id']:v['building'] for v in d['plots']}
-        self.assertEqual((set(original)-p.removed)|{'lord_manor'},set(actual))
+        qianji = {room['id']: room for room in p.layout['_housing']['qianji']}
+        self.assertEqual((set(original)-p.removed)|{'lord_manor'}|set(qianji),set(actual))
         self.assertEqual(p.layout['expected']['houses_after'],d['checks']['houses'])
         for bid,b in actual.items():
             if bid=='lord_manor':continue
+            if bid in qianji:
+                room = qianji[bid]
+                west, south, east, north = room['box']
+                self.assertEqual(('qianji', 'qianji'), (b['family'], b['role']))
+                self.assertEqual([east-west, north-south], b['size'][::2])
+                self.assertEqual(room['rotation_quarters'], b['rotation_quarters'])
+                continue
             self.assertEqual(original[bid]['size'],b['size'],bid)
             self.assertEqual(original[bid]['family'],b['family'],bid)
             self.assertEqual(original[bid]['role'],b['role'],bid)
@@ -51,8 +59,13 @@ class FormalCityCase(unittest.TestCase):
         p,d=self.planner,self.data;gardens={g['id']:g for g in d['gardens']}
         self.assertEqual({g['id'] for g in p.layout['gardens']},set(gardens))
         courts={c['id']:c for c in d['courtyards']}
-        self.assertEqual({c['id'] for c in p.source_city['courtyards']},set(courts))
+        housing = p.layout['_housing']
+        absorbed = {c for room in housing['qianji'] for c in room['courts'] if c not in housing['entity_moves']}
+        self.assertEqual({c['id'] for c in p.source_city['courtyards']} - absorbed, set(courts))
         for old in p.source_city['courtyards']:
+            if old['id'] in absorbed:
+                self.assertNotIn(old['id'], gardens)
+                continue
             self.assertEqual(old['size'],courts[old['id']]['size'])
             expected_kind=old.get('kind',p.model.geometry['default_court_kind'])
             actual=next(c for c in p.model.diagnostics['courtyards'] if c['id']==old['id'])
@@ -80,7 +93,19 @@ class FormalCityCase(unittest.TestCase):
         p,d=self.planner,self.data;w,h,z=p.manor_manifest['size'];q=p.layout['manor']['rotation_quarters'];box=p.layout['manor']['bounds']
         self.assertEqual([z,w] if q%2 else [w,z],[box[2]-box[0],box[3]-box[1]])
         self.assertEqual([w,h,z],d['manor']['size'])
-        self.assertGreater(len(p.manor_cells),20000)
+        from tools.architecture_kit import Piece
+        from tools.lord_manors.refit import project
+        from .manor_relayout import rotate_cell
+        pieces = project(p.region).pieces
+        self.assertTrue(pieces)
+        self.assertEqual(len(pieces), p.manor_manifest['kit']['cells'])
+        self.assertEqual(len(p.manor_cells), d['manor']['native_architectural_cells'])
+        left, _, back = p.manor_manifest['source_min']
+        for (x, y, depth), part in pieces.items():
+            tx, tz = rotate_cell(x-left, depth-back, w, z, q)
+            pos = box[0]+tx, y+p.manor_ground_delta, box[1]+tz
+            expected = Piece(part.material, part.cut, (part.turn+q) % 4)
+            self.assertEqual(expected.state(), p.manor_cells.get(pos), pos)
         self.assertEqual(p.spec['sources']['manor'],p.layout['manor']['scene'])
         for pos,state in p.manor_cells.items():self.assertEqual(state,p.get(pos))
         open_columns=0

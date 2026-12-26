@@ -11,6 +11,8 @@ import sys
 from tools.lord_manors.construction import source_identity,bounds,title_box
 from tools.lord_manors.check_models import volume_bits
 from tools.lord_manors.component_grid import standardize
+from tools.lord_manors.refit import project
+from tools.architecture_kit.catalogue import VARIANTS
 from tools.buildgen.nbtread import read_gzipped_nbt,state_string
 from tools.lord_manors.native_trees import load as load_native_trees
 
@@ -61,19 +63,30 @@ def audit(root=ROOT,runtime=None):
         manifest=json.loads((data/f'lord_manors/{city}.json').read_text())
         if manifest['construction']['checks']!='pass':raise ValueError('施工合同未通过')
         if manifest['construction']['roof_joints']!=construction['roof_joints']:raise ValueError('施工记录不是当前输入')
-        requested=[(b,'opaque') for b in scene['boxes'] if b[6]=='roof']
+        plan = project(city)
+        if manifest["kit"] != plan.manifest():
+            raise ValueError("府内手工图纸已变化：" + city)
+        retained = plan.compose(scene, construction)
+        requested=[(b,'opaque') for b in retained['boxes'] if b[6]=='roof']
         for row in construction['hanging_panels']:
             requested.extend((scene['boxes'][row[k]],'banner' if k=='panel' else 'opaque') for k in ('panel','support','peg'))
         requested.extend((title_box(sign,i),'plaque_'+str(i)) for i,sign in enumerate(scene.get('signs',[])))
         required=required_cells(requested);native={tuple(p):state for p,state in native_trees['cities'][city]['blocks']}
-        positions={p for p,_ in required}|set(native);found={}
+        positions={p for p,_ in required}|set(native)|set(plan.pieces);found={}
         for tile in manifest['tiles']:
             path=data/'structure'/(tile['template'].split(':',1)[1]+'.nbt')
             _,doc=read_gzipped_nbt(str(path));palette=[state_string(p) for p in doc['palette']]
             for b in doc['blocks']:
                 p=tuple(b['pos'][i]+tile['offset'][i]+manifest['source_min'][i] for i in range(3))
-                if p in positions:found[p]=palette[b['state']]
+                state = palette[b['state']]
+                if p in positions or state.partition("[")[0] in VARIANTS:
+                    found[p] = state
         failures=[]
+        kit = {p: s for p, s in found.items() if s.partition("[")[0] in VARIANTS}
+        for pos in sorted(kit.keys() | plan.pieces.keys()):
+            expected = plan.pieces[pos].state() if pos in plan.pieces else None
+            if kit.get(pos) != expected:
+                failures.append({"kit_position": pos, "expected": expected, "actual": found.get(pos)})
         for pos,expected in native.items():
             if found.get(pos)!=expected:failures.append({'native_tree_position':pos,'expected':expected,'actual':found.get(pos)})
         for (pos,kind),expected in required.items():
@@ -115,7 +128,7 @@ def audit(root=ROOT,runtime=None):
         if failures:issues.append({'city':city,'failures':failures})
         cities[city]={'roof_sheets':construction['roof_sheets'],'roof_joints':len(construction['roof_joints']),
                       'hanging_panels':len(construction['hanging_panels']),'title_boards':len(scene.get('signs',[])),'required_volume_blocks':len(required),
-                      'default_city_blocks_checked':runtime_checked,
+                      'kit_cells_checked':len(kit),'default_city_blocks_checked':runtime_checked,
                       'native_trees':len(native_trees['cities'][city]['trees']),'native_tree_blocks_checked':len(native),
                       'native_garden_planting_blocks_checked':planting_checked,
                       'status':'fail' if failures else 'pass'}

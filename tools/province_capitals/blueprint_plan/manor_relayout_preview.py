@@ -1,5 +1,7 @@
 """从正式施工格展开真实府邸构件，城内细部沿用既有方块预览器。"""
 import copy
+from tools.architecture_kit import placed
+from tools.architecture_kit.materials import PALETTE
 from .manor_relayout import ROOT,read,manor_catalog,rotate_position
 from province_capitals.regional.v2.preview import SceneBuilder
 
@@ -18,7 +20,12 @@ def preview_scene(planner,data):
         for p,record in raw.items():
             state,tag,layer=record;base=state.split('[',1)[0];values=properties(state);x,y,z=p;x+=key[0]*16;z+=key[1]*16
             boxes=[];turn=0
-            if base in banks:
+            piece = placed(base, values)
+            if piece is not None:
+                for role in {b[6] for b in piece.boxes}:
+                    extra["kit_"+role] = {"color": PALETTE[role][0]}
+                boxes = [[*b[:6], "kit_"+b[6]] for b in piece.oriented]
+            elif base in banks:
                 profile=banks[base]['profiles'][int(values['shape'])];boxes=profile['boxes'];turn=('north','east','south','west').index(values['facing'])
             elif base in materials:
                 if 'pattern' in materials[base]:
