@@ -1,5 +1,6 @@
 package com.example.yuanxian.wilderness.landmark;
 
+import com.example.yuanxian.manor.ArchitecturalComponent;
 import com.example.yuanxian.qianji.QianjiCatalog;
 import com.example.yuanxian.qianji.QianjiComponentBlock;
 import com.mojang.serialization.MapCodec;
@@ -15,32 +16,46 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
-/** 野外小结构的单格细构件。脚步声跟随该格的主要材质。 */
-class LandmarkBlock extends QianjiComponentBlock {
+/** 单格建材。脚步声、灯光、模型和碰撞共用一个款式编号。 */
+abstract class LandmarkBlock extends QianjiComponentBlock {
     private final List<SoundType> sounds;
     private final MapCodec<? extends Block> codec;
 
-    LandmarkBlock(QianjiCatalog.Bank bank, List<SoundType> sounds, Properties properties) {
+    private LandmarkBlock(QianjiCatalog.Bank bank, List<SoundType> sounds, Properties properties, boolean wet) {
         super(bank, properties);
         this.sounds = sounds;
-        this.codec = simpleCodec(p -> create(bank, sounds, p));
+        this.codec = simpleCodec(p -> create(bank, sounds, p, wet));
+    }
+
+    static LandmarkBlock create(QianjiCatalog.Bank bank, List<SoundType> sounds, Properties properties, boolean wet) {
+        // Block 的构造器会立即建立状态表。此时子类字段尚未赋值，属性必须在调用 super 之前确定。
+        int count = bank.profiles().size();
+        IntegerProperty variant = switch (count) {
+            case 1 -> null;
+            case 32 -> SHAPE;
+            default -> IntegerProperty.create("shape", 0, count - 1);
+        };
+        if (wet) {
+            return new Waterside(bank, sounds, properties) {
+                @Override public IntegerProperty shapeProperty() { return variant; }
+            };
+        }
+        return new LandmarkBlock(bank, sounds, properties, false) {
+            @Override public IntegerProperty shapeProperty() { return variant; }
+        };
     }
 
     /** 水岸和水下的构件，插在水中时保留水体。 */
-    static final class Waterside extends LandmarkBlock implements SimpleWaterloggedBlock {
+    private static class Waterside extends LandmarkBlock implements SimpleWaterloggedBlock {
         static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
         Waterside(QianjiCatalog.Bank bank, List<SoundType> sounds, Properties properties) {
-            super(bank, sounds, properties);
+            super(bank, sounds, properties, true);
             registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
-        }
-
-        @Override
-        LandmarkBlock create(QianjiCatalog.Bank bank, List<SoundType> sounds, Properties properties) {
-            return new Waterside(bank, sounds, properties);
         }
 
         @Override
@@ -68,10 +83,6 @@ class LandmarkBlock extends QianjiComponentBlock {
         }
     }
 
-    LandmarkBlock create(QianjiCatalog.Bank bank, List<SoundType> sounds, Properties properties) {
-        return new LandmarkBlock(bank, sounds, properties);
-    }
-
     @Override
     protected MapCodec<? extends Block> codec() {
         return codec;
@@ -80,6 +91,6 @@ class LandmarkBlock extends QianjiComponentBlock {
     @Override
     @SuppressWarnings("deprecation")
     protected SoundType getSoundType(BlockState state) {
-        return sounds.get(state.getValue(SHAPE));
+        return sounds.get(ArchitecturalComponent.shape(state));
     }
 }

@@ -39,8 +39,7 @@ def generate(out, group=None, only=()):
             raise ValueError(f"{site.form['name']}有悬空的构件 {loose[:5]}")
     bank = carve.Bank()
     for site in loaded:
-        for pos, (profile, _) in site.carved.items():
-            bank.add(profile, site.wet(pos))
+        bank.collect(site)
     bank.freeze()
     forms = [site.pack(bank) for site in loaded]
     names = json.loads((AUTHOR / "materials.json").read_text())

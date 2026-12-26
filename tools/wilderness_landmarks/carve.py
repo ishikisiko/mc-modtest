@@ -6,16 +6,18 @@ from math import ceil, floor
 from PIL import Image
 
 from tools import block_relief
+from tools.architecture_kit import groups
+from tools.architecture_kit.catalogue import FACINGS, PRINT_ROLES
 from tools.language_assets import language_text, load_language
 from tools.lord_manors.generate import model
 from tools.lord_manors.surfaces import bind_materials
-from tools.lord_manors.geometry import FULL, canonical, cells
+from tools.lord_manors.geometry import FULL, canonical, cells, clockwise
 from tools.tianheng.components import ASSETS, DATA
 
 from .geometry import PALETTE
+from .prints import board_sheet
 
 COMPONENTS = DATA / "wilderness/landmark/components/catalog.json"
-FACINGS = ("north", "east", "south", "west")
 # 整格的树冠、树干和天然地物直接用原版方块，和四周群系接得上。
 NATURAL = {
     "bark": "oak_log", "pine_bark": "spruce_log",
@@ -39,7 +41,14 @@ SOUND = {"plank": "wood", "bark": "wood", "end": "wood", "cloth": "wool", "leaf"
 STRENGTH, RESISTANCE = 2.0, 5.0
 
 
-def boxes(model_):
+def boxes(model_, *, include_frame=True):
+    if include_frame:
+        for (x, y, z), piece in model_.frame.pieces.items():
+            profile = piece.boxes
+            for _ in range(piece.turn):
+                profile = clockwise(profile)
+            for a, b, c, d, e, f, role in profile:
+                yield x+(a+d)/32, y+(b+e)/32, z+(c+f)/32, (d-a)/16, (e-b)/16, (f-c)/16, role, ""
     # 树枝穿过的叶格只留树枝，周围仍是整格原版树叶。
     pierced = {(x, y, z) for p in model_.parts if p[6] not in OMIT
                for x in range(floor(p[0]), ceil(p[3])) for y in range(floor(p[1]), ceil(p[4])) for z in range(floor(p[2]), ceil(p[5]))}
@@ -55,7 +64,7 @@ def boxes(model_):
 def split(model_, reserved=()):
     """分成整格材质和带朝向的细构件。reserved 留给宝箱、灶台等真实方块。"""
     solid, carved = {}, {}
-    for pos, pieces in cells({"boxes": boxes(model_)}).items():
+    for pos, pieces in cells({"boxes": boxes(model_, include_frame=False)}).items():
         if pos in reserved:
             continue
         profile, turn = canonical(tuple(pieces))
@@ -65,6 +74,10 @@ def split(model_, reserved=()):
             if len(profile) > 128:
                 raise ValueError(("单格构件过密", model_.seed, pos, len(profile)))
             carved[pos] = profile, turn
+    for pos, piece in model_.frame.pieces.items():
+        if pos in reserved or pos in solid or pos in carved:
+            raise ValueError(("通用件必须独占一格", model_.seed, pos, piece))
+        carved[pos] = piece.boxes, piece.turn
     return solid, carved
 
 
@@ -94,6 +107,11 @@ class Bank:
 
     def add(self, profile, wet):
         self.shapes[wet].add(profile)
+
+    def collect(self, site):
+        for pos, (profile, _) in site.carved.items():
+            if pos not in site.model.frame.pieces:
+                self.add(profile, site.wet(pos))
 
     def freeze(self):
         self.index = {wet: {p: i for i, p in enumerate(sorted(shapes))} for wet, shapes in self.shapes.items()}
@@ -150,12 +168,14 @@ def glass(color):
 
 def export(out, bank, solids, language, names, write_language):
     """solids 为实际用到整格的材质；其余材质只输出贴图。"""
+    stock = list(groups())
     roles = {b[6] for _, _, profiles in bank.groups() for p in profiles for b in p} | {r for r in solids if r not in NATURAL}
+    roles.update(b[6] for _, _, _, variants in stock for _, boxes in variants for b in boxes)
     materials, texts = {}, {}
     for role in sorted(roles):
         style = PALETTE[role][1]
         materials[role] = dict(
-            id="wayside_" + role, name=names[role], role=role, collides=True, opaque=role not in GLASS,
+            id="wayside_" + role, name="画板" if role in PRINT_ROLES else names[role], role=role, collides=True, opaque=role not in GLASS,
             sound="glass" if role in GLASS else SOUND.get(style, "stone"),
             light_level=LIGHT.get(role, 0))
         ref = "yuanxian:block/wayside/wayside_" + role
@@ -167,23 +187,32 @@ def export(out, bank, solids, language, names, write_language):
             out.json(ASSETS / f"models/item/{ident}.json", {"parent": "yuanxian:block/" + ident})
             out.json(DATA / f"loot_table/blocks/{ident}.json", {"type": "minecraft:block", "pools": [
                 {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "yuanxian:" + ident}]}]})
-        else:
+        elif role not in PRINT_ROLES:
             out.put(ASSETS / f"textures/block/wayside/wayside_{role}.png", texture(role))
     rows = []
-    for ident, wet, profiles in bank.groups():
-        texts["block.yuanxian." + ident] = "野外营造构件"
-        rows.append(dict(id=ident, name="野外营造构件", waterlogged=wet, profiles=[dict(
+
+    def write_group(ident, title, wet, profiles):
+        texts["block.yuanxian." + ident] = title
+        rows.append(dict(id=ident, name=title, waterlogged=wet, profiles=[dict(
             boxes=[b[:7] for b in p], collision=collision(p),
             occlusion=[b[:6] for b in p if b[6] not in GLASS] if any(b[6] in GLASS for b in p) else [],
             translucent={"wayside_" + role: [b[:6] for b in p if b[6] == role] for role in {b[6] for b in p} & GLASS},
             sound=footstep(p, materials), light_level=max(LIGHT.get(b[6], 0) for b in p)) for p in profiles]))
         bind_materials(rows[-1], materials, "wayside")
-    out.json(COMPONENTS, dict(schema=1, materials=[m for r, m in materials.items() if r in solids], banks=rows,
+        return rows[-1]
+
+    for ident, wet, profiles in bank.groups():
+        write_group(ident, "野外营造构件", wet, profiles)
+    for ident, title, wet, variants in stock:
+        group = write_group(ident, title, wet, [boxes for _, boxes in variants])
+        group["cuts"] = [name for name, _ in variants]
+    out.json(COMPONENTS, dict(schema=1, materials=[m for r, m in materials.items() if r in solids], banks=rows, lettering=board_sheet(out),
                               layout={}, strength=STRENGTH, explosion_resistance=RESISTANCE))
     original = load_language(language.read_text())
-    wanted = {k: v for k, v in original.items() if not k.startswith("block.yuanxian.wayside_")} | texts
+    prefixes = ("block.yuanxian.wayside_", "block.yuanxian.building_")
+    wanted = {k: v for k, v in original.items() if not k.startswith(prefixes)} | texts
     if write_language:
         language.write_text(language_text(original, wanted))
     elif original != wanted:
         raise ValueError("野外小结构的构件名称有变化，请执行 python3 -m tools.wilderness_landmarks.compile --language")
-    return len(roles), sum(len(v) for v in bank.index.values())
+    return len(roles - PRINT_ROLES) + 1, sum(map(len, bank.index.values())) + sum(len(v) for _, _, _, v in stock)

@@ -139,7 +139,13 @@ class Catalog:
         family['source_sha256'] = hashlib.sha256(raw).hexdigest()
         lettering = family.pop('lettering', {})
         for bank in family['banks']:
-            if bank['id'] in self.banks or len(bank['profiles']) != 32:
+            count = len(bank['profiles'])
+            if 'cuts' in bank:
+                if name != 'wayside' or not 1 <= count <= 32 or len(bank['cuts']) != count:
+                    raise ValueError('通用建材的款式和造型数量不符：' + bank['id'])
+            elif count != 32:
+                raise ValueError('构件形状不齐：' + bank['id'])
+            if bank['id'] in self.banks:
                 raise ValueError('重复的构件组或形状不齐：' + bank['id'])
             self.banks.add(bank['id'])
             palette = bank.pop('palette', {})

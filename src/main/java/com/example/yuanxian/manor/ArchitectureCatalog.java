@@ -139,7 +139,11 @@ public final class ArchitectureCatalog {
                 var profiles = new ArrayList<ManorCatalog.Profile>();
                 for (var row : group.getAsJsonArray("profiles"))
                     profiles.add(profile(row.getAsJsonObject(), volumes, models, meshes.containsKey(id)));
-                if (profiles.size() != 32 || banks.putIfAbsent(id, List.copyOf(profiles)) != null)
+                boolean kit = group.has("cuts");
+                if (kit && (!entry.getKey().equals("wayside") || group.getAsJsonArray("cuts").size() != profiles.size()))
+                    throw new IllegalArgumentException("建材款式与造型不符：" + id);
+                if (profiles.isEmpty() || profiles.size() > 32 || !kit && profiles.size() != 32
+                        || banks.putIfAbsent(id, List.copyOf(profiles)) != null)
                     throw new IllegalArgumentException("重复的构件组或形状不齐：" + id);
             }
         }

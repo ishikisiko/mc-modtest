@@ -23,9 +23,16 @@ class ManorCompositeModelTest {
         }
         int mixed = 0, glowing = 0, fractional = 0;
         Set<String> families = new HashSet<>();
+        var cutCounts = new java.util.HashMap<String, Integer>();
+        for (var row : catalog.family("wayside").getAsJsonArray("banks")) {
+            var bank = row.getAsJsonObject();
+            if (bank.has("cuts")) cutCounts.put(bank.get("id").getAsString(), bank.getAsJsonArray("cuts").size());
+        }
+        assertTrue(cutCounts.containsValue(1));
+        assertTrue(cutCounts.values().stream().anyMatch(n -> n > 1 && n < 32));
         for (String id : catalog.ids()) {
             var profiles = catalog.profiles(id);
-            assertEquals(32, profiles.size(), id);
+            assertEquals(cutCounts.getOrDefault(id, 32).intValue(), profiles.size(), id);
             if (catalog.mesh(id) != null) continue;
             for (var profile : profiles) {
                 var layers = EnumSet.noneOf(Layer.class);

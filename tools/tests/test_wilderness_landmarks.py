@@ -12,7 +12,7 @@ import numpy as np
 from tools.wilderness_landmarks import carve, compile as landmarks, support, walk
 from tools.wilderness_landmarks.geometry import tree_samples
 
-CARVED = re.compile(r"yuanxian:(wayside_(carved|wet)_\d+)\[facing=(\w+),shape=(\d+)(,waterlogged=true)?\]")
+CARVED = re.compile(r"yuanxian:(wayside_(?:carved|wet)_\d+|building_\w+)\[facing=(\w+)(?:,shape=(\d+))?(,waterlogged=true)?\]")
 AIR = "minecraft:air"
 LIFT = "yuanxian:sect_lift"
 
@@ -79,8 +79,8 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
 
     def shape(self, state, part="boxes"):
         if match := CARVED.fullmatch(state):
-            ident, _, facing, shape, _ = match.groups()
-            return turned(self.banks[ident]["profiles"][int(shape)][part], facing)
+            ident, facing, shape, _ = match.groups()
+            return turned(self.banks[ident]["profiles"][int(shape or 0)][part], facing)
         return [] if state == AIR or state.startswith("minecraft:water") else [(0, 0, 0, 16, 16, 16)]
 
     def test_resource_carries_both_density_layers_and_all_forms(self):
@@ -146,7 +146,7 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
         lava = tuple(bridge["markers"]["lava"])
         self.assertEqual(self.sites["lava_chain_bridge"].model.pools[lava], "lava")
         self.assertNotIn(lava, deck)
-        self.assertFalse(any(s.startswith(("minecraft:water", "minecraft:lava", "yuanxian:wayside_wet_"))
+        self.assertFalse(any(s.startswith(("minecraft:water", "minecraft:lava", "yuanxian:wayside_wet_", "yuanxian:building_wet_"))
                              for s in bridge["palette"]))
         self.assertEqual(bridge["markers"]["far_end"][0], bridge["size"][0]-1)
         for x in (0, 1, 14, 15):
@@ -187,16 +187,20 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
 
     def test_every_state_has_a_block_a_model_and_a_drop(self):
         solids = {m["id"] for m in self.catalog["materials"]}
-        used = {state for form in self.forms.values() for state in form["palette"] if ":wayside_" in state}
+        used = {state for form in self.forms.values() for state in form["palette"]
+                if state.startswith(("yuanxian:wayside_", "yuanxian:building_"))}
+        used.update(s for changes in json.loads(self.pack)["inscriptions"].values() for *_, s in changes)
         for state in used:
             if match := CARVED.fullmatch(state):
-                ident, kind, _, shape, flooded = match.groups()
-                self.assertFalse(flooded and kind != "wet")
-                self.assertEqual(self.banks[ident]["waterlogged"], kind == "wet")
-                self.assertLess(int(shape), 32)
+                ident, _, shape, flooded = match.groups()
                 bank = self.banks[ident]
-                for box in bank["profiles"][int(shape)]["boxes"]:
-                    texture = bank["palette"][box[6]]["texture"].split(":")[1]
+                self.assertFalse(flooded and not bank["waterlogged"])
+                self.assertEqual(bank["waterlogged"], "_wet_" in ident)
+                self.assertEqual(shape is None, len(bank["profiles"]) == 1)
+                self.assertLess(int(shape or 0), len(bank["profiles"]))
+                for box in bank["profiles"][int(shape or 0)]["boxes"]:
+                    ref = bank["palette"][box[6]]["texture"]
+                    texture = self.catalog["lettering"].get(ref, {}).get("texture", ref).split(":")[1]
                     self.assertIn(f"assets/yuanxian/textures/{texture}.png", self.resources)
             else:
                 ident = state.split(":")[1]
@@ -204,7 +208,10 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
             for path in (f"assets/yuanxian/blockstates/{ident}.json", f"assets/yuanxian/models/item/{ident}.json",
                          f"data/yuanxian/loot_table/blocks/{ident}.json"):
                 self.assertEqual(path in self.resources, ident in solids, path)
-        self.assertEqual({len(b["profiles"]) for b in self.banks.values()}, {32})
+        for bank in self.banks.values():
+            count = len(bank["profiles"])
+            self.assertTrue(1 <= count <= 32)
+            self.assertEqual(count, len(bank["cuts"]) if "cuts" in bank else 32)
 
     def test_carving_keeps_every_drawn_sixteenth(self):
         for key, form in self.forms.items():
@@ -219,12 +226,22 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
                 self.assertTrue(all(form["terrain"] in ("land", "frozen_shore", "chasm")
                                     and y < form["surface"][z][x] for x, y, z in buried))
 
-    def test_fine_parts_carry_the_look(self):
+    def test_named_pieces_keep_their_turn_and_never_enter_an_anonymous_bank(self):
         for key, form in self.forms.items():
             with self.subTest(form=key):
-                carved = [s for s in blocks(form).values() if CARVED.fullmatch(s)]
-                self.assertGreaterEqual(len(carved), 60)
-                self.assertGreaterEqual(len({CARVED.fullmatch(s).group(1, 4) for s in carved}), 40)
+                site = self.sites[key]
+                grid = blocks(form)
+                self.assertEqual({p for p, s in grid.items() if CARVED.fullmatch(s)}, set(site.carved))
+                for pos, piece in site.model.frame.pieces.items():
+                    state = grid[pos]
+                    self.assertTrue(state.startswith("yuanxian:building_"), (key, pos))
+                    self.assertEqual(self.shape(state), turned([list(b) for b in piece.boxes], carve.FACINGS[piece.turn]))
+                    self.assertEqual(self.shape(state, "collision"),
+                                     turned([list(b) for b in carve.collision(piece.boxes)], carve.FACINGS[piece.turn]))
+                if not site.model.frame.pieces:
+                    carved = [s for s in grid.values() if CARVED.fullmatch(s)]
+                    self.assertGreaterEqual(len(carved), 60)
+                    self.assertGreaterEqual(len({CARVED.fullmatch(s).group(1, 3) for s in carved}), 40)
 
     def test_player_reaches_every_chest_and_use_point(self):
         beyond = {"shell_beacon": {"light_left", "light_center", "light_right"}, "reed_landing": {"raft"},
@@ -242,7 +259,7 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
 
     def test_waterside_parts_hold_water_and_the_reef_room_stays_dry(self):
         for key, form in self.forms.items():
-            wet = [p for p, s in blocks(form).items() if "wayside_wet_" in s]
+            wet = [p for p, s in blocks(form).items() if (match := CARVED.fullmatch(s)) and self.banks[match[1]]["waterlogged"]]
             if form["terrain"] in landmarks.WATERSIDE:
                 line = 1 if form["terrain"] == "submerged" else 0
                 self.assertTrue(all(y < line for _, y, _ in wet), key)
@@ -254,7 +271,7 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
 
         def soaks(pos):
             state = reef.get(pos)
-            return state is None or state == AIR or "wayside_wet_" in state
+            return state is None or state == AIR or "_wet_" in state
 
         queue = [(x, y, z) for x in range(-1, w+1) for y in range(low, 2) for z in range(-1, d+1)
                  if (x, y, z) not in reef]

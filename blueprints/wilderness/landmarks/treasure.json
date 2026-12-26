@@ -2,7 +2,7 @@
   "creek_rest":        {"tier": "common", "pos": [4, 1, 2], "facing": "south"},
   "creek_lookout":     {"tier": "common", "pos": [3, 2, 7], "facing": "east"},
   "root_cable":        {"tier": "rare", "pos": [0, 18, 13], "facing": "north"},
-  "cascade_pavilion":  {"tier": "common", "pos": [10, 2, 5], "facing": "west", "stand": "pave_light"},
+  "cascade_pavilion":  {"tier": "common", "pos": [10, 2, 5], "facing": "west"},
   "wind_hearth":       {"tier": "common", "pos": [3, 0, 6], "facing": "east"},
   "snow_windsock":     {"tier": "common", "pos": [6, 1, 4], "facing": "west"},
   "tidal_nets":        {"tier": "common", "pos": [8, 1, 8], "facing": "west", "stand": "spruce"},

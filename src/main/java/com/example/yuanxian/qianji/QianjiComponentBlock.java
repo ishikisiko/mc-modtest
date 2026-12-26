@@ -20,11 +20,28 @@ public class QianjiComponentBlock extends Block implements ArchitecturalComponen
     public static final IntegerProperty SHAPE=ManorComponentBlock.SHAPE;
     private final QianjiCatalog.Bank bank;
     private final MapCodec<QianjiComponentBlock> codec;
-    public QianjiComponentBlock(QianjiCatalog.Bank bank,Properties p){super(p);this.bank=bank;codec=simpleCodec(v->new QianjiComponentBlock(bank,v));registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(SHAPE,0));}
+    public QianjiComponentBlock(QianjiCatalog.Bank bank, Properties properties) {
+        super(properties);
+        this.bank = bank;
+        codec = simpleCodec(p -> new QianjiComponentBlock(bank, p));
+        var north = stateDefinition.any().setValue(FACING, Direction.NORTH);
+        var key = shapeProperty();
+        registerDefaultState(key == null ? north : north.setValue(key, 0));
+    }
     @Override protected MapCodec<? extends Block> codec(){return codec;}
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,SHAPE);}
-    @Override public ManorCatalog.Profile profile(BlockState s){return bank.profile(s.getValue(SHAPE));}
-    @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){var books=bank.bookcases().get(s.getValue(SHAPE));return books==null?profile(s).shape(0,s.getValue(FACING)):books.shape(s.getValue(FACING),p);}
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+        var key = shapeProperty();
+        if (key != null) builder.add(key);
+    }
+    @Override public ManorCatalog.Profile profile(BlockState state) {
+        return bank.profile(ArchitecturalComponent.shape(state));
+    }
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        int index = ArchitecturalComponent.shape(state);
+        var books = bank.bookcases().get(index);
+        return books == null ? bank.profile(index).shape(0, state.getValue(FACING)) : books.shape(state.getValue(FACING), pos);
+    }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return profile(s).shape(1,s.getValue(FACING));}
     @Override protected VoxelShape getOcclusionShape(BlockState s,BlockGetter l,BlockPos p){return profile(s).shape(2,s.getValue(FACING));}
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}

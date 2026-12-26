@@ -26,7 +26,7 @@ BUILDING_BLOCKS = [ASSET + kind + '/' + name + '.json'
                    for name in ('alchemy_furnace', 'forging_table', 'spirit_soil', 'spirit_testing_stele',
                                 'technique_inheritance_stele')]
 LANGUAGE = ['tools/language_assets.py', LANG]
-MANOR = ['tools/lord_manors/**', 'tools/block_relief.py', 'tools/gen_alchemy_assets.py', 'blueprints/lord_manors/**',
+MANOR = ['tools/lord_manors/**', 'tools/architecture_kit/**', 'tools/block_relief.py', 'tools/gen_alchemy_assets.py', 'blueprints/lord_manors/**',
          DATA + 'decoration/demon_pact_pillar.json']
 CENTRAL = ['blueprints/province_capitals/central/**', 'web/yunshan-city/src/**',
            'web/yunshan-city/package*.json', 'tools/province_capitals/central/**',
@@ -400,7 +400,7 @@ def language_inputs(root):
     return {
         'encounters': {key: zh[key]},
         'sect_blueprints': {k: v for k, v in zh.items() if k.startswith('block.yuanxian.sect_detail_')},
-        'capital_world': {name: value for name, value in zh.items() if name.startswith(('block.yuanxian.dungeon_', 'block.yuanxian.wayside_'))},
+        'capital_world': {name: value for name, value in zh.items() if name.startswith(('block.yuanxian.dungeon_', 'block.yuanxian.wayside_', 'block.yuanxian.building_'))},
     }
 
 

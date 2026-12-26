@@ -148,78 +148,43 @@ def rain_pavilion():
         m.stream(1,y,z,level)
     m.water(0,6,3,11,-1,0)
 
-    m.fill(3,0,2,12,1,9,"mossstone",alternate="slate")
-    m.part(3,1,2,12,1.50,9,"pave_light")
-    m.part(3,1.13,2,3.11,1.29,9,"pave_edge")
-    m.part(3,.93,8.94,12,1.20,9.05,"pave_edge")
-    for x in range(4,12):
-        m.part(x,1.225,8.98,x+.91,1.47,9.13,"pave_light")
-    steps(m,6.0,12,3.0,3)
-    m.part(6,0,9,9,1.50,10.5,"pave_light")
-    for a in (5.3,9.05):
-        m.part(a,0,10.0,a+.65,.60,12,"mossstone")
-        m.part(a,.59,10.0,a+.65,.71,12,"pave_edge")
-        m.part(a,.65,9,a+.65,1.43,10.0,"pave_light")
+    # 抬高铺石完成面到箱底。临潭侧不再在半块地板上切柱脚。
+    m.fill(3, 0, 2, 12, 1, 9, "mossstone", alternate="slate")
+    m.fill(3, 1, 2, 12, 2, 9, "pave_light")
+    m.fill(6, 0, 9, 9, 1, 11, "pave_light")
+    frame = m.frame
+    for x in range(6, 9):
+        frame.put(x, 0, 11, "dressed", "half")
+        frame.put(x, 1, 9, "dressed", "stair")
+    for x in (5, 9):
+        for z in (9, 10):
+            m.cell(x, 0, z, "dressed")
+            frame.put(x, 1, z, "dressed", "coping")
+        frame.put(x, 2, 8, "cedar", "rail")
 
-    xL,xR,zB,zF=4.0,11.15,3.05,8.20
-    for x,z in ((xL,zB),(xR,zB),(xL,zF),(xR,zF)):
-        timber(m,x,z,1.50,4.49,"cedar","wood_trim")
-    for a,b in (((xL,zB),(xR,zB)),((xL,zF),(xR,zF)),((xL,zB),(xL,zF)),((xR,zB),(xR,zF))):
-        beam(m,a,b,4.21,"cedar",.49)
-    for x in (4.45,5.5,6.55,7.6,8.65,9.7,10.75):
-        m.part(x,4.40,2.13,x+.16,4.58,9.28,"wood_trim",cut=True)
-    # The back wall reaches sitting height. Timber spacing still shows the rock shoulder.
-    m.part(4.36,1.5,2.68,10.80,2.24,3.18,"mossstone")
-    m.part(4.31,2.21,2.63,10.88,2.35,3.22,"pave_edge")
-    bench(m,5.0,3.37,9.96,4.02,1.5)
-    for x in (5.23,7.32,9.43):
-        m.part(x,2.37,2.79,x+.16,3.7,3.04,"cedar")
-    m.part(4.38,3.23,2.77,10.78,3.36,3.04,"wood_trim")
-    rail(m,(4,3.3),(4,8.05),1.5,"cedar")
-    rail(m,(11.14,3.3),(11.14,7.95),1.5,"cedar")
-    rail(m,(4.28,8.21),(5.58,8.21),1.5,"cedar")
-    rail(m,(9.56,8.21),(10.86,8.21),1.5,"cedar")
-    m.lamp(4.63,2.90,7.93,"warm","bronze",True)
-    m.lamp(10.54,2.90,7.93,"warm","bronze",True)
-    # A side beam carries the spout and chain over a stone catch basin.
-    m.part(3.02,4.36,7.055,4.24,4.53,7.29,"cedar")
-    m.part(2.97,4.45,7.073,3.18,4.58,7.27,"bronze_pat")
-    for j in range(10):
-        y=4.34-j*.29
-        dx=(j%2)*.07
-        m.part(3.00+dx,y,7.13,3.11+dx,y+.31,7.22,"bronze")
-    m.part(2.94,1.075,6.93,3.24,1.42,7.46,"mossstone")
-    m.part(2.92,1.38,6.90,3.37,1.62,7.49,"pave_edge")
-    m.part(2.98,1.62,6.96,3.32,1.69,7.44,"water")
-
-    def folded(x,z):
-        from_ridge=abs(z-5.25)/(3.75 if z<5.25 else 5.25)
-        xend=abs(x-7.5)/5
-        if xend>.96 and from_ridge<.23:
-            return None
-        climb=max(0,1-from_ridge)
-        corner=max(0,(xend-.64)/.36)*max(0,(from_ridge-.55)/.45)
-        # Lower pitch at the eave and a lift at the actual ends.
-        return 4.68+1.96*(.27*climb+.73*climb**1.68)+.54*corner
-    roof(m,(2.5,1.5),(20,18),folded,("rain_tile","rain_tile_deep","rain_tile_cap"),lapped_axis="z")
-    bear_roof(m,((xL,zB),(xR,zB),(xL,zF),(xR,zF)),4.68,"wood_trim")
-    m.part(3.05,6.46,4.91,11.97,6.74,5.61,"rain_tile_deep",cut=True)
-    m.part(3.09,6.71,5.05,11.95,6.88,5.43,"rain_tile_cap",cut=True)
-    for a in (3.04,11.42):
-        m.part(a,6.76,5.01,a+.55,7.01,5.49,"rain_tile_deep",cut=True)
-        m.part(a+.13,6.94,5.065,a+.46,7.19,5.40,"bronze_pat",cut=True)
-    m.part(5.45,3.92,8.27,9.43,4.15,8.42,"wood_trim")
-    m.part(6.76,3.65,8.28,8.21,4.10,8.48,"cedar")
-    for a in (6.98,7.28,7.65,7.98):
-        m.part(a,3.79,8.467,a+.08,3.98,8.55,"bronze_pat")
-    rocks(m,[(12,0,9,"mossstone",.72),(2,-1,10,"slate",1.42),(0,0,11,"mossstone",.72),
-             (12,0,2,"slate",.88),(2,1,5,"mossstone",.6)])
-    for x,y,z in ((12,0,11),(12,0,10),(0,0,10),(0,2,3),(2,3,0),(4,1,1)):
-        m.plant(x,y,z,"fern",.68)
-    m.pin("瀑布一侧的长檐",3.57,4.95,8.73)
-    m.pin("沿岩纳凉的长凳",6.45,2.21,3.81)
-    m.pin("亭外的小落水",1.87,2.39,3.4)
-    m.approach(7.53,.5,11.67)
+    # 正脊沿溪，长檐压在落水链上方，端头挑出两格。
+    supports = ((4, 3), (4, 8), (10, 3), (10, 8))
+    frame.gable(7, 1, 10, 6, 5, 5, "rain_tile", turn=1, supports=supports)
+    for x, z in supports:
+        frame.column(x, z, 2, 4)
+    for z in (3, 8):
+        for x in range(5, 10):
+            frame.put(x, 4, z, "cedar", "lintel" if x in (5, 9) else "beam")
+        for x in (5, 9):
+            frame.put(x, 3, z, "lantern", "lamp")
+    for x in range(4, 11):
+        frame.put(x, 2, 2, "cedar", "rail")
+    for x in range(5, 10):
+        frame.put(x, 2, 3, "cedar", "bench")
+    for x in (3, 11):
+        for z in range(3, 9):
+            frame.put(x, 2, z, "cedar", "rail", 1)
+    m.fix("water_cauldron[level=3]", 2, 2, 5)
+    m.fix("chain[axis=y,waterlogged=false]", 2, 3, 5)
+    m.pin("瀑布一侧的长檐", 2.5, 4.5, 7.5)
+    m.pin("沿岩纳凉的长凳", 6.5, 2.5, 3.5)
+    m.pin("亭外的小落水", 1.87, 2.39, 3.4)
+    m.approach(7.53, .5, 11.67)
     return m
 
 

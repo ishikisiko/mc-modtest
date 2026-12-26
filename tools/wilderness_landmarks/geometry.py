@@ -2,6 +2,8 @@
 from functools import cache
 from math import floor
 
+from tools.architecture_kit import Frame
+from tools.architecture_kit.catalogue import PRINT_ROLES
 from tools.lord_manors import native_trees
 
 PALETTE = {
@@ -84,6 +86,8 @@ PALETTE = {
     "void_tile": ("#4b4760", "tile"), "void_tile_deep": ("#3a374b", "tile"), "void_tile_rim": ("#6f6888", "tile"),
 }
 
+PALETTE.update(dict.fromkeys(PRINT_ROLES, PALETTE["linen"]))
+
 GROUND = {
     "ochre": ("red_rock", "red_soil", "meadow", ("red_soil", "grass", "gravel")),
     "oakbank": ("cobble", "soil", "grass", ("moss", "meadow", "mud")),
@@ -129,6 +133,7 @@ class Model:
     def __init__(self, width, depth, seed):
         self.w, self.d, self.seed = width, depth, seed
         self.cells = {}
+        self.frame = Frame()
         # 地形提供选址高程和预览。切片时按地貌保留水洼、冰壳与熔沟桥台。
         self.earth = {}
         self.pools = {}

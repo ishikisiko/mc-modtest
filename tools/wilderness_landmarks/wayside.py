@@ -2,62 +2,12 @@
 from math import cos, pi, sin
 
 from .geometry import Model
-from .joinery import (PX, boards, brace, coursed, firewood, glyph, jar, lantern, line, pole, ribbon, seat, stroke, table, thatch)
+from .joinery import (PX, boards, brace, glyph, jar, lantern, line, pole, ribbon, seat, stroke, table, thatch)
 from .pavilions import beam, bear_roof, octagon, rail, rocks, roof, steps
 from .towers import flight, stair_posts
 
-CREEK_TILE = ("dark_tile", "ink_tile_deep", "slate")
 RAIN_TILE = ("rain_tile", "rain_tile_deep", "rain_tile_cap")
-WINTER_TILE = ("winter_tile", "ink_tile_deep", "winter_tile_rim")
 SEA_TILE = ("teal_tile", "rain_tile_deep", "pagoda_glaze_edge")
-
-BEASTS = {
-    "deer": """
-..#.#.........
-#.##..........
-.##...........
-.###..........
-#####.........
-..############
-...##########.
-...##########.
-...#.#....#.#.
-...#.#....#.#.
-...#.#....#.#.""",
-    "boar": """
-.....####.....
-...########...
-..###########.
-.############.
-##############
-#.###########.
-...#.#...#.#..
-...#.#...#.#..""",
-    "crane": """
-.##.......
-#.#.......
-..#.......
-..#.......
-..######..
-...#######
-....####..
-.....#....
-.....#....
-....##....""",
-}
-
-
-def silhouette(m, name, x, y, z, mat):
-    """贴在板面上的一像素厚剪影，板面朝东，图案沿 z 展开。"""
-    rows = BEASTS[name].strip("\n").split("\n")
-    for j, row in enumerate(reversed(rows)):
-        start = None
-        for i, char in enumerate(row+"."):
-            if char == "#" and start is None:
-                start = i
-            elif char != "#" and start is not None:
-                m.part(x, y+j*PX, z+start*PX, x+PX, y+(j+1)*PX, z+i*PX, mat)
-                start = None
 
 
 def ridge(m, x0, z0, x1, z1, y, deep, cap, end="bronze_pat"):
@@ -79,178 +29,94 @@ def ridge(m, x0, z0, x1, z1, y, deep, cap, end="bronze_pat"):
 
 
 def creek_rest():
+    """背墙朝溪，前檐短而高；茶牌独立落在右边石座上。"""
     m = Model(11, 9, 3)
     m.ground("oakbank", lambda x, z: -1 if x <= 1 else (1 if z == 0 and x >= 8 else 0))
     m.water(0, 0, 2, 9, -1, 0)
-    # 石台一格高，前面两级踏步。
     m.fill(3, -1, 1, 10, 0, 7, "dressed", alternate="mossstone")
-    m.part(3.0625, 0, 1.0625, 9.9375, .5625, 6.9375, "dressed")
-    m.part(3, .5625, 1, 10, .8125, 7, "pave_edge")
-    for x in (4.5, 6.25, 8.0):
-        m.part(x, 0, 6.875, x+.125, .5625, 6.9375, "dark_stone")
-    boards(m, 3.1875, 1.1875, 9.8125, 6.8125, 1, "oak", "dark_oak", depth=.1875)
-    steps(m, 5, 8, 3, 2, material="dressed")
-    for x in (4.5, 8.0625):
-        m.part(x, 0, 7, x+.4375, .6875, 7.8125, "mossstone")
-        m.part(x, .6875, 7, x+.4375, .8125, 7.5, "pave_edge")
+    frame = m.frame
+    for x in range(3, 10):
+        for z in range(1, 7):
+            frame.put(x, 0, z, "oak", "base")
+        frame.put(x, 1, 1, "cedar", "panel")
+        frame.put(x, 2, 1, "cedar", "lattice")
+    for x in (5, 6, 7):
+        frame.put(x, 0, 7, "dressed", "stair")
+    for x in (4, 8):
+        frame.put(x, 0, 7, "dressed", "coping")
+        frame.put(x, 3, 8, "lantern", "lamp")
+    posts = {(3, 2), (9, 2), (3, 6), (9, 6)}
+    frame.gable(2, 5, 9, 5, 5, 3, "blue_tile", supports=posts)
+    for x in (3, 9):
+        frame.column(x, 2, 1, 3)
+        frame.column(x, 6, 1, 4, cross=3)
+        for z in range(3, 6):
+            frame.put(x, 1, z, "cedar", "rail", 1)
+            frame.put(x, 3, z, "cedar", "beam", 1)
 
-    xl, xr, zb, zf = 3.5, 9.5, 1.5, 6.5
-    band = lambda *ys: [(y, .125, "bronze_pat") for y in ys]
-    for x in (xl, xr):
-        pole(m, x, zb, 1, 3.375, .1875, "cedar", "pave_edge", band(1.4375))
-        pole(m, x, zf, 1, 4.25, .1875, "cedar", "pave_edge", band(1.4375))
-    beam(m, (xl-.6, zb), (xr+.6, zb), 3.125, "cedar", .375)
-    beam(m, (xl-.6, zf), (xr+.6, zf), 3.9375, "cedar", .375)
-    for x in (xl, xr):
-        m.part(x-.15, 2.875, zb-.5, x+.15, 3.125, zf+.5, "cedar")
-        m.part(x-.21, 2.8125, zf-.625, x+.21, 2.9375, zf+.6875, "wood_trim")
-        m.part(x-.125, 3.125, 5.3125, x+.125, 4.5, 5.5625, "cedar")
-        m.part(x-.21, 4.25, 5.125, x+.21, 4.5, 5.75, "wood_trim")
-        brace(m, (zf-.1, 3.2), (5.6, 4.1), .125, "wood_trim", ("x", x))
-    m.part(2.4375, 4.4375, 5.3125, 10.5625, 4.6875, 5.5625, "cedar", True)
-
-    def cover(x, z):
-        end = max(0, (abs(x-6.5)-3.1)/1.4)
-        fall = 4.95-1.95*((5.5-z)/5.5)**.82 if z < 5.5 else 4.95-1.08*((z-5.5)/3)**.84
-        edge = max(0, (abs(z-4.6)-2.6)/2)
-        return fall+.22*end*edge
-    roof(m, (2, 0), (18, 17), cover, CREEK_TILE, "z")
-    ridge(m, 2.1875, 5.1875, 10.8125, 5.6875, 5.125, "ink_tile_deep", "slate")
-    bear_roof(m, ((xl, zb), (xr, zb), (xl, zf), (xr, zf)), 3.5, "wood_trim")
-
-    # 背墙半截板、半截直棂，里侧一条货架。
-    for i in range(11):
-        x = 3.75+i*.5
-        m.part(x, 1.0625, 1.4375, x+.4375, 2.125, 1.5625, "spruce")
-    for x0, x1 in ((3.6875, 9.3125),):
-        m.part(x0, 1.0, 1.375, x1, 1.125, 1.625, "cedar")
-        m.part(x0, 2.125, 1.375, x1, 2.25, 1.6875, "cedar")
-    for i in range(14):
-        x = 3.9375+i*.375
-        m.part(x, 2.25, 1.46875, x+.0625, 3.125, 1.53125, "wood_trim")
-    m.part(5.5, 2.3125, 1.5625, 9.25, 2.375, 1.9375, "oak")
-    for x in (5.6875, 7.25, 8.9375):
-        m.part(x, 2.125, 1.625, x+.125, 2.3125, 1.875, "cedar")
-    for x, r, h, mat, lid in ((5.95, .16, .4, "fired_clay", "linen"), (6.45, .13, .3, "slate", None),
-                              (6.9, .17, .44, "fired_clay", "burgundy"), (7.55, .13, .32, "slate", "linen"), (8.6, .16, .38, "fired_clay", None)):
-        jar(m, x, 1.75, 2.375, r, h, mat, lid)
     m.fix("barrel[facing=up]", 8, 1, 2, "exchange")
-    # 米袋靠在木桶旁。
-    m.part(7.125, 1, 2.0625, 7.8125, 1.5, 2.5625, "linen")
-    m.part(7.25, 1.5, 2.125, 7.6875, 1.625, 2.5, "linen")
-    m.part(7.375, 1.625, 2.25, 7.5625, 1.75, 2.4375, "straw")
-    m.part(6.5, 1, 2.125, 7.0625, 1.375, 2.625, "straw")
-    m.part(6.625, 1.375, 2.25, 6.9375, 1.5, 2.5, "rope")
-    rail(m, (xl, 2.2), (xl, 6.1), 1, "cedar")
-    rail(m, (xr, 2.0), (xr, 6.1), 1, "cedar")
-    # 茶桌、条凳、壶和碗。
-    table(m, 5.5, 3.3125, 7.25, 4.3125, 1, "oak", "cedar", .75)
-    jar(m, 6.0, 3.8, 1.75, .14, .3, "slate", "bronze_pat")
-    m.part(6.125, 1.875, 3.75, 6.25, 1.9375, 3.8125, "slate")
-    for x, z in ((6.55, 3.62), (6.9, 4.0), (6.5, 4.06)):
-        m.part(x-.06, 1.75, z-.06, x+.07, 1.8125, z+.07, "white")
-    seat(m, 5.4375, 4.625, 7.3125, 5.0, 1, "oak", "cedar")
-    seat(m, 3.875, 3.25, 4.25, 5.75, 1, "oak", "cedar")
-    # 前檐挂灯、草帽和两束晾着的草药。
-    lantern(m, 4.6, 3.0, 6.5, .9375, "cedar")
-    lantern(m, 8.4, 3.0, 6.5, .9375, "cedar")
-    for i, (z, mat) in enumerate(((3.1, "straw"), (3.65, "green_cloth"), (4.2, "straw"))):
-        m.part(9.4375, 2.6875, z, 9.5, 2.875, z+.0625, "rope")
-        m.part(9.375, 2.1875, z-.0625, 9.5625, 2.6875, z+.125, mat)
-        m.part(9.3125, 2.0625, z-.125, 9.625, 2.25, z+.1875, mat)
-    # 五根柴靠墙角顺栏放，切口朝向两端。
-    firewood(m, 10, 2.0625, 10.9375, 2.9375, 0, .625, along="z")
-    pole(m, 9.75, 8.25, 0, 3.125, .09, "cedar", "mossstone")
-    m.part(8.75, 2.875, 8.1875, 9.9375, 2.9375, 8.3125, "cedar")
-    m.part(8.8125, 1.3125, 8.21875, 9.5, 2.875, 8.28125, "linen")
-    for y in (1.3125, 2.75):
-        m.part(8.8125, y, 8.1875, 9.5, y+.125, 8.3125, "indigo")
-    glyph(m, "茶", 8.8125, 1.6875, 8.28125, "burgundy")
+    frame.put(6, 1, 3, "oak", "table")
+    for x in (5, 7):
+        frame.put(x, 1, 3, "oak", "bench", 1)
+    frame.put(10, 0, 2, "logs", "logs")
+    frame.put(9, 0, 8, "cedar", "foot")
+    frame.put(9, 1, 8, "board", "tea")
     m.fix("oak_sign[rotation=0]", 3, 0, 8, "guide")
     m.path([(6, 0, 8), (5, 0, 8), (7, 0, 8)])
-    rocks(m, [(2, 0, 0, "mossstone", .9), (2, 0, 6, "mossstone", .45), (10, 0, 7, "mossstone", .6), (1, -1, 3, "mossstone", 1.1)])
     m.approach(6.4, 0, 8.6)
     return m
 
 
 def creek_lookout():
+    """面溪的门架压一排薄檐。左栏挂认兽图，右边留给原版橡树。"""
     m = Model(15, 11, 4)
-    floor = lambda x, z: -2 if z < 2+x//5 else (-1 if z < 4+x//7 else 0)
+
+    def floor(x, z):
+        return -2 if z < 2+x//5 else (-1 if z < 4+x//7 else 0)
+
     m.ground("ochre", floor)
     m.water(0, 0, m.w, 6, -2, 0)
-    # 溪岸一侧架空，木柱落在毛石脚上。
-    xs, zf, zb = (2.5, 6.0, 9.5), 3.5, 8.5
-    for x in xs:
-        for z in (zf, zb):
-            base = floor(int(x), int(z))
-            m.part(x-.4375, base-.25, z-.4375, x+.4375, base+.3125, z+.4375, "red_rock")
-            m.part(x-.3125, base+.3125, z-.3125, x+.3125, base+.4375, z+.3125, "canyon_stone")
-            pole(m, x, z, base+.4375, 6.0 if z == zf and x != 6.0 else 1.5, .21875, "cedar")
-    for z in (zf, zb):
-        m.part(2, 1.4375, z-.15, 10, 1.6875, z+.15, "cedar")
-    for x in (2.1875, 3.25, 4.3125, 5.375, 6.4375, 7.5, 8.5625, 9.625):
-        m.part(x, 1.625, 3.0625, x+.1875, 1.8125, 9, "wood_trim")
-    boards(m, 2, 3, 10, 9, 2, "oak", "dark_oak", depth=.1875)
-    m.part(2, 1.75, 3, 10, 1.9375, 3.0625, "cedar")
-    for x0, x1 in ((2.5, 6.0), (6.0, 9.5)):
-        for z in (zf, zb):
-            brace(m, (x0+.15, .5), (x0+.85, 1.45), .125, "wood_trim", ("z", z))
-            brace(m, (x1-.15, .5), (x1-.85, 1.45), .125, "wood_trim", ("z", z))
-    flight(m, 5, 8, 11, 0, 4, -1, "oak", "cedar")
-    for x in (5.1, 7.9):
-        stair_posts(m, x, 11, 0, 4, -1, "cedar")
-        m.part(x-.0625, 2, 8.84375, x+.0625, 2.9375, 8.96875, "cedar")
+    frame = m.frame
+    for x in range(2, 10):
+        for z in range(3, 9):
+            if z != 8 or x not in (5, 6, 7):
+                frame.put(x, 1, z, "oak", "deck")
+    for z in (3, 8):
+        for x in (2, 5, 9):
+            bottom = floor(x, z)
+            for y in range(bottom, 0):
+                frame.put(x, y, z, "cedar", "foot" if y == bottom else "post")
+            frame.put(x, 0, z, "cedar", "through")
+        for x in (3, 4, 6, 7, 8):
+            frame.put(x, 0, z, "cedar", "beam")
+    for x in (5, 6, 7):
+        frame.put(x, 0, 10, "oak", "half")
+        frame.put(x, 0, 9, "oak", "deck")
+        frame.put(x, 1, 8, "oak", "stair")
 
-    # 门架：双层横梁夹直棂，梁头出榫，压一条瓦顶。
-    for x in (2.5, 9.5):
-        for y, w in ((4.625, .3125), (4.875, .4375), (5.8125, .4375)):
-            m.part(x-w, y, zf-.21875, x+w, y+.1875, zf+.21875, "wood_trim")
-        m.part(x-.21875, 5.9375, zf-.625, x+.21875, 6.125, zf+.625, "wood_trim")
-        for side in (-1, 1):
-            brace(m, (zf+side*.2, 5.1), (zf+side*.85, 5.9), .125, "cedar", ("x", x))
-    beam(m, (1.75, zf), (10.25, zf), 5.0625, "cedar", .3125)
-    beam(m, (1.5, zf), (10.5, zf), 5.875, "cedar", .375)
-    # 梁背垫一条脊檩，挑头上各搁一条檐檩，瓦顶落在三条檩上。
-    m.part(1.5, 6.125, zf-.125, 10.5, 6.375, zf+.125, "cedar")
-    for z in (zf-.625, zf+.5):
-        m.part(1.5, 6.0625, z, 10.5, 6.1875, z+.125, "cedar")
-    for i in range(13):
-        x = 3.125+i*.53125
-        m.part(x, 5.3125, zf-.0625, x+.0625, 5.8125, zf+.0625, "wood_trim")
-    m.part(4.9375, 4.8125, zf+.125, 7.0625, 5.8125, zf+.3125, "cedar")
-    m.part(5.0625, 4.9375, zf+.3125, 6.9375, 5.6875, zf+.375, "paper")
-    glyph(m, "望", 5.1875, 4.96875, zf+.375, "black_wood")
-    glyph(m, "溪", 6.125, 4.96875, zf+.375, "black_wood")
-
-    def cap(x, z):
-        end = max(0, (abs(x-6)-3.6)/1.4)
-        return 6.75-.5*(abs(z-3.5)/1.5)**.85+.2*end
-    roof(m, (1, 2), (20, 6), cap, CREEK_TILE, "z")
-    ridge(m, 1.125, 3.25, 10.875, 3.75, 6.9375, "ink_tile_deep", "slate")
-    lantern(m, 3.5, 4.0, 3.5, 1.0625, "cedar")
-    lantern(m, 8.5, 4.0, 3.5, 1.0625, "cedar")
-
-    for a, b in (((2.8, 3.25), (9.2, 3.25)), ((2.1875, 3.9), (2.1875, 8.75)), ((9.8125, 3.9), (9.8125, 8.75)),
-                 ((2.2, 8.8125), (4.8, 8.8125)), ((8.2, 8.8125), (9.8, 8.8125))):
-        rail(m, a, b, 2, "cedar")
-    # 认兽板钉在左栏内侧，画着溪边常见的三种野兽。
-    for z in (4.0625, 6.8125):
-        m.part(2.375, 2, z, 2.5625, 4.0625, z+.1875, "cedar")
-    m.part(2.4375, 2.9375, 4.25, 2.5625, 3.9375, 6.8125, "light_wood")
-    for y in (2.875, 3.875):
-        m.part(2.40625, y, 4.1875, 2.625, y+.0625, 6.875, "cedar")
-    m.part(2.25, 4.0625, 3.9375, 2.8125, 4.1875, 7.125, "cedar")
-    m.part(2.3125, 4.1875, 3.9375, 2.75, 4.25, 7.125, "dark_tile")
-    silhouette(m, "deer", 2.5625, 3.0625, 4.3125, "black_wood")
-    silhouette(m, "boar", 2.5625, 3.0625, 5.25, "black_wood")
-    silhouette(m, "crane", 2.5625, 3.0625, 6.1875, "black_wood")
-    seat(m, 8.9375, 4.5, 9.375, 7.5, 2, "oak", "cedar")
-    seat(m, 4.75, 3.9375, 7.25, 4.3125, 2, "oak", "cedar")
-    jar(m, 9.15, 8.2, 2, .2, .45, "fired_clay", "linen")
-
-    # 橡树种在右侧岸上，台阶左边的认兽板前留空。
+    frame.gable(1, 3, 10, 6, 1, 1, "blue_tile")
+    for x in (2, 9):
+        frame.column(x, 3, 2, 5)
+    for x in range(3, 9):
+        frame.put(x, 5, 3, "cedar", "beam" if x in (4, 7) else "lintel")
+        frame.put(x, 2, 3, "cedar", "rail")
+    for x in (3, 8):
+        frame.put(x, 4, 3, "lantern", "lamp")
+    frame.put(5, 4, 3, "board", "look")
+    frame.put(6, 4, 3, "board", "creek")
+    for z, animal in ((4, "crane"), (5, "boar"), (6, "deer")):
+        frame.put(2, 2, z, "cedar", "panel", 3)
+        frame.put(2, 3, z, "board", animal, 3)
+    frame.put(2, 2, 7, "cedar", "rail", 1)
+    for z in range(4, 8):
+        frame.put(9, 2, z, "cedar", "rail", 1)
+    for x in (2, 3, 4, 8, 9):
+        frame.put(x, 2, 8, "cedar", "rail")
+    for x in (4, 5, 6):
+        frame.put(x, 2, 4, "oak", "bench")
+    for z in (5, 6, 7):
+        frame.put(8, 2, z, "oak", "bench", 1)
     m.native_tree(12, 8, "donghuang_4")
-    rocks(m, [(4, -1, 2, "red_rock", .7), (0, -1, 3, "red_rock", .8), (10, -1, 4, "red_rock", 1.0), (10, 0, 8, "red_rock", 1.3), (3, 0, 10, "red_rock", .5)])
     m.approach(6.5, .5, 10.66)
     return m
 
@@ -357,84 +223,42 @@ def root_cable():
 
 def wind_hearth():
     m = Model(12, 10, 9)
-    m.ground("snow", lambda x, z: 2 if (z == 0 or x == 0 and z < 6) else (1 if z < 2 or x == 1 and z < 5 else 0))
-    m.fill(3, -1, 3, 10, 0, 8, "slate", alternate="dressed")
-    stones = ("cobble", "slate", "mossstone")
-    # 三面干砌石墙，墙头高低不齐，风口留在朝南一侧。
-    back = [2.6, 2.6, 2.75, 2.75, 2.6, 2.6, 2.45, 2.45, 2.6, 2.6, 2.75, 2.75, 2.6, 2.3, 2.3, 2.0, 2.0, 2.0]
-    coursed(m, 2, 2, 11, 3, 0, back, stones, cap="ash_sill")
-    coursed(m, 2, 3, 3, 7.5, 0, [2.6, 2.45, 2.45, 2.3, 2.3, 2.0, 1.75, 1.3, .9], stones, cap="ash_sill")
-    coursed(m, 10, 3, 11, 8.5, 0, [1.9, 1.75, 1.6, 1.6, 1.3, 1.3, 1.3, 1.15, 1.15, .9, .9], stones, cap="ash_sill")
-    coursed(m, 2, 8, 5, 9, 0, [.7, .9, 1.1, 1.1, .9, .7], stones, cap="ash_sill")
-    coursed(m, 8, 8.5, 11, 9.5, 0, [.7, .9, .9, 1.1, 1.1, .9], stones, cap="ash_sill")
-    # 背风一侧搭木架，薄石瓦压雪。
-    for x in (3.3125, 7.6875):
-        pole(m, x, 5.625, 0, 3.0, .15, "tower_pine", "ash_sill")
-        m.part(x-.3125, 2.8125, 5.5, x+.3125, 3.0, 5.75, "wood_trim")
-        m.part(x-.1, 2.75, 2.75, x+.1, 2.9375, 5.875, "tower_pine")
-    beam(m, (2.5625, 5.625), (8.4375, 5.625), 3.0, "tower_pine", .25)
-    beam(m, (2.5625, 3.0625), (8.4375, 3.0625), 2.8125, "tower_pine", .1875)
+    m.ground("snow", lambda x, z: 2 if z == 0 or x == 0 and z < 6 else (1 if z < 2 or x == 1 and z < 5 else 0))
+    m.fill(3, -1, 3, 10, 0, 5, "dressed")
+    m.fill(3, -1, 5, 10, 0, 8, "slate")
+    frame = m.frame
+    # 西墙多挡一格风，南墙让出三格入口。石面连续，压顶随墙高退台。
+    heights = {(x, 2): 3 if x < 9 else 2 for x in range(2, 11)}
+    for z in range(3, 9):
+        heights[2, z] = 2 if z <= 5 else 1
+        heights[10, z] = 2 if z <= 4 else 1
+    for x in (3, 4, 8, 9):
+        heights[x, 8] = 1
+    for (x, z), height in heights.items():
+        m.fill(x, 0, z, x+1, height, z+1, "slate")
+        if height < 3:
+            frame.put(x, height, z, "slate", "coping")
+    snow = {(x, 3) for x in range(2, 9)} | {(x, 4) for x in (6, 7, 8)}
+    frame.gable(8, 2, 7, 4, 3, 0, "winter_tile", turn=2, wood="pine", snow=snow)
+    for x in (3, 7):
+        frame.column(x, 5, 0, 2, "pine")
+    for x in range(3, 8):
+        frame.put(x, 3, 2, "pine", "lattice")
+    for x in (4, 5, 6):
+        frame.put(x, 2, 5, "pine", "beam")
+    frame.put(8, 2, 5, "lantern", "lamp")
 
-    def lean(x, z):
-        return 3.0625+.24*(z-1.75)**.9+.12*max(0, (abs(x-5.5)-2.4))*(z > 5.4)
-    tiles = roof(m, (2, 1.5), (14, 10), lean, WINTER_TILE, "z")
-    for (i, j), y in tiles.items():
-        if j < 3 or j == 3 and i % 3 != 1 or j == 4 and i % 5 in (0, 3):
-            x, z = 2+i*.5, 1.5+j*.5
-            m.part(x, y-.0625, z, x+.5, y+(.25 if j < 2 else .1875 if j < 3 else .125), z+.5, "snow", True)
-    for x, w, h in ((8.6, 1.3, .125), (10.0, .75, .1875)):
-        m.part(x, 2.125, 2.125, x+w*.55, 2.1875+h, 2.875, "snow")
-    # 灶台和砧板用厨房的真实方块。
     m.fix("yuanxian:kitchen_stove[facing=south]", 4, 0, 3, "stove")
     m.fix("yuanxian:kitchen_board[facing=south]", 6, 0, 3, "board")
-    m.part(5.0625, 0, 3.125, 5.9375, .8125, 3.875, "dressed")
-    m.part(5, .8125, 3.0625, 6, 1, 3.9375, "ash_sill")
-    jar(m, 5.3, 3.4, 1, .17, .42, "fired_clay", "linen")
-    jar(m, 5.7, 3.55, 1, .13, .3, "slate")
-    firewood(m, 7.125, 3.125, 7.9375, 4.0625, 0, 1.0, along="z")
-    # 火塘：一圈卧石，中间炭火，铁架吊壶。
-    cx, cz = 6.5, 6.4375
-    for i in range(10):
-        a = i*pi/5
-        x, z = cx+.72*cos(a), cz+.66*sin(a)
-        s = .2 if i % 2 else .24
-        m.part(x-s, 0, z-s, x+s, .25 if i % 3 else .3125, z+s, stones[i % 2])
-    m.part(cx-.5625, 0, cz-.5, cx+.5625, .0625, cz+.5, "ash")
-    for dx, dz, w, d in ((-.3125, -.0625, .6875, .125), (-.0625, -.3125, .125, .625), (-.25, .125, .375, .125)):
-        m.part(cx+dx, .0625, cz+dz, cx+dx+w, .1875, cz+dz+d, "black_wood")
-    for dx, dz in ((-.1875, -.1875), (.125, .125), (.1875, -.125), (-.0625, .0625)):
-        m.part(cx+dx, .0625, cz+dz, cx+dx+.125, .1875, cz+dz+.125, "ember")
-    for dx, dz in ((-.8, -.55), (.8, -.55), (0, .85)):
-        line(m, (cx+dx, 0, cz+dz), (cx, 1.75, cz), .0625, "iron")
-    m.part(cx-.0625, 1.6875, cz-.0625, cx+.0625, 1.875, cz+.0625, "iron")
-    m.part(cx-.03, 1.0, cz-.03, cx+.03, 1.6875, cz+.03, "iron")
-    m.part(cx-.1875, .5625, cz-.1875, cx+.1875, .8125, cz+.1875, "black_brick")
-    m.part(cx-.125, .8125, cz-.125, cx+.125, .875, cz+.125, "iron")
-    m.part(cx-.15625, .875, cz-.03, cx+.15625, 1.0, cz+.03, "iron")
-    # 围着火的半圆木和毛毡。
-    for x0, x1, z0, z1 in ((8.0, 8.4375, 5.4375, 7.375), (5.5, 7.5, 7.5625, 8.0)):
-        m.part(x0, .125, z0, x1, .4375, z1, "pine_bark")
-        m.part(x0+.0625, .4375, z0+.0625, x1-.0625, .5, z1-.0625, "wood_trim")
-        for t in (.15, .75):
-            if x1-x0 > z1-z0:
-                a = x0+(x1-x0)*t
-                m.part(a, 0, z0+.0625, a+.1875, .125, z1-.0625, "slate")
-            else:
-                a = z0+(z1-z0)*t
-                m.part(x0+.0625, 0, a, x1-.0625, .125, a+.1875, "slate")
-    m.part(8.0, .5, 5.875, 8.4375, .5625, 6.625, "burgundy")
-    m.part(7.9375, .25, 5.875, 8.0, .5625, 6.625, "burgundy")
-    m.part(6.0, .5, 7.5625, 6.75, .5625, 8.0, "indigo")
-    m.part(9.0625, 0, 3.125, 9.8125, .5, 4.375, "linen")
-    m.part(9.125, .5, 3.1875, 9.75, .6875, 4.0, "linen")
-    m.part(9.0625, 0, 4.5, 9.75, .375, 5.125, "straw")
-    # 棚檐挂风干肉、干草和一盏灯。
-    for x, mat, h in ((4.1, "burgundy", .5), (4.5, "red_brick", .4375), (4.9, "burgundy", .5625), (6.4, "straw", .5), (6.9, "straw", .4375)):
-        m.part(x-.03, 2.6875, 5.59, x+.03, 3.0, 5.65, "rope")
-        m.part(x-.0625, 2.6875-h, 5.5625, x+.0625, 2.6875, 5.6875, mat)
-    lantern(m, 5.6, 2.3125, 5.625, .6875, "tower_pine")
-    m.path([(x, 0, z) for x in (5, 6, 7) for z in (8, 9)], "gravel")
-    rocks(m, [(1, 0, 8, "slate", .7), (11, 0, 6, "slate", .8), (0, 0, 9, "slate", .5)])
+    frame.put(5, 0, 3, "oak", "table")
+    for x in (7, 8):
+        frame.put(x, 0, 3, "logs", "logs")
+    frame.put(6, 0, 6, "stove", "stove")
+    for x in (5, 6, 7):
+        frame.put(x, 0, 7, "oak", "bench")
+    for z in (5, 6):
+        frame.put(8, 0, z, "oak", "bench", 1)
+    m.path([(x, 0, z) for x in (5, 6, 7) for z in (8, 9)])
     m.approach(6.5, 0, 9.5)
     return m
 

@@ -190,7 +190,7 @@ def compare(site, form, world, inscriptions=None):
     for x, y, z, _ in form["footings"]:
         a, b = place(x, z)
         # 沿桩身往下走，离开桩身后的第一格须是河床或岸土。
-        low = next(n for n in range(1, 32) if ":wayside_" not in world(ox+a, oy+y-n, oz+b))
+        low = next(n for n in range(1, 32) if not world(ox+a, oy+y-n, oz+b).startswith(("yuanxian:wayside_", "yuanxian:building_")))
         bed = world(ox+a, oy+y-low, oz+b)
         if SOFT.search(parse(bed)[0]):
             hanging.append([x, y-low, z, bed])
@@ -232,7 +232,7 @@ def compare(site, form, world, inscriptions=None):
     for (u, h, v), state in around.items():
         # 被整块包住的泥土看不见，不进实景。
         near = [around.get(p, "minecraft:air") for p in ((u+1, h, v), (u-1, h, v), (u, h, v+1), (u, h, v-1), (u, h+1, v))]
-        if any(n == "minecraft:air" or SOFT.search(parse(n)[0]) or ":wayside_" in n for n in near):
+        if any(n == "minecraft:air" or SOFT.search(parse(n)[0]) or n.startswith(("yuanxian:wayside_", "yuanxian:building_")) for n in near):
             rows.append([u, h, v, names.setdefault(state, len(names)), int((u, h, v) not in own)])
     return dict(id=site["id"], structure=site["structure"], cells=len(form["blocks"]), wrong=wrong, wet=dict(wet), hanging=hanging, pits=pits,
                 size=[sx, sz], entrance=site["entrance"], origin=site["origin"], rotation=site["rotation"],

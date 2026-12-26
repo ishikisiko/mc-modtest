@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.manor;
 
+import com.example.yuanxian.manor.ArchitecturalComponent;
 import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.manor.ManorCatalog;
 import com.example.yuanxian.manor.ManorComponentBlock;
@@ -43,7 +44,7 @@ import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import net.neoforged.neoforge.common.util.TriState;
 import org.jetbrains.annotations.Nullable;
 
-/** 一组 32 个造型的方块与物品共用入口。块模型绑定实际状态，物品按组件选择北向造型。 */
+/** 同材质的造型共用入口。方块按实际状态取模型，物品按组件选择北向造型。 */
 final class ComponentModel extends BakedModelWrapper<BakedModel> {
     private static final BlockModelRotation[] ROTATIONS = {
             BlockModelRotation.X0_Y0, BlockModelRotation.X0_Y90, BlockModelRotation.X0_Y180, BlockModelRotation.X0_Y270
@@ -53,8 +54,8 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
         @Override public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level,
                                             @Nullable LivingEntity holder, int seed) {
             var data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
-            int shape = data == null ? ManorPresentation.shape(stack) : Math.clamp(data.value() - 1L, 0, choices.length - 1);
-            return choices[shape][0];
+            int shape = data == null ? ManorPresentation.shape(stack) : data.value() - 1;
+            return choices[shape >= 0 && shape < choices.length ? shape : 0][0];
         }
     };
 
@@ -66,7 +67,7 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
     @Override public ItemOverrides getOverrides() { return items; }
 
     BakedModel forState(BlockState state) {
-        int shape = state.getValue(ManorComponentBlock.SHAPE);
+        int shape = ArchitecturalComponent.shape(state);
         if (choices[shape].length == 1) return choices[shape][0];
         int turn = switch (state.getValue(ManorComponentBlock.FACING)) {
             case NORTH -> 0;
@@ -93,7 +94,7 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
                 if (!match.matches()) continue;
                 var id = match.group(1);
                 int shape = Integer.parseInt(match.group(2));
-                if (ArchitectureCatalog.get().ids().contains(id) && shape < 32) {
+                if (ArchitectureCatalog.get().ids().contains(id) && shape < ArchitectureCatalog.get().profiles(id).size()) {
                     var model = file.withPath("block/" + id + "/shape_" + shape);
                     replacements.computeIfAbsent(id, key -> new HashMap<>()).put(shape, model);
                 }

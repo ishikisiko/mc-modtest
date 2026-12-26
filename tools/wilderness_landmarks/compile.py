@@ -135,7 +135,11 @@ class Site:
         out = {p: AIR for p in self.air}
         out |= {p: carve.solid_state(role) for p, role in self.solid.items()}
         out |= self.water
-        out |= {p: bank.state(profile, turn, self.wet(p), self.form["terrain"] == "land") for p, (profile, turn) in self.carved.items()}
+        flooded = self.form["terrain"] == "land"
+        for pos, (profile, turn) in self.carved.items():
+            part = self.model.frame.pieces.get(pos)
+            wet = self.wet(pos)
+            out[pos] = part.state(wet, flooded) if part else bank.state(profile, turn, wet, flooded)
         return out | self.fixed
 
     def pack(self, bank):
@@ -179,8 +183,7 @@ def generate(out, write_language=False):
     variants = steles(rules["border_routes"])
     bank = carve.Bank()
     for site in [*loaded, *variants.values()]:
-        for pos, (profile, _) in site.carved.items():
-            bank.add(profile, site.wet(pos))
+        bank.collect(site)
     bank.freeze()
     forms = [site.pack(bank) for site in loaded]
     base = next(s for s in loaded if s.form["id"] == "border_stele").states(bank)

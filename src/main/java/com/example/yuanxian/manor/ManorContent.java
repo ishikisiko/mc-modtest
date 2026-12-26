@@ -1,6 +1,7 @@
 package com.example.yuanxian.manor;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.wilderness.landmark.LandmarkContent;
 import java.util.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -37,6 +38,7 @@ public final class ManorContent {
             .title(Component.translatable("itemGroup.yuanxian.lord_manors"))
             .icon(()->new ItemStack(MATERIALS.get("manor_beiyuan_roof").get()))
             .displayItems((parameters,output)->{MATERIALS.values().forEach(block->output.accept(block.get()));
+                LandmarkContent.displayBuildingMaterials(output::accept);
                 com.example.yuanxian.worldplan.roads.RoadContent.SLABS.values().forEach(block->output.accept(block.get()));
                 com.example.yuanxian.worldplan.roads.RoadContent.STAIRS.values().forEach(block->output.accept(block.get()));
                 output.accept(com.example.yuanxian.worldplan.roads.RoadContent.DIAGONAL.get());

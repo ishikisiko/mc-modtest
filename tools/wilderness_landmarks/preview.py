@@ -79,6 +79,7 @@ class Baker:
     def __init__(self, resources):
         self.res = resources
         self.textures, self.palette, self.index, self.glow = {}, [], {}, []
+        self.lettering = {}
         self.model = functools.cache(self.model)
 
     @staticmethod
@@ -89,6 +90,7 @@ class Baker:
     def load_components(self, compiled):
         """从本次切片的构件目录读取形状、表面和发光等级，分组预览使用自己的形状编号。"""
         catalog = json.loads((compiled / carve.COMPONENTS).read_text())
+        self.lettering = catalog.get("lettering", {})
         self.banks = {"yuanxian:" + b["id"]: b for b in catalog["banks"]}
         self.levels = {"yuanxian:" + m["id"]: m["light_level"] for m in catalog["materials"]}
         self.levels |= {key: [p["light_level"] for p in b["profiles"]] for key, b in self.banks.items()}
@@ -115,8 +117,13 @@ class Baker:
     def texture(self, asset, tint=None):
         key = asset, tint
         if key not in self.textures:
-            image = Image.open(io.BytesIO(self.res.read(self.path("textures", asset, ".png")))).convert("RGBA")
-            if image.height > image.width and not asset.endswith("surfaces"):
+            tile = self.lettering.get(asset)
+            resource = tile["texture"] if tile else asset
+            image = Image.open(io.BytesIO(self.res.read(self.path("textures", resource, ".png")))).convert("RGBA")
+            if tile:
+                x, y, w, h, _, _ = tile["rect"]
+                image = image.crop((x, y, x+w, y+h))
+            elif image.height > image.width and not asset.endswith("surfaces"):
                 image = image.crop((0, 0, image.width, image.width))
             if tint:
                 alpha = image.getchannel("A")
@@ -203,6 +210,8 @@ class Baker:
     def put(self, text, neighbours):
         kind, _, raw = text.rstrip("]").partition("[")
         state = {**DEFAULTS, **dict(p.split("=") for p in raw.split(",") if p)}
+        if kind in self.banks and len(self.banks[kind]["profiles"]) == 1:
+            state["shape"] = "0"
         if kind.endswith(("_fence", "_wall")):
             for side in ("north", "east", "south", "west"):
                 joined = neighbours(side).partition("[")[0] == kind
@@ -302,7 +311,7 @@ def scene(baker, form, model=None, dry=False):
         if text == "minecraft:air":
             continue
         near = lambda side: everything.get(tuple(a+b for a, b in zip((x, y, z), DIRECTIONS[side])), "")
-        if "wayside_wet_" in text or "waterlogged=true" in text:
+        if baker.banks.get(text.partition("[")[0], {}).get("waterlogged") or "waterlogged=true" in text:
             rows.append([x, y, z, baker.put("minecraft:water[top=%d]" % (y == max(-1, *(q[1] for q in model.pools))), near), 1])
         rows.append([x, y, z, baker.put(text, near), int((x, y, z) in ground)])
     return dict(id=form["id"], name=form["name"], region=REGIONS[form["region"]], size=form["size"], entry=form["entry"],
