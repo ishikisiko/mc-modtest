@@ -1,5 +1,5 @@
 """风雨廊桥和官道上的州界碑亭。"""
-from tools.architecture_kit.drawing import eave_ring, ring as frame_ring
+from tools.architecture_kit.drawing import ring as frame_ring, skirt
 
 from .carpentry import Gable, lattice, masonry
 from .frontier import disc, give_way, grow
@@ -124,10 +124,7 @@ def covered_bridge():
     for x in (0, 15):
         frame.put(x, 8, 6, "rain_tile", "crown")
     for level, radius in ((6, 4), (8, 3), (10, 2)):
-        eave_ring(frame, 8-radius, 8+radius, 6-radius, 6+radius, level, "rain_tile")
-        slope = radius-1
-        for x, z, turn, _ in frame_ring(8-slope, 8+slope, 6-slope, 6+slope):
-            frame.put(x, level, z, "rain_tile", "upper", turn)
+        skirt(frame, 8-radius, 8+radius, 6-radius, 6+radius, level, "rain_tile")
         core = radius-2
         for x in range(8-core, 9+core):
             for z in range(6-core, 7+core):

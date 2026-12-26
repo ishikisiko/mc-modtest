@@ -22,6 +22,13 @@ def eave_ring(frame, x0, x1, z0, z1, y, tile):
             frame.put(x, y, z, tile, "eave", turn)
 
 
+def skirt(frame, x0, x1, z0, z1, y, tile):
+    """围合两进的重檐，内侧的楼板和腰窗按各层用途留设。"""
+    eave_ring(frame, x0, x1, z0, z1, y, tile)
+    for x, z, turn, _ in ring(x0+1, x1-1, z0+1, z1-1):
+        frame.put(x, y, z, tile, "upper", turn)
+
+
 class Frame:
     def __init__(self):
         self.pieces: dict[tuple[int, int, int], Piece] = {}

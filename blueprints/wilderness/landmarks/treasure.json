@@ -11,7 +11,7 @@
   "red_windbreak":     {"tier": "common", "pos": [9, 0, 5], "facing": "west"},
   "rain_root_house":   {"tier": "rare", "pos": [9, 1, 5], "facing": "south"},
   "reed_landing":      {"tier": "common", "pos": [2, 1, 4], "facing": "east"},
-  "cloud_pavilion":    {"tier": "rare", "pos": [11, 2, 6], "facing": "west", "stand": "pave_light"},
+  "cloud_pavilion":    {"tier": "rare", "pos": [11, 2, 6], "facing": "west"},
   "river_note_bridge": {"tier": "common", "pos": [9, 0, 1], "facing": "north"},
   "snow_watch_tower":  {"tier": "rare", "pos": [3, 9, 7], "facing": "east", "stand": "tower_pine"},
   "red_wind_tower":    {"tier": "rare", "pos": [4, 9, 7], "facing": "east"},

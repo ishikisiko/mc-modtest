@@ -36,12 +36,21 @@ STOCK = {
     "lacquer": Stock("朱漆木", "lacquer", "lacquer_trim", "dark_oak", (*WOOD, "lattice", "lintel")),
     "oak": Stock("橡木", "oak", "dark_oak", "cedar", ("deck", "base", "stair", "half", "table", "bench", "rail", "lattice")),
     "dressed": Stock("凿石", "dressed", "pave_light", "pave_edge",
-                     ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet")),
+                     ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet", "table", "bench")),
     "slate": Stock("青板岩", "slate", "ash_sill", "dark_stone", ("coping", "rock", "cairn")),
     "chalk": Stock("白垩石", "chalk", "verdigris", "light_brick",
                    ("bevel", "bevel_band", "band", "arch", "porthole", "cornice", "lantern", "stair", "rock")),
+    "limestone": Stock("礁灰石", "reef_lime", "reef_lip", "verdigris",
+                       ("sill", "pane", "fanlight", "bench", "band", "post_light"),
+                       ("stair", "half", "post", "post_light", "rock")),
+    "enamel": Stock("礁青釉", "reef_enamel", "reef_lip", "reef_lime", ("flute", "canopy")),
+    "canyon": Stock("红峡岩", "canyon_stone", "wind_sill", "fired_clay", ("bevel", "slit", "rock")),
+    "sandstone": Stock("砂岩", "wind_sill", "sandstone", "dune_stone", ("coping", "bench")),
+    "canvas": Stock("沙色篷布", "dune_fabric", "indigo", "bronze", ("canopy", "valance")),
     "blue_tile": Stock("青灰瓦", "dark_tile", "ink_tile_deep", "cedar", ROOF),
     "rain_tile": Stock("雨青瓦", "rain_tile", "rain_tile_deep", "cedar", (*ROOF, "foot", "crown", "hip", "mast")),
+    "ink_tile": Stock("墨瓦", "ink_tile", "ink_tile_deep", "lacquer",
+                      ("eave", "hip", "upper", "lower", "deck", "foot", "crown")),
     "winter_tile": Stock("冬青瓦", "winter_tile", "ink_tile_deep", "tower_pine",
                          ("upper", "eave", "wing", "ridge", "end", "snow_lower", "snow_upper")),
     "board": Stock("画板", "linen", "indigo", "cedar", tuple(PRINTS)),
@@ -52,7 +61,7 @@ STOCK = {
     "bronze": Stock("青铜", "bronze_pat", "iron", "cedar", ("pulley", "winch", "dial", "bird")),
     "linen": Stock("麻布", "linen", "rope", "cedar", ("flag", "tail", "canopy")),
     "net": Stock("渔网", "linen", "rope", "cedar", ("hanging_net", "lift_net")),
-    "bamboo": Stock("竹", "wet_bamboo", "rope", "rain_wood", ("bow", "raft")),
+    "bamboo": Stock("竹", "wet_bamboo", "rope", "rain_wood", ("bow", "raft", "stair", "deck", "rail", "lattice", "panel")),
     "thatch": Stock("茅草", "straw", "straw", "bamboo", ("upper", "eave", "sheaf", "deck")),
     "fish": Stock("晾鱼杆", "indigo", "ash_sill", "cedar", ("fish",)),
     "indigo": Stock("靛蓝布", "indigo", "rope", "cedar", ("flag", "tail")),
@@ -79,7 +88,7 @@ def pattern(material, cut):
     else:
         shape = SHAPES[cut]
         title = shape.name
-        if material == "rain_tile" and cut == "foot":
+        if material in ("rain_tile", "ink_tile") and cut == "foot":
             roles.update(plinth=stock.edge, rim=stock.face)
             title = "顶座"
     boxes = tuple((*b[:6], roles.get(b[6], b[6])) for b in shape.boxes)

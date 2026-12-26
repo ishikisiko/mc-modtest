@@ -1,5 +1,7 @@
-"""Two architectural maquettes for the wilderness review."""
+"""临瀑听雨亭与松台观云亭。"""
 from math import ceil, floor
+
+from tools.architecture_kit.drawing import ring, skirt
 
 from .geometry import Model
 
@@ -189,98 +191,73 @@ def rain_pavilion():
 
 
 def cloud_pavilion():
-    m=Model(15,14,28)
-    def surface(x,z):
-        if x<=2 and z<7: return 1
-        if z==0 and x<8: return 1
-        if x>11 and z>10: return -1 if (x+z)>24 else 0
-        return 0
-    m.ground("pine",surface,bottom=-3)
-    m.native_tree(2, 2, "donghai_4")
-    cx,cz=8.75,6.55
-    # A cut-corner stone terrace joins the open pine landing on the west.
-    for z in range(2,12):
-        for x in range(4,14):
-            u,v=abs(x+.5-cx)/5.3,abs(z+.5-cz)/5.75
-            if u+v>1.62 or u>1 or v>1:
-                continue
-            m.cell(x,0,z,"mossstone" if (x*3+z)%7==0 else "dressed")
-            mat="pave_edge" if u>.76 or v>.78 else "pave_light"
-            m.part(x,1,z,x+1,1.5,z+1,mat)
-    m.fill(2,0,4,6,1,8,"dressed",alternate="mossstone")
-    m.part(2,1,4,6,1.5,8,"pave_light")
-    for x in (2,3):
-        m.part(x,1.05,7.96,x+.94,1.24,8.10,"pave_edge")
-    m.part(6.94,.5,11,10.17,1.50,12,"pave_light")
-    steps(m,7,14,3,3,start=0)
-    m.part(7,0,12,10,1.5,12.5,"pave_light")
-    for x in (6.22,10.12):
-        m.part(x,0,12,x+.59,.55,14,"pave_edge")
-        m.part(x,.48,11.55,x+.59,1.13,13,"pave_light")
+    m = Model(15, 14, 28)
 
-    corners=[(6.63,2.97),(10.87,2.97),(12.50,4.64),(12.5,8.37),
-             (10.87,10.06),(6.63,10.06),(5.0,8.37),(5.0,4.64)]
-    for x,z in corners:
-        timber(m,x,z,1.5,4.66,"lacquer","lacquer_trim")
-    for a,b in zip(corners,corners[1:]+corners[:1]):
-        beam(m,a,b,4.35,"lacquer")
-    for a,b in ((corners[0],corners[1]),(corners[1],corners[2]),(corners[2],corners[3]),
-                (corners[3],corners[4]),(corners[5],corners[6]),(corners[7],corners[0])):
-        rail(m,a,b,1.5,"pave_edge",stone=True)
-    rail(m,(2.12,4.4),(2.12,7.54),1.5,"pave_edge",stone=True)
-    rail(m,(2.25,7.75),(4.1,7.75),1.5,"pave_edge",stone=True)
-    for x,z in ((6.65,9.93),(10.87,9.93)):
-        for i in range(3):
-            m.part(x-.15-i*.15,3.85+i*.16,z-.17,x+.15+i*.15,4.0+i*.16,z+.17,"lacquer_trim")
-    m.part(5,4.35,8.01,5.58,4.52,8.21,"lacquer")
-    m.part(5.47,4.01,8.06,5.58,4.39,8.17,"bronze_pat")
-    m.part(11.92,4.35,8.35,12.51,4.52,8.53,"lacquer")
-    m.part(11.89,4.01,8.42,12,4.39,8.53,"bronze_pat")
-    m.lamp(5.52,2.83,8.11,"warm","bronze",True)
-    m.lamp(11.94,2.83,8.47,"warm","bronze",True)
-    # The view stays open across the centre. The table is against the pine side.
-    m.part(3.03,1.5,5.46,3.63,2.06,6.14,"pave_edge")
-    m.part(2.84,2.05,5.28,3.80,2.21,6.30,"pave_light")
-    m.part(2.59,1.50,6.62,3.10,1.92,7.14,"pave_light")
-    m.part(3.87,1.50,5.44,4.36,1.94,5.92,"pave_light")
-    m.part(3.10,2.20,5.68,3.38,2.32,5.96,"bronze_pat")
-    bench(m,7.13,3.32,10.24,3.82,1.5,"lacquer")
-    m.part(8.27,3.92,10.07,9.28,4.29,10.27,"lacquer")
-    for x in (8.41,8.67,8.94):
-        m.part(x,4.02,10.265,x+.10,4.21,10.33,"bronze_pat")
-    lower=octagon(cx,cz,5.48,4.99,4.78,1.51,.37,1.06)
-    roof(m,(3.25,1.5),(22,20),lower,("ink_tile","ink_tile_deep","ink_tile_end"))
-    bear_roof(m,corners,4.86,"lacquer_trim")
-    # Pierced waist between the two roof courses. It sits on the flat centre.
-    m.part(6.65,6.16,4.47,10.85,6.42,8.63,"lacquer",cut=True)
-    for x,z in ((7.04,4.85),(10.47,4.85),(7.04,8.25),(10.47,8.25)):
-        m.part(x-.18,6.38,z-.18,x+.18,7.42,z+.18,"lacquer_trim",cut=True)
-        m.part(x-.33,7.14,z-.26,x+.33,7.43,z+.26,"lacquer",cut=True)
-    for z in (4.9,8.19):
-        for y in (6.5,6.93,7.19):
-            m.part(7.04,y,z-.08,10.50,y+.12,z+.08,"lacquer",cut=True)
-        for i in range(4):
-            x=7.48+i*.79
-            m.part(x-.073,6.44,z-.063,x+.073,7.29,z+.063,"lacquer_trim",cut=True)
-    for x in (7.04,10.47):
-        for y in (6.5,7.11):
-            m.part(x-.08,y,4.86,x+.08,y+.13,8.23,"lacquer",cut=True)
-        for i in range(6):
-            z=5.15+i*.54
-            m.part(x-.075,6.45,z-.072,x+.075,7.24,z+.072,"lacquer_trim",cut=True)
-    upper=octagon(cx,cz,2.94,2.89,7.38,1.88,0,.97)
-    roof(m,(5.75,3.5),(12,12),upper,("ink_tile","ink_tile_deep","ink_tile_end"))
-    bear_roof(m,((7.04,4.85),(10.47,4.85),(7.04,8.25),(10.47,8.25)),7.34,"lacquer_trim")
-    m.part(8.4,8.92,6.19,9.11,9.22,6.90,"ink_tile_deep",cut=True)
-    m.part(8.47,9.22,6.26,9.05,9.42,6.84,"bronze_pat",cut=True)
-    m.part(8.57,9.42,6.38,8.95,9.65,6.73,"pave_edge",cut=True)
-    m.part(8.65,9.64,6.45,8.87,9.83,6.65,"bronze_pat",cut=True)
-    for x,y,z in ((0,1,3),(1,1,6),(3,0,10),(2,0,11),(12,0,12),(14,-1,13),(14,0,9)):
-        m.plant(x,y,z,"fern",.85)
-    rocks(m,[(0,0,7,"slate",.77),(3,0,8,"mossstone",.71),(11,0,13,"dressed",.70),
-             (13,-1,12,"mossstone",.94),(14,0,7,"slate",1.09)])
-    m.pin("重檐之间的木格",9.65,7.08,8.3)
-    m.pin("松下石桌",3.35,2.45,5.76)
-    m.pin("向谷面敞开的停望处",8.89,2.25,9.18)
-    m.approach(8.53,.50,13.65)
+    def surface(x, z):
+        if x <= 2 and z < 7 or z == 0 and x < 8:
+            return 1
+        if x > 11 and z > 10 and x+z > 24:
+            return -1
+        return 0
+
+    m.ground("pine", surface, bottom=-3)
+    m.native_tree(2, 2, "donghai_4")
+    f = m.frame
+    # 切去台基四角，西边另挑出一方树下石桌。正中敞开，视线穿过前后柱列。
+    for z, left, right in ((2, 6, 10), (3, 5, 11), (4, 2, 12), (5, 2, 12),
+                           (6, 2, 12), (7, 2, 12), (8, 4, 12), (9, 4, 12),
+                           (10, 5, 11), (11, 6, 10)):
+        for x in range(left, right+1):
+            m.cell(x, 0, z, "dressed")
+            m.cell(x, 1, z, "pave_light")
+    for x in (7, 8, 9):
+        f.put(x, 0, 13, "dressed", "stair")
+        m.cell(x, 0, 12, "dressed")
+        f.put(x, 1, 12, "dressed", "stair")
+    for x in (6, 10):
+        f.put(x, 0, 13, "dressed", "coping")
+        m.cell(x, 0, 12, "dressed")
+        f.put(x, 1, 12, "dressed", "coping")
+        for z in (2, 10):
+            f.column(x, z, 2, 4, "lacquer")
+    for x in (4, 12):
+        for z in (4, 8):
+            f.column(x, z, 2, 4, "lacquer")
+        for z in (5, 6, 7):
+            f.put(x, 4, z, "lacquer", "beam", 1)
+            if x == 12:
+                f.put(x, 2, z, "dressed", "parapet", 1)
+    for x in (7, 8, 9):
+        for z in (2, 10):
+            f.put(x, 4, z, "lacquer", "beam")
+        f.put(x, 2, 2, "dressed", "parapet")
+        f.put(x, 2, 3, "cedar", "bench")
+    for z in range(4, 8):
+        f.put(2, 2, z, "dressed", "parapet", 1)
+    f.put(3, 2, 5, "dressed", "table")
+    f.put(3, 2, 6, "dressed", "bench")
+    f.put(4, 2, 5, "dressed", "bench", 1)
+    for x in (4, 12):
+        f.put(x, 4, 9, "lacquer", "lintel", 1)
+        f.put(x, 3, 9, "lantern", "lamp")
+
+    skirt(f, 3, 13, 1, 11, 5, "ink_tile")
+    for x in range(5, 12):
+        for z in range(3, 10):
+            f.put(x, 5, z, "ink_tile", "deck")
+    for x, z, turn, corner in ring(6, 10, 4, 8):
+        f.put(x, 6, z, "lacquer", "post" if corner else "lattice", turn)
+    skirt(f, 5, 11, 3, 9, 7, "ink_tile")
+    for x, z, turn, _ in ring(7, 9, 5, 7):
+        f.put(x, 7, z, "ink_tile", "deck")
+        f.put(x, 8, z, "ink_tile", "lower", turn)
+    f.put(8, 7, 6, "ink_tile", "deck")
+    f.put(8, 8, 6, "ink_tile", "foot")
+    f.put(8, 9, 6, "ink_tile", "crown")
+    for x, z in ((0, 7), (3, 8), (11, 13), (13, 12), (14, 7)):
+        f.put(x, surface(x, z), z, "slate", "rock", z % 4)
+    m.pin("重檐之间的木格", 9.65, 6.5, 8.3)
+    m.pin("松下石桌", 3.35, 2.45, 5.76)
+    m.pin("向谷面敞开的停望处", 8.89, 2.25, 9.18)
+    m.approach(8.53, .5, 13.65)
     return m
