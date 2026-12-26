@@ -13,7 +13,6 @@ import struct
 import numpy as np
 from PIL import Image
 from tools import block_relief
-from tools.language_assets import language_text, load_language
 
 ROOT = Path(__file__).resolve().parents[2]
 AUTHOR = ROOT / 'blueprints/tianheng'
@@ -131,6 +130,8 @@ def export(directory, write_language=False):
             block_relief.png('lamp', np.asarray(lamp).mean(axis=(0, 1)), 'tianheng_lamp', 0))
     out.json(DATA/'tianheng/components/catalog.json',dict(schema=1,materials=list(mats.values()),
              banks=[],layout={},strength=2.0,explosion_resistance=5.0))
+    # 古迹箱表等独立任务只用 Output，不读取天衡殿的中文名。
+    from tools.language_assets import language_text, load_language
     language = ROOT/'src/main/resources/assets/yuanxian/lang/zh_cn.json'
     original = load_language(language.read_text())
     wanted = {k: v for k, v in original.items() if not k.startswith('block.yuanxian.tianheng_')} | names
