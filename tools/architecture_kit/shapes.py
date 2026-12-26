@@ -51,7 +51,19 @@ def firewood():
     return tuple(parts)
 
 
+def rope_quarter(x, y, z):
+    """斜拉索错开穿越 X、Z 格面的高度，每两格高度重复一节。"""
+    return tuple(box(max(0, x-i-2), y+i*2, max(0, z+i-1),
+                     min(16, x-i+1), y+i*2+2, min(16, z+i+2))
+                 for i in range(4))
+
+
 BEAM = (box(0, 5, 5, 16, 11, 11),)
+BEVEL = ((16, 0, 6), (13, 6, 10), (10, 10, 13), (6, 13, 16))
+NET = (
+    *(box(x, 0, 7, x+1, 16, 8) for x in (1, 6, 11, 15)),
+    *(box(0, y, 7, 16, y+1, 8) for y in (0, 5, 10, 15)),
+)
 RIDGE = (
     box(0, 0, 5, 16, 5, 11, "back"), box(0, 4, 0, 16, 7, 16, "back"),
     box(0, 7, 0, 16, 9, 16), box(0, 9, 3, 16, 11, 13, "edge"),
@@ -74,6 +86,7 @@ SHAPES = {
         box(2, 11, 3, 14, 14, 13, "edge"), box(4, 14, 0, 12, 16, 16),
     )),
     "purlin": Shape("承檩", (box(0, 11, 10, 16, 16, 16), box(0, 13, 9, 16, 15, 10, "edge"))),
+    "brace": Shape("斜撑", tuple(box(2*i, 5+2*i, 6, 2*i+2, min(16, 10+2*i), 10) for i in range(6))),
     "lintel": Shape("吊枋", (
         *BEAM, box(5, 1, 5, 11, 5, 11, "edge"), box(4, 0, 4, 12, 2, 12),
     )),
@@ -100,6 +113,54 @@ SHAPES = {
     "half": Shape("半板", (box(0, 0, 0, 16, 8, 16),)),
     "stair": Shape("台阶", (box(0, 0, 0, 16, 8, 16), box(0, 8, 0, 16, 16, 8))),
     "coping": Shape("压顶", (box(1, 0, 1, 15, 5, 15), box(0, 5, 0, 16, 8, 16, "edge"))),
+    "springer": Shape("起拱石", (
+        box(0, 0, 0, 16, 16, 5), box(0, 4, 5, 16, 16, 10),
+        box(0, 9, 10, 16, 16, 16), box(0, 0, 5, 16, 4, 7, "edge"),
+        box(0, 4, 10, 16, 9, 12, "edge"),
+    )),
+    "soffit": Shape("拱腹石", (
+        box(0, 0, 0, 16, 16, 4), box(0, 4, 4, 16, 16, 9), box(0, 7, 9, 16, 16, 16),
+        box(0, 1, 4, 16, 4, 6, "edge"), box(0, 4, 9, 16, 7, 12, "edge"),
+    )),
+    "keystone": Shape("兽面券石", (
+        box(0, 8, 0, 16, 16, 13), box(0, 8, 13, 16, 16, 15, "edge"),
+        box(3, 3, 12, 13, 13, 15, "back"), box(5, 3, 14, 11, 9, 16),
+        *(box(a, 11, 13, a+3, 15, 16) for a in (2, 11)),
+        *(box(a, 9, 15, a+2, 11, 16, "dark_stone") for a in (4, 10)),
+        box(7, 5, 15, 9, 7, 16, "dark_stone"),
+    )),
+    "finial": Shape("莲花望柱", (
+        box(0, 0, 6, 16, 7, 10), box(0, 7, 5, 16, 9, 11, "edge"),
+        box(5, 0, 5, 11, 11, 11), box(4, 10, 4, 12, 12, 12, "back"),
+        box(5, 12, 5, 11, 14, 11, "lotus_carve"), box(6, 14, 6, 10, 16, 10, "lotus_carve"),
+    )),
+    "parapet": Shape("矮栏", (
+        box(0, 0, 6, 16, 7, 10), box(0, 7, 5, 16, 9, 11, "edge"),
+        box(3, 2, 5, 13, 6, 6, "back"), box(3, 2, 10, 13, 6, 11, "back"),
+    )),
+    "bevel": Shape("削角石", tuple(box(0, 0, z, x, 16, end) for x, z, end in BEVEL)),
+    "bevel_band": Shape("转角腰线", tuple(box(0, bottom, z, x, top, end, surface)
+                                       for x, z, end in BEVEL
+                                       for bottom, top, surface in ((0, 12, "face"), (12, 15, "edge"), (15, 16, "face")))),
+    "cornice": Shape("挑台", (
+        box(0, 0, 0, 16, 6, 16, "back"), box(0, 6, 0, 16, 9, 16, "edge"),
+        box(0, 9, 0, 16, 16, 16),
+    )),
+    "band": Shape("腰线石", (
+        box(0, 0, 0, 16, 12, 16), box(0, 12, 0, 16, 15, 16, "edge"),
+        box(0, 15, 0, 16, 16, 16),
+    )),
+    "arch": Shape("拱眉", (
+        box(0, 6, 0, 16, 16, 16), box(0, 0, 0, 2, 6, 16), box(14, 0, 0, 16, 6, 16),
+        box(2, 3, 0, 5, 6, 16), box(11, 3, 0, 14, 6, 16),
+        box(6, 6, 15, 10, 11, 16, "edge"), box(0, 12, 15, 16, 15, 16, "edge"),
+    )),
+    "porthole": Shape("圆灯窗", (
+        box(0, 0, 0, 16, 16, 14), box(0, 0, 14, 16, 16, 15),
+        box(2, 4, 15, 14, 12, 16, "edge"), box(4, 2, 15, 12, 14, 16, "edge"),
+        box(4, 5, 15, 12, 11, 16, "cool"), box(5, 4, 15, 11, 12, 16, "cool"),
+        box(7, 4, 15, 8, 12, 16, "edge"), box(4, 7, 15, 12, 8, 16, "edge"),
+    )),
     "upper": Shape("上坡瓦", (*slope((16, 12)), box(0, 0, 8, 16, 6, 12, "back"))),
     "lower": Shape("下坡瓦", slope((9, 5))),
     "eave": Shape("滴水檐", slope((8, 7), True)),
@@ -112,6 +173,7 @@ SHAPES = {
         box(9, 10, 9, 14, 14, 14), box(12, 13, 12, 16, 16, 16, "bronze_pat"),
     )),
     "ridge": Shape("正脊", (*RIDGE, box(0, 14, 6, 16, 15, 10))),
+    "mast": Shape("穿柱脊瓦", (*RIDGE, box(5, 7, 5, 11, 16, 11, "back"))),
     "end": Shape("脊头", (
         *RIDGE, box(0, 14, 6, 9, 15, 10), box(8, 11, 4, 16, 15, 12, "edge"),
         box(11, 15, 6, 15, 16, 10, "bronze_pat"),
@@ -132,11 +194,80 @@ SHAPES = {
         *(box(x, 4, z, x+1, 10, z+1, "edge") for x in (4, 11) for z in (4, 11)),
         box(4, 2, 4, 12, 4, 12, "back"), box(7, 0, 7, 9, 2, 9),
     )),
+    "lantern": Shape("座灯", (
+        box(1, 0, 1, 15, 3, 15, "rim"), box(4, 3, 4, 12, 6, 12, "edge"),
+        box(5, 6, 5, 11, 12, 11, "warm"), box(3, 12, 3, 13, 14, 13, "edge"),
+        box(5, 14, 5, 11, 16, 11),
+    )),
     "board": Shape("画板", (
         box(0, 0, 6, 16, 2, 10, "back"), box(0, 14, 6, 16, 16, 10, "back"),
         box(0, 2, 7, 16, 14, 9, "print"),
     )),
     "logs": Shape("柴捆", firewood()),
+    "rock": Shape("卧石", (
+        box(0, 0, 2, 15, 5, 14), box(2, 5, 3, 12, 9, 13), box(3, 9, 5, 10, 11, 11),
+    )),
+    "cairn": Shape("垒石", (
+        box(0, 0, 0, 16, 4, 16), box(2, 4, 1, 14, 8, 14, "edge"),
+        box(3, 8, 4, 13, 11, 13), box(5, 11, 5, 11, 14, 11, "edge"),
+    )),
+    "dial": Shape("八方座", (
+        box(0, 0, 0, 16, 5, 16, "frost_stone"), box(1, 5, 1, 15, 8, 15, "ash_sill"),
+        *(box(x, 8, z, x+2, 9, z+2) for x, z in ((2, 2), (7, 1), (12, 2), (13, 7), (12, 12), (7, 13), (2, 12), (1, 7))),
+        box(4, 8, 4, 12, 11, 12, "edge"), box(5, 11, 5, 11, 16, 11, "tower_pine"),
+    )),
+    "bird": Shape("相风乌", (
+        box(4, 0, 4, 12, 2, 12), box(7, 2, 7, 9, 9, 9, "edge"), box(4, 8, 6, 12, 12, 10),
+        box(10, 11, 6, 14, 15, 10), box(14, 12, 7, 16, 13, 9), box(3, 10, 4, 9, 13, 12),
+        box(0, 11, 5, 5, 14, 11),
+    )),
+    "flag": Shape("挂幡", (
+        box(6, 1, 7, 8, 16, 9, "iron"), box(7, 3, 8, 12, 14, 9), box(11, 3, 7, 16, 14, 8),
+    )),
+    "tail": Shape("幡尾", (
+        box(0, 3, 7, 6, 14, 8), box(5, 2, 8, 11, 13, 9), box(10, 1, 7, 16, 12, 8),
+    )),
+    "canopy": Shape("篷面", (
+        box(0, 0, 0, 16, 3, 16), box(0, 3, 0, 1, 4, 16, "edge"),
+    )),
+    "raft": Shape("浮排", (
+        box(0, 0, 6, 16, 3, 10, "back"),
+        *(box(0, 3, z, 16, 7, z+3) for z in (0, 4, 8, 12)),
+        box(3, 2, 0, 5, 8, 16, "edge"), box(11, 2, 0, 13, 8, 16, "edge"),
+    )),
+    "sheaf": Shape("压脊束", (
+        box(0, 0, 3, 16, 9, 13), box(0, 2, 1, 16, 7, 15),
+        box(6, 0, 2, 8, 10, 14, "rope"),
+    )),
+    "bollard": Shape("系缆桩", (
+        box(4, 0, 4, 12, 11, 12), box(3, 4, 3, 13, 7, 13, "rope"),
+        box(4, 11, 4, 12, 12, 12, "wood_end"),
+    )),
+    "hanging_net": Shape("竖网", NET),
+    "lift_net": Shape("平网", tuple((x, z+8, y, right, back+8, top, role)
+                               for x, y, z, right, top, back, role in NET)),
+    "bow": Shape("弯撑", tuple(box(2*i, i, 7, 2*i+2, i+3, 9) for i in range(8))),
+    "tie": Shape("吊绳", (box(7, 0, 7, 9, 16, 9),)),
+    "fish": Shape("晾鱼杆", (
+        box(0, 13, 7, 16, 15, 9, "cedar"),
+        *(box(x, 9, 7, x+1, 13, 8, "rope") for x in (3, 11)),
+        *(box(x, 3, 6, x+3, 10, 9) for x in (2, 10)),
+        *(box(x, 1, 7, x+5, 3, 8, "edge") for x in (1, 9)),
+    )),
+    "start": Shape("斜索下接", rope_quarter(4, 0, 4)),
+    "west": Shape("斜索西折", rope_quarter(16, 8, 8)),
+    "south": Shape("斜索南折", rope_quarter(12, 0, 12)),
+    "finish": Shape("斜索上接", rope_quarter(8, 8, 0)),
+    "pulley": Shape("索轮", (
+        box(0, 6, 6, 16, 10, 10, "edge"), box(3, 2, 2, 9, 14, 14),
+        box(4, 0, 5, 8, 16, 11), box(4, 5, 0, 8, 11, 16),
+        box(2, 0, 2, 5, 16, 6, "rope"), box(1, 5, 5, 3, 11, 11, "edge"),
+    )),
+    "winch": Shape("绞盘", (
+        box(2, 0, 2, 14, 2, 14, "cedar"), box(3, 2, 3, 5, 12, 13, "cedar"),
+        box(11, 2, 3, 13, 12, 13, "cedar"), box(5, 4, 4, 11, 12, 12, "rope"),
+        box(1, 7, 7, 15, 9, 9), box(13, 8, 7, 15, 14, 9, "edge"),
+    )),
     "stove": Shape("炭炉", (
         box(0, 0, 0, 16, 2, 16, "slate"), box(1, 2, 2, 15, 4, 14, "black_brick"),
         box(3, 4, 3, 13, 6, 13, "ember"), box(1, 2, 7, 2, 16, 9, "iron"), box(14, 2, 7, 15, 16, 9, "iron"),

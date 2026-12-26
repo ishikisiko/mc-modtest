@@ -42,7 +42,7 @@ class Frame:
                 self.put(x, y, z, wood, "post")
         self.put(x, cap, z, wood, "joint")
 
-    def gable(self, x, z, width, ridge, back, front, tile, turn=0, *, wood="cedar", supports=(), snow=()):
+    def gable(self, x, z, width, ridge, back, front, tile, turn=0, *, wood="cedar", supports=(), snow=(), masts=()):
         """从正脊的起点沿宽度拼双坡。坡长含檐口，长短坡可独立设置。"""
         if width < 2 or back < 1 or back % 2 != 1 or front < 0 or (front and front % 2 != 1):
             raise ValueError(("坡瓦必须成对连接到檐口", width, back, front))
@@ -50,7 +50,8 @@ class Frame:
         for i in range(width):
             rx, rz = x+dx*i, z+dz*i
             end = i in (0, width-1)
-            self.put(rx, ridge, rz, tile, "end" if end else "ridge", (turn+2) % 4 if i == 0 else turn)
+            cap = "end" if end else "ridge"
+            self.put(rx, ridge, rz, tile, "mast" if i in masts else cap, (turn+2) % 4 if i == 0 else turn)
             for side, rows in ((-1, back), (1, front)):
                 angle = (turn+2) % 4 if side < 0 else turn
                 for d in range(1, rows+1):

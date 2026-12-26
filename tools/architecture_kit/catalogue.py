@@ -7,7 +7,8 @@ from .shapes import SHAPES
 
 
 FACINGS = ("north", "east", "south", "west")
-PRINTS = {"tea": "茶", "look": "望", "creek": "溪", "deer": "鹿", "boar": "野猪", "crane": "鹤"}
+PRINTS = {"tea": "茶", "look": "望", "creek": "溪", "deer": "鹿", "boar": "野猪", "crane": "鹤",
+          "post": "寄", "note": "笺"}
 PRINT_ROLES = {"print_" + key for key in PRINTS}
 
 
@@ -30,20 +31,32 @@ ROOF = ("lower", "upper", "eave", "wing", "ridge", "end")
 WOOD = ("beam", "post", "foot", "joint")
 STOCK = {
     "cedar": Stock("杉木", "cedar", "wood_trim", "dark_oak",
-                   (*WOOD, "through", "purlin", "lintel", "rail", "lattice", "panel", "deck", "bench"), ("foot",)),
-    "pine": Stock("松木", "tower_pine", "wood_trim", "dark_oak", (*WOOD, "purlin", "lattice")),
-    "lacquer": Stock("朱漆木", "lacquer", "lacquer_trim", "dark_oak", (*WOOD, "lattice")),
-    "oak": Stock("橡木", "oak", "dark_oak", "cedar", ("deck", "base", "stair", "half", "table", "bench")),
-    "dressed": Stock("凿石", "dressed", "pave_light", "pave_edge", ("stair", "half", "coping")),
-    "slate": Stock("青板岩", "slate", "ash_sill", "dark_stone", ("coping",)),
+                   (*WOOD, "through", "purlin", "lintel", "rail", "lattice", "panel", "deck", "bench", "brace", "bollard"), ("foot", "post")),
+    "pine": Stock("松木", "tower_pine", "wood_trim", "dark_oak", (*WOOD, "purlin", "lattice", "through", "lintel")),
+    "lacquer": Stock("朱漆木", "lacquer", "lacquer_trim", "dark_oak", (*WOOD, "lattice", "lintel")),
+    "oak": Stock("橡木", "oak", "dark_oak", "cedar", ("deck", "base", "stair", "half", "table", "bench", "rail", "lattice")),
+    "dressed": Stock("凿石", "dressed", "pave_light", "pave_edge",
+                     ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet")),
+    "slate": Stock("青板岩", "slate", "ash_sill", "dark_stone", ("coping", "rock", "cairn")),
+    "chalk": Stock("白垩石", "chalk", "verdigris", "light_brick",
+                   ("bevel", "bevel_band", "band", "arch", "porthole", "cornice", "lantern", "stair", "rock")),
     "blue_tile": Stock("青灰瓦", "dark_tile", "ink_tile_deep", "cedar", ROOF),
-    "rain_tile": Stock("雨青瓦", "rain_tile", "rain_tile_deep", "cedar", (*ROOF, "foot", "crown", "hip")),
+    "rain_tile": Stock("雨青瓦", "rain_tile", "rain_tile_deep", "cedar", (*ROOF, "foot", "crown", "hip", "mast")),
     "winter_tile": Stock("冬青瓦", "winter_tile", "ink_tile_deep", "tower_pine",
                          ("upper", "eave", "wing", "ridge", "end", "snow_lower", "snow_upper")),
     "board": Stock("画板", "linen", "indigo", "cedar", tuple(PRINTS)),
     "lantern": Stock("铜吊灯", "brass", "bronze_pat", "black_wood", ("lamp",)),
     "logs": Stock("松木柴捆", "tower_pine", "wood_trim", "dark_oak", ("logs",)),
     "stove": Stock("炭炉", "brass", "bronze_pat", "black_wood", ("stove",)),
+    "rope": Stock("麻绳", "rope", "iron", "cedar", ("start", "west", "south", "finish", "tie")),
+    "bronze": Stock("青铜", "bronze_pat", "iron", "cedar", ("pulley", "winch", "dial", "bird")),
+    "linen": Stock("麻布", "linen", "rope", "cedar", ("flag", "tail", "canopy")),
+    "net": Stock("渔网", "linen", "rope", "cedar", ("hanging_net", "lift_net")),
+    "bamboo": Stock("竹", "wet_bamboo", "rope", "rain_wood", ("bow", "raft")),
+    "thatch": Stock("茅草", "straw", "straw", "bamboo", ("upper", "eave", "sheaf", "deck")),
+    "fish": Stock("晾鱼杆", "indigo", "ash_sill", "cedar", ("fish",)),
+    "indigo": Stock("靛蓝布", "indigo", "rope", "cedar", ("flag", "tail")),
+    "burgundy": Stock("绛布", "burgundy", "rope", "cedar", ("flag", "tail")),
 }
 
 

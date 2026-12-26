@@ -9,6 +9,10 @@ NEAR = [(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if
 def floating(site):
     """返回悬空的各块：体积（像素）、范围（格）和材质，从大到小。"""
     land = {*site.model.earth, *site.model.pools}
+    # 索道中间的坡面由世界决定。只把 LandmarkGround 保证平整的站台外侧接岸列当作承托。
+    for x0, z0, x1, z1, y in site.model.landings:
+        shore = x0-1 if x0 == 0 else x1+1
+        land.update((shore, y-1, z) for z in range(z0, z1+1))
     cells = {p: [(0, 0, 0, 16, 16, 16, "地面")] for p in land}
     cells |= {p: [(0, 0, 0, 16, 16, 16, role)] for p, role in site.solid.items()}
     cells |= {p: [(0, 0, 0, 16, 16, 16, state)] for p, state in site.fixed.items()}
