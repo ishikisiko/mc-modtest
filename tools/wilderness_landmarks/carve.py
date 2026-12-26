@@ -12,7 +12,7 @@ from tools.lord_manors.generate import model
 from tools.lord_manors.surfaces import bind_materials
 from tools.tianheng.components import ASSETS, DATA
 
-from .geometry import PALETTE
+from tools.architecture_kit.materials import PALETTE, collision
 from .prints import board_sheet
 
 COMPONENTS = DATA / "wilderness/landmark/components/catalog.json"
@@ -28,11 +28,6 @@ ROLE_FINISH = {"straw": "wood", **dict.fromkeys(
 LIGHT = {"warm": 14, "ember": 12, "cool": 10, "crystal_lit": 9}
 SOUND = {"plank": "wood", "bark": "wood", "end": "wood", "cloth": "wool", "leaf": "grass", "metal": "metal", "glass": "glass"}
 STRENGTH, RESISTANCE = 2.0, 5.0
-
-
-def collision(profile):
-    """细绳、挂饰和一像素压线不挡路，踏步、栏杆、梁柱和檐瓦按原形碰撞。"""
-    return [b[:6] for b in profile if min(b[i+3]-b[i] for i in range(3)) >= 2 and PALETTE[b[6]][1] != "leaf"]
 
 
 def footstep(profile, materials):

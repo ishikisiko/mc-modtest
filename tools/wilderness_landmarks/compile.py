@@ -198,7 +198,8 @@ def generate(out, write_language=False):
     beds.export(out)
     data = json.dumps({**rules, "forms": forms}, ensure_ascii=False, separators=(",", ":")).encode()
     out.put(RESOURCE, data)
-    print(f"{len(forms)} 种野外小结构共用 {profiles} 种细构件，{surfaces} 种表面，{sum(len(f['blocks']) for f in forms)} 格")
+    print(f"野外小结构 {len(forms)} 种，共 {sum(len(f['blocks']) for f in forms)} 格。"
+          f"建筑通用库 {profiles} 款，含整格建材共 {surfaces} 种表面。")
     return hashlib.sha256(data).hexdigest()
 
 

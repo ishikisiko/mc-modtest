@@ -3,6 +3,26 @@
 from .catalogue import Piece
 
 
+def subtract_box(box, opening):
+    """在实体中开一个长方形的洞；留下的各面沿用原有材质和用途。"""
+    if any(min(box[i+3], opening[i+3]) <= max(box[i], opening[i]) for i in range(3)):
+        return [box]
+    core = list(box)
+    result = []
+    for axis in range(3):
+        if core[axis] < opening[axis]:
+            side = core.copy()
+            side[axis+3] = opening[axis]
+            result.append(side)
+            core[axis] = opening[axis]
+        if core[axis+3] > opening[axis+3]:
+            side = core.copy()
+            side[axis] = opening[axis+3]
+            result.append(side)
+            core[axis+3] = opening[axis+3]
+    return result
+
+
 def ring(x0, x1, z0, z1, *, mitred=False):
     """围合一圈，给出每段的外向和角点。四角各归一个檐面。"""
     corners = {(x1, z1): 0, (x0, z1): 1, (x0, z0): 2, (x1, z0): 3} if mitred else {}
@@ -55,6 +75,48 @@ class Frame:
                 self.put(a, y+n, c, material, "stair", turn)
                 if n:
                     self.put(a, y+n-1, c, material, "inverted", turn)
+
+    def desk(self, x, y, z, width, wood, turn=0):
+        """两端立案脚，案面可以向左右续接。起点和朝向与屋脊一致。"""
+        dx, dz = ((1, 0), (0, 1), (-1, 0), (0, -1))[turn]
+        for i in range(width):
+            cut = "trestle" if i in (0, width-1) else "counter"
+            self.put(x+dx*i, y, z+dz*i, wood, cut, turn)
+
+    def shelf(self, x, y, z, width, height, wood, turn=0):
+        """下层存物，上层放书。书脊朝向 +Z，turn 沿水平方向旋转。"""
+        dx, dz = ((1, 0), (0, 1), (-1, 0), (0, -1))[turn]
+        for i in range(width):
+            self.put(x+dx*i, y, z+dz*i, wood, "cabinet", turn)
+            for j in range(1, height):
+                self.put(x+dx*i, y+j, z+dz*i, wood, "shelf", turn)
+
+    def couch(self, x, y, z, fabric, turn=0):
+        """从榻头向外铺两格，供室内陈设使用。"""
+        dx, dz = ((0, 1), (-1, 0), (0, -1), (1, 0))[turn]
+        self.put(x, y, z, fabric, "bolster", turn)
+        self.put(x+dx, y, z+dz, fabric, "blanket", turn)
+
+    def room(self, x0, x1, z0, z1, floor, height, material, *, doors, windows=(), studs=(), shared=(),
+             clear=None, window_rows=(1, 2), window="shutter"):
+        """围一间木骨墙。门窗和共墙用实际平面位置给出，不占室内格。"""
+        for x, z, turn, corner in ring(x0, x1, z0, z1, mitred=True):
+            if (x, z) in shared:
+                continue
+            for h in range(height):
+                if corner:
+                    cut = "corner"
+                elif (x, z) in doors and h < (height-1 if clear is None else clear):
+                    continue
+                elif h == height-1:
+                    cut = "header"
+                elif (x, z) in studs:
+                    cut = "stud"
+                elif (x, z) in windows and h in window_rows:
+                    cut = window
+                else:
+                    cut = "infill"
+                self.put(x, floor+h, z, material, cut, turn)
 
     def gable(self, x, z, width, ridge, back, front, tile, turn=0, *, wood="cedar",
               supports=(), snow=(), masts=(), openings=(), bare=()):

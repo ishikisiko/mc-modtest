@@ -5,6 +5,7 @@ from functools import lru_cache
 import gzip,hashlib,json,math
 from pathlib import Path
 
+from tools.architecture_kit.drawing import subtract_box
 from .headquarters import Scene,ROOT
 from tools.lord_manors.geometry import canonical,normalize,FULL
 from . import bookcases
@@ -125,14 +126,6 @@ def carve_openings(raw,openings):
                                 q=core.copy();q[axis]=cut[axis+3];parts.append(tuple(q)+b[6:]);core[axis+3]=cut[axis+3]
                     if parts:raw[key]=parts
                     else:del raw[key]
-
-def subtract_box(b,cut):
-    if any(min(b[i+3],cut[i+3])<=max(b[i],cut[i]) for i in range(3)):return [b]
-    core=list(b);result=[]
-    for axis in range(3):
-        if core[axis]<cut[axis]:q=core.copy();q[axis+3]=cut[axis];result.append(q);core[axis]=cut[axis]
-        if core[axis+3]>cut[axis+3]:q=core.copy();q[axis]=cut[axis+3];result.append(q);core[axis+3]=cut[axis+3]
-    return result
 
 def native_tree(site):
     x,z=math.floor(site['x']-.5),math.floor(site['z']-.5);y=round(site['y']+1);h=site['height'];kind=site['kind'];out={}

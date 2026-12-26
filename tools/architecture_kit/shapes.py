@@ -56,6 +56,17 @@ def firewood():
     return tuple(parts)
 
 
+def inlaid_slope(bottom):
+    """斜肩旁的整砖，缺角处续上同宽的铜线。两面均能接上斜石。"""
+    parts = []
+    for x in (0, 4, 8, 12):
+        y = x if bottom else 16-x
+        if x:
+            parts.append(box(x, 0 if bottom else y, 0, x+4, y if bottom else 16, 16, "edge"))
+        parts.append(box(x, y if bottom else 0, 0, x+4, 16 if bottom else y, 16))
+    return tuple(parts)
+
+
 def rope_quarter(x, y, z):
     """斜拉索错开穿越 X、Z 格面的高度，每两格高度重复一节。"""
     return tuple(box(max(0, x-i-2), y+i*2, max(0, z+i-1),
@@ -64,6 +75,10 @@ def rope_quarter(x, y, z):
 
 
 BEAM = (box(0, 5, 5, 16, 11, 11),)
+PAPER_LIGHT = (
+    box(0, 0, 5, 2, 16, 12), box(14, 0, 5, 16, 16, 12),
+    box(2, 0, 7, 14, 16, 9, "paper"), box(7, 0, 6, 9, 16, 11, "back"),
+)
 BEVEL = ((16, 0, 6), (13, 6, 10), (10, 10, 13), (6, 13, 16))
 NET = (
     *(box(x, 0, 7, x+1, 16, 8) for x in (1, 6, 11, 15)),
@@ -89,6 +104,10 @@ RIDGE = (
 )
 SHAPES = {
     "beam": Shape("横梁", BEAM),
+    "frieze": Shape("贴铜枋", (
+        box(0, 0, 0, 16, 5, 16, "back"), box(0, 5, 0, 16, 10, 16, "old_copper"),
+        box(0, 10, 0, 16, 16, 16, "back"),
+    )),
     "post": Shape("立柱", upright(BEAM)),
     "through": Shape("穿枋柱", (
         box(5, 0, 5, 11, 16, 11), box(0, 5, 5, 5, 11, 11), box(11, 5, 5, 16, 11, 11),
@@ -130,6 +149,39 @@ SHAPES = {
         box(0, 0, 5, 16, 3, 11, "edge"), box(0, 13, 5, 16, 16, 11, "edge"),
         box(0, 3, 6, 16, 13, 10), box(0, 3, 5, 1, 13, 11, "back"),
     )),
+    "stud": Shape("立枋墙", (
+        box(0, 0, 3, 16, 16, 13), box(5, 0, 2, 11, 16, 14, "edge"),
+    )),
+    "infill": Shape("墙心", (box(0, 0, 3, 16, 16, 13),)),
+    "header": Shape("额枋墙", (
+        box(0, 0, 3, 16, 10, 13), box(0, 10, 2, 16, 16, 14, "edge"),
+    )),
+    "corner": Shape("抱角柱", (
+        box(3, 0, 0, 13, 16, 4), box(0, 0, 3, 4, 16, 13),
+        box(3, 0, 3, 13, 16, 13, "edge"), box(5, 0, 5, 14, 16, 14, "back"),
+    )),
+    "shutter": Shape("隔扇窗", (
+        box(0, 0, 5, 16, 2, 11, "edge"), box(0, 14, 5, 16, 16, 11, "edge"),
+        box(0, 2, 7, 16, 14, 9, "paper"),
+        *(box(x, 2, 6, x+1, 14, 10, "edge") for x in (0, 5, 10, 15)),
+    )),
+    "casement": Shape("横披窗", (
+        box(0, 0, 5, 16, 2, 11, "edge"), box(0, 14, 5, 16, 16, 11, "edge"),
+        box(0, 2, 7, 16, 14, 9, "paper"), box(0, 2, 6, 1, 14, 10, "edge"),
+    )),
+    "sash_foot": Shape("下槛窗", (
+        *PAPER_LIGHT, box(0, 0, 1, 16, 3, 15, "plinth"), box(0, 3, 3, 16, 5, 13, "edge"),
+    )),
+    "sash": Shape("竖棂窗", (*PAPER_LIGHT, box(2, 7, 6, 14, 9, 11))),
+    "sash_top": Shape("上槛窗", (
+        *PAPER_LIGHT, box(0, 12, 4, 16, 16, 13), box(2, 10, 5, 14, 12, 12, "edge"),
+    )),
+    "jade_lancet": Shape("玉窗", (
+        box(0, 0, 0, 3, 16, 16), box(13, 0, 0, 16, 16, 16),
+        box(3, 0, 6, 13, 16, 8, "reef_glass"),
+        box(3, 0, 8, 4, 16, 12, "teal_tile"), box(12, 0, 8, 13, 16, 12, "teal_tile"),
+        box(3, 0, 8, 13, 2, 14, "back"), box(7, 2, 8, 9, 16, 10, "teal_tile"),
+    )),
     "deck": Shape("承重铺板", (
         box(0, 0, 5, 16, 6, 11, "back"), box(5, 6, 0, 11, 12, 16, "back"),
         box(0, 11, 0, 16, 13, 16, "edge"), box(0, 13, 0, 16, 16, 16),
@@ -139,6 +191,18 @@ SHAPES = {
         box(0, 13, 0, 16, 16, 16),
     )),
     "half": Shape("半板", (box(0, 0, 0, 16, 8, 16),)),
+    "rake": Shape("斜肩", tuple(box(x, 0, 0, x+4, 16-x, 16) for x in (0, 4, 8, 12))),
+    "under_rake": Shape("倒斜肩", tuple(box(x, x, 0, x+4, 16, 16) for x in (0, 4, 8, 12))),
+    "rake_high": Shape("缓坡上沿", tuple(box(x, 0, 0, x+4, 16-x//2, 16) for x in (0, 4, 8, 12))),
+    "rake_low": Shape("缓坡下沿", tuple(box(x, 0, 0, x+4, 8-x//2, 16) for x in (0, 4, 8, 12))),
+    "under_high": Shape("倒坡上沿", tuple(box(x, 8+x//2, 0, x+4, 16, 16) for x in (0, 4, 8, 12))),
+    "under_low": Shape("倒坡下沿", tuple(box(x, x//2, 0, x+4, 16, 16) for x in (0, 4, 8, 12))),
+    "rake_inlay": Shape("上嵌铜线", inlaid_slope(False)),
+    "under_inlay": Shape("下嵌铜线", inlaid_slope(True)),
+    "inlay": Shape("嵌铜竖带", (
+        box(0, 0, 0, 16, 16, 14), box(0, 0, 14, 3, 16, 16), box(13, 0, 14, 16, 16, 16),
+        box(3, 0, 14, 13, 16, 16, "edge"),
+    )),
     "stair": Shape("台阶", (box(0, 0, 0, 16, 8, 16), box(0, 8, 0, 16, 16, 8))),
     "inverted": Shape("倒台阶", (box(0, 8, 0, 16, 16, 16), box(0, 0, 8, 16, 8, 16))),
     "coping": Shape("压顶", (box(1, 0, 1, 15, 5, 15), box(0, 5, 0, 16, 8, 16, "edge"))),
@@ -186,6 +250,16 @@ SHAPES = {
     "parapet": Shape("矮栏", (
         box(0, 0, 6, 16, 7, 10), box(0, 7, 5, 16, 9, 11, "edge"),
         box(3, 2, 5, 13, 6, 6, "back"), box(3, 2, 10, 13, 6, 11, "back"),
+    )),
+    "balustrade": Shape("平栏", (
+        box(0, 0, 5, 16, 3, 11), box(0, 3, 6, 16, 13, 10),
+        box(0, 13, 5, 16, 14, 11, "back"), box(0, 14, 4, 16, 16, 12, "edge"),
+    )),
+    "end_post": Shape("折角望柱", (
+        box(2, 0, 2, 14, 3, 14), box(3, 3, 3, 13, 12, 13),
+        box(2, 12, 2, 14, 14, 14, "back"), box(1, 14, 1, 15, 16, 15, "edge"),
+        box(0, 0, 6, 3, 14, 10), box(6, 0, 0, 10, 14, 3),
+        box(0, 14, 4, 1, 16, 12, "edge"), box(4, 14, 0, 12, 16, 1, "edge"),
     )),
     "bevel": Shape("削角石", tuple(box(0, 0, z, x, 16, end) for x, z, end in BEVEL)),
     "bevel_band": Shape("转角腰线", tuple(box(0, bottom, z, x, top, end, surface)
@@ -261,6 +335,46 @@ SHAPES = {
     "table": Shape("小案", (
         *(box(x, 0, z, x+2, 10, z+2, "back") for x in (2, 12) for z in (2, 12)),
         box(1, 9, 1, 15, 11, 15, "edge"), box(0, 11, 0, 16, 13, 16),
+    )),
+    "trestle": Shape("案脚", (
+        *(box(x, 0, z, x+3, 12, z+3) for x in (2, 11) for z in (2, 11)),
+        box(1, 2, 2, 15, 4, 5, "back"), box(1, 2, 11, 15, 4, 14, "back"),
+        box(0, 9, 2, 16, 12, 14, "edge"), box(0, 12, 0, 16, 15, 16),
+    )),
+    "counter": Shape("案面", (
+        box(0, 9, 2, 16, 12, 14, "edge"), box(0, 12, 0, 16, 15, 16),
+    )),
+    "cabinet": Shape("矮柜", (
+        box(0, 0, 1, 16, 2, 15, "back"), box(0, 2, 1, 16, 12, 14),
+        box(0, 12, 1, 16, 14, 15, "edge"), box(0, 14, 0, 16, 16, 16),
+        *(box(x, 3, 14, x+6, 11, 15) for x in (1, 9)),
+        box(6, 7, 15, 10, 9, 16, "brass"),
+    )),
+    "shelf": Shape("卷柜", (
+        box(0, 0, 2, 16, 16, 4, "back"),
+        *(box(a, 0, 4, a+2, 16, 15) for a in (0, 14)),
+        box(2, 0, 4, 14, 2, 15), box(2, 14, 4, 14, 16, 15),
+        box(2, 2, 5, 9, 5, 13, "indigo"), box(2, 5, 5, 9, 7, 13, "paper"),
+        box(3, 7, 5, 9, 9, 13, "linen"), box(9, 2, 5, 12, 12, 14, "paper"),
+        box(12, 2, 5, 14, 13, 13, "burgundy"), box(9, 9, 14, 12, 10, 15, "edge"),
+    )),
+    "chair": Shape("靠椅", (
+        *(box(a, 0, c, a+2, 7, c+2) for a in (2, 12) for c in (2, 11)),
+        box(1, 7, 1, 15, 9, 14), box(2, 9, 1, 14, 14, 3),
+        box(1, 14, 1, 15, 16, 4, "edge"),
+    )),
+    "bolster": Shape("榻头", (
+        box(1, 0, 2, 15, 5, 16, "back"), box(1, 0, 0, 15, 10, 2, "edge"),
+        box(1, 5, 2, 15, 8, 16), box(3, 8, 3, 13, 11, 8, "linen"),
+    )),
+    "blanket": Shape("榻尾", (
+        box(1, 0, 0, 15, 5, 15, "back"), box(1, 5, 0, 15, 8, 15),
+        box(1, 8, 2, 15, 10, 13), box(1, 8, 1, 15, 10, 3, "edge"),
+    )),
+    "snow_cap": Shape("覆雪墙瓦", (
+        box(0, 0, 0, 16, 5, 16, "back"), box(0, 5, 0, 16, 8, 16, "edge"),
+        box(0, 8, 0, 16, 11, 9), box(0, 11, 0, 16, 14, 4, "edge"),
+        box(0, 11, 4, 16, 13, 10, "snow"), box(0, 8, 10, 16, 10, 14, "snow"),
     )),
     "lamp": Shape("吊灯", (
         box(7, 11, 7, 9, 16, 9, "back"), box(4, 10, 4, 12, 12, 12, "back"), box(5, 4, 5, 11, 10, 11, "warm"),

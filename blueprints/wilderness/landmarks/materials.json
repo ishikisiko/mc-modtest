@@ -1,4 +1,5 @@
 {
+  "greenwood": "墨绿漆木",
   "soil": "野外·夯土",
   "water": "野外·清水",
   "red_soil": "野外·红夯土",
@@ -22,6 +23,8 @@
   "ash": "野外·灰土",
   "basalt": "野外·乌岩",
   "black_brick": "野外·乌砖",
+  "inkstone": "墨玉石",
+  "old_copper": "旧铜",
   "dressed": "野外·细凿石",
   "light_brick": "野外·浅石砖",
   "dark_stone": "野外·深青石",

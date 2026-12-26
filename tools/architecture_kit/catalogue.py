@@ -35,14 +35,23 @@ class Stock:
 ROOF = ("lower", "upper", "eave", "wing", "ridge", "end")
 WOOD = ("beam", "post", "foot", "joint")
 RAFTERS = ("rafter_upper", "rafter_lower")
+FURNITURE = ("trestle", "counter", "chair", "cabinet", "shelf")
+SASH = ("sash_foot", "sash", "sash_top")
+INFILL = ("infill", "stud", "header", "corner", "shutter")
 STOCK = {
     "cedar": Stock("杉木", "cedar", "wood_trim", "dark_oak",
                    (*WOOD, *RAFTERS, "through", "purlin", "lintel", "rail", "lattice", "panel", "deck",
                     "bench", "brace", "bollard"), ("foot", "post")),
     "pine": Stock("松木", "tower_pine", "wood_trim", "dark_oak",
-                  (*WOOD, *RAFTERS, "purlin", "lattice", "through", "lintel", "panel", "rail", "deck", "idol", "head")),
+                  (*WOOD, *RAFTERS, "purlin", "lattice", "through", "lintel", "panel", "rail", "deck", "idol", "head",
+                   *FURNITURE, *SASH, "frieze")),
+    "felt": Stock("毡面", "felt", "felt_edge", "tower_pine", ("bolster", "blanket")),
     "lacquer": Stock("朱漆木", "lacquer", "lacquer_trim", "dark_oak", (*WOOD, "lattice", "lintel", "panel", "rail")),
     "plaster": Stock("灰泥夹壁", "pagoda_wall", "lacquer", "lacquer_trim", ("framed",)),
+    "whitewash": Stock("松木灰墙", "winter_plaster", "tower_pine", "wood_trim", (*INFILL, "casement")),
+    "green_plaster": Stock("青木灰墙", "pagoda_wall", "greenwood", "greenwood", (*INFILL, "casement")),
+    "greenwood": Stock("墨绿漆木", "greenwood", "verdigris", "black_wood",
+                       (*FURNITURE, "rail", "foot", "joint", "deck", "post", "beam")),
     "lotus": Stock("白石", "lotus_stone", "lotus_ash", "lotus_carve",
                    ("ledge", "high_ledge", "mitre", "high_mitre", "spindle", "lotus", "slit", "niche",
                     "arch", "bevel", "soffit", "band", "crown")),
@@ -52,6 +61,9 @@ STOCK = {
     "charred": Stock("熏木", "black_wood", "black_iron", "iron", ("plank", "half", "deck")),
     "basalt": Stock("玄岩", "black_brick", "void_tile_rim", "black_iron",
                     ("ember_post", "joint", "band", "keystone", "post_light", "rock")),
+    "inkstone": Stock("墨玉石", "inkstone", "old_copper", "black_iron",
+                      ("rake", "under_rake", "inlay", "band", "balustrade", "end_post", "springer", "soffit",
+                       "rake_high", "rake_low", "under_high", "under_low", "rake_inlay", "under_inlay")),
     "iron": Stock("玄铁", "black_iron", "iron", "rust",
                   ("stay", "chain_low", "chain_high", "tie", "through", "rail")),
     "amethyst": Stock("紫晶", "crystal_mid", "crystal_face", "crystal_dark",
@@ -66,11 +78,12 @@ STOCK = {
     "salt": Stock("盐晶", "salt_crystal", "salt_rose", "salt_crust", ("cluster", "rock")),
     "dressed": Stock("凿石", "dressed", "pave_light", "pave_edge",
                      ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet", "table", "bench", "censer")),
-    "slate": Stock("青板岩", "slate", "ash_sill", "dark_stone", ("coping", "rock", "cairn", "arch", "band", "slit")),
+    "slate": Stock("青板岩", "slate", "ash_sill", "dark_stone",
+                   ("coping", "rock", "cairn", "arch", "band", "slit", "springer", "soffit", "inverted")),
     "chalk": Stock("白垩石", "chalk", "verdigris", "light_brick",
-                   ("bevel", "bevel_band", "band", "arch", "porthole", "cornice", "lantern", "stair", "rock")),
+                   ("bevel", "bevel_band", "band", "arch", "porthole", "cornice", "lantern", "stair", "rock", "jade_lancet")),
     "limestone": Stock("礁灰石", "reef_lime", "reef_lip", "verdigris",
-                       ("sill", "pane", "fanlight", "bench", "band", "post_light"),
+                       ("sill", "pane", "fanlight", "bench", "band", "post_light", "balustrade", "end_post"),
                        ("stair", "half", "post", "post_light", "rock")),
     "enamel": Stock("礁青釉", "reef_enamel", "reef_lip", "reef_lime", ("flute", "canopy")),
     "canyon": Stock("红峡岩", "canyon_stone", "wind_sill", "fired_clay",
@@ -85,7 +98,7 @@ STOCK = {
     "ink_tile": Stock("墨瓦", "ink_tile", "ink_tile_deep", "lacquer",
                       ("eave", "hip", "upper", "lower", "deck", "foot", "crown")),
     "winter_tile": Stock("冬青瓦", "winter_tile", "ink_tile_deep", "tower_pine",
-                         (*ROOF, "snow_lower", "snow_upper")),
+                         (*ROOF, "snow_lower", "snow_upper", "snow_cap")),
     "board": Stock("画板", "linen", "indigo", "cedar", tuple(PRINTS)),
     "tablet": Stock("青石刻字", "dark_stone", "pagoda_stone_cap", "slate", tuple(LETTERS)),
     "lantern": Stock("铜吊灯", "brass", "bronze_pat", "black_wood", ("lamp",)),
@@ -93,7 +106,7 @@ STOCK = {
     "stove": Stock("炭炉", "brass", "bronze_pat", "black_wood", ("stove",)),
     "rope": Stock("麻绳", "rope", "iron", "cedar", ("start", "west", "south", "finish", "tie", "stay")),
     "bronze": Stock("青铜", "bronze_pat", "iron", "cedar", ("pulley", "winch", "dial", "bird")),
-    "brass": Stock("黄铜", "brass", "bronze_pat", "dark_oak", ("crown", "spindle", "horn")),
+    "brass": Stock("黄铜", "brass", "bronze_pat", "dark_oak", ("crown", "spindle", "horn", "rake", "under_rake")),
     "linen": Stock("麻布", "linen", "rope", "cedar", ("flag", "tail", "canopy", "sail", "torn")),
     "net": Stock("渔网", "linen", "rope", "cedar", ("hanging_net", "lift_net")),
     "bamboo": Stock("竹", "wet_bamboo", "rope", "rain_wood", ("bow", "raft", "stair", "deck", "rail", "lattice", "panel")),
@@ -106,6 +119,26 @@ STOCK = {
 
 def group_id(material, wet):
     return "building_" + ("wet_" if wet else "") + material
+
+
+VARIANTS = {
+    "yuanxian:" + group_id(material, wet): (material, cuts)
+    for material, stock in STOCK.items()
+    for wet, cuts in ((False, stock.cuts), (True, stock.wet))
+    if cuts
+}
+
+
+def placed(block, properties):
+    """从已放入模板的方块读出原形和朝向。单款建材没有 shape 属性。"""
+    entry = VARIANTS.get(block)
+    if not entry:
+        return None
+    material, cuts = entry
+    index = int(properties.get("shape", 0))
+    if not 0 <= index < len(cuts):
+        raise ValueError(("建材款式越界", block, index))
+    return Piece(material, cuts[index], FACINGS.index(properties.get("facing", "north")))
 
 
 @cache
