@@ -16,7 +16,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT/'src/main/resources/data/yuanxian/sect_routes'
-sys.path.insert(0, str(ROOT/'tools'))
+sys.path[:0] = [str(ROOT), str(ROOT/'tools')]
 
 DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 AIR = 'minecraft:air'

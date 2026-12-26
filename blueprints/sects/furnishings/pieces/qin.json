@@ -1,5 +1,6 @@
 {
   "name": "琴案",
+  "finish": "elm",
   "variants": [
     {"families": ["cloud_gate", "cliff_retreat", "valley_courts", "valley_retreat", "lake_isles", "lake_retreat"], "boxes": [
       [-30, 0, -15, -22, 2, 15, "wood_z", "solid"],

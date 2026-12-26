@@ -1,5 +1,6 @@
 {
   "name": "玉璧陈列龛",
+  "finish": "elm",
   "variants": [
     {"families": ["cloud_gate", "cliff_retreat", "valley_courts", "valley_retreat", "lake_isles", "lake_retreat"], "boxes": [
       [-28, 0, -20, 28, 3, 20, "wood_x", "solid"],

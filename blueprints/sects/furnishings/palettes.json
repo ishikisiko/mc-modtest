@@ -1,4 +1,29 @@
 {
+  "bronze_work": {
+    "wood": "62382a",
+    "rail": "884d34",
+    "edge": "ba8145",
+    "solid": "352b29",
+    "light": "e2bc82",
+    "cloth": "94402d",
+    "dark": "4e2623",
+    "accent": "245855",
+    "metal": "cb974d",
+    "pottery": "92c6b7"
+  },
+  "elm": {
+    "wood": "60402e",
+    "rail": "875c3d",
+    "edge": "ba8652",
+    "solid": "352b28",
+    "light": "dbb478",
+    "cloth": "344e54",
+    "band": "ddbb78",
+    "dark": "282b31",
+    "accent": "315e59",
+    "metal": "ce9d54",
+    "pottery": "a7c5b4"
+  },
   "cloud_gate": {
     "wood": "7c3125",
     "rail": "a0492e",

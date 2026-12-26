@@ -14,6 +14,7 @@ from PIL import Image
 from province_capitals.regional.v2.common import write_json
 from sect_blueprints import joinery
 from sect_blueprints.furniture_mesh import Atlas, FACE, Piece
+from tools.architecture_kit.catalogue import FACINGS
 
 BANK_SIZE = 32
 RUG = 'sect_detail_rug'
@@ -69,6 +70,15 @@ def transform(x, z, turns):
     return ((x, z), (z, -x), (-x, -z), (-z, x))[turns]
 
 
+def state_name(ident, slot, facing=None):
+    # 第零款是注册时的默认值。因而后续图纸即使只用到这一款，也不用增设 shape 属性。
+    props = [f'facing={facing}'] if facing else []
+    if slot:
+        props.append(f'shape={slot}')
+    suffix = '[' + ','.join(props) + ']' if props else ''
+    return f'yuanxian:{ident}{suffix}'
+
+
 @dataclass
 class Arrangement:
     blocks: dict = field(default_factory=dict)
@@ -98,10 +108,13 @@ class Furnishings:
         self.palettes = json.loads((source/'palettes.json').read_bytes())
         self.titles = {RUG: '宗门织毯地板'}
         self.variants = {}
+        self.finishes = {}
         self.pieces = {}
         self.tiles = {}
         self.groups = defaultdict(list)
-        self.states = {}
+        self.facings = defaultdict(list)
+        self.slots = {}
+        self.states = set()
         self.atlas = Atlas()
         self.rugs = {}
 
@@ -110,6 +123,8 @@ class Furnishings:
             path = self.source/'pieces'/f'{key}.json'
             definition = json.loads(path.read_bytes())
             self.titles[key] = definition['name']
+            if 'finish' in definition:
+                self.finishes[key] = definition['finish']
             for variant in definition['variants']:
                 for style in variant['families']:
                     if (key, style) in self.variants:
@@ -122,31 +137,52 @@ class Furnishings:
         return self.pieces[ref]
 
     def register(self, key, boxes, light, model):
-        # 同一款的同形同色部件只注册一次。每组沿用 SectCourtContent 的 32 个状态。
+        # 一种材质的一款切面只占一个编号，方向由方块状态携带。
         tag = key, tuple(map(tuple, boxes)), light, model
-        if tag not in self.states:
+        if tag not in self.slots:
             category = RUG if key == RUG else 'sect_detail_furniture_' + key
             bank, shape = divmod(len(self.groups[key]), BANK_SIZE)
             ident = f'{category}_{bank:03d}'
             self.groups[key].append((ident, profile(boxes, light), model))
-            self.states[tag] = f'yuanxian:{ident}[shape={shape}]'
-        return self.states[tag]
+            self.slots[tag] = ident, shape
+        return self.slots[tag]
 
     def template(self, family, key, turns, scale):
-        ref = family, key, turns, scale
+        if turns not in range(4):
+            raise ValueError('陈设方向无效')
+        item = self.piece(key, family)
+        finish = self.finishes.get(key, family)
+        ref = item, finish, scale
         if ref not in self.tiles:
-            item = self.piece(key, family)
-            parts = item.tiles(scale, turns, self.palettes[family], self.atlas, self.lighting['block_light'])
+            parts = item.tiles(scale, self.palettes[finish], self.atlas, self.lighting['block_light'])
             self.tiles[ref] = [(cell, self.register(key, boxes, light, mesh))
                                for cell, boxes, light, mesh in parts]
             if not self.tiles[ref]:
                 raise ValueError('宗门家具缺少构件：' + key)
-        return self.tiles[ref]
+        # 图纸以旋转后包围盒的最小角定位：+Z 朝向转一刻后指向 +X。
+        width, _, depth = item.size(scale)
+        ox, oz = transform(width-1, depth-1, turns)
+        ox, oz = min(0, ox), min(0, oz)
+        facing = FACINGS[-turns]
+        placed = []
+        for (x, y, z), (ident, slot) in self.tiles[ref]:
+            i, k = transform(x, z, turns)
+            # 固定陈设没有物品。只声明图纸实际使用的朝向，首个方向是本组的默认值。
+            seen = self.facings[ident]
+            if facing not in seen:
+                seen.append(facing)
+            state = state_name(ident, slot, None if facing == seen[0] else facing)
+            self.states.add(state)
+            placed.append(((i-ox, y, k-oz), state))
+        return placed
 
     def rug(self, tile, substrate):
         if tile not in self.rugs:
             self.rugs[tile] = len(self.rugs)
-        return self.register(RUG, [[0, 0, 0, 16, 16, 16]], 0, (self.rugs[tile], substrate))
+        slot = self.register(RUG, [[0, 0, 0, 16, 16, 16]], 0, (self.rugs[tile], substrate))
+        state = state_name(*slot)
+        self.states.add(state)
+        return state
 
     def arrange(self, spec, family):
         name = spec['id'].split(':')[1]
@@ -204,15 +240,15 @@ class Furnishings:
         meshes = {}
         for key, entries in self.groups.items():
             for first in range(0, len(entries), BANK_SIZE):
-                members = entries[first:first+BANK_SIZE]
-                ident = members[0][0]
+                rows = entries[first:first+BANK_SIZE]
+                ident = rows[0][0]
                 names['block.yuanxian.' + ident] = self.titles[key]
-                rows = members + [members[0]]*(BANK_SIZE-len(members))
                 bank = dict(id=ident, full_cube=key == RUG, profiles=[p for _, p, _ in rows])
                 banks.append(bank)
                 if key != RUG:
                     # 细木作仍以 1/128 格网格编网。碰撞、光照和方块入口由总目录提供。
                     bank['mesh'] = base
+                    bank['facings'] = self.facings[ident]
                     meshes[ident] = [mesh for _, _, mesh in rows]
                     continue
                 bank['palette'] = {}
@@ -224,12 +260,13 @@ class Furnishings:
                                                  sides=dict(up=f'{base}/rug_{tex}', down='minecraft:block/' + bottom))
                     bank['profiles'][i] = dict(piece, boxes=[[0, 0, 0, 16, 16, 16, role]],
                                                model_path='block/sect_furniture/' + role)
-        # 模型只发给客户端。每组记录资源名，随后是 32 份带面数的局部网格。
-        stream = bytearray(struct.pack('>4sH', b'YXF1', len(meshes)))
+        # 模型只发给客户端。每组记录实际切格数，四个朝向共读一份局部网格。
+        stream = bytearray(struct.pack('>4sH', b'YXF2', len(meshes)))
         for name, cells in meshes.items():
             raw = name.encode('ascii')
             stream.extend(struct.pack('>H', len(raw)))
             stream.extend(raw)
+            stream.extend(struct.pack('>H', len(cells)))
             for mesh in cells:
                 stream.extend(struct.pack('>H', len(mesh) // FACE.size))
                 stream.extend(mesh)

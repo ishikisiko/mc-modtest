@@ -11,7 +11,7 @@ import sys
 import shutil
 
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/'tools'))
+sys.path[:0] = [str(ROOT), str(ROOT/'tools')]
 from sect_blueprints.generate import (AIR,SectModel,digest,final_tiles,source_hashes,inside_polygon,route_cells,passable)
 from buildgen.modset import load_modset
 from buildgen.nbtread import read_gzipped_nbt,state_string

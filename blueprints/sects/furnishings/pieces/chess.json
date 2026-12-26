@@ -1,5 +1,6 @@
 {
   "name": "棋几",
+  "finish": "elm",
   "variants": [
     {"families": ["cloud_gate", "cliff_retreat", "valley_courts", "valley_retreat", "lake_isles", "lake_retreat"], "boxes": [
       [-34, 0, -22, -30, 16, -18, "wood_y", "wood"],

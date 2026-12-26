@@ -40,7 +40,15 @@ public final class ManorCatalog {
     private static final class Holder {static final ManorCatalog DATA=load();}
     public static ManorCatalog get(){return Holder.DATA;}
     public Manor manor(String city){return manors.stream().filter(m->m.city().equals(city)).findFirst().orElseThrow(()->new IllegalArgumentException("未知府邸："+city));}
-    static int turn(Direction facing){return switch(facing){case NORTH->0;case EAST->1;case SOUTH->2;case WEST->3;default->throw new IllegalArgumentException("需要水平朝向");};}
+    public static int turn(Direction facing) {
+        return switch (facing) {
+            case NORTH -> 0;
+            case EAST -> 1;
+            case SOUTH -> 2;
+            case WEST -> 3;
+            default -> throw new IllegalArgumentException("需要水平朝向");
+        };
+    }
     private static ManorCatalog load() {
         var catalog = ArchitectureCatalog.get();
         var root = catalog.family("lord_manors");

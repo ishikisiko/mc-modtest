@@ -1,17 +1,23 @@
 package com.example.yuanxian.sect;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.example.yuanxian.manor.ArchitectureCatalog;
+import com.example.yuanxian.manor.ShapeGroup;
 import com.google.gson.*;
 import java.io.*;
 import java.util.*;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -88,6 +94,47 @@ class SectCompoundRealizationTest {
             assertTrue(materials.size()>8);
             for(var state:materials)if(state.startsWith("minecraft:"))ASSETS.material(state);
         }
+    }
+    @Test void actualCarvingsParseIncludingDefaultAndSparseOrientations() throws Exception {
+        var catalog = ArchitectureCatalog.get();
+        var registry = (MappedRegistry<Block>) BuiltInRegistries.BLOCK;
+        var expected = new HashSet<String>();
+        synchronized (registry) {
+            registry.unfreeze();
+            try {
+                for (var entry : catalog.family("sect").getAsJsonArray("banks")) {
+                    var bank = entry.getAsJsonObject();
+                    String id = bank.get("id").getAsString();
+                    expected.add(id);
+                    var key = ResourceLocation.fromNamespaceAndPath("yuanxian", id);
+                    if (!registry.containsKey(key)) Registry.register(registry, key, SectCourtContent.carving(catalog, bank));
+                }
+            } finally {
+                registry.freeze();
+            }
+        }
+        var materials = new HashSet<String>();
+        for (var form : SectBlueprint.all()) {
+            for (int z = 0; z < form.depth; z++) for (int x = 0; x < form.width; x++)
+                form.terrain.forms().visit(x, z, false, (bottom, end, state) -> {
+                    if (state.startsWith("yuanxian:sect_detail_")) materials.add(state);
+                });
+        }
+        for (String text : materials) {
+            var state = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(
+                    registry.asLookup(), text, false).blockState();
+            String id = registry.getKey(state.getBlock()).getPath();
+            expected.remove(id);
+            var directions = catalog.facings(id);
+            var profiles = catalog.profiles(id);
+            assertEquals(profiles.size() * directions.size(), state.getBlock().getStateDefinition().getPossibleStates().size(), id);
+            var side = directions.stream().filter(d -> text.contains("facing=" + d.getSerializedName()))
+                    .findFirst().orElse(directions.getFirst());
+            int slot = text.contains("shape=") ? Integer.parseInt(text.substring(text.indexOf("shape=") + 6, text.length()-1)) : 0;
+            assertEquals(slot, ShapeGroup.shape(state), text);
+            assertSame(profiles.get(slot).shape(0, side), state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), text);
+        }
+        assertTrue(expected.isEmpty(), "没有用于施工的注册组：" + expected);
     }
     @Test void unalignedChunkClipsMatchTheSameWholeRegionAndAreOrderIndependent(){
         BlockPos base=new BlockPos(-173,60,41);

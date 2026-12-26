@@ -51,12 +51,19 @@ class SectColumnProfilesTest {
             var bank = entry.getAsJsonObject();
             var shapes = bank.getAsJsonArray("profiles");
             String id = bank.get("id").getAsString();
+            var sides = ArchitectureCatalog.get().facings(id);
             for (int shape = 0; shape < shapes.size(); shape++) {
-                String state = "yuanxian:" + id + "[shape=" + shape + "]";
-                if (id.startsWith("sect_detail_furniture_")) result.furniture.add(state);
-                else if (id.startsWith("sect_detail_rug_")) result.rugs.add(state);
-                else if (shapes.get(shape).getAsJsonObject().get("light").getAsInt() > 0)
-                    result.lamps.add(state);
+                for (var side : sides) {
+                    var properties = new ArrayList<String>();
+                    if (side != sides.getFirst()) properties.add("facing=" + side.getSerializedName());
+                    if (shape > 0) properties.add("shape=" + shape);
+                    String state = "yuanxian:" + id;
+                    if (!properties.isEmpty()) state += "[" + String.join(",", properties) + "]";
+                    if (bank.has("mesh")) result.furniture.add(state);
+                    else if (id.startsWith("sect_detail_rug_")) result.rugs.add(state);
+                    else if (shapes.get(shape).getAsJsonObject().get("light").getAsInt() > 0)
+                        result.lamps.add(state);
+                }
             }
         }
         return result;

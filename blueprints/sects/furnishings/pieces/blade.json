@@ -1,5 +1,6 @@
 {
   "name": "剑匣架",
+  "finish": "elm",
   "variants": [
     {"families": ["cloud_gate", "valley_retreat"], "boxes": [
       [-22, 0, -11, -14, 2, 11, "wood_z", "solid"],

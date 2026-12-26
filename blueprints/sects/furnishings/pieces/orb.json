@@ -1,5 +1,6 @@
 {
   "name": "观星浑仪",
+  "finish": "bronze_work",
   "variants": [
     {"families": ["cloud_gate", "cliff_retreat", "valley_courts", "valley_retreat", "lake_isles", "lake_retreat"], "boxes": [
       [-36, 0, -31, 36, 3, 31, "wood_x", "solid"],

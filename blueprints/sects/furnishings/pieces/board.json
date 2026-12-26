@@ -1,5 +1,6 @@
 {
   "name": "宗务木牍架",
+  "finish": "elm",
   "variants": [
     {"families": ["cloud_gate", "cliff_retreat", "valley_courts", "valley_retreat", "lake_isles", "lake_retreat"], "boxes": [
       [-40, 0, -13, -28, 2, 13, "wood_z", "solid"],

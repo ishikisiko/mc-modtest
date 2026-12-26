@@ -1,5 +1,6 @@
 {
   "name": "盥洗架",
+  "finish": "elm",
   "variants": [
     {"families": ["cloud_gate", "valley_retreat"], "boxes": [
       [-14, 0, -12, -10, 20, -8, "wood_y", "wood"],

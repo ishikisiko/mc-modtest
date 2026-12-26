@@ -43,17 +43,6 @@ def surfaces(voxels):
                 yield low[-axis:] + low[:-axis] + high[-axis:] + high[:-axis] + [side, paint - 1]
 
 
-def rotate(boxes, size, turns):
-    """正面朝 +Z，转一刻后朝 +X。全部格共用同一个旋转中心。"""
-    for _ in range(turns):
-        boxes[:, [0, 2, 3, 5]] = np.column_stack((
-            boxes[:, 2], size[0] - boxes[:, 3], boxes[:, 5], size[0] - boxes[:, 0]))
-        if boxes.shape[1] == 8:
-            boxes[:, 6] = np.take([5, 4, 2, 3, 0, 1], boxes[:, 6])
-        size = size[2], size[1], size[0]
-    return boxes
-
-
 def split_volumes(boxes):
     by_cell = defaultdict(list)
     for x, y, z, X, Y, Z in boxes.tolist():
@@ -118,21 +107,24 @@ class Piece:
             voxels[x:X, y:Y, z:Z] = paint
         self.faces = np.array(list(surfaces(voxels)), dtype=np.int32)
 
-    def tiles(self, scale, turns, palette, atlas, light_level):
-        if not 0.5 <= scale <= 3 or turns not in range(4):
-            raise ValueError('家具缩放或方向无效')
-        size = tuple(UNIT * ceil(n * scale / 32 - 1e-7) for n in self.span)
-        margin = (np.array(size) - self.span * (scale * 4)) / 2
+    def size(self, scale):
+        if not 0.5 <= scale <= 3:
+            raise ValueError('家具缩放无效')
+        return tuple(ceil(n * scale / 32 - 1e-7) for n in self.span)
+
+    def tiles(self, scale, palette, atlas, light_level):
+        """以稿件本身的方向切格。木纹、顶点和碰撞使用同一局部坐标。"""
+        margin = (np.array(self.size(scale)) * UNIT - self.span * (scale * 4)) / 2
         margin[1] = 0
 
         def fit(raw):
             parts = raw.copy()
             parts[:, :6] = np.rint(parts[:, :6] * (scale * 4) + np.tile(margin, 2))
-            return rotate(parts, size, turns)
+            return parts
 
         bodies = split_volumes(fit(self.boxes))
-        pigments = [atlas.paint(kind, color[1:] if color.startswith('#') else palette[color],
-                                turns, axis) for axis in range(3) for kind, color in self.paints]
+        pigments = [atlas.paint(kind, color[1:] if color.startswith('#') else palette[color], axis)
+                    for axis in range(3) for kind, color in self.paints]
         cells = defaultdict(bytearray)
         lamps = set()
         for x, y, z, X, Y, Z, side, material in fit(self.faces).tolist():
@@ -197,11 +189,9 @@ class Atlas:
     def __init__(self):
         self.colors = {}
 
-    def paint(self, kind, color, turns, axis):
+    def paint(self, kind, color, axis):
         if kind in WOOD:
             along = WOOD.index(kind)
-            if turns % 2:
-                along = 2 - along
             kind = ('end', 'grain_u', 'grain_v')[(along - axis) % 3]
         index = self.colors.setdefault((kind, color), len(self.colors))
         if index >= 1024:

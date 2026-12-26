@@ -1,5 +1,6 @@
 {
   "name": "捣药案",
+  "finish": "elm",
   "variants": [
     {"families": ["cloud_gate", "valley_retreat"], "boxes": [
       [-40, 0, -17, -36, 26, -13, "wood_y", "wood"],

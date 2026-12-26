@@ -1,5 +1,6 @@
 {
   "name": "礼器长案",
+  "finish": "bronze_work",
   "variants": [
     {"families": ["cloud_gate", "valley_retreat"], "boxes": [
       [-50, 0, -15, -46, 30, -11, "wood_y", "wood"],

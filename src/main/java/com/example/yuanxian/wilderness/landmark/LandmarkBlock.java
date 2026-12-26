@@ -1,6 +1,6 @@
 package com.example.yuanxian.wilderness.landmark;
 
-import com.example.yuanxian.manor.ArchitecturalComponent;
+import com.example.yuanxian.manor.ShapeGroup;
 import com.example.yuanxian.qianji.QianjiCatalog;
 import com.example.yuanxian.qianji.QianjiComponentBlock;
 import com.mojang.serialization.MapCodec;
@@ -33,12 +33,7 @@ abstract class LandmarkBlock extends QianjiComponentBlock {
 
     static LandmarkBlock create(QianjiCatalog.Bank bank, List<SoundType> sounds, Properties properties, boolean wet) {
         // Block 的构造器会立即建立状态表。此时子类字段尚未赋值，属性必须在调用 super 之前确定。
-        int count = bank.profiles().size();
-        IntegerProperty variant = switch (count) {
-            case 1 -> null;
-            case 32 -> SHAPE;
-            default -> IntegerProperty.create("shape", 0, count - 1);
-        };
+        IntegerProperty variant = ShapeGroup.property(bank.profiles().size());
         if (wet) {
             return new Waterside(bank, sounds, properties) {
                 @Override public IntegerProperty shapeProperty() { return variant; }
@@ -91,6 +86,6 @@ abstract class LandmarkBlock extends QianjiComponentBlock {
     @Override
     @SuppressWarnings("deprecation")
     protected SoundType getSoundType(BlockState state) {
-        return sounds.get(ArchitecturalComponent.shape(state));
+        return sounds.get(ShapeGroup.shape(state));
     }
 }

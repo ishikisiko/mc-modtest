@@ -102,6 +102,7 @@ public final class ArchitectureCatalog {
     private final Map<String, List<ManorCatalog.Profile>> banks = new HashMap<>();
     private final Set<String> fixed = new java.util.HashSet<>();
     private final Map<String, String> meshes = new HashMap<>();
+    private final Map<String, List<Direction>> meshFacings = new HashMap<>();
     private final List<ResourceLocation> textures;
     private final List<ResourceLocation> bookTextures;
 
@@ -135,14 +136,25 @@ public final class ArchitectureCatalog {
                 String id = group.get("id").getAsString();
                 if (!id.matches("[a-z0-9_]+")) throw new IllegalArgumentException("无效的建筑构件组名");
                 if (entry.getKey().equals("sect")) fixed.add(id);
-                if (group.has("mesh")) meshes.put(id, ResourceLocation.parse(group.get("mesh").getAsString()).toString());
+                if (group.has("mesh")) {
+                    meshes.put(id, ResourceLocation.parse(group.get("mesh").getAsString()).toString());
+                    var directions = new ArrayList<Direction>();
+                    for (var value : group.getAsJsonArray("facings")) {
+                        Direction side = Direction.byName(value.getAsString());
+                        if (side == null || !side.getAxis().isHorizontal() || directions.contains(side))
+                            throw new IllegalArgumentException("陈设方向无效：" + id);
+                        directions.add(side);
+                    }
+                    if (directions.isEmpty()) throw new IllegalArgumentException("陈设缺方向：" + id);
+                    meshFacings.put(id, List.copyOf(directions));
+                }
                 var profiles = new ArrayList<ManorCatalog.Profile>();
                 for (var row : group.getAsJsonArray("profiles"))
                     profiles.add(profile(row.getAsJsonObject(), volumes, models, meshes.containsKey(id)));
                 boolean kit = entry.getKey().equals("wayside");
                 if (kit != group.has("cuts") || kit && group.getAsJsonArray("cuts").size() != profiles.size())
                     throw new IllegalArgumentException("建材款式与造型不符：" + id);
-                if (profiles.isEmpty() || profiles.size() > 32 || !kit && profiles.size() != 32
+                if (profiles.isEmpty() || profiles.size() > 32 || !kit && !fixed.contains(id) && profiles.size() != 32
                         || banks.putIfAbsent(id, List.copyOf(profiles)) != null)
                     throw new IllegalArgumentException("重复的构件组或形状不齐：" + id);
             }
@@ -189,6 +201,7 @@ public final class ArchitectureCatalog {
     public List<ResourceLocation> bookTextures() { return bookTextures; }
     public boolean fixed(String id) { return fixed.contains(id); }
     public String mesh(String id) { return meshes.get(id); }
+    public List<Direction> facings(String id) { return meshFacings.getOrDefault(id, List.of(Direction.NORTH)); }
     public Set<String> ids() { return java.util.Collections.unmodifiableSet(banks.keySet()); }
     public List<ManorCatalog.Profile> profiles(String id) { return Objects.requireNonNull(banks.get(id), id); }
     public JsonObject family(String name) { return Objects.requireNonNull(families.getAsJsonObject(name), name); }

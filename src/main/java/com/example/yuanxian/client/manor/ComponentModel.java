@@ -1,6 +1,6 @@
 package com.example.yuanxian.client.manor;
 
-import com.example.yuanxian.manor.ArchitecturalComponent;
+import com.example.yuanxian.manor.ShapeGroup;
 import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.manor.ManorCatalog;
 import com.example.yuanxian.manor.ManorComponentBlock;
@@ -67,7 +67,7 @@ final class ComponentModel extends BakedModelWrapper<BakedModel> {
     @Override public ItemOverrides getOverrides() { return items; }
 
     BakedModel forState(BlockState state) {
-        int shape = ArchitecturalComponent.shape(state);
+        int shape = ShapeGroup.shape(state);
         if (choices[shape].length == 1) return choices[shape][0];
         int turn = switch (state.getValue(ManorComponentBlock.FACING)) {
             case NORTH -> 0;

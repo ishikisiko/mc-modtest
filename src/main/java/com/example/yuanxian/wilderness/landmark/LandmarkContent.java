@@ -1,6 +1,7 @@
 package com.example.yuanxian.wilderness.landmark;
 
 import com.example.yuanxian.manor.ArchitecturalComponent;
+import com.example.yuanxian.manor.ShapeGroup;
 import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.manor.ManorPresentation;
 import com.example.yuanxian.qianji.QianjiCatalog;
@@ -58,7 +59,7 @@ public final class LandmarkContent {
             var block = BLOCKS.register(id, () -> {
                 // 细栏杆、薄墙也要挡住水流，并能承托告示牌和拉杆。碰撞仍取建材原形。
                 var properties = BlockBehaviour.Properties.of().strength(strength, resistance).forceSolidOn()
-                        .lightLevel(state -> bank.lights().get(ArchitecturalComponent.shape(state)));
+                        .lightLevel(state -> bank.lights().get(ShapeGroup.shape(state)));
                 return LandmarkBlock.create(bank, List.copyOf(sounds), properties, waterside);
             });
             var names = new ArrayList<String>();

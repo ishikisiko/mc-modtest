@@ -11,7 +11,7 @@ from lord_manors.generate import model
 from lord_manors.surfaces import layer
 from province_capitals.regional.v2.common import write_json
 from language_assets import language_text, load_language
-from sect_blueprints.furnishings import BANK_SIZE, Furnishings
+from sect_blueprints.furnishings import BANK_SIZE, Furnishings, state_name
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,15 +55,12 @@ class CourtAssets:
                 bank['palette'][key] = dict(texture=spec['side'], sides=sides,
                                             layer=layer(dict(spec, role=key)), light=spec.get('face_light', 0))
         slot = len(bank['profiles'])
-        state = f"yuanxian:{bank['id']}[shape={slot}]"
+        state = state_name(bank['id'], slot)
         bank['profiles'].append(physics(boxes, self.materials))
         self._states[original] = state
         return state
 
     def finish(self, assets):
-        for bank in self.banks:
-            profiles = bank['profiles']
-            profiles.extend([profiles[0]] * (BANK_SIZE - len(profiles)))
         self.furnishings.export(assets, self.banks, self.names)
 
 

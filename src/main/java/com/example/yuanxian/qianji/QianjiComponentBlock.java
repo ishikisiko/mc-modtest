@@ -35,10 +35,10 @@ public class QianjiComponentBlock extends Block implements ArchitecturalComponen
         if (key != null) builder.add(key);
     }
     @Override public ManorCatalog.Profile profile(BlockState state) {
-        return bank.profile(ArchitecturalComponent.shape(state));
+        return bank.profile(ShapeGroup.shape(state));
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int index = ArchitecturalComponent.shape(state);
+        int index = ShapeGroup.shape(state);
         var books = bank.bookcases().get(index);
         return books == null ? bank.profile(index).shape(0, state.getValue(FACING)) : books.shape(state.getValue(FACING), pos);
     }

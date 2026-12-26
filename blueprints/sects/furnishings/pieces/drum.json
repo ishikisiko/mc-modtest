@@ -1,5 +1,6 @@
 {
   "name": "悬鼓架",
+  "finish": "bronze_work",
   "variants": [
     {"families": ["cloud_gate", "cliff_retreat", "valley_courts", "valley_retreat", "lake_isles", "lake_retreat"], "boxes": [
       [-34, 0, -18, -22, 4, 18, "wood_z", "solid"],
