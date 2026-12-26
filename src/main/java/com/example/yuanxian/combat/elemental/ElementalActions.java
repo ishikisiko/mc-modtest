@@ -74,13 +74,14 @@ public final class ElementalActions {
     private static Cast beginGrown(LivingEntity p, CombatSession session, ElementalSpell spell, boolean paid,
                                    boolean fullPowerAtStart, TechniqueCombatGrowth growth, ElementalCombos.Step hand) {
         Vec3 eye=p.getEyePosition(),look=p.getLookAngle();
-        Entity target=spell.shape().equals("self")?null:CombatCaster.level(p).getEntities(p,p.getBoundingBox().inflate(spell.range()),
+        boolean fixed = p instanceof com.example.yuanxian.entity.npc.NpcEntity npc && npc.tactics().fixedAirAim();
+        Entity target=fixed || spell.shape().equals("self")?null:CombatCaster.level(p).getEntities(p,p.getBoundingBox().inflate(spell.range()),
                 e->CombatHitResolver.legalTarget(p,e,session)).stream()
                 .filter(e->LockedSwordTargets.within(p,e,spell.range())&&LockedSwordTargets.visible(p,e)
                         && e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look)>=Math.cos(Math.toRadians(spell.arc()/2)))
                 .min(Comparator.<Entity>comparingDouble(e->-e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look))
                         .thenComparingDouble(e->e.distanceToSqr(p)).thenComparingInt(Entity::getId)).orElse(null);
-        if (!spell.shape().equals("self")) {
+        if (!fixed && !spell.shape().equals("self")) {
             Entity locked = CombatTargetLock.preferred(p, session, spell.shape().equals("cone")
                     ? spell.footprintRadius() : spell.range());
             if (CombatTargetLock.hasSelection(p)) target = locked;

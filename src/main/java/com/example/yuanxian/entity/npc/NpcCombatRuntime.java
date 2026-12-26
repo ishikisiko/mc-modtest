@@ -53,6 +53,8 @@ public final class NpcCombatRuntime {
         if (epoch < 0) return false;
         npc.combatEpoch = epoch;
         var profile = sim.combatProfile(person.id()).orElseThrow();
+        NpcSkillRuntime.restoreCooldowns(npc, profile.cooldowns());
+        npc.tactics().restoreLanding(profile.landingDelay());
         // 装备已按人物当前境界投影。战斗快照中的旧武器不能覆盖这次配发的兵器。
         npc.setHealth((float) Math.min(npc.getMaxHealth(), profile.health()));
         npc.combatLastAttacker = profile.lastAttacker();
@@ -193,6 +195,7 @@ public final class NpcCombatRuntime {
     }
 
     public static void disengage(NpcEntity npc) {
+        npc.tactics().cancel();
         com.example.yuanxian.combat.runtime.CombatDodgeService.clear(npc.getUUID());
         CombatSessionManager.interruptNpc(npc, CombatStopReason.DISALLOWED, true);
         npc.setTarget(null); npc.getNavigation().stop();
@@ -213,10 +216,14 @@ public final class NpcCombatRuntime {
             double health = Math.clamp(npc.getHealth(), 0, npc.getMaxHealth());
             String equipment = weapon(npc);
             long recovery = CombatSessionManager.recoveryUntil(npc);
+            var cooldowns = NpcSkillRuntime.activeCooldowns(npc);
+            int landingDelay = npc.tactics().landingDelay();
             if (health == old.health() && npc.getMaxHealth() == old.maximumHealth() && equipment.equals(old.weapon())
+                    && cooldowns.equals(old.cooldowns()) && landingDelay == old.landingDelay()
                     && recovery == old.recoveryUntil() && body.equals(old.body()) && old.lastAttacker().equals(npc.combatLastAttacker) && old.lastDamageTick() == npc.combatLastDamageTick) return;
             if (sim.checkpointCombat(npc.ledgerPersonId(), npc.combatEpoch, new NpcCombatProfile(health,
-                    npc.getMaxHealth(), equipment, recovery, Math.incrementExact(old.revision()), npc.combatLastAttacker, npc.combatLastDamageTick, body))) dirty(npc);
+                    npc.getMaxHealth(), equipment, recovery, Math.incrementExact(old.revision()), npc.combatLastAttacker,
+                    npc.combatLastDamageTick, body, cooldowns, landingDelay))) dirty(npc);
         });
     }
 
@@ -249,6 +256,7 @@ public final class NpcCombatRuntime {
 
     public static void leaving(NpcEntity npc) {
         if (npc.level().isClientSide()) return;
+        npc.tactics().cancel();
         if(managed(npc)) {
             com.example.yuanxian.cultivation.fate.SwordHeartRuntime.forget(npc);
             com.example.yuanxian.cultivation.fate.SwordObsessionRuntime.forget(npc);

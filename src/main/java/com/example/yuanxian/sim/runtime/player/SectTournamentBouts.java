@@ -81,6 +81,11 @@ final class SectTournamentBouts {
     static int count() { return COURTS.size(); }
     static boolean fighting(Entity entity) { return FIGHTERS.containsKey(entity.getUUID()); }
 
+    static boolean insideCourt(Entity entity, net.minecraft.world.phys.Vec3 feet) {
+        Bout bout = FIGHTERS.get(entity.getUUID());
+        return bout == null || bout.court.level() == entity.level() && bout.court.ring().contains(feet);
+    }
+
     static Boolean permission(LivingEntity actor, Entity target) {
         if (actor.level().isClientSide()) return null;
         Bout from = FIGHTERS.get(actor.getUUID());

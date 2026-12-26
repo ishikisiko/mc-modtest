@@ -2,6 +2,8 @@ package com.example.yuanxian.combat.runtime;
 
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.BasicCombat;
+import com.example.yuanxian.combat.definition.CombatStyleDefinition;
+import com.example.yuanxian.combat.definition.FinisherStep;
 import com.example.yuanxian.combat.definition.HitboxDefinition;
 import com.example.yuanxian.combat.definition.HitboxSample;
 import java.util.ArrayList;
@@ -14,6 +16,38 @@ import org.joml.Vector3f;
 /** 普攻的外放沿原来的剑路、枪线或拳路向外延伸，和兵器本体共用命中记录。 */
 public final class BasicCombatGeometry {
     private BasicCombatGeometry() {}
+
+    /** Exact same geometry for planning, damage and the projected trail. */
+    public record Shape(HitboxDefinition core, HitboxDefinition outer, boolean retreat, boolean held) {}
+
+    public static Shape shape(CombatStyleDefinition style, BasicCombat.Tier tier, int index, FinisherStep step) {
+        var move = style.move(index);
+        var weapon = BasicCombat.weapon(style);
+        boolean retreat = weapon != null && step == FinisherStep.RETREAT;
+        boolean held = !BasicCombat.projected(style);
+        var core = retreat && held ? retreat(move, weapon.retreat())
+                : scale(move.hitbox(), scaleFor(style, move, tier, step));
+        HitboxDefinition outer = null;
+        if (weapon != null && tier == BasicCombat.Tier.GOLDEN) {
+            double inner = retreat && held ? weapon.retreat().reach() : move.range();
+            outer = extend(move, core, weapon.reach(move, index, tier), inner);
+        }
+        return new Shape(core, outer, retreat, held);
+    }
+
+    public static double scaleFor(CombatStyleDefinition style, AttackMoveDefinition move,
+                                  BasicCombat.Tier tier, FinisherStep step) {
+        if (!BasicCombat.projected(style)) return 1;
+        var weapon = BasicCombat.weapon(style);
+        double scale = step == FinisherStep.RETREAT ? weapon.immortalRetreatRange() / move.range() : 1;
+        return tier == BasicCombat.Tier.TRANSFORMATION ? scale * weapon.transformationRange() : scale;
+    }
+
+    public static float pitch(CombatStyleDefinition style, AttackMoveDefinition move, Vec3 direction, boolean locked) {
+        boolean tilted = locked || BasicCombat.projected(style) || CombatTargetingRules.phase(move.id(), 0).tilted()
+                || CombatTargetingRules.phase(move.id(), 1).tilted();
+        return tilted ? Math.clamp(CombatAim.pitch(direction), -45, 45) : 0;
+    }
 
     public static HitboxDefinition extend(AttackMoveDefinition move, HitboxDefinition core, double reach, double innerReach) {
         double scale = reach / innerReach;

@@ -37,9 +37,12 @@ public final class RidgeReaverEntity extends NpcEntity implements net.minecraft.
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         var rules = ExpeditionRules.get();
-        boolean ready = getTarget() != null && !CombatSessionManager.hasAction(this)
+        boolean ready = getTarget() != null && !CombatSessionManager.hasAction(this) && !tactics().committed()
+                && !com.example.yuanxian.wilderness.dungeon.DungeonRuntime.scriptedBoss(this)
+                && !com.example.yuanxian.combat.runtime.CombatDodgeService.isDodging(this)
                 && !com.example.yuanxian.combat.runtime.CombatReactionService.isStaggered(this)
                 && tickCount % rules.ticks("guard_cycle") < rules.ticks("guard_ticks");
+        if (guarding() && !ready) tactics().guardEnded();
         guard(ready,1-rules.number("guard_fraction"));
     }
     @Override public boolean hurt(DamageSource source, float amount) {

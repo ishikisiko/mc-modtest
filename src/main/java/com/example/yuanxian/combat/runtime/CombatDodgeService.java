@@ -180,6 +180,8 @@ public final class CombatDodgeService {
                 : grounded ? CombatStepService.supportedGroundDistance(actor, forward, requestedDistance, SUPPORT_DEPTH)
                 : CombatStepService.safeAirDistance(actor, forward, requestedDistance);
         if (sky && distance <= 0) return reject(actor, now, Rejection.BLOCKED);
+        if (actor instanceof NpcEntity npc && !npc.tactics().dodgeFits(forward, distance, grounded))
+            return reject(actor, now, Rejection.BLOCKED);
         var origin = actor.position();
         var shadow = actor.getBoundingBox();
         if (!grounded) {
@@ -202,7 +204,10 @@ public final class CombatDodgeService {
             if (actor instanceof ServerPlayer player) ArmorSetCombat.groundDodge(player, direction, origin);
         }
         if (actor instanceof ServerPlayer player) QuickUseRuntime.interrupt(player);
-        if (actor instanceof NpcEntity npc) npc.getNavigation().stop();
+        if (actor instanceof NpcEntity npc) {
+            npc.getNavigation().stop();
+            npc.tactics().dodged(direction);
+        }
         actor.hurtMarked = true;
         actor.setSprinting(false);
         int protection = movement.invulnerableTicks();
@@ -467,6 +472,12 @@ public final class CombatDodgeService {
         if (id == null || !profile.learnedTechniques().containsKey(id)) return Optional.empty();
         return chooseTechnique(List.of(id), key ->
                 ModCultivationRegistries.technique(actor.registryAccess(), key).filter(t -> CombatCaster.eligible(actor, profile, t)));
+    }
+
+    public static double plannedDistance(NpcEntity actor, Choice choice) {
+        return CombatSessionManager.dodgeTiming(actor) == DodgeTiming.PAUSE
+                ? DefenseRules.get().combatDistance()
+                : TechniqueCombatGrowth.of(actor, choice.id()).dodge(choice.movement()).dashDistance();
     }
 
     public static long cooldownRemaining(ServerPlayer player) {

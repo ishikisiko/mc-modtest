@@ -29,10 +29,18 @@ public record EvilCultivatorRules(Attributes attributes,
             @SerializedName("manual_chance") double manualChance,
             @SerializedName("grade_weights") List<Integer> gradeWeights,
             @SerializedName("learned_max_grade") int learnedMaxGrade,
+            @SerializedName("active_counts") List<Integer> activeCounts,
+            @SerializedName("active_grades") List<Integer> activeGrades,
             @SerializedName("starting_mastery") long startingMastery) {
         public Tier {
             spiritStones = List.copyOf(spiritStones);
             gradeWeights = List.copyOf(gradeWeights);
+            activeCounts = List.copyOf(activeCounts);
+            activeGrades = List.copyOf(activeGrades);
+            if (activeCounts.size() != 5 || activeGrades.size() != 5
+                    || activeCounts.stream().anyMatch(i -> i < 1 || i > 3)
+                    || activeGrades.stream().anyMatch(i -> i < 1 || i > 4))
+                throw new IllegalArgumentException("无效的邪修境界配招");
             if (spiritStones.size() != 2 || spiritStones.getFirst() < 1
                     || spiritStones.getLast() < spiritStones.getFirst() || spiritStones.getLast() > 64
                     || !probability(manualChance) || gradeWeights.size() != 4

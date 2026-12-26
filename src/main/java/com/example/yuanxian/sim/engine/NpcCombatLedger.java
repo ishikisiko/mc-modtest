@@ -63,7 +63,8 @@ public final class NpcCombatLedger {
         double health = Math.max(Math.min(1, old.maximumHealth()), old.maximumHealth() * (1 - p.injury / 100.0));
         if (Math.abs(health - old.health()) < 0.000001) return;
         ctx.state.combat.profiles.put(p.id, new NpcCombatProfile(health, old.maximumHealth(),
-                old.weapon(), old.recoveryUntil(), Math.incrementExact(old.revision()), old.lastAttacker(), old.lastDamageTick(), old.body()));
+                old.weapon(), old.recoveryUntil(), Math.incrementExact(old.revision()), old.lastAttacker(), old.lastDamageTick(),
+                old.body(), old.cooldowns(), old.landingDelay()));
     }
 
     static void resetShatteredBody(SimContext ctx, Person person) {
@@ -73,7 +74,8 @@ public final class NpcCombatLedger {
         if (old != null) {
             double health = Math.max(Math.min(1, old.maximumHealth()), old.maximumHealth() * (1 - person.injury / 100.0));
             ctx.state.combat.profiles.put(person.id, new NpcCombatProfile(health, old.maximumHealth(),
-                    old.weapon(), old.recoveryUntil(), Math.incrementExact(old.revision()), "", 0, null));
+                    old.weapon(), old.recoveryUntil(), Math.incrementExact(old.revision()), "", 0, null,
+                    old.cooldowns(), old.landingDelay()));
         }
     }
 

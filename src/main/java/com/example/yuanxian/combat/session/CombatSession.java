@@ -41,6 +41,17 @@ public final class CombatSession {
     private BasicCombat.Tier basicTier = BasicCombat.Tier.BASIC;
     private FinisherStep finisherStep = FinisherStep.NONE;
     private FinisherStep bufferedStep = FinisherStep.NONE;
+    private java.util.UUID npcBufferedTarget;
+
+    void npcBufferedTarget(java.util.UUID target) { npcBufferedTarget = target; }
+    java.util.UUID npcBufferedTarget() { return npcBufferedTarget; }
+    FinisherStep bufferedStep() { return bufferedStep; }
+
+    void discardNpcBuffer() {
+        npcBufferedTarget = null;
+        bufferedIntent = false;
+        bufferedStep = FinisherStep.NONE;
+    }
 
     void basicTier(BasicCombat.Tier tier) { basicTier = tier; }
     public BasicCombat.Tier basicTier() { return basicTier; }
@@ -456,6 +467,7 @@ public final class CombatSession {
 
     private void clearAction() {
         currentMoveIndex = -1;
+        npcBufferedTarget = null;
         externalMove = null;
         paidArt = false;
         heartContact = null;

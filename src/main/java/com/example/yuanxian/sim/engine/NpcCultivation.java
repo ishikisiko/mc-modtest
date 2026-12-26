@@ -72,7 +72,8 @@ public final class NpcCultivation {
                 CultivationStatsRules.bundled().maximumHealth());
         if (maximum != old.maximumHealth()) ctx.state.combat.profiles.put(p.id,
                 new NpcCombatProfile(Math.min(old.health(), maximum), maximum, old.weapon(), old.recoveryUntil(),
-                        Math.incrementExact(old.revision()), old.lastAttacker(), old.lastDamageTick(), old.body()));
+                        Math.incrementExact(old.revision()), old.lastAttacker(), old.lastDamageTick(), old.body(),
+                        old.cooldowns(), old.landingDelay()));
     }
 
     public static boolean spend(SimContext ctx, int id, long cost) {

@@ -1,6 +1,6 @@
 package com.example.yuanxian.entity.npc;
 
-import com.example.yuanxian.combat.definition.CombatStyles;
+import com.example.yuanxian.combat.session.NpcBasicPlan;
 import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.combat.runtime.CombatStepService;
@@ -34,6 +34,7 @@ public final class NpcCombatGoal extends Goal {
     @Override public void start() { stopWalking(); NpcCombatRuntime.engage(npc, true); }
     @Override public void stop() {
         npc.getNavigation().stop();
+        npc.tactics().cancel();
         // Stun disables Goal flags temporarily; it must not erase the attacker or resume wages.
         if (npc.getTarget() == null || !NpcCombatRuntime.canAct(npc)) NpcCombatRuntime.disengage(npc);
     }
@@ -47,16 +48,21 @@ public final class NpcCombatGoal extends Goal {
                 || npc.position().distanceToSqr(npc.combatAnchor) > rules.pursuitRadius() * rules.pursuitRadius()) {
             NpcCombatRuntime.disengage(npc); return;
         }
-        if (npc.hasLineOfSight(target)) npc.lastThreatTick = now;
+        boolean visible = npc.tactics().observe(target);
+        if (visible) npc.lastThreatTick = now;
         if (now - npc.lastThreatTick > rules.lostTargetTicks()
                 || npc.distanceToSqr(target) > rules.followRange() * rules.followRange()) {
             NpcCombatRuntime.disengage(npc); return;
         }
+        if (npc.tactics().committed()) return;
         if (CombatSessionManager.hasAction(npc)) stopWalking();
         if (com.example.yuanxian.combat.runtime.CombatDodgeService.isDodging(npc)) { stopWalking(); return; }
         if (npc instanceof RidgeReaverEntity reaver && reaver.guarding()) { stopWalking(); return; }
         if (CombatReactionService.isStaggered(npc)) return;
-        if (NpcSkillRuntime.charging(npc)) { stopWalking(); NpcSkillRuntime.aim(npc, target); }
+        if (NpcSkillRuntime.charging(npc)) {
+            stopWalking();
+            if (visible) NpcSkillRuntime.aim(npc, target);
+        }
         if (now < npc.nextCombatDecision) return;
         npc.nextCombatDecision = now + rules.decisionTicks();
         if (NpcSkillRuntime.defend(npc, target)) { stopWalking(); return; }
@@ -68,23 +74,22 @@ public final class NpcCombatGoal extends Goal {
                 CombatSessionManager.handleAttackIntent(npc);
             return;
         }
+        if (CombatSessionManager.busy(npc)) { stopWalking(); return; }
+        if (!visible) {
+            if (!npc.tactics().reposition(target, false, null))
+                npc.tactics().approach(target, false, rules.approachSpeed());
+            return;
+        }
         Vec3 toward = target.position().subtract(npc.position());
-        float yaw = (float) Math.toDegrees(Math.atan2(-toward.x, toward.z));
-        npc.setYRot(yaw); npc.setYHeadRot(yaw); npc.setYBodyRot(yaw);
         npc.getLookControl().setLookAt(target, 30, 30);
-        if (NpcSkillRuntime.tryAutomatic(npc,target)) { stopWalking(); return; }
         boolean unarmed = npc.getMainHandItem().isEmpty();
-        if ((unarmed || npc.getHealth() / npc.getMaxHealth() <= rules.retreatFraction() && now >= standUntil)
+        boolean needsRetreat = npc.getHealth() / npc.getMaxHealth() <= rules.retreatFraction() && now >= standUntil;
+        if ((needsRetreat || unarmed && !NpcSkillRuntime.hasReadyOffense(npc, target))
                 && (retreat(target, toward, rules, now) || unarmed)) return;
-        var tier = com.example.yuanxian.combat.definition.BasicCombat.tier(npc);
-        var style = com.example.yuanxian.combat.definition.BasicCombat.style(npc.getMainHandItem(), tier);
-        if (style.isEmpty()) return;
-        double range = style.get().moves().get(0).range();
-        if (npc.distanceToSqr(target) <= range * range && npc.hasLineOfSight(target)
-                && com.example.yuanxian.combat.runtime.CombatHitResolver.canReach(npc, target, style.get().moves().get(0), yaw)) {
-            stopWalking();
-            CombatSessionManager.handleAttackIntent(npc);
-        } else npc.getNavigation().moveTo(target, rules.approachSpeed());
+        var plan = NpcBasicPlan.find(npc, target, npc.position(), false);
+        if (!needsRetreat && npc.tactics().reposition(target, true, plan)) return;
+        if (NpcSkillRuntime.tryAutomatic(npc, target) || CombatSessionManager.attack(npc, plan, false)) stopWalking();
+        else npc.tactics().approach(target, true, rules.approachSpeed());
     }
 
     /** 重伤时先退。没有退路，或对方一直贴身追打，就返回 false 转身还手。 */
@@ -102,6 +107,7 @@ public final class NpcCombatGoal extends Goal {
             double distance = CombatStepService.safeDistance(npc, heading, rules.escapeDistance(), 1);
             if (distance < CHASED_RANGE) continue;
             Vec3 point = npc.position().add(heading.scale(distance));
+            if (!npc.tactics().withinPursuit(point)) continue;
             if (npc.getNavigation().moveTo(point.x, point.y, point.z, rules.retreatSpeed())) return true;
         }
         return stand(now);

@@ -14,6 +14,8 @@ import com.example.yuanxian.combat.runtime.CombatTargets;
 import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime;
 import com.example.yuanxian.stats.DamageType;
+import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.entity.tactics.Footwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.ParticleTypes;
@@ -75,6 +77,11 @@ final class ElementalTravel {
                 ? CombatStepService.supportedGroundDistance(caster,direction,spell.range(),SUPPORT)
                 : spell.range();
         if (distance < .1) return refuse(caster,"escape_blocked");
+        if (caster instanceof NpcEntity npc) {
+            Vec3 destination = caster.position().add(direction.scale(distance));
+            if (!Footwork.fits(npc, destination, Footwork.Medium.GROUND)
+                    || !npc.tactics().withinPursuit(destination)) return null;
+        }
         var travel = new ElementalTravel(caster,art,spell,direction,distance,null);
         // Check the actual first step, including headroom for the jump and soil under the path.
         if (travel.nextStep(0,caster.getY()).horizontalDistanceSqr() == 0)
@@ -175,6 +182,7 @@ final class ElementalTravel {
     private boolean move(int step) {
         Vec3 delta = nextStep(step,departure.y);
         if (delta.horizontalDistanceSqr() == 0) return false;
+        if (caster instanceof NpcEntity npc && !Footwork.inBounds(npc, caster.position().add(delta))) return false;
         Vec3 before = caster.position();
         caster.setDeltaMovement(Vec3.ZERO);
         caster.move(MoverType.SELF,delta);
@@ -270,6 +278,7 @@ final class ElementalTravel {
         }
 
         private static boolean safe(LivingEntity caster, Vec3 at, double range) {
+            if (caster instanceof NpcEntity npc && (!Footwork.inBounds(npc, at) || !npc.tactics().withinPursuit(at))) return false;
             var box = caster.getBoundingBox().move(at.subtract(caster.position())).deflate(1e-5);
             var level = caster.level();
             return at.distanceToSqr(caster.position()) <= range*range

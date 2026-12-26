@@ -275,6 +275,10 @@ public final class SectTournamentRuntime {
 
     public static boolean opponents(Entity a, Entity b) { return SectTournamentBouts.opponents(a, b); }
 
+    public static boolean insideCourt(Entity actor, net.minecraft.world.phys.Vec3 feet) {
+        return SectTournamentBouts.insideCourt(actor, feet);
+    }
+
     private static void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(ModCommands.root().then(Commands.literal("sect_tournament")
                 .then(Commands.literal("yield").executes(context -> {

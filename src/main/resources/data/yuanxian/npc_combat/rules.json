@@ -7,6 +7,29 @@
   "followRange": 24.0,
   "decisionTicks": 4,
   "reactionTicks": 8,
+  "tactics": {
+    "sampleTicks": 4, "historyTicks": 12, "motionTicks": 8,
+    "withdraw": 1.2, "flank": 1.5, "radialTolerance": 1.0, "close": 2.5,
+    "maxSample": 4.5, "retryTicks": 10, "reservationTicks": 40, "rushGap": 12,
+    "maxApproach": 2, "maxSiegeStep": 3.2, "footingDepth": 0.65,
+    "cultivatorTicks": [80, 60, 50, 40, 40], "beastTicks": [100, 80, 70, 60, 60],
+    "bands": {
+      "sword": [[1.8,2.8],[3,5.5],[5,9]],
+      "spear": [[2.8,4],[4.5,7],[6,10]],
+      "fist": [[0.8,1.7],[1.5,3.6],[2.5,6.5]],
+      "caster": [[6,10],[8,13],[10,16]]
+    },
+    "walkTicks": 12, "turnTicks": 6, "swordCut": 1.5, "spearNear": 2,
+    "spearRetreat": [1.5,2], "fistClose": 2, "castNear": 4, "castSide": [2,4],
+    "earlyShift": 0.6, "travelGap": 40, "activeGap": 20,
+    "reaverRange": [2,4], "reaverStep": 1.5,
+    "airWarning": 12, "airMemory": 10, "hoverAimTicks": 10,
+    "air": {
+      "golden_core": {"minHeight":2,"maxHeight":5,"reach":6,"climb":3,"prepare":8,"travel":14,"descend":0,"land":6,"cost":10,"gap":120},
+      "nascent_soul": {"minHeight":4,"maxHeight":0,"reach":18,"climb":8,"prepare":10,"travel":30,"descend":22,"land":8,"cost":24,"gap":200},
+      "spirit_transformation": {"minHeight":4,"maxHeight":0,"reach":22,"climb":12,"prepare":10,"travel":34,"descend":26,"land":8,"cost":32,"gap":160}
+    }
+  },
   "defenseTraining": {
     "yuanxian:qi_refining": ["yuanxian:liuyun_bu", "yuanxian:jiefeng_shi"],
     "yuanxian:foundation_establishment": ["yuanxian:youlong_shen", "yuanxian:chenyue_shen"],

@@ -15,6 +15,8 @@
     "manual_chance": 0.15,
     "grade_weights": [80, 17, 3, 0],
     "learned_max_grade": 1,
+    "active_counts": [1, 1, 2, 2, 3],
+    "active_grades": [1, 2, 2, 3, 3],
     "starting_mastery": 0
   },
   "prodigy": {
@@ -22,6 +24,8 @@
     "manual_chance": 0.35,
     "grade_weights": [0, 72, 24, 4],
     "learned_max_grade": 4,
+    "active_counts": [1, 2, 2, 3, 3],
+    "active_grades": [4, 4, 4, 4, 4],
     "starting_mastery": 120
   }
 }

@@ -2,8 +2,19 @@ package com.example.yuanxian.sim.combat;
 
 /** Durable person state. An entity UUID and an in-flight attack never belong in a save. */
 public record NpcCombatProfile(double health, double maximumHealth, String weapon,
-        long recoveryUntil, long revision, String lastAttacker, long lastDamageTick, Body body) {
+        long recoveryUntil, long revision, String lastAttacker, long lastDamageTick, Body body,
+        java.util.Map<String, Long> cooldowns, int landingDelay) {
+    public NpcCombatProfile(double health, double maximumHealth, String weapon, long recoveryUntil,
+                            long revision, String lastAttacker, long lastDamageTick, Body body) {
+        this(health, maximumHealth, weapon, recoveryUntil, revision, lastAttacker, lastDamageTick,
+                body, java.util.Map.of(), 0);
+    }
+
     public NpcCombatProfile {
+        cooldowns = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(cooldowns));
+        if (landingDelay < 0 || cooldowns.size() > 256 || cooldowns.entrySet().stream().anyMatch(e ->
+                e.getKey().length() > 128 || !e.getKey().matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || e.getValue() < 0))
+            throw new IllegalArgumentException("invalid_npc_combat_cooldowns");
         if (!Double.isFinite(health) || !Double.isFinite(maximumHealth) || maximumHealth <= 0
                 || health < 0 || health > maximumHealth || recoveryUntil < 0 || revision < 0
                 || lastDamageTick < 0 || weapon == null || weapon.length() > 32768 || lastAttacker == null || lastAttacker.length() > 256)

@@ -107,6 +107,8 @@ public abstract class NpcEntity extends PathfinderMob {
     private int meleeAttacker = -1;
     private long meleeTick;
     net.minecraft.world.phys.Vec3 combatAnchor = net.minecraft.world.phys.Vec3.ZERO;
+    private final NpcTactics tactics = new NpcTactics(this);
+    public NpcTactics tactics() { return tactics; }
 
     private final AnimationState idleAnimationState = new AnimationState();
     private Goal strollGoal;
@@ -350,6 +352,7 @@ public abstract class NpcEntity extends PathfinderMob {
     }
 
     @Override public void die(DamageSource source) {
+        if (!level().isClientSide()) tactics.cancel();
         super.die(source);
         if (dead && !level().isClientSide()) NpcCombatRuntime.died(this, source);
     }
@@ -496,6 +499,16 @@ public abstract class NpcEntity extends PathfinderMob {
         if (level().isClientSide()) {
             idleAnimationState.startIfStopped(tickCount);
         }
+    }
+
+    @Override protected void customServerAiStep() {
+        super.customServerAiStep();
+        tactics.tick();
+    }
+
+    @Override public void travel(net.minecraft.world.phys.Vec3 input) {
+        if (!level().isClientSide() && tactics.moved() && !isNoAi()) return;
+        super.travel(input);
     }
 
     public AnimationState idleAnimationState() {

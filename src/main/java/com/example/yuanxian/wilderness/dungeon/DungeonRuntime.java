@@ -308,6 +308,20 @@ public final class DungeonRuntime {
 
     public static boolean tagged(Entity e) { return e instanceof Mob && e.getPersistentData().contains(DungeonGuards.TAG); }
 
+    /** 新走位只取房间内的支点。原追击容差仍用于判断何时归位。 */
+    public static boolean roomAllows(Mob actor, BlockPos feet) {
+        if (!tagged(actor)) return true;
+        var bound = DungeonGuards.binding(actor);
+        return bound != null && bound.site().form().room(bound.fight().room)
+                .contains(bound.site().local(feet), 0);
+    }
+
+    public static boolean scriptedBoss(Mob actor) {
+        if (!tagged(actor)) return false;
+        var bound = DungeonGuards.binding(actor);
+        return bound != null && bound.slot().guard.rank() == DungeonRules.Rank.BOSS;
+    }
+
     private static void joined(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || !tagged(mob)) return;
         var binding = DungeonGuards.binding(mob);

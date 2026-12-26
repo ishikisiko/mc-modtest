@@ -97,6 +97,11 @@ public final class CombatStepService {
         Vec3 heading = new Vec3(-Math.sin(radians), 0, Math.cos(radians)).scale(retreat ? -1 : 1);
         double distance = supportedGroundDistance(actor, heading, step.maximumDistance(), step.supportDepth());
         if (distance <= 0) return;
+        if (actor instanceof com.example.yuanxian.entity.npc.NpcEntity npc) {
+            com.example.yuanxian.entity.tactics.Footwork.advance(npc, npc.position().add(heading.scale(distance)),
+                    com.example.yuanxian.entity.tactics.Footwork.Medium.GROUND);
+            return;
+        }
         double velocity = impulseForDistance(distance);
         actor.setDeltaMovement(heading.x * velocity, actor.getDeltaMovement().y, heading.z * velocity);
         actor.hurtMarked = true;

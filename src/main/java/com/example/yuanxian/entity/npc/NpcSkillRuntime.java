@@ -236,34 +236,86 @@ public final class NpcSkillRuntime {
     public static void cooldown(NpcEntity npc, ResourceLocation id, long until) {
         var tag = npc.getPersistentData().getCompound(CDS); tag.putLong(id.toString(), until); npc.getPersistentData().put(CDS, tag);
     }
+    static Map<String, Long> activeCooldowns(NpcEntity npc) {
+        var tag = npc.getPersistentData().getCompound(CDS);
+        if (tag.isEmpty()) return Map.of();
+        var result = new java.util.TreeMap<String, Long>();
+        long now = npc.level().getGameTime();
+        for (String key : tag.getAllKeys()) {
+            long until = tag.getLong(key);
+            if (until > now) result.put(key, until);
+        }
+        return result;
+    }
+
+    static void restoreCooldowns(NpcEntity npc, Map<String, Long> cooldowns) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        cooldowns.forEach(tag::putLong);
+        npc.getPersistentData().put(CDS, tag);
+    }
     public static int cooldown(NpcEntity npc, ResourceLocation id) {
         return (int) Math.clamp(npc.getPersistentData().getCompound(CDS).getLong(id.toString()) - npc.level().getGameTime(), 0, Integer.MAX_VALUE);
     }
     public static boolean charging(NpcEntity npc) { return CombatSessionManager.charging(npc); }
-    private static double range(ArtDefinition art) {
+    static double range(ArtDefinition art) {
         return art.realmRange().or(() -> art.elemental().map(e -> e.range())).orElseGet(()->art.lock().map(l->l.range())
                 .orElseGet(()->art.phases().stream().mapToDouble(p->p.reach()+p.stepDistance()).max().orElse(0)));
     }
-    private static boolean readyOffense(NpcEntity npc,LivingEntity target,NpcSkillLoadout.Learned row) {
-        var id=ResourceLocation.parse(row.id());
-        var fate=FateAbilityDefinition.find(id).orElse(null);
-        if(fate!=null)return npc.distanceToSqr(target)<=fate.radius()*fate.radius()
-                &&com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.available(npc,id)
-                &&com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.cooldownRemaining(npc,id)==0
-                &&NpcCultivationRuntime.current(npc)>=com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.cost(npc,id);
-        var def=ModCultivationRegistries.technique(npc.registryAccess(),id).orElse(null);
-        if(def==null||def.category()!=TechniqueCategory.ACTIVE||!CombatCaster.eligible(npc,def)||!npc.hasLineOfSight(target))return false;
-        var active=def.effects().flatMap(TechniqueEffects::active).orElse(null);if(active==null)return false;
-        var art=ArtDefinition.find(active.skill()).orElse(null);
-        if(art!=null)return npc.distanceToSqr(target)<=range(art)*range(art)&&CombatArtActions.authorized(npc,art)
-                &&CombatArtActions.cooldownRemaining(npc,art)==0&&NpcCultivationRuntime.current(npc)>=CombatArtActions.cost(npc,art);
-        var choice=CombatSkillActions.choice(npc,id).orElse(null);
-        return choice!=null&&cooldown(npc,id)==0&&npc.distanceToSqr(target)<=choice.skill().range(255)*choice.skill().range(255)
-                &&NpcCultivationRuntime.current(npc)>=com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(npc,
+    static boolean airSpell(ArtDefinition art) {
+        return art.elemental().filter(spell -> spell.role().equals("basic")
+                && switch (spell.element()) {
+                    case METAL, WATER, EARTH -> true;
+                    default -> false;
+                }).isPresent();
+    }
+
+    static boolean readyArt(NpcEntity npc, ArtDefinition art, long reserve) {
+        return !npc.tactics().waitingForArt() && (!art.requiresGround() || npc.onGround())
+                && CombatArtActions.cooldownRemaining(npc, art) == 0
+                && CombatArtActions.authorized(npc, art)
+                && NpcCultivationRuntime.current(npc) >= reserve + CombatArtActions.cost(npc, art);
+    }
+
+    static ArtDefinition rangedSpell(NpcEntity npc, boolean airOnly, long reserve) {
+        for (var row : get(npc).automatic()) {
+            var art = ArtDefinition.find(ResourceLocation.parse(row.id())).orElse(null);
+            if (art == null || art.elemental().isEmpty()) continue;
+            var spell = art.elemental().get();
+            if (spell.utility() || spell.casterCentered() || airOnly && !airSpell(art)) continue;
+            if (readyArt(npc, art, reserve)) return art;
+        }
+        return null;
+    }
+
+    private static boolean readyOffense(NpcEntity npc, LivingEntity target, NpcSkillLoadout.Learned row) {
+        var id = ResourceLocation.parse(row.id());
+        var fate = FateAbilityDefinition.find(id).orElse(null);
+        if (fate != null) return npc.distanceToSqr(target) <= fate.radius() * fate.radius()
+                && com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.available(npc,id)
+                && com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.cooldownRemaining(npc,id) == 0
+                && NpcCultivationRuntime.current(npc) >= com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.cost(npc,id);
+        if (npc.tactics().waitingForArt() || !npc.hasLineOfSight(target)) return false;
+        var def = ModCultivationRegistries.technique(npc.registryAccess(),id).orElse(null);
+        if (def == null || def.category() != TechniqueCategory.ACTIVE || !CombatCaster.eligible(npc,def)) return false;
+        var active = def.effects().flatMap(TechniqueEffects::active).orElse(null);
+        if (active == null) return false;
+        var art = ArtDefinition.find(active.skill()).orElse(null);
+        if (art != null) {
+            if (!readyArt(npc, art, 0)) return false;
+            var spell = art.elemental().orElse(null);
+            if (spell != null && spell.role().equals("escape")) return npc.tactics().wantsTravel(spell, target);
+            double reach = spell == null ? range(art) : spell.grown(TechniqueCombatGrowth.of(npc, art.id())).range();
+            return npc.distanceToSqr(target) <= reach * reach;
+        }
+        var choice = CombatSkillActions.choice(npc,id).orElse(null);
+        return choice != null && cooldown(npc,id) == 0
+                && npc.distanceToSqr(target) <= choice.skill().range(255) * choice.skill().range(255)
+                && NpcCultivationRuntime.current(npc) >= com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(npc,
                     TechniqueGrowth.cost(choice.skill().qiCost(choice.baseCost(),255),multiplier(npc,id,TechniqueGrowthRules.Effect.QI_COST)));
     }
-    public static boolean hasReadyOffense(NpcEntity npc,LivingEntity target) {
-        return get(npc).automatic().stream().anyMatch(row->readyOffense(npc,target,row));
+
+    public static boolean hasReadyOffense(NpcEntity npc, LivingEntity target) {
+        return get(npc).automatic().stream().anyMatch(row -> readyOffense(npc, target, row));
     }
     /** 同一个身体只启用优先级最高的一门合格闪身，不能换下一本绕过间隔。 */
     private static ResourceLocation selectedDodge(NpcEntity npc) {
@@ -277,10 +329,10 @@ public final class NpcSkillRuntime {
     }
 
     static void recoverFromStun(NpcEntity npc) {
-        if (!CombatReactionService.isStunned(npc) || npc.getTarget() == null) return;
+        if (!CombatReactionService.isStunned(npc) || npc.getTarget() == null || npc.tactics().airborne()) return;
         var id = selectedDodge(npc);
         if (id != null && CombatDodgeService.rescueReady(npc, id))
-            CombatDodgeService.handleIntent(npc, DodgeDirection.BACK, id);
+            npc.tactics().evade(npc.getTarget(), id, null);
     }
 
     static boolean defend(NpcEntity npc, LivingEntity target) {
@@ -294,13 +346,14 @@ public final class NpcSkillRuntime {
         boolean attack = target instanceof BeastEntity beast
                 ? beast.getTarget() == npc && beast.strikeNear(window)
                 : plain ? npc.meleeNear(target, window) : CombatSessionManager.strikeNear(target, npc, window);
-        boolean shot = !attack && !npc.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
+        var shot = attack ? null : npc.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
                 npc.getBoundingBox().inflate(NpcCombatRules.get().escapeDistance()), projectile ->
                         projectile.getOwner() == target && projectile.getDeltaMovement().lengthSqr() > 0
                                 && npc.getBoundingBox().inflate(projectile.getBbWidth() / 2)
                                 .clip(projectile.position(), projectile.position().add(
-                                        projectile.getDeltaMovement().scale(window))).isPresent()).isEmpty();
-        if (!attack && !shot || !npc.hasLineOfSight(target)) {
+                                        projectile.getDeltaMovement().scale(window))).isPresent()).stream()
+                .min(Comparator.comparingDouble(p -> p.distanceToSqr(npc))).orElse(null);
+        if (!attack && shot == null || !npc.hasLineOfSight(target)) {
             CombatGuardService.clear(npc.getUUID());
             return false;
         }
@@ -309,12 +362,13 @@ public final class NpcSkillRuntime {
                 : CombatSessionManager.windup(target) >= PoiseRules.get().heavyWindup();
         var guard = CombatGuardService.currentChoice(npc).orElse(null);
         boolean casting = CombatSessionManager.hasAction(npc) || charging(npc);
-        boolean preferDodge = heavy || guard == null || casting && !guard.effect().casting()
+        boolean side = target.position().subtract(npc.position()).dot(npc.getLookAngle()) <= 0;
+        boolean preferDodge = heavy || side || guard == null || casting && !guard.effect().casting()
                 || npc.getHealth() / npc.getMaxHealth() <= NpcCombatRules.get().retreatFraction();
         if (!casting) aim(npc, target);
         if (!preferDodge && CombatGuardService.press(npc)) return !guard.effect().casting();
         var dodge = selectedDodge(npc);
-        if (dodge != null && CombatDodgeService.handleIntent(npc, DodgeDirection.BACK, dodge)) return true;
+        if (dodge != null && npc.tactics().evade(target, dodge, shot)) return true;
         if (guard != null && CombatCaster.power(npc) > 0 && CombatGuardService.press(npc))
             return !guard.effect().casting();
         return false;
@@ -322,38 +376,31 @@ public final class NpcSkillRuntime {
 
     public static boolean tryAutomatic(NpcEntity npc, LivingEntity target) {
         if (!NpcCombatRuntime.canAct(npc) || target == null || !target.isAlive()
-                || !com.example.yuanxian.combat.runtime.CombatActors.mayHarm(npc,target)) return false;
-        if (CombatSessionManager.busy(npc) || com.example.yuanxian.combat.runtime.CombatDodgeService.isDodging(npc)) return true;
-        aim(npc,target);
-        for (var row : get(npc).automatic()) {
-            var id=ResourceLocation.parse(row.id());
-            var fate=FateAbilityDefinition.find(id).orElse(null);
-            if(fate!=null) {
-                if(npc.distanceToSqr(target)>fate.radius()*fate.radius())continue;
-                if(com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.cast(npc,id))return true;
+                || !com.example.yuanxian.combat.runtime.CombatActors.mayHarm(npc, target)) return false;
+        if (CombatSessionManager.busy(npc) || CombatDodgeService.isDodging(npc)) return true;
+        var rows = new ArrayList<>(get(npc).automatic());
+        rows.sort(Comparator.comparingInt(NpcSkillLoadout.Learned::priority)
+                .thenComparing(row -> row.id().equals(npc.tactics().lastArt())));
+        for (var row : rows) {
+            if (!readyOffense(npc, target, row)) continue;
+            var id = ResourceLocation.parse(row.id());
+            if (FateAbilityDefinition.find(id).isPresent()) {
+                if (com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.cast(npc,id)) return true;
                 continue;
             }
-            var def=ModCultivationRegistries.technique(npc.registryAccess(),id).orElse(null);
-            if(def==null||!CombatCaster.eligible(npc,def))continue;
-            if(def.category()!=TechniqueCategory.ACTIVE)continue;
-            var active=def.effects().flatMap(TechniqueEffects::active).orElse(null);if(active==null)continue;
-            var art=ArtDefinition.find(active.skill()).orElse(null);
-            if(art!=null) {
-                double range=range(art);
-                if(npc.distanceToSqr(target)>range*range||!npc.hasLineOfSight(target)
-                        ||!com.example.yuanxian.combat.session.CombatArtActions.authorized(npc,art)
-                        ||com.example.yuanxian.combat.session.CombatArtActions.cooldownRemaining(npc,art)>0
-                        ||NpcCultivationRuntime.current(npc)<com.example.yuanxian.combat.session.CombatArtActions.cost(npc,art))continue;
-                if(CombatSessionManager.handleArtIntent(npc,active.skill()))return true;
-            } else {
-                var choice=com.example.yuanxian.combat.session.CombatSkillActions.choice(npc,id).orElse(null);
-                if(choice==null||cooldown(npc,id)>0||npc.distanceToSqr(target)>choice.skill().range(255)*choice.skill().range(255)
-                        ||!npc.hasLineOfSight(target))continue;
-                long required=com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(npc,
-                        TechniqueGrowth.cost(choice.skill().qiCost(choice.baseCost(),255),multiplier(npc,id,TechniqueGrowthRules.Effect.QI_COST)));
-                if(NpcCultivationRuntime.current(npc)<required)continue;
-                if(CombatSessionManager.handleChargeIntent(npc,id))return true;
+            aim(npc, target);
+            var skill = ModCultivationRegistries.technique(npc.registryAccess(), id)
+                    .flatMap(TechniqueDefinition::effects).flatMap(TechniqueEffects::active).orElseThrow().skill();
+            var art = ArtDefinition.find(skill).orElse(null);
+            boolean travel = art != null && art.elemental().filter(s -> s.role().equals("escape")).isPresent();
+            if (travel && !npc.tactics().reserveTravel(art, target)) continue;
+            boolean used = art != null ? CombatSessionManager.handleArtIntent(npc, skill)
+                    : CombatSessionManager.handleChargeIntent(npc, id);
+            if (used) {
+                npc.tactics().artStarted(row.id(), travel);
+                return true;
             }
+            if (travel) npc.tactics().releasePosition();
         }
         return false;
     }

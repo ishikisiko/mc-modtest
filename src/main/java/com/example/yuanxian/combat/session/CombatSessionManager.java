@@ -126,6 +126,21 @@ public final class CombatSessionManager {
     }
 
     public static boolean handleAttackIntent(NpcEntity npc) {
+        return attack(npc, NpcBasicPlan.find(npc, npc.getTarget(), npc.position(), false), false);
+    }
+
+    static int nextBasicIndex(NpcEntity npc, CombatStyleDefinition held) {
+        CombatSession s = SESSIONS.get(npc.getUUID());
+        if (s == null) return 0;
+        if (s.hasActiveAction()) {
+            if (s.isExternal() || !s.style().equals(held)) return -1;
+            return (s.currentMoveIndex() + 1) % held.moves().size();
+        }
+        return !held.equals(s.style()) || npc.level().getGameTime() > s.comboDeadline() ? 0 : s.nextMoveIndex();
+    }
+
+    public static boolean attack(NpcEntity npc, NpcBasicPlan plan, boolean airOpener) {
+        if (plan == null || npc.getTarget() == null) return false;
         if (CombatGuardService.blocksAttack(npc)) return false;
         if (!NpcCombatRuntime.canAct(npc) || CombatReactionService.isStaggered(npc) || CombatDodgeService.isDodging(npc)
                 || CombatSkillActions.has(npc) || CombatArtActions.has(npc)) return false;
@@ -136,7 +151,17 @@ public final class CombatSessionManager {
                 BLOCKED_UNTIL_TICKS.getOrDefault(npc.getUUID(), Long.MIN_VALUE))
                 || !CombatTimingPolicy.allowsIntent(LAST_INTENT_TICKS.get(npc.getUUID()), tick,
                     style.get().minimumIntentIntervalTicks())) return false;
-        return acceptBasic(npc, style.get(), tick, tier, FinisherStep.NONE);
+        if (tier != plan.tier() || !style.get().equals(plan.style())) return false;
+        var session = SESSIONS.get(npc.getUUID());
+        boolean buffering = session != null && session.hasActiveAction();
+        if (airOpener) {
+            if (buffering || plan.index() != 0 || !BasicCombat.projected(plan.style())) return false;
+            if (session != null) session.resetCombo(CombatStopReason.COMPLETED);
+        } else if (plan.index() != nextBasicIndex(npc, plan.style())) return false;
+        if (!buffering) plan.face(npc);
+        boolean accepted = acceptBasic(npc, style.get(), tick, tier, plan.step());
+        if (accepted && buffering) session.npcBufferedTarget(npc.getTarget().getUUID());
+        return accepted;
     }
 
     private static boolean acceptBasic(LivingEntity actor, CombatStyleDefinition style, long tick,
@@ -310,11 +335,18 @@ public final class CombatSessionManager {
         var session = SESSIONS.get(actor.getUUID());
         if (session == null || !session.hasActiveAction()) return false;
         var move = session.currentMove();
-        if (actor.distanceToSqr(target) > Math.pow(move.range() + target.getBbWidth(), 2)) return false;
         int frame = session.actionTick(actor.level().getGameTime());
-        if (!session.isExternal()) return frame <= move.activeEndTick() && frame + ticks >= move.activeStartTick();
+        if (!session.isExternal()) return frame <= move.activeEndTick() && frame + ticks >= move.activeStartTick()
+                && NpcBasicPlan.threatens(session, actor.position(), target.getBoundingBox());
+        if (actor.distanceToSqr(target) > Math.pow(move.range() + target.getBbWidth(), 2)) return false;
         for (int t = frame; t <= frame + ticks; t++) if (CombatArtActions.striking(actor, t)) return true;
         return false;
+    }
+
+    public static boolean basicThreat(LivingEntity source, net.minecraft.world.phys.AABB box) {
+        var action = SESSIONS.get(source.getUUID());
+        return action != null && action.hasActiveAction() && !action.isExternal()
+                && NpcBasicPlan.threatens(action, source.position(), box);
     }
 
     public static boolean braced(LivingEntity actor) {
@@ -396,7 +428,7 @@ public final class CombatSessionManager {
             session.advanceFrames(tick, actionTick -> {
                 int frame = actionTick;
                 updateCommitment(actor, move, actionTick);
-                if (actor instanceof ServerPlayer && !session.isExternal()) {
+                if (!session.isExternal() && (actor instanceof ServerPlayer || session.isFinisher())) {
                     move.step().filter(step -> step.actionTick() == frame)
                             .ifPresent(step -> basicFinisherStep(actor, session, step));
                 } else {
@@ -425,6 +457,16 @@ public final class CombatSessionManager {
                 }
             });
         }
+        if (actor instanceof NpcEntity npc && session.bufferedIntent() && session.npcBufferedTarget() != null
+                && session.hasActiveAction() && session.currentMove().chainsAt(session.actionTick(tick))) {
+            var target = npc.getTarget();
+            var valid = target != null && target.getUUID().equals(session.npcBufferedTarget())
+                    && session.weaponId().equals(BuiltInRegistries.ITEM.getKey(npc.getMainHandItem().getItem()));
+            var plan = valid ? NpcBasicPlan.find(npc, target, npc.position(), false) : null;
+            if (plan == null || plan.step() != session.bufferedStep() || session.basicTier() != plan.tier())
+                session.discardNpcBuffer();
+            else plan.face(npc);
+        }
         return session.tick(tick, actor.getYRot());
     }
 
@@ -446,10 +488,10 @@ public final class CombatSessionManager {
         var tier = session.basicTier();
         int index = session.currentMoveIndex();
         long revision = session.revision();
-        boolean retreat = weapon != null && session.finisherStep() == FinisherStep.RETREAT;
-        boolean handHeld = !BasicCombat.projected(session.style());
-        var core = retreat && handHeld ? BasicCombatGeometry.retreat(move, weapon.retreat())
-                : BasicCombatGeometry.scale(move.hitbox(), projectionScale(session, move));
+        var shape = BasicCombatGeometry.shape(session.style(), tier, index, session.finisherStep());
+        boolean retreat = shape.retreat();
+        boolean handHeld = shape.held();
+        var core = shape.core();
         int targets = retreat && handHeld ? Math.max(move.maximumTargets(), 2) : move.maximumTargets();
         var direct = CombatHitResolver.resolve(actor, session, core, frame, sweep, targets, !retreat);
         List<CombatHitResolver.TargetContact> hits = new ArrayList<>();
@@ -457,10 +499,8 @@ public final class CombatSessionManager {
         settleBasic(actor, session, move, direct, fraction, hits);
         if (weapon != null && tier != BasicCombat.Tier.BASIC
                 && session.hasActiveAction() && session.revision() == revision) {
-            if (tier == BasicCombat.Tier.GOLDEN) {
-                double innerReach = retreat && handHeld ? weapon.retreat().reach() : move.range();
-                var projection = BasicCombatGeometry.extend(move, core, weapon.reach(move, index, tier), innerReach);
-                var ranged = CombatHitResolver.resolve(actor, session, projection, frame, sweep, targets, false);
+            if (shape.outer() != null) {
+                var ranged = CombatHitResolver.resolve(actor, session, shape.outer(), frame, sweep, targets, false);
                 settleBasic(actor, session, move, ranged, weapon.projectionDamage().get(index), hits);
                 BasicCombatGeometry.show(actor, ranged, tier, retreat);
             }
@@ -761,10 +801,7 @@ public final class CombatSessionManager {
                     : CombatTargetLock.point(locked).subtract(player.position().add(0, 1.05, 0));
             float yaw = CombatAim.yaw(direction, start.facingYaw());
             session.facingYaw(yaw);
-            var rule = com.example.yuanxian.combat.runtime.CombatTargetingRules.phase(move.id(), 0);
-            var later = com.example.yuanxian.combat.runtime.CombatTargetingRules.phase(move.id(), 1);
-            boolean tilted = locked != null || BasicCombat.projected(session.style()) || rule.tilted() || later.tilted();
-            session.attackPitch(tilted ? Math.clamp(CombatAim.pitch(direction), -45, 45) : 0);
+            session.attackPitch(BasicCombatGeometry.pitch(session.style(), move, direction, locked != null));
             start = new CombatSession.StartEvent(move, start.startTick(), start.revision(),
                     start.weaponId(), start.worldId(), yaw, start.speed());
         }
@@ -900,10 +937,8 @@ public final class CombatSessionManager {
     }
 
     public static double projectionScale(CombatSession session, AttackMoveDefinition move) {
-        if (session.isExternal() || !BasicCombat.projected(session.style())) return 1;
-        var weapon = BasicCombat.weapon(session.style());
-        double scale = session.finisherStep() == FinisherStep.RETREAT ? weapon.immortalRetreatRange() / move.range() : 1;
-        return session.basicTier() == BasicCombat.Tier.TRANSFORMATION ? scale * weapon.transformationRange() : scale;
+        return session.isExternal() ? 1 : BasicCombatGeometry.scaleFor(
+                session.style(), move, session.basicTier(), session.finisherStep());
     }
 
     private static void broadcastStart(LivingEntity player, CombatSession.StartEvent start) {

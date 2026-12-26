@@ -27,20 +27,35 @@ public final class CombatHitResolver {
     private CombatHitResolver() {
     }
 
-    /** AI reach decision uses the same samples and vertical tolerances as an actual strike. */
+    /** Pure contact query. No session, dodge, hit ledger or damage effects. */
+    public static boolean overlaps(HitboxDefinition shape, Vec3 feet, float yaw, float pitch, AABB box) {
+        for (var sample : shape.samples()) {
+            var world = CombatGeometry.transform(sample, feet, yaw, pitch);
+            if (CombatGeometry.firstContact(world, box, shape.horizontalTolerance(), shape.verticalTolerance()).isPresent())
+                return true;
+        }
+        return false;
+    }
+
     public static boolean canReach(LivingEntity attacker, Entity target, AttackMoveDefinition move, float yaw) {
-        if (target.isMultipartEntity()) {
+        return canReach(attacker, target, attacker.position(), yaw, 0,
+                new BasicCombatGeometry.Shape(move.hitbox(), null, false, true));
+    }
+
+    public static boolean canReach(LivingEntity attacker, Entity target, Vec3 feet, float yaw, float pitch,
+                                   BasicCombatGeometry.Shape shape) {
+        if (target.isMultipartEntity() && target.getParts() != null) {
             for (var part : target.getParts()) {
-                if (canReach(attacker, part, move, yaw)) return true;
+                if (canReach(attacker, part, feet, yaw, pitch, shape)) return true;
             }
             return false;
         }
-        for (var sample : move.hitbox().samples()) {
-            var world = CombatGeometry.transform(sample, attacker.position(), yaw);
-            if (CombatGeometry.firstContact(world, target.getBoundingBox(), move.hitbox().horizontalTolerance(),
-                    move.hitbox().verticalTolerance()).isPresent()) return !blockedByWall(attacker, target);
-        }
-        return false;
+        if (!CombatTargets.physicalTarget(target) || !target.isAlive() || !target.isAttackable()) return false;
+        var box = target.getBoundingBox();
+        if (!overlaps(shape.core(), feet, yaw, pitch, box)
+                && (shape.outer() == null || !overlaps(shape.outer(), feet, yaw, pitch, box))) return false;
+        Vec3 eye = feet.add(0, attacker.getEyeHeight(), 0);
+        return !blockedByWall(attacker, target, eye);
     }
 
     public static Resolution resolve(
@@ -157,7 +172,10 @@ public final class CombatHitResolver {
     }
 
     private static boolean blockedByWall(LivingEntity attacker, Entity target) {
-        Vec3 origin = attacker.getEyePosition();
+        return blockedByWall(attacker, target, attacker.getEyePosition());
+    }
+
+    private static boolean blockedByWall(LivingEntity attacker, Entity target, Vec3 origin) {
         Vec3 targetCenter = target.getBoundingBox().getCenter();
         BlockHitResult hit = attacker.level().clip(new ClipContext(
                 origin,

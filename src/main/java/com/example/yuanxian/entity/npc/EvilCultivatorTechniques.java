@@ -1,6 +1,9 @@
 package com.example.yuanxian.entity.npc;
 
 import com.example.yuanxian.combat.definition.CombatStyles;
+import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.aptitude.AptitudeRuntime;
+import com.example.yuanxian.entity.tactics.TacticalRules;
 import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
@@ -69,17 +72,16 @@ final class EvilCultivatorTechniques {
     static NpcSkillLoadout birthLoadout(EvilCultivatorEntity npc) {
         var tier = EvilCultivatorRules.get().tier(npc.prodigy());
         var style = new AttackStyle(NpcEquipment.family(npc), null);
-        var eligible = publicTechniques(npc.registryAccess()).stream()
+        var catalogue = publicTechniques(npc.registryAccess());
+        var eligible = catalogue.stream()
                 .filter(entry -> entry.grade() <= tier.learnedMaxGrade() && entry.matches(style))
                 .filter(entry -> CombatCaster.eligible(npc, entry.definition()))
                 .toList();
         var core = best(eligible.stream().filter(entry -> entry.definition().isCore()
                 && HeartTechniques.slot(entry.definition()) == Slot.SPIRIT).toList(), npc.getRandom());
-        var weaponArt = best(eligible.stream().filter(entry -> entry.definition().category() == TechniqueCategory.ACTIVE
-                && NpcSkillRuntime.executable(entry.id(), entry.definition())).toList(), npc.getRandom());
         var learned = new ArrayList<NpcSkillLoadout.Learned>();
         core.ifPresent(entry -> learned.add(new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), false, 1)));
-        weaponArt.ifPresent(entry -> learned.add(new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), true, 0)));
+        addOffense(npc, tier, style, catalogue, learned);
         var defense = eligible.stream().filter(entry -> entry.definition().category() == TechniqueCategory.MOVEMENT
                 && entry.definition().previous().isEmpty()).toList();
         for (boolean guard : List.of(false, true)) {
@@ -88,6 +90,65 @@ final class EvilCultivatorTechniques {
                             new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), true, 1)));
         }
         return new NpcSkillLoadout("", core.map(entry -> entry.id().toString()).orElse(""), learned);
+    }
+
+    private enum Use { MELEE, RANGE, AREA, TRAVEL, AIR }
+
+    private record Option(Entry entry, Use use, String element) {}
+
+    private static Option option(Entry entry, AttackStyle style, int rank) {
+        var art = ArtDefinition.find(entry.id()).orElse(null);
+        var spell = art == null ? null : art.elemental().orElse(null);
+        if (spell != null) {
+            if (rank < 2 || !(spell.role().equals("basic") || spell.role().equals("escape"))) return null;
+            Use use = spell.utility() ? Use.TRAVEL : NpcSkillRuntime.airSpell(art) ? Use.AIR : Use.RANGE;
+            return new Option(entry, use, spell.element().id());
+        }
+        if (!entry.matches(style)) return null;
+        if (art == null) return new Option(entry, Use.RANGE, "");
+        if (art.phases().stream().anyMatch(p -> p.shape().equals("ring") || p.arc() >= 180))
+            return new Option(entry, Use.AREA, "");
+        double far = TacticalRules.get().band(style.family(), rank).getLast();
+        return new Option(entry, NpcSkillRuntime.range(art) > far ? Use.RANGE : Use.MELEE, "");
+    }
+
+    private static void addOffense(EvilCultivatorEntity npc, EvilCultivatorRules.Tier tier, AttackStyle style,
+                                   List<Entry> catalogue, List<NpcSkillLoadout.Learned> learned) {
+        int rank = TacticalRules.rank(npc);
+        var choices = catalogue.stream().filter(e -> e.definition().category() == TechniqueCategory.ACTIVE
+                        && e.grade() <= tier.activeGrades().get(rank) && NpcSkillRuntime.executable(e.id(), e.definition()))
+                .map(e -> option(e, style, rank)).filter(java.util.Objects::nonNull)
+                .filter(o -> CombatCaster.eligible(npc, o.entry().definition())).toList();
+        var used = java.util.EnumSet.noneOf(Use.class);
+        var known = new java.util.HashSet<ResourceLocation>();
+        learned.forEach(row -> known.add(ResourceLocation.parse(row.id())));
+        for (int slot = 0; slot < tier.activeCounts().get(rank); slot++) {
+            boolean first = slot == 0;
+            var options = choices.stream().filter(o -> !known.contains(o.entry().id()))
+                    .filter(o -> o.entry().definition().previous().map(known::contains).orElse(true))
+                    .filter(o -> !first || o.element().isEmpty())
+                    .filter(o -> !used.contains(o.use())).toList();
+            if (options.isEmpty()) break;
+            int priority = options.stream().mapToInt(o -> preference(o, used, rank)).max().orElseThrow();
+            var pool = options.stream().filter(o -> preference(o, used, rank) == priority).toList();
+            String element = pool.stream().map(Option::element).filter(s -> !s.isEmpty()).distinct()
+                    .sorted(Comparator.<String>comparingInt(e -> AptitudeRuntime.score(npc, e)).reversed()
+                            .thenComparing(Comparator.naturalOrder())).findFirst().orElse("");
+            var choice = best(pool.stream().filter(o -> o.element().equals(element)).map(Option::entry).toList(),
+                    npc.getRandom()).orElseThrow();
+            known.add(choice.id());
+            used.add(option(choice, style, rank).use());
+            learned.add(new NpcSkillLoadout.Learned(choice.id().toString(), tier.startingMastery(), true, 0));
+        }
+    }
+
+    private static int preference(Option option, java.util.Set<Use> used, int rank) {
+        if (used.isEmpty()) return 0;
+        if (rank >= 3 && !used.contains(Use.AIR) && option.use() == Use.AIR) return 4;
+        if (rank >= 3 && (option.use() == Use.TRAVEL || option.use() == Use.AREA)) return 3;
+        if (used.contains(Use.RANGE) || used.contains(Use.AIR))
+            return option.use() == Use.TRAVEL || option.use() == Use.MELEE ? 2 : 1;
+        return option.use() == Use.RANGE || option.use() == Use.AIR ? 2 : 1;
     }
 
     private static Optional<Entry> best(List<Entry> entries, RandomSource random) {
