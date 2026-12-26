@@ -22,14 +22,20 @@ def compile_rules():
         arts = catalogue()["arts"]
     phases = {row["id"]: len(row["events"]) for row in arts}
     resources = ROOT / "src/main/resources/data/yuanxian"
+    combat = resources / "combat"
+    unlock_manuals = {
+        manual.split(":", 1)[1]
+        for manual in json.loads((combat / "basic_combat.json").read_text())["manuals"]
+    }
     techniques = {
         file.stem for file in (resources / "yuanxian/technique").glob("*.json")
-        if json.loads(file.read_text())["category"] == "active"
+        if file.stem not in unlock_manuals and json.loads(file.read_text())["category"] == "active"
     }
+    styles = (style.split(":", 1) for style in json.loads((combat / "index.json").read_text())["styles"])
     basics = {
-        move["id"].split(":")[1]
-        for file in (resources / "combat/style").glob("basic_*.json")
-        for move in json.loads(file.read_text())["moves"]
+        move["id"].split(":", 1)[1]
+        for namespace, style in styles
+        for move in json.loads((resources.parent / namespace / "combat/style" / f"{style}.json").read_text())["moves"]
     }
     configured = source["techniques"]
     if configured.keys() != techniques | basics:

@@ -187,7 +187,8 @@ job('generateRealmArtAssets', 'realm_arts', 'tools/realm_arts_runtime/generate.p
     [*ARTS, 'tools/language_assets.py'], node=True)
 job('generateCombatTargeting', 'combat_targeting',
     'tools/combat_targeting/generate.py --out build/generated/combat_targeting/resources',
-    [*ARTS, 'tools/language_assets.py', 'tools/combat_targeting/**', DATA + 'yuanxian/technique/*.json', DATA + 'combat/style/*.json'])
+    [*ARTS, 'tools/language_assets.py', 'tools/combat_targeting/**', DATA + 'yuanxian/technique/*.json',
+     DATA + 'combat/index.json', DATA + 'combat/basic_combat.json', DATA + 'combat/style/*.json'])
 job('generateTianhengAssets', 'tianheng', '-m tools.tianheng.components --out build/generated/tianheng/resources',
     [*MODSET, *MANOR, 'tools/language_assets.py', 'tools/foliage.py', 'blueprints/tianheng/**', 'tools/tianheng/**'])
 job('generateStarterMineAssets', 'starter_mine', '-m tools.starter_mine.generate',
