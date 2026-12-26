@@ -7,6 +7,7 @@ import unittest
 from buildgen.groups import get_group
 from buildgen.nbtread import read_gzipped_nbt,state_string
 from province_capitals.game.compile import resource_file,life_inputs
+from .generate import generate
 from .runtime import export,REGIONS,ROOT
 
 
@@ -38,10 +39,17 @@ class DefaultManorRuntimeTests(unittest.TestCase):
         b=self.bundle
         self.assertEqual('capital_game_bundle',b['format']);self.assertEqual('province_capitals/beiyuan_manor',b['layout_family_id'])
         self.assertEqual([76,20,129],b['blueprint']['manor']['size'])
-        self.assertEqual(23927,b['blueprint']['manor']['native_architectural_cells'])
+        # 逐格对比施工图和回读的城内切片，能发现漏格、错误朝向和取错款式。
+        planner, _ = generate(ROOT / b['blueprint']['input'])
+        self.assertEqual(len(planner.manor_cells), b['blueprint']['manor']['native_architectural_cells'])
+        for pos, state in planner.manor_cells.items():
+            self.assertEqual(state, self.states.get(pos), pos)
         self.assertGreater(sum(s.startswith('yuanxian:') for s in self.states.values()),20000)
         self.assertTrue(all(t['template'].startswith('yuanxian:province_capitals/v4/capital_beiyuan/') for t in b['tiles']))
-        self.assertEqual(55,b['coverage']['houses']);self.assertEqual(8,b['coverage']['retained_services']);self.assertEqual(1,b['coverage']['manors'])
+        expected = planner.layout['expected']
+        self.assertEqual(expected['houses_after'], b['coverage']['houses'])
+        self.assertEqual(expected['services'], b['coverage']['retained_services'])
+        self.assertEqual(1, b['coverage']['manors'])
 
     def test_actual_service_fixtures_follow_the_exported_life_positions(self):
         b=self.bundle;life_inputs(b,*b['size'],192)
