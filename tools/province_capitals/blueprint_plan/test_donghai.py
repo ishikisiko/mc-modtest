@@ -6,6 +6,18 @@ from .manor_relayout import half_cells
 class DonghaiPlanTests(FormalCityCase):
     region='donghai'
 
+    def test_both_covered_turns_meet_their_doorways(self):
+        for z in range(39, 55):
+            self.assert_manor_standing(-38, 20, z)
+        for z in (52, 53):
+            for x in range(-38, -16):
+                self.assert_manor_standing(x, 20, z)
+        for y in (13, 20):
+            for x in range(23, 42):
+                self.assert_manor_standing(x, y, 65)
+            for z in range(65, 70):
+                self.assert_manor_standing(41, y, z)
+
     def test_seabed_is_kept_outside_the_explicit_new_tidal_channel(self):
         p=self.planner;canal=set().union(*(half_cells(b) for b in p.layout['water_channels']))
         changed=[]

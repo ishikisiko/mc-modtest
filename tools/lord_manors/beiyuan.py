@@ -1,6 +1,30 @@
 """朔仓府。两道内隔墙给各进的门楼让位，卷柜靠厅背，后寝留出两条更衣通道。"""
 
 
+def covered_walk(f, owner, wall, inward, start, stop, columns, steps, windows=()):
+    """外面挡风，里侧开敞。两条木铺板夹在石边之间，檐下的一排柱与墙内的立枋相对。"""
+    f.rebuild(owner, "body", "detail", "floor", "roof")
+    left = min(wall+inward, wall+2*inward)
+    f.floor(owner, left, start, left+2, stop, 1, "wood_light")
+    post = wall+3*inward
+    turn = 1 if inward == 1 else 3
+    for z in range(start, stop):
+        if z in columns:
+            f.column(post, z, 1, 4, "pine")
+        else:
+            f.put(post, 4, z, "pine", "beam", 1)
+        panel = "stud" if z in columns else "infill"
+        f.put(wall, 1, z, "whitewash", panel, turn)
+        for y in (2, 3):
+            f.put(wall, y, z, "whitewash", "casement" if z in windows else panel, turn)
+        f.put(wall, 4, z, "whitewash", "header", turn)
+    for z in steps:
+        f.doorstep(post+inward, 0, z, "dressed", 3 if inward == 1 else 1)
+    ridge = wall+2*inward
+    snow = {(ridge+dx, z) for dx in (-2, -1, 1, 2) for z in range(start+1, stop-1)}
+    f.gable(ridge, start, stop-start, 6, 3, 3, "winter_tile", turn=1, wood="pine", snow=snow)
+
+
 def draw(f):
     f.rebuild("outer_wall", "roof")
     f.rebuild("threshold_wall", "roof")
@@ -27,6 +51,14 @@ def draw(f):
     for x in (15, 16, 24):
         f.put(x, 3, 65, "winter_tile", "snow_cap", 2)
         f.put(x, 3, 66, "winter_tile", "snow_cap")
+
+    # 暖廊的踏步正对横院路。后两道廊沿殿台留出狭巷，在前后两个柱间各开一处台阶。
+    covered_walk(f, "warm_w", -16, 1, 33, 43, (33, 37, 41), (34, 35, 36, 38, 39, 40))
+    covered_walk(f, "warm_e", 15, -1, 33, 43, (33, 37, 41), (34, 35, 36, 38, 39, 40))
+    covered_walk(f, "service_w", -24, 1, 48, 63, (48, 52, 56, 60, 62), (49, 50, 57, 58),
+                 windows=(50, 51, 58, 59))
+    covered_walk(f, "private_e", 23, -1, 48, 62, (48, 52, 56, 61), (49, 50, 58, 59),
+                 windows=(50, 59))
 
     # 卫房靠外侧安榻，值守案与进门方向错开。
     f.rebuild("guard_w", "floor", "furniture", "body", "detail")

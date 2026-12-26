@@ -23,14 +23,7 @@ class MoyuFormalTests(FormalCityCase):
         self.assertEqual(2,len(p.manor_scene['edict_roots']))
 
     def test_archway_stair_edges_and_gallery_turns_have_clearance(self):
-        from .manor_access import source_column, standing
-
-        planner = self.planner
-
-        def check(x, y, z, clearance=2):
-            u, v = source_column(planner, x, z)
-            feet = round(2 * (y + planner.manor_ground_delta))
-            self.assertTrue(standing(planner.get, u, feet, v, clearance), (x, y, z))
+        check = self.assert_manor_standing
 
         # 宽阶必须铺到两侧栏根。上殿的四跑折梯均有两列落脚面。
         for first, level, count, half in ((39, 27, 20, 7), (73, 37, 8, 9)):

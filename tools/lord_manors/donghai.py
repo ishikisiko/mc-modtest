@@ -17,9 +17,10 @@ def breakwater(f):
         for x in range(-7, 7):
             f.put(x, 11, z, "slate", "inverted", 0 if z < 50 else 2)
 
-    # 镇潮石印保留在内侧。外侧以两条整块石带收口，灯座以上不再嵌细条。
-    f.open_bay("pier_seal", (-26, 5, 46, -24, 11, 76), "detail")
-    f.open_bay("pier_seal", (24, 5, 46, 26, 11, 76), "detail")
+    # “潮”印只贴在船道两侧。印面取正方形，贴紧墩壁，不把半张字板埋进石墩里。
+    f.rebuild("pier_seal", "detail")
+    for x in (-14, 13.875):
+        f.bearing("pier_seal", (x, 7, 55, x+0.125, 11, 59), "rune", "detail")
     for owner, x, turn in (("west_pier", -25, 1), ("east_pier", 24, 3)):
         for y in (5, 10):
             f.open_bay(owner, (x, y, 46, x+1, y+1, 75), "structure")
@@ -34,40 +35,65 @@ def breakwater(f):
         f.put(x, 13, z, "limestone", "end_post" if corner else "balustrade", turn)
 
 
+def dragon(f):
+    # 龙脊仍向东探出。脊身分三段起伏，西端伸进翘尾的第一节，避免两者悬空。
+    f.open_bay("dragon_ridge", (-20, 33, 60, 19, 36, 63), "roof", materials=("jade_dark",))
+    for left, right, top in ((-20.25, -14, 35.5), (-14, -4, 36), (-4, 19, 35.5)):
+        f.bearing("dragon_ridge", (left, 34.25, 60.5, right, top, 62.5), "jade_dark", "roof")
+    # 原来两颗眼珠都陷在眉骨里面。贴到两侧外表面，龙角、颔和须仍保留原来的做法。
+    f.open_bay("dragon_ridge", (22, 35, 60, 23, 37, 63), "roof", materials=("crystal",))
+    for z in (60.125, 62.75):
+        f.bearing("dragon_ridge", (22.25, 35.75, z, 22.75, 36.25, z+0.125), "crystal", "roof")
+
+
+def turn_roof(f, x, z, run_x, run_z, toward):
+    """两坡各出三格。转角的七格见方按斜线分给两条脊，角上只铺一层瓦。"""
+    elbow = {(x+i, z+j) for i in range(-3, 4) for j in range(-3, 4)}
+    cross = {(u, v) for u, v in elbow if (u-x + v-z)*toward >= 0}
+    f.gable(run_x.start, z, len(run_x), 25, 3, 3, "winter_tile", openings=elbow-cross)
+    f.gable(x, run_z.start, len(run_z), 25, 3, 3, "winter_tile", 1, openings=cross)
+
+
 def galleries(f):
-    # 西廊从内府三层先往北，转向东接到镇潮殿夹层。保留两坡屋面和檐下短榫。
-    f.rebuild("sky_gallery", "detail", "floor")
-    f.open_bay("sky_gallery", (-42, 0, 38, -23, 23, 58), "structure")
-    f.floor("sky_gallery", -40, 40, -35, 52, 20, "paving")
-    f.floor("sky_gallery", -40, 52, -23, 57, 20, "paving")
+    # 西廊从内府三层先往北，转向东接到镇潮殿夹层。
+    f.rebuild("sky_gallery", "detail", "floor", "structure", "roof")
+    turn_roof(f, -38, 54, range(-41, -27), range(41, 58), 1)
+    # 夹层梯井的石栏从第 54 列开始，转角加宽一格，把两列进门通路留在石栏前。
+    f.floor("sky_gallery", -40, 40, -35, 51, 20, "paving")
+    f.floor("sky_gallery", -40, 51, -23, 57, 20, "paving")
     for x, z, foot in ((-40, 42, 8), (-36, 42, 8), (-40, 49, 8), (-36, 49, 7),
-                       (-29, 52, 1), (-29, 56, 1)):
+                       (-29, 51, 1), (-29, 56, 1)):
         f.solid("sky_gallery", (x, foot, z, x+1, 19, z+1), "stone_dark", "structure")
-        f.column(x, z, 20, 22, "greenwood")
-    for z in range(40, 52):
+        f.column(x, z, 20, 23, "greenwood")
+    for z in (42, 49):
+        f.bearing("sky_gallery", (-39, 23.3125, z+0.3125, -36, 23.6875, z+0.6875), "frame")
+    f.bearing("sky_gallery", (-28.6875, 23.3125, 52, -28.3125, 23.6875, 56), "frame")
+    for z in range(40, 51):
         if z not in (42, 49):
             f.put(-40, 20, z, "limestone", "balustrade", 1)
             f.put(-36, 20, z, "limestone", "balustrade", 3)
-    for z in range(52, 56):
+    for z in range(51, 56):
         f.put(-40, 20, z, "limestone", "balustrade", 1)
     f.put(-40, 20, 56, "limestone", "end_post", 1)
-    f.put(-36, 20, 52, "limestone", "end_post", 1)
+    f.put(-36, 20, 51, "limestone", "end_post", 1)
     for x in range(-39, -23):
         if x != -29:
             f.put(x, 20, 56, "limestone", "balustrade")
             if x > -36:
-                f.put(x, 20, 52, "limestone", "balustrade", 2)
+                f.put(x, 20, 51, "limestone", "balustrade", 2)
 
     # 东双廊往望海阁拐。下层在殿台外另落五个石墩，上层与阁门齐平。
-    f.rebuild("east_gallery", "detail", "floor")
-    f.open_bay("east_gallery", (23, 0, 62, 45, 23, 70), "structure")
+    f.rebuild("east_gallery", "detail", "floor", "structure", "roof")
+    turn_roof(f, 41, 65, range(27, 45), range(62, 69), -1)
     f.floor("east_gallery", 28, 62, 44, 68, 13, "paving")
     f.floor("east_gallery", 23, 62, 44, 68, 20, "paving")
     posts = {(28, 62), (28, 67), (37, 62), (37, 67), (43, 68)}
     for x, z in sorted(posts):
         f.solid("east_gallery", (x, 1, z, x+1, 12, z+1), "stone_dark", "structure")
         f.column(x, z, 13, 18, "greenwood")
-        f.column(x, z, 20, 22, "greenwood")
+        f.column(x, z, 20, 23, "greenwood")
+    for x in (28, 37):
+        f.bearing("east_gallery", (x+0.3125, 23.3125, 63, x+0.6875, 23.6875, 67), "frame")
     for y in (13, 20):
         f.floor("east_gallery", 39, 68, 44, 69, y, "paving")
         for x in range(24, 43):
@@ -84,6 +110,7 @@ def galleries(f):
 def draw(f):
     breakwater(f)
     galleries(f)
+    dragon(f)
     windows = dict(stone="limestone", lights=("sill", "pane", "fanlight"))
 
     # 门楼三道券门沿用门前七根海青柱。两厢从内院进，坐在案后可看见来人。
@@ -125,12 +152,12 @@ def draw(f):
     f.shelf(-44, 20, 37, 6, 3, "greenwood", 2)
 
     # 镇潮殿正堂与两侧通廊高度不同。二层西门比东门偏南十格。
-    f.open_bay("hall_stair_guard", (-23, 20, 55, -22, 22, 65), "detail")
+    f.open_bay("hall_stair_guard", (-23, 20, 54, -22, 22, 66), "detail")
     f.open_bay("main_hall", (-24, 20, 50, 24, 23, 74), "body", "detail")
     f.window_band("main_hall", (-23, 22, 51, 72), 20, 23, 20,
                   {(x, z) for x in (-19, -14, -8, 7, 13, 18) for z in (51, 72)}
                   | {(x, z) for x in (-23, 22) for z in (59, 69)} | {(22, 54), (-23, 64)},
-                  {(-23, z) for z in (53, 54, 55)} | {(22, z) for z in (63, 64, 65, 66)}, 23, **windows)
+                  {(-23, z) for z in (52, 53)} | {(22, z) for z in (63, 64, 65, 66)}, 23, **windows)
     f.open_bay("main_hall", (-17, 25, 53, 17, 28, 70), "body", "detail")
     f.window_band("main_hall", (-16, 15, 54, 68), 25, 28, 25,
                   {(x, z) for x in (-12, -6, 5, 11) for z in (54, 68)}

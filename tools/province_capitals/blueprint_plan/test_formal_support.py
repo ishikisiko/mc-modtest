@@ -15,6 +15,13 @@ class FormalCityCase(unittest.TestCase):
     def tearDownClass(cls):
         cls.planner=None;cls.data=None
 
+    def assert_manor_standing(self, x, y, z, clearance=2):
+        from .manor_access import source_column, standing
+        p = self.planner
+        u, v = source_column(p, x, z)
+        feet = round(2 * (y + p.manor_ground_delta))
+        self.assertTrue(standing(p.get, u, feet, v, clearance), (x, y, z))
+
     def test_only_declared_residences_are_retired_and_native_sizes_stay(self):
         p,d=self.planner,self.data;original={b['id']:b for b in p.source_city['buildings']}
         actual={v['id']:v['building'] for v in d['plots']}

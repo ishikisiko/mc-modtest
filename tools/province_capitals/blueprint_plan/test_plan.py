@@ -12,6 +12,15 @@ from .test_formal_support import FormalCityCase
 class PlanTests(FormalCityCase):
     region='lingyue'
 
+    def test_kitchen_passage_and_main_hall_are_clear_on_both_levels(self):
+        for z in range(104, 113):
+            self.assert_manor_standing(-16, 45, z)
+        for z in (112, 113):
+            for x in range(-32, -25):
+                self.assert_manor_standing(x, 42, z)
+        for z in range(110, 123):
+            self.assert_manor_standing(-27, 42, z)
+
     def test_existing_east_forge_is_preserved_at_its_exact_site(self):
         source=next(b for b in self.planner.source_city['buildings'] if b['id']=='smith')
         self.assertEqual(source['position'],self.planner.summaries['smith']['position'])

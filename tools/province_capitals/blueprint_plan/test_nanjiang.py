@@ -5,6 +5,14 @@ from .test_formal_support import FormalCityCase
 class NanjiangBlueprintTests(FormalCityCase):
     region='nanjiang'
 
+    def test_jade_bases_leave_the_full_central_bay_and_archive_bridge_clear(self):
+        for x in range(-2, 2):
+            for z in range(27, 34):
+                self.assert_manor_standing(x, 20, z)
+        for z in (39, 40):
+            for x in range(14, 25):
+                self.assert_manor_standing(x, 24, z)
+
     def test_raised_longhouses_are_kept_and_front_gate_uses_true_axis(self):
         p=self.planner
         original={b['id'] for b in p.source_city['buildings'] if b['family']=='stilt_longhouse'}
