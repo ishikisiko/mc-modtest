@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.244.0
+
+- 修仙大陆新增伏山拳场、丹砂别院、沉舟剑坞、昼夜冰渊、悬棺渡和落翎洲。晏登真守在通天之阶的峰外双阙。舆图可以查看七处首领的入口。
+- 新增两名元婴首领。裴守灯能召出持钺尸王并借尸还魂，照魄孔雀会记下脚印、落下金翎并发动羽雨。每位参战者独立记录首胜。
+- 场地边缘按原地势接坡，周围的树木由原版树种整株生成。网络协议更新至 132。
+
 ## 0.243.0
 
 - 重新设计魔域的镇烬玄府。玄岩大拱罩住殿前长阶，拱后是暗红色的议政殿。沿殿侧折梯能走到重檐下的值守间和最上层的登临廊。
