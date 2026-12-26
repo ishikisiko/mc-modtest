@@ -1,5 +1,6 @@
 package com.example.yuanxian.worldplan.atlas;
 
+import com.example.yuanxian.wilderness.arena.ArenaLayout;
 import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.mine.StarterMineGeneration;
 import com.example.yuanxian.worldplan.roads.RoadLayout;
@@ -15,6 +16,9 @@ public final class WorldAtlasSampler {
     private WorldAtlasSampler() {}
     public static WorldAtlas capture(WorldPlan plan) { return capture(plan,null,null); }
     public static WorldAtlas capture(WorldPlan plan,RoadLayout roads,StarterMineGeneration mines) {
+        return capture(plan,roads,mines,ArenaLayout.empty());
+    }
+    public static WorldAtlas capture(WorldPlan plan,RoadLayout roads,StarterMineGeneration mines,ArenaLayout arenas) {
         int n=WorldAtlas.RESOLUTION, radius=plan.rules().coreRadius+2*plan.rules().coreBlend;
         var regions=new ArrayList<WorldAtlas.Region>();
         for (var r:plan.regions()) {
@@ -46,10 +50,10 @@ public final class WorldAtlasSampler {
         }
         return new WorldAtlas(WorldAtlas.Status.READY,plan.fingerprint(),n,radius,plan.rules().coreRadius,
                 regions,cities,List.of(),Base64.getEncoder().encodeToString(cells),
-                detail(plan,roads,mines,Base64.getEncoder().encodeToString(heights)));
+                detail(plan,roads,mines,arenas,Base64.getEncoder().encodeToString(heights)));
     }
 
-    private static AtlasDetail detail(WorldPlan plan,RoadLayout roads,StarterMineGeneration mines,String heights) {
+    private static AtlasDetail detail(WorldPlan plan,RoadLayout roads,StarterMineGeneration mines,ArenaLayout arenas,String heights) {
         var lines=new ArrayList<AtlasDetail.Road>();
         if (roads!=null) for (var route:roads.routes()) lines.add(road(route.sectSite.isEmpty(),route));
         var areas=new ArrayList<AtlasDetail.Area>();
@@ -63,6 +67,11 @@ public final class WorldAtlasSampler {
             var gate=stair.gate();
             places.add(new AtlasDetail.Place(AtlasDetail.PlaceKind.WONDER,HeavenStair.NAME,plan.rules().heavenStair.region(),gate.x(),gate.y(),gate.z()));
         });
+        for (var site : arenas.sites()) {
+            var p = site.entrance();
+            places.add(new AtlasDetail.Place(AtlasDetail.PlaceKind.ARENA,site.form().title(),site.form().region(),
+                    p.getX(),p.getY(),p.getZ(),site.id()));
+        }
         if (mines!=null) {
             var def=mines.definition();
             mines.cavern().ifPresent(site->{

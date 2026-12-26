@@ -3,6 +3,7 @@ package com.example.yuanxian.wilderness.dungeon;
 import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.WorldPlanRules;
+import com.example.yuanxian.wilderness.arena.ArenaRules;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializer;
@@ -225,10 +226,11 @@ public final class DungeonRules {
         }
     }
     private record Catalog(int schema, Placement placement, Combat combat, List<Form> forms,
-                           List<TombLayout> tombLayouts, String componentsSha256) {}
+                           List<TombLayout> tombLayouts, String componentsSha256, String bossGroundsSha256) {}
     private static final class Holder { private static final DungeonRules BUNDLED = new DungeonRules(); }
 
     private final String hash;
+    private final ArenaRules arenas;
     private final Placement placement;
     private final Combat combat;
     private final List<Form> forms;
@@ -254,6 +256,7 @@ public final class DungeonRules {
         Catalog catalog = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                 .registerTypeAdapter(BlockPos.class, positions).registerTypeAdapter(Guard.class, guards)
                 .create().fromJson(raw, Catalog.class);
+        arenas = ArenaRules.load(catalog.bossGroundsSha256());
         placement = catalog.placement();
         combat = catalog.combat();
         var pagoda = combat.pagoda();
@@ -306,6 +309,7 @@ public final class DungeonRules {
         }
     }
 
+    public ArenaRules arenas() { return arenas; }
     public List<Form> forms() { return forms; }
     public Placement placement() { return placement; }
     public Combat combat() { return combat; }

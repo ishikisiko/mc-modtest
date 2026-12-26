@@ -1131,8 +1131,10 @@ def sky_stair(g):
                 g.box("ivory", x - 0.5, top - 0.09, z0 + dz, 0.1, 0.09, 1)
                 g.box("limestone", x - 0.75, top - 1, z0 + dz, 0.5, 0.5, 1)
             else:
-                g.box("limestone", x, top - 0.8 + drift, z0 + dz, 0.96, 0.8, 0.96)
-                g.box("ashlar", x + drift, top - 1.4 + drift, z0 + dz + drift * 0.6, 0.6, 0.62, 0.6)
+                # 碎阶在邀战前停在通道下方，给升起的整阶留出连续的落脚面。
+                offset = drift - 2.3 - .18 * (i - 12)
+                g.box("limestone", x, top - 0.8 + offset, z0 + dz, 0.96, 0.8, 0.96)
+                g.box("ashlar", x + drift, top - 1.4 + offset, z0 + dz + drift * 0.6, 0.6, 0.62, 0.6)
         if i < 12 and i % 4 == 0:
             for s in (-1, 1):
                 g.box("limestone", x, y + i + 1, z0 + s * 3, 0.7, 1.1, 0.7)

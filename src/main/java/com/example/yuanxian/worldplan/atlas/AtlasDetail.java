@@ -11,7 +11,7 @@ public record AtlasDetail(int seaLevel, String heights, List<Road> roads, List<P
     public static final int MAX_MARKS = 512;
     public static final AtlasDetail EMPTY = new AtlasDetail(63, "", List.of(), List.of(), List.of());
 
-    public enum PlaceKind { VILLAGE, CAVERN, MINE, WONDER }
+    public enum PlaceKind { VILLAGE, CAVERN, MINE, WONDER, ARENA }
 
     /** path 按 x、z 交替排列。 */
     public record Road(boolean trunk, List<Integer> path) {
@@ -21,7 +21,10 @@ public record AtlasDetail(int seaLevel, String heights, List<Road> roads, List<P
         }
     }
 
-    public record Place(PlaceKind kind, String name, String regionId, int x, int y, int z) implements WorldAtlas.Marker {
+    public record Place(PlaceKind kind, String name, String regionId, int x, int y, int z, String opponent) implements WorldAtlas.Marker {
+        public Place(PlaceKind kind,String name,String regionId,int x,int y,int z) {
+            this(kind,name,regionId,x,y,z,"");
+        }
         @Override public String id() { return kind.name().toLowerCase(java.util.Locale.ROOT) + "_" + x + "_" + z; }
     }
 
@@ -64,6 +67,7 @@ public record AtlasDetail(int seaLevel, String heights, List<Road> roads, List<P
             b.writeInt(place.x());
             b.writeInt(place.y());
             b.writeInt(place.z());
+            if (place.kind() == PlaceKind.ARENA) b.writeUtf(place.opponent(), WorldAtlas.MAX_TEXT);
         });
         buf.writeCollection(areas, (b, area) -> {
             b.writeBoolean(area.sect());
@@ -89,8 +93,11 @@ public record AtlasDetail(int seaLevel, String heights, List<Road> roads, List<P
             }
             return new Road(trunk, path);
         });
-        var places = buf.readList(b -> new Place(b.readEnum(PlaceKind.class), b.readUtf(WorldAtlas.MAX_TEXT),
-                b.readUtf(WorldAtlas.MAX_TEXT), b.readInt(), b.readInt(), b.readInt()));
+        var places = buf.readList(b -> {
+            var kind=b.readEnum(PlaceKind.class);
+            return new Place(kind,b.readUtf(WorldAtlas.MAX_TEXT),b.readUtf(WorldAtlas.MAX_TEXT),
+                    b.readInt(),b.readInt(),b.readInt(),kind==PlaceKind.ARENA ? b.readUtf(WorldAtlas.MAX_TEXT) : "");
+        });
         var areas = buf.readList(b -> new Area(b.readBoolean(), b.readInt(), b.readInt(), b.readVarInt(), b.readVarInt()));
         return new AtlasDetail(sea, heights, roads, places, areas);
     }

@@ -237,7 +237,8 @@ public final class DungeonPlanner {
         return new Candidate(x,z,floor,turn,relief,kind,wet,depth);
     }
 
-    private boolean occupied(int x0, int z0, int x1, int z1) {
+    /** 已有建筑、官道、支路和野外设施的共用避让检查，不含本轮古迹。 */
+    public boolean occupied(int x0, int z0, int x1, int z1) {
         if (world.intersectsCity(x0,z0,x1,z1) || world.intersectsSects(x0,z0,x1,z1)
                 || world.intersectsSettlements(x0,z0,x1,z1)
                 || lotus != null && lotus.intersects(x0,z0,x1,z1)

@@ -20,7 +20,7 @@ public final class WorldAtlasCache {
             clear(); owner=plan;
             executor=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"yuanxian-atlas-sampler");t.setDaemon(true);return t;});
             future=CompletableFuture.supplyAsync(()->structures
-                    ?WorldAtlasSampler.capture(plan,generator.roads().await(),generator.starterMine()):WorldAtlasSampler.capture(plan),executor).exceptionally(error->{
+                    ?WorldAtlasSampler.capture(plan,generator.roads().await(),generator.starterMine(),generator.arenas()):WorldAtlasSampler.capture(plan),executor).exceptionally(error->{
                 LoggerFactory.getLogger(WorldAtlasCache.class).error("World atlas sampling failed",error);
                 return WorldAtlas.state(WorldAtlas.Status.FAILED);
             });

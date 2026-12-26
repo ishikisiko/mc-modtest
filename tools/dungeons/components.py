@@ -152,6 +152,9 @@ def finish(role, kind):
     }
     if role in override:
         return override[role]
+    if kind in ("sail", "plank", "frost", "ice", "fruit", "pottery"):
+        return {"sail": "cloth", "plank": "planks", "frost": "stone", "ice": "jade",
+                "fruit": "plaster", "pottery": "block"}[kind]
     if role in WATER:
         return 'water'
     pattern = kind.removeprefix('qianji_')

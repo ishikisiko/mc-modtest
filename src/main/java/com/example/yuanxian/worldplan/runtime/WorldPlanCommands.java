@@ -36,6 +36,7 @@ public final class WorldPlanCommands {
                 .then(Commands.literal("mine").executes(c->mine(c.getSource()))
                         .then(Commands.literal("cavern").executes(c->mineCavern(c.getSource()))))
                 .then(Commands.literal("landmarks").executes(c->landmarks(c.getSource())))
+                .then(Commands.literal("arenas").executes(c->arenas(c.getSource())))
                 .then(Commands.literal("dungeons").executes(c->dungeons(c.getSource())))
                 .then(Commands.literal("folded_ridge").executes(c->foldedRidge(c.getSource()))
                     .then(Commands.literal("sample").then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -75,6 +76,32 @@ public final class WorldPlanCommands {
     }
     private static int reply(CommandSourceStack s,JsonObject o){s.sendSuccess(()->Component.literal("WORLDPLAN "+WorldPlanRules.JSON.toJson(o)),false);return 1;}
     private static int fail(CommandSourceStack s,Exception e){s.sendFailure(Component.literal("大陆蓝图："+e.getMessage()));return 0;}
+    private static int arenas(CommandSourceStack source) {
+        try {
+            var g=generator(source);
+            var out=new JsonObject();
+            var sites=new com.google.gson.JsonArray();
+            boolean enabled=source.getServer().getWorldData().worldGenOptions().generateStructures();
+            out.addProperty("structures_enabled",enabled);
+            out.addProperty("seed",g.plan().seed());
+            if (enabled) for (var site:g.arenas().sites()) {
+                var row=new JsonObject();
+                row.addProperty("id",site.id());
+                row.addProperty("name",site.form().title());
+                row.addProperty("region",site.form().region());
+                row.addProperty("biome",g.sample(site.entrance().getX(),site.entrance().getZ()).biome());
+                row.addProperty("rotation",site.turn().name());
+                row.add("origin",point(site.center()));
+                row.add("entrance",point(site.entrance()));
+                row.add("trigger",point(site.trigger().getCenter()));
+                row.add("start",point(site.start()));
+                sites.add(row);
+            }
+            out.add("sites",sites);
+            out.add("missing",WorldPlanRules.JSON.toJsonTree(g.arenas().missing()));
+            return reply(source,out);
+        } catch (Exception e) { return fail(source,e); }
+    }
     private static int dungeons(CommandSourceStack source) {
         try {
             var g = generator(source);

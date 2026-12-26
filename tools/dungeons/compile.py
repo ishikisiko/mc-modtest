@@ -222,7 +222,14 @@ def generate(directory: Path, write_language=False, *, include_loot=True):
     roles.update(stair.roles, (b[6] for p in stair.bank for b in p))
     # 通天之阶的构件接在后面，三座古迹原有的编号不动。
     bank = sorted(bank) + sorted(stair.bank - bank)
+    # 场地使用同一条构件烘焙路径，只追加新造型。不要让场外地形或树木进入模板。
+    from .arenas import compile as grounds
+    additions = set()
+    drawings = grounds.compile_sites(additions, roles)
+    roles.update(box[6] for profile in additions for box in profile)
+    bank.extend(sorted(additions.difference(bank)))
     indices = {p: i for i, p in enumerate(bank)}
+    config["boss_grounds_sha256"] = grounds.write(out, drawings, indices)
     config["forms"] = []
     for layers in loaded:
         palette = {"minecraft:air": 0}
@@ -240,7 +247,7 @@ def generate(directory: Path, write_language=False, *, include_loot=True):
     wonders.write(out, stair, indices)
     rules = encode(config)
     out.put(BASE / "sites.json", rules)
-    print(f"古迹和通天之阶共用 {len(bank)} 种细构件，{len(roles)} 种表面")
+    print(f"古迹、通天之阶和首领场地共用 {len(bank)} 种细构件，{len(roles)} 种表面")
     return digest(rules)
 
 

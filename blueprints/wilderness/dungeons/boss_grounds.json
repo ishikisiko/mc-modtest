@@ -1,0 +1,58 @@
+{
+  "survey": {"step": 24, "edge": 10, "max_samples": 160, "rim": 12, "beam": 5},
+  "encounter": {
+    "visit_period": 10, "hint_interval": 160, "reset_ticks": 160, "retry_ticks": 80,
+    "human_radius": 46, "field_radius": 54, "sky_radius": 134,
+    "summon_delay": 50, "lighting_interval": 10, "stair_interval": 4, "wake_ticks": 80,
+    "trial_heal": 0.08, "medicine_price": 3
+  },
+  "grounds": [
+    {
+      "id": "han_fushan", "title": "伏山拳场", "region": "beiyuan", "biome": "yuanxian:wind_frost_steppe",
+      "landform": "ridge", "entry": [0,-3,-32], "home": [-2,0,1], "start": [1,0,-4],
+      "trigger": [9,1,1,15,5,9], "hint": "右击铜钟或撞木，邀韩伏山比武。",
+      "trees": [["spruce",-25,-3],["spruce",-15,-11],["spruce",21,-3],["spruce",20,12],["spruce",-21,-16]],
+      "reward": "yuanxian:fushan_fist_notes"
+    },
+    {
+      "id": "wen_jiansu", "title": "丹砂别院", "region": "ximo", "biome": "yuanxian:salt_mirror_basin",
+      "landform": "salt", "entry": [4,-1,-35], "home": [10,2,10], "start": [4,0,-7],
+      "trigger": [9,1,8,13,4,10], "hint": "右击药桌拿一枚归元丹，潜行右击则把两枚都留给温见素。右击温见素可买丹。",
+      "trees": [["oak",-35,5],["oak",-35,-15],["acacia",36,-12],["oak",34,11]],
+      "flat": [-12,19,-23,4], "reward": "yuanxian:cinnabar_notes"
+    },
+    {
+      "id": "lu_tingzhou", "title": "沉舟剑坞", "region": "donghai", "biome": "",
+      "landform": "shore", "entry": [0,2,-26], "home": [-14,5,3], "start": [0,5,1],
+      "trigger": [-18,5,1,-16,8,3], "hint": "右击船头的剑，邀陆停舟比剑。",
+      "trees": [["oak",19,-21],["oak",25,-24],["oak",-19,-25]],
+      "reward": "yuanxian:tide_sword_notes"
+    },
+    {
+      "id": "yan_dengzhen", "title": "峰外双阙", "region": "zhongzhou", "biome": "yuanxian:heaven_stair",
+      "landform": "peak", "entry": [42,217,150], "home": [59,226,150], "start": [94,168,114],
+      "trigger": [40,214,147,43,218,153], "hint": "在断阶尽头右击石阶，向晏登真邀战。",
+      "trees": [], "reward": "yuanxian:heaven_stair_core"
+    },
+    {
+      "id": "zhu_jiuyin", "title": "昼夜冰渊", "region": "beiyuan", "biome": "yuanxian:mirror_ice_hollows",
+      "landform": "lake", "entry": [0,0,-35], "home": [0,-8,2], "start": [0,6,2],
+      "trigger": [-2,2,-21,2,3,-17], "hint": "化神后右击祭坛中央的铜盘，唤醒烛九阴。",
+      "trees": [], "reward": "yuanxian:daynight_lamp"
+    },
+    {
+      "id": "pei_shoudeng", "title": "悬棺渡", "region": "moyu", "biome": "yuanxian:amethyst_sink_rift",
+      "landform": "rift", "entry": [0,0,-52], "home": [-1,0,10], "start": [-3,0,12],
+      "trigger": [-10,0,-21,9,3,-19], "hint": "右击渡桥尽头的绞盘，放下朱棺。",
+      "flat": [-20,19,-18,17], "trees": [], "reward": "yuanxian:cracked_corpse_bell"
+    },
+    {
+      "id": "zhaopo_peacock", "title": "落翎洲", "region": "nanjiang", "biome": "yuanxian:floating_reed_fen",
+      "landform": "fen", "entry": [0,0,-35], "home": [0,0,4], "start": [0,0,4],
+      "trigger": [-4,-1,-27,0,3,-24], "hint": "右击栈道尽头的金翎，引出照魄孔雀。",
+      "flat": [-22,21,-20,19],
+      "trees": [["swamp_oak",-32,-14],["oak",30,19],["swamp_oak",34,-4],["oak",-15,29],["oak",-27,-22]],
+      "reward": "yuanxian:soul_eye_plume"
+    }
+  ]
+}
