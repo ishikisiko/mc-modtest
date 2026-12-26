@@ -8,7 +8,7 @@ choose focused checks by impact, with separate owner visual/gameplay verdicts.
 
 独立多格建筑构件示例：[魔契柱](../features/demon-pact-pillar.md)，由 `DemonPactPillarContent` 注册独立方块与物品，专用生成器同步整体纹理、逐格模型与实际碰撞。
 
-[七府独立样板](../features/seven-lord-manors.md)由 `tools/lord_manors/generate.py` 维护整座构造、专用材质与雕构状态；`ManorContent` 注册营造材质，雕构中键取样保留造型，独立样板不绑定城市。
+[七府独立样板](../features/seven-lord-manors.md)由 `tools/lord_manors/generate.py` 组合各府手稿、通用建材和保留的专用雕构。跨建筑复用的瓦、木、石和陈设在 `tools/architecture_kit/` 定义，`LandmarkContent` 统一注册，`ManorContent` 将各款加入「七府营造」。中键取样保留造型，朝向由再次摆放决定。注册状态和打包入口见[建筑构件目录](../features/runtime-resource-packing.md#建筑构件目录)。
 精雕的重叠面裁切归 `tools/lord_manors/surfaces.py`，`python3 -m tools.lord_manors.check_models` 独立检查共面与实心外壳；面裁切不改 profile 或碰撞身份。默认城市接入见[七府默认城市](../features/default-manor-capitals.md)。
 部件显示名与材质说明由 `blueprints/lord_manors/presentation.json` 经同一生成器输出，`ManorPresentation` 供物品与可选 Jade 适配共用；用途标签不进入造型身份。Jade 兼容叶位于 `compat/jade/` 与 `client/manor/ManorJadeProvider`，公共方块、物品不导入 Jade 或客户端 API；归属说明由当前世界的三维施工位置决定。
 

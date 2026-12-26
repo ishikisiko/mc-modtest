@@ -37,16 +37,16 @@ B 档先为每种结构找合格落点，再补重复实例。选址以约四成
 
 ## 造型怎样进到游戏
 
-造型写在 `tools/wilderness_landmarks/` 的几何函数里，最小单位是 1/16 格。四种破庙在 `ruins.py`，风雨廊桥和州界碑亭在 `crossings.py`，共用的墙体、屋架和格窗在 `carpentry.py`。其余结构分别在 `wayside.py`、`pavilions.py`、`towers.py`、`pagodas.py` 和 `scenery.py`。`geometry.py` 提供共用模型和配色，`compile.py` 把造型逐格切开：
+各座图纸在 `tools/wilderness_landmarks/`。四种破庙在 `ruins.py`，风雨廊桥和州界碑亭在 `crossings.py`，其余结构分别在 `wayside.py`、`pavilions.py`、`towers.py`、`pagodas.py`、`scenery.py` 和 `frontier.py`。`geometry.py` 管理场地、整格方块和功能位置，`Model.frame` 用[共用建材](../../tools/architecture_kit/catalogue.py)拼装屋架、窗墙、栏杆和器物。
 
 - 望兽台和石莲浮屠用橡树，松崖浮屠、观云亭和冰封旧渡用云杉，板根雨帘屋用丛林树。`Model.native_tree` 从[原版树形采集结果](../../tools/lord_manors/generated/native_trees.json)整株取出种植土、原木和带自然叶距的树叶，随建筑模板放置。树和檐口、台基占用同一格时，切片会报错，需要调整树位。栎冠树屋和树缠庙的原木与树冠仍按楼梯和庙墙的位置布置。
 - 整格的雪和砂石用原版方块，整格的墙体和台基用 `wayside_材质` 方块。
-- 其余每一格切成细构件，瓦垄、椽头、栏杆、窗棂、匾额上的字都保留原样。相同的形状只存一份，四个朝向共用。
+- 建材由材质、做法和转向决定。比如同一款青灰瓦可以放在两面相对的斜坡上。每种做法在单格内以 1/16 格为单位画出；搭建时按格放置，遇到叠放或越界会报出冲突位置。
 - 细绳、挂饰和一像素的压线没有碰撞，踏步、栏杆和梁柱按原形碰撞。脚步声跟随一格里体积最大的材质。
-- 泡在水里的构件用可含水的 `wayside_wet` 组。礁窗的墙和屋面用不含水的一组，海水进不到观察室里。
+- 水里的柱脚、石阶等使用 `building_wet_材质`，只登记需要含水的做法。礁窗的墙和屋面用不含水的一组，海水进不到观察室里。
 - 溪湾、水洼和避雨亭旁的跌水是真实水体，水位按流稳后的样子写进模板。
 
-[作者输入](../../blueprints/wilderness/landmarks/)里，`forms.json` 是名录和选址类型，`materials.json` 是构件中文名，`treasure.json` 是箱位，`placement.json` 是名额和选址参数。改完造型执行 `python3 -m tools.wilderness_landmarks.compile --language` 同步中文名，再跑 `python3 -m unittest tools.tests.test_wilderness_landmarks`。这组检查逐像素比对切片和造型，按玩家体型从入口走到每只箱子和用途点，并核对礁室不进水、溪水不外溢、吊台全程无遮挡。
+[作者输入](../../blueprints/wilderness/landmarks/)里，`forms.json` 是名录和选址类型，`materials.json` 是构件中文名，`treasure.json` 是箱位，`placement.json` 是名额和选址参数。改完造型执行 `python3 -m tools.wilderness_landmarks.compile --language` 同步中文名，再跑 `python3 -m unittest tools.tests.test_wilderness_landmarks`。这组检查按图纸核对整格、开口、建材转向和碰撞，按玩家体型从入口走到每只箱子和可交互位置，并核对礁室不进水、溪水不外溢、吊台全程无遮挡。
 
 想先看样子，用 `python3 -m tools.wilderness_landmarks.preview 输出目录 --jar 任一已构建的模组包或分包目录` 生成网页，画面取自实际方块模型和贴图。改过造型或落地规则后，用 `tools.wilderness_landmarks.field_check` 起一台独立服务器，把各座生成到新世界里，逐格和模板比对，并检查桩脚和占地地面。它写出的 `field.json` 交给预览的 `--field`，网页会多出实地一栏。
 

@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.243.0
+
+- 重新设计魔域的镇烬玄府。玄岩大拱罩住殿前长阶，拱后是暗红色的议政殿。沿殿侧折梯能走到重檐下的值守间和最上层的登临廊。
+- 创造栏「七府营造」增加通用瓦件、梁柱、门窗、栏杆、阶梯和家具。可按材质和做法选取，中键取样会保留造型，重新放置时可以转向。
+- 野外小建筑、七座城主府、千机阁总舵和分阁、八城天衡殿、宗门比试院和室内陈设共用这套建材。调整了楼梯转角、过廊和窗洞，秘境勘图楼的图桌改放秘境图。
+
 ## 0.242.0
 
 - 修士按手中兵器和下一式的实际攻击范围出手。金丹可用外放段起手，元婴和化神在地面够不到目标时能升空截击一次。侧闪、退步和终结步会检查地面与障碍。
