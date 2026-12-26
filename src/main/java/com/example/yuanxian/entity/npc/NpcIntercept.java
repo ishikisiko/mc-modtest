@@ -43,6 +43,7 @@ final class NpcIntercept {
     private Vec3 lockedDirection;
     private double lineLength;
     private int remaining;
+    private int warning;
     private Item held;
     private ArtDefinition spell;
     private NpcBasicPlan opener;
@@ -94,7 +95,8 @@ final class NpcIntercept {
                 || flight.leap() && trail.elevatedTicks() < rules.hoverAimTicks()) return false;
         retryAt = now + rules.retryTicks();
         spell = flight.leap() ? null : NpcSkillRuntime.rangedSpell(npc, true, flight.cost());
-        if (!canPay() || !flight.leap() && spell == null && !hasOpener()) return false;
+        if (!canPay() || flight.leap() && npc.getMainHandItem().isEmpty() && NpcSkillRuntime.rangedSpell(npc, false, 0) == null)
+            return false;
         Vec3 seen = trail.lastSeen();
         Vec3 forward = Footwork.direction(npc.position(), seen);
         if (forward.horizontalDistanceSqr() < .01) forward = Vec3.directionFromRotation(0, npc.getYRot());
@@ -124,7 +126,7 @@ final class NpcIntercept {
 
     private boolean canPay() {
         return NpcCultivationRuntime.current(npc) >= flight.cost()
-                && (spell == null || NpcSkillRuntime.readyArt(npc, spell, flight.cost()));
+                && (flight.leap() || (spell == null ? hasOpener() : NpcSkillRuntime.readyArt(npc, spell, flight.cost())));
     }
 
     private CombatRoute path(Vec3 seen, Vec3 forward, Vec3 side, int lane, LivingEntity target) {
@@ -156,10 +158,14 @@ final class NpcIntercept {
         });
         if (!path.valid()) return null;
         if (flight.leap()) return path.lands(Medium.GROUND) ? path : null;
+        return canLand(finish) ? path : null;
+    }
+
+    private boolean canLand(Vec3 finish) {
+        if (flight.leap()) return Footwork.fits(npc, finish, Medium.GROUND);
         Vec3 floor = Footwork.surface(npc, finish, .05, flight.climb() + TacticalRules.get().footingDepth());
-        if (floor == null || !Footwork.fits(npc, floor, Medium.GROUND)
-                || !Footwork.clear(npc, finish, floor, Medium.AIR)) return null;
-        return path;
+        return floor != null && Footwork.fits(npc, floor, Medium.GROUND)
+                && Footwork.clear(npc, finish, floor, Medium.AIR);
     }
 
     private boolean canAimFrom(Vec3 end, Vec3 seen, LivingEntity target) {
@@ -203,7 +209,7 @@ final class NpcIntercept {
                         npc.getX(), npc.getY() + .1, npc.getZ(), 3, .25, .08, .25, .015);
                 return;
             }
-            if (!canPay() || !Footwork.clear(npc, npc.position(), route.next(), Medium.AIR)
+            if (!canPay() || !route.stillClear() || !canLand(route.end())
                     || !NpcCultivationRuntime.trySpend(npc, flight.cost())) {
                 cancel();
                 return;
@@ -250,7 +256,7 @@ final class NpcIntercept {
         if (stage == Stage.CAST) {
             if (!CombatSessionManager.hasAction(npc)) {
                 startDescent();
-            } else if (CombatSessionManager.windup(npc) > 0 && remaining-- > -CombatSessionManager.windup(npc)) {
+            } else if (warning-- > 0) {
                 warn();
             }
         }
@@ -272,6 +278,7 @@ final class NpcIntercept {
         }
         lineLength = npc.getEyePosition().distanceTo(target.getBoundingBox().getCenter());
         remaining = Math.max(0, TacticalRules.get().airWarning() - windup);
+        warning = windup;
         slots.lockRush();
         stage = Stage.AIM;
         Footwork.face(npc, npc.position().add(lockedDirection));
@@ -327,7 +334,10 @@ final class NpcIntercept {
         }
         if (route != null && route.valid() && !route.done() && route.advance()) {
             moved = true;
-            if (route.done()) land();
+            if (route.done() && Footwork.fits(npc, npc.position(), Medium.GROUND)) {
+                npc.setOnGround(true);
+                land();
+            }
             return;
         }
         route = null;
@@ -362,6 +372,7 @@ final class NpcIntercept {
 
     void cancel() {
         slots.release();
+        if (stage == Stage.LAND) return;
         if (airborne()) {
             if (stage != Stage.DESCEND) startDescent();
         } else reset();

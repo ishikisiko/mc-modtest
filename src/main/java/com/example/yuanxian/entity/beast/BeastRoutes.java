@@ -30,7 +30,7 @@ final class BeastRoutes {
 
     static boolean groundEnd(Kind kind) {
         return switch (kind) {
-            case VULTURE_ARC, CANOPY, REEF_SWIM, ICE_DIVE, STAR_RISE, MIST_RISE, CLIFF_CLIMB -> false;
+            case VULTURE_ARC, CANOPY, REEF_SWIM, ICE_DIVE, STAR_RISE, MIST_RISE -> false;
             default -> true;
         };
     }
@@ -44,6 +44,7 @@ final class BeastRoutes {
             case TIDE_BACK, SCORPION_BACK, TALISMAN_BACK, MIASMA_BACK, HAMMER_BACK -> MotionCue.RETREAT;
             case MIST_RISE, STAR_RISE, UPPERCUT, APE_STEP -> MotionCue.BRACE;
             case CANOPY -> MotionCue.RISE;
+            case VULTURE_ARC -> MotionCue.GLIDE;
             default -> MotionCue.STEP;
         };
     }
@@ -64,20 +65,23 @@ final class BeastRoutes {
         if (!b.maneuverAllowed(v, target)) return false;
         return switch (v.kind()) {
             case PACK, CORPSE_FLANK -> companion(b, target, slots);
-            case BADGER_CHARGE, CUT_SIDE -> trail.circling() != 0 && v.accepts(gap);
+            case BADGER_CHARGE, CUT_SIDE, ANKLE_STEP -> trail.circling() != 0 && v.accepts(gap);
             case ARMOR_TURN -> gap <= move.useRange().maximum() && b.getLookAngle().dot(delta) < 0;
             case BIRD_BACK, TALISMAN_BACK -> v.accepts(gap);
             case SPORE_EDGE, ECHO_STEP, GU_SIDE, BURST_SIDE -> b.maneuverAnchor(v, target) != null;
             case CRAB_BANK -> gap > move.useRange().maximum() && v.accepts(gap) && shore(b, b.position());
             case SCORPION_BACK -> !hit && delta.dot(BeastGeometry.forward(b.lockedMoveYaw())) > 0;
-            case LANTERN_BLOCK, BANK_CHARGE, FORD_BLOCK, LAVA_BANK -> sideways(trail);
+            case LANTERN_BLOCK, LAVA_BANK -> sideways(trail);
+            case BANK_CHARGE, FORD_BLOCK -> sideways(trail) && (shore(b, b.position()) || shore(b, target.position()));
             case EMBER_SIDE, TIDE_BACK, MIASMA_BACK -> v.accepts(gap);
             case CLIFF_CLIMB -> delta.y > b.maxUpStep() && Footwork.wall(b, b.position());
             case FALLS_SLIDE -> trail.circling() != 0 && shore(b, b.position());
-            case FROST_BOUND, GRASP_FOLLOW, FOX_FEINT, SHOULDER, CRYSTAL_EDGE -> trail.withdrawing() && v.accepts(gap);
+            case FROST_BOUND, FOX_FEINT, SHOULDER -> trail.withdrawing() && v.accepts(gap);
+            case GRASP_FOLLOW -> trail.withdrawing() && trail.recentlyClose();
+            case CRYSTAL_EDGE -> trail.withdrawing() && b.getLookAngle().dot(delta) > 0;
             case ICE_DIVE -> target.isInWater() && iceAbove(b, target.blockPosition());
             case HAMMER_BACK -> !hit;
-            case REEF_SWIM -> target.isInWater() && !trail.withdrawing() && !sideways(trail)
+            case REEF_SWIM -> target.isInWater() && trail.approaching() && !sideways(trail)
                     && ProvincialAnimal.nearReef((net.minecraft.server.level.ServerLevel)b.level(), b.blockPosition());
             case SAND_SLIDE, FAN_SIDE -> sideways(trail);
             case ROOT_DROP -> trail.circling() != 0 && ProvincialAnimal.nearLog((net.minecraft.server.level.ServerLevel)b.level(), b.blockPosition());
@@ -89,7 +93,7 @@ final class BeastRoutes {
                     && !tiger.isHornBroken() && !tiger.isPresentationShown() && v.accepts(gap);
             case STAR_RISE, MIST_RISE, UPPERCUT -> v.accepts(delta.y);
             case APE_STEP -> b instanceof FieldEncounterBoss && b.maneuverAnchor(v, target) != null;
-            case ANKLE_STEP, TIDE_SIDE, ARC_SIDE, CANOPY, VULTURE_ARC -> true;
+            case TIDE_SIDE, ARC_SIDE, CANOPY, VULTURE_ARC -> true;
             case SWALLOW_BACK, ELBOW, LOTUS_BACK -> false;
         };
     }
@@ -98,17 +102,22 @@ final class BeastRoutes {
         return Math.abs(trail.lateral()) >= TacticalRules.get().flank();
     }
 
-    private static boolean companion(BeastEntity b, LivingEntity target, ApproachSlots slots) {
+    static boolean companion(BeastEntity b, LivingEntity target, ApproachSlots slots) {
         return slots.hasPartner(target) && !b.level().getEntitiesOfClass(BeastEntity.class,
                 target.getBoundingBox().inflate(b.definition().attributes().followRange()),
                 other -> other != b && other.isAlive() && other.getTarget() == target
                         && (b instanceof DemonWolfEntity ? other instanceof DemonWolfEntity
                         : other instanceof com.example.yuanxian.entity.undead.UndeadEntity corpse && !corpse.variant().archer())
-                        && other.distanceToSqr(target) < b.distanceToSqr(target)).isEmpty();
+                        && (other.distanceToSqr(target) < b.distanceToSqr(target)
+                        || other.distanceToSqr(target) == b.distanceToSqr(target) && other.getId() < b.getId())).isEmpty();
     }
 
     private static boolean blockedLine(BeastEntity b, LivingEntity target) {
-        Vec3 start = b.position().add(0, b.getBbHeight() * .45, 0);
+        return blockedLine(b, target, b.position());
+    }
+
+    private static boolean blockedLine(BeastEntity b, LivingEntity target, Vec3 feet) {
+        Vec3 start = feet.add(0, b.getBbHeight() * .45, 0);
         Vec3 end = target.getBoundingBox().getCenter();
         if (!CombatTargetLock.clear(b, start, end)) return true;
         return !b.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(start, end).inflate(.25),
@@ -183,7 +192,10 @@ final class BeastRoutes {
             }
             case TIDE_BACK, MIASMA_BACK -> {
                 end = start.add(cross.subtract(forward).normalize().scale(d));
-                if (v.kind() == Kind.TIDE_BACK && Footwork.water(b, end)) return null;
+                if (v.kind() == Kind.TIDE_BACK) {
+                    if (Footwork.water(b, end) || !shore(b, end)) return null;
+                    return route.line(end, ticks, Medium.SHORE);
+                }
             }
             case PACK, CORPSE_FLANK -> {
                 Vec3 to = target.position();
@@ -217,7 +229,14 @@ final class BeastRoutes {
             }
             case CLIFF_CLIMB -> {
                 double elevation = Math.min(d, target.getY() - start.y);
-                return route.line(start.add(0, elevation, 0), ticks, Medium.WALL);
+                var edge = start.add(0, elevation, 0);
+                double over = b.getBbWidth() + .5;
+                Vec3 ledge = Footwork.surface(b, edge.add(forward.scale(over)), .1, b.maxUpStep());
+                if (ledge == null || !Footwork.fits(b, ledge, Medium.GROUND)) return null;
+                int topTicks = Math.max(1, ticks / 4);
+                double lip = Math.min(elevation, b.getBbHeight() * .5 + .05);
+                return route.line(edge.subtract(0, lip, 0), ticks - 2 * topTicks, Medium.WALL)
+                        .line(edge, topTicks, Medium.AIR).line(ledge, topTicks, Medium.AIR);
             }
             case ROOT_DROP -> {
                 Vec3 top = start.add(cross.scale(d)).add(0, v.height(), 0);
@@ -230,13 +249,14 @@ final class BeastRoutes {
             case CRAB_BANK, TIDE_SIDE, REED_STEP, FORD_BLOCK, FALLS_SLIDE, BANK_CHARGE -> {
                 if (v.kind() == Kind.TIDE_SIDE && !shore(b, target.position())) return null;
                 Vec3 direction = switch (v.kind()) {
-                    case REED_STEP -> forward;
                     case BANK_CHARGE, FALLS_SLIDE, FORD_BLOCK -> forward.add(cross).normalize();
                     default -> cross;
                 };
                 end = start.add(direction.scale(d));
                 if (!shore(b, end) && v.kind() != Kind.FORD_BLOCK) return null;
                 if (v.kind() == Kind.BANK_CHARGE && Footwork.water(b, end)) return null;
+                if ((v.kind() == Kind.REED_STEP || v.kind() == Kind.TIDE_SIDE) && blockedLine(b, target, end))
+                    return null;
                 return route.line(end, ticks, v.kind() == Kind.BANK_CHARGE ? Medium.GROUND : Medium.SHORE);
             }
             case STAR_RISE, MIST_RISE -> {
@@ -257,7 +277,10 @@ final class BeastRoutes {
             case CUT_SIDE, SHOULDER -> end = start.add(cross.add(forward).normalize().scale(d));
             default -> end = start.add(cross.scale(d));
         }
-        if ((v.kind() == Kind.PALM_SIDE || v.kind() == Kind.PIERCE_SIDE || v.kind() == Kind.ARC_SIDE)
+        if ((v.kind() == Kind.PALM_SIDE || v.kind() == Kind.PIERCE_SIDE) && blockedLine(b, target, end))
+            return null;
+        if ((v.kind() == Kind.PALM_SIDE || v.kind() == Kind.PIERCE_SIDE || v.kind() == Kind.ARC_SIDE
+                || v.kind() == Kind.CRYSTAL_EDGE)
                 && !CombatTargetLock.clear(b, end.add(0, b.getEyeHeight(), 0), target.getBoundingBox().getCenter())) return null;
         return route.line(end, ticks, Medium.GROUND);
     }
@@ -290,23 +313,31 @@ final class BeastRoutes {
     private static CombatRoute turnFlight(BeastEntity b, BeastManeuver v, int side) {
         Vec3 forward = BeastGeometry.forward(b.lockedMoveYaw());
         Vec3 across = Footwork.left(forward).scale(side);
-        Vec3 past = b.lockedAimPoint().add(forward.scale(v.distance()));
+        Vec3 anchor = b.lockedAimPoint();
+        Vec3 past = anchor.add(forward.scale(v.distance() * .88)).add(across.scale(v.width() * .2));
         Vec3 floor = Footwork.surface(b, past, 2, v.far());
         if (floor == null) return null;
         Vec3 low = floor.add(0, v.height(), 0);
         var route = new CombatRoute(b).line(low, v.prepareTicks(), Medium.AIR);
+        // Round the far end of the dive, losing forward speed as the inside wing folds.
         route.append(v.ticks(), Medium.AIR, tick -> {
             double f = (double) tick / v.ticks();
-            Vec3 at = low.add(across.scale(Math.sin(Math.PI * f * .5) * v.width()))
-                    .subtract(forward.scale(v.distance() * f * f));
+            double u = 1 - f;
+            double along = .88 * u * u + 2 * 1.29 * f * u + .65 * f * f;
+            Vec3 at = new Vec3(anchor.x, low.y, anchor.z).add(forward.scale(v.distance() * along))
+                    .add(across.scale(v.width() * (1 - .8 * u * u)));
             var surface = Footwork.surface(b, at, .25, v.height() + .25);
             return surface == null ? null : surface.add(0, v.height(), 0);
         });
-        if (!route.valid()) {
-            Vec3 up = b.position().add(0, v.near(), 0);
-            return new CombatRoute(b).line(up, v.finishTicks(), Medium.AIR);
-        }
-        return route.line(route.end().add(0, (v.near() + v.far()) * .5 - v.height(), 0),
-                v.finishTicks(), Medium.AIR);
+        if (!route.valid()) return null;
+        Vec3 exit = route.end().subtract(forward.scale(1.4 * v.distance()))
+                .subtract(across.scale(.8 * v.width())).add(0, (v.near() + v.far()) * .5 - v.height(), 0);
+        return route.line(exit, v.finishTicks(), Medium.AIR);
+    }
+
+    static CombatRoute climbOut(BeastEntity b, BeastManeuver v) {
+        Vec3 floor = Footwork.surface(b, b.position(), .05, v.far());
+        if (floor == null || floor.y + v.near() <= b.getY()) return null;
+        return new CombatRoute(b).line(floor.add(0, v.near(), 0), v.finishTicks(), Medium.AIR);
     }
 }

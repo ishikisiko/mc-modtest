@@ -39,6 +39,7 @@ final class BeastTactics {
     private boolean moved;
     private boolean rush;
     private boolean groundEnd;
+    private boolean climbingOut;
     private boolean changedMove;
     private boolean hit;
     private int sequence;
@@ -47,13 +48,17 @@ final class BeastTactics {
         this.beast = beast;
         slots = new ApproachSlots(beast);
         boss = beast instanceof ThunderTigerEntity || beast instanceof FieldEncounterBoss || beast instanceof HumanBossEntity;
-        enabled = !(beast instanceof FinalBossEntity || beast instanceof LotusGuardEntity || beast instanceof TombCorpseKingEntity);
+        enabled = !(beast instanceof ProvincialAnimal || beast instanceof FinalBossEntity
+                || beast instanceof LotusGuardEntity || beast instanceof TombCorpseKingEntity);
     }
 
     boolean busy() { return route != null; }
     boolean moved() { return moved; }
     boolean hit() { return hit; }
     boolean changedMove() { return changedMove; }
+    boolean steeringFlight() {
+        return busy() && (variant.kind() == Kind.VULTURE_ARC || variant.kind() == Kind.CANOPY);
+    }
     void markChanged() { changedMove = true; }
     void landedHit() { hit = true; }
     TargetTrail trail() { return trail; }
@@ -69,7 +74,7 @@ final class BeastTactics {
         if (!enabled) return;
         if (target == null || !target.getUUID().equals(targetId)) {
             if (targetId != null) {
-                if (busy() && queued >= 0) abort();
+                if (busy() && variant.kind().timing() != Timing.RECOVERY) abort();
                 slots.release();
                 trail.clear();
             }
@@ -79,12 +84,20 @@ final class BeastTactics {
     }
 
     boolean original(int index, LivingEntity target, double distance) {
-        if (!enabled || boss || DungeonRuntime.scriptedBoss(beast)) return true;
         var move = beast.definition().move(index);
         var variant = move.maneuver();
-        if (distance > TacticalRules.get().close() * 2 && variant == null) return true;
-        boolean claimed = slots.claim(target, 0, false, false, move.totalTicks());
-        return claimed || variant == null || variant.kind() != Kind.PACK && variant.kind() != Kind.CORPSE_FLANK;
+        if (!enabled || DungeonRuntime.scriptedBoss(beast)) return true;
+        boolean formation = variant != null && (variant.kind() == Kind.PACK || variant.kind() == Kind.CORPSE_FLANK);
+        if (formation && BeastRoutes.companion(beast, target, slots) && !plainNext.contains(move.id())) {
+            beast.getNavigation().stop();
+            return false;
+        }
+        if (!boss && (distance <= TacticalRules.get().close() * 2 || formation)) {
+            boolean claimed = slots.claim(target, 0, false, false, move.totalTicks());
+            if (!claimed && formation) return false;
+        }
+        if (variant != null && variant.kind().timing() == Timing.BEFORE) plainNext.remove(move.id());
+        return true;
     }
 
     boolean approach(LivingEntity target) {
@@ -98,7 +111,7 @@ final class BeastTactics {
 
     boolean before(int index, LivingEntity target) {
         var move = beast.definition().move(index);
-        if (plainNext.remove(move.id())) return false;
+        if (plainNext.contains(move.id())) return false;
         return move.maneuver() != null && move.maneuver().kind().timing() == Timing.BEFORE
                 && prepare(move, target, index);
     }
@@ -110,13 +123,22 @@ final class BeastTactics {
     }
 
     boolean mayChase(LivingEntity target) {
-        if (!enabled || boss || beast.isSiegeMove() || DungeonRuntime.scriptedBoss(beast)) return true;
+        if (!enabled || beast.isSiegeMove() || DungeonRuntime.scriptedBoss(beast)) return true;
         if (!beast.getSensing().hasLineOfSight(target)) {
             Vec3 last = trail.lastSeen();
             if (last != null && Footwork.inBounds(beast, last))
                 beast.getNavigation().moveTo(last.x, last.y, last.z, beast.definition().chase().speedModifier());
             else beast.getNavigation().stop();
             return false;
+        }
+        if (boss) return true;
+        for (var move : beast.definition().moves()) {
+            if (move.maneuver() != null && move.maneuver().kind() == Kind.PACK
+                    && move.useRange().contains(beast.position().subtract(target.position()).horizontalDistance())
+                    && BeastRoutes.companion(beast, target, slots)) {
+                beast.getNavigation().stop();
+                return false;
+            }
         }
         if (beast.distanceToSqr(target) > Math.pow(beast.getBbWidth() + TacticalRules.get().close() * 2, 2))
             return true;
@@ -150,8 +172,10 @@ final class BeastTactics {
         int preferred = BeastRoutes.preferred(v.kind(), trail, rank, slots.preferred());
         boolean attack = v.kind().timing() == Timing.BEFORE;
         boolean charge = attack && BeastRoutes.rush(v.kind());
-        for (int chosen : new int[]{preferred, -preferred}) {
-            var path = BeastRoutes.plan(beast, move, target, chosen);
+        int[] candidates = v.kind() == Kind.VULTURE_ARC ? new int[]{preferred, -preferred, 0}
+                : new int[]{preferred, -preferred};
+        for (int chosen : candidates) {
+            var path = chosen == 0 ? BeastRoutes.climbOut(beast, v) : BeastRoutes.plan(beast, move, target, chosen);
             if (path == null || !path.valid() || !beast.tacticalDestination(path.end())) continue;
             boolean activeSlot = attack || v.kind().timing() == Timing.APPROACH;
             if (activeSlot && !slots.claim(target, chosen, charge, boss, path.size() + (attack ? move.totalTicks() : 1)))
@@ -160,6 +184,7 @@ final class BeastTactics {
             variant = v;
             queued = index;
             side = chosen;
+            climbingOut = chosen == 0;
             rush = charge;
             sequence++;
             startYaw = beast.getYRot();
@@ -171,7 +196,8 @@ final class BeastTactics {
             else if (v.gap() > 0) nextStep = beast.level().getGameTime() + v.gap();
             Footwork.halt(beast);
             beast.setDeltaMovement(Vec3.ZERO);
-            beast.showMotion(BeastRoutes.cue(v), path.size(), side);
+            beast.showMotion(climbingOut ? MotionCue.RISE : BeastRoutes.cue(v),
+                    v.prepareTicks() > 0 && !climbingOut ? v.prepareTicks() : path.size(), side);
             beast.onManeuver(v, target, chosen);
             return true;
         }
@@ -200,6 +226,8 @@ final class BeastTactics {
                         beast.showMotion(MotionCue.CROUCH, move.turnLockTick() * 2, side);
                     }
                 } else {
+                    if (beast instanceof HumanBossEntity human)
+                        usedHumanStep(beast.definition().move(pending).maneuver(), human);
                     beast.abandonPreparation(pending);
                     slots.release();
                 }
@@ -208,15 +236,39 @@ final class BeastTactics {
         }
         int current = sequence;
         int tick = route.cursor();
+        if (variant.kind() == Kind.FOX_FEINT && route.size() == variant.ticks() && tick == variant.ticks() / 2) {
+            if (!beast.hasLineOfSight(target)) {
+                abort();
+                return;
+            }
+            Vec3 heading = Footwork.direction(beast.position(), target.position());
+            Vec3 headingIn = heading.subtract(Footwork.left(heading).scale(side)).normalize();
+            Vec3 end = beast.position().add(headingIn.scale(variant.distance()));
+            route = new CombatRoute(beast).line(end, variant.ticks() - tick, Footwork.Medium.GROUND);
+            if (!route.valid()) {
+                abort();
+                return;
+            }
+        }
         if (tick == variant.prepareTicks() && (variant.kind() == Kind.STAR_RISE || variant.kind() == Kind.MIST_RISE))
             beast.showMotion(MotionCue.RISE, variant.ticks(), side);
         if (tick == variant.prepareTicks() && variant.kind() == Kind.APE_STEP)
             beast.showMotion(MotionCue.STEP, variant.ticks(), side);
+        if (variant.kind() == Kind.APE_STEP && tick == variant.prepareTicks() + variant.ticks())
+            beast.showMotion(MotionCue.BRACE, variant.finishTicks(), side);
         if (!beast.tacticalPoint(route.next()) || !route.advance()) {
             if (current == sequence) {
-                var interrupted = variant;
+                if (variant.kind() == Kind.VULTURE_ARC && !climbingOut) {
+                    var escape = BeastRoutes.climbOut(beast, variant);
+                    if (escape != null && escape.valid()) {
+                        route = escape;
+                        climbingOut = true;
+                        beast.showMotion(MotionCue.RISE, route.size(), side);
+                        beast.takeMovement();
+                        return;
+                    }
+                }
                 abort();
-                beast.blockedManeuver(interrupted);
             }
             return;
         }
@@ -229,11 +281,13 @@ final class BeastTactics {
         if (variant.kind() == Kind.ARMOR_TURN) {
             float yaw = Footwork.yaw(target.position().subtract(beast.position()));
             beast.faceYaw(Mth.approachDegrees(startYaw, yaw, (float) (variant.angle() * (tick + 1) / variant.ticks())));
-        } else if (variant.kind() == Kind.VULTURE_ARC || variant.kind() == Kind.CANOPY) {
-            if (!route.done()) Footwork.face(beast, route.next());
+        } else if (steeringFlight() && !climbingOut) {
+            if (!route.done() && route.next().subtract(beast.position()).horizontalDistanceSqr() > 1e-6)
+                Footwork.face(beast, route.next());
             if (tick == variant.prepareTicks() && variant.kind() == Kind.VULTURE_ARC)
                 beast.showMotion(MotionCue.BANK, variant.ticks(), side);
-            if (tick == variant.prepareTicks() + variant.ticks()) beast.showMotion(MotionCue.RISE, variant.finishTicks(), side);
+            if (tick == variant.prepareTicks() + variant.ticks() && variant.finishTicks() > 0)
+                beast.showMotion(MotionCue.RISE, variant.finishTicks(), side);
         } else if (target != null && !recovery && beast.getSensing().hasLineOfSight(target)) {
             Footwork.face(beast, target.position());
         }
@@ -265,11 +319,15 @@ final class BeastTactics {
         route = null;
         queued = -1;
         variant = null;
+        climbingOut = false;
         beast.showMotion(MotionCue.NONE, 0, 0);
     }
 
     void abort() {
-        if (queued >= 0) beast.abandonPreparation(queued);
+        if (queued >= 0) {
+            if (beast instanceof HumanBossEntity human) usedHumanStep(variant, human);
+            beast.abandonPreparation(queued);
+        }
         if (busy()) clearPath();
         slots.release();
         rush = false;
@@ -278,8 +336,17 @@ final class BeastTactics {
     void save(CompoundTag tag) {
         if (!enabled) return;
         long now = beast.level().getGameTime();
-        tag.putLong("NextManeuver", Math.max(0, nextStep - now));
-        tag.putLong("NextRise", Math.max(0, nextRise - now));
+        long ground = Math.max(0, nextStep - now), rise = Math.max(0, nextRise - now);
+        if (beast instanceof HumanBossEntity && (queued >= 0 || changedMove)) {
+            var active = variant != null ? variant : beast.shownMove().map(BeastMoveDefinition::maneuver).orElse(null);
+            if (active != null) {
+                var rules = HumanBossRules.get().mobility();
+                if (air(active.kind())) rise = Math.max(rise, rules.airGap());
+                else ground = Math.max(ground, rules.groundGap());
+            }
+        }
+        tag.putLong("NextManeuver", ground);
+        tag.putLong("NextRise", rise);
         var original = new CompoundTag();
         for (var id : plainNext) original.putBoolean(id.toString(), true);
         tag.put("PlainNext", original);

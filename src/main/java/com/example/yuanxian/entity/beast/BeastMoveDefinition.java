@@ -46,6 +46,9 @@ public record BeastMoveDefinition(
         if (activeTicks.last() >= totalTicks || immuneTicks.last() >= totalTicks) {
             throw new IllegalArgumentException("active and immune ticks must end before total_ticks");
         }
+        if (maneuver != null && maneuver.kind().timing() == BeastManeuver.Timing.RECOVERY
+                && activeTicks.last() + 1 >= totalTicks)
+            throw new IllegalArgumentException("收势变招需要有效段后的起始刻");
         if (turnLockTick < 0 || turnLockTick > windupTicks) {
             throw new IllegalArgumentException("turn_lock_tick must satisfy 0 <= turn_lock_tick <= windup_ticks");
         }

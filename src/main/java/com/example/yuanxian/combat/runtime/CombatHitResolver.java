@@ -50,7 +50,7 @@ public final class CombatHitResolver {
             }
             return false;
         }
-        if (!CombatTargets.physicalTarget(target) || !target.isAlive() || !target.isAttackable()) return false;
+        if (!legalTarget(attacker, target, null)) return false;
         var box = target.getBoundingBox();
         if (!overlaps(shape.core(), feet, yaw, pitch, box)
                 && (shape.outer() == null || !overlaps(shape.outer(), feet, yaw, pitch, box))) return false;
@@ -136,7 +136,7 @@ public final class CombatHitResolver {
                 || target.isSpectator()
                 || !target.isAttackable()
                 || target.skipAttackInteraction(attacker)
-                || session.wasAttempted(CombatTargets.hitId(target))
+                || session != null && session.wasAttempted(CombatTargets.hitId(target))
                 || attacker.isAlliedTo(target)) {
             return false;
         }
@@ -177,6 +177,11 @@ public final class CombatHitResolver {
 
     private static boolean blockedByWall(LivingEntity attacker, Entity target, Vec3 origin) {
         Vec3 targetCenter = target.getBoundingBox().getCenter();
+        if (!attacker.level().hasChunksAt(
+                net.minecraft.core.BlockPos.containing(Math.min(origin.x, targetCenter.x), Math.min(origin.y, targetCenter.y),
+                        Math.min(origin.z, targetCenter.z)),
+                net.minecraft.core.BlockPos.containing(Math.max(origin.x, targetCenter.x), Math.max(origin.y, targetCenter.y),
+                        Math.max(origin.z, targetCenter.z)))) return true;
         BlockHitResult hit = attacker.level().clip(new ClipContext(
                 origin,
                 targetCenter,

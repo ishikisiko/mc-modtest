@@ -47,6 +47,7 @@ final class NpcDodgePlan {
                 result = direction;
             }
         }
+        if (result == null && grounded) result = DodgeDirection.NONE;
         return result != null && CombatDodgeService.handleIntent(npc, result, id);
     }
 

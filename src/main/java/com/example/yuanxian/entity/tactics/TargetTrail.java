@@ -16,6 +16,8 @@ public final class TargetTrail {
     private long seenAt;
     private long elevatedAt = -1;
     private boolean withdrawing;
+    private boolean approaching;
+    private boolean recentlyClose;
     private int circling;
     private double lateral;
 
@@ -29,6 +31,8 @@ public final class TargetTrail {
     private void resetMotion() {
         samples.clear();
         withdrawing = false;
+        approaching = false;
+        recentlyClose = false;
         circling = 0;
         lateral = 0;
     }
@@ -71,9 +75,11 @@ public final class TargetTrail {
         Vec3 before = null;
         Vec3 previous = null;
         Vec3 side = null;
+        recentlyClose = false;
         boolean consistent = true;
         int sign = 0;
         for (Sample sample : samples) {
+            if (sample.pos().subtract(actor.position()).horizontalDistance() <= rules.close()) recentlyClose = true;
             if (now - sample.time() > rules.motionTicks()) continue;
             if (before == null) {
                 if (now - sample.time() < rules.motionTicks()) return true;
@@ -90,7 +96,10 @@ public final class TargetTrail {
         Vec3 from = before.subtract(actor.position());
         double distanceChange = pos.subtract(actor.position()).horizontalDistance() - from.horizontalDistance();
         lateral = pos.subtract(before).dot(side);
-        withdrawing = pos.subtract(before).dot(Footwork.direction(actor.position(), before)) >= rules.withdraw();
+        double outward = pos.subtract(before).dot(Footwork.direction(actor.position(), before));
+        boolean level = Math.abs(before.y - pos.y) <= rules.radialTolerance();
+        withdrawing = level && outward >= rules.withdraw();
+        approaching = level && outward <= -rules.withdraw();
         circling = consistent && Math.abs(lateral) >= rules.flank()
                 && Math.abs(distanceChange) <= rules.radialTolerance() ? sign : 0;
         return true;
@@ -100,6 +109,8 @@ public final class TargetTrail {
     public long age(long now) { return lastSeen == null ? Long.MAX_VALUE : now - seenAt; }
     public int elevatedTicks() { return elevatedAt < 0 ? 0 : (int) (seenAt - elevatedAt); }
     public boolean withdrawing() { return withdrawing; }
+    public boolean approaching() { return approaching; }
+    public boolean recentlyClose() { return recentlyClose; }
     public int circling() { return circling; }
     public double lateral() { return lateral; }
 }

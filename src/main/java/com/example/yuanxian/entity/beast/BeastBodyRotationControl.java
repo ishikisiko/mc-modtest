@@ -1,5 +1,6 @@
 package com.example.yuanxian.entity.beast;
 
+import com.example.yuanxian.entity.tactics.MotionCue;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 
 /**
@@ -17,7 +18,8 @@ final class BeastBodyRotationControl extends BodyRotationControl {
 
     @Override
     public void clientTick() {
-        if (beast.isMoveShown() || beast.motionCue() != 0) {
+        if (beast.isMoveShown() || beast.motionCue() != 0
+                && MotionCue.progress(beast.motionCue(), beast.level().getGameTime(), 0) < 1) {
             float yaw = beast.getYRot();
             beast.setYBodyRot(yaw);
             beast.setYHeadRot(yaw);

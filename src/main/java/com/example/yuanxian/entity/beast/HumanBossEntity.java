@@ -165,6 +165,7 @@ public final class HumanBossEntity extends BeastEntity {
 
     @Override protected boolean prefersMove(BeastMoveDefinition move, LivingEntity target) {
         var kind = art(move).kind();
+        if (canTakePill()) return kind == Kind.RESTORE_PILL;
         if (kind == Kind.RETURNING_WIND && tactics().trail().circling() != 0) return true;
         if ((kind == Kind.STAR_SWORDS || kind == Kind.JADE_MIST) && move.maneuver() != null
                 && move.maneuver().accepts(target.getY() - getY()) && tactics().ready(move.maneuver())) return true;

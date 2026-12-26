@@ -31,14 +31,29 @@ public record BeastManeuver(Kind kind, int ticks, double distance, double height
     public BeastManeuver {
         if (kind == null || ticks < 1 || ticks > 100 || distance < 0 || distance > 32 || height < 0 || height > 16
                 || width < 0 || width > 16 || near < 0 || far < near || finishTicks < 0 || finishTicks > 100
-                || prepareTicks < 0 || prepareTicks > 100 || gap < 0 || angle < 0 || angle > 180)
+                || prepareTicks < 0 || prepareTicks > 100 || gap < 0 || gap > 1200 || angle < 0 || angle > 180
+                || !Double.isFinite(distance + height + width + near + angle) || !(far > 0))
             throw new IllegalArgumentException("无效的妖兽变招参数");
+        if (switch (kind) {
+            case CLIFF_CLIMB -> ticks < 4;
+            case ICE_DIVE -> ticks < 2;
+            case FOX_FEINT -> ticks < 2 || width <= 0;
+            case STAR_RISE, MIST_RISE, APE_STEP, UPPERCUT -> prepareTicks == 0;
+            case VULTURE_ARC -> prepareTicks == 0 || width <= 0 || near <= height || !Double.isFinite(far);
+            default -> false;
+        }) throw new IllegalArgumentException("变招分段时长或路线不完整");
         switch (kind) {
             case ICE_DIVE, ROOT_DROP, VULTURE_ARC, STAR_RISE, MIST_RISE -> {
                 if (finishTicks == 0 || height <= 0) throw new IllegalArgumentException("缺少升降段");
             }
             case ARMOR_TURN, SWALLOW_BACK -> {
                 if (angle == 0) throw new IllegalArgumentException("缺少转向角度");
+            }
+            case APE_STEP -> {
+                if (finishTicks == 0 || gap == 0) throw new IllegalArgumentException("缺少石猿落脚或间隔");
+            }
+            case UPPERCUT, FROST_BOUND, TIGER_BOUND, EMBER_SIDE, BIRD_BACK, REEF_SWIM -> {
+                if (height <= 0) throw new IllegalArgumentException("缺少起落高度");
             }
             default -> {}
         }

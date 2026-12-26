@@ -1,5 +1,15 @@
 # Hostile Beasts
 
+## 妖兽变招与特殊战场
+
+0.242.0 起，招式可选填 `maneuver`。类型由 `BeastManeuver.Kind` 注册，分接敌、起手前、招内和有效段结束后四个时机。`BeastTactics` 保存下一次须用原式的招式和换位间隔，`BeastRoutes` 检查介质、地形与实走路线。起手前换位结束要重查原招；受阻不补发。收势可以延续到原动画之后，原招仍在原时点开始冷却。删除对应作者输入中的变招即可停用该动作。
+
+野外、传承、亡灵、地域敌人与人形首领分别由 `tools/{wilderness_roster,legacy_encounters,undead_roster}/catalogue.json`、`blueprints/beasts/provincial_enemies/catalogue.json` 和 `blueprints/beasts/human_bosses/roster.json` 导出。手写招式仍由原实体文件维护。附加姿态在 `tools/beastgen/mobility.py`，通过原模型生成器生成。客户端跟随服务器的阶段时间，顿帧时暂停。
+
+雷角山君侧跳不触发撞柱。回潮螭用 `TideBreach` 读取本轮实际铺出的水面，第 12 刻固定浪线并用掉机会，开闸立即停伤；只有实走的头部扫掠可伤人。背碑石猿留在本岸。三名人形首领的招内步法由 `HumanBossFootwork` 执行，发出的剑、莲种和烟幕保持原锚点。伏莲兽、晏登真和烛九阴继续使用自己的战斗脚本。
+
+古迹预备时点归 [encounters.json](../../blueprints/wilderness/dungeons/encounters.json) 和 `DungeonSkills`。镇塔剑灵沿实走路线退回，镇陵尸王和寨主的提前换位不能延后原定招式。秘境、群落、兽潮与宗门比试分别约束活动范围。各场景只接管移动和出招，不改奖励归属。
+
 0.33.0 adds a framework for hostile beasts with their own model, keyframe
 clips, AI, and data-driven attack moves, and its first beast,
 `yuanxian:demon_wolf` (妖狼). Unlike the simple fox of

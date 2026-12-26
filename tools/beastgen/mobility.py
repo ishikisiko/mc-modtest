@@ -53,6 +53,7 @@ def clips(server):
                                   front_left_upper=(-27, 0, 0), front_right_upper=(-18, 0, 0),
                                   hind_left_upper=(21, 0, 0), hind_right_upper=(27, 0, 0)))
     elif name == "windcut_vulture":
+        yield _clip("glide", _pose(body=(6, 0, 0), head=(-8, 0, 0), wing1=(0, 0, -12), wing_neg_1=(0, 0, 12)))
         yield _bank(1)
         yield _bank(-1)
         spread = _pose(body=(-17, 0, 0), head=(11, 0, 0), wing1=(0, 0, -20), wing_neg_1=(0, 0, 20))
@@ -68,6 +69,12 @@ def clips(server):
         yield _clip("step", _pose(body=(5, 0, 4), arm_left=(11, 0, 15), arm_right=(-9, 0, -16)))
     elif name == "tomb_corpse_king":
         yield _clip("step", _pose(body=(4, -12, 0), cape=(9, 0, 0), arm_right=(-15, 4, 0)))
+    elif name == "hook_jaw_scorpion":
+        yield _clip("retreat", _pose(stinger=(-25, 0, 0), claw_left=(-9, 10, 0), claw_right=(-9, -10, 0)))
+    elif name == "ochre_tusk_boar":
+        yield _clip("step", _pose(body=(5, 0, 0), head=(13, 0, 0), hoof11=(-24, 0, 0), hoof_neg_11=(17, 0, 0)))
+    elif name == "redplate_lizard":
+        yield _clip("step", _pose(head=(-4, -17, 0), front_right=(-22, 0, 0), hind_left=(21, 0, 0)))
     elif name in {"lu_tingzhou", "han_fushan", "wen_jiansu"}:
         brace = _pose(body=(9, -6, 0), head=(-8, 0, 0))
         brace["stance"] = {"position": (0, -1, 0)}

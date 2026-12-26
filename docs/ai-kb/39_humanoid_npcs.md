@@ -1,5 +1,15 @@
 # Humanoid NPCs
 
+## 修士的战斗走位
+
+0.242.0 起，`NpcCombatGoal` 在原战斗关系和决策间隔内先判断威胁与撤离，再按兵器、可用功法和最近可见位置选位。`NpcBasicPlan` 读取战斗会话的下一式，用 `BasicCombatGeometry` 和 `CombatHitResolver` 检查本体、外放、俯仰、墙体及实际可打的子部位。预判不记命中。缓存只留下一式，接招前复核对手、武器、境界、方向和垫步；终结步前进或后撤只结算一次。已锁向的普攻只在两式之间换位。
+
+距离带、采样、换位间隔、基础身法和追空条件见 [npc_combat/rules.json](../../src/main/resources/data/yuanxian/npc_combat/rules.json)。[邪修出生搭配](../../src/main/resources/data/yuanxian/wilderness/evil_cultivator.json)的主动技数量和品阶独立于心法、身法与掉书权重。测试修士继续读取手配的自动开关；命簿修士只从已研读的秘籍取主动招式。
+
+`NpcIntercept` 在起飞前重查路径、落点和费用。金丹短跃落地后重新选招；元婴和化神在空中只用通玄首式或已学的金芒术、水刃术、岩弹术。亮线即锁向，术法另行扣费，收招后下降。命簿人物由 `NpcCombatRuntime` 经 WorldSim 同步冷却和待落地间隔，其他身体由实体保存。重新投射时不恢复攻击或航线，尚在空中时先落地。
+
+修士追空的姿态与兵器共用骨架。修改 `tools/npcgen/combat.py` 后用 `python3 -m tools.npcgen.weapon_clips` 生成各类修士的动作组。
+
 ## 0.95.2：模型／动画共享打包
 
 `tools/npcgen` 的完整生成产物与外观 golden 保持原样。`tools/npcgen/pack.py` 按 `packing.json` 在 `build/generated/npc_packed/resources` 合并完全相同的模型、动画 JSON；独有内容直接保留，重复内容原字节存于 `npc/shared/<SHA-256>_<kind>.json`，旧路径变为仅含 `resource_ref` 的引用。

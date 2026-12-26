@@ -45,7 +45,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
  * back to a workplace or home. Discard/unload checkpoints a body; only a completed die call
  * commits a death, with the original damage attribution.
  */
-public abstract class NpcEntity extends PathfinderMob {
+public abstract class NpcEntity extends PathfinderMob implements MotionCue.Tracker {
     public static final String IDLE_CLIP = "idle";
     public static final String WALK_CLIP = "walk";
     /** The ledger person id of an ordinary (summoned) NPC. */
@@ -366,9 +366,10 @@ public abstract class NpcEntity extends PathfinderMob {
         super.remove(reason);
     }
 
-    public long motionCue() { return entityData.get(DATA_MANEUVER); }
+    @Override public long motionCue() { return entityData.get(DATA_MANEUVER); }
+    @Override public void setMotionCue(long value) { entityData.set(DATA_MANEUVER, value); }
     void showMotion(MotionCue cue, int ticks) {
-        entityData.set(DATA_MANEUVER, cue.pack(level().getGameTime(), ticks, 0));
+        setMotionCue(cue.pack(level().getGameTime(), ticks, 0));
     }
 
     public CompoundTag combatState() { return entityData.get(DATA_COMBAT); }

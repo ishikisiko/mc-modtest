@@ -11,7 +11,8 @@ public record NpcCombatProfile(double health, double maximumHealth, String weapo
     }
 
     public NpcCombatProfile {
-        cooldowns = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(cooldowns));
+        cooldowns = cooldowns == null ? java.util.Map.of()
+                : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(cooldowns));
         if (landingDelay < 0 || cooldowns.size() > 256 || cooldowns.entrySet().stream().anyMatch(e ->
                 e.getKey().length() > 128 || !e.getKey().matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || e.getValue() < 0))
             throw new IllegalArgumentException("invalid_npc_combat_cooldowns");

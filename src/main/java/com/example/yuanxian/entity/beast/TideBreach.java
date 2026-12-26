@@ -90,7 +90,7 @@ final class TideBreach {
         var at = FieldArenaEncounter.waterSheet(level(), end);
         if (at == null) return false;
         destination = new Vec3(end.x, at.getY() + 1, end.z);
-        if (!channel() || !Footwork.clear(boss, origin, surface, Footwork.Medium.AIR)) return false;
+        if (!channel() || !clearBody(origin, surface)) return false;
         boolean reaches = false;
         Vec3 previous = surface;
         for (int i = rules.launchTick(); i <= rules.landTick(); i++) {
@@ -147,12 +147,15 @@ final class TideBreach {
             return;
         }
         if (age == rules.lockTick()) {
-            if (!legal || !boss.hasLineOfSight(target) || !plan(target) || !FieldArenaEncounter.claimBreach(level(), boss)) {
+            if (!legal || !boss.hasLineOfSight(target)
+                    || hoverPoint.subtract(target.position()).horizontalDistance() >= TacticalRules.get().flank()
+                    || !plan(target) || !FieldArenaEncounter.claimBreach(level(), boss)) {
                 interrupt();
                 return;
             }
             boss.tactics().slots().lockRush();
             locked = true;
+            boss.consumeMove(sweepIndex, rules.landTick() - age + boss.definition().move(sweepIndex).cooldownTicks());
         }
         boss.faceYaw(Footwork.yaw(direction));
         boss.takeMovement();

@@ -4,12 +4,33 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.yuanxian.entity.tactics.MotionCue;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** Move phases by tick and move selection, on the bundled demon wolf data. */
 final class BeastMoveLogicTest {
+    @Test
+    void maneuverClocksStaySeparateFromTheOriginalHitWindow() {
+        var catalogue = new BeastDefinitions(BeastTestData.load());
+        var wolf = catalogue.require(BeastTestData.DEMON_WOLF.withPath("windridge_frost_wolf")).move(0);
+        assertEquals(BeastManeuver.Kind.FROST_BOUND, wolf.maneuver().kind());
+        assertEquals(14, wolf.maneuver().ticks() + wolf.turnLockTick());
+        assertEquals(22, wolf.maneuver().ticks() + wolf.activeTicks().first());
+        var bird = catalogue.require(BeastTestData.DEMON_WOLF.withPath("windcut_vulture")).move(0);
+        assertEquals(BeastManeuver.Timing.RECOVERY, bird.maneuver().kind().timing());
+        assertEquals(29, bird.activeTicks().last() + 1 + bird.maneuver().prepareTicks());
+        var breach = FieldEncounterRules.bundled().encounter().breach();
+        assertTrue(breach.latestRemaining() > breach.landTick());
+        assertTrue(breach.launchTick() - breach.lockTick() >= 10);
+        long cue = MotionCue.pause(MotionCue.BANK.pack(100, 12, -1), 106, 109);
+        assertEquals(MotionCue.BANK, MotionCue.kind(cue));
+        assertEquals(-1, MotionCue.side(cue));
+        assertEquals(.5f, MotionCue.progress(cue, 108, 0));
+        assertEquals(1f, MotionCue.progress(cue, 115, 0));
+    }
+
     @Test
     void biteTimeline() {
         BeastMoveDefinition bite = BeastTestData.bite();

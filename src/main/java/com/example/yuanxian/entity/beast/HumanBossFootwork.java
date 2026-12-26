@@ -36,7 +36,7 @@ final class HumanBossFootwork {
                 if (alternate(heading, step, side)) return;
             }
         }
-        if (variant.kind() == BeastManeuver.Kind.ELBOW && step == art.steps().get(1) && !jabHit) {
+        if (variant.kind() == BeastManeuver.Kind.ELBOW && step.equals(art.steps().get(1)) && !jabHit) {
             double lateral = Footwork.left(forward).dot(target.position().subtract(owner.position()));
             if (Math.abs(lateral) > HumanBossRules.get().combo().meleeRadius()) {
                 int side = lateral > 0 ? 1 : -1;

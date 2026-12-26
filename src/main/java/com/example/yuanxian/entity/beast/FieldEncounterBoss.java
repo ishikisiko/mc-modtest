@@ -180,7 +180,7 @@ public final class FieldEncounterBoss extends BeastEntity {
             getNavigation().moveTo(home.x, home.y, home.z, .88);
         }
         super.customServerAiStep();
-        if (breach != null) {
+        if (breach != null && fieldHome != null) {
             breach.observe(getTarget());
             breach.tick();
         } else if (exposed()) {

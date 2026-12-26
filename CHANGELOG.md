@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.242.0
+
+- 修士按手中兵器和下一式的实际攻击范围出手。金丹可用外放段起手，元婴和化神在地面够不到目标时能升空截击一次。侧闪、退步和终结步会检查地面与障碍。
+- 野外邪修按境界、天骄身份和资质搭配主动招式。命簿修士使用已研读的功法，离场后保留招式冷却和待落地状态。
+- 妖狼会分路接敌，北原霜狼会先横跳再扑，断风鹫扑过后会收翅回旋。各州行尸和骸弓依据地形及上一击的结果选择站位。
+- 雷角山君二阶段可以横跳起扑，回潮螭能沿满潮水道跃起截击，背碑石猿会在本岸走向桥头。调整三名人形首领、镇陵尸王、镇塔剑灵和黑风寨主的起手或收势。网络协议更新至 131。
+
 ## 0.241.0
 
 - 普攻前段允许正常走位，终结段可以向前突进或向后撤步。松开方向键出终结段时不会被自动推走。

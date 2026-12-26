@@ -12,6 +12,8 @@ Standard library only; tuned numbers are read from the data file, never pinned h
 from __future__ import annotations
 
 import argparse
+from functools import cache
+import math
 import hashlib
 import json
 import re
@@ -526,26 +528,46 @@ def check_beast_data(data: Any, entity_id: str) -> list[str]:
     return errors
 
 
+@cache
+def maneuver_kinds() -> frozenset[str]:
+    # The runtime enum owns the vocabulary, including which phase each maneuver belongs to.
+    source = (ROOT / JAVA_ROOT / "entity/beast/BeastManeuver.java").read_text(encoding="utf-8")
+    constants = source.split("enum Kind {", 1)[1].split(";", 1)[0]
+    return frozenset(item.strip().split("(", 1)[0].lower() for item in constants.split(","))
+
+
+def check_maneuver(variant: Any, path: str) -> list[str]:
+    if not isinstance(variant, dict) or not {"kind", "ticks", "distance"} <= variant.keys():
+        return [f"invalid_maneuver:{path}"]
+    timing = {"ticks", "prepare_ticks", "finish_ticks", "gap"}
+    distances = {"distance", "height", "width", "near", "far", "angle"}
+    kind = variant["kind"]
+    if variant.keys() - timing - distances - {"kind"} or not isinstance(kind, str) or kind not in maneuver_kinds():
+        return [f"invalid_maneuver_type:{path}"]
+    if any(not is_int(variant[k]) or not 0 < variant[k] <= (1200 if k == "gap" else 100)
+           for k in variant.keys() & timing):
+        return [f"invalid_maneuver_timing:{path}"]
+    if (any(not _rule(variant[k], "non_negative") or not math.isfinite(variant[k])
+            for k in variant.keys() & distances)
+            or variant.get("far", math.inf) < variant.get("near", 0) or variant.get("far") == 0
+            or variant["distance"] > 32 or variant.get("angle", 0) > 180
+            or max(variant.get("height", 0), variant.get("width", 0)) > 16):
+        return [f"invalid_maneuver_distance:{path}"]
+    if (kind in {"star_rise", "mist_rise", "ape_step", "uppercut", "vulture_arc"} and not variant.get("prepare_ticks")
+            or kind in {"ice_dive", "root_drop", "vulture_arc", "star_rise", "mist_rise", "ape_step"}
+            and not variant.get("finish_ticks")
+            or kind in {"ice_dive", "fox_feint"} and variant["ticks"] < 2
+            or kind == "cliff_climb" and variant["ticks"] < 4):
+        return [f"incomplete_maneuver_phases:{path}"]
+    return []
+
+
 def check_beast_move(move: Any, path: str, move_ids: set[str], clips: set[str]) -> list[str]:
     errors: list[str] = []
     allowed = BEAST_MOVE_FIELDS
-    if isinstance(move, dict) and 'maneuver' in move:
-        allowed = allowed | {'maneuver'}
-        variant = move['maneuver']
-        if not isinstance(variant, dict) or not {'kind', 'ticks', 'distance'} <= variant.keys():
-            errors.append(f"invalid_maneuver:{path}")
-        else:
-            timing = {'ticks', 'prepare_ticks', 'finish_ticks', 'gap'}
-            distances = {'distance', 'height', 'width', 'near', 'far', 'angle'}
-            if variant.keys() - timing - distances - {'kind'} or not isinstance(variant['kind'], str) or not NAME_PATTERN.fullmatch(variant['kind']):
-                errors.append(f"invalid_maneuver_type:{path}")
-            if any(not is_int(variant[k]) or not 0 < variant[k] <= (1200 if k == 'gap' else 100)
-                   for k in variant.keys() & timing):
-                errors.append(f"invalid_maneuver_timing:{path}")
-            if any(not _rule(variant[k], "non_negative") for k in variant.keys() & distances) or (
-                    variant.get('far', float('inf')) < variant.get('near', 0) or variant['distance'] > 32
-                    or variant.get('angle', 0) > 180 or max(variant.get('height', 0), variant.get('width', 0)) > 16):
-                errors.append(f"invalid_maneuver_distance:{path}")
+    if isinstance(move, dict) and "maneuver" in move:
+        allowed = allowed | {"maneuver"}
+        errors.extend(check_maneuver(move["maneuver"], path))
     if not _fields(move, path, allowed, errors):
         return errors
     move_id, clip = move["id"], move["animation"]

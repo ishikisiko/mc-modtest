@@ -512,7 +512,15 @@ public final class ThunderTigerEntity extends BeastEntity {
             if (target != null && validTarget(target)) {
                 getLookControl().setLookAt(target, 30, 30);
                 if (tryStartMove(target)) return;
-                if (--repath <= 0) { repath = rules().bounds().repathTicks(); getNavigation().moveTo(target, definition().chase().speedModifier()); }
+                if (--repath <= 0) {
+                    repath = rules().bounds().repathTicks();
+                    if (hasLineOfSight(target)) getNavigation().moveTo(target, definition().chase().speedModifier());
+                    else {
+                        Vec3 last = tactics().trail().lastSeen();
+                        if (last != null) getNavigation().moveTo(last.x, last.y, last.z, definition().chase().speedModifier());
+                        else getNavigation().stop();
+                    }
+                }
             } else {
                 setTarget(null);
                 if (lairCenter != null && --repath <= 0) {

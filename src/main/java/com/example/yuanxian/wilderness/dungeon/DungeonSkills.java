@@ -61,7 +61,7 @@ final class DungeonSkills {
     private final Map<UUID,Cast> lastRush = new HashMap<>();
     private final Map<UUID,CombatRoute> shifts = new HashMap<>();
     private final Map<UUID,SideWatch> closeSides = new HashMap<>();
-    private record SideWatch(UUID target, int side, int ticks) {}
+    private record SideWatch(UUID target, Vec3 forward, int side, int ticks) {}
 
     void forget(Fight fight) {
         for (Slot slot : fight.slots) {
@@ -77,7 +77,7 @@ final class DungeonSkills {
         forget(fight);
         for (Slot slot : fight.slots) {
             if (slot.spawned && !slot.dead && level.getEntity(slot.id) instanceof Mob mob && mob.isAlive()) {
-                if (mob.getTarget() != null || mob.isNoAi()) Footwork.takeOver(mob);
+                if (mob.getTarget() == null && mob.isNoAi()) Footwork.takeOver(mob);
                 if (mob instanceof TombCorpseKingEntity king) king.encounter(Charge.NONE, List.of());
                 if (mob.isNoAi()) release(mob);
                 if (mob.getTarget() != null) returnHome(level,mob,slot);
@@ -112,6 +112,17 @@ final class DungeonSkills {
                     .min(Comparator.comparingDouble(p -> mob.distanceToSqr(p))).orElse(null);
             boolean boss = slot.guard.rank() == Rank.BOSS;
             if (CombatReactionService.isFrozen(mob)) continue;
+            if (CombatReactionService.isStunned(mob)
+                    && (!casts.containsKey(slot.id) || casts.get(slot.id).stagger == 0)) {
+                shifts.remove(slot.id);
+                closeSides.remove(slot.id);
+                if (dashes.remove(slot.id) != null || casts.containsKey(slot.id)) {
+                    casts.remove(slot.id);
+                    if (mob instanceof TombCorpseKingEntity king) king.encounter(Charge.NONE, List.of());
+                }
+                if (mob.isNoAi()) release(mob);
+                continue;
+            }
             if (boss && shiftBeforeCast(site, fight, mob, target, rules)) {
                 mob.setNoAi(true);
                 continue;
@@ -140,8 +151,10 @@ final class DungeonSkills {
         UUID id = mob.getUUID();
         CombatRoute route = shifts.get(id);
         if (route != null) {
-            if (target == null || !route.advance()) {
+            int period = mob instanceof TombCorpseKingEntity ? rules.tomb().period() : rules.fort().period();
+            if (target == null || fight.time % period == 1 || !route.advance()) {
                 shifts.remove(id);
+                if (mob instanceof BeastEntity beast) beast.showMotion(MotionCue.NONE, 0, 0);
                 return false;
             }
             Footwork.face(mob, target.position());
@@ -172,7 +185,9 @@ final class DungeonSkills {
             shift = rule.shiftDistance();
         } else if (mob instanceof RidgeReaverEntity reaver && site.form().id().equals("fort")) {
             var rule = rules.fort();
-            Vec3 forward = Vec3.directionFromRotation(0, mob.getYRot());
+            SideWatch previous = closeSides.get(id);
+            if (previous != null && !previous.target().equals(target.getUUID())) previous = null;
+            Vec3 forward = previous == null ? Vec3.directionFromRotation(0, mob.getYRot()) : previous.forward();
             Vec3 delta = target.position().subtract(mob.position());
             if (delta.horizontalDistance() > TacticalRules.get().close()
                     || Footwork.direction(mob.position(), target.position()).dot(forward) >= Math.cos(Math.toRadians(rule.arc() / 2))) {
@@ -181,10 +196,8 @@ final class DungeonSkills {
             }
             axis = Footwork.left(forward);
             side = delta.dot(axis) < 0 ? -1 : 1;
-            SideWatch previous = closeSides.get(id);
-            int duration = previous != null && previous.target().equals(target.getUUID()) && previous.side() == side
-                    ? previous.ticks() + 1 : 1;
-            closeSides.put(id, new SideWatch(target.getUUID(), side, duration));
+            int duration = previous != null && previous.side() == side ? previous.ticks() + 1 : 1;
+            closeSides.put(id, new SideWatch(target.getUUID(), forward, side, duration));
             if (duration < TacticalRules.get().motionTicks() || CombatSessionManager.busy(reaver)
                     || (fight.time + rule.shiftTicks()) % rule.period() != 1) return false;
             ticks = rule.shiftTicks();
@@ -270,13 +283,12 @@ final class DungeonSkills {
             if (!dash.stopped && Footwork.movable(mob)) {
                 Vec3 before = mob.position();
                 Vec3 end = before.add(dash.direction.scale(pattern.dashSpeed()));
-                if (Footwork.inBounds(mob, end) && Footwork.loaded(mob, mob.getBoundingBox().expandTowards(end.subtract(before))))
-                    advance(mob, dash.direction, pattern.dashSpeed());
+                face(mob, dash.direction);
+                if (!Footwork.advance(mob, end, Footwork.Medium.AIR)) dash.stopped = true;
                 if (mob.position().distanceToSqr(before) > 1e-6) {
                     dash.path.add(before);
                     touch(dash,mob,players,pattern.echoRadius(),rules);
                 }
-                if (mob.position().distanceToSqr(end) > 1e-5) dash.stopped = true;
             }
         } else if (age < pattern.dash()*2) {
             if (age == pattern.dash()) {
@@ -286,7 +298,9 @@ final class DungeonSkills {
             if (!dash.path.isEmpty()) {
                 Vec3 to = dash.path.removeLast();
                 face(mob, to.subtract(mob.position()));
-                if (Footwork.advance(mob, to, Footwork.Medium.AIR)) touch(dash,mob,players,pattern.echoRadius(),rules);
+                if (mob.distanceToSqr(to) <= pattern.dashSpeed() * pattern.dashSpeed() + 1e-5
+                        && Footwork.advance(mob, to, Footwork.Medium.AIR))
+                    touch(dash,mob,players,pattern.echoRadius(),rules);
                 else dash.path.clear();
             }
         } else if (age >= pattern.dash()*2+pattern.pause()) {
@@ -350,9 +364,13 @@ final class DungeonSkills {
             face(mob,cast.direction);
             return Charge.BRACE;
         } else if (age < spec.warning()+spec.charge()) {
-            advance(mob,cast.direction,spec.chargeSpeed());
+            Vec3 before = mob.position();
+            Vec3 intended = before.add(cast.direction.scale(spec.chargeSpeed()));
+            boolean within = Footwork.movable(mob) && Footwork.inBounds(mob, intended)
+                    && Footwork.loaded(mob, mob.getBoundingBox().expandTowards(intended.subtract(before)));
+            if (within) advance(mob,cast.direction,spec.chargeSpeed());
             touch(cast,mob,players,spec.chargeReach(),rules);
-            if (mob.horizontalCollision) {
+            if (!within || mob.horizontalCollision || mob.position().subtract(intended).horizontalDistanceSqr() > 1e-5) {
                 cast.stagger = spec.stun();
                 for (var p : players) DungeonRuntime.hint(p,mob.getName().getString()+"撞停了。");
                 return Charge.CRASH;

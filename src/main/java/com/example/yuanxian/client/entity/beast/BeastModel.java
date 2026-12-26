@@ -174,7 +174,7 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
             posture = clips.get(kind.clip());
             if (posture == null) posture = clips.get(kind.clip() + (MotionCue.side(cue) > 0 ? "_left" : "_right"));
         }
-        boolean returning = posture != null && (kind == MotionCue.BANK || kind == MotionCue.RISE);
+        boolean returning = posture != null && (kind == MotionCue.GLIDE || kind == MotionCue.BANK || kind == MotionCue.RISE);
         for (Map.Entry<String, AnimationState> entry : beast.clipAnimationStates().entrySet()) {
             if (returning) continue;
             if (tiger != null && "hurt".equals(entry.getKey()) && !tiger.isHurtShown()) continue;

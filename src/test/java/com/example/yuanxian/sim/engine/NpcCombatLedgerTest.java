@@ -80,10 +80,15 @@ class NpcCombatLedgerTest {
         assertEquals(7, ctx.state.combat.profiles.get(1).health());
     }
     @Test void saveRestoresLossesEquipmentAttributionAndFallingButNoLease() {
-        var ctx = ctx(); NpcCombatLedger.claim(ctx, 1, profile(7, 4));
+        var ctx = ctx();
+        var base = profile(7, 4);
+        var airborne = new NpcCombatProfile(base.health(), base.maximumHealth(), base.weapon(), base.recoveryUntil(),
+                base.revision(), base.lastAttacker(), base.lastDamageTick(), base.body(),
+                java.util.Map.of("yuanxian:tactics/step", 560L), 200);
+        NpcCombatLedger.claim(ctx, 1, airborne);
         byte[] bytes = StateCodec.toBytes(ctx.state, data.realms());
         var restored = StateCodec.fromBytes(bytes, data.realms());
-        assertEquals(profile(7, 4), restored.combat.profiles.get(1));
+        assertEquals(airborne, restored.combat.profiles.get(1));
         assertTrue(restored.combat.leases.isEmpty()); assertTrue(restored.combat.engaged.isEmpty());
         assertArrayEquals(bytes, StateCodec.toBytes(restored, data.realms()));
     }

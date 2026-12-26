@@ -176,7 +176,9 @@ public final class CombatDodgeService {
         double requestedDistance = timing == DodgeTiming.PAUSE ? rules.combatDistance() : movement.dashDistance();
         if (grounded && timing != DodgeTiming.PAUSE && actor instanceof ServerPlayer player)
             requestedDistance = ArmorSetCombat.dodgeDistance(player, requestedDistance);
-        double distance = sky ? step.distance()
+        // Only the server AI can request a stationary protection window. Player NONE stays a back step.
+        boolean stationary = actor instanceof NpcEntity && grounded && direction == DodgeDirection.NONE;
+        double distance = stationary ? 0 : sky ? step.distance()
                 : grounded ? CombatStepService.supportedGroundDistance(actor, forward, requestedDistance, SUPPORT_DEPTH)
                 : CombatStepService.safeAirDistance(actor, forward, requestedDistance);
         if (sky && distance <= 0) return reject(actor, now, Rejection.BLOCKED);

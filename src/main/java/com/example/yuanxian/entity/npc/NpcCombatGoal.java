@@ -54,7 +54,7 @@ public final class NpcCombatGoal extends Goal {
                 || npc.distanceToSqr(target) > rules.followRange() * rules.followRange()) {
             NpcCombatRuntime.disengage(npc); return;
         }
-        if (npc.tactics().committed()) return;
+        if (npc.tactics().intercepting()) return;
         if (CombatSessionManager.hasAction(npc)) stopWalking();
         if (com.example.yuanxian.combat.runtime.CombatDodgeService.isDodging(npc)) { stopWalking(); return; }
         if (npc instanceof RidgeReaverEntity reaver && reaver.guarding()) { stopWalking(); return; }
@@ -65,7 +65,12 @@ public final class NpcCombatGoal extends Goal {
         }
         if (now < npc.nextCombatDecision) return;
         npc.nextCombatDecision = now + rules.decisionTicks();
-        if (NpcSkillRuntime.defend(npc, target)) { stopWalking(); return; }
+        if (NpcSkillRuntime.defend(npc, target)) {
+            npc.tactics().stopWalk();
+            stopWalking();
+            return;
+        }
+        if (npc.tactics().committed()) return;
         if (NpcSkillRuntime.charging(npc)) return;
         if (CombatSessionManager.hasAction(npc)) {
             // Buffered input is still checked against the same active/buffer/chain windows.
@@ -75,21 +80,31 @@ public final class NpcCombatGoal extends Goal {
             return;
         }
         if (CombatSessionManager.busy(npc)) { stopWalking(); return; }
+        boolean unarmed = npc.getMainHandItem().isEmpty();
+        boolean needsRetreat = npc.getHealth() / npc.getMaxHealth() <= rules.retreatFraction() && now >= standUntil;
         if (!visible) {
-            if (!npc.tactics().reposition(target, false, null))
+            var seen = npc.tactics().lastSeen();
+            if (needsRetreat && seen != null) {
+                retreat(target, seen.subtract(npc.position()), rules, now);
+                return;
+            }
+            if (!npc.tactics().reposition(target, false, null) && !npc.tactics().intercept(target))
                 npc.tactics().approach(target, false, rules.approachSpeed());
             return;
         }
         Vec3 toward = target.position().subtract(npc.position());
         npc.getLookControl().setLookAt(target, 30, 30);
-        boolean unarmed = npc.getMainHandItem().isEmpty();
-        boolean needsRetreat = npc.getHealth() / npc.getMaxHealth() <= rules.retreatFraction() && now >= standUntil;
-        if ((needsRetreat || unarmed && !NpcSkillRuntime.hasReadyOffense(npc, target))
+        if ((needsRetreat || unarmed && !NpcSkillRuntime.hasReadyOffense(npc, target)
+                && NpcSkillRuntime.rangedSpell(npc, false, 0) == null)
                 && (retreat(target, toward, rules, now) || unarmed)) return;
         var plan = NpcBasicPlan.find(npc, target, npc.position(), false);
         if (!needsRetreat && npc.tactics().reposition(target, true, plan)) return;
-        if (NpcSkillRuntime.tryAutomatic(npc, target) || CombatSessionManager.attack(npc, plan, false)) stopWalking();
-        else npc.tactics().approach(target, true, rules.approachSpeed());
+        if (NpcSkillRuntime.tryAutomatic(npc, target) || CombatSessionManager.attack(npc, plan, false)) {
+            stopWalking();
+            return;
+        }
+        if (!needsRetreat && plan == null && npc.tactics().intercept(target)) return;
+        npc.tactics().approach(target, true, rules.approachSpeed());
     }
 
     /** 重伤时先退。没有退路，或对方一直贴身追打，就返回 false 转身还手。 */

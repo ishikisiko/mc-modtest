@@ -60,6 +60,18 @@ public final class CombatRoute {
         return valid() && Footwork.fits(actor, end(), medium);
     }
 
+    /** Recheck before paying for a route that was chosen several preparation ticks ago. */
+    public boolean stillClear() {
+        if (!valid() || done()) return false;
+        Vec3 point = actor.position();
+        for (int i = cursor; i < steps.size(); i++) {
+            Step step = steps.get(i);
+            if (!Footwork.clear(actor, point, step.feet(), step.medium())) return false;
+            point = step.feet();
+        }
+        return true;
+    }
+
     public Vec3 end() { return steps.isEmpty() ? start : steps.getLast().feet(); }
     public int size() { return steps.size(); }
     public boolean done() { return cursor >= steps.size(); }

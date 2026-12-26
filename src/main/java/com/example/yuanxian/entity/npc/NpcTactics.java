@@ -55,6 +55,11 @@ public final class NpcTactics {
 
     public boolean fixedAirAim() { return air.fixedAim(); }
     public boolean airborne() { return air.airborne(); }
+    boolean intercepting() { return air.active(); }
+    boolean intercept(LivingEntity target) {
+        return !DungeonRuntime.scriptedBoss(npc) && air.prepare(target, trail);
+    }
+    Vec3 lastSeen() { return trail.lastSeen(); }
     boolean moved() { return air.moved(); }
     int landingDelay() { return air.debt(); }
     void restoreLanding(int delay) { air.restoreLanding(delay); }
@@ -76,10 +81,14 @@ public final class NpcTactics {
     }
 
     public void dodged(DodgeDirection direction) {
-        walkingTo = null;
-        slots.release();
+        stopWalk();
         if (direction.forward() > 0 && direction.left() != 0 && family().equals("sword"))
             turnTicks = TacticalRules.get().turnTicks();
+    }
+
+    void stopWalk() {
+        walkingTo = null;
+        if (!traveling && !air.active()) slots.release();
     }
 
     boolean observe(LivingEntity target) {
@@ -115,7 +124,10 @@ public final class NpcTactics {
         lastArt = id;
         usingArt = true;
         traveling = travel;
-        if (travel) slots.lockRush();
+        if (travel) {
+            slots.lockRush();
+            air.afterTravel();
+        }
         if (npc instanceof EvilCultivatorEntity)
             NpcSkillRuntime.cooldown(npc, ACTIVE, Math.max(npc.level().getGameTime(),
                     CombatSessionManager.recoveryUntil(npc)) + TacticalRules.get().activeGap());
@@ -139,11 +151,19 @@ public final class NpcTactics {
         return switch (spell.element()) {
             case FIRE -> gap <= TacticalRules.get().castNear();
             case WATER -> gap <= TacticalRules.get().close()
-                    || com.example.yuanxian.combat.foundation.ControlService.isRooted(npc);
+                    || com.example.yuanxian.combat.foundation.ControlService.isRooted(npc)
+                    || gap <= spell.range() && blockedByBody(target);
             case METAL, EARTH -> gap >= spell.range() * .65 && gap <= spell.range() + TacticalRules.get().close();
             case WOOD -> gap >= TacticalRules.get().castNear() && gap <= spell.range();
             default -> false;
         };
+    }
+
+    private boolean blockedByBody(LivingEntity target) {
+        Vec3 from = npc.getBoundingBox().getCenter(), to = target.getBoundingBox().getCenter();
+        return !npc.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(from, to).inflate(.5),
+                other -> other != npc && other != target && other.isAlive() && !other.isSpectator()
+                        && other.getBoundingBox().inflate(npc.getBbWidth() * .5).clip(from, to).isPresent()).isEmpty();
     }
 
     boolean reserveTravel(ArtDefinition art, LivingEntity target) {
@@ -183,7 +203,10 @@ public final class NpcTactics {
                 along = Math.min(gap - band.getFirst(), rules.fistClose()) * .8;
                 across = along * .75;
             } else if (visible && trail.circling() != 0 && !caster && gap <= band.getLast() + rules.swordCut()) {
-                across = rules.swordCut();
+                // These weapon styles lock on frame zero. Any follow-through must finish before that lock.
+                boolean betweenMoves = hit != null && hit.index() > 0;
+                if (betweenMoves && (rank < 1 || hit.style().move(hit.index()).step().isPresent())) return false;
+                across = betweenMoves ? rules.earlyShift() : rules.swordCut();
             }
             if (along != 0 || across != 0) {
                 retryAt = now + rules.retryTicks();
@@ -192,8 +215,7 @@ public final class NpcTactics {
                     return true;
             }
         }
-        if (hit != null || visible && NpcSkillRuntime.hasReadyOffense(npc, target)) return false;
-        return air.prepare(target, trail);
+        return false;
     }
 
     private boolean walk(Vec3 forward, double along, double across, int preferred, boolean visible,
@@ -230,10 +252,11 @@ public final class NpcTactics {
             Footwork.halt(npc);
             return;
         }
-        var band = TacticalRules.get().band(family(), TacticalRules.rank(npc));
+        String style = NpcSkillRuntime.rangedSpell(npc, false, 0) == null ? family() : "caster";
+        var band = TacticalRules.get().band(style, TacticalRules.rank(npc));
         Vec3 heading = Footwork.direction(npc.position(), point);
         if (visible && distance > band.getLast()) {
-            Vec3 stand = point.subtract(heading.scale(band.getLast()));
+            Vec3 stand = point.subtract(heading.scale((band.getFirst() + band.getLast()) * .5));
             var floor = Footwork.surface(npc, stand, 1, 2);
             if (floor != null && withinPursuit(floor) && Footwork.fits(npc, floor, Footwork.Medium.GROUND)
                     && npc.getNavigation().moveTo(floor.x, floor.y, floor.z, speed)) return;

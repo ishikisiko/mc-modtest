@@ -133,6 +133,14 @@ public record HumanBossRules(int schema, Mobility mobility, Body body, Sweep swe
             throw new IllegalArgumentException("招式目录与服务器不一致：" + definition.entity());
         for (var move : definition.moves()) {
             Art art = fighter.art(move);
+            var variant = move.maneuver();
+            if (variant != null && switch (variant.kind()) {
+                case STAR_RISE, MIST_RISE -> variant.finishTicks() + art.beats().getLast() >= move.totalTicks();
+                case UPPERCUT -> art.steps().isEmpty() || art.beat(0) + variant.ticks() >= move.totalTicks();
+                case ELBOW -> art.steps().size() < 2;
+                case LOTUS_BACK -> art.beat(2) + variant.ticks() >= move.activeTicks().first();
+                default -> false;
+            }) throw new IllegalArgumentException("变招与原招时点不符：" + move.id());
             if (!move.animation().equals(art.kind().name().toLowerCase(Locale.ROOT))
                     || art.beat(0) != move.turnLockTick() || art.beats().getLast() >= move.totalTicks()
                     || !sounds.keySet().containsAll(art.cues().values())

@@ -2,13 +2,13 @@ package com.example.yuanxian.entity.npc;
 
 import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.aptitude.AptitudeRuntime;
-import com.example.yuanxian.combat.DodgeDirection;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
 import com.example.yuanxian.combat.runtime.CombatGuardService;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.combat.runtime.PoiseRules;
 import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.tactics.TacticalRules;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.combat.session.CombatSessionManager;
@@ -281,7 +281,7 @@ public final class NpcSkillRuntime {
             var art = ArtDefinition.find(ResourceLocation.parse(row.id())).orElse(null);
             if (art == null || art.elemental().isEmpty()) continue;
             var spell = art.elemental().get();
-            if (spell.utility() || spell.casterCentered() || airOnly && !airSpell(art)) continue;
+            if (spell.utility() || spell.casterCentered() || airOnly && (!airSpell(art) || art.requiresGround())) continue;
             if (readyArt(npc, art, reserve)) return art;
         }
         return null;
@@ -304,6 +304,8 @@ public final class NpcSkillRuntime {
             if (!readyArt(npc, art, 0)) return false;
             var spell = art.elemental().orElse(null);
             if (spell != null && spell.role().equals("escape")) return npc.tactics().wantsTravel(spell, target);
+            if (spell != null && !spell.casterCentered() && !com.example.yuanxian.combat.runtime.CombatTargetLock.clear(
+                    npc, npc.getEyePosition(), target.getBoundingBox().getCenter())) return false;
             double reach = spell == null ? range(art) : spell.grown(TechniqueCombatGrowth.of(npc, art.id())).range();
             return npc.distanceToSqr(target) <= reach * reach;
         }
@@ -379,10 +381,13 @@ public final class NpcSkillRuntime {
                 || !com.example.yuanxian.combat.runtime.CombatActors.mayHarm(npc, target)) return false;
         if (CombatSessionManager.busy(npc) || CombatDodgeService.isDodging(npc)) return true;
         var rows = new ArrayList<>(get(npc).automatic());
-        rows.sort(Comparator.comparingInt(NpcSkillLoadout.Learned::priority)
+        rows.removeIf(row -> !readyOffense(npc, target, row));
+        boolean elevated = target.getY() - npc.getY() >= TacticalRules.get().close();
+        rows.sort(Comparator.comparing((NpcSkillLoadout.Learned row) -> elevated
+                        && !ArtDefinition.find(ResourceLocation.parse(row.id())).filter(NpcSkillRuntime::airSpell).isPresent())
+                .thenComparingInt(NpcSkillLoadout.Learned::priority)
                 .thenComparing(row -> row.id().equals(npc.tactics().lastArt())));
         for (var row : rows) {
-            if (!readyOffense(npc, target, row)) continue;
             var id = ResourceLocation.parse(row.id());
             if (FateAbilityDefinition.find(id).isPresent()) {
                 if (com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime.cast(npc,id)) return true;

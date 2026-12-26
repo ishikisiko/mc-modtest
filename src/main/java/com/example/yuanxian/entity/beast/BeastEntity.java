@@ -69,7 +69,7 @@ import net.minecraft.world.phys.Vec3;
  * vanilla {@link AnimationState}s, keyed by clip name in {@link #clipAnimationStates()}, follow them.
  * Move state is transient and never saved.
  */
-public abstract class BeastEntity extends Monster implements StaggerResistant {
+public abstract class BeastEntity extends Monster implements StaggerResistant, MotionCue.Tracker {
     public static final String IDLE_CLIP = "idle";
     public static final String WALK_CLIP = "walk";
     public static final String RUN_CLIP = "run";
@@ -432,9 +432,10 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         super.aiStep();
     }
 
-    public long motionCue() { return entityData.get(DATA_MANEUVER); }
+    @Override public long motionCue() { return entityData.get(DATA_MANEUVER); }
+    @Override public void setMotionCue(long value) { entityData.set(DATA_MANEUVER, value); }
     public void showMotion(MotionCue cue, int ticks, int side) {
-        entityData.set(DATA_MANEUVER, cue.pack(level().getGameTime(), ticks, side));
+        setMotionCue(cue.pack(level().getGameTime(), ticks, side));
     }
     protected final void takeMovement() {
         controlledTravel = true;
@@ -480,8 +481,8 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         }
         if (moveIndex != NO_MOVE) {
             LivingEntity aimed = moveTarget(moveOpponent);
-            if (moveOpponent != null && !aimLocked && (aimed == null || !aimed.isAlive()
-                    || aimed.level() != level() || !canAttack(aimed))) {
+            if (moveOpponent != null && siegeAim == null && !aimLocked && (!moveOpponent.isAlive()
+                    || moveOpponent.level() != level() || !canAttack(moveOpponent))) {
                 endMove(definition().chase().cancelledCooldownTicks());
             } else tickMove(aimed);
         }
@@ -507,7 +508,6 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     protected boolean maneuverAllowed(BeastManeuver v, LivingEntity target) { return true; }
     protected Vec3 maneuverAnchor(BeastManeuver v, LivingEntity target) { return null; }
     protected void onManeuver(BeastManeuver v, LivingEntity target, int side) {}
-    protected void blockedManeuver(BeastManeuver v) {}
     protected int maneuverInterval(BeastManeuver v, int interval) { return interval; }
     protected boolean attackHit() { return tactics.hit(); }
     protected boolean beforeSelection(LivingEntity target, double distance) { return false; }
@@ -717,7 +717,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         moveSequence++;
         moveTick = -1;
         aimLocked = false;
-        aimPoint = position();
+        aimPoint = moveOpponent == null ? position() : moveOpponent.position();
         victims.clear();
         getNavigation().stop();
         // Forced so that a restarted move is re-sent and its clip restarts on the client.
@@ -735,14 +735,16 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         // without turning the body.
         getNavigation().stop();
         getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
-        if (move.turnsAt(moveTick) && target != null) {
+        boolean visible = !aimLocked && siegeAim == null && target != null && hasLineOfSight(target);
+        if (visible) aimPoint = target.position();
+        if (move.turnsAt(moveTick) && visible) {
             faceYaw(Mth.approachDegrees(getYRot(), aimYaw(move, target), TURN_DEGREES_PER_TICK));
         }
         if (move.locksAt(moveTick)) {
             lockAim(move, target);
             tactics.locked();
         }
-        if (aimLocked) {
+        if (aimLocked && !tactics.steeringFlight()) {
             faceYaw(lockedYaw);
         }
         if (move.lungesAt(moveTick)) {
@@ -773,9 +775,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         if (siegeAim != null) {
             aimPoint = siegeAim;
             lockedYaw = BeastGeometry.yawToward(aimPoint.x - getX(), aimPoint.z - getZ());
-        } else if (target != null) {
-            aimPoint = target.position();
-        } else {
+        } else if (target == null && moveOpponent == null) {
             Vec3 forward = BeastGeometry.forward(lockedYaw);
             aimPoint = position().add(forward.scale(move.useRange().middle()));
         }

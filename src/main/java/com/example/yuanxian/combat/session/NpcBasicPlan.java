@@ -57,7 +57,9 @@ public record NpcBasicPlan(CombatStyleDefinition style, BasicCombat.Tier tier, i
             var retreat = plan.afterStep(npc, target, feet, FinisherStep.RETREAT, weapon.retreat().distance());
             if (retreat != null) return retreat;
         }
-        if (plan.reaches(npc, target, feet)) return plan;
+        Vec3 origin = index != style.moves().size() - 1 && feet.equals(npc.position())
+                ? CombatStepService.npcStepOrigin(npc, move, yaw) : feet;
+        if (plan.reaches(npc, target, origin)) return plan;
         return finisher ? plan.afterStep(npc, target, feet, FinisherStep.FORWARD,
                 move.step().orElseThrow().maximumDistance()) : null;
     }

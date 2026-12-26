@@ -28,6 +28,13 @@ class EvilCultivatorTests {
     @Test
     void ranksAndGradesStayWithinTheirOwnBands() {
         var rules = EvilCultivatorRules.get();
+        assertEquals(List.of(1, 1, 2, 2, 3), rules.ordinary().activeCounts());
+        assertEquals(List.of(1, 2, 2, 3, 3), rules.ordinary().activeGrades());
+        assertEquals(List.of(1, 2, 2, 3, 3), rules.prodigy().activeCounts());
+        var tactics = NpcCombatRules.get().tactics();
+        assertEquals(24, tactics.air().get("nascent_soul").cost());
+        assertTrue(tactics.air().get("golden_core").leap());
+        assertFalse(tactics.air().get("spirit_transformation").leap());
         assertEquals(0.1, CultivationStatsRules.bundled().npcProdigyChance());
         assertEquals(0.5, rules.manualPreference());
         assertTrue(rules.prodigy().manualChance() > rules.ordinary().manualChance());

@@ -3,6 +3,8 @@ package com.example.yuanxian.combat.runtime;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.StepDefinition;
 import com.example.yuanxian.combat.session.CombatSession;
+import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.entity.tactics.Footwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -60,11 +62,7 @@ public final class CombatStepService {
         Vec3 start = player.position();
         double yaw = Math.toRadians(facingYaw);
         Vec3 forward = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
-        double planned = magnetizedDistance(
-                step.maximumDistance(),
-                nearestTargetEdge(player, forward, move.range() + step.maximumDistance(), session),
-                move.range(),
-                step.maximumDistance() <= LIGHT_STEP_LIMIT);
+        double planned = plannedStep(player, move, step, forward, session);
         if (!(planned > 0.0)) {
             return Optional.empty();
         }
@@ -77,6 +75,10 @@ public final class CombatStepService {
 
         // A server-owned body has no player input echo. Resolve its bounded step through vanilla
         // collision now; a drag-estimated impulse can continue past the safe edge once airborne.
+        if (player instanceof NpcEntity npc) {
+            Footwork.advance(npc, start.add(forward.scale(safeDistance)), Footwork.Medium.GROUND);
+            return Optional.empty();
+        }
         if (!(player instanceof ServerPlayer)) {
             player.move(MoverType.SELF, forward.scale(safeDistance));
             player.setDeltaMovement(0, player.getDeltaMovement().y, 0);
@@ -89,6 +91,25 @@ public final class CombatStepService {
                 start, start.add(forward.scale(safeDistance)), step.actionTick()));
     }
 
+    private static double plannedStep(LivingEntity actor, AttackMoveDefinition move, StepDefinition step,
+                                      Vec3 forward, CombatSession session) {
+        return magnetizedDistance(step.maximumDistance(),
+                nearestTargetEdge(actor, forward, move.range() + step.maximumDistance(), session),
+                move.range(), step.maximumDistance() <= LIGHT_STEP_LIMIT);
+    }
+
+    /** Normal NPC steps are automatic. Preview the same magnetism before committing the next swing. */
+    public static Vec3 npcStepOrigin(NpcEntity npc, AttackMoveDefinition move, float yaw) {
+        var step = move.step().orElse(null);
+        if (step == null || !npc.onGround() || !Footwork.movable(npc)) return npc.position();
+        Vec3 forward = Vec3.directionFromRotation(0, yaw);
+        double planned = plannedStep(npc, move, step, forward, null);
+        if (planned <= 0) return npc.position();
+        double distance = supportedGroundDistance(npc, forward, planned, step.supportDepth());
+        Vec3 end = npc.position().add(forward.scale(distance));
+        return distance > 0 && Footwork.clear(npc, npc.position(), end, Footwork.Medium.GROUND) ? end : npc.position();
+    }
+
     /** 普攻终结段只响应主动输入，保留纵向速度，以角色的真实位置结算命中。 */
     public static void basicFinisher(LivingEntity actor, StepDefinition step, float yaw, boolean retreat) {
         if (!actor.onGround() || com.example.yuanxian.combat.foundation.ControlService.isRooted(actor)
@@ -97,9 +118,8 @@ public final class CombatStepService {
         Vec3 heading = new Vec3(-Math.sin(radians), 0, Math.cos(radians)).scale(retreat ? -1 : 1);
         double distance = supportedGroundDistance(actor, heading, step.maximumDistance(), step.supportDepth());
         if (distance <= 0) return;
-        if (actor instanceof com.example.yuanxian.entity.npc.NpcEntity npc) {
-            com.example.yuanxian.entity.tactics.Footwork.advance(npc, npc.position().add(heading.scale(distance)),
-                    com.example.yuanxian.entity.tactics.Footwork.Medium.GROUND);
+        if (actor instanceof NpcEntity npc) {
+            Footwork.advance(npc, npc.position().add(heading.scale(distance)), Footwork.Medium.GROUND);
             return;
         }
         double velocity = impulseForDistance(distance);

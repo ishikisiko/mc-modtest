@@ -1,5 +1,6 @@
 package com.example.yuanxian.combat.runtime;
 
+import com.example.yuanxian.entity.tactics.MotionCue;
 import net.minecraft.network.chat.Component;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.network.PoiseState;
@@ -136,6 +137,9 @@ public final class CombatReactionService {
         if (plan.freeze()) {
             Reaction r = reaction(target);
             r.freezeUntil = Math.max(r.freezeUntil, target.level().getGameTime() + freezeTicks);
+            if (target instanceof MotionCue.Tracker tracker && tracker.motionCue() != 0) {
+                tracker.setMotionCue(MotionCue.pause(tracker.motionCue(), target.level().getGameTime(), r.freezeUntil));
+            }
             if (plan.impulse()) {
                 r.pendingImpulse = impulse;
                 r.pendingSource = source;
