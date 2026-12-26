@@ -9,6 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from tools import block_relief
+from tools.architecture_kit.catalogue import variant_state
 from tools.language_assets import language_text, load_language
 from tools.lord_manors.surfaces import bind_materials
 from tools.lord_manors.geometry import FULL, canonical, cells
@@ -136,8 +137,9 @@ def solid_state(role):
     return "minecraft:" + NATURAL[role] if role in NATURAL else "yuanxian:" + identifier(role)
 
 
-def carved_state(index, turn):
-    return f"yuanxian:dungeon_carved_{index // 32}[facing={DIRECTIONS[turn]},shape={index % 32}]"
+def carved_state(index, turn, total):
+    group, slot = divmod(index, 32)
+    return variant_state(f"dungeon_carved_{group}", DIRECTIONS[turn], slot, min(32, total-group*32))
 
 
 def finish(role, kind):
@@ -284,7 +286,6 @@ def export(out: Output, bank, roles, settings, write_language):
     banks = []
     for offset in range(0, len(bank), 32):
         pieces = bank[offset : offset + 32]
-        pieces += pieces[:1] * (32 - len(pieces))
         group = dict(id=f"dungeon_carved_{offset // 32}", name="古迹建筑构件", profiles=pieces)
         names['block.yuanxian.' + group['id']] = group['name']
         group["profiles"] = [

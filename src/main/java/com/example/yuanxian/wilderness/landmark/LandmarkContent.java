@@ -67,8 +67,7 @@ public final class LandmarkContent {
             STOCK.add(block);
             ITEMS.registerItem(id, properties -> new BlockItem(block.get(), properties) {
                 @Override public Component getName(ItemStack stack) {
-                    int shape = ManorPresentation.shape(stack);
-                    return Component.literal(names.get(shape < names.size() ? shape : 0));
+                    return Component.literal(names.get(ManorPresentation.shape(stack)));
                 }
             });
         }

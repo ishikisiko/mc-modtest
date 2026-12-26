@@ -13,6 +13,15 @@ from tools.buildgen.compound import BuildingSlot
 def data():
     d=compile_components();return d
 
+
+def carved_profile(model, state):
+    name, props = state[:-1].split('[', 1)
+    bank = int(name.removeprefix('yuanxian:qianji_carved_'))
+    values = dict(p.split('=', 1) for p in props.split(','))
+    index = bank * model['config']['bank_size'] + int(values.get('shape', 0))
+    return model['profiles'][index], FACINGS.index(values['facing'])
+
+
 class Collision:
     def __init__(self,d):
         self.d=d;self.columns=defaultdict(list);self.rules=d['config'];self.noncollision=set(self.rules['non_collision_roles'])|set(d['special']);self.cache={};self.shape_cache={}
@@ -23,7 +32,8 @@ class Collision:
         if kit:
             boxes = [tuple(v/16 for v in b[:6]) for b in kit.oriented]
         elif s.startswith('yuanxian:qianji_carved_'):
-            bank=int(s.split('_carved_',1)[1].split('[',1)[0]);props=dict(p.split('=') for p in s.split('[',1)[1][:-1].split(','));index=bank*32+int(props['shape']);turn=FACINGS.index(props['facing']);raw=self.d['profiles'][min(index,len(self.d['profiles'])-1)];boxes=[]
+            raw, turn = carved_profile(self.d, s)
+            boxes = []
             for b in raw:
                 if b[6] in self.noncollision:continue
                 a=list(b[:6])
@@ -106,8 +116,8 @@ def build(model_class,spec,validate=True):
     for pos,state in m.blocks.items():
         if state=='yuanxian:qianji_lamp':m.lights.append(pos)
         elif state.startswith('yuanxian:qianji_carved_'):
-            bank=int(state.split('_carved_',1)[1].split('[',1)[0]);shape=int(state.split('shape=',1)[1].split(']',1)[0]);index=bank*32+shape
-            if any(b[6]=='lamp' for b in d['profiles'][index]):m.lights.append(pos)
+            profile, _ = carved_profile(d, state)
+            if any(b[6]=='lamp' for b in profile):m.lights.append(pos)
     from tools.buildgen.modset import load_modset
     errors=load_modset('full').palette_block_errors(sorted(set(m.blocks.values())))
     if errors:raise ValueError(str(errors))

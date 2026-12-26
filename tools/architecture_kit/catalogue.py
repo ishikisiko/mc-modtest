@@ -134,6 +134,18 @@ def group_id(material, wet):
     return "building_" + ("wet_" if wet else "") + material
 
 
+def variant_state(ident, facing, index, count, *, flooded=False):
+    """与游戏里的 ShapeGroup 一致：只写实际存在的属性，单款只按朝向摆放。"""
+    if not 0 <= index < count <= 32 or facing not in FACINGS:
+        raise ValueError(("建筑造型或朝向无效", ident, facing, index, count))
+    properties = ["facing=" + facing]
+    if count > 1:
+        properties.append("shape=" + str(index))
+    if flooded:
+        properties.append("waterlogged=true")
+    return f"yuanxian:{ident}[{','.join(properties)}]"
+
+
 VARIANTS = {
     "yuanxian:" + group_id(material, wet): (material, cuts)
     for material, stock in STOCK.items()
@@ -222,12 +234,8 @@ class Piece:
         variants = stock.wet if wet else stock.cuts
         if self.cut not in variants:
             raise ValueError(("建材不适用于此水位", self, wet))
-        properties = ["facing=" + FACINGS[self.turn]]
-        if len(variants) > 1:
-            properties.append("shape=" + str(variants.index(self.cut)))
-        if wet and flooded:
-            properties.append("waterlogged=true")
-        return f"yuanxian:{group_id(self.material, wet)}[{','.join(properties)}]"
+        return variant_state(group_id(self.material, wet), FACINGS[self.turn],
+                             variants.index(self.cut), len(variants), flooded=wet and flooded)
 
 
 def groups():

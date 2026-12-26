@@ -147,7 +147,7 @@ class Catalog:
             if name == 'wayside':
                 if not 1 <= count <= 32 or len(bank['cuts']) != count:
                     raise ValueError('通用建材的款式和造型数量不符：' + bank['id'])
-            elif 'cuts' in bank or not 1 <= count <= 32 or name != 'sect' and count != 32:
+            elif 'cuts' in bank or not 1 <= count <= 32:
                 raise ValueError('构件形状不齐：' + bank['id'])
             if bank['id'] in self.banks:
                 raise ValueError('重复的构件组或形状不齐：' + bank['id'])

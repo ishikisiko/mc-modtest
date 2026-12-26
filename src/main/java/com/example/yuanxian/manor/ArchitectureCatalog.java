@@ -154,8 +154,7 @@ public final class ArchitectureCatalog {
                 boolean kit = entry.getKey().equals("wayside");
                 if (kit != group.has("cuts") || kit && group.getAsJsonArray("cuts").size() != profiles.size())
                     throw new IllegalArgumentException("建材款式与造型不符：" + id);
-                if (profiles.isEmpty() || profiles.size() > 32 || !kit && !fixed.contains(id) && profiles.size() != 32
-                        || banks.putIfAbsent(id, List.copyOf(profiles)) != null)
+                if (profiles.isEmpty() || profiles.size() > 32 || banks.putIfAbsent(id, List.copyOf(profiles)) != null)
                     throw new IllegalArgumentException("重复的构件组或形状不齐：" + id);
             }
         }

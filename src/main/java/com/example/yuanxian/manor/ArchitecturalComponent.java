@@ -3,6 +3,7 @@ package com.example.yuanxian.manor;
 import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.component.CustomModelData;
@@ -14,6 +15,12 @@ public interface ArchitecturalComponent extends ShapeGroup {
     ResourceLocation DROP = ResourceLocation.fromNamespaceAndPath("yuanxian", "architecture");
 
     ManorCatalog.Profile profile(BlockState state);
+
+    default Item.Properties itemProperties(Item.Properties properties) {
+        if (shapeProperty() == null) return properties;
+        return properties.component(DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of("shape", "0")))
+                .component(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1));
+    }
 
     /** 采集和创造模式选取使用同一件物品，重新放置只改变朝向。 */
     static ItemStack stack(BlockState state) {

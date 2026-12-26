@@ -5,6 +5,7 @@ from functools import lru_cache
 import gzip,hashlib,json,math
 from pathlib import Path
 
+from tools.architecture_kit.catalogue import variant_state
 from tools.architecture_kit.drawing import subtract_box
 from .headquarters import Scene,ROOT
 from tools.lord_manors.geometry import canonical,normalize,FULL
@@ -227,11 +228,14 @@ def compile_components():
         if not(len(p)==1 and p[0][:6]==FULL and len(p[0])==7):unique.add(p)
     del raw
     profiles=sorted(unique,key=repr);lookup={p:i for i,p in enumerate(profiles)};blocks={};roles=set()
+    width = cfg['bank_size']
     for pos,(p,turn) in converted.items():
         roles.update(b[6] for b in p)
         if len(p)==1 and p[0][:6]==FULL and len(p[0])==7:state='yuanxian:qianji_'+p[0][6]
         else:
-            i=lookup[p];state=f'yuanxian:qianji_carved_{i//32}[facing={FACINGS[turn]},shape={i%32}]'
+            group, slot = divmod(lookup[p], width)
+            count = min(width, len(profiles)-group*width)
+            state = variant_state(f'qianji_carved_{group}', FACINGS[turn], slot, count)
         blocks[pos]=state
     if scene.get('bookcases'):roles.update(bookcases.RULES['book_roles'])
     for b in water:

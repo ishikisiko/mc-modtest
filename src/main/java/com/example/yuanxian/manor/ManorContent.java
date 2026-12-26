@@ -3,12 +3,9 @@ package com.example.yuanxian.manor;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.wilderness.landmark.LandmarkContent;
 import java.util.*;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.BlockItemStateProperties;
-import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -28,10 +25,8 @@ public final class ManorContent {
             MATERIALS.put(m.id(),block);ITEMS.registerSimpleBlockItem(block);
         }
         for(var bank:catalog.banks) {
-            var block=BLOCKS.register(bank.id(),()->new ManorComponentBlock(bank,baseProperties()));
-            ITEMS.registerItem(bank.id(),p->new ManorComponentItem(block.get(),p
-                    .component(DataComponents.BLOCK_STATE,new BlockItemStateProperties(Map.of("shape","0")))
-                    .component(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(1))));
+            var block = BLOCKS.register(bank.id(), () -> ManorComponentBlock.create(bank, baseProperties()));
+            ITEMS.registerItem(bank.id(), p -> new ManorComponentItem(block.get(), block.get().itemProperties(p)));
         }
     }
     public static final DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("lord_manors",()->CreativeModeTab.builder()

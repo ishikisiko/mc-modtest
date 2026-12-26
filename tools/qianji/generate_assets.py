@@ -109,8 +109,10 @@ def export(check=False):
         writer.json(DATA/f'loot_table/blocks/{m["id"]}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'yuanxian:'+m['id']}]}]})
         names['block.yuanxian.'+m['id']]=m['name']
     banks=[]
-    for off in range(0,len(d['profiles']),cfg['bank_size']):
-        rows=d['profiles'][off:off+32];rows+=rows[:1]*(32-len(rows));bank={'id':f'qianji_carved_{off//32}','name':'千机阁建筑构件','profiles':[list(map(list,p)) for p in rows]}
+    width = cfg['bank_size']
+    for off in range(0, len(d['profiles']), width):
+        rows = d['profiles'][off:off+width]
+        bank = {'id': f'qianji_carved_{off//width}', 'name': '千机阁建筑构件'}
         names['block.yuanxian.'+bank['id']]=bank['name']
         bank['profiles']=[dict(boxes=list(p),collision=[b[:6] for b in p if defs[b[6]]['collides']],occlusion=[b[:6] for b in p if defs[b[6]]['opaque']],
             translucent={defs[role]['id']:[b[:6] for b in p if b[6]==role] for role in sorted({b[6] for b in p if b[6]!=bookcases.ROLE and not defs[b[6]]['opaque']})},light_level=max(defs[b[6]]['light_level'] for b in p)) for p in rows]

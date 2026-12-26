@@ -10,6 +10,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -48,7 +49,7 @@ public final class ManorPresentation {
     }
     public Optional<Info> describe(BlockState state) {
         if (state.getBlock() instanceof ManorComponentBlock block)
-            return Optional.of(component(block.bankId(), state.getValue(ManorComponentBlock.SHAPE)));
+            return Optional.of(component(block.bankId(), ShapeGroup.shape(state)));
         return Optional.ofNullable(materials.get(BuiltInRegistries.BLOCK.getKey(state.getBlock())));
     }
     public Optional<Info> describe(ItemStack stack) {
@@ -62,7 +63,14 @@ public final class ManorPresentation {
         if (state == null) return 0;
         String value = state.properties().get("shape");
         if (value == null || value.length() > 2) return 0;
-        try { int shape = Integer.parseInt(value); return shape >= 0 && shape < 32 ? shape : 0; }
+        try {
+            int shape = Integer.parseInt(value);
+            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof ArchitecturalComponent part) {
+                var key = part.shapeProperty();
+                return key != null && key.getPossibleValues().contains(shape) ? shape : 0;
+            }
+            return shape >= 0 && shape < 32 ? shape : 0;
+        }
         catch (NumberFormatException ignored) { return 0; }
     }
     private static Info info(String city, JsonObject data) {
@@ -86,7 +94,8 @@ public final class ManorPresentation {
                 if (!cities.containsKey(city)) throw new IllegalArgumentException("建筑显示目录含未知城");
                 List<Info> profiles = new ArrayList<>();
                 for (var profile : data.getAsJsonArray("profiles")) profiles.add(info(city, profile.getAsJsonObject()));
-                if (profiles.size() != 32) throw new IllegalArgumentException("建筑造型显示信息不齐全");
+                if (profiles.size() != ArchitectureCatalog.get().profiles(entry.getKey()).size())
+                    throw new IllegalArgumentException("建筑造型显示信息不齐全：" + entry.getKey());
                 banks.put(entry.getKey(), List.copyOf(profiles));
             }
             Map<ResourceLocation, Info> materials = new HashMap<>();

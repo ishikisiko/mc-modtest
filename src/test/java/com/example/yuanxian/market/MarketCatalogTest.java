@@ -8,6 +8,7 @@ import com.google.gson.Gson;
 import java.io.DataInputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -46,11 +47,12 @@ class MarketCatalogTest {
         var parts = QuarterBlock.catalog();
         var shops = parts.getAsJsonObject("markets");
         assertEquals(COUNTERS.keySet(), shops.keySet());
-        var banks = new HashSet<String>();
+        var banks = new HashMap<String, Integer>();
         for (var bank : parts.getAsJsonArray("banks")) {
             var record = bank.getAsJsonObject();
-            assertTrue(banks.add(record.get("id").getAsString()));
-            assertEquals(32, record.getAsJsonArray("profiles").size());
+            int size = record.getAsJsonArray("profiles").size();
+            assertNull(banks.put(record.get("id").getAsString(), size));
+            assertTrue(size > 0 && size <= 32);
         }
         for (var region : COUNTERS.keySet()) {
             try (var data = new DataInputStream(new GZIPInputStream(BuiltinResources.open(STREET + region + ".bin.gz")))) {
@@ -80,8 +82,9 @@ class MarketCatalogTest {
                     var v = cell.getAsJsonArray();
                     var point = List.of(v.get(0).getAsInt(), v.get(1).getAsInt(), v.get(2).getAsInt());
                     assertTrue(used.add(point), name);
-                    assertTrue(banks.contains(v.get(3).getAsString()), name);
-                    assertTrue(v.get(4).getAsInt() >= 0 && v.get(4).getAsInt() < 32, name);
+                    String bank = v.get(3).getAsString();
+                    assertTrue(banks.containsKey(bank), name);
+                    assertTrue(v.get(4).getAsInt() >= 0 && v.get(4).getAsInt() < banks.get(bank), name);
                     atCounter |= original.equals(point);
                 }
                 assertTrue(atCounter, name);

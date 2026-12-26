@@ -23,7 +23,7 @@ public final class ManorJadeProvider implements IBlockComponentProvider {
         Optional<ManorLocation.Name> location=level!=null&&config.get(ManorJadePlugin.LOCATION)
                 ?ManorJadeDataProvider.read(accessor.getServerData(),level.dimension().location(),accessor.getPosition(),accessor.getBlockState()):Optional.empty();
         int shape=accessor.getBlockState().getBlock() instanceof ManorComponentBlock
-                ?accessor.getBlockState().getValue(ManorComponentBlock.SHAPE):-1;
+                ? ShapeGroup.shape(accessor.getBlockState()) : -1;
         var hint=hint(info,location,accessor.showDetails(),Minecraft.getInstance().options.advancedItemTooltips,shape);
         var title=IThemeHelper.get().title(hint.title());
         if(!tooltip.replace(JadeIds.CORE_OBJECT_NAME,title))tooltip.add(0,title);

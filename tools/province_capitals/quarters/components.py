@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 from province_capitals.renovation.gate_fittings import FONT
 from province_capitals.renovation.landmarks import save_png, write_json
 
+from tools.architecture_kit.catalogue import variant_state
 from tools.tianheng.components import ASSETS, DATA
 
 from .kit import DIRS
@@ -118,9 +119,7 @@ def emit(w, output):
             for slot, (code, _, _) in enumerate(parts):
                 variants[code] = (ident, slot)
                 for turn, direction in enumerate(DIRS):
-                    states[f"@{code}/{turn}"] = f"yuanxian:{ident}[facing={direction},shape={slot}]"
-            # 城主府的形制属性固定为 0..31；最后一组空槽共用首件。
-            parts += parts[:1] * (32 - len(parts))
+                    states[f"@{code}/{turn}"] = variant_state(ident, direction, slot, len(parts))
             bank = dict(
                 id=ident,
                 name="州城构件",

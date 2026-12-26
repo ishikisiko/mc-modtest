@@ -37,7 +37,8 @@ public final class QianjiCatalog {
                 if (light < 0 || light > 15) throw new IllegalArgumentException("建筑构件光照越界");
                 lights.add(light);
             }
-            if(profiles.size()!=32)throw new IllegalArgumentException("千机阁构件状态不齐全");bb.add(new Bank(id,List.copyOf(profiles),List.copyOf(lights),Map.copyOf(bookcases)));
+            if (profiles.size() != lights.size()) throw new IllegalArgumentException("建筑造型与亮度不齐：" + id);
+            bb.add(new Bank(id, profiles, List.copyOf(lights), Map.copyOf(bookcases)));
         }
         if (mm.isEmpty() || bb.size() > 2048 || bb.isEmpty() && !family.equals("tianheng")) {
             throw new IllegalArgumentException("建筑材料或构件规模无效：" + family);

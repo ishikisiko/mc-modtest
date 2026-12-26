@@ -2,6 +2,7 @@ package com.example.yuanxian.market;
 
 import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.manor.ManorPresentation;
+import com.example.yuanxian.manor.ShapeGroup;
 import com.example.yuanxian.qianji.QianjiCatalog;
 import com.example.yuanxian.qianji.QianjiComponentBlock;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
@@ -12,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,16 +20,15 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BlockItemStateProperties;
-import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** 街屋与殿院沿用水平旋转的单格雕构。只有实际营业点的柜身和商品格绑定货单。 */
-final class QuarterBlock extends QianjiComponentBlock {
+abstract class QuarterBlock extends QianjiComponentBlock {
     private record Sale(int shape, MarketCatalog.Shop shop) {}
     private record Parts(String region, QianjiCatalog.Bank bank, List<String> names, Map<BlockPos, Sale> sales) {}
 
@@ -39,7 +38,14 @@ final class QuarterBlock extends QianjiComponentBlock {
     private QuarterBlock(Parts parts, Properties properties) {
         super(parts.bank(), properties);
         this.parts = parts;
-        this.codec = simpleCodec(p -> new QuarterBlock(parts, p));
+        this.codec = simpleCodec(p -> create(parts, p));
+    }
+
+    private static QuarterBlock create(Parts parts, Properties properties) {
+        var variant = ShapeGroup.property(parts.bank().profiles().size());
+        return new QuarterBlock(parts, properties) {
+            @Override public IntegerProperty shapeProperty() { return variant; }
+        };
     }
 
     @Override
@@ -61,7 +67,7 @@ final class QuarterBlock extends QianjiComponentBlock {
         var local = pos.offset(-city.x(), -city.originY(), -city.z());
         var sale = parts.sales().get(local);
         // 拆下再放置的货架仍是普通方块。货单不跟着物品走，也不从客户端接收铺位编号。
-        if (sale == null || sale.shape() != state.getValue(SHAPE)) return InteractionResult.PASS;
+        if (sale == null || sale.shape() != ShapeGroup.shape(state)) return InteractionResult.PASS;
         MarketMenu.open(server, pos, this, sale.shop());
         return InteractionResult.CONSUME;
     }
@@ -70,7 +76,7 @@ final class QuarterBlock extends QianjiComponentBlock {
     String shopAt(BlockState state, String region, BlockPos local) {
         if (!parts.region().equals(region)) return null;
         var sale = parts.sales().get(local);
-        return sale == null || sale.shape() != state.getValue(SHAPE) ? null : sale.shop().name();
+        return sale == null || sale.shape() != ShapeGroup.shape(state) ? null : sale.shop().name();
     }
 
     static JsonObject catalog() {
@@ -89,7 +95,8 @@ final class QuarterBlock extends QianjiComponentBlock {
                     String block = data.get(3).getAsString();
                     int shape = data.get(4).getAsInt();
                     var positions = result.computeIfAbsent(block, key -> new HashMap<>());
-                    if (shape < 0 || shape >= 32 || positions.put(pos, new Sale(shape, shop)) != null) {
+                    if (shape < 0 || shape >= ArchitectureCatalog.get().profiles(block).size()
+                            || positions.put(pos, new Sale(shape, shop)) != null) {
                         throw new IllegalArgumentException("街铺柜面重复或形制越界：" + shop.name());
                     }
                 }
@@ -112,7 +119,7 @@ final class QuarterBlock extends QianjiComponentBlock {
                 lights.add(shape.get("light_level").getAsInt());
                 names.add(shape.get("name").getAsString());
             }
-            if (profiles.size() != 32 || lights.stream().anyMatch(n -> n < 0 || n > 15)) {
+            if (profiles.size() != lights.size() || lights.stream().anyMatch(n -> n < 0 || n > 15)) {
                 throw new IllegalArgumentException("州城构件组无效：" + id);
             }
             var bank = new QianjiCatalog.Bank(id, List.copyOf(profiles), List.copyOf(lights), Map.of());
@@ -122,13 +129,11 @@ final class QuarterBlock extends QianjiComponentBlock {
             boolean wood = entry.get("sound").getAsString().equals("wood");
             var block = blocks.register(id, () -> {
                 var properties = Properties.of().strength(2, 5).sound(wood ? SoundType.WOOD : SoundType.STONE)
-                        .lightLevel(state -> bank.lights().get(state.getValue(SHAPE)));
+                        .lightLevel(state -> bank.lights().get(ShapeGroup.shape(state)));
                 if (!full) properties.noOcclusion().dynamicShape();
-                return new QuarterBlock(parts, properties);
+                return create(parts, properties);
             });
-            items.registerItem(id, p -> new BlockItem(block.get(), p
-                    .component(DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of("shape", "0")))
-                    .component(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1))) {
+            items.registerItem(id, p -> new BlockItem(block.get(), block.get().itemProperties(p)) {
                 @Override
                 public Component getName(ItemStack stack) {
                     return Component.literal(parts.names().get(ManorPresentation.shape(stack)));

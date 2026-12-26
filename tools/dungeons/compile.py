@@ -66,7 +66,7 @@ def state_grid(scene, form, parts, standards, indices, palette):
         states[y, z - scene.z0, x - scene.x0] = code(state)
 
     for pos, (profile, turn) in sorted(parts.items()):
-        put(pos, components.carved_state(indices[profile], turn))
+        put(pos, components.carved_state(indices[profile], turn, len(indices)))
     for room in form["rooms"]:
         put(room["marker"], components.solid_state("seal"))
     for chest in form["chests"]:
@@ -82,7 +82,7 @@ def state_grid(scene, form, parts, standards, indices, palette):
             replacement = 0
             if lowered is not None:
                 profile, turn = lowered
-                replacement = code(components.carved_state(indices[profile], turn))
+                replacement = code(components.carved_state(indices[profile], turn, len(indices)))
             slots.append({"pos": pos, "raised": raised, "lowered": replacement})
         form["standards"][key] = slots
 

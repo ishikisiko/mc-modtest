@@ -174,7 +174,7 @@ def write(out, stair, indices):
             mapping[key] = code(STONE.get(role) or components.solid_state(role))
     states = mapping[scene.cells & 255]
     for (x, y, z), (profile, turn) in sorted(stair.parts.items()):
-        states[y, z - scene.z0, x - scene.x0] = code(components.carved_state(indices[profile], turn))
+        states[y, z - scene.z0, x - scene.x0] = code(components.carved_state(indices[profile], turn, len(indices)))
     pour(scene, states, code)
     alive = scene.terrain > 0
     # 山脚线外只会伸出几枝树梢，裁掉。

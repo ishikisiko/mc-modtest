@@ -46,6 +46,8 @@ class LandmarkBlockTest {
                     var sounds = Collections.nCopies(bank.profiles().size(), SoundType.STONE);
                     var properties = BlockBehaviour.Properties.of().lightLevel(s -> bank.lights().get(ShapeGroup.shape(s)));
                     var block = Registry.register(blocks, id, LandmarkBlock.create(bank, sounds, properties, wet));
+                    // 这里在 Bootstrap 后手动注册，游戏首次遍历注册表时还没有这些含水状态。
+                    for (var state : block.getStateDefinition().getPossibleStates()) state.initCache();
                     var item = Registry.register(items, id, new BlockItem(block, new Item.Properties()));
                     item.registerBlocks(Item.BY_BLOCK, item);
                 }
@@ -71,6 +73,7 @@ class LandmarkBlockTest {
                     var placed = state.rotate(turn);
                     var facing = turn.rotate(Direction.NORTH);
                     assertEquals(facing, placed.getValue(BlockStateProperties.HORIZONTAL_FACING));
+                    if (wet) assertTrue(placed.getValue(BlockStateProperties.WATERLOGGED));
                     assertEquals(wet, placed.getFluidState().isSource());
                     assertSame(bank.profile(j).shape(0, facing), placed.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
                     var stack = placed.getCloneItemStack(null, null, BlockPos.ZERO, null);

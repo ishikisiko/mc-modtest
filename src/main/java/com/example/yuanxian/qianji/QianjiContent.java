@@ -1,6 +1,7 @@
 package com.example.yuanxian.qianji;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.manor.ShapeGroup;
 import java.util.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -27,10 +28,10 @@ public final class QianjiContent {
         for(var m:c.materials){var b=BLOCKS.register(m.id(),()->new Block(material(m)));MATERIALS.put(m.id(),b);ITEMS.registerSimpleBlockItem(b);}
         for (var bank : c.banks) {
             var block = BLOCKS.register(bank.id(), () -> {
-                var properties = properties().lightLevel(state -> bank.lights().get(state.getValue(QianjiComponentBlock.SHAPE)));
+                var properties = properties().lightLevel(state -> bank.lights().get(ShapeGroup.shape(state)));
                 // 瀑布会冲掉没有整格碰撞的栏杆和细梁。仅改古迹构件的挡水判定，碰撞仍取切片原形。
                 if (c == QianjiCatalog.dungeons()) properties.forceSolidOn();
-                return new QianjiComponentBlock(bank,properties);
+                return QianjiComponentBlock.create(bank, properties);
             });
             ITEMS.registerSimpleBlockItem(block);
         }
