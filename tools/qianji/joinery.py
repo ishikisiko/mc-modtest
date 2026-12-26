@@ -352,9 +352,23 @@ def pavilion(s):
             s.kit.put(x, y, z, "pine", "post")
         s.kit.put(x, 11, z, "pine", "joint", i//2)
         s.box(x+.25, 12, z+.25, .5, .5, .5, "wood_dark", "frame")
-        if i not in (2, 3):
-            a, b = posts[(i+1) % len(posts)]
-            s.rail((x+.5, 6.8, z+.5), (a+.5, 6.8, b+.5), height=.875, spacing=4)
+    # 三面直栏坐在沿板上。栏片旋转一次就能用在东边，两头短枋接到柱心。
+    for z in (147, 156):
+        s.box(142, 6.8125, z+.3125, 2, .1875, .375, "wood_dark", "frame")
+        for x in (142, 143):
+            s.kit.put(x, 7, z, "pine", "rail")
+    s.box(147.3125, 6.8125, 151, .375, .1875, 2, "wood_dark", "frame")
+    for z in (151, 152):
+        s.kit.put(147, 7, z, "pine", "rail", 1)
+    for y, thickness in ((7.1875, .125), (7.75, .25)):
+        for z in (147, 156):
+            for x in (141.6875, 144):
+                s.box(x, y, z+.5-thickness/2, .3125, .125, thickness, "wood_red", "frame")
+        for z in (150.6875, 153):
+            s.box(147.5-thickness/2, y, z, thickness, .125, .3125, "wood_red", "frame")
+        # 三道斜边只在水平面内转向。保持横木顶面水平，避免斜剖方木产生碎片。
+        for x, z, yaw in ((146, 155, 45), (140, 149, 45), (146, 149, -45)):
+            s.box(x-2, y, z-thickness/2, 4, .125, thickness, "wood_red", "frame", yaw)
     s.box(140, 6.8, 150, 6, .2, 4, "floor", "floor")
     s.kit.desk(141, 7, 151, 4, "pine")
     s.kit.put(142, 7, 153, "pine", "chair", 2)

@@ -22,6 +22,8 @@ SOURCES = {
 BOOKS = 'qianji/components/bookcases.json'
 OUTPUT = 'data/yuanxian/architecture/catalog.json'
 SIDES = {face[0]: 1 << i for i, face in enumerate(FACES)}
+# 与运行期 ArchitectureCatalog.Volume 的单格上限一致。在合并目录时保留来源。
+MAX_VOLUME_BOXES = 128
 
 
 def inputs():
@@ -77,6 +79,8 @@ class Catalog:
     def volume(self, boxes):
         # 选框和碰撞只看体积。即使木料、题字、朝向不同，同一组盒子也只计算一次。
         key = tuple(sorted({self.box(b) for b in boxes}))
+        if len(key) > MAX_VOLUME_BOXES:
+            raise ValueError(f'单格体积含 {len(key)} 个不同的盒子，上限 {MAX_VOLUME_BOXES}')
         return self.volumes.setdefault(key, len(self.volumes))
 
     def texture(self, name):
@@ -151,8 +155,11 @@ class Catalog:
             palette = bank.pop('palette', {})
             for spec in palette.values():
                 spec['opaque'] = spec['layer'] == 'solid'
-            for profile in bank['profiles']:
-                self.profile(profile, palette, lettering, bank.get("mesh"), name)
+            for i, profile in enumerate(bank['profiles']):
+                try:
+                    self.profile(profile, palette, lettering, bank.get("mesh"), name)
+                except ValueError as error:
+                    raise ValueError(f"{name}/{bank['id']}[shape={i}]：{error}") from error
         self.families[name] = family
 
     def data(self):
