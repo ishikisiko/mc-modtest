@@ -2,6 +2,8 @@ package com.example.yuanxian.combat.session;
 
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatStyleDefinition;
+import com.example.yuanxian.combat.definition.BasicCombat;
+import com.example.yuanxian.combat.definition.FinisherStep;
 import com.example.yuanxian.cultivation.data.HeartMethod.Slot;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +38,13 @@ public final class CombatSession {
     private float attackPitch;
     private CombatStopReason lastStopReason = CombatStopReason.COMPLETED;
     private HandContinuation handContinuation;
+    private BasicCombat.Tier basicTier = BasicCombat.Tier.BASIC;
+    private FinisherStep finisherStep = FinisherStep.NONE;
+    private FinisherStep bufferedStep = FinisherStep.NONE;
+
+    void basicTier(BasicCombat.Tier tier) { basicTier = tier; }
+    public BasicCombat.Tier basicTier() { return basicTier; }
+    public FinisherStep finisherStep() { return isFinisher() ? finisherStep : FinisherStep.NONE; }
 
     private record HandContinuation(ResourceLocation book, ItemStack held, int slot, int next, long until) {}
 
@@ -133,6 +142,11 @@ public final class CombatSession {
             ResourceLocation currentWeaponId,
             ResourceLocation currentWorldId,
             float serverFacingYaw) {
+        return acceptIntent(serverTick, currentWeaponId, currentWorldId, serverFacingYaw, FinisherStep.NONE);
+    }
+
+    IntentResult acceptIntent(long serverTick, ResourceLocation currentWeaponId, ResourceLocation currentWorldId,
+                              float serverFacingYaw, FinisherStep step) {
         Objects.requireNonNull(currentWeaponId, "currentWeaponId");
         Objects.requireNonNull(currentWorldId, "currentWorldId");
         expireCombo(serverTick);
@@ -148,8 +162,10 @@ public final class CombatSession {
                 return IntentResult.rejected(IntentDecision.REJECTED_BUFFER_FULL);
             }
             bufferedIntent = true;
+            bufferedStep = step;
             return new IntentResult(IntentDecision.BUFFERED, Optional.empty());
         }
+        finisherStep = step;
         return new IntentResult(
                 IntentDecision.STARTED,
                 Optional.of(start(nextMoveIndex, serverTick, currentWeaponId, currentWorldId, serverFacingYaw)));
@@ -180,6 +196,7 @@ public final class CombatSession {
         StopEvent stop = stopEvent(CombatStopReason.COMPLETED);
         boolean external = externalMove != null;
         int completedIndex = currentMoveIndex;
+        FinisherStep nextStep = bufferedStep;
         clearAction();
         nextMoveIndex = external ? 0 : completedIndex + 1;
         if (nextMoveIndex >= style.moves().size()) {
@@ -187,6 +204,7 @@ public final class CombatSession {
         }
 
         if (chain) {
+            finisherStep = nextStep;
             StartEvent start = start(
                     nextMoveIndex,
                     serverTick,
@@ -229,6 +247,7 @@ public final class CombatSession {
         nextMoveIndex = 0;
         comboDeadline = Long.MIN_VALUE;
         lastStopReason = Objects.requireNonNull(reason, "reason");
+        finisherStep = bufferedStep = FinisherStep.NONE;
         bufferedIntent = false;
         attemptedEntityIds.clear();
     }
@@ -345,6 +364,10 @@ public final class CombatSession {
     public float attackPitch() { return attackPitch; }
     void attackPitch(float pitch) { attackPitch = pitch; }
 
+    void facingYaw(float yaw) { facingYaw = yaw; }
+
+    public int currentMoveIndex() { return currentMoveIndex; }
+
     public float facingYaw() {
         return facingYaw;
     }
@@ -411,6 +434,7 @@ public final class CombatSession {
         actionSpeed=externalMove==null?requestedSpeed:1;resolvedFrame=-1;
         comboDeadline = Long.MIN_VALUE;
         bufferedIntent = false;
+        bufferedStep = FinisherStep.NONE;
         attemptedEntityIds.clear();
         durabilityCharged = false;
         bookkeepingApplied = false;
@@ -436,6 +460,7 @@ public final class CombatSession {
         paidArt = false;
         heartContact = null;
         bufferedIntent = false;
+        bufferedStep = FinisherStep.NONE;
         attemptedEntityIds.clear();
         durabilityCharged = false;
         bookkeepingApplied = false;

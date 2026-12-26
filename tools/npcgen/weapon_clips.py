@@ -1,4 +1,4 @@
-"""生成枪、拳的修士动作；同一实体中，骨架与落脚点相同的外观共用一份曲线。"""
+"""生成枪、拳和高境三式的修士动作；同一实体中，骨架与落脚点相同的外观共用一份曲线。"""
 from __future__ import annotations
 
 import argparse
@@ -28,7 +28,8 @@ def generate():
         groups = families[definition.ENTITY]
         key = rig(model)
         if key not in groups:
-            clips = combat.clips(model, poses.BASIC_SPEAR) + combat.clips(model, poses.BASIC_FIST)
+            tables = (poses.BASIC_SPEAR, poses.BASIC_FIST, *poses.PROJECTED_TABLES)
+            clips = [clip for table in tables for clip in combat.clips(model, table)]
             groups[key] = {'looks': [], 'animation': anim.clips_json(model.id, clips)}
         groups[key]['looks'].append(definition.LOOK)
     for entity, groups in families.items():

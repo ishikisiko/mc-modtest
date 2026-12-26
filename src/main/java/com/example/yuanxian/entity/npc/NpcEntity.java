@@ -380,6 +380,10 @@ public abstract class NpcEntity extends PathfinderMob {
         state.putLong("revision", session.revision()); state.putLong("start", session.actionStartTick());
         state.putLong("stamp", tick); state.putInt("elapsed", session.actionTick(tick));
         state.putFloat("yaw", session.facingYaw()); state.putBoolean("frozen", frozen);
+        state.putFloat("pitch", session.attackPitch());
+        state.putFloat("projection", (float) com.example.yuanxian.combat.session.CombatSessionManager
+                .projectionScale(session, session.currentMove()));
+        state.putFloat("speed", (float) session.actionSpeed());
         entityData.set(DATA_COMBAT, state);
     }
 

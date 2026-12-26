@@ -4,12 +4,18 @@ import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.CombatMode;
 import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
+import com.example.yuanxian.combat.definition.BasicCombat;
+import com.example.yuanxian.combat.definition.FinisherStep;
+import com.example.yuanxian.combat.definition.StepDefinition;
 import com.example.yuanxian.combat.definition.CombatStyleDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.elemental.ElementalCombos;
 import com.example.yuanxian.combat.network.CombatAttackStartPayload;
 import com.example.yuanxian.combat.network.CombatAttackStopPayload;
+import com.example.yuanxian.combat.runtime.BasicCombatGeometry;
+import com.example.yuanxian.combat.runtime.CombatAim;
+import com.example.yuanxian.combat.runtime.CombatTargetLock;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.combat.runtime.CombatTargets;
@@ -72,9 +78,13 @@ public final class CombatSessionManager {
     }
 
     public static boolean handleAttackIntent(ServerPlayer player) {
+        return handleAttackIntent(player, FinisherStep.NONE);
+    }
+
+    public static boolean handleAttackIntent(ServerPlayer player, FinisherStep step) {
         if (CombatGuardService.blocksAttack(player) || CombatReactionService.isStunned(player)) return false;
         if (com.example.yuanxian.legacy.LegacyRuntime.weaponAway(player)) return false;
-        if (CombatArtActions.bufferHand(player)) return true;
+        if (CombatArtActions.bufferHand(player, step)) return true;
         if (CombatSkillActions.has(player) || CombatArtActions.has(player)) {
             sendRejection(player);
             return false;
@@ -91,10 +101,11 @@ public final class CombatSessionManager {
             sendRejection(player);
             return false;
         }
-        Optional<CombatStyleDefinition> style = CombatStyles.bundled().styleFor(player.getMainHandItem());
+        var tier = BasicCombat.tier(player);
+        Optional<CombatStyleDefinition> style = BasicCombat.style(player.getMainHandItem(), tier);
         if (style.isEmpty() && ElementalCombos.canHold(player.getMainHandItem())) {
             return ElementalCombos.selected(CombatCaster.profile(player), CombatService.getPreference(player).handArt())
-                    .flatMap(ArtDefinition::find).map(art -> startArt(player,art,true)).orElse(false);
+                    .flatMap(ArtDefinition::find).map(art -> startArt(player, art, true, step)).orElse(false);
         }
         CombatStopReason failure = eligibilityFailure(player, null);
         if (failure == null) {
@@ -111,33 +122,38 @@ public final class CombatSessionManager {
             sendRejection(player);
             return false;
         }
-        return acceptBasic(player, style.get(), tick);
+        return acceptBasic(player, style.get(), tick, tier, step);
     }
 
     public static boolean handleAttackIntent(NpcEntity npc) {
         if (CombatGuardService.blocksAttack(npc)) return false;
         if (!NpcCombatRuntime.canAct(npc) || CombatReactionService.isStaggered(npc) || CombatDodgeService.isDodging(npc)
                 || CombatSkillActions.has(npc) || CombatArtActions.has(npc)) return false;
-        var style = CombatStyles.bundled().styleFor(npc.getMainHandItem());
+        var tier = BasicCombat.tier(npc);
+        var style = BasicCombat.style(npc.getMainHandItem(), tier);
         long tick = npc.level().getGameTime();
         if (style.isEmpty() || !CombatTimingPolicy.recoveryComplete(tick,
                 BLOCKED_UNTIL_TICKS.getOrDefault(npc.getUUID(), Long.MIN_VALUE))
                 || !CombatTimingPolicy.allowsIntent(LAST_INTENT_TICKS.get(npc.getUUID()), tick,
                     style.get().minimumIntentIntervalTicks())) return false;
-        return acceptBasic(npc, style.get(), tick);
+        return acceptBasic(npc, style.get(), tick, tier, FinisherStep.NONE);
     }
 
-    private static boolean acceptBasic(LivingEntity actor, CombatStyleDefinition style, long tick) {
+    private static boolean acceptBasic(LivingEntity actor, CombatStyleDefinition style, long tick,
+                                       BasicCombat.Tier tier, FinisherStep step) {
         CombatSession session = SESSIONS.computeIfAbsent(
                 actor.getUUID(), ignored -> new CombatSession(style));
         // Between actions the session follows the held weapon; during one, eligibility has already
         // rejected a weapon of another style.
-        session.useStyle(style);
+        if (!session.hasActiveAction()) {
+            session.useStyle(style);
+            session.basicTier(tier);
+        }
         session.requestSpeed(Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(actor.getMainHandItem()),0.5,2));
         ResourceLocation weaponId = BuiltInRegistries.ITEM.getKey(actor.getMainHandItem().getItem());
         ResourceLocation worldId = actor.level().dimension().location();
         CombatSession.IntentResult result = session.acceptIntent(
-                tick, weaponId, worldId, actor.getYRot());
+                tick, weaponId, worldId, actor.getYRot(), step);
         if (result.decision() == CombatSession.IntentDecision.REJECTED_TIMING
                 || result.decision() == CombatSession.IntentDecision.REJECTED_BUFFER_FULL) {
             if (actor instanceof ServerPlayer player) sendRejection(player);
@@ -183,10 +199,10 @@ public final class CombatSessionManager {
     }
 
     private static boolean startArt(LivingEntity player, ArtDefinition art) {
-        return startArt(player, art, false);
+        return startArt(player, art, false, FinisherStep.NONE);
     }
 
-    private static boolean startArt(LivingEntity player, ArtDefinition art, boolean hand) {
+    private static boolean startArt(LivingEntity player, ArtDefinition art, boolean hand, FinisherStep step) {
         if (CombatGuardService.blocksAttack(player)) return false;
         boolean unrestricted=art.elementType().isPresent()||art.family().equals("legacy");
         if ((player instanceof ServerPlayer user && com.example.yuanxian.legacy.LegacyRuntime.weaponAway(user))&&!art.family().equals("legacy"))return false;
@@ -218,7 +234,7 @@ public final class CombatSessionManager {
             LAST_INTENT_TICKS.put(player.getUUID(), tick);
             return true;
         }
-        Optional<CombatSession.StartEvent> start = hand ? CombatArtActions.startHand(player,session,art)
+        Optional<CombatSession.StartEvent> start = hand ? CombatArtActions.startHand(player,session,art,step)
                 : CombatArtActions.start(player, session, art);
         if (start.isEmpty()) return false;
         if (!hand && art.elementType().isPresent() && player instanceof ServerPlayer user) com.example.yuanxian.wilderness.ExpeditionCombat.cast(user);
@@ -375,17 +391,21 @@ public final class CombatSessionManager {
 
     /** One executor for basic attacks from input packets and AI intents. */
     private static CombatSession.TickResult advanceAction(LivingEntity actor, CombatSession session, long tick) {
-            if (session.hasActiveAction()) {
-                AttackMoveDefinition move = session.currentMove();
-                session.advanceFrames(tick,actionTick->{
-                final int frame=actionTick;
+        if (session.hasActiveAction()) {
+            AttackMoveDefinition move = session.currentMove();
+            session.advanceFrames(tick, actionTick -> {
+                int frame = actionTick;
                 updateCommitment(actor, move, actionTick);
-                move.step().filter(step -> step.actionTick() == frame).ifPresent(step -> {
-                    Optional<CombatHitResolver.StepSweep> sweep = CombatStepService.tryStep(
-                            actor, move, step, session.facingYaw(), session);
-                    sweep.ifPresent(value -> STEP_SWEEPS.put(
-                            actor.getUUID(), new StepRecord(session.revision(), value)));
-                });
+                if (actor instanceof ServerPlayer && !session.isExternal()) {
+                    move.step().filter(step -> step.actionTick() == frame)
+                            .ifPresent(step -> basicFinisherStep(actor, session, step));
+                } else {
+                    move.step().filter(step -> step.actionTick() == frame).ifPresent(step -> {
+                        var sweep = CombatStepService.tryStep(actor, move, step, session.facingYaw(), session);
+                        sweep.ifPresent(value -> STEP_SWEEPS.put(actor.getUUID(), new StepRecord(session.revision(), value)));
+                    });
+                }
+                CombatArtActions.handFootwork(actor, session, frame);
                 // The whoosh leads the blade by one tick so it lands with the visible strike.
                 if (actionTick == move.activeStartTick() - 1) {
                     CombatFeedbackService.swing(actor, move);
@@ -401,22 +421,73 @@ public final class CombatSessionManager {
                     Optional<CombatHitResolver.StepSweep> sweep = Optional.ofNullable(STEP_SWEEPS.get(actor.getUUID()))
                             .filter(record -> record.revision() == session.revision())
                             .map(StepRecord::sweep);
-                    CombatHitResolver.Resolution resolution = CombatHitResolver.resolve(
-                            actor, session, move, actionTick, sweep);
-                    List<CombatHitResolver.TargetContact> successfulContacts = new ArrayList<>();
-                    for (CombatHitResolver.TargetContact contact : resolution.contacts()) {
-                        if (!session.hasActiveAction()) break;
-                        if (!session.markAttempted(CombatTargets.hitId(contact.target()))) continue;
-                        var damage = CombatDamageService.apply(actor, contact.target(), move, session);
-                        if (damage.successful()) successfulContacts.add(contact);
-                        if (damage.actualDamage() > 0) AscendantFields.swordHit(actor, contact.target());
-                    }
-                    CombatFeedbackService.hit(actor, move, session.revision(), successfulContacts);
-                    if (actor instanceof ServerPlayer player) CombatDebugService.render(player, resolution, successfulContacts);
+                    resolveBasic(actor, session, move, actionTick, sweep);
                 }
-                });
+            });
+        }
+        return session.tick(tick, actor.getYRot());
+    }
+
+    private static void basicFinisherStep(LivingEntity actor, CombatSession session, StepDefinition step) {
+        var direction = session.finisherStep();
+        if (direction == FinisherStep.FORWARD) {
+            CombatStepService.basicFinisher(actor, step, session.facingYaw(), false);
+        } else if (direction == FinisherStep.RETREAT) {
+            var weapon = BasicCombat.weapon(session.style());
+            double distance = weapon == null ? step.maximumDistance() : weapon.retreat().distance();
+            CombatStepService.basicFinisher(actor, new StepDefinition(step.actionTick(), distance, step.supportDepth()),
+                    session.facingYaw(), true);
+        }
+    }
+
+    private static void resolveBasic(LivingEntity actor, CombatSession session, AttackMoveDefinition move,
+                                     int frame, Optional<CombatHitResolver.StepSweep> sweep) {
+        var weapon = BasicCombat.weapon(session.style());
+        var tier = session.basicTier();
+        int index = session.currentMoveIndex();
+        long revision = session.revision();
+        boolean retreat = weapon != null && session.finisherStep() == FinisherStep.RETREAT;
+        boolean handHeld = !BasicCombat.projected(session.style());
+        var core = retreat && handHeld ? BasicCombatGeometry.retreat(move, weapon.retreat())
+                : BasicCombatGeometry.scale(move.hitbox(), projectionScale(session, move));
+        int targets = retreat && handHeld ? Math.max(move.maximumTargets(), 2) : move.maximumTargets();
+        var direct = CombatHitResolver.resolve(actor, session, core, frame, sweep, targets, !retreat);
+        List<CombatHitResolver.TargetContact> hits = new ArrayList<>();
+        double fraction = retreat && handHeld ? weapon.retreat().damage() : 1;
+        settleBasic(actor, session, move, direct, fraction, hits);
+        if (weapon != null && tier != BasicCombat.Tier.BASIC
+                && session.hasActiveAction() && session.revision() == revision) {
+            if (tier == BasicCombat.Tier.GOLDEN) {
+                double innerReach = retreat && handHeld ? weapon.retreat().reach() : move.range();
+                var projection = BasicCombatGeometry.extend(move, core, weapon.reach(move, index, tier), innerReach);
+                var ranged = CombatHitResolver.resolve(actor, session, projection, frame, sweep, targets, false);
+                settleBasic(actor, session, move, ranged, weapon.projectionDamage().get(index), hits);
+                BasicCombatGeometry.show(actor, ranged, tier, retreat);
             }
-            return session.tick(tick, actor.getYRot());
+            if (!handHeld) BasicCombatGeometry.show(actor, direct, tier, retreat);
+        } else if (retreat) {
+            BasicCombatGeometry.show(actor, direct, tier, true);
+        }
+        CombatFeedbackService.hit(actor, move, revision, hits);
+        if (actor instanceof ServerPlayer player) CombatDebugService.render(player, direct, hits);
+    }
+
+    private static void settleBasic(LivingEntity actor, CombatSession session, AttackMoveDefinition move,
+                                    CombatHitResolver.Resolution resolution, double fraction,
+                                    List<CombatHitResolver.TargetContact> hits) {
+        for (var contact : resolution.contacts()) {
+            if (!session.hasActiveAction()) break;
+            if (!session.markAttempted(CombatTargets.hitId(contact.target()))) continue;
+            var damage = fraction == 1 ? CombatDamageService.apply(actor, contact.target(), move, session)
+                    : CombatDamageService.applyMitigated(actor, contact.target(), move, session, fraction);
+            if (damage.successful()) hits.add(contact);
+            if (damage.actualDamage() > 0) AscendantFields.swordHit(actor, contact.target());
+        }
+    }
+
+    public static void resetBasicCombo(ServerPlayer player) {
+        var session = SESSIONS.get(player.getUUID());
+        if (session != null && !session.hasActiveAction()) session.resetCombo(CombatStopReason.COMPLETED);
     }
 
     private static void tickNpc(NpcEntity npc) {
@@ -647,7 +718,13 @@ public final class CombatSessionManager {
 
     private static void updateCommitment(LivingEntity player, AttackMoveDefinition move, int actionTick) {
         if (CombatSkillActions.has(player)) return; // 挥剑不再套用近战减速
-        double amount = CombatArtActions.elemental(player)
+        var session = SESSIONS.get(player.getUUID());
+        boolean hand = CombatArtActions.handAttack(player);
+        boolean basic = session != null && !session.isExternal();
+        double amount = player instanceof ServerPlayer && (hand || basic)
+                ? BasicCombat.movement(hand ? BasicCombat.tier(player) : session.basicTier(), hand,
+                        hand ? CombatArtActions.handFinisher(player) : session.isFinisher(), move, actionTick)
+                : CombatArtActions.elemental(player)
                 ? com.example.yuanxian.combat.elemental.ElementalRules.number("cast_movement_multiplier",.1,1)-1 : commitmentAt(move, actionTick);
         if (amount == 0.0) {
             clearCommitment(player);
@@ -676,16 +753,29 @@ public final class CombatSessionManager {
     private static void beginAction(LivingEntity player, CombatSession.StartEvent start) {
         var session = SESSIONS.get(player.getUUID());
         if (session != null && !session.isExternal()) {
-            var rule = com.example.yuanxian.combat.runtime.CombatTargetingRules.phase(start.move().id(), 0);
-            var later = com.example.yuanxian.combat.runtime.CombatTargetingRules.phase(start.move().id(), 1);
-            session.attackPitch(rule.tilted() || later.tilted() ? Math.clamp(player.getXRot(), -45, 45) : 0);
+            var move = start.move();
+            var weapon = BasicCombat.weapon(session.style());
+            double reach = weapon == null ? move.range() : weapon.reach(move, session.currentMoveIndex(), session.basicTier());
+            var locked = CombatTargetLock.preferred(player, session, reach);
+            var direction = locked == null ? player.getLookAngle()
+                    : CombatTargetLock.point(locked).subtract(player.position().add(0, 1.05, 0));
+            float yaw = CombatAim.yaw(direction, start.facingYaw());
+            session.facingYaw(yaw);
+            var rule = com.example.yuanxian.combat.runtime.CombatTargetingRules.phase(move.id(), 0);
+            var later = com.example.yuanxian.combat.runtime.CombatTargetingRules.phase(move.id(), 1);
+            boolean tilted = locked != null || BasicCombat.projected(session.style()) || rule.tilted() || later.tilted();
+            session.attackPitch(tilted ? Math.clamp(CombatAim.pitch(direction), -45, 45) : 0);
+            start = new CombatSession.StartEvent(move, start.startTick(), start.revision(),
+                    start.weaponId(), start.worldId(), yaw, start.speed());
         }
         if(player instanceof ServerPlayer p)com.example.yuanxian.legacy.LegacyBeastEntity.observeAttack(p);
         player.setYBodyRot(start.facingYaw());
         player.setYHeadRot(start.facingYaw());
-        player.setSprinting(false);
+        boolean freeMovement = player instanceof ServerPlayer
+                && (session != null && !session.isExternal() || CombatArtActions.handAttack(player));
+        if (!freeMovement) player.setSprinting(false);
         if (CombatSkillActions.has(player)) clearCommitment(player);
-        else setCommitment(player, STRIKE_COMMITMENT);
+        else updateCommitment(player, start.move(), 0);
         if (player instanceof NpcEntity npc) {
             npc.syncCombat(SESSIONS.get(npc.getUUID()), npc.level().getGameTime(), false);
             NpcCombatRuntime.checkpoint(npc);
@@ -796,7 +886,7 @@ public final class CombatSessionManager {
         if (heldStyle.isEmpty()) {
             return CombatStopReason.WEAPON_CHANGED;
         }
-        if (session != null && session.hasActiveAction() && !session.style().equals(heldStyle.get())) {
+        if (session != null && session.hasActiveAction() && !BasicCombat.matches(heldStyle.get(), session.style())) {
             return CombatStopReason.WEAPON_CHANGED;
         }
         return null;
@@ -809,7 +899,19 @@ public final class CombatSessionManager {
                 && reason != CombatStopReason.SERVER_STOPPING;
     }
 
+    public static double projectionScale(CombatSession session, AttackMoveDefinition move) {
+        if (session.isExternal() || !BasicCombat.projected(session.style())) return 1;
+        var weapon = BasicCombat.weapon(session.style());
+        double scale = session.finisherStep() == FinisherStep.RETREAT ? weapon.immortalRetreatRange() / move.range() : 1;
+        return session.basicTier() == BasicCombat.Tier.TRANSFORMATION ? scale * weapon.transformationRange() : scale;
+    }
+
     private static void broadcastStart(LivingEntity player, CombatSession.StartEvent start) {
+        var session = SESSIONS.get(player.getUUID());
+        boolean basic = session != null && !session.isExternal();
+        boolean freeMovement = basic || CombatArtActions.handAttack(player);
+        float pitch = basic ? session.attackPitch() : 0;
+        float projection = basic ? (float) projectionScale(session, start.move()) : 1;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(
                 player,
                 new CombatAttackStartPayload(
@@ -817,7 +919,7 @@ public final class CombatSessionManager {
                         start.move().id(),
                         start.startTick(),
                         start.revision(),
-                        start.facingYaw(),start.speed()));
+                        start.facingYaw(), start.speed(), pitch, projection, freeMovement));
     }
 
     private static void broadcastStop(

@@ -228,6 +228,8 @@ final class ClientCombatState {
                 : Optional.empty();
     }
 
+    static boolean externalAction() { return externalMove != null; }
+
     static void externalMove(AttackMoveDefinition move) {
         externalMove = move;
         bufferedClick = false;

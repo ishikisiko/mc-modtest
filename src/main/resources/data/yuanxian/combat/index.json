@@ -3,7 +3,10 @@
   "styles": [
     "yuanxian:basic_sword",
     "yuanxian:basic_spear",
-    "yuanxian:basic_fist"
+    "yuanxian:basic_fist",
+    "yuanxian:immortal_sword",
+    "yuanxian:immortal_spear",
+    "yuanxian:immortal_fist"
   ],
   "weapons": [
     "yuanxian:qingfeng_sword",

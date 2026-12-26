@@ -89,6 +89,19 @@ public final class CombatStepService {
                 start, start.add(forward.scale(safeDistance)), step.actionTick()));
     }
 
+    /** 普攻终结段只响应主动输入，保留纵向速度，以角色的真实位置结算命中。 */
+    public static void basicFinisher(LivingEntity actor, StepDefinition step, float yaw, boolean retreat) {
+        if (!actor.onGround() || com.example.yuanxian.combat.foundation.ControlService.isRooted(actor)
+                || com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(actor)) return;
+        double radians = Math.toRadians(yaw);
+        Vec3 heading = new Vec3(-Math.sin(radians), 0, Math.cos(radians)).scale(retreat ? -1 : 1);
+        double distance = supportedGroundDistance(actor, heading, step.maximumDistance(), step.supportDepth());
+        if (distance <= 0) return;
+        double velocity = impulseForDistance(distance);
+        actor.setDeltaMovement(heading.x * velocity, actor.getDeltaMovement().y, heading.z * velocity);
+        actor.hurtMarked = true;
+    }
+
     /**
      * Longest distance up to {@code maximumDistance} (in {@value #SAMPLE_INCREMENT}-block samples) that
      * the player can slide along the horizontal unit vector {@code forward} without hitting a collider

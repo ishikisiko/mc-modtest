@@ -114,6 +114,11 @@ public final class CombatAnimationController {
             AbstractClientPlayer player,
             ResourceLocation animationId,
             float elapsedTicks,float actionSpeed) {
+        return play(player, animationId, elapsedTicks, actionSpeed, false);
+    }
+
+    static boolean play(AbstractClientPlayer player, ResourceLocation animationId, float elapsedTicks,
+                        float actionSpeed, boolean freeMovement) {
         FirstPersonWeaponAnimator.play(player,animationId,elapsedTicks,actionSpeed);
         Optional<PlayerAnimationController> controller = controller(player);
         float elapsed = Math.max(0.0F, elapsedTicks);
@@ -122,6 +127,7 @@ public final class CombatAnimationController {
             PlayerAnimationController animationController = controller.get();
             LayerState state = state(player, animationController);
             state.actionSpeed=actionSpeed;
+            state.freeMovement = freeMovement;
             Lifecycle.Phase phase = state.lifecycle.phase();
             Optional<CombatStyles.MoveRef> moveRef = CombatStyles.bundled().move(animationId);
             boolean move = moveRef.isPresent();
@@ -516,6 +522,7 @@ public final class CombatAnimationController {
         private final RemoteHitStop remoteHitStop = new RemoteHitStop();
         private ResourceLocation currentAnimation;
         private float actionSpeed=1;
+        private boolean freeMovement;
         /** The ready idle of the style last played, which a finished move continues into. */
         private ResourceLocation readyIdle;
         /** The animation of the last transition, when it was refused; its retries log at debug. */
@@ -552,7 +559,7 @@ public final class CombatAnimationController {
             } else speed = isLocal(player) ? localRate(player) : clampRate(remoteRate*((lifecycle.phase()==Lifecycle.Phase.MOVE||lifecycle.phase()==Lifecycle.Phase.STOPPING)?actionSpeed:1));
             previousLocomotion = locomotion;
             if (ClientDefense.dodging(player)) speed = 0;
-            float target = lifecycle.allowsLocomotion() || charge.isPresent()
+            float target = lifecycle.allowsLocomotion() || charge.isPresent() || freeMovement
                     ? LocomotionBlend.target(player.walkAnimation.speed())
                     : 0.0F;
             locomotion = LocomotionBlend.step(locomotion, target);

@@ -294,6 +294,7 @@ class PoseTable:
     # Both hands free: the left hand guards and counter-moves with no weapon; every move names its
     # off_hand role (OFF_HAND_ROLES) and the table's free-hand rules check it.
     free_off_hand: bool = False
+    projected: bool = False
 
 
 @dataclass(frozen=True)
@@ -904,7 +905,60 @@ BASIC_FIST = PoseTable(
 # One pose table per combat style.  A second style is an added table with its own output file and
 # weapon rig (see the module docstring); its guard must be the guard its keys are built from,
 # because guard keys resolve to it exactly.
-POSE_TABLES: tuple[PoseTable, ...] = (BASIC_SWORD, BASIC_SPEAR, BASIC_FIST)
+def projected_gesture(base, active, through, total, wind, strike, follow, yaw=0, off_hand=None):
+    """掐诀与法相的手势。位移和离体兵器由世界层单独表现。"""
+    ready = base.moves[next(iter(base.moves))].keys[0]
+    worn = base.worn
+
+    def gesture(tick, phase, easing, arms, body):
+        right, left = arms
+        tilt, turn = body
+        if worn:
+            return fist_key(tick, phase, easing, (tilt, turn, 0), ("R", 20, 0), right, left)
+        return key(tick, phase, easing, (tilt, turn, 0), ("R", 20, 0),
+                   right, left, ready.item, ready.blade)
+
+    keys = (
+        ready,
+        gesture(active - (1 if active == 4 else 2), "anticipation", "easeinsine", wind, (-5, -yaw)),
+        gesture(active, "contact", "easeoutcubic", strike, (9, yaw)),
+        gesture(through, "through", "easeoutcubic", follow, (7, yaw / 2)),
+        gesture(through + 3, "hold", "linear", follow, (7, yaw / 2)),
+        replace(ready, tick=total, phase="recovery", easing="easeinoutcubic"),
+    )
+    # 御剑手势中的剑转角由握位推导；离手后的朝向取世界轨迹。
+    if not worn:
+        poses = resolve(keys, base)
+        points = [skeleton(pose, base) for pose in poses]
+        keys = tuple(replace(key, blade=direction_angles(point["grip"], point["tip"]))
+                     for key, point in zip(keys, points))
+    return MovePoses(keys, off_hand=off_hand)
+
+
+def projected_spear(move, active, through, total):
+    """枪仍双手握持。延长蓄劲、放罡和复位，枪杆姿态沿原来的双手约束。"""
+    contact = next(key.tick for key in move.keys if key.phase == "contact")
+    end = next(key.tick for key in move.keys if key.phase == "through")
+    before = [key for key in move.keys if 0 < key.tick < contact]
+    keys = [move.keys[0]]
+    for index, pose in enumerate(before):
+        keys.append(replace(pose, tick=active - len(before) + index))
+    for pose in move.keys:
+        if contact <= pose.tick <= end:
+            time = active + round((pose.tick - contact) * (through - active) / (end - contact))
+            keys.append(replace(pose, tick=time))
+        elif end < pose.tick < move.keys[-1].tick:
+            keys.append(replace(pose, tick=through + pose.tick - end))
+    keys.append(replace(move.keys[-1], tick=total))
+    return replace(move, keys=tuple(keys), lunge=False, cut_path=None)
+
+
+def projected_table(base, name, specs):
+    id_prefix = f"immortal_{name}"
+    return replace(base, style_id=f"yuanxian:{id_prefix}",
+                   output=base.output.with_name(f"{id_prefix}_combat.json"), projected=True,
+                   moves={f"yuanxian:{id_prefix}_{i:02d}_{suffix}": move
+                          for i, (suffix, move) in enumerate(specs, start=1)})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -973,9 +1027,10 @@ def _hand_problems(table: PoseTable) -> list[str]:
     return []
 
 
-def check_tables(styles: dict[str, dict], tables: tuple[PoseTable, ...] = POSE_TABLES) -> None:
+def check_tables(styles: dict[str, dict], tables: tuple[PoseTable, ...] | None = None) -> None:
     """Every listed style has exactly one pose table, every table belongs to a listed style, and
     every table writes its own file."""
+    tables = POSE_TABLES if tables is None else tables
     table_styles = [table.style_id for table in tables]
     problems = [f"style {style_id} has no pose table" for style_id in styles if style_id not in table_styles]
     problems += [f"pose table for {style_id}, which the combat index does not list"
@@ -2181,7 +2236,8 @@ def check_keys(name: str, keys: tuple[Key, ...], table: PoseTable = BASIC_SWORD)
             if k.item != WORN_ITEM:
                 fail(f"a worn weapon never turns on the hand: item {k.item} at tick {k.tick} (use fist_key)")
     errors.extend(_check_long_weapon(name, keys, poses, table))
-    errors.extend(_check_free_arms(name, keys, poses, table))
+    if not table.projected:
+        errors.extend(_check_free_arms(name, keys, poses, table))
     return errors
 
 
@@ -2255,6 +2311,9 @@ def check_move(move: Move, table: PoseTable = BASIC_SWORD) -> list[str]:
     anticipation_ticks = keys[contact - 1].tick
     if anticipation_ticks < strike_ticks + 1:
         fail("anticipation must be longer than the strike")
+
+    if table.projected:
+        return errors
 
     # Hip drop on strikes.
     low_drop, high_drop = rules.hip_drop_px
@@ -2447,6 +2506,23 @@ def _shown(path: Path) -> Path:
         return path
 
 
+def projected_view_curves(styles):
+    """逐刻导出同一套手势，第一人称仍用现有握点和手臂解算。"""
+    curves = {}
+    for table in PROJECTED_TABLES:
+        for move in bind(table, styles[table.style_id]):
+            resolved = resolve(move.keys, table)
+            frames = []
+            for tick in range(move.total + 1):
+                pose = sample(move.keys, resolved, tick)
+                channels = [pose["right_arm"][0], pose["left_arm"][0], pose["right_arm"][2], pose["left_arm"][2],
+                            pose["body"][0], -pose["body_pos"][1], pose["right_leg"][0], pose["left_leg"][0],
+                            0, 0, 0, pose["body"][1]]
+                frames.append([round(value, 4) for value in channels])
+            curves[move.animation_id] = frames
+    return json.dumps(curves, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="verify the committed JSON and self-checks")
@@ -2485,8 +2561,43 @@ def main(argv: list[str] | None = None) -> int:
         elif not args.report:
             table.output.write_text(text, encoding="utf-8")
             print(f"wrote {relative}")
+    if status == 0:
+        view_path = BASIC_SWORD.output.parent.parent / "basic_combat_poses.json"
+        curves = projected_view_curves(styles)
+        if args.check and (not view_path.exists() or view_path.read_text(encoding="utf-8") != curves):
+            print(f"DRIFT {_shown(view_path)} differs from the generator output", file=sys.stderr)
+            return 1
+        if not args.check and not args.report:
+            view_path.write_text(curves, encoding="utf-8")
     return status
 
+
+IMMORTAL_SWORD = projected_table(BASIC_SWORD, "sword", (
+    ("pierce", projected_gesture(BASIC_SWORD, 4, 7, 14,
+        ((-20, 38), (22, 55)), ((8, 6), (-40, 12)), ((12, 3), (-42, -8)), 14)),
+    ("cross", projected_gesture(BASIC_SWORD, 5, 9, 16,
+        ((63, 12), (-63, 12)), ((24, 16), (-24, 18)), ((-13, 0), (13, 8)), 10)),
+    ("fall", projected_gesture(BASIC_SWORD, 7, 13, 22,
+        ((23, 80), (-27, 47)), ((13, -22), (-34, 18)), ((19, -28), (-31, 15)), 7)),
+))
+
+IMMORTAL_SPEAR = projected_table(BASIC_SPEAR, "spear", (
+    ("pierce", projected_spear(BASIC_SPEAR_MOVES["yuanxian:basic_spear_01_mid_thrust"], 4, 7, 15)),
+    ("sweep", projected_spear(BASIC_SPEAR_MOVES["yuanxian:basic_spear_02_sweep"], 5, 9, 17)),
+    ("fall", projected_spear(BASIC_SPEAR_MOVES["yuanxian:basic_spear_04_overhead_smash"], 7, 13, 23)),
+))
+
+IMMORTAL_FIST = projected_table(BASIC_FIST, "fist", (
+    ("punch", projected_gesture(BASIC_FIST, 4, 6, 13,
+        ((64, -26), (-28, 13)), ((8, 2), (-44, -24)), ((11, 3), (-43, -24)), -17, "chamber")),
+    ("clap", projected_gesture(BASIC_FIST, 5, 9, 16,
+        ((71, -8), (-71, -8)), ((30, 3), (-30, 3)), ((14, 6), (-14, 6)), off_hand="strike")),
+    ("seal", projected_gesture(BASIC_FIST, 7, 12, 21,
+        ((20, 68), (-20, 68)), ((23, -19), (-23, -19)), ((28, -31), (-28, -31)), off_hand="strike")),
+))
+
+PROJECTED_TABLES = (IMMORTAL_SWORD, IMMORTAL_SPEAR, IMMORTAL_FIST)
+POSE_TABLES: tuple[PoseTable, ...] = (BASIC_SWORD, BASIC_SPEAR, BASIC_FIST, *PROJECTED_TABLES)
 
 if __name__ == "__main__":
     raise SystemExit(main())

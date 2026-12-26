@@ -24,7 +24,7 @@ public final class TechniqueFragmentItem extends Item {
     public TechniqueFragmentItem(Properties properties) { super(properties); }
 
     public static boolean eligible(ResourceLocation id, TechniqueDefinition definition) {
-        return TechniqueManualItem.hasManual(id, definition) && (definition.grade() == 3 || definition.grade() == 4);
+        return !com.example.yuanxian.combat.definition.BasicCombat.manual(id) && TechniqueManualItem.hasManual(id, definition) && (definition.grade() == 3 || definition.grade() == 4);
     }
 
     public static ItemStack of(ResourceLocation id) {

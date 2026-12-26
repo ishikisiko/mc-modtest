@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "id": "yuanxian:immortal_fist",
+  "combo_timeout_ticks": 10,
+  "minimum_intent_interval_ticks": 1,
+  "animations": {
+    "ready_idle": "yuanxian:immortal_fist_ready_idle",
+    "mode_enter": "yuanxian:immortal_fist_mode_enter"
+  },
+  "moves": [
+    {
+      "id": "yuanxian:immortal_fist_01_punch",
+      "display_key": "combat.yuanxian.move.immortal_fist_01_punch",
+      "kind": "thrust",
+      "total_ticks": 13,
+      "active_ticks": [
+        4,
+        6
+      ],
+      "buffer_start_tick": 4,
+      "chain_tick": 9,
+      "damage_multiplier": 1.1,
+      "maximum_targets": 3,
+      "range": 8.5,
+      "reaction": {
+        "hitstun_ticks": 7,
+        "slide_distance": 0.2,
+        "lift": 0.0,
+        "lateral_bias": 0.0
+      },
+      "hitbox": {
+        "shape_family": "fist",
+        "horizontal_tolerance": 0.1,
+        "vertical_tolerance": 0.1,
+        "samples": [
+          {"tick": 4, "start": [0, 1.15, 0.5], "end": [0, 1.2, 6.12], "horizontal_radius": 0.8, "vertical_radius": 0.52},
+          {"tick": 5, "start": [0, 1.15, 0.5], "end": [0, 1.2, 7.31], "horizontal_radius": 0.8, "vertical_radius": 0.52},
+          {"tick": 6, "start": [0, 1.15, 0.5], "end": [0, 1.2, 8.5], "horizontal_radius": 0.8, "vertical_radius": 0.52}
+        ]
+      },
+      "feedback": {
+        "swing_sound": "yuanxian:combat.sword.thrust",
+        "swing_pitch": 1.4,
+        "hit_sound": "yuanxian:combat.sword.hit",
+        "heavy_hit": false,
+        "hit_stop_ticks": 1.0,
+        "camera_trauma": 0.18,
+        "cut_roll_degrees": 0.0
+      },
+      "camera": {
+        "hit_pitch_kick": 0.0,
+        "hit_roll_kick": 0.0,
+        "hit_fov_punch": 0.0,
+        "swing_lean_degrees": 0.0,
+        "step_fov_surge": 0.0
+      }
+    },
+    {
+      "id": "yuanxian:immortal_fist_02_clap",
+      "display_key": "combat.yuanxian.move.immortal_fist_02_clap",
+      "kind": "cut",
+      "total_ticks": 16,
+      "active_ticks": [
+        5,
+        9
+      ],
+      "buffer_start_tick": 5,
+      "chain_tick": 11,
+      "damage_multiplier": 1.2,
+      "maximum_targets": 4,
+      "range": 9.0,
+      "reaction": {
+        "hitstun_ticks": 8,
+        "slide_distance": 0.25,
+        "lift": 0.0,
+        "lateral_bias": -0.35
+      },
+      "hitbox": {
+        "shape_family": "fist",
+        "horizontal_tolerance": 0.1,
+        "vertical_tolerance": 0.1,
+        "samples": [
+          {"tick": 5, "start": [-3.36, 1.12, 4.4], "end": [-1.546, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 5, "start": [3.36, 1.12, 4.4], "end": [1.546, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 6, "start": [-2.585, 1.12, 4.4], "end": [-1.189, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 6, "start": [2.585, 1.12, 4.4], "end": [1.189, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 7, "start": [-1.81, 1.12, 4.4], "end": [-0.833, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 7, "start": [1.81, 1.12, 4.4], "end": [0.833, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 8, "start": [-1.035, 1.12, 4.4], "end": [-0.476, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 8, "start": [1.035, 1.12, 4.4], "end": [0.476, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 9, "start": [-0.26, 1.12, 4.4], "end": [-0.12, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67},
+          {"tick": 9, "start": [0.26, 1.12, 4.4], "end": [0.12, 1.18, 8.3], "horizontal_radius": 0.75, "vertical_radius": 0.67}
+        ]
+      },
+      "feedback": {
+        "swing_sound": "yuanxian:combat.sword.cut",
+        "swing_pitch": 1.35,
+        "hit_sound": "yuanxian:combat.sword.hit",
+        "heavy_hit": false,
+        "hit_stop_ticks": 1.5,
+        "camera_trauma": 0.22,
+        "cut_roll_degrees": 0.0
+      },
+      "camera": {
+        "hit_pitch_kick": 0.0,
+        "hit_roll_kick": -0.4,
+        "hit_fov_punch": 0.0,
+        "swing_lean_degrees": -0.3,
+        "step_fov_surge": 0.0
+      }
+    },
+    {
+      "id": "yuanxian:immortal_fist_03_seal",
+      "display_key": "combat.yuanxian.move.immortal_fist_03_seal",
+      "kind": "cut",
+      "total_ticks": 21,
+      "active_ticks": [
+        7,
+        12
+      ],
+      "buffer_start_tick": 7,
+      "chain_tick": 21,
+      "damage_multiplier": 1.45,
+      "maximum_targets": 4,
+      "range": 11.0,
+      "reaction": {
+        "hitstun_ticks": 13,
+        "slide_distance": 1.1,
+        "lift": 0.1,
+        "lateral_bias": 0.0
+      },
+      "hitbox": {
+        "shape_family": "fist",
+        "horizontal_tolerance": 0.1,
+        "vertical_tolerance": 0.1,
+        "samples": [
+          {"tick": 7, "start": [-1.1, 4.6, 7.8], "end": [-1.1, 0.65, 9.2], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 7, "start": [0, 4.6, 7.8], "end": [0, 0.65, 9.2], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 7, "start": [1.1, 4.6, 7.8], "end": [1.1, 0.65, 9.2], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 8, "start": [-1.1, 4.1, 8.16], "end": [-1.1, 0.65, 9.56], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 8, "start": [0, 4.1, 8.16], "end": [0, 0.65, 9.56], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 8, "start": [1.1, 4.1, 8.16], "end": [1.1, 0.65, 9.56], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 9, "start": [-1.1, 3.6, 8.52], "end": [-1.1, 0.65, 9.92], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 9, "start": [0, 3.6, 8.52], "end": [0, 0.65, 9.92], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 9, "start": [1.1, 3.6, 8.52], "end": [1.1, 0.65, 9.92], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 10, "start": [-1.1, 3.1, 8.88], "end": [-1.1, 0.65, 10.28], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 10, "start": [0, 3.1, 8.88], "end": [0, 0.65, 10.28], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 10, "start": [1.1, 3.1, 8.88], "end": [1.1, 0.65, 10.28], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 11, "start": [-1.1, 2.6, 9.24], "end": [-1.1, 0.65, 10.64], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 11, "start": [0, 2.6, 9.24], "end": [0, 0.65, 10.64], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 11, "start": [1.1, 2.6, 9.24], "end": [1.1, 0.65, 10.64], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 12, "start": [-1.1, 2.1, 9.6], "end": [-1.1, 0.65, 11.0], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 12, "start": [0, 2.1, 9.6], "end": [0, 0.65, 11.0], "horizontal_radius": 0.95, "vertical_radius": 0.7},
+          {"tick": 12, "start": [1.1, 2.1, 9.6], "end": [1.1, 0.65, 11.0], "horizontal_radius": 0.95, "vertical_radius": 0.7}
+        ]
+      },
+      "feedback": {
+        "swing_sound": "yuanxian:combat.sword.thrust",
+        "swing_pitch": 0.95,
+        "hit_sound": "yuanxian:combat.sword.hit_heavy",
+        "heavy_layer_sound": "yuanxian:combat.sword.impact_heavy",
+        "heavy_hit": true,
+        "hit_stop_ticks": 1.5,
+        "camera_trauma": 0.6,
+        "cut_roll_degrees": 0.0
+      },
+      "camera": {
+        "hit_pitch_kick": -1.0,
+        "hit_roll_kick": 0.0,
+        "hit_fov_punch": -2.0,
+        "swing_lean_degrees": 0.0,
+        "step_fov_surge": 0.0
+      },
+      "step": {
+        "tick": 5,
+        "maximum_distance": 1.0,
+        "support_depth": 1
+      }
+    }
+  ]
+}

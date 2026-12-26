@@ -76,7 +76,8 @@ public final class NpcCombatGoal extends Goal {
         boolean unarmed = npc.getMainHandItem().isEmpty();
         if ((unarmed || npc.getHealth() / npc.getMaxHealth() <= rules.retreatFraction() && now >= standUntil)
                 && (retreat(target, toward, rules, now) || unarmed)) return;
-        var style = CombatStyles.bundled().styleFor(npc.getMainHandItem());
+        var tier = com.example.yuanxian.combat.definition.BasicCombat.tier(npc);
+        var style = com.example.yuanxian.combat.definition.BasicCombat.style(npc.getMainHandItem(), tier);
         if (style.isEmpty()) return;
         double range = style.get().moves().get(0).range();
         if (npc.distanceToSqr(target) <= range * range && npc.hasLineOfSight(target)

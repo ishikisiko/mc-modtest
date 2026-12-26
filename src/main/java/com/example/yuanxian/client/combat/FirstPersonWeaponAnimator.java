@@ -6,6 +6,7 @@ import com.example.yuanxian.combat.CombatSounds;
 import com.example.yuanxian.client.combat.FirstPersonSwingResources.WeaponRig;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatStyleDefinition;
+import com.example.yuanxian.combat.definition.BasicCombat;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.definition.MoveFeedback;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -188,7 +189,9 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
         AttackMoveDefinition definition = animator.activeStyle.move(animator.activeMoveIndex);
         float contact = Float.NEGATIVE_INFINITY;
         Optional<FirstPersonSwing> swing = animator.activeSwing(player);
-        if (swing.isPresent()) {
+        if (BasicCombat.projected(animator.activeStyle)) {
+            contact = definition.activeStartTick();
+        } else if (swing.isPresent()) {
             FirstPersonSwing.Move move = swing.get().move(animator.activeMoveIndex);
             contact = move.contactTick();
             animator.aimShake(swing.get(), move);
@@ -304,6 +307,10 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
                 .map(rig -> INSTANCE.currentPose(player, partialTick, rig.swing()));
     }
 
+    static boolean projectedBasicPlaying() {
+        return INSTANCE.activeStyle != null && BasicCombat.projected(INSTANCE.activeStyle);
+    }
+
     static boolean realmArtPlaying() { return INSTANCE.activeArt != null; }
 
     static Optional<FirstPersonSwing> castingArmRig() {
@@ -319,8 +326,16 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
             target = breathing(target, ClientCombatClock.now(partialTick));
         }
         if (frame.isPresent()) {
-            target = activeArt == null || probeFrame != null ? swing.sample(frame.get().moveIndex(), frame.get().tick())
-                    : RealmArtPoses.grip(activeArt, frame.get().tick(), swing.neutral());
+            var drawn = frame.get();
+            var style = probeFrame == null ? activeStyle : probeStyle;
+            if (style != null && BasicCombat.projected(style)) {
+                var weapon = CombatStyles.bundled().weapon(player.getMainHandItem());
+                target = RealmArtPoses.basicGrip(style.move(drawn.moveIndex()).id().getPath(), drawn.tick(),
+                        weapon.flatMap(definition -> definition.family()).filter("spear"::equals).isPresent(), swing.neutral());
+            } else {
+                target = activeArt == null || probeFrame != null ? swing.sample(drawn.moveIndex(), drawn.tick())
+                        : RealmArtPoses.grip(activeArt, drawn.tick(), swing.neutral());
+            }
             if (frame.get().hitStop() && timeline != null) {
                 target = shaken(target, timeline.clock());
             }
@@ -369,14 +384,14 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
     /** True when the main-hand item is a registered weapon of {@code style}. */
     private static boolean holdsStyle(LocalPlayer player, CombatStyleDefinition style) {
         return style != null && CombatStyles.bundled().styleFor(player.getMainHandItem())
-                .filter(style::equals)
+                .filter(held -> BasicCombat.matches(held, style))
                 .isPresent();
     }
 
     /** The held weapon's rig when it belongs to the active action's style. */
     private Optional<FirstPersonSwing> activeSwing(LocalPlayer player) {
         return FirstPersonSwingResources.forHeld(player)
-                .filter(rig -> rig.style().equals(activeStyle))
+                .filter(rig -> activeStyle != null && BasicCombat.matches(rig.style(), activeStyle))
                 .map(WeaponRig::swing);
     }
 

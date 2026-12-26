@@ -37,6 +37,7 @@ public final class ClientSkillBindings {
         return pending!=null;
     }
     public static String feedback(){return pending()?"保存中…":feedback;}
+    public static ResourceLocation basicForm() { return current() == null ? SkillBindings.AUTO : snapshot.basicForm(); }
     public static ResourceLocation handArt() { return current() == null ? SkillBindings.EMPTY : snapshot.handArt(); }
     public static ResourceLocation defense(boolean guard) {
         return current() == null ? SkillBindings.EMPTY : guard ? snapshot.guard() : snapshot.dodge();
@@ -55,7 +56,8 @@ public final class ClientSkillBindings {
         var bindings = slot > SkillBindings.SIZE ? old : slot == SkillBindings.SIZE ? SkillBindings.defaults() : old.with(slot,id);
         pending = new SkillBindingsSnapshotPayload(snapshot.entityId(), snapshot.dimension(), bindings,
                 hand ? id : snapshot.handArt(), slot == SkillBindingPayload.DODGE ? id : snapshot.dodge(),
-                slot == SkillBindingPayload.GUARD ? id : snapshot.guard());
+                slot == SkillBindingPayload.GUARD ? id : snapshot.guard(),
+                slot == SkillBindingPayload.BASIC_FORM ? id : snapshot.basicForm());
         requestedAt=System.currentTimeMillis();feedback="";
         PacketDistributor.sendToServer(new SkillBindingPayload(slot,id));
     }

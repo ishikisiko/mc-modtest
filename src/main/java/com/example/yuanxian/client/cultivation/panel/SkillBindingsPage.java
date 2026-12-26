@@ -5,6 +5,7 @@ import com.example.yuanxian.client.combat.ClientSkillBindings;
 import com.example.yuanxian.combat.SkillBindings;
 import com.example.yuanxian.combat.SkillBindingRules;
 import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.definition.BasicCombat;
 import com.example.yuanxian.combat.elemental.ElementalCombos;
 import com.example.yuanxian.combat.network.SkillBindingPayload;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
@@ -24,7 +25,7 @@ public final class SkillBindingsPage extends PanelPage {
     private final List<PanelButton> keys=new ArrayList<>(),controls=new ArrayList<>();
     private final List<TechniqueTiles.Hit> hits=new ArrayList<>();
     private final List<PanelButton> tabs = new ArrayList<>(), defenses = new ArrayList<>();
-    private PanelButton assign,hand;
+    private PanelButton assign, hand, basicForm;
     private int page;
     private static final int SKILLS = 0, DODGE = 1, GUARD = 2;
 
@@ -63,7 +64,7 @@ public final class SkillBindingsPage extends PanelPage {
         controls.clear();
         tabs.clear();
         defenses.clear();
-        int tabWidth = Math.min(64, (width - 84) / 3);
+        int tabWidth = Math.min(64, (width - 158) / 3);
         for (int i = 0; i < 3; i++) {
             final int next = i;
             var tab = new PanelButton(PanelButton.Style.NAV, InkPanelTheme.JADE, x + i * tabWidth, y,
@@ -72,8 +73,10 @@ public final class SkillBindingsPage extends PanelPage {
             tabs.add(tab);
             widgets.accept(tab);
         }
-        hand = button(x+width-81,y,78,16,"",this::cycleHandArt);
+        hand = button(x + width - 155, y, 78, 16, "", this::cycleHandArt);
+        basicForm = button(x + width - 74, y, 71, 16, "", this::cycleBasicForm);
         widgets.accept(hand);
+        widgets.accept(basicForm);
         int columns=width>=350?6:3,rows=6/columns;
         dockHeight=15+rows*24+22;dockY=y+height-dockHeight;
         for(int i=0;i<SkillBindings.SIZE;i++){
@@ -119,11 +122,21 @@ public final class SkillBindingsPage extends PanelPage {
         ClientSkillBindings.assign(SkillBindingPayload.HAND, next < books.size() ? books.get(next) : SkillBindings.EMPTY);
     }
 
+    private void cycleBasicForm() {
+        var context = PanelContext.capture(Minecraft.getInstance(), PanelFonts.get());
+        var choices = BasicCombat.choices(context.profile());
+        int current = choices.indexOf(ClientSkillBindings.basicForm());
+        ClientSkillBindings.assign(SkillBindingPayload.BASIC_FORM, choices.get((current + 1) % choices.size()));
+    }
+
     @Override public void setVisible(boolean value){
         visible=value;keys.forEach(b->b.visible=value);controls.forEach(b->b.visible=value);assign.visible=value;
         tabs.forEach(tab -> tab.visible = value);
         defenses.forEach(button -> button.visible = value && page != SKILLS);
-        if (!value) hand.visible=false;
+        if (!value) {
+            hand.visible = false;
+            basicForm.visible = false;
+        }
     }
     @Override public void refresh(PanelContext c,boolean shown){
         var bindings=ClientSkillBindings.current();boolean ready=bindings!=null&&!ClientSkillBindings.pending();
@@ -143,6 +156,18 @@ public final class SkillBindingsPage extends PanelPage {
             button.setMessage(Component.literal(label + " " + mapping.getTranslatedKeyMessage().getString() + " · " + name));
             button.setIcon(empty ? null : TechniqueTiles.icon(c, id));
         }
+        basicForm.visible = shown && page == SKILLS && BasicCombat.choices(c.profile()).size() > 1;
+        basicForm.active = basicForm.visible && ready;
+        if (basicForm.visible) {
+            String name = switch (BasicCombat.tier(c.profile(), ClientSkillBindings.basicForm())) {
+                case BASIC -> "基础";
+                case GOLDEN -> "外放";
+                case IMMORTAL -> "通玄";
+                case TRANSFORMATION -> "化神";
+            };
+            basicForm.setMessage(Component.literal("普攻：" + name));
+        }
+        hand.setX(dockX + width - (basicForm.visible ? 155 : 81));
         hand.visible = shown && page == SKILLS && c.profile() != null && !ElementalCombos.learned(c.profile()).isEmpty();
         hand.active = hand.visible && ready;
         if (hand.visible) {

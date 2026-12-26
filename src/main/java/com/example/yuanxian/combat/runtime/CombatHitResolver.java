@@ -49,7 +49,12 @@ public final class CombatHitResolver {
             AttackMoveDefinition move,
             int actionTick,
             Optional<StepSweep> stepSweep) {
-        HitboxDefinition hitbox = move.hitbox();
+        return resolve(attacker, session, move.hitbox(), actionTick, stepSweep, move.maximumTargets(),
+                move.step().isPresent());
+    }
+
+    public static Resolution resolve(LivingEntity attacker, CombatSession session, HitboxDefinition hitbox,
+            int actionTick, Optional<StepSweep> stepSweep, int maximumTargets, boolean bodySweep) {
         // After a step the hitbox follows the server-planned origin, never the client's echo.
         Vec3 origin = stepSweep
                 .map(sweep -> sweep.originAt(actionTick))
@@ -59,7 +64,7 @@ public final class CombatHitResolver {
                         .map(sample -> CombatGeometry.transform(
                                 sample, origin, session.facingYaw(), session.attackPitch()))
                         .toList());
-        if (move.step().isPresent() && stepSweep.isPresent()
+        if (bodySweep && stepSweep.isPresent()
                 && stepSweep.orElseThrow().distance() >= LUNGE_BODY_SWEEP_DISTANCE) {
             StepSweep sweep = stepSweep.orElseThrow();
             worldSamples.add(new CombatGeometry.WorldSample(
@@ -72,7 +77,7 @@ public final class CombatHitResolver {
             return new Resolution(List.of(), List.of());
         }
 
-        int remainingTargets = session.remainingTargetCapacity(move.maximumTargets());
+        int remainingTargets = session.remainingTargetCapacity(maximumTargets);
         if (remainingTargets == 0) {
             return new Resolution(List.of(), List.copyOf(worldSamples));
         }

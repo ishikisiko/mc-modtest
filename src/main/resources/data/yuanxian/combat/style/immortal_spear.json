@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "yuanxian:immortal_spear",
+  "combo_timeout_ticks": 14,
+  "minimum_intent_interval_ticks": 2,
+  "animations": {
+    "ready_idle": "yuanxian:immortal_spear_ready_idle",
+    "mode_enter": "yuanxian:immortal_spear_mode_enter"
+  },
+  "moves": [
+    {
+      "id": "yuanxian:immortal_spear_01_pierce",
+      "display_key": "combat.yuanxian.move.immortal_spear_01_pierce",
+      "kind": "thrust",
+      "total_ticks": 15,
+      "active_ticks": [
+        4,
+        7
+      ],
+      "buffer_start_tick": 4,
+      "chain_tick": 10,
+      "damage_multiplier": 1.1,
+      "maximum_targets": 3,
+      "range": 12.0,
+      "reaction": {
+        "hitstun_ticks": 9,
+        "slide_distance": 0.4,
+        "lift": 0.0,
+        "lateral_bias": 0.0
+      },
+      "hitbox": {
+        "shape_family": "spear",
+        "horizontal_tolerance": 0.1,
+        "vertical_tolerance": 0.1,
+        "samples": [
+          {"tick": 4, "start": [0, 1.15, 0.5], "end": [0, 1.2, 8.64], "horizontal_radius": 0.3, "vertical_radius": 0.52},
+          {"tick": 5, "start": [0, 1.15, 0.5], "end": [0, 1.2, 9.76], "horizontal_radius": 0.3, "vertical_radius": 0.52},
+          {"tick": 6, "start": [0, 1.15, 0.5], "end": [0, 1.2, 10.88], "horizontal_radius": 0.3, "vertical_radius": 0.52},
+          {"tick": 7, "start": [0, 1.15, 0.5], "end": [0, 1.2, 12.0], "horizontal_radius": 0.3, "vertical_radius": 0.52}
+        ]
+      },
+      "feedback": {
+        "swing_sound": "yuanxian:combat.sword.thrust",
+        "swing_pitch": 1.15,
+        "hit_sound": "yuanxian:combat.sword.hit",
+        "heavy_hit": false,
+        "hit_stop_ticks": 1.5,
+        "camera_trauma": 0.25,
+        "cut_roll_degrees": 0.0
+      },
+      "camera": {
+        "hit_pitch_kick": 0.0,
+        "hit_roll_kick": 0.0,
+        "hit_fov_punch": 0.0,
+        "swing_lean_degrees": 0.0,
+        "step_fov_surge": 0.0
+      }
+    },
+    {
+      "id": "yuanxian:immortal_spear_02_sweep",
+      "display_key": "combat.yuanxian.move.immortal_spear_02_sweep",
+      "kind": "cut",
+      "total_ticks": 17,
+      "active_ticks": [
+        5,
+        9
+      ],
+      "buffer_start_tick": 5,
+      "chain_tick": 12,
+      "damage_multiplier": 1.2,
+      "maximum_targets": 4,
+      "range": 11.0,
+      "reaction": {
+        "hitstun_ticks": 10,
+        "slide_distance": 0.45,
+        "lift": 0.0,
+        "lateral_bias": 0.5
+      },
+      "hitbox": {
+        "shape_family": "spear",
+        "horizontal_tolerance": 0.1,
+        "vertical_tolerance": 0.1,
+        "samples": [
+          {"tick": 5, "start": [0, 1.05, 0.35], "end": [8.899, 1.1, 6.466], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 5, "start": [0, 1.05, 0.35], "end": [9.801, 1.1, 4.994], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 5, "start": [0, 1.05, 0.35], "end": [10.462, 1.1, 3.399], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 6, "start": [0, 1.05, 0.35], "end": [4.21, 1.1, 10.163], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 6, "start": [0, 1.05, 0.35], "end": [5.747, 1.1, 9.379], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 6, "start": [0, 1.05, 0.35], "end": [7.144, 1.1, 8.364], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 7, "start": [0, 1.05, 0.35], "end": [-1.721, 1.1, 10.865], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 7, "start": [0, 1.05, 0.35], "end": [0.0, 1.1, 11.0], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 7, "start": [0, 1.05, 0.35], "end": [1.721, 1.1, 10.865], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 8, "start": [0, 1.05, 0.35], "end": [-7.144, 1.1, 8.364], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 8, "start": [0, 1.05, 0.35], "end": [-5.747, 1.1, 9.379], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 8, "start": [0, 1.05, 0.35], "end": [-4.21, 1.1, 10.163], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 9, "start": [0, 1.05, 0.35], "end": [-10.462, 1.1, 3.399], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 9, "start": [0, 1.05, 0.35], "end": [-9.801, 1.1, 4.994], "horizontal_radius": 0.55, "vertical_radius": 0.55},
+          {"tick": 9, "start": [0, 1.05, 0.35], "end": [-8.899, 1.1, 6.466], "horizontal_radius": 0.55, "vertical_radius": 0.55}
+        ]
+      },
+      "feedback": {
+        "swing_sound": "yuanxian:combat.sword.cut",
+        "swing_pitch": 1.0,
+        "hit_sound": "yuanxian:combat.sword.hit",
+        "heavy_hit": false,
+        "hit_stop_ticks": 2.0,
+        "camera_trauma": 0.3,
+        "cut_roll_degrees": 0.0
+      },
+      "camera": {
+        "hit_pitch_kick": 0.0,
+        "hit_roll_kick": 0.6,
+        "hit_fov_punch": 0.0,
+        "swing_lean_degrees": 0.4,
+        "step_fov_surge": 0.0
+      }
+    },
+    {
+      "id": "yuanxian:immortal_spear_03_fall",
+      "display_key": "combat.yuanxian.move.immortal_spear_03_fall",
+      "kind": "cut",
+      "total_ticks": 23,
+      "active_ticks": [
+        7,
+        13
+      ],
+      "buffer_start_tick": 7,
+      "chain_tick": 23,
+      "damage_multiplier": 1.45,
+      "maximum_targets": 4,
+      "range": 15.0,
+      "reaction": {
+        "hitstun_ticks": 15,
+        "slide_distance": 0.45,
+        "lift": 0.0,
+        "lateral_bias": 0.0
+      },
+      "hitbox": {
+        "shape_family": "spear",
+        "horizontal_tolerance": 0.1,
+        "vertical_tolerance": 0.1,
+        "samples": [
+          {"tick": 7, "start": [-1.1, 4.6, 10.0], "end": [-1.1, 0.65, 13.2], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 7, "start": [0, 4.6, 10.0], "end": [0, 0.65, 13.2], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 7, "start": [1.1, 4.6, 10.0], "end": [1.1, 0.65, 13.2], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 8, "start": [-1.1, 4.183, 10.3], "end": [-1.1, 0.65, 13.5], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 8, "start": [0, 4.183, 10.3], "end": [0, 0.65, 13.5], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 8, "start": [1.1, 4.183, 10.3], "end": [1.1, 0.65, 13.5], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 9, "start": [-1.1, 3.767, 10.6], "end": [-1.1, 0.65, 13.8], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 9, "start": [0, 3.767, 10.6], "end": [0, 0.65, 13.8], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 9, "start": [1.1, 3.767, 10.6], "end": [1.1, 0.65, 13.8], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 10, "start": [-1.1, 3.35, 10.9], "end": [-1.1, 0.65, 14.1], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 10, "start": [0, 3.35, 10.9], "end": [0, 0.65, 14.1], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 10, "start": [1.1, 3.35, 10.9], "end": [1.1, 0.65, 14.1], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 11, "start": [-1.1, 2.933, 11.2], "end": [-1.1, 0.65, 14.4], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 11, "start": [0, 2.933, 11.2], "end": [0, 0.65, 14.4], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 11, "start": [1.1, 2.933, 11.2], "end": [1.1, 0.65, 14.4], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 12, "start": [-1.1, 2.517, 11.5], "end": [-1.1, 0.65, 14.7], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 12, "start": [0, 2.517, 11.5], "end": [0, 0.65, 14.7], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 12, "start": [1.1, 2.517, 11.5], "end": [1.1, 0.65, 14.7], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 13, "start": [-1.1, 2.1, 11.8], "end": [-1.1, 0.65, 15.0], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 13, "start": [0, 2.1, 11.8], "end": [0, 0.65, 15.0], "horizontal_radius": 0.6, "vertical_radius": 0.7},
+          {"tick": 13, "start": [1.1, 2.1, 11.8], "end": [1.1, 0.65, 15.0], "horizontal_radius": 0.6, "vertical_radius": 0.7}
+        ]
+      },
+      "feedback": {
+        "swing_sound": "yuanxian:combat.sword.cut",
+        "swing_pitch": 0.85,
+        "hit_sound": "yuanxian:combat.sword.hit_heavy",
+        "heavy_layer_sound": "yuanxian:combat.sword.impact_heavy",
+        "heavy_hit": true,
+        "hit_stop_ticks": 3.5,
+        "camera_trauma": 0.55,
+        "cut_roll_degrees": 60.0
+      },
+      "camera": {
+        "hit_pitch_kick": -1.0,
+        "hit_roll_kick": 0.3,
+        "hit_fov_punch": 0.0,
+        "swing_lean_degrees": 0.3,
+        "step_fov_surge": 0.0
+      },
+      "step": {
+        "tick": 5,
+        "maximum_distance": 1.25,
+        "support_depth": 1
+      }
+    }
+  ]
+}

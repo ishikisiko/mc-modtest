@@ -27,7 +27,8 @@ public final class NpcHeldWeapon {
     public static void render(NpcEntity npc, NpcModel<?> body, PoseStack poses, MultiBufferSource buffers, int light) {
         var stack = npc.getMainHandItem();
         var rig = FirstPersonSwingResources.forStack(stack).orElse(null);
-        if (rig == null || stack.isEmpty()) return;
+        if (rig == null || stack.isEmpty() || CombatWorldTrails.swordAway(npc,
+                Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false))) return;
         var context = ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
         if (rig.weapon().paired() && rig.weapon().family().filter("fist"::equals).isPresent()) {
             var model = PairedWeapons.model(stack, npc, context);

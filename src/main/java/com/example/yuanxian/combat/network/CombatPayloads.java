@@ -122,7 +122,7 @@ public final class CombatPayloads {
             SwordAttackIntentPayload payload,
             IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
-            context.enqueueWork(() -> CombatSessionManager.handleAttackIntent(player));
+            context.enqueueWork(() -> CombatSessionManager.handleAttackIntent(player, payload.step()));
         }
     }
 

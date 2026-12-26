@@ -1,6 +1,8 @@
 package com.example.yuanxian.client.combat;
 
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
+import com.example.yuanxian.combat.definition.BasicCombat;
+import com.example.yuanxian.combat.runtime.BasicCombatGeometry;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.definition.WeaponDefinition;
 import com.example.yuanxian.combat.definition.HitboxSample;
@@ -10,6 +12,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +23,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -69,14 +74,20 @@ public final class CombatWorldTrails {
     }
 
     static void start(Entity attacker,AttackMoveDefinition move,float elapsedTicks,float facingYaw){start(attacker,move,elapsedTicks,facingYaw,1);}
-    static void start(Entity attacker, AttackMoveDefinition move, float elapsedTicks, float facingYaw,float speed) {
+    static void start(Entity attacker, AttackMoveDefinition move, float elapsedTicks, float facingYaw, float speed) {
+        start(attacker, move, elapsedTicks, facingYaw, speed, 0, 1);
+    }
+
+    static void start(Entity attacker, AttackMoveDefinition move, float elapsedTicks, float facingYaw,
+                      float speed, float pitch, float projection) {
         ItemStack held = attacker instanceof LivingEntity living ? living.getMainHandItem() : ItemStack.EMPTY;
         ResourceLocation heldItem = held.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(held.getItem());
         ACTIONS.put(attacker.getId(), new Action(
                 move,
                 trailWeapon(CombatStyles.bundled(), heldItem, move.id()).orElse(null),
                 ClientCombatClock.ticks()-Math.max(0.0F,elapsedTicks)/speed,
-                facingYaw,speed,
+                facingYaw, speed, pitch, projection,
+                CombatStyles.bundled().move(move.id()).map(ref -> BasicCombat.detachedSword(ref.style())).orElse(false),
                 new ArrayList<>()));
     }
 
@@ -90,20 +101,23 @@ public final class CombatWorldTrails {
         if (styleId.isEmpty()) {
             return Optional.empty();
         }
+        var style = styles.style(styleId.get()).orElseThrow();
+        var profile = BasicCombat.weapon(style);
+        var physical = profile == null ? styleId.get() : profile.base();
         if (heldItem != null && styles.weapon(heldItem)
-                .filter(weapon -> weapon.style().equals(styleId.get()))
+                .filter(weapon -> weapon.style().equals(physical))
                 .isPresent()) {
             return Optional.of(heldItem);
         }
         return styles.weapons().stream()
-                .filter(weapon -> weapon.style().equals(styleId.get()))
+                .filter(weapon -> weapon.style().equals(physical))
                 .map(WeaponDefinition::item)
                 .findFirst();
     }
 
     static void pause(int id) {
         ACTIONS.computeIfPresent(id, (key, action) -> new Action(action.move(), action.weaponItem(),
-                action.startTick() + 1, action.facingYaw(), action.speed(), action.stops()));
+                action.startTick() + 1, action.facingYaw(), action.speed(), action.pitch(), action.projection(), action.detachedSword(), action.stops()));
     }
 
     static void stop(int entityId) {
@@ -137,24 +151,68 @@ public final class CombatWorldTrails {
         // Local ticks, like the attacker's stop it pairs with: a game-clock reset is not trail time.
         double now = ClientCombatClock.now(partialTick);
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
+        List<SwordDraw> swords = new ArrayList<>();
         VertexConsumer consumer = buffers.getBuffer(CombatRenderTypes.WEAPON_TRAIL_TRANSLUCENT);
 
         ACTIONS.entrySet().removeIf(entry -> {
             Entity entity = minecraft.level.getEntity(entry.getKey());
             Action action = entry.getValue();
             AttackMoveDefinition move = action.move();
-            float tick = (float) ((now - action.startTick() - action.lostTicks(now))*action.speed());
+            float tick = action.tick(now);
             if (entity == null || tick >= move.totalTicks()) {
                 return true;
             }
             boolean firstPersonSelf = entity == minecraft.player && !camera.isDetached();
-            if (!firstPersonSelf) {
+            if (action.detachedSword()) {
+                if (entity instanceof LivingEntity living && swordAway(living, partialTick))
+                    swords.add(new SwordDraw(living, action, tick));
+            } else if (!firstPersonSelf) {
                 render(consumer, entity, action, move, tick, partialTick, cameraPosition,
                         trailSize(minecraft, action.weaponItem(), entity));
             }
             return false;
         });
         buffers.endBatch(CombatRenderTypes.WEAPON_TRAIL_TRANSLUCENT);
+        for (var sword : swords) renderSword(minecraft, sword, cameraPosition, partialTick, buffers);
+        if (!swords.isEmpty()) buffers.endBatch();
+    }
+
+    public static boolean swordAway(LivingEntity wielder, float partialTick) {
+        var action = ACTIONS.get(wielder.getId());
+        if (action == null || !action.detachedSword() || wielder.getMainHandItem().isEmpty()
+                || !BuiltInRegistries.ITEM.getKey(wielder.getMainHandItem().getItem()).equals(action.weaponItem())) return false;
+        float tick = action.tick(ClientCombatClock.now(partialTick));
+        return tick >= action.move().activeStartTick() - 1 && tick < action.move().totalTicks() - 2;
+    }
+
+    private record SwordDraw(LivingEntity wielder, Action action, float tick) {}
+
+    private static void renderSword(Minecraft mc, SwordDraw draw, Vec3 camera, float partialTick,
+                                    MultiBufferSource buffers) {
+        var action = draw.action();
+        var move = action.move();
+        Vec3 feet = draw.wielder().getPosition(partialTick);
+        var sample = BasicCombatGeometry.scale(blade(move.hitbox().samples(), draw.tick()), action.projection());
+        var strike = CombatGeometry.transform(sample, feet, action.facingYaw(), action.pitch());
+        var hand = feet.add(0, 1.22, 0);
+        double outbound = Math.clamp(draw.tick() - move.activeStartTick() + 1, 0, 1);
+        double returning = Math.clamp((move.totalTicks() - 2 - draw.tick())
+                / Math.max(1.0, move.totalTicks() - 2 - move.activeEndTick()), 0, 1);
+        Vec3 destination = hand.lerp(strike.end(), outbound * returning);
+        var block = draw.wielder().level().clip(new net.minecraft.world.level.ClipContext(hand, destination,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                draw.wielder()));
+        if (block.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK)
+            destination = hand.lerp(block.getLocation(), .92);
+        Vec3 aim = strike.end().subtract(strike.start()).normalize();
+        if (aim.lengthSqr() == 0) return;
+        var poses = new PoseStack();
+        poses.translate(destination.x - camera.x, destination.y - camera.y, destination.z - camera.z);
+        poses.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), aim.toVector3f()));
+        poses.scale(.84f, .84f, .84f);
+        mc.getItemRenderer().renderStatic(draw.wielder().getMainHandItem(), ItemDisplayContext.NONE,
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, poses, buffers, draw.wielder().level(),
+                draw.wielder().getId());
     }
 
     private static void render(
@@ -403,7 +461,12 @@ public final class CombatWorldTrails {
             double startTick,
             float facingYaw,
             float speed,
+            float pitch,
+            float projection,
+            boolean detachedSword,
             List<double[]> stops) {
+        float tick(double now) { return (float) ((now - startTick - lostTicks(now)) * speed); }
+
         /** Trail time lost to hit-stops so far, so the ribbon holds still during each stop. */
         double lostTicks(double now) {
             double lost = 0.0;

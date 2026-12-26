@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.example.yuanxian.combat.CombatMode;
 import com.example.yuanxian.combat.DodgeDirection;
+import com.example.yuanxian.combat.definition.FinisherStep;
 import com.example.yuanxian.combat.session.CombatStopReason;
 import com.example.yuanxian.network.ModPayloads;
 import io.netty.buffer.Unpooled;
@@ -24,7 +25,7 @@ class CombatPayloadTest {
     @Test
     void c2sIntentsCarryNoAuthorityFieldsOrBytes() {
         assertEquals(0, CombatModeTogglePayload.class.getRecordComponents().length);
-        assertEquals(0, SwordAttackIntentPayload.class.getRecordComponents().length);
+        assertEquals(1, SwordAttackIntentPayload.class.getRecordComponents().length);
         assertEquals(0, CombatChargeIntentPayload.class.getRecordComponents().length);
         assertEquals(0, CombatReleaseIntentPayload.class.getRecordComponents().length);
         assertEquals(0, CombatCancelChargeIntentPayload.class.getRecordComponents().length);
@@ -32,11 +33,18 @@ class CombatPayloadTest {
         RegistryFriendlyByteBuf buffer = buffer();
         try {
             CombatModeTogglePayload.STREAM_CODEC.encode(buffer, CombatModeTogglePayload.INSTANCE);
-            SwordAttackIntentPayload.STREAM_CODEC.encode(buffer, SwordAttackIntentPayload.INSTANCE);
             CombatChargeIntentPayload.STREAM_CODEC.encode(buffer, CombatChargeIntentPayload.INSTANCE);
             CombatReleaseIntentPayload.STREAM_CODEC.encode(buffer, CombatReleaseIntentPayload.INSTANCE);
             CombatCancelChargeIntentPayload.STREAM_CODEC.encode(buffer, CombatCancelChargeIntentPayload.INSTANCE);
             assertEquals(0, buffer.readableBytes());
+            for (FinisherStep step : FinisherStep.values()) {
+                var intent = new SwordAttackIntentPayload(step);
+                SwordAttackIntentPayload.STREAM_CODEC.encode(buffer, intent);
+                assertEquals(1, buffer.readableBytes());
+                assertEquals(intent, SwordAttackIntentPayload.STREAM_CODEC.decode(buffer));
+            }
+            buffer.writeByte(3);
+            assertThrows(IllegalArgumentException.class, () -> SwordAttackIntentPayload.STREAM_CODEC.decode(buffer));
         } finally {
             buffer.release();
         }
@@ -64,7 +72,7 @@ class CombatPayloadTest {
                                 "yuanxian", "basic_sword_03_rising_cut"),
                         1_234,
                         8,
-                        -37.5F,1.15F),
+                        -37.5F, 1.15F, 18.0F, 0.72F, true),
                 CombatAttackStartPayload.STREAM_CODEC);
         assertRoundTrip(
                 new CombatAttackStopPayload(42, 8, CombatStopReason.WEAPON_CHANGED),
@@ -111,7 +119,7 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        assertEquals("129", ModPayloads.PROTOCOL_VERSION);
+        assertEquals("130", ModPayloads.PROTOCOL_VERSION);
         assertRoundTrip(new DamageNumber(7, new Vec3(2, 70, -4), 12.5F, true, true, false), DamageNumber.STREAM_CODEC);
         assertThrows(IllegalArgumentException.class, () -> new DamageNumber(7, Vec3.ZERO, Float.NaN, false, false, false));
     }

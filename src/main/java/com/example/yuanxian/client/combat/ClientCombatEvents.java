@@ -19,6 +19,8 @@ import com.example.yuanxian.combat.network.CombatModeSnapshotPayload;
 import com.example.yuanxian.combat.network.CombatModeSnapshotReceiver;
 import com.example.yuanxian.combat.network.CombatModeTogglePayload;
 import com.example.yuanxian.combat.network.SwordAttackIntentPayload;
+import com.example.yuanxian.combat.definition.BasicCombat;
+import com.example.yuanxian.combat.definition.FinisherStep;
 import com.example.yuanxian.combat.session.CombatStopReason;
 import com.example.yuanxian.client.cultivation.ClientCultivationState;
 import net.minecraft.client.Minecraft;
@@ -126,7 +128,7 @@ public final class ClientCombatEvents {
             return;
         }
 
-        Optional<CombatStyleDefinition> heldStyle = CombatStyles.bundled().styleFor(player.getMainHandItem());
+        Optional<CombatStyleDefinition> heldStyle = basicStyle(player);
         boolean shouldReady = !com.example.yuanxian.client.cultivation.motion.ClientMeditationMotion.displaying(player) && ClientCombatState.mode() == CombatMode.CULTIVATION
                 && heldStyle.isPresent()
                 && player.isAlive()
@@ -192,10 +194,23 @@ public final class ClientCombatEvents {
         event.setSwingHand(false);
     }
 
-    /** Click and hold share the same empty intent. A tool or an untrained hand stays vanilla. */
+    private static Optional<CombatStyleDefinition> basicStyle(LocalPlayer player) {
+        var tier = BasicCombat.tier(ClientCultivationState.latest().orElse(null), ClientSkillBindings.basicForm());
+        return BasicCombat.style(player.getMainHandItem(), tier);
+    }
+
+    private static SwordAttackIntentPayload attackIntent() {
+        var options = Minecraft.getInstance().options;
+        boolean forward = options.keyUp.isDown();
+        boolean backward = options.keyDown.isDown();
+        return new SwordAttackIntentPayload(forward == backward ? FinisherStep.NONE
+                : forward ? FinisherStep.FORWARD : FinisherStep.RETREAT);
+    }
+
+    /** A tool or an untrained hand stays vanilla. */
     private static boolean attack(LocalPlayer player, long tick) {
         if (ClientDefense.blocksAttack(player) || ClientDefense.phased(player)) return true;
-        var style = CombatStyles.bundled().styleFor(player.getMainHandItem());
+        var style = basicStyle(player);
         if (style.isPresent()) {
             if (ClientAdvancedArts.canStartBoundSkill()) attack(player,style.get(),tick);
             return true;
@@ -205,7 +220,7 @@ public final class ClientCombatEvents {
         if (lastAttackIntentTick != Long.MIN_VALUE && tick - lastAttackIntentTick < CLIENT_INTENT_INTERVAL_TICKS
                 || ClientCombatState.localDodgeProtects(tick) || ClientCombatState.predictionPending()) return true;
         lastAttackIntentTick = tick;
-        PacketDistributor.sendToServer(SwordAttackIntentPayload.INSTANCE);
+        PacketDistributor.sendToServer(attackIntent());
         return true;
     }
 
@@ -223,13 +238,13 @@ public final class ClientCombatEvents {
         boolean chaining = ClientCombatState.localActionActive();
         if (chaining && (!style.equals(ClientCombatState.localStyle()) || !ClientCombatState.bufferClick(tick, style))) return;
         lastAttackIntentTick = tick;
-        PacketDistributor.sendToServer(SwordAttackIntentPayload.INSTANCE);
+        PacketDistributor.sendToServer(attackIntent());
         if (chaining || ClientCultivationState.meditation().map(s -> s.state().active()).orElse(false)) return;
         player.swing(InteractionHand.MAIN_HAND, false);
-        player.setSprinting(false);
         int predictedIndex = ClientCombatState.preparePrediction(tick, style);
         AttackMoveDefinition move = style.move(predictedIndex);
-        CombatAnimationController.play(player,move.animation().animationId(),0.0F,(float)Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(player.getMainHandItem()),0.5,2));
+        CombatAnimationController.play(player, move.animation().animationId(), 0.0F,
+                (float) Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(player.getMainHandItem()), 0.5, 2), true);
         CombatWorldTrails.start(player,move,0.0F,player.getYRot(),(float)Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(player.getMainHandItem()),0.5,2));
         ClientCombatState.beginPrediction(tick);
         ClientCombatState.trackLocalAction(style,predictedIndex,tick,-1L,(float)Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(player.getMainHandItem()),0.5,2));
@@ -245,7 +260,7 @@ public final class ClientCombatEvents {
         CombatStyleDefinition style = ClientCombatState.localStyle();
         if (ClientCombatState.mode() != CombatMode.CULTIVATION
                 || style == null
-                || !CombatStyles.bundled().styleFor(player.getMainHandItem()).filter(style::equals).isPresent()
+                || basicStyle(player).filter(style::equals).isEmpty()
                 || !player.isAlive()) {
             return;
         }
@@ -254,9 +269,9 @@ public final class ClientCombatEvents {
             return;
         }
         player.swing(InteractionHand.MAIN_HAND, false);
-        player.setSprinting(false);
         AttackMoveDefinition move = style.move(nextIndex);
-        CombatAnimationController.play(player,move.animation().animationId(),0.0F,(float)Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(player.getMainHandItem()),0.5,2));
+        CombatAnimationController.play(player, move.animation().animationId(), 0.0F,
+                (float) Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(player.getMainHandItem()), 0.5, 2), true);
         CombatWorldTrails.start(player,move,0.0F,player.getYRot(),(float)Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(player.getMainHandItem()),0.5,2));
         ClientCombatState.beginChainPrediction(tick, nextIndex);
     }
@@ -272,7 +287,7 @@ public final class ClientCombatEvents {
             CombatCameraFx.swingLean(move.camera().swingLeanDegrees());
         }
         move.step()
-                .filter(step -> move.camera().stepFovSurge() > 0.0F)
+                .filter(step -> ClientCombatState.externalAction() && move.camera().stepFovSurge() > 0.0F)
                 .filter(step -> ClientCombatState.reachCue(tick, step.actionTick()))
                 .ifPresent(step -> CombatCameraFx.stepSurge(move.camera().stepFovSurge()));
         ClientCombatState.markCuesThrough(tick);
@@ -348,14 +363,15 @@ public final class ClientCombatEvents {
         // The server's start enters the local clock here, once.
         long elapsed = ClientCombatClock.elapsedSinceServer(payload.serverStartTick());
         float animationElapsed = elapsed*payload.speed() + ClientSwordQi.releaseAnimationOffset(payload.attackerEntityId(), payload.revision());
-        CombatAnimationController.play(player,payload.moveId(),animationElapsed,payload.speed());
+        CombatAnimationController.play(player, payload.moveId(), animationElapsed, payload.speed(), payload.freeMovement());
         if(!ClientAdvancedArts.elementalAction(player.getId(),payload.revision())
                 && com.example.yuanxian.combat.art.RealmArtTimeline.find(payload.moveId()).isEmpty())
-            CombatWorldTrails.start(player,started.get().move(),animationElapsed,payload.facingYaw(),payload.speed());
+            CombatWorldTrails.start(player, started.get().move(), animationElapsed, payload.facingYaw(), payload.speed(),
+                    payload.pitch(), payload.projection());
         if (player == minecraft.player) {
             if (!localPredictionPending) {
                 player.swing(InteractionHand.MAIN_HAND, false);
-                player.setSprinting(false);
+                if (!payload.freeMovement()) player.setSprinting(false);
             }
             ClientCombatState.trackLocalAction(style,moveIndex,ClientCombatClock.localTickAgo(elapsed),payload.revision(),payload.speed());
             var skillMove = ClientSwordQi.releasedMove(player.getId(), payload.revision())

@@ -1,0 +1,17 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.yuqi_tongxuan",
+  "category": "active",
+  "grade": 4,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:nascent_soul"
+  },
+  "lineage": {
+    "previous": "yuanxian:yuqi_xingbing"
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  }
+}

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.yuanxian.combat.definition.CombatTestData;
+import com.example.yuanxian.combat.definition.FinisherStep;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -100,6 +101,22 @@ class CombatSessionTest {
                         transition.start().orElseThrow().move().id());
             }
         }
+    }
+
+    @Test
+    void bufferedDirectionBelongsToTheNextMoveAndOnlyTheFinisherUsesIt() {
+        long tick = 0;
+        var current = session.acceptIntent(tick, WEAPON, WORLD, 0, FinisherStep.FORWARD).start().orElseThrow();
+        assertEquals(FinisherStep.NONE, session.finisherStep());
+        for (int i = 0; i < 4; i++) {
+            assertEquals(CombatSession.IntentDecision.BUFFERED, session.acceptIntent(
+                    tick + current.move().bufferStartTick(), WEAPON, WORLD, 0, FinisherStep.RETREAT).decision());
+            tick += current.move().chainTick();
+            current = session.tick(tick).start().orElseThrow();
+        }
+        assertEquals(FinisherStep.RETREAT, session.finisherStep());
+        session.interrupt(CombatStopReason.DISALLOWED);
+        assertEquals(FinisherStep.NONE, session.finisherStep());
     }
 
     @Test

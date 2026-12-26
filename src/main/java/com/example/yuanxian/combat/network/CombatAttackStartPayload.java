@@ -2,7 +2,6 @@ package com.example.yuanxian.combat.network;
 
 import com.example.yuanxian.YuanxianMod;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -15,23 +14,28 @@ public record CombatAttackStartPayload(
         long serverStartTick,
         long revision,
         float facingYaw,
-        float speed) implements CustomPacketPayload {
+        float speed, float pitch, float projection, boolean freeMovement) implements CustomPacketPayload {
     public static final Type<CombatAttackStartPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID, "combat_attack_start"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CombatAttackStartPayload> STREAM_CODEC =
-            StreamCodec.composite(
-                    ByteBufCodecs.VAR_INT,
-                    CombatAttackStartPayload::attackerEntityId,
-                    ResourceLocation.STREAM_CODEC,
-                    CombatAttackStartPayload::moveId,
-                    ByteBufCodecs.VAR_LONG,
-                    CombatAttackStartPayload::serverStartTick,
-                    ByteBufCodecs.VAR_LONG,
-                    CombatAttackStartPayload::revision,
-                    ByteBufCodecs.FLOAT,
-                    CombatAttackStartPayload::facingYaw,
-                    ByteBufCodecs.FLOAT,CombatAttackStartPayload::speed,
-                    CombatAttackStartPayload::new);
+            StreamCodec.of((buffer, payload) -> {
+                buffer.writeVarInt(payload.attackerEntityId());
+                buffer.writeResourceLocation(payload.moveId());
+                buffer.writeVarLong(payload.serverStartTick());
+                buffer.writeVarLong(payload.revision());
+                buffer.writeFloat(payload.facingYaw());
+                buffer.writeFloat(payload.speed());
+                buffer.writeFloat(payload.pitch());
+                buffer.writeFloat(payload.projection());
+                buffer.writeBoolean(payload.freeMovement());
+            }, buffer -> new CombatAttackStartPayload(buffer.readVarInt(), buffer.readResourceLocation(),
+                    buffer.readVarLong(), buffer.readVarLong(), buffer.readFloat(), buffer.readFloat(),
+                    buffer.readFloat(), buffer.readFloat(), buffer.readBoolean()));
+
+    public CombatAttackStartPayload(int attackerEntityId, ResourceLocation moveId, long serverStartTick,
+                                    long revision, float facingYaw, float speed) {
+        this(attackerEntityId, moveId, serverStartTick, revision, facingYaw, speed, 0, 1, false);
+    }
 
     public CombatAttackStartPayload {
         Objects.requireNonNull(moveId, "moveId");
@@ -39,6 +43,8 @@ public record CombatAttackStartPayload(
             throw new IllegalArgumentException("Attack start fields must be non-negative with positive revision");
         }
         if(!Float.isFinite(speed)||speed<0.5f||speed>2f)throw new IllegalArgumentException("Invalid attack playback speed");
+        if (!Float.isFinite(pitch) || Math.abs(pitch) > 45 || !Float.isFinite(projection)
+                || projection < 0.25f || projection > 1.25f) throw new IllegalArgumentException("Invalid attack geometry");
         if (!Float.isFinite(facingYaw)) {
             throw new IllegalArgumentException("Attack facing yaw must be finite");
         }

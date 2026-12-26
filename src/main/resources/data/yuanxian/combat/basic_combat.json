@@ -1,0 +1,59 @@
+{
+  "manuals": ["yuanxian:yuqi_xingbing", "yuanxian:yuqi_tongxuan"],
+  "movement": {
+    "light": 0.82,
+    "immortal": 0.89,
+    "hand": 0.88,
+    "finisher": 0.58,
+    "finisher_windup_ticks": 2
+  },
+  "weapons": {
+    "yuanxian:basic_sword": {
+      "immortal_style": "yuanxian:immortal_sword",
+      "projection_ranges": [6.0, 6.5, 7.0, 7.5, 9.0],
+      "projection_damage": [0.65, 0.65, 0.70, 0.75, 0.80],
+      "retreat": [0.95, 3.3, 60, 0.84],
+      "immortal_retreat_range": 8.5,
+      "transformation_range_multiplier": 1.12
+    },
+    "yuanxian:basic_spear": {
+      "immortal_style": "yuanxian:immortal_spear",
+      "projection_ranges": [8.0, 7.5, 8.5, 8.5, 10.5],
+      "projection_damage": [0.65, 0.65, 0.70, 0.75, 0.80],
+      "retreat": [1.05, 4.6, 8, 0.88],
+      "immortal_retreat_range": 8.5,
+      "transformation_range_multiplier": 1.10
+    },
+    "yuanxian:basic_fist": {
+      "immortal_style": "yuanxian:immortal_fist",
+      "projection_ranges": [4.5, 4.8, 5.0, 5.5, 6.5],
+      "projection_damage": [0.60, 0.60, 0.65, 0.75, 0.80],
+      "retreat": [0.85, 2.8, 48, 0.90],
+      "immortal_retreat_range": 7.5,
+      "transformation_range_multiplier": 1.14
+    }
+  },
+  "hand": {
+    "golden_damage_multiplier": 1.10,
+    "immortal_damage_multiplier": 1.20,
+    "transformation_radius_multiplier": 1.12,
+    "transformation_radius_bonus": 0.35,
+    "retreat_distance": 0.85,
+    "forward_distance": 0.70,
+    "minimum_recovery_ticks": 4,
+    "golden": {
+      "metal": [{"rays": 2}, {"rays": 3}, {"rays": 3, "maximum_targets": 5}],
+      "wood": [{"shape": "impact", "radius": 1.4, "maximum_targets": 2}, {}, {"radius": 4.0, "maximum_targets": 5}],
+      "water": [{"shape": "impact", "radius": 1.3, "maximum_targets": 2}, {}, {"radius": 3.5, "maximum_targets": 4}],
+      "fire": [{"shape": "impact", "radius": 1.3, "maximum_targets": 2}, {}, {"radius": 3.5, "maximum_targets": 5}],
+      "earth": [{"shape": "impact", "radius": 1.7, "maximum_targets": 2}, {}, {"radius": 4.0, "maximum_targets": 5}]
+    },
+    "immortal": {
+      "metal": [{"rays": 3, "maximum_targets": 3}, {"rays": 3}, {"shape": "burst", "rays": 1, "radius": 3.6, "maximum_targets": 6}],
+      "wood": [{"shape": "impact", "radius": 1.8, "maximum_targets": 3}, {"shape": "burst", "radius": 2.4, "maximum_targets": 4}, {"radius": 4.5, "maximum_targets": 6}],
+      "water": [{"shape": "impact", "radius": 1.7, "maximum_targets": 3}, {"shape": "burst", "radius": 2.3, "maximum_targets": 4}, {"shape": "burst", "radius": 4.0, "maximum_targets": 5}],
+      "fire": [{"shape": "impact", "radius": 1.8, "maximum_targets": 3}, {"shape": "burst", "radius": 2.3, "maximum_targets": 4}, {"shape": "impact", "radius": 4.0, "maximum_targets": 6}],
+      "earth": [{"shape": "impact", "radius": 2.0, "maximum_targets": 3}, {"shape": "burst", "radius": 2.5, "maximum_targets": 4}, {"shape": "burst", "radius": 4.5, "maximum_targets": 6}]
+    }
+  }
+}

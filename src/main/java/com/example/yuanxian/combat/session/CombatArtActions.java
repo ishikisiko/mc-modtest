@@ -73,6 +73,8 @@ public final class CombatArtActions {
         ElementalTravel travel;
         ElementalCombos.Step hand;
         boolean handBuffered;
+        FinisherStep handStep = FinisherStep.NONE;
+        FinisherStep nextHandStep = FinisherStep.NONE;
         GoldenCoreActions.Cast goldenCast;
         EarlyRealmActions.Cast earlyCast;
         AscendantArts.Cast ascendantCast;
@@ -83,7 +85,7 @@ public final class CombatArtActions {
         Entry(LivingEntity player, ArtDefinition art, CombatSession session, long spiritSpent, ElementalCombos.Step hand) {
             this.hand = hand;
             this.heartContact = hand == null ? new CombatSession.HeartContact(art.id(), spiritSpent)
-                    : CombatSession.HeartContact.hand(PoiseRules.get().hand(art.id(), hand.number()));
+                    : CombatSession.HeartContact.hand(PoiseRules.get().hand(art.id(), hand.poiseStep()));
             this.art=art;this.held=player.getMainHandItem();this.slot=CombatCaster.slot(player);
             this.dimension=player.level().dimension().location();this.session=session;
             this.paidArt=spiritSpent>0;
@@ -140,21 +142,26 @@ public final class CombatArtActions {
     }
 
     /** Buffer at most one more actual left click. A forged key slot can never enter this path. */
-    static boolean bufferHand(ServerPlayer player) {
+    static boolean bufferHand(ServerPlayer player, FinisherStep step) {
         var e = ENTRIES.get(player.getUUID());
         if (e == null || e.hand == null || e.handBuffered || !e.session.hasActiveAction()) return false;
         if (e.session.actionEndTick() - player.serverLevel().getGameTime() > ElementalCombos.bufferTicks()
                 || !valid(player)) return false;
         e.handBuffered = true;
+        e.nextHandStep = step;
         return true;
     }
 
-    static Optional<CombatSession.StartEvent> startHand(LivingEntity player, CombatSession session, ArtDefinition art) {
+    static Optional<CombatSession.StartEvent> startHand(LivingEntity player, CombatSession session, ArtDefinition art,
+                                                               FinisherStep direction) {
         if (!selectedHand(player,art) || !authorized(player,art) || !CombatCaster.inventoryFree(player)
                 || CombatReactionService.isStaggered(player) || CombatDodgeService.isDodging(player)) return Optional.empty();
         int number = session.handStep(art.id(),player.getMainHandItem(),CombatCaster.slot(player),clock(player));
-        var step = ElementalCombos.step(art.id(),player.getMainHandItem(),number).orElseThrow();
+        var tier = BasicCombat.tier(player);
+        var step = ElementalCombos.step(art.id(), player.getMainHandItem(), number, tier)
+                .or(() -> ElementalCombos.step(art.id(), player.getMainHandItem(), 1, tier)).orElseThrow();
         var e = new Entry(player,art,session,0,step);
+        e.handStep = direction;
         e.releaseAim = player.getLookAngle();
         e.elementalCast = ElementalActions.beginHand(player,session,step,e.growth);
         e.lockAnchor = e.elementalCast.anchor;
@@ -543,6 +550,22 @@ public final class CombatArtActions {
         return entry != null && entry.hand != null;
     }
 
+    static boolean handFinisher(LivingEntity player) {
+        var e = ENTRIES.get(player.getUUID());
+        return e != null && e.hand != null && e.hand.spell().gainsCharge();
+    }
+
+    static void handFootwork(LivingEntity caster, CombatSession session, int frame) {
+        var e = ENTRIES.get(caster.getUUID());
+        if (e == null || e.hand == null) return;
+        if (frame == e.hand.spell().windup()) e.elementalCast.resume(caster);
+        if (!e.hand.spell().gainsCharge() || e.handStep == FinisherStep.NONE
+                || frame != e.hand.spell().windup() - 1) return;
+        boolean retreat = e.handStep == FinisherStep.RETREAT;
+        double distance = BasicCombat.hand(retreat ? "retreat_distance" : "forward_distance", 0.1, 1.6);
+        CombatStepService.basicFinisher(caster, new StepDefinition(frame, distance, 1), session.facingYaw(), retreat);
+    }
+
     static void finishHand(LivingEntity player) {
         Entry e = ENTRIES.get(player.getUUID());
         stop(player, "COMPLETED");
@@ -556,7 +579,7 @@ public final class CombatArtActions {
         Entry e=ENTRIES.get(player.getUUID());if(e==null)return Optional.empty();
         if (e.hand != null) {
             finishHand(player);
-            return e.handBuffered ? startHand(player,e.session,e.art) : Optional.empty();
+            return e.handBuffered ? startHand(player,e.session,e.art,e.nextHandStep) : Optional.empty();
         }
         if (e.phase+1>=e.art.phases().size()) { stop(player,"COMPLETED");return Optional.empty(); }
         e.phase++;e.guardedSource=null;
@@ -698,7 +721,7 @@ public final class CombatArtActions {
                 .orElse(aimedWeapon ? e.releaseYaw : e.session.facingYaw());
         float pitch = aimedWeapon && e.art.elemental().isEmpty() ? e.releasePitch : 0;
         // Elemental books have exactly one normal phase (0). Positive numbers describe a hand step.
-        int phase = e.hand == null ? e.phase : e.hand.number();
+        int phase = e.hand == null ? e.phase : e.hand.phase();
         int remaining = e.hand == null ? COOLDOWNS.remaining(player.getUUID(),e.art.id().toString(),clock(player)) : 0;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,new CombatArtStatePayload(player.getId(),e.art.id(),
                 kind,phase,age,e.session.revision(),CombatCaster.level(player).getGameTime(),origin,yaw,

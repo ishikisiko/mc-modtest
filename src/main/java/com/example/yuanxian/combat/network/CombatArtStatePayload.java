@@ -32,7 +32,7 @@ public record CombatArtStatePayload(int entityId, ResourceLocation artId, int ki
     public CombatArtStatePayload {
         java.util.Objects.requireNonNull(artId,"artId");
         java.util.Objects.requireNonNull(origin,"origin");
-        if (entityId<0 || revision<0 || kind<START || kind>PHASE_FRAME || phase<0 || phase>5 || age<0 || age>1200
+        if (entityId<0 || revision<0 || kind<START || kind>PHASE_FRAME || phase<0 || phase>com.example.yuanxian.combat.elemental.ElementalCombos.MAX_PHASE || age<0 || age>1200
                 || masteryStage < 0 || masteryStage > 4 || refinementSteps < 0 || refinementSteps > 4
                 || cooldown<0 || cooldown>1200 || !Float.isFinite(yaw) || !Float.isFinite(pitch) || Math.abs(pitch) > 90
                 || !Double.isFinite(origin.x) || !Double.isFinite(origin.y) || !Double.isFinite(origin.z))

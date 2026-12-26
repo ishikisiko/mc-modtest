@@ -24,15 +24,18 @@ public final class NpcCombatPresentation {
             int elapsed = state.getInt("elapsed");
             boolean frozen = state.getBoolean("frozen");
             long transit = frozen ? 0 : ClientCombatClock.elapsedSinceServer(state.getLong("stamp"));
-            clock = new Clock(state.copy(), ClientCombatClock.ticks() - elapsed - transit, frozen ? elapsed : -1);
+            float speed = state.contains("speed") ? state.getFloat("speed") : 1;
+            clock = new Clock(state.copy(), ClientCombatClock.ticks() - elapsed / speed - transit, frozen ? elapsed : -1);
             CLOCKS.put(npc, clock);
             var id = ResourceLocation.tryParse(state.getString("move"));
             CombatWorldTrails.stop(npc.getId());
             if (!frozen && id != null && com.example.yuanxian.combat.art.RealmArtTimeline.find(id).isEmpty()) CombatStyles.bundled().move(id).ifPresent(ref ->
-                    CombatWorldTrails.start(npc, ref.move(), elapsed + transit, state.getFloat("yaw")));
+                    CombatWorldTrails.start(npc, ref.move(), elapsed + transit * speed, state.getFloat("yaw"), speed,
+                            state.getFloat("pitch"), state.contains("projection") ? state.getFloat("projection") : 1));
         }
         float tick = clock.frozenTick() >= 0 ? clock.frozenTick()
-                : (float) Math.max(0, ClientCombatClock.now(partialTick) - clock.localStart());
+                : (float) Math.max(0, ClientCombatClock.now(partialTick) - clock.localStart())
+                        * (state.contains("speed") ? state.getFloat("speed") : 1);
         var id = ResourceLocation.tryParse(state.getString("move"));
         return id == null ? null : new Pose(id.getPath(), tick, state.getFloat("yaw"));
     }

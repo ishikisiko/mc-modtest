@@ -19,14 +19,26 @@ public final class RealmArtPoses {
                        float rightLeg, float leftLeg, float twist) {}
 
     private static volatile Map<String, float[][]> curves;
+    private static volatile Map<String, float[][]> basicCurves;
 
     static void reload() {
-        curves = load();
+        curves = load("/assets/yuanxian/realm_art_poses.json");
+        basicCurves = load("/assets/yuanxian/basic_combat_poses.json");
     }
 
     public static Pose at(String id, float tick) {
         if (curves == null) reload();
-        var curve = curves.get(id);
+        return at(curves, id, tick);
+    }
+
+    static FirstPersonSwing.Pose basicGrip(String id, float tick, boolean spear, FirstPersonSwing.Pose neutral) {
+        if (basicCurves == null) reload();
+        var pose = at(basicCurves, id, tick);
+        return pose == null ? neutral : grip(pose, spear, neutral);
+    }
+
+    private static Pose at(Map<String, float[][]> source, String id, float tick) {
+        var curve = source.get(id);
         if (curve == null) return null;
         float time = Math.clamp(tick, 0, curve.length - 1);
         int index = (int) time;
@@ -39,7 +51,10 @@ public final class RealmArtPoses {
     }
 
     static FirstPersonSwing.Pose grip(RealmArtTimeline art, float tick, FirstPersonSwing.Pose neutral) {
-        var p = Objects.requireNonNull(at(art.id().getPath(), tick));
+        return grip(Objects.requireNonNull(at(art.id().getPath(), tick)), art.route().equals("spear"), neutral);
+    }
+
+    private static FirstPersonSwing.Pose grip(Pose p, boolean spear, FirstPersonSwing.Pose neutral) {
         float arm = -(p.right() + 11);
         float off = -(p.left() + 7);
         float ready = Math.clamp(arm / 117, -.25F, 1.4F);
@@ -59,13 +74,12 @@ public final class RealmArtPoses {
                 neutral.elbow() + spread * .35F - p.lean() * .32F,
                 neutral.offHandSlide(), neutral.offHandRoll() + p.leftRoll() * .32F,
                 neutral.offHandElbow() + p.leftRoll() * .3F,
-                art.route().equals("spear") ? 1.0F : neutral.offHandHold());
+                spear ? 1.0F : neutral.offHandHold());
         return pose.withOffHandRest(new Vector3f(.08F + p.leftRoll() * .008F, -.4F + off * .0095F, -1),
                 Math.clamp(.6F + off * .0023F, .48F, .92F));
     }
 
-    private static Map<String, float[][]> load() {
-        String path = "/assets/yuanxian/realm_art_poses.json";
+    private static Map<String, float[][]> load(String path) {
         try (var in = AppearanceResources.open(path);
              var reader = new InputStreamReader(Objects.requireNonNull(in, path), StandardCharsets.UTF_8)) {
             var data = JsonParser.parseReader(reader).getAsJsonObject();

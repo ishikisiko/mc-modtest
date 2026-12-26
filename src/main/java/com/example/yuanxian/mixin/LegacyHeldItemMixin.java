@@ -15,6 +15,8 @@ public abstract class LegacyHeldItemMixin {
     @Inject(method="renderArmWithItem",at=@At("HEAD"),cancellable=true)
     private void yuanxian$deployed(LivingEntity entity,ItemStack stack,ItemDisplayContext context,HumanoidArm arm,
             PoseStack poses,MultiBufferSource buffers,int light,CallbackInfo ci){
-        if(arm==entity.getMainArm()&&LegacyVisuals.deployed(entity))ci.cancel();
+        if (arm == entity.getMainArm() && (LegacyVisuals.deployed(entity)
+                || com.example.yuanxian.client.combat.CombatWorldTrails.swordAway(entity,
+                    net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)))) ci.cancel();
     }
 }

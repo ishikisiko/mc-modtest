@@ -3,6 +3,7 @@ package com.example.yuanxian.combat.runtime;
 import com.example.yuanxian.combat.*;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
+import com.example.yuanxian.combat.definition.BasicCombat;
 import com.example.yuanxian.combat.network.*;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.cultivation.CultivationService;
@@ -39,6 +40,15 @@ public final class SkillBindingService {
         LAST_EDIT.put(p.getUUID(),now);
         var id=request.technique();var old=CombatService.getPreference(p);
         if(!p.isAlive() || p.isSpectator()) {sync(p);return;}
+        if (request.slot() == SkillBindingPayload.BASIC_FORM) {
+            if (!CombatSessionManager.hudBusy(p) && BasicCombat.choices(CultivationService.getProfile(p)).contains(id)) {
+                p.setData(CombatAttachments.PREFERENCE.get(), new CombatPreference(old.combatMode(),
+                        old.skillBindings(), old.handArt(), old.dodge(), old.guard(), id));
+                CombatSessionManager.resetBasicCombo(p);
+            }
+            sync(p);
+            return;
+        }
         var kind = kind(p,id);
         if(!id.equals(SkillBindings.AUTO) && !id.equals(SkillBindings.EMPTY)
                 && kind != SkillBindingRules.Kind.ARMOR_SET && !SkillBindingRules.assignable(id,CultivationService.getProfile(p).learnedTechniques().keySet(),
@@ -61,7 +71,7 @@ public final class SkillBindingService {
         var next = hand || dodge || guard ? old.skillBindings() : request.slot() == SkillBindings.SIZE
                 ? SkillBindings.defaults() : old.skillBindings().with(request.slot(),id);
         p.setData(CombatAttachments.PREFERENCE.get(),new CombatPreference(old.combatMode(), next,
-                hand ? id : old.handArt(), dodge ? id : old.dodge(), guard ? id : old.guard()));
+                hand ? id : old.handArt(), dodge ? id : old.dodge(), guard ? id : old.guard(), old.basicForm()));
         CombatHotbarService.forget(p.getUUID());sync(p);
     }
     public static Optional<ResourceLocation> resolve(ServerPlayer p,int slot) {
@@ -89,7 +99,7 @@ public final class SkillBindingService {
     public static void sync(ServerPlayer p) {
         var preference = CombatService.getPreference(p);
         PacketDistributor.sendToPlayer(p, new SkillBindingsSnapshotPayload(p.getId(), p.level().dimension().location(),
-                preference.skillBindings(), preference.handArt(), preference.dodge(), preference.guard()));
+                preference.skillBindings(), preference.handArt(), preference.dodge(), preference.guard(), preference.basicForm()));
     }
     public static void forget(UUID id){LAST_EDIT.remove(id);}
     public static void clear(){LAST_EDIT.clear();}

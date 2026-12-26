@@ -54,20 +54,20 @@ def pose(model, player_pose, table=sword.BASIC_SWORD):
         "head": _offset(model, "head", p["head"]),
     }
     correction = sword._r4("x", -ELBOW["right"])
-    if table is sword.BASIC_SPEAR:
+    if table.two_handed:
         correction = _shaft_arm(model, out, "right", p["right_arm"])
         _shaft_arm(model, out, "left", p["left_arm"])
     for side in ("right", "left"):
-        if table is not sword.BASIC_SPEAR:
+        if not table.two_handed:
             shoulder = list(p[f"{side}_arm"])
-            if table is sword.BASIC_SWORD and side == "left":
+            if not table.worn and side == "left" and not table.projected:
                 shoulder[0] *= OFF_HAND_SHOULDER_WEIGHT
-            bend = -14.0 if table is sword.BASIC_FIST else ELBOW[side]
+            bend = -14.0 if table.worn else ELBOW[side]
             out[f"arm_{side}"] = _offset(model, f"arm_{side}", shoulder)
             out[f"forearm_{side}"] = _offset(model, f"forearm_{side}", (bend, 0, 0))
         out[f"leg_{side}"] = _offset(model, f"leg_{side}", p[f"{side}_leg"])
     # 手持兵器按掌心定位。腕骨消去前臂的弯曲，保持玩家动作里原有的武器朝向。
-    if table is not sword.BASIC_FIST:
+    if not table.worn:
         ix, iy, iz = p["right_item"]
         rig = sword.weapon_rig(table)
         display_rotation = sword._chain(*rig.display)
@@ -145,9 +145,11 @@ def _clip(model, name, keys, ticks, loop=False, notes=None, table=sword.BASIC_SW
 
 def clips(model, table=sword.BASIC_SWORD):
     moves = sword.bind(table, sword.combat_styles()[table.style_id])
-    ready = {sword.BASIC_SWORD.style_id: 'sword_ready', sword.BASIC_SPEAR.style_id: 'spear_ready',
-             sword.BASIC_FIST.style_id: 'fist_ready'}[table.style_id]
-    result = [_clip(model, ready, table.ready_idle, table.ready_idle_ticks, True, table=table)]
+    result = []
+    if not table.projected:
+        ready = {sword.BASIC_SWORD.style_id: 'sword_ready', sword.BASIC_SPEAR.style_id: 'spear_ready',
+                 sword.BASIC_FIST.style_id: 'fist_ready'}[table.style_id]
+        result.append(_clip(model, ready, table.ready_idle, table.ready_idle_ticks, True, table=table))
     for move in moves:
         result.append(_clip(model, move.move_id.split(":", 1)[1], move.keys, move.total,
                             notes={"active": (move.active_start, move.active_end), "chain": move.chain_tick}, table=table))

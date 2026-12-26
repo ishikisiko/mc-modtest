@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.241.0
+
+- 普攻前段允许正常走位，终结段可以向前突进或向后撤步。松开方向键出终结段时不会被自动推走。
+- 新增金丹《御气行兵诀》和元婴《御器通玄诀》。研读后可强化剑、枪、拳掌及五行掐诀的普攻，化神时进一步强化通玄形态。普攻仍不耗灵，H「技能」可切换形态。两门秘籍暂由管理员发放，不参与零售、拍卖和订购。网络协议更新至 130。
+
 ## 0.240.0
 
 - 新增化神后期首领晏登真和烛九阴。用刷怪蛋或命令召唤，两位各有五招。碎阶、灭灯会削弱对方，生命降到三分之一时进入第二阶段，不锁血。

@@ -89,7 +89,7 @@ public final class FirstPersonArmRenderer {
                 ? swing.map(rig -> FirstPersonWeaponAnimator.INSTANCE.currentPose(player, event.getPartialTick(), rig))
                 : FirstPersonWeaponAnimator.displayedPose(player, event.getPartialTick());
         if (swing.isEmpty() || pose.isEmpty()) return;
-        if (spellHands) event.setCanceled(true);
+        if (spellHands || CombatWorldTrails.swordAway(player, event.getPartialTick())) event.setCanceled(true);
         Vector3f lag = lag(player, event.getPartialTick(), swing.get());
         HumanoidArm arm = player.getMainArm();
         FirstPersonArmIk.Solution solution = FirstPersonArmIk.solve(

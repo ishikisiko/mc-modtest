@@ -54,6 +54,22 @@ class ElementalCombosTest {
         }
     }
 
+    @Test void everyAdvancedHandChainHasThreeStepsAndAUniqueWirePhase() {
+        var tiers = com.example.yuanxian.combat.definition.BasicCombat.Tier.values();
+        for (var book : ElementalCombos.books()) {
+            for (int tier = 1; tier < tiers.length; tier++) {
+                for (int i = 1; i <= 3; i++) {
+                    int phase = 5 * tier + i;
+                    var step = ElementalCombos.step(book, BARE, i, tiers[tier]).orElseThrow();
+                    assertEquals(tiers[tier], step.tier());
+                    assertEquals(phase, step.phase());
+                    assertEquals(i == 3, step.spell().gainsCharge());
+                    assertFalse(step.spell().consumes());
+                }
+            }
+        }
+    }
+
     @Test void finishersDoNotReapplyTheirOwnHarvest() {
         for (var book : List.of("lingzhong_shu","linghuo_shu")) {
             assertTrue(ElementalCombos.step(id(book),BARE,2).orElseThrow().spell().dot());

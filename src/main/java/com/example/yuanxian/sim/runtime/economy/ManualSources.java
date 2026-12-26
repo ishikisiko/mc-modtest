@@ -41,6 +41,10 @@ public final class ManualSources {
                 .map(City::name).collect(Collectors.joining("、"));
         var lines = new ArrayList<String>();
         definition.previous().ifPresent(previous -> lines.add("研读前要先学会《" + name(registry, previous) + "》。"));
+        if (com.example.yuanxian.combat.definition.BasicCombat.manual(id)) {
+            lines.add("目前由管理员命令发放。");
+            return List.copyOf(lines);
+        }
         if (craftable) lines.add("可以在工作台合成，配方见合成页。");
         if (SECT_PUBLIC.contains(id.getPath())) lines.add("加入任何宗门后，都能在宗门经架免费借阅。");
         var heritage = registry.registryOrThrow(ModCultivationRegistries.HERITAGES).stream()

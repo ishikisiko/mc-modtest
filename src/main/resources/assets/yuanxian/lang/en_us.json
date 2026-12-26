@@ -2985,5 +2985,18 @@
   "move.yuanxian.zhu_jiuyin_winter": "吹为冬",
   "move.yuanxian.zhu_jiuyin_summer": "呼为夏",
   "move.yuanxian.zhu_jiuyin_coil": "铜罩扣灯",
-  "hud.yuanxian.sky_boss.health": "%1$s/%2$s"
+  "hud.yuanxian.sky_boss.health": "%1$s/%2$s",
+  "cultivation.technique.yuanxian.yuqi_xingbing": "御气行兵诀",
+  "combat.yuanxian.art.yuqi_xingbing.description": "学成后，兵器普攻附带真元外放，五行掐诀提升为金丹连诀。适用于各流派，普攻不耗灵力。",
+  "cultivation.technique.yuanxian.yuqi_tongxuan": "御器通玄诀",
+  "combat.yuanxian.art.yuqi_tongxuan.description": "学成后，兵器普攻换为御剑、枪罡或法相三式，五行掐诀提升为法印。晋入化神后进一步扩大外放范围，普攻不耗灵力。",
+  "combat.yuanxian.move.immortal_sword_01_pierce": "指剑穿空",
+  "combat.yuanxian.move.immortal_sword_02_cross": "双弧掠阵",
+  "combat.yuanxian.move.immortal_sword_03_fall": "归锋落刃",
+  "combat.yuanxian.move.immortal_spear_01_pierce": "点星贯芒",
+  "combat.yuanxian.move.immortal_spear_02_sweep": "扫岳长弧",
+  "combat.yuanxian.move.immortal_spear_03_fall": "坠龙枪影",
+  "combat.yuanxian.move.immortal_fist_01_punch": "虚影冲拳",
+  "combat.yuanxian.move.immortal_fist_02_clap": "双掌合震",
+  "combat.yuanxian.move.immortal_fist_03_seal": "镇岳翻印"
 }

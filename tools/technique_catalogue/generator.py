@@ -577,11 +577,11 @@ def _listing(key: str, items: list[dict]) -> str:
     return f'{{\n  "schema": {SCHEMA},\n  "{key}": [\n{lines}\n  ]\n}}\n'
 
 
-def world_sim_techniques(s: Sources) -> str:
+def world_sim_techniques(s: Sources, excluded: set[str]) -> str:
     sim_grade = {v: k for k, v in s.rules["grades"].items()}
     return _listing("techniques", [
         {"id": t["id"], "name": t["zh"], "grade": sim_grade[t["grade"]], "element": t["element"]}
-        for t in s.techniques
+        for t in s.techniques if s.rid(t["id"]) not in excluded
     ])
 
 
@@ -655,7 +655,9 @@ def plan(root: Path = ROOT, source_dir: Path = SOURCE_DIR) -> Plan:
                 stem = path.relative_to(directory).with_suffix("").as_posix()
                 if stem not in docs and stem not in keep:
                     result.deletions.append(path.relative_to(root))
-    result.files[WORLD_SIM_REL / "techniques.json"] = world_sim_techniques(s)
+    basic_rules = root / DATAPACK_REL.parent / "combat" / "basic_combat.json"
+    scripted_manuals = set(_read_json(basic_rules)["manuals"]) if basic_rules.is_file() else set()
+    result.files[WORLD_SIM_REL / "techniques.json"] = world_sim_techniques(s, scripted_manuals)
     for row in s.techniques:
         if "manual_materials" not in row:
             continue
