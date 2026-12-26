@@ -8,8 +8,11 @@ from .shapes import SHAPES
 
 FACINGS = ("north", "east", "south", "west")
 PRINTS = {"tea": "茶", "look": "望", "creek": "溪", "deer": "鹿", "boar": "野猪", "crane": "鹤",
-          "post": "寄", "note": "笺", "ferry": "渡", "hill": "山", "spirit": "神"}
-PRINT_ROLES = {"print_" + key for key in PRINTS}
+          "post": "寄", "note": "笺", "ferry": "渡", "hill": "山", "spirit": "神",
+          "temple": "庙", "earth": "土", "land": "地", "halo": "莲华"}
+LETTERS = {"dong": "东", "huang": "荒", "ling": "灵", "yue": "岳", "bei": "北", "yuan": "原",
+           "hai": "海", "xi": "西", "mo": "漠", "nan": "南", "jiang": "疆", "jie": "界"}
+PRINT_ROLES = {"print_" + key for key in PRINTS | LETTERS}
 
 
 @dataclass(frozen=True)
@@ -29,11 +32,13 @@ class Stock:
 
 ROOF = ("lower", "upper", "eave", "wing", "ridge", "end")
 WOOD = ("beam", "post", "foot", "joint")
+RAFTERS = ("rafter_upper", "rafter_lower")
 STOCK = {
     "cedar": Stock("杉木", "cedar", "wood_trim", "dark_oak",
-                   (*WOOD, "through", "purlin", "lintel", "rail", "lattice", "panel", "deck", "bench", "brace", "bollard"), ("foot", "post")),
+                   (*WOOD, *RAFTERS, "through", "purlin", "lintel", "rail", "lattice", "panel", "deck",
+                    "bench", "brace", "bollard"), ("foot", "post")),
     "pine": Stock("松木", "tower_pine", "wood_trim", "dark_oak",
-                  (*WOOD, "purlin", "lattice", "through", "lintel", "panel", "rail", "deck")),
+                  (*WOOD, *RAFTERS, "purlin", "lattice", "through", "lintel", "panel", "rail", "deck", "idol", "head")),
     "lacquer": Stock("朱漆木", "lacquer", "lacquer_trim", "dark_oak", (*WOOD, "lattice", "lintel", "panel", "rail")),
     "plaster": Stock("灰泥", "pagoda_wall", "lacquer", "lacquer_trim", ("framed",)),
     "lotus": Stock("白石", "lotus_stone", "lotus_ash", "lotus_carve",
@@ -50,13 +55,15 @@ STOCK = {
     "amethyst": Stock("紫晶", "crystal_mid", "crystal_face", "crystal_dark",
                       ("cluster", "facet", "shoulder", "point")),
     "clay": Stock("彩塑", "faded_red", "black_wood", "brass", ("idol", "head")),
+    "carving": Stock("青石雕", "pagoda_stone", "pagoda_stone_cap", "verdigris", ("idol", "mask", "shell", "beast", "paw")),
+    "earth": Stock("夯土", "rammed", "rammed_dark", "cedar", ("deck", "slit", "arch", "band", "coping", "rock")),
     "lake_ice": Stock("湖冰", "lake_ice", "ice_edge", "deep_ice", ("rock", "cairn")),
     "black_mat": Stock("乌篷席", "black_wood", "bamboo", "cedar", ("awning", "vault")),
     "rim": Stock("包铁木轮", "oak", "black_iron", "dark_oak", ("rim_top", "rim_bottom", "rim_flat")),
     "bone": Stock("枯骨", "old_bone", "bone_shade", "dark_oak", ("rib", "skull", "beam")),
     "salt": Stock("盐晶", "salt_crystal", "salt_rose", "salt_crust", ("cluster", "rock")),
     "dressed": Stock("凿石", "dressed", "pave_light", "pave_edge",
-                     ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet", "table", "bench")),
+                     ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet", "table", "bench", "censer")),
     "slate": Stock("青板岩", "slate", "ash_sill", "dark_stone", ("coping", "rock", "cairn", "arch", "band", "slit")),
     "chalk": Stock("白垩石", "chalk", "verdigris", "light_brick",
                    ("bevel", "bevel_band", "band", "arch", "porthole", "cornice", "lantern", "stair", "rock")),
@@ -78,6 +85,7 @@ STOCK = {
     "winter_tile": Stock("冬青瓦", "winter_tile", "ink_tile_deep", "tower_pine",
                          (*ROOF, "snow_lower", "snow_upper")),
     "board": Stock("画板", "linen", "indigo", "cedar", tuple(PRINTS)),
+    "tablet": Stock("青石刻字", "dark_stone", "pagoda_stone_cap", "slate", tuple(LETTERS)),
     "lantern": Stock("铜吊灯", "brass", "bronze_pat", "black_wood", ("lamp",)),
     "logs": Stock("松木柴捆", "tower_pine", "wood_trim", "dark_oak", ("logs",)),
     "stove": Stock("炭炉", "brass", "bronze_pat", "black_wood", ("stove",)),
@@ -106,10 +114,10 @@ def pattern(material, cut):
         roles.update(face="snow", edge="snow")
         shape = SHAPES[cut.removeprefix("snow_")]
         title = "覆雪" + shape.name
-    elif material == "board":
+    elif material in ("board", "tablet"):
         roles["print"] = "print_" + cut
-        shape = SHAPES["board"]
-        title = PRINTS[cut]
+        shape = SHAPES[material]
+        title = (PRINTS if material == "board" else LETTERS)[cut]
     else:
         shape = SHAPES[cut]
         title = shape.name

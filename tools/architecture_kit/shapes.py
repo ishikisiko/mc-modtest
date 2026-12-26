@@ -40,6 +40,11 @@ def slope(levels, eave=False):
     return tuple(pieces)
 
 
+def rafters(top):
+    return tuple(box(x, max(0, top-2*i-4), 4*i, x+2, top-2*i, 4*i+4)
+                 for x in (3, 11) for i in range(4))
+
+
 def firewood():
     parts = []
     for x, y in ((2, 0), (8, 0), (5, 5)):
@@ -99,6 +104,8 @@ SHAPES = {
         box(2, 11, 3, 14, 14, 13, "edge"), box(4, 14, 0, 12, 16, 16),
     )),
     "purlin": Shape("承檩", (box(0, 11, 10, 16, 16, 16), box(0, 13, 9, 16, 15, 10, "edge"))),
+    "rafter_upper": Shape("上坡椽", rafters(16)),
+    "rafter_lower": Shape("下坡椽", rafters(8)),
     "brace": Shape("斜撑", tuple(box(2*i, 5+2*i, 6, 2*i+2, min(16, 10+2*i), 10) for i in range(6))),
     "lintel": Shape("吊枋", (
         *BEAM, box(5, 1, 5, 11, 5, 11, "edge"), box(4, 0, 4, 12, 2, 12),
@@ -269,6 +276,24 @@ SHAPES = {
         box(0, 0, 6, 16, 2, 10, "back"), box(0, 14, 6, 16, 16, 10, "back"),
         box(0, 2, 7, 16, 14, 9, "print"),
     )),
+    "tablet": Shape("阴刻字板", (
+        box(0, 0, 0, 16, 16, 5), box(0, 0, 5, 16, 16, 7, "print"),
+    )),
+    "shell": Shape("龟甲", (
+        box(0, 0, 0, 16, 5, 16, "edge"), box(0, 5, 0, 16, 10, 16),
+        box(0, 10, 1, 16, 12, 15, "back"), box(2, 12, 2, 16, 16, 14),
+    )),
+    "beast": Shape("螭首", (
+        box(3, 4, 0, 13, 12, 6), box(2, 3, 5, 14, 13, 12),
+        box(3, 4, 12, 13, 9, 16, "edge"), box(4, 2, 10, 12, 4, 15, "back"),
+        box(1, 10, 8, 15, 12, 14, "back"),
+        *(box(x, 8, 12, x+2, 10, 13, "black_wood") for x in (3, 11)),
+        *(box(x, 12, 4, x+3, 16, 8, "back") for x in (2, 11)),
+    )),
+    "paw": Shape("兽爪", (
+        box(2, 1, 0, 14, 8, 7), box(4, 0, 0, 12, 9, 4, "back"),
+        *(box(x, 0, 5, x+3, 5, 11, "edge") for x in (2, 6, 10)),
+    )),
     "logs": Shape("柴捆", firewood()),
     "rock": Shape("卧石", (
         box(0, 0, 2, 15, 5, 14), box(2, 5, 3, 12, 9, 13), box(3, 9, 5, 10, 11, 11),
@@ -405,6 +430,13 @@ SHAPES = {
         *(box(x, 5, 12, x+2, 6, 13, "black_wood") for x in (5, 9)),
         box(6, 1, 12, 10, 2, 13, "bone_shade"),
     )),
+    "mask": Shape("角面", (
+        box(2, 0, 4, 14, 12, 12), box(3, 2, 12, 13, 5, 13, "black_wood"),
+        box(6, 4, 12, 10, 9, 15, "edge"), box(2, 9, 12, 14, 11, 14, "edge"),
+        *(box(x, 6, 12, x+3, 8, 13, "brass") for x in (3, 10)),
+        *(box(x, 10, 6, x+3, 16, 10, "old_bone") for x in (1, 12)),
+        *(box(x, 3, 13, x+1, 5, 14, "old_bone") for x in (4, 11)),
+    )),
     "fish": Shape("晾鱼杆", (
         box(0, 13, 7, 16, 15, 9, "cedar"),
         *(box(x, 9, 7, x+1, 13, 8, "rope") for x in (3, 11)),
@@ -430,5 +462,11 @@ SHAPES = {
         box(3, 4, 3, 13, 6, 13, "ember"), box(1, 2, 7, 2, 16, 9, "iron"), box(14, 2, 7, 15, 16, 9, "iron"),
         box(1, 15, 7, 15, 16, 9, "iron"), box(7, 12, 7, 9, 16, 9, "iron"), box(4, 7, 4, 12, 11, 12, "back"),
         box(3, 10, 3, 13, 11, 13, "iron"), box(5, 11, 5, 11, 12, 11, "back"), box(7, 12, 7, 9, 13, 9, "edge"),
+    )),
+    "censer": Shape("香炉", (
+        box(2, 0, 2, 14, 2, 14, "back"), box(4, 2, 4, 12, 6, 12),
+        box(2, 6, 3, 14, 10, 13), box(1, 10, 2, 15, 12, 14, "edge"),
+        box(3, 12, 4, 13, 13, 12, "ash"),
+        *(box(x, 13, 7, x+1, 16, 8, "faded_red") for x in (5, 8, 10)),
     )),
 }
