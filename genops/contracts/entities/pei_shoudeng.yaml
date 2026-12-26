@@ -1,0 +1,108 @@
+schema_version: 1
+project:
+  mod_id: yuanxian
+  java_package: com.example.yuanxian
+  minecraft_version: 1.21.1
+  neoforge_version: 21.1.233
+  java_version: 21
+data_sources:
+  server_data: data/yuanxian/beast/pei_shoudeng.json
+  encounter: blueprints/beasts/nascent_bosses.json
+entity:
+  id: pei_shoudeng
+  resource_location: yuanxian:pei_shoudeng
+  display_name:
+    zh_cn: 裴守灯
+  kind: human
+  base_class: com.example.yuanxian.entity.beast.BeastEntity
+  java_class: com.example.yuanxian.entity.beast.PeiShoudengEntity
+  mob_category: monster
+  temperament: boss
+physical:
+  width: 0.72
+  height: 2.0
+  eye_height: 1.68
+  shadow_radius: 0.42
+  client_tracking_range: 12
+  summonable: true
+  saveable: true
+attributes:
+  source: data/yuanxian/beast/pei_shoudeng.json#attributes
+  registered: [max_health, attack_damage, movement_speed, follow_range, armor, knockback_resistance, step_height]
+behavior:
+  goals:
+    - priority: 2
+      id: beast_attack
+  target_goals:
+    - priority: 1
+      id: retaliate
+    - priority: 2
+      id: nearest_player
+  combat:
+    source: blueprints/beasts/nascent_bosses.json
+    policy: 首次开棺只唤一具尸王，命索分伤，铃声锁定冲锋，失去肉身时允许截杀离体元婴。
+  moves:
+    - id: yuanxian:pei_shoudeng_bind
+      animation: bind
+    - id: yuanxian:pei_shoudeng_paper
+      animation: paper
+    - id: yuanxian:pei_shoudeng_lamp
+      animation: lamp
+    - id: yuanxian:pei_shoudeng_order
+      animation: order
+state:
+  synced: [move, move_tick, staggered, phase, targets]
+  persisted: [health, encounter, phase]
+  transient: [move_timeline, victims, boss_bar_viewers]
+rendering:
+  route: vanilla
+  renderer: NascentBossRenderer
+  generator: tools/beastgen/nascent.py
+  source: art/entities/pei_shoudeng
+  geo: yuanxian:beast/pei_shoudeng_surface.json
+  animation: yuanxian:beast/pei_shoudeng_animations.json
+  base_texture: yuanxian:textures/entity/pei_shoudeng/pei_shoudeng.png
+  glow_texture: yuanxian:textures/entity/pei_shoudeng/pei_shoudeng_eyes.png
+  final_texture_size:
+    width: 512
+    height: 512
+  animations:
+    - id: idle
+      loop: true
+    - id: walk
+      loop: true
+    - id: run
+      loop: true
+    - id: bind
+      loop: false
+    - id: paper
+      loop: false
+    - id: lamp
+      loop: false
+    - id: order
+      loop: false
+    - id: stagger
+      loop: false
+    - id: hurt
+      loop: false
+    - id: death
+      loop: false
+spawn:
+  natural: false
+  biome_modifier: null
+  spawn_placement: null
+  route: 魔域紫晶沉沟·悬棺渡由场地交互发起，不加入随机野怪池。支持生成蛋和召唤命令。
+  spawn_egg: yuanxian:pei_shoudeng_spawn_egg
+items:
+  primary_color: "3A2039"
+  secondary_color: "EEA445"
+loot:
+  pools: []
+  policy: 场地按玩家首胜结算。召唤物和测试实体不结算。
+sound:
+  source: 原版铃声、施法声和羽翼声
+acceptance:
+  human_verdict_status: human_review_pending
+  preview: https://assets.ishiki333hhh.win/previews/nascent-bosses-20261227/
+  human_verdict_required: true
+  runtime_visual: not_verified

@@ -1,0 +1,58 @@
+{
+  "battle": {
+    "realm": "yuanxian:nascent_soul",
+    "soul": {
+      "transfer": 0.30, "brokenTicks": 80, "crossStun": 60, "soulTicks": 60,
+      "chargeRange": 16, "chargeSpeed": 1.6, "retreat": 10,
+      "escapeRange": 5.5, "airHeight": 3,
+      "paperSpacing": 3.5, "paperInterval": 7, "paperHeight": 4,
+      "possessedPower": 0.55, "possessedLead": 12, "summonDistance": 4,
+      "orphanTicks": 160
+    },
+    "plume": {
+      "count": 3, "interval": 24, "fallTicks": 18, "height": 4, "overlap": 1.75,
+      "fallPower": 0.85, "coverWidth": 2.5, "secondPhase": 0.5,
+      "slideDelay": 6, "slide": 12, "slideTicks": 12, "rainWarning": 36, "rainCount": 3, "rainInterval": 12,
+      "angle": 62, "recallWarning": 24, "recallInterval": 12, "recallTravel": 10,
+      "recallWidth": 1.3, "recallPower": 0.9, "fallStun": 60, "floorSearch": 64, "hover": 2.2
+    },
+    "artifacts": {
+      "bellDuration": 300, "bellCooldown": 1800, "guardRange": 18, "guardPower": 0.58,
+      "screenDuration": 80, "screenCooldown": 500, "screenDistance": 2, "screenHalfWidth": 2.6,
+      "screenHeight": 3.6, "notesGain": 3, "lampDuration": 600, "lampCooldown": 1200,
+      "stepDuration": 120, "stepCooldown": 600
+    },
+    "fighters": {
+      "pei_shoudeng": {"stage": 2, "health": 1200},
+      "zhaopo_peacock": {"stage": 1, "health": 2200},
+      "tomb_corpse_king": {"stage": 2, "health": 1100}
+    }
+  },
+  "bosses": {
+    "pei_shoudeng": {
+      "title": "裴守灯",
+      "attributes": {
+        "max_health": 160, "attack_damage": 8, "movement_speed": 0.29, "follow_range": 48,
+        "armor": 0, "knockback_resistance": 0.45, "step_height": 1
+      },
+      "moves": {
+        "bind":  {"name":"系命索", "ticks":60, "lock":0, "active":[50,50], "radius":1, "range":48, "power":1, "cooldown":0, "weight":1},
+        "order": {"name":"摇铃冲阵", "ticks":58, "lock":18, "active":[34,43], "radius":1.35, "range":32, "power":1.32, "cooldown":104, "weight":3},
+        "paper": {"name":"封路符", "ticks":54, "lock":9, "active":[29,43], "radius":2.6, "range":39, "power":0.93, "cooldown":34, "weight":3},
+        "lamp":  {"name":"追魂灯", "ticks":52, "lock":23, "active":[35,35], "radius":1.15, "range":46, "power":1.08, "cooldown":39, "weight":2}
+      }
+    },
+    "zhaopo_peacock": {
+      "title": "照魄孔雀",
+      "attributes": {
+        "max_health": 280, "attack_damage": 9, "movement_speed": 0.3, "follow_range": 48,
+        "armor": 2, "knockback_resistance": 0.85, "step_height": 1.4
+      },
+      "moves": {
+        "fan":   {"name":"照魄金翎", "ticks":248, "lock":12, "active":[30,225], "radius":1.4, "range":48, "power":0.78, "cooldown":122, "weight":5},
+        "peck":  {"name":"穿心啄", "ticks":30, "lock":8, "active":[14,16], "radius":1.6, "range":5.5, "power":1.08, "cooldown":22, "weight":3},
+        "sweep": {"name":"横扫双翼", "ticks":39, "lock":10, "active":[19,23], "radius":6, "range":6, "power":1.03, "cooldown":45, "weight":3}
+      }
+    }
+  }
+}

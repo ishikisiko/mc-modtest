@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "entity": "yuanxian:zhaopo_peacock",
+  "attributes": {
+    "max_health": 280,
+    "attack_damage": 9,
+    "movement_speed": 0.3,
+    "follow_range": 48,
+    "armor": 2,
+    "knockback_resistance": 0.85,
+    "step_height": 1.4
+  },
+  "chase": {
+    "speed_modifier": 1,
+    "move_gap_ticks": 13,
+    "cancelled_cooldown_ticks": 36
+  },
+  "stagger": {
+    "animation": "stagger"
+  },
+  "moves": [
+    {
+      "id": "yuanxian:zhaopo_peacock_fan",
+      "animation": "fan",
+      "total_ticks": 248,
+      "windup_ticks": 30,
+      "turn_lock_tick": 12,
+      "active_ticks": [
+        30,
+        225
+      ],
+      "immune_ticks": [
+        30,
+        225
+      ],
+      "damage_multiplier": 0.78,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        48
+      ],
+      "cooldown_ticks": 122,
+      "weight": 5,
+      "lunge": {
+        "tick": 12,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          48
+        ],
+        "half_width": 1.4,
+        "height": [
+          -1,
+          5.3
+        ]
+      },
+      "knockback": {
+        "strength": 0.38,
+        "lift": 0.12
+      }
+    },
+    {
+      "id": "yuanxian:zhaopo_peacock_peck",
+      "animation": "peck",
+      "total_ticks": 30,
+      "windup_ticks": 14,
+      "turn_lock_tick": 8,
+      "active_ticks": [
+        14,
+        16
+      ],
+      "immune_ticks": [
+        14,
+        16
+      ],
+      "damage_multiplier": 1.08,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        5.5
+      ],
+      "cooldown_ticks": 22,
+      "weight": 3,
+      "lunge": {
+        "tick": 8,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          5.5
+        ],
+        "half_width": 1.6,
+        "height": [
+          -1,
+          5.3
+        ]
+      },
+      "knockback": {
+        "strength": 0.38,
+        "lift": 0.12
+      }
+    },
+    {
+      "id": "yuanxian:zhaopo_peacock_sweep",
+      "animation": "sweep",
+      "total_ticks": 39,
+      "windup_ticks": 19,
+      "turn_lock_tick": 10,
+      "active_ticks": [
+        19,
+        23
+      ],
+      "immune_ticks": [
+        19,
+        23
+      ],
+      "damage_multiplier": 1.03,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        6
+      ],
+      "cooldown_ticks": 45,
+      "weight": 3,
+      "lunge": {
+        "tick": 10,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          -6,
+          6
+        ],
+        "half_width": 6,
+        "height": [
+          -1,
+          5.3
+        ]
+      },
+      "knockback": {
+        "strength": 0.65,
+        "lift": 0.12
+      }
+    }
+  ]
+}

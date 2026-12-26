@@ -45,6 +45,7 @@ public final class TombCorpseKingEntity extends BeastEntity {
     private final AnimationState pose = new AnimationState();
     private Map<String, AnimationState> presentation = Map.of();
     private int previousHurtTime;
+    private CorpsePact pact;
 
     public TombCorpseKingEntity(EntityType<? extends TombCorpseKingEntity> type, Level level) {
         super(type, level);
@@ -57,6 +58,40 @@ public final class TombCorpseKingEntity extends BeastEntity {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CHARGE_CLIP, "");
+    }
+
+    void bind(PeiShoudengEntity owner) {
+        pact = new CorpsePact(this, owner.getUUID(), 0);
+        xpReward = 0;
+        pact.initialize();
+    }
+
+    public void guard(ServerPlayer player) {
+        pact = new CorpsePact(this, player.getUUID(), level().getGameTime() + NascentRules.get().artifacts().bellDuration());
+        xpReward = 0;
+        pact.initialize();
+    }
+
+    public boolean isBoundCorpse() { return pact != null && !pact.guarding(); }
+    public boolean isGuard() { return pact != null && pact.guarding(); }
+    CorpsePact pact() { return pact; }
+
+    @Override public boolean canAttack(LivingEntity candidate) {
+        return (pact == null || pact.target(candidate)) && super.canAttack(candidate);
+    }
+
+    @Override protected boolean wildOpponent(LivingEntity candidate) {
+        if (isGuard()) return pact.target(candidate);
+        return super.wildOpponent(candidate) && (pact == null || pact.target(candidate));
+    }
+
+    @Override protected void hitVictim(BeastMoveDefinition move, LivingEntity victim) {
+        if (isGuard()) pact.guardHit(move, victim);
+        else super.hitVictim(move, victim);
+    }
+
+    @Override protected void onMoveTick(BeastMoveDefinition move, int tick) {
+        if (pact != null) pact.onMove(move, tick);
     }
 
     @Override protected boolean isVictim(LivingEntity candidate, @Nullable LivingEntity target) {
@@ -78,6 +113,8 @@ public final class TombCorpseKingEntity extends BeastEntity {
             String key = ResourceLocation.parse(birth.realm().realmId()).getPath();
             return Component.translatable("world_sim.stage." + key + "." + (birth.realm().stage() + 1));
         }).orElseGet(Component::empty);
+        if (isBoundCorpse()) realm = Component.translatable("world_sim.stage.nascent_soul."
+                + (NascentRules.get().fighter(this).stage() + 1));
         Component status = phase == Charge.NONE
                 ? shownMove().map(move -> Component.translatable("move.yuanxian." + move.id().getPath())).orElseGet(Component::empty)
                 : Component.translatable(getType().getDescriptionId() + "." + phase.clip);
@@ -98,13 +135,27 @@ public final class TombCorpseKingEntity extends BeastEntity {
         super.remove(reason);
     }
 
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (pact != null) pact.save(tag);
+    }
+
     @Override public void readAdditionalSaveData(CompoundTag tag) {
+        pact = CorpsePact.restore(this, tag.getCompound("CorpsePact"));
         super.readAdditionalSaveData(tag);
+        if (pact != null) {
+            xpReward = 0;
+            setNoAi(false);
+        }
         // 地宫不保存冲锋预警，重载后也不延续其临时 AI 锁。
         if (DungeonRuntime.tagged(this)) setNoAi(false);
     }
 
     @Override public void tick() {
+        if (pact != null && !level().isClientSide() && isAlive()) {
+            pact.tick();
+            if (isRemoved()) return;
+        }
         super.tick();
         if (!level().isClientSide()) {
             if (!isAlive()) healthBar.removeAllPlayers();

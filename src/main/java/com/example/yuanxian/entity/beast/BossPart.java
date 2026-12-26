@@ -10,13 +10,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 
-/** 命中由部位转交一次。收回的石阶与已熄灭的灯不参与选中、格挡或命中排序。 */
-public final class SkyBossPart extends PartEntity<FinalBossEntity> {
+/** 命中由部位转交一次。已经收回或熄灭的部位不参与选中、格挡或命中排序。 */
+public final class BossPart extends PartEntity<MultipartBossEntity> {
     private final EntityDimensions dimensions;
     private final int weakPoint;
     private boolean active;
 
-    SkyBossPart(FinalBossEntity boss, float width, float height, int weakPoint) {
+    BossPart(MultipartBossEntity boss, float width, float height, int weakPoint) {
         super(boss);
         dimensions = EntityDimensions.scalable(width, height);
         this.weakPoint = weakPoint;

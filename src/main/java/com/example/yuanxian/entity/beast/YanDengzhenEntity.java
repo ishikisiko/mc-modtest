@@ -22,9 +22,9 @@ public final class YanDengzhenEntity extends FinalBossEntity {
 
     public YanDengzhenEntity(EntityType<? extends YanDengzhenEntity> type, Level level) {
         super(type, level);
-        var pieces = new ArrayList<SkyBossPart>();
-        pieces.add(new SkyBossPart(this, getBbWidth(), getBbHeight(), -1));
-        for (int i = 0; i < 9; i++) pieces.add(new SkyBossPart(this, 1, 1, weakIndex(i)));
+        var pieces = new ArrayList<BossPart>();
+        pieces.add(new BossPart(this, getBbWidth(), getBbHeight(), -1));
+        for (int i = 0; i < 9; i++) pieces.add(new BossPart(this, 1, 1, weakIndex(i)));
         installParts(pieces);
     }
 

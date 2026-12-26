@@ -1,0 +1,79 @@
+{
+  "realm": "yuanxian:nascent_soul",
+  "soul": {
+    "transfer": 0.3,
+    "brokenTicks": 80,
+    "crossStun": 60,
+    "soulTicks": 60,
+    "chargeRange": 16,
+    "chargeSpeed": 1.6,
+    "retreat": 10,
+    "escapeRange": 5.5,
+    "airHeight": 3,
+    "paperSpacing": 3.5,
+    "paperInterval": 7,
+    "paperHeight": 4,
+    "possessedPower": 0.55,
+    "possessedLead": 12,
+    "summonDistance": 4,
+    "orphanTicks": 160
+  },
+  "plume": {
+    "count": 3,
+    "interval": 24,
+    "fallTicks": 18,
+    "height": 4,
+    "overlap": 1.75,
+    "fallPower": 0.85,
+    "coverWidth": 2.5,
+    "secondPhase": 0.5,
+    "slideDelay": 6,
+    "slide": 12,
+    "slideTicks": 12,
+    "rainWarning": 36,
+    "rainCount": 3,
+    "rainInterval": 12,
+    "angle": 62,
+    "recallWarning": 24,
+    "recallInterval": 12,
+    "recallTravel": 10,
+    "recallWidth": 1.3,
+    "recallPower": 0.9,
+    "fallStun": 60,
+    "floorSearch": 64,
+    "hover": 2.2,
+    "slideAt": 84,
+    "rainAt": 132,
+    "recallAt": 168
+  },
+  "artifacts": {
+    "bellDuration": 300,
+    "bellCooldown": 1800,
+    "guardRange": 18,
+    "guardPower": 0.58,
+    "screenDuration": 80,
+    "screenCooldown": 500,
+    "screenDistance": 2,
+    "screenHalfWidth": 2.6,
+    "screenHeight": 3.6,
+    "notesGain": 3,
+    "lampDuration": 600,
+    "lampCooldown": 1200,
+    "stepDuration": 120,
+    "stepCooldown": 600
+  },
+  "fighters": {
+    "pei_shoudeng": {
+      "stage": 2,
+      "health": 1200
+    },
+    "zhaopo_peacock": {
+      "stage": 1,
+      "health": 2200
+    },
+    "tomb_corpse_king": {
+      "stage": 2,
+      "health": 1100
+    }
+  }
+}

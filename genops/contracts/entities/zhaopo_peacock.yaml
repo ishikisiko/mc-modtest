@@ -1,0 +1,104 @@
+schema_version: 1
+project:
+  mod_id: yuanxian
+  java_package: com.example.yuanxian
+  minecraft_version: 1.21.1
+  neoforge_version: 21.1.233
+  java_version: 21
+data_sources:
+  server_data: data/yuanxian/beast/zhaopo_peacock.json
+  encounter: blueprints/beasts/nascent_bosses.json
+entity:
+  id: zhaopo_peacock
+  resource_location: yuanxian:zhaopo_peacock
+  display_name:
+    zh_cn: 照魄孔雀
+  kind: beast
+  base_class: com.example.yuanxian.entity.beast.BeastEntity
+  java_class: com.example.yuanxian.entity.beast.ZhaopoPeacockEntity
+  mob_category: monster
+  temperament: boss
+physical:
+  width: 2.5
+  height: 5.6
+  eye_height: 5
+  shadow_radius: 1.48
+  client_tracking_range: 12
+  summonable: true
+  saveable: true
+attributes:
+  source: data/yuanxian/beast/zhaopo_peacock.json#attributes
+  registered: [max_health, attack_damage, movement_speed, follow_range, armor, knockback_resistance, step_height]
+behavior:
+  goals:
+    - priority: 2
+      id: beast_attack
+  target_goals:
+    - priority: 1
+      id: retaliate
+    - priority: 2
+      id: nearest_player
+  combat:
+    source: blueprints/beasts/nascent_bosses.json
+    policy: 开屏记录三次落点，金翎挡住羽雨。半血横掠换向；收翎前打断羽根令孔雀跌落。
+  moves:
+    - id: yuanxian:zhaopo_peacock_peck
+      animation: peck
+    - id: yuanxian:zhaopo_peacock_sweep
+      animation: sweep
+    - id: yuanxian:zhaopo_peacock_fan
+      animation: fan
+state:
+  synced: [move, move_tick, staggered, phase, targets]
+  persisted: [health, encounter, phase]
+  transient: [move_timeline, victims, boss_bar_viewers]
+rendering:
+  route: vanilla
+  renderer: NascentBossRenderer
+  generator: tools/beastgen/nascent.py
+  source: art/entities/zhaopo_peacock
+  geo: yuanxian:beast/zhaopo_peacock_surface.json
+  animation: yuanxian:beast/zhaopo_peacock_animations.json
+  base_texture: yuanxian:textures/entity/zhaopo_peacock/zhaopo_peacock.png
+  glow_texture: yuanxian:textures/entity/zhaopo_peacock/zhaopo_peacock_eyes.png
+  final_texture_size:
+    width: 512
+    height: 512
+  animations:
+    - id: idle
+      loop: true
+    - id: walk
+      loop: true
+    - id: run
+      loop: true
+    - id: peck
+      loop: false
+    - id: sweep
+      loop: false
+    - id: fan
+      loop: false
+    - id: stagger
+      loop: false
+    - id: hurt
+      loop: false
+    - id: death
+      loop: false
+spawn:
+  natural: false
+  biome_modifier: null
+  spawn_placement: null
+  route: 南疆浮毯苇沼·落翎洲由场地交互发起，不加入随机野怪池。支持生成蛋和召唤命令。
+  spawn_egg: yuanxian:zhaopo_peacock_spawn_egg
+items:
+  primary_color: "115D72"
+  secondary_color: "EBA938"
+loot:
+  pools: []
+  policy: 场地按玩家首胜结算。召唤物和测试实体不结算。
+sound:
+  source: 原版铃声、施法声和羽翼声
+acceptance:
+  human_verdict_status: human_review_pending
+  preview: https://assets.ishiki333hhh.win/previews/nascent-bosses-20261227/
+  human_verdict_required: true
+  runtime_visual: not_verified

@@ -44,15 +44,15 @@ public final class ZhuJiuyinEntity extends FinalBossEntity {
 
     public ZhuJiuyinEntity(EntityType<? extends ZhuJiuyinEntity> type, Level level) {
         super(type, level);
-        var pieces = new ArrayList<SkyBossPart>();
-        pieces.add(new SkyBossPart(this, getBbWidth(), getBbHeight(), -1));
-        pieces.add(new SkyBossPart(this, 2.6F, 2.7F, -1));
+        var pieces = new ArrayList<BossPart>();
+        pieces.add(new BossPart(this, getBbWidth(), getBbHeight(), -1));
+        pieces.add(new BossPart(this, 2.6F, 2.7F, -1));
         for (int i = 0; i < DragonSpine.COUNT; i++) {
             float diameter = (float) (1.2 * DragonSpine.scale(i));
-            pieces.add(new SkyBossPart(this, diameter, diameter, -1));
+            pieces.add(new BossPart(this, diameter, diameter, -1));
         }
-        for (int i = 0; i < RULES.lamps().size(); i++) pieces.add(new SkyBossPart(this, 1.16F, 1.8F, i));
-        pieces.add(new SkyBossPart(this, 3.2F, 3.2F, -1));
+        for (int i = 0; i < RULES.lamps().size(); i++) pieces.add(new BossPart(this, 1.16F, 1.8F, i));
+        pieces.add(new BossPart(this, 3.2F, 3.2F, -1));
         installParts(pieces);
     }
 

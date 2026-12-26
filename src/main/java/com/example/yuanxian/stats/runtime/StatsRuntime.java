@@ -6,6 +6,7 @@ import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.combat.runtime.CombatTargets;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.entity.beast.FinalBossEntity;
+import com.example.yuanxian.entity.beast.NascentRules;
 import com.example.yuanxian.exploration.boss.BossRuntime;
 import com.example.yuanxian.enchanting.SealCombat;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
@@ -173,7 +174,7 @@ public final class StatsRuntime {
             com.example.yuanxian.entity.npc.NpcCultivationRuntime.prepare(npc, key);
             derived = RealmStats.derived(rules, key, baseHealth, baseAttack, npc.foundationQuality(), npc.goldenCoreQuality());
         }
-        double healthAddition = derived.health() - baseHealth;
+        double healthAddition = (NascentRules.fixedHealth(entity) ? NascentRules.get().fighter(entity).health() : derived.health()) - baseHealth;
         double attackAddition = derived.attack() - baseAttack;
         double defenseAddition = derived.defense();
         if (entity instanceof ServerPlayer player) {
@@ -187,7 +188,7 @@ public final class StatsRuntime {
         float oldHealth = entity.getHealth();
         remove(health, FOUNDATION_HEALTH); remove(attack, FOUNDATION_ATTACK);
         // 专属首领修饰让两端和存档读取都采用现有的首领生命上限。
-        RealmAttributeModifiers.replace(health, entity instanceof FinalBossEntity ? BossRuntime.HEALTH : REALM_HEALTH, healthAddition);
+        RealmAttributeModifiers.replace(health, entity instanceof FinalBossEntity || NascentRules.fixedHealth(entity) ? BossRuntime.HEALTH : REALM_HEALTH, healthAddition);
         RealmAttributeModifiers.replace(attack, REALM_ATTACK, attackAddition);
         AttributeInstance defense = entity.getAttribute(ModStatsAttributes.BODY_DEFENSE);
         RealmAttributeModifiers.replace(defense, REALM_DEFENSE, defenseAddition);
@@ -226,7 +227,7 @@ public final class StatsRuntime {
         float health = entity.getHealth();
         remove(entity.getAttribute(Attributes.MAX_HEALTH), FOUNDATION_HEALTH);
         remove(entity.getAttribute(Attributes.ATTACK_DAMAGE), FOUNDATION_ATTACK);
-        remove(entity.getAttribute(Attributes.MAX_HEALTH), entity instanceof FinalBossEntity ? BossRuntime.HEALTH : REALM_HEALTH);
+        remove(entity.getAttribute(Attributes.MAX_HEALTH), entity instanceof FinalBossEntity || NascentRules.fixedHealth(entity) ? BossRuntime.HEALTH : REALM_HEALTH);
         remove(entity.getAttribute(Attributes.ATTACK_DAMAGE), REALM_ATTACK);
         remove(entity.getAttribute(ModStatsAttributes.BODY_DEFENSE), REALM_DEFENSE);
         remove(entity.getAttribute(Attributes.MAX_HEALTH), HEART_HEALTH);

@@ -17,6 +17,8 @@ import com.example.yuanxian.entity.beast.LanternCarrierEntity;
 import com.example.yuanxian.entity.beast.CliffRayEntity;
 import com.example.yuanxian.entity.beast.FieldAmbientBeast;
 import com.example.yuanxian.entity.beast.FieldEncounterBoss;
+import com.example.yuanxian.entity.beast.PeiShoudengEntity;
+import com.example.yuanxian.entity.beast.ZhaopoPeacockEntity;
 import com.example.yuanxian.entity.beast.YanDengzhenEntity;
 import com.example.yuanxian.entity.beast.ZhuJiuyinEntity;
 import com.example.yuanxian.entity.beast.FieldEncounterRules;
@@ -82,6 +84,18 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .updateInterval(1)
                     .build(id.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PeiShoudengEntity>> PEI_SHOUDENG =
+            ENTITY_TYPES.register("pei_shoudeng", id -> EntityType.Builder
+                    .of(PeiShoudengEntity::new, MobCategory.MONSTER)
+                    .sized(.72F, 2F).eyeHeight(1.68F)
+                    .clientTrackingRange(12).updateInterval(1).build(id.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ZhaopoPeacockEntity>> ZHAOPO_PEACOCK =
+            ENTITY_TYPES.register("zhaopo_peacock", id -> EntityType.Builder
+                    .of(ZhaopoPeacockEntity::new, MobCategory.MONSTER)
+                    .sized(2.5F, 5.6F).eyeHeight(5F)
+                    .clientTrackingRange(12).updateInterval(1).build(id.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<YanDengzhenEntity>> YAN_DENGZHEN =
             ENTITY_TYPES.register("yan_dengzhen", id -> EntityType.Builder

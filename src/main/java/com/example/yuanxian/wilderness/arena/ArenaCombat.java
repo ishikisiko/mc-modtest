@@ -2,6 +2,8 @@ package com.example.yuanxian.wilderness.arena;
 
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.HumanBossEntity;
+import com.example.yuanxian.entity.beast.PeiShoudengEntity;
+import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
 import com.example.yuanxian.wilderness.arena.ArenaLayout.Site;
 import com.example.yuanxian.wilderness.arena.ArenaLedger.Phase;
 import com.example.yuanxian.wilderness.arena.ArenaLedger.Round;
@@ -49,6 +51,7 @@ final class ArenaCombat {
         if (!(event.getEntity().level() instanceof ServerLevel level) || event.getNewDamage()<=0) return;
         var victim=event.getEntity();
         var attacker=event.getSource().getEntity();
+        if (victim instanceof PeiShoudengEntity pei) pei.distribute(event);
         if (attacker instanceof ServerPlayer player && ArenaRuntime.bound(victim)) {
             var round=ArenaRuntime.round(level,victim);
             if (round==null || round.phase!=Phase.FIGHT || !round.players.contains(player.getUUID())) return;
@@ -76,18 +79,27 @@ final class ArenaCombat {
         if (mob.getUUID().equals(round.corpse)) {
             round.corpse=null;
             ArenaLedger.get(level).setDirty();
+            if (level.getEntity(round.primary) instanceof PeiShoudengEntity pei && pei.spirit()) {
+                pei.setHealth(0);
+                pei.die(event.getSource());
+            }
         } else if (mob.getUUID().equals(round.primary)) {
             boolean won=event.getSource().getEntity() instanceof ServerPlayer p && round.players.contains(p.getUUID());
             end(level,ArenaRuntime.site(level,round.key),round,won);
         }
     }
 
+    private static boolean noLoot(LivingEntity entity) {
+        return ArenaRuntime.bound(entity) || entity instanceof TombCorpseKingEntity king
+                && (king.isBoundCorpse() || king.isGuard());
+    }
+
     private static void drops(LivingDropsEvent event) {
-        if (ArenaRuntime.bound(event.getEntity())) event.getDrops().clear();
+        if (noLoot(event.getEntity())) event.getDrops().clear();
     }
 
     private static void experience(LivingExperienceDropEvent event) {
-        if (ArenaRuntime.bound(event.getEntity())) event.setDroppedExperience(0);
+        if (noLoot(event.getEntity())) event.setDroppedExperience(0);
     }
 
     static void end(ServerLevel level,Site site,Round r,boolean victory) {

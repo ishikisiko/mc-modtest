@@ -7647,5 +7647,16 @@
   "block.yuanxian.dungeon_carved_1010": "古迹建筑构件",
   "block.yuanxian.dungeon_carved_1011": "古迹建筑构件",
   "block.yuanxian.dungeon_carved_1012": "古迹建筑构件",
-  "block.yuanxian.dungeon_carved_1013": "古迹建筑构件"
+  "block.yuanxian.dungeon_carved_1013": "古迹建筑构件",
+  "entity.yuanxian.pei_shoudeng": "裴守灯",
+  "item.yuanxian.pei_shoudeng_spawn_egg": "裴守灯刷怪蛋",
+  "move.yuanxian.pei_shoudeng_bind": "系命索",
+  "move.yuanxian.pei_shoudeng_order": "摇铃冲阵",
+  "move.yuanxian.pei_shoudeng_paper": "封路符",
+  "move.yuanxian.pei_shoudeng_lamp": "追魂灯",
+  "entity.yuanxian.zhaopo_peacock": "照魄孔雀",
+  "item.yuanxian.zhaopo_peacock_spawn_egg": "照魄孔雀刷怪蛋",
+  "move.yuanxian.zhaopo_peacock_fan": "照魄金翎",
+  "move.yuanxian.zhaopo_peacock_peck": "穿心啄",
+  "move.yuanxian.zhaopo_peacock_sweep": "横扫双翼"
 }

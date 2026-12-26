@@ -3,6 +3,7 @@ package com.example.yuanxian.wilderness.arena;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.HumanBossEntity;
+import com.example.yuanxian.entity.beast.PeiShoudengEntity;
 import com.example.yuanxian.entity.beast.HumanBossRules;
 import com.example.yuanxian.entity.beast.SkyBattleRules;
 import com.example.yuanxian.item.ModItems;
@@ -452,6 +453,11 @@ public final class ArenaRuntime {
         boss.setInvulnerable(false);
         boss.setNoAi(false);
         boss.setTarget(target);
+        if (boss instanceof PeiShoudengEntity pei && !pei.begin()) {
+            tell(target,"朱棺旁的空地被挡住了。清出位置后再放棺。");
+            ArenaCombat.end(level,site,r,false);
+            return;
+        }
         ArenaLedger.get(level).setDirty();
     }
 

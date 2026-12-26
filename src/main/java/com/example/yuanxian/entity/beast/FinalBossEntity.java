@@ -46,7 +46,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** 复用妖兽选招、失衡、服务器时钟和伤害结算。独立部位只削弱首领，不设阶段血门。 */
-public abstract class FinalBossEntity extends BeastEntity {
+public abstract class FinalBossEntity extends MultipartBossEntity {
     private static final EntityDataAccessor<CompoundTag> FLIGHT =
             SynchedEntityData.defineId(FinalBossEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> BROKEN =
@@ -66,10 +66,9 @@ public abstract class FinalBossEntity extends BeastEntity {
     private final AnimationState hurtPose = new AnimationState(), deathPose = new AnimationState();
     private final Map<String, AnimationState> clips;
     private final Map<Integer, Set<Integer>> hits = new HashMap<>();
-    private SkyBossPart[] parts;
     private SkyFlight flight = SkyFlight.EMPTY;
     private LivingEntity opponent;
-    private SkyBossPart contact;
+    private BossPart contact;
     private DamageSource contactSource;
     private int lastHurt, strikeIndex;
     protected Vec3 previousFeet = Vec3.ZERO;
@@ -114,19 +113,6 @@ public abstract class FinalBossEntity extends BeastEntity {
         return RULES.derived(growth, health, attack);
     }
 
-    protected final void installParts(List<SkyBossPart> bodies) {
-        parts = bodies.toArray(SkyBossPart[]::new);
-        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
-    }
-
-    @Override public void setId(int id) {
-        super.setId(id);
-        if (parts != null) for (int i = 0; i < parts.length; i++) parts[i].setId(id + i + 1);
-    }
-
-    @Override public boolean isMultipartEntity() { return parts != null; }
-    @Override public SkyBossPart[] getParts() { return parts; }
-    @Override public boolean isPickable() { return false; }
     @Override public boolean isPushable() { return false; }
     @Override protected boolean canLaunchMove() { return true; }
     @Override protected boolean chase(LivingEntity target) { return true; }
@@ -149,7 +135,7 @@ public abstract class FinalBossEntity extends BeastEntity {
         return contactSource == source && contact != null ? contact.getBoundingBox().getCenter() : fallback;
     }
 
-    final boolean hurtAt(SkyBossPart part, DamageSource source, float amount) {
+    @Override final boolean hurtAt(BossPart part, DamageSource source, float amount) {
         var previous = contact;
         var previousSource = contactSource;
         contact = part;

@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "entity": "yuanxian:pei_shoudeng",
+  "attributes": {
+    "max_health": 160,
+    "attack_damage": 8,
+    "movement_speed": 0.29,
+    "follow_range": 48,
+    "armor": 0,
+    "knockback_resistance": 0.45,
+    "step_height": 1
+  },
+  "chase": {
+    "speed_modifier": 1,
+    "move_gap_ticks": 13,
+    "cancelled_cooldown_ticks": 36
+  },
+  "stagger": {
+    "animation": "stagger"
+  },
+  "moves": [
+    {
+      "id": "yuanxian:pei_shoudeng_bind",
+      "animation": "bind",
+      "total_ticks": 60,
+      "windup_ticks": 50,
+      "turn_lock_tick": 0,
+      "active_ticks": [
+        50,
+        50
+      ],
+      "immune_ticks": [
+        50,
+        50
+      ],
+      "damage_multiplier": 1,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        48
+      ],
+      "cooldown_ticks": 0,
+      "weight": 1,
+      "lunge": {
+        "tick": 0,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          48
+        ],
+        "half_width": 1,
+        "height": [
+          -1,
+          5.3
+        ]
+      },
+      "knockback": {
+        "strength": 0.38,
+        "lift": 0.12
+      }
+    },
+    {
+      "id": "yuanxian:pei_shoudeng_order",
+      "animation": "order",
+      "total_ticks": 58,
+      "windup_ticks": 34,
+      "turn_lock_tick": 18,
+      "active_ticks": [
+        34,
+        43
+      ],
+      "immune_ticks": [
+        34,
+        43
+      ],
+      "damage_multiplier": 1.32,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        32
+      ],
+      "cooldown_ticks": 104,
+      "weight": 3,
+      "lunge": {
+        "tick": 18,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          32
+        ],
+        "half_width": 1.35,
+        "height": [
+          -1,
+          5.3
+        ]
+      },
+      "knockback": {
+        "strength": 0.38,
+        "lift": 0.12
+      }
+    },
+    {
+      "id": "yuanxian:pei_shoudeng_paper",
+      "animation": "paper",
+      "total_ticks": 54,
+      "windup_ticks": 29,
+      "turn_lock_tick": 9,
+      "active_ticks": [
+        29,
+        43
+      ],
+      "immune_ticks": [
+        29,
+        43
+      ],
+      "damage_multiplier": 0.93,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        39
+      ],
+      "cooldown_ticks": 34,
+      "weight": 3,
+      "lunge": {
+        "tick": 9,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          39
+        ],
+        "half_width": 2.6,
+        "height": [
+          -1,
+          5.3
+        ]
+      },
+      "knockback": {
+        "strength": 0.38,
+        "lift": 0.12
+      }
+    },
+    {
+      "id": "yuanxian:pei_shoudeng_lamp",
+      "animation": "lamp",
+      "total_ticks": 52,
+      "windup_ticks": 35,
+      "turn_lock_tick": 23,
+      "active_ticks": [
+        35,
+        35
+      ],
+      "immune_ticks": [
+        35,
+        35
+      ],
+      "damage_multiplier": 1.08,
+      "maximum_targets": 8,
+      "use_range": [
+        0,
+        46
+      ],
+      "cooldown_ticks": 39,
+      "weight": 2,
+      "lunge": {
+        "tick": 23,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          46
+        ],
+        "half_width": 1.15,
+        "height": [
+          -1,
+          5.3
+        ]
+      },
+      "knockback": {
+        "strength": 0.38,
+        "lift": 0.12
+      }
+    }
+  ]
+}
