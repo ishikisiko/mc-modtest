@@ -149,10 +149,10 @@ def stamp_armillary(out):
                 cells.pop(point,None)
             else:
                 cells[point] = (new,)
-        count,_,_ = write_tile(tile,cells,city['size'][1],entities,size=nbt['size'],
-                               market_horses=nbt.get('market_horses',()))
+        count,colors,_ = write_tile(tile,cells,city['size'][1],entities,size=nbt['size'],
+                                    market_horses=nbt.get('market_horses',()))
         raw = tile.read_bytes()
-        ref.update(blocks=count,bytes=len(raw),sha256=sha(raw))
+        ref.update(block_count=count,palette_count=colors,bytes=len(raw),sha256=sha(raw))
     coords = np.array(pattern.points) + pattern.origin
     previous.update(bounds={'min':coords.min(0).tolist(),'max':coords.max(0).tolist()},
                     function_scope='同类资质之间转移培养点数')

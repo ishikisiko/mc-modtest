@@ -101,7 +101,8 @@ class TileSpool:
             name=f'tile_{tx}_{tz}';target=dest/f'{name}.nbt'
             nbt.write_gzipped_nbt(tag,str(target))
             tiles.append({'x':tx*16,'z':tz*16,'template':f'yuanxian:province_capitals/v1/{city_id}/{name}',
-                          'sha256':sha(target),'blocks':len(cells),'bytes':target.stat().st_size})
+                          'sha256':sha(target),'block_count':len(cells),'palette_count':len(palette),
+                          'bytes':target.stat().st_size})
             total+=len(cells)
             if number%600==0:print(f'导出稀疏区块列 {number}/{len(self.tiles)}',flush=True)
         # Only stale files owned by this city are removed, after successful export.

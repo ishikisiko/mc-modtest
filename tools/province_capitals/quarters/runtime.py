@@ -214,7 +214,5 @@ def central(out):
     tiles.finish()
     central_streets(city, tiles, w.entrance)
     central_homes(city, tiles)
-    city["coverage"]["recorded_blocks"] = sum(
-        row.get("block_count", row.get("blocks", 0)) for row in city["tiles"]
-    )
+    city["coverage"]["recorded_blocks"] = sum(row["block_count"] for row in city["tiles"])
     write(path, city)
