@@ -45,6 +45,7 @@ public final class WorldPlanRuntime {
         GENERATORS.register(bus);SOURCES.register(bus);NeoForge.EVENT_BUS.addListener(WorldPlanRuntime::createSpawn);
         NeoForge.EVENT_BUS.addListener(com.example.yuanxian.worldplan.wonder.LotusArenaEncounter::tick);
         NeoForge.EVENT_BUS.addListener(FieldArenaEncounter::tick);
+        com.example.yuanxian.wilderness.arena.ArenaRuntime.register();
         NeoForge.EVENT_BUS.addListener(FieldArenaEncounter::useSluice);
         NeoForge.EVENT_BUS.addListener(com.example.yuanxian.wilderness.landmark.LandmarkRuntime::use);
         NeoForge.EVENT_BUS.addListener(com.example.yuanxian.wilderness.landmark.LandmarkRuntime::tick);

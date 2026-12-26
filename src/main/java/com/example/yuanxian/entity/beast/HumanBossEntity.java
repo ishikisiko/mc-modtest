@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Mortal-sized bosses use the shared hostile move clock, without an NPC identity or a fixed arena. */
+/** 独立人形首领沿用妖兽招式时钟，不占用命簿人物身份。 */
 public final class HumanBossEntity extends BeastEntity {
     private static final EntityDataAccessor<CompoundTag> MARKS =
             SynchedEntityData.defineId(HumanBossEntity.class, EntityDataSerializers.COMPOUND_TAG);
@@ -114,6 +114,9 @@ public final class HumanBossEntity extends BeastEntity {
     void stopLanes(int mask) { entityData.set(STOPPED, entityData.get(STOPPED) | mask); }
     public boolean stopped(int lane) { return (entityData.get(STOPPED) & (1 << lane)) != 0; }
     public int dosesUsed() { return entityData.get(USED); }
+
+    /** 试药时让出第一枚，保留原本的第二次服药时机。 */
+    public void shareDose() { entityData.set(USED, 1); }
 
     private boolean canTakePill() {
         return HumanBossRules.get().pill().available(dosesUsed(), getHealth(), getMaxHealth());
@@ -262,6 +265,7 @@ public final class HumanBossEntity extends BeastEntity {
 
     private void updateObserver(ServerPlayer player) {
         if (isAlive() && player.isAlive() && player.level() == level()
+                && com.example.yuanxian.wilderness.arena.ArenaRuntime.opponent(this,player)
                 && player.distanceToSqr(this) <= Mth.square(HumanBossRules.get().body().observers()))
             healthBar.addPlayer(player);
         else healthBar.removePlayer(player);

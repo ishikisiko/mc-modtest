@@ -1,0 +1,137 @@
+package com.example.yuanxian.wilderness.arena;
+
+import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.HumanBossEntity;
+import com.example.yuanxian.wilderness.arena.ArenaLayout.Site;
+import com.example.yuanxian.wilderness.arena.ArenaLedger.Phase;
+import com.example.yuanxian.wilderness.arena.ArenaLedger.Round;
+import java.util.UUID;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+final class ArenaCombat {
+    private ArenaCombat() {}
+
+    static void register() {
+        var bus=NeoForge.EVENT_BUS;
+        bus.addListener(EventPriority.HIGHEST,ArenaCombat::filter);
+        bus.addListener(EventPriority.LOWEST,ArenaCombat::lastHit);
+        bus.addListener(EventPriority.LOWEST,ArenaCombat::death);
+        bus.addListener(EventPriority.LOWEST,ArenaCombat::drops);
+        bus.addListener(EventPriority.LOWEST,ArenaCombat::experience);
+    }
+
+    private static void filter(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level)) return;
+        var victim=event.getEntity();
+        var from=event.getSource().getEntity();
+        if (ArenaRuntime.bound(victim)) {
+            if (!(from instanceof LivingEntity attacker) || !ArenaRuntime.opponent((BeastEntity)victim,attacker))
+                event.setCanceled(true);
+        } else if (from instanceof BeastEntity boss && ArenaRuntime.bound(boss) && !ArenaRuntime.opponent(boss,victim))
+            event.setCanceled(true);
+    }
+
+    /** 用原版和境界减免后的损血判胜负。比武的最后一击留命，其他首领沿用真实死亡。 */
+    private static void lastHit(LivingDamageEvent.Pre event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level) || event.getNewDamage()<=0) return;
+        var victim=event.getEntity();
+        var attacker=event.getSource().getEntity();
+        if (attacker instanceof ServerPlayer player && ArenaRuntime.bound(victim)) {
+            var round=ArenaRuntime.round(level,victim);
+            if (round==null || round.phase!=Phase.FIGHT || !round.players.contains(player.getUUID())) return;
+            if (round.contributors.add(player.getUUID())) ArenaLedger.get(level).setDirty();
+            if (victim instanceof HumanBossEntity && event.getNewDamage()>=victim.getHealth()) {
+                event.setNewDamage(0);
+                end(level,ArenaRuntime.site(level,round.key),round,true);
+            }
+        } else if (victim instanceof ServerPlayer player && attacker instanceof HumanBossEntity human
+                && event.getNewDamage()>=victim.getHealth()) {
+            var round=ArenaRuntime.round(level,human);
+            if (round==null || round.phase!=Phase.FIGHT || !round.players.remove(player.getUUID())) return;
+            event.setNewDamage(0);
+            ArenaLedger.get(level).setDirty();
+            ArenaRuntime.tell(player,"切磋落败。休整后可重新邀战。");
+            if (round.players.isEmpty()) end(level,ArenaRuntime.site(level,round.key),round,false);
+        }
+    }
+
+    private static void death(LivingDeathEvent event) {
+        if (event.isCanceled() || !(event.getEntity().level() instanceof ServerLevel level)) return;
+        var mob=event.getEntity();
+        Round round=ArenaRuntime.round(level,mob);
+        if (round==null || round.phase!=Phase.FIGHT) return;
+        if (mob.getUUID().equals(round.corpse)) {
+            round.corpse=null;
+            ArenaLedger.get(level).setDirty();
+        } else if (mob.getUUID().equals(round.primary)) {
+            boolean won=event.getSource().getEntity() instanceof ServerPlayer p && round.players.contains(p.getUUID());
+            end(level,ArenaRuntime.site(level,round.key),round,won);
+        }
+    }
+
+    private static void drops(LivingDropsEvent event) {
+        if (ArenaRuntime.bound(event.getEntity())) event.getDrops().clear();
+    }
+
+    private static void experience(LivingExperienceDropEvent event) {
+        if (ArenaRuntime.bound(event.getEntity())) event.setDroppedExperience(0);
+    }
+
+    static void end(ServerLevel level,Site site,Round r,boolean victory) {
+        if (!r.active()) return;
+        r.phase=Phase.RESTORE;
+        r.since=level.getGameTime();
+        r.missingSince=-1;
+        ArenaLedger.get(level).setDirty();
+        if (site!=null && victory) {
+            for (var player:ArenaRuntime.nearby(level,site,r)) {
+                UUID id=player.getUUID();
+                if (!r.contributors.contains(id)) continue;
+                if (!r.victories.add(id)) {
+                    ArenaRuntime.tell(player,"再次战胜了"+site.form().title()+"的守场者。");
+                    continue;
+                }
+                ItemStack prize=new ItemStack(BuiltInRegistries.ITEM.getOrThrow(
+                        net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM,site.form().reward())));
+                if (r.declined) prize.grow(1);
+                player.sendSystemMessage(Component.literal(site.form().title()+"首胜，获得 ")
+                        .append(prize.getHoverName()).append(" × "+prize.getCount()+"。"));
+                if (!player.getInventory().add(prize)) {
+                    var dropped=player.drop(prize,false);
+                    if (dropped!=null) dropped.setTarget(id);
+                }
+            }
+        }
+        dismiss(level,r.primary);
+        dismiss(level,r.corpse);
+        r.primary=r.corpse=r.dose=null;
+        r.players.clear();
+        r.contributors.clear();
+        r.declined=false;
+        r.previousCue=-1;
+        r.hints.clear();
+    }
+
+    private static void dismiss(ServerLevel level,UUID id) {
+        if (id==null) return;
+        Entity entity=level.getEntity(id);
+        if (entity instanceof BeastEntity boss && boss.isAlive() && ArenaRuntime.bound(boss)) {
+            boss.setInvulnerable(true);
+            boss.setNoAi(true);
+            boss.discard();
+        }
+    }
+}

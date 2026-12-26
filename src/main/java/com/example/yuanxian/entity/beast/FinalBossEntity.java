@@ -371,7 +371,8 @@ public abstract class FinalBossEntity extends BeastEntity {
     protected boolean night() { return false; }
 
     private void observe(ServerPlayer player) {
-        if (isAlive() && player.isAlive() && player.level() == level() && distanceToSqr(player) <= Mth.square(RULES.viewerRange())) {
+        if (isAlive() && player.isAlive() && player.level() == level() && distanceToSqr(player) <= Mth.square(RULES.viewerRange())
+                && com.example.yuanxian.wilderness.arena.ArenaRuntime.opponent(this,player)) {
             bar.addPlayer(player);
             SkyBattleAir.offer(player, this);
         } else bar.removePlayer(player);

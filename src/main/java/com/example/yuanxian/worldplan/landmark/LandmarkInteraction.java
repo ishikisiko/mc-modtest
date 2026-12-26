@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-final class LandmarkInteraction {
+public final class LandmarkInteraction {
     private LandmarkInteraction() {}
 
     static void use(ServerPlayer player, BlockPos pos, LandmarkPattern.Cell cell) {
@@ -75,7 +75,7 @@ final class LandmarkInteraction {
     }
 
     /** 在同一份背包副本里扣瓶、扣费和试放产物，背包没有空位时保留全部原物。 */
-    static LandmarkProblem deliver(ServerPlayer player, ItemStack result, int price, ItemStack bottle) {
+    public static LandmarkProblem deliver(ServerPlayer player, ItemStack result, int price, ItemStack bottle) {
         var access = bottle.isEmpty() ? SpiritStoneSources.open(player) :
                 new SpiritStoneSources.Access(SpiritStoneSources.slots(player,false),player.getInventory()::setChanged);
         var copies = access.copies();

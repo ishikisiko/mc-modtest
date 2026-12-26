@@ -826,6 +826,10 @@ public abstract class BeastEntity extends Monster implements StaggerResistant, M
         return victims.size() < move.maximumTargets() && victims.add(victim.getId());
     }
 
+    @Override public boolean canAttack(LivingEntity candidate) {
+        return com.example.yuanxian.wilderness.arena.ArenaRuntime.opponent(this,candidate) && super.canAttack(candidate);
+    }
+
     protected boolean wildOpponent(LivingEntity candidate) {
         return (candidate instanceof Player || candidate instanceof com.example.yuanxian.entity.npc.NpcEntity)
                 && com.example.yuanxian.combat.runtime.CombatActors.mayHarm(this, candidate)

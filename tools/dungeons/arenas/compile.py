@@ -236,6 +236,11 @@ def write(out, compiled, indices):
                 layers[x, z].append((y, before))
             if before != after:
                 swaps.append([x, y, z, before, after])
+        if spec["landform"] == "peak":
+            # 双阙与断阶已由通天之阶施工。这里只编译悬空段，石块替换前还要比对现场。
+            for step in range(11):
+                for z in range(148, 153):
+                    swaps.append([44 + step, 218 + round(step * .7), z, 0, state("limestone")])
         columns = []
         for (x, z), (height, distance) in sorted(drawing.surface.items()):
             # 连续同材质高度段：[底面, 终点（不含）, 方块索引]。没有区段的列只做接坡。
