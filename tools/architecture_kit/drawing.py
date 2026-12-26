@@ -3,23 +3,20 @@
 from .catalogue import Piece
 
 
-def ring(x0, x1, z0, z1):
+def ring(x0, x1, z0, z1, *, mitred=False):
     """围合一圈，给出每段的外向和角点。四角各归一个檐面。"""
+    corners = {(x1, z1): 0, (x0, z1): 1, (x0, z0): 2, (x1, z0): 3} if mitred else {}
     for z, turn in ((z0, 2), (z1, 0)):
         for x in range(x0, x1+1):
-            yield x, z, turn, x in (x0, x1)
+            yield x, z, corners.get((x, z), turn), x in (x0, x1)
     for x, turn in ((x0, 1), (x1, 3)):
         for z in range(z0+1, z1):
             yield x, z, turn, False
 
 
 def eave_ring(frame, x0, x1, z0, z1, y, tile):
-    corners = {(x1, z1): 0, (x0, z1): 1, (x0, z0): 2, (x1, z0): 3}
-    for x, z, turn, corner in ring(x0, x1, z0, z1):
-        if corner:
-            frame.put(x, y, z, tile, "hip", corners[x, z])
-        else:
-            frame.put(x, y, z, tile, "eave", turn)
+    for x, z, turn, corner in ring(x0, x1, z0, z1, mitred=True):
+        frame.put(x, y, z, tile, "hip" if corner else "eave", turn)
 
 
 def skirt(frame, x0, x1, z0, z1, y, tile):
@@ -48,6 +45,16 @@ class Frame:
             else:
                 self.put(x, y, z, wood, "post")
         self.put(x, cap, z, wood, "joint")
+
+    def flight(self, x, y, z, rise, width, material, turn=0):
+        """从第一步的左侧开始，沿朝向逐格上升。相邻踏步之间用倒台阶托住。"""
+        dx, dz = ((1, 0), (0, 1), (-1, 0), (0, -1))[turn]
+        for n in range(rise):
+            for w in range(width):
+                a, c = x+dx*w+dz*n, z+dz*w-dx*n
+                self.put(a, y+n, c, material, "stair", turn)
+                if n:
+                    self.put(a, y+n-1, c, material, "inverted", turn)
 
     def gable(self, x, z, width, ridge, back, front, tile, turn=0, *, wood="cedar", supports=(), snow=(), masts=()):
         """从正脊的起点沿宽度拼双坡。坡长含檐口，长短坡可独立设置。"""

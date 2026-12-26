@@ -64,6 +64,12 @@ NET = (
     *(box(x, 0, 7, x+1, 16, 8) for x in (1, 6, 11, 15)),
     *(box(0, y, 7, 16, y+1, 8) for y in (0, 5, 10, 15)),
 )
+LEDGE = (
+    box(0, 0, 0, 16, 3, 16, "edge"), box(0, 3, 0, 16, 5, 16),
+    box(0, 5, 0, 16, 7, 16, "back"), box(1, 7, 1, 15, 8, 15),
+)
+MITRE = tuple(box(0, b, z, x, e, end, role) for x, z, end in BEVEL
+              for b, e, role in ((0, 3, "edge"), (3, 5, "face"), (5, 7, "back")))
 RIDGE = (
     box(0, 0, 5, 16, 5, 11, "back"), box(0, 4, 0, 16, 7, 16, "back"),
     box(0, 7, 0, 16, 9, 16), box(0, 9, 3, 16, 11, 13, "edge"),
@@ -102,6 +108,10 @@ SHAPES = {
         box(0, 0, 6, 16, 2, 10), box(0, 14, 6, 16, 16, 10), box(0, 2, 7, 16, 14, 9, "back"),
         *(box(x, 2, 6, x+7, 14, 10) for x in (0, 8)),
     )),
+    "framed": Shape("夹壁", (
+        box(0, 0, 5, 16, 3, 11, "edge"), box(0, 13, 5, 16, 16, 11, "edge"),
+        box(0, 3, 6, 16, 13, 10), box(0, 3, 5, 1, 13, 11, "back"),
+    )),
     "deck": Shape("承重铺板", (
         box(0, 0, 5, 16, 6, 11, "back"), box(5, 6, 0, 11, 12, 16, "back"),
         box(0, 11, 0, 16, 13, 16, "edge"), box(0, 13, 0, 16, 16, 16),
@@ -112,7 +122,28 @@ SHAPES = {
     )),
     "half": Shape("半板", (box(0, 0, 0, 16, 8, 16),)),
     "stair": Shape("台阶", (box(0, 0, 0, 16, 8, 16), box(0, 8, 0, 16, 16, 8))),
+    "inverted": Shape("倒台阶", (box(0, 8, 0, 16, 16, 16), box(0, 0, 8, 16, 8, 16))),
     "coping": Shape("压顶", (box(1, 0, 1, 15, 5, 15), box(0, 5, 0, 16, 8, 16, "edge"))),
+    "ledge": Shape("下叠涩", LEDGE),
+    "high_ledge": Shape("上叠涩", tuple((a, b+8, c, d, e+8, g, role) for a, b, c, d, e, g, role in LEDGE)),
+    "mitre": Shape("削角下叠涩", MITRE),
+    "high_mitre": Shape("削角上叠涩", tuple((a, b+8, c, d, e+8, g, role) for a, b, c, d, e, g, role in MITRE)),
+    "niche": Shape("小龛", (
+        box(0, 0, 0, 16, 16, 10), box(0, 0, 10, 4, 16, 16), box(12, 0, 10, 16, 16, 16),
+        box(4, 12, 10, 12, 16, 16), box(4, 0, 10, 12, 12, 12, "edge"),
+        box(5, 0, 12, 11, 11, 14, "lotus_oxide"),
+    )),
+    "spindle": Shape("相轮", (
+        box(6, 0, 6, 10, 16, 10), box(2, 0, 2, 14, 3, 14, "edge"),
+        box(2, 5, 2, 14, 7, 14), box(3, 10, 3, 13, 12, 13), box(4, 14, 4, 12, 16, 12),
+    )),
+    "lotus": Shape("莲座", (
+        box(2, 0, 2, 14, 2, 14, "edge"), box(4, 2, 4, 12, 5, 12),
+        box(6, 5, 6, 10, 10, 10, "lotus_oxide"),
+        box(5, 10, 5, 11, 14, 11, "back"), box(6, 14, 6, 10, 16, 10),
+        *(box(x, 4, z, x+3, 8, z+3, "back") for x in (2, 6, 11) for z in (2, 11)),
+        box(2, 4, 5, 5, 8, 11, "back"), box(11, 4, 5, 14, 8, 11, "back"),
+    )),
     "springer": Shape("起拱石", (
         box(0, 0, 0, 16, 16, 5), box(0, 4, 5, 16, 16, 10),
         box(0, 9, 10, 16, 16, 16), box(0, 0, 5, 16, 4, 7, "edge"),

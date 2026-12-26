@@ -13,7 +13,7 @@
   "reed_landing":      {"tier": "common", "pos": [2, 1, 4], "facing": "east"},
   "cloud_pavilion":    {"tier": "rare", "pos": [11, 2, 6], "facing": "west"},
   "river_note_bridge": {"tier": "common", "pos": [9, 0, 1], "facing": "north"},
-  "snow_watch_tower":  {"tier": "rare", "pos": [3, 9, 7], "facing": "east", "stand": "tower_pine"},
+  "snow_watch_tower":  {"tier": "rare", "pos": [3, 9, 7], "facing": "east"},
   "red_wind_tower":    {"tier": "rare", "pos": [4, 9, 7], "facing": "east"},
   "pine_pagoda":       {"tier": "legendary", "pos": [5, 9, 7], "facing": "east"},
   "lotus_pagoda":      {"tier": "legendary", "pos": [5, 1, 1], "facing": "north"},
