@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 
@@ -40,10 +41,15 @@ public final class ApproachSlots {
 
     public int preferred() { return preferred; }
 
-    public boolean hasPartner(LivingEntity target) {
+    public boolean hasPartner(LivingEntity target, Predicate<Mob> eligible) {
         Ring ring = RINGS.get(target);
+        if (ring == null) return false;
         long now = target.level().getGameTime();
-        return ring != null && ring.claims.stream().anyMatch(c -> c.owner().get() != actor && !c.stale(target, now));
+        for (Claim claim : ring.claims) {
+            Mob owner = claim.owner().get();
+            if (owner != null && owner != actor && !claim.stale(target, now) && eligible.test(owner)) return true;
+        }
+        return false;
     }
 
     /** Tests a particular side without stealing an already committed action. Zero allows either side. */

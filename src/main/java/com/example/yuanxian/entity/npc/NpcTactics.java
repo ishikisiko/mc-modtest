@@ -93,7 +93,11 @@ public final class NpcTactics {
 
     boolean observe(LivingEntity target) {
         if (!target.getUUID().equals(opponent)) {
-            cancel();
+            // Retargeting invalidates uncommitted routes, not the recovery of an art in progress.
+            trail.clear();
+            walkingTo = null;
+            afterGuard = false;
+            slots.release();
             opponent = target.getUUID();
         }
         return trail.observe(npc, target, air.threshold());

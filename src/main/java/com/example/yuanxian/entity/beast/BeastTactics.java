@@ -30,6 +30,7 @@ final class BeastTactics {
     private long nextStep;
     private long retry;
     private long nextRise;
+    private int riseAfterLanding;
     private UUID targetId;
     private CombatRoute route;
     private BeastManeuver variant;
@@ -67,6 +68,10 @@ final class BeastTactics {
     void beginTick() {
         moved = false;
         if (!enabled || beast.isNoAi()) return;
+        if (riseAfterLanding > 0 && (beast.onGround() || beast.isInWater())) {
+            nextRise = beast.level().getGameTime() + riseAfterLanding;
+            riseAfterLanding = 0;
+        }
         observe(beast.getTarget());
     }
 
@@ -155,7 +160,7 @@ final class BeastTactics {
 
     boolean ready(BeastManeuver v) {
         long now = beast.level().getGameTime();
-        return eligible() && (air(v.kind()) ? now >= nextRise : now >= nextStep);
+        return eligible() && (air(v.kind()) ? riseAfterLanding == 0 && now >= nextRise : now >= nextStep);
     }
 
     private static boolean air(Kind kind) {
@@ -310,8 +315,11 @@ final class BeastTactics {
 
     void usedHumanStep(BeastManeuver v, HumanBossEntity boss) {
         long now = boss.level().getGameTime();
-        if (air(v.kind())) nextRise = now + HumanBossRules.get().mobility().airGap();
-        else nextStep = now + HumanBossRules.get().mobility().groundGap();
+        var timing = HumanBossRules.get().mobility();
+        if (air(v.kind())) {
+            if (boss.onGround() || boss.isInWater()) nextRise = now + timing.airGap();
+            else riseAfterLanding = timing.airGap();
+        } else nextStep = now + timing.groundGap();
     }
 
     private void clearPath() {
@@ -337,16 +345,18 @@ final class BeastTactics {
         if (!enabled) return;
         long now = beast.level().getGameTime();
         long ground = Math.max(0, nextStep - now), rise = Math.max(0, nextRise - now);
+        int landing = riseAfterLanding;
         if (beast instanceof HumanBossEntity && (queued >= 0 || changedMove)) {
             var active = variant != null ? variant : beast.shownMove().map(BeastMoveDefinition::maneuver).orElse(null);
             if (active != null) {
                 var rules = HumanBossRules.get().mobility();
-                if (air(active.kind())) rise = Math.max(rise, rules.airGap());
+                if (air(active.kind())) landing = rules.airGap();
                 else ground = Math.max(ground, rules.groundGap());
             }
         }
         tag.putLong("NextManeuver", ground);
         tag.putLong("NextRise", rise);
+        tag.putInt("RiseAfterLanding", landing);
         var original = new CompoundTag();
         for (var id : plainNext) original.putBoolean(id.toString(), true);
         tag.put("PlainNext", original);
@@ -357,6 +367,7 @@ final class BeastTactics {
         long now = beast.level().getGameTime();
         nextStep = now + Math.max(0, tag.getLong("NextManeuver"));
         nextRise = now + Math.max(0, tag.getLong("NextRise"));
+        riseAfterLanding = Math.max(0, tag.getInt("RiseAfterLanding"));
         plainNext.clear();
         var original = tag.getCompound("PlainNext");
         for (var move : beast.definition().moves()) {

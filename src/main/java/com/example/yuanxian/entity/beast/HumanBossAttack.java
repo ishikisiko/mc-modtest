@@ -62,6 +62,7 @@ final class HumanBossAttack {
 
     void tick(int tick) {
         previousFeet = owner.position();
+        if (art.kind() == Kind.STAR_SWORDS && tick < art.beats().getLast()) aim();
         if (tick == move.turnLockTick()) {
             aim();
             owner.mark(HumanBossMotion.lock(owner.position(), owner.lockedMoveYaw()));

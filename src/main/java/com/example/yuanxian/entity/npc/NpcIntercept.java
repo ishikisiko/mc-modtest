@@ -192,7 +192,7 @@ final class NpcIntercept {
         long now = npc.level().getGameTime();
         boolean lost = target == null || !target.getUUID().equals(targetId) || !target.isAlive()
                 || target.level() != npc.level() || !CombatActors.mayHarm(npc, target);
-        if (lost || !Footwork.movable(npc) || npc.getMainHandItem().getItem() != held
+        if (lost && stage != Stage.CAST || !Footwork.movable(npc) || npc.getMainHandItem().getItem() != held
                 || !npc.tactics().withinPursuit(npc.position()) || !flight.equals(limits())) {
             cancel();
             return;

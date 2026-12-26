@@ -103,13 +103,13 @@ final class BeastRoutes {
     }
 
     static boolean companion(BeastEntity b, LivingEntity target, ApproachSlots slots) {
-        return slots.hasPartner(target) && !b.level().getEntitiesOfClass(BeastEntity.class,
-                target.getBoundingBox().inflate(b.definition().attributes().followRange()),
-                other -> other != b && other.isAlive() && other.getTarget() == target
-                        && (b instanceof DemonWolfEntity ? other instanceof DemonWolfEntity
-                        : other instanceof com.example.yuanxian.entity.undead.UndeadEntity corpse && !corpse.variant().archer())
-                        && (other.distanceToSqr(target) < b.distanceToSqr(target)
-                        || other.distanceToSqr(target) == b.distanceToSqr(target) && other.getId() < b.getId())).isEmpty();
+        double own = b.distanceToSqr(target);
+        return slots.hasPartner(target, other -> {
+            boolean pack = b instanceof DemonWolfEntity ? other instanceof DemonWolfEntity
+                    : other instanceof com.example.yuanxian.entity.undead.UndeadEntity corpse && !corpse.variant().archer();
+            double distance = other.distanceToSqr(target);
+            return pack && (distance < own || distance == own && other.getId() < b.getId());
+        });
     }
 
     private static boolean blockedLine(BeastEntity b, LivingEntity target) {
