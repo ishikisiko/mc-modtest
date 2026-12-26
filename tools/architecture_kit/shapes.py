@@ -40,6 +40,12 @@ def slope(levels, eave=False):
     return tuple(pieces)
 
 
+def stair_rail(x):
+    """左栏和右栏都沿负 Z 上升，转动整座楼梯时坡度跟随踏步。"""
+    return (box(x, 0, 2, x+2, 14, 4),
+            *(box(x, max(0, 12-2*i), 2*i, x+2, 16-2*i, 2*i+2, "edge") for i in range(8)))
+
+
 def rafters(top):
     return tuple(box(x, max(0, top-2*i-4), 4*i, x+2, top-2*i, 4*i+4)
                  for x in (3, 11) for i in range(4))
@@ -184,10 +190,8 @@ SHAPES = {
         box(0, 0, 6, 2, 14, 10), box(14, 0, 6, 16, 14, 10),
         box(2, 3, 7, 14, 5, 9), box(2, 10, 7, 14, 12, 9), box(0, 12, 6, 16, 14, 10, "edge"),
     )),
-    "stair_rail": Shape("梯栏", (
-        box(14, 0, 2, 16, 14, 4),
-        *(box(14, max(0, 12-2*i), 2*i, 16, 16-2*i, 2*i+2, "edge") for i in range(8)),
-    )),
+    "stair_rail": Shape("右梯栏", stair_rail(14)),
+    "left_stair_rail": Shape("左梯栏", stair_rail(0)),
     "lattice": Shape("直棂窗", (
         box(0, 0, 6, 16, 2, 10), box(0, 14, 6, 16, 16, 10),
         *(box(x, 2, 7, x+2, 14, 9, "edge") for x in (1, 7, 13)),

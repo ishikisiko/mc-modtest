@@ -244,15 +244,6 @@ class Scene:
   hx,hz,hw,hd=hole
   for xx,zz,ww,dd in [(x,z,hx-x,d),(hx+hw,z,x+w-hx-hw,d),(hx,z,hw,hz-z),(hx,hz+hd,hw,z+d-hz-hd)]:
    self.floor(xx,y,zz,ww,dd,'floor')
- def internal_stair(self,hx,hz,low,high):
-  count=round(high-low);r=(high-low)/(2*count);t=.49
-  for i in range(count):
-   self.box(hx,low+i*r,hz+i*t,2.25,r,t+.03,'wood','interior')
-   self.box(hx+3,low+(count+i)*r,hz+(count-1-i)*t,2.25,r,t+.03,'wood','interior')
-  self.floor(hx,low+count*r,hz+count*t,5.25,1.1,'wood','interior')
-  self.beam([hx,low+.4,hz],[hx,low+count*r+.4,hz+count*t],.35,.3,'wood_dark','interior')
-  self.beam([hx+5.25,low+count*r+.4,hz+count*t],[hx+5.25,high+.4,hz],.35,.3,'wood_dark','interior')
-
  def books(self,x,y,z,w=5,h=3.5):
   self.box(x,y,z,w,h,.7,'wood_dark','interior')
   for yy in [0,h*.33,h*.66,h]:self.box(x-.1,y+yy,z-.45,w+.2,.18,1.15,'wood','interior')
@@ -464,7 +455,8 @@ def archive_court(s):
  s.part='archive';s.terrace(10,72,33,67,3)
  # 前库的下部石墙、高侧小窗和防火山墙与主阁采用不同构造。
  joinery.archive(s)
- s.room_floor(14,10.6,78,24,21,[24.25,82,5.5,9]);s.internal_stair(24.25,82,3,10.6)
+ s.room_floor(14,10.6,78,24,21,[24,82,5,4])
+ joinery.return_stair(s,24,82,3,7,10,half_step=True)
  s.roof(12.7,17.8,75.7,26.6,24.6,'gable',5.2,1.4)
  firewall(s,12.4,13.5,74.5,27,10.2);firewall(s,39,13.5,74.5,27,10.2)
  for z in [80,87,94]:s.books(15,3,z,8,4.5);s.books(31,3,z,6,4.5)
@@ -472,10 +464,10 @@ def archive_court(s):
  s.part='atlas'
  # 后部阅图楼偏向内院伸出，开窗比藏卷空间更大。
  seats=joinery.atlas(s)
- s.room_floor(16,14,114,24,21,[32,117,5.5,8.5])
- s.room_floor(17,22.5,115,23,19,[32,117,5.5,8.5])
- s.internal_stair(32,117,6,14)
- s.internal_stair(32,117,14,22.5)
+ s.room_floor(16,14,114,24,21,[32,117,5,4])
+ s.room_floor(17,22.5,115,23,19,[32,117,5,4])
+ joinery.return_stair(s,32,117,6,10,14)
+ joinery.return_stair(s,32,117,14,18,22)
  s.roof(15,13,113,26,23,'ring',2,2,inner=[16,114,24,21])
  s.roof(16,21.5,114,24,21,'ring',2,2,inner=[17,115,23,19])
  s.roof(16.5,29.8,114.2,23,20.6,'xieshan',5.4,2.2,seats=seats,gable_posts=(-2,2))
@@ -534,10 +526,12 @@ def envoy_court(s):
  for x,z,w,d in [(124.5,124,30,2.3),(124.5,164,30,2.2),(123,125,2,41),(153.3,126,2,40)]:s.floor(x,6.35,z,w,d,'paving','ground')
  s.terrace(127,112,26,17,6)
  seats=joinery.guest_court(s)
- s.room_floor(128,14,112,24,17,[143,117,5.5,8])
- s.internal_stair(143,117,6,14)
+ # 上层外墙与梯栏之间留两格，出梯后能转向西边的客房。
+ s.room_floor(128,14,112,24,17,[143,118,5,4])
+ joinery.return_stair(s,143,118,6,10,14)
  s.roof(129.5,21.1,114,21,13,'xieshan',4.8,2.1,seats=seats,gable_posts=(0,))
- s.roof(127.5,12,111.5,25,4,'lean',1.9,1.2)
+ # 街面的单坡止于二层墙脚，后檐不穿墙伸进楼梯口。
+ s.roof(127.5,12,111.5,25,2.5,'lean',1.9,1.2)
  s.sign('听雨院',140,10.2,112.3,5.2,1.1,suspended=True)
  # 水院后巷紧贴公共路幅，廊柱立在池岸石沿上，由挑梁承住巷道上方的瓦檐。
  for px in (135.25,138.25):
@@ -556,10 +550,10 @@ def envoy_court(s):
  s.lantern(125,9.15,140,kind='post');s.lantern(130,9.2,157,ceiling=10.7)
 
 def core(s):
- s.part='core';cx=84;cz=153;hole=[74,153,5.5,9]
+ s.part='core';cx=84;cz=153;hole=[74,153,5,8]
  for i,level in enumerate(SPEC['core_levels']):
   y=level['y'];h=level['height'];w=level['width'];d=level['depth'];x=cx-w/2;z=cz-d/2
-  s.room_floor(x,y,z,w,d,hole)
+  s.room_floor(x,y,z,w,d,hole if i else None)
   tower.storey(s,i,level)
   # 层檐沿真实楼身展开。前廊、露台和局部抱厦另行安排。
   if i<4:
@@ -570,7 +564,9 @@ def core(s):
    s.floor(x-2,y+.05,z-3,w+4,3,'floor')
    s.rail((x-2,y,z-3),(x+w+2,y,z-3),height=1.35,spacing=3.5)
    for xx in [x,x+w]:s.beam([xx,y-2,z],[xx,y-.2,z-2.8],.6,.6,'wood_red','bracket')
-  if i<4:s.internal_stair(hole[0],hole[1],y,SPEC['core_levels'][i+1]['y'])
+  if i<4:
+   next_y=SPEC['core_levels'][i+1]['y']
+   joinery.return_stair(s,hole[0],hole[1],y,(y+next_y+1)//2,next_y)
   s.floor_targets.append(dict(part='core',floor=i+1,use=level['use'],y=y,height=h,rect=[x,z,w,d],stair_hole=hole))
   if i==0:
    # 首层两侧为档案核验位，中央保留通高总图空间。
@@ -613,7 +609,8 @@ def core(s):
  # 两座后侧楼的高度、屋顶和用途各自安排，形成组合体块。
  s.terrace(42,150,14,23,10);s.stairs(49,144,6,10,6,.7)
  seats=joinery.western_files(s)
- s.room_floor(44,18.5,152,10,19,[45,154,5.5,8]);s.internal_stair(45,154,10,18.5)
+ s.room_floor(44,18.5,152,10,19,[45,154,5,4])
+ joinery.return_stair(s,45,154,10,14,18)
  s.roof(43.5,25.4,151.5,11,20,'gable',4.5,1.5,seats=seats,gable_posts=(-3,3))
  s.part='east_rear'
  s.terrace(113.5,149.5,14,22,10)

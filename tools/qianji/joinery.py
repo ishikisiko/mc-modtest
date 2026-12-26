@@ -2,6 +2,36 @@
 from tools.architecture_kit import ring
 
 
+def return_stair(s, x, z, floor, landing, top, *, half_step=False):
+    """每跑两格宽，两侧上梯栏。五格宽的转台用两根柱子支在下层实地板上。"""
+    first, second = landing-floor, top-landing
+    if second < 1 or first-second not in (0, 1) or (half_step and first == second):
+        raise ValueError(("折梯两跑无法接到同一座转台", s.part, floor, landing, top))
+    f = s.kit
+    turn = z+first
+    f.flight(x+1, floor, z, first, 2, "oak", 2)
+    f.flight(x+3, landing, turn-1, second, 2, "oak", 0)
+    for i in range(first):
+        f.put(x, floor+i+1, z+i, "oak", "stair_rail", 2)
+        f.put(x+1, floor+i+1, z+i, "oak", "left_stair_rail", 2)
+    for i in range(second):
+        f.put(x+3, landing+i+1, turn-1-i, "oak", "left_stair_rail")
+        f.put(x+4, landing+i+1, turn-1-i, "oak", "stair_rail")
+    for dx in (0, 4):
+        f.column(x+dx, turn+1, floor, landing-2, "pine")
+    for dx in range(5):
+        f.put(x+dx, landing-1, turn, "oak", "deck")
+        f.put(x+dx, landing-1, turn+1, "oak", "deck")
+        f.put(x+dx, landing, turn+1, "oak", "rail")
+    for dx in (3, 4):
+        f.put(x+dx, landing-1, turn-1, "oak", "inverted")
+        if first != second:
+            # 档库夹层标高为 10.6，最后一块半板把剩余高差收进一小步。
+            f.put(x+dx, top-1, z, "oak", "deck")
+            if half_step:
+                f.put(x+dx, top, z, "oak", "half")
+
+
 def shell(s, bounds, floor, cap, *, openings, windows, sill, lights, piers=(), clear=(), studs=(),
           wall="plaster", dado="brick", wood="pine", top=1):
     """上枋架在 cap 标高。窗台与门净高各自指定，敞廊、抱厦和楼梯间按开间留空。"""

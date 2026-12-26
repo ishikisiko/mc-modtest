@@ -9,6 +9,45 @@ from tools.qianji.model import build,AIR,ROOT
 def authored(name):return build(name)
 
 class QianjiTests(unittest.TestCase):
+    def test_headquarters_reuses_the_provincial_map_but_keeps_the_ruin_drawing(self):
+        from tools.qianji.headquarters_model import data
+        model = data()
+        charts = {m['part']: m for m in model['scene']['maps']}
+        self.assertEqual('ruin', charts['atlas']['kind'])
+        self.assertEqual('states', charts['hall']['kind'])
+        self.assertEqual('states', charts['core']['kind'])
+        self.assertEqual(charts['hall']['size'], charts['core']['size'])
+        self.assertEqual({'map_states', 'map_ruin'},
+                         {k for k, v in model['special'].items() if v['kind'] == 'map'})
+        # 对照实际拼装的图面，包括固定旗标。相同坐标的图块应共享同一造型。
+        placements = {}
+        for pos, (profile, _) in model['converted'].items():
+            if any(box[6] == 'map_states' for box in profile):
+                placements[pos] = model['blocks'][pos]
+        x, y, z = charts['hall']['p']
+        a, b, c = charts['core']['p']
+        offset = round(a-x), round(b-y), round(c-z)
+        hall = {tuple(v+d for v, d in zip(pos, offset)): state
+                for pos, state in placements.items() if pos[1] == int(y)+1}
+        core = {pos: state for pos, state in placements.items() if pos[1] == int(b)+1}
+        self.assertTrue(hall)
+        self.assertEqual(hall, core)
+
+    def test_return_stair_rails_rest_on_their_own_treads(self):
+        from tools.architecture_kit.catalogue import from_state
+        from tools.qianji.headquarters_model import data
+        blocks = data()['blocks']
+        found = set()
+        for (x, y, z), state in blocks.items():
+            rail = from_state(state)
+            if not rail or rail.cut not in ('stair_rail', 'left_stair_rail'):
+                continue
+            step = from_state(blocks[x, y-1, z])
+            self.assertIsNotNone(step, (x, y, z))
+            self.assertEqual(('stair', rail.turn), (step.cut, step.turn))
+            found.add(rail.cut)
+        self.assertEqual({'stair_rail', 'left_stair_rail'}, found)
+
     def test_water_court_canopy_has_one_ridge_height_above_the_step(self):
         from tools.qianji.headquarters_model import data
 

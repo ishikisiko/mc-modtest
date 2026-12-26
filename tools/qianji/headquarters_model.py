@@ -5,6 +5,7 @@ from functools import lru_cache
 import gzip,json,math
 from pathlib import Path
 from tools.architecture_kit.catalogue import from_state
+from tools.architecture_kit.materials import collision
 from .components import compile_components,identity,ROOT,FACINGS
 from tools.buildgen.massing import MassingGraph,Node
 from tools.buildgen.compound import BuildingSlot
@@ -30,7 +31,7 @@ class Collision:
         if s in self.shape_cache:return self.shape_cache[s]
         kit = from_state(s)
         if kit:
-            boxes = [tuple(v/16 for v in b[:6]) for b in kit.oriented]
+            boxes = [tuple(v/16 for v in b) for b in collision(kit.oriented)]
         elif s.startswith('yuanxian:qianji_carved_'):
             raw, turn = carved_profile(self.d, s)
             boxes = []
