@@ -69,10 +69,10 @@ def export_form(source, out, policy, assets, family):
     furnished = set(assets.furnishings.states.values())
     for item in materials:
         state = item['state']
-        if state == 'detail:lacquer':
-            item['state'] = assets.lacquer[family]
-        elif state in assets.states:
-            item['state'] = assets.states[state]
+        if state == 'detail:lacquer' or state in assets.drawings:
+            # 作者形制与最终注册组各自编号，保留原稿标识供按列回读。
+            item['source'] = state
+            item['state'] = assets.register(family if state == 'detail:lacquer' else state)
         elif state.startswith(('detail:', 'yuanxian:sect_detail_')) and state not in furnished:
             raise ValueError(f'未知宗门构件 {name} {state}')
     if not spec['shelves'] or spec['steward'] not in spec['courtyard_cells']:

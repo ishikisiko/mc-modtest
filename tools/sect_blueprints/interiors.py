@@ -4,6 +4,7 @@ from itertools import groupby
 import struct
 
 from sect_blueprints.columns import ROW
+from sect_blueprints.canopies import Canopies
 from sect_blueprints.lighting import ceiling_bays, room_lights, spaced_lamps
 
 AIR = 'minecraft:air'
@@ -53,6 +54,8 @@ def apply(spec, runs, heights, fixtures, assets, family):
     entrances = [site['entrance'] for site in sites if 'entrance' in site]
     targets = {(z, x) for x, y, z in [*fixtures, *entrances]}
     layout = assets.furnishings.arrange(spec, family)
+    roofs = Canopies(spec)
+    targets.update(roofs.work)
     targets.update((z, x) for x, _, z in layout.blocks.keys() | layout.carpets.keys())
     lamps = []
     court_lamps = set()
@@ -155,12 +158,21 @@ def apply(spec, runs, heights, fixtures, assets, family):
         columns[z, x][y] = material(assets.pendants[family])
         hang(x, y, z, roof)
 
+    roofs.install(columns, materials, material, AIR)
     assets.furnishings.place(spec['id'], layout, state, columns, material)
 
-    # Preserve untouched runs verbatim. Only split or merge touched vertical columns.
+    # 只重排施工列实际引用的调色板。整段保留原有起点和长度，只有编辑过的列需要重新分段。
     packed = bytearray()
+    palette = []
+    indices = {}
     edits = iter(sorted(columns.items()))
     pending = next(edits, None)
+
+    def write(x, z, bottom, count, index):
+        if index not in indices:
+            indices[index] = len(palette)
+            palette.append(materials[index])
+        packed.extend(ROW.pack(x, z, bottom, count, indices[index]))
 
     def emit(key, column):
         z, x = key
@@ -169,11 +181,11 @@ def apply(spec, runs, heights, fixtures, assets, family):
             if start is None:
                 start = y
             elif y != last + 1 or column[y] != column[start]:
-                packed.extend(ROW.pack(x, z, start, last - start + 1, column[start]))
+                write(x, z, start, last - start + 1, column[start])
                 start = y
             last = y
         if start is not None:
-            packed.extend(ROW.pack(x, z, start, last - start + 1, column[start]))
+            write(x, z, start, last - start + 1, column[start])
 
     for key, group in groupby(ROW.iter_unpack(runs), key=lambda row: (row[1], row[0])):
         while pending and pending[0] <= key:
@@ -181,10 +193,11 @@ def apply(spec, runs, heights, fixtures, assets, family):
             pending = next(edits, None)
         if key not in columns:
             for row in group:
-                packed.extend(ROW.pack(*row))
+                write(*row)
     if pending:
         emit(*pending)
     for key, column in edits:
         emit(key, column)
+    materials[:] = palette
     spec['form']['runs'] = len(packed) // ROW.size
     return bytes(packed)

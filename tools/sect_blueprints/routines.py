@@ -24,7 +24,7 @@ WATER = 'minecraft:water'
 # 这些方块不是整格，不能当地面，也不能穿过。
 PARTIAL = ('_wall[', '_fence[', 'ladder[', 'lily_pad', '_bed[', 'chain[', '_leaves', 'scripture_shelf[',
            'linlang_counter[', 'sect_lift_', 'glass', 'bookshelf', 'furnace[', 'crafting_table', 'sect_detail_', '_door[',
-           'low_street_lamp[')
+           'low_street_lamp[', 'yuanxian:building_')
 COURTS = 4          # 除有名目的地点外，最多再取几处开阔处
 COURT_SPACING = 36  # 开阔处彼此以及与其他地点的最小间距
 COURT_CLEARANCE = 3

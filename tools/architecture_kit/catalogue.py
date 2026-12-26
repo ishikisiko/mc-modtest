@@ -95,14 +95,18 @@ STOCK = {
     "sandstone": Stock("砂岩", "wind_sill", "sandstone", "dune_stone",
                        ("coping", "bench", "stair", "inverted", "soffit", "band", "cornice", "base", "slit", "finial")),
     "canvas": Stock("沙色篷布", "dune_fabric", "indigo", "bronze", ("canopy", "valance", "awning", "vault", "torn", "drape")),
-    "blue_tile": Stock("青灰瓦", "dark_tile", "ink_tile_deep", "cedar", (*ROOF, *CHANNELS)),
+    "blue_tile": Stock("青灰瓦", "dark_tile", "ink_tile_deep", "cedar", (*ROOF, *CHANNELS, "mast")),
     "violet_tile": Stock("紫黑瓦", "void_tile", "void_tile_deep", "black_wood", (*ROOF, *CHANNELS)),
     "shake": Stock("木瓦", "shake", "shake_deep", "cedar", ROOF),
     "rain_tile": Stock("雨青瓦", "rain_tile", "rain_tile_deep", "cedar",
                        (*ROOF, "foot", "crown", "hip", "mast", *CHANNELS)),
-    "green_tile": Stock("松青瓦", "forest_shingle", "rain_tile_deep", "cedar", CHANNELS),
+    "green_tile": Stock("松青瓦", "forest_shingle", "rain_tile_deep", "cedar",
+                        (*CHANNELS, "ridge", "end", "mast")),
     "ink_tile": Stock("墨瓦", "ink_tile", "ink_tile_deep", "lacquer",
-                      ("eave", "hip", "upper", "lower", "deck", "foot", "crown", *CHANNELS)),
+                      ("eave", "hip", "upper", "lower", "deck", "foot", "crown", *CHANNELS, "ridge", "end", "mast")),
+    "red_tile": Stock("红陶瓦", "red_tile", "fired_clay", "dark_oak",
+                      ("drip", "rise", "tip", "roll_high", "roll_low", "roll_steep",
+                       "rib_high", "rib_low", "rib_steep", "ridge", "end", "mast")),
     "winter_tile": Stock("冬青瓦", "winter_tile", "ink_tile_deep", "tower_pine",
                          (*ROOF, "snow_lower", "snow_upper", "snow_cap", *CHANNELS)),
     "board": Stock("画板", "linen", "indigo", "cedar", tuple(PRINTS)),
@@ -180,6 +184,8 @@ def pattern(material, cut):
     else:
         shape = SHAPES[cut]
         title = shape.name
+        if cut in ("ridge", "mast", "end"):
+            roles["back"] = stock.edge
         if material in ("rain_tile", "ink_tile") and cut == "foot":
             roles.update(plinth=stock.edge, rim=stock.face)
             title = "顶座"

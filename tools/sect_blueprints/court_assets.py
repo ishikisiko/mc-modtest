@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import gzip
 import json
 from pathlib import Path
@@ -22,14 +22,49 @@ LABELS = {'tile': '宗门檐瓦', 'frame': '宗门格扇', 'stone': '宗门石�
 
 @dataclass
 class CourtAssets:
-    states: dict[str, str]
-    lanterns: set[str]
-    pendants: dict[str, str]
-    lacquer: dict[str, str]
+    materials: dict
     lighting: dict
     furnishings: Furnishings
-    banks: list
-    names: dict
+    drawings: dict = field(default_factory=dict)
+    lanterns: set[str] = field(default_factory=set)
+    pendants: dict[str, str] = field(default_factory=dict)
+    banks: list = field(default_factory=list)
+    names: dict = field(default_factory=dict)
+    _active: dict = field(default_factory=dict)
+    _states: dict = field(default_factory=dict)
+
+    def register(self, original):
+        """只给落在成品施工列里的形制安排位置。木、石、灯仍各自成组。"""
+        if original in self._states:
+            return self._states[original]
+        kind, boxes = self.drawings[original]
+        bank = self._active.get(kind)
+        if bank is None or len(bank['profiles']) == BANK_SIZE:
+            number = len(self.banks)
+            name = f'sect_detail_{number:03d}'
+            self.names['block.yuanxian.' + name] = (LABELS | self.lighting['lanterns'])[kind]
+            bank = dict(id=name, profiles=[], full_cube=kind == 'lacquer',
+                        palette={}, model_root=f'block/sect_courts/{number:03d}')
+            self.banks.append(bank)
+            self._active[kind] = bank
+        for box in boxes:
+            key = box[6]
+            if key not in bank['palette']:
+                spec = self.materials[key]
+                sides = dict(up=spec['end'], down=spec['end']) if 'end' in spec else {}
+                bank['palette'][key] = dict(texture=spec['side'], sides=sides,
+                                            layer=layer(dict(spec, role=key)), light=spec.get('face_light', 0))
+        slot = len(bank['profiles'])
+        state = f"yuanxian:{bank['id']}[shape={slot}]"
+        bank['profiles'].append(physics(boxes, self.materials))
+        self._states[original] = state
+        return state
+
+    def finish(self, assets):
+        for bank in self.banks:
+            profiles = bank['profiles']
+            profiles.extend([profiles[0]] * (BANK_SIZE - len(profiles)))
+        self.furnishings.export(assets, self.banks, self.names)
 
 
 def block_state(index):
@@ -139,50 +174,24 @@ def export_court_assets(source: Path, out: Path):
     lighting = json.loads((source/'lighting.json').read_bytes())
     stones = json.loads((source/'roads/palettes.json').read_bytes())
     lighting['floors'].extend(palette[role] for palette in stones.values() for role in ('pave', 'band'))
-    banks, names = [], {}
-    catalog = CourtAssets({}, set(), {}, {}, lighting, Furnishings(source/'furnishings', lighting), banks, names)
-    groups = component_groups(materials, profiles, lighting)
-    labels = {**LABELS, **lighting['lanterns']}
-    for kind, members in groups.items():
-        for offset, (original, boxes) in enumerate(members):
-            shape = offset % BANK_SIZE
-            if shape == 0:
-                bank = len(banks)
-                name = f'sect_detail_{bank:03d}'
-                names['block.yuanxian.' + name] = labels[kind]
-                banks.append({'id': name, 'profiles': [], 'full_cube': kind == 'lacquer',
-                              'palette': {}, 'model_root': f'block/sect_courts/{bank:03d}'})
-            body = physics(boxes, materials)
-            banks[-1]['profiles'].append(body)
-            for box in boxes:
-                key = box[6]
-                spec = materials[key]
-                sides = dict(up=spec['end'], down=spec['end']) if 'end' in spec else {}
-                banks[-1]['palette'][key] = dict(texture=spec['side'], sides=sides,
-                                                layer=layer(dict(spec, role=key)), light=spec.get('face_light', 0))
-            state = block_state(bank * BANK_SIZE + shape)
-            if banks[-1]['full_cube']:
-                catalog.lacquer[original] = state
-            else:
-                catalog.states[original] = state
-            if body['light']:
+    catalog = CourtAssets(materials, lighting, Furnishings(source/'furnishings', lighting))
+    for kind, members in component_groups(materials, profiles, lighting).items():
+        for original, boxes in members:
+            catalog.drawings[original] = kind, boxes
+            if kind in lighting['lanterns']:
                 catalog.lanterns.add(original)
                 # 四角包边的独立方灯，有上下接点，没有横向挑臂。
                 if len(boxes) == 9 and min(b[1] for b in boxes) == 0:
                     catalog.pendants[kind] = original
     if catalog.pendants.keys() != lighting['lanterns'].keys():
         raise ValueError('宗门吊灯缺少独立方灯形制')
-
-    for row in banks:
-        profiles = row['profiles']
-        profiles.extend([profiles[0]] * (BANK_SIZE - len(profiles)))
     lift_models(assets)
     return catalog
 
 
 def finish_assets(catalog, out, write_language=False):
     # 家具只编译正式布局真正用到的朝向与尺寸；织毯需要读取实际地板后再定材质。
-    catalog.furnishings.export(out/'assets/yuanxian', catalog.banks, catalog.names)
+    catalog.finish(out/'assets/yuanxian')
     sync_names(catalog.names, write_language)
     raw = json.dumps(dict(schema=1, banks=catalog.banks), ensure_ascii=False, separators=(',', ':')).encode()
     target = out/'data/yuanxian/sect_blueprints/court_components.json.gz'

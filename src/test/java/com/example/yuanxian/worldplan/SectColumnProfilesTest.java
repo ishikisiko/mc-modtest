@@ -2,6 +2,7 @@ package com.example.yuanxian.worldplan;
 
 import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.resources.BuiltinResources;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
@@ -10,6 +11,7 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,10 +30,22 @@ class SectColumnProfilesTest {
         }
     }
 
-    private record Details(Set<String> lamps, Set<String> furniture, Set<String> rugs) {}
+    private record Details(Set<String> lamps, Set<String> furniture, Set<String> rugs, Set<String> materials) {}
 
     private static Details details() throws Exception {
-        var result = new Details(new HashSet<>(), new HashSet<>(), new HashSet<>());
+        var result = new Details(new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>());
+        for (var entry : ArchitectureCatalog.get().family("wayside").getAsJsonArray("banks")) {
+            var bank = entry.getAsJsonObject();
+            if (bank.get("waterlogged").getAsBoolean()) continue;
+            String id = bank.get("id").getAsString();
+            int count = bank.getAsJsonArray("profiles").size();
+            for (var facing : List.of("north", "east", "south", "west")) {
+                for (int i = 0; i < count; i++) {
+                    String suffix = count == 1 ? "" : ",shape=" + i;
+                    result.materials.add("yuanxian:" + id + "[facing=" + facing + suffix + "]");
+                }
+            }
+        }
         var banks = ArchitectureCatalog.get().family("sect").getAsJsonArray("banks");
         for (var entry : banks) {
             var bank = entry.getAsJsonObject();
@@ -54,7 +68,7 @@ class SectColumnProfilesTest {
 
     private static boolean interiorEdit(String before, String after, Details details) {
         if (before.equals("minecraft:air"))
-            return fixture(after) || details.lamps.contains(after) || details.furniture.contains(after)
+            return fixture(after) || details.lamps.contains(after) || details.furniture.contains(after) || details.materials.contains(after)
                 || after.startsWith("minecraft:chain[") || after.startsWith("minecraft:dark_oak_fence[");
         if (details.rugs.contains(after))
             return Set.of("minecraft:spruce_planks", "minecraft:cut_sandstone", "minecraft:smooth_sandstone",
@@ -66,6 +80,54 @@ class SectColumnProfilesTest {
     }
 
     private record Cell(int x, int y, int z) {}
+
+    private static Set<Cell> roofCells(JsonObject court, JsonObject plan) {
+        var center = court.getAsJsonArray("center");
+        int x = center.get(0).getAsInt(), y = center.get(1).getAsInt(), z = center.get(2).getAsInt();
+        var axis = court.getAsJsonArray("direction");
+        int dx = axis.get(0).getAsInt(), dz = axis.get(1).getAsInt();
+        var cells = new HashSet<Cell>();
+        for (var entry : plan.getAsJsonArray("zones")) {
+            var box = entry.getAsJsonArray();
+            for (int u = box.get(0).getAsInt(); u <= box.get(3).getAsInt(); u++)
+                for (int h = box.get(1).getAsInt(); h <= box.get(4).getAsInt(); h++)
+                    for (int v = box.get(2).getAsInt(); v <= box.get(5).getAsInt(); v++)
+                        cells.add(new Cell(x - dz*u - dx*v, y + h, z + dx*u - dz*v));
+        }
+        if (plan.has("ties")) {
+            var ties = plan.getAsJsonArray("ties");
+            for (var post : ties.get(0).getAsJsonArray()) for (var bay : ties.get(2).getAsJsonArray()) {
+                int u = post.getAsInt(), v = bay.getAsInt();
+                cells.add(new Cell(x - dz*u - dx*v, y + ties.get(1).getAsInt(), z + dx*u - dz*v));
+            }
+        }
+        return cells;
+    }
+
+    // 作者表和成品表只对仍在使用的材质共享身份。山石与建筑即便同材也不能交换施工层。
+    private record Palette(Map<Boolean, Map<String, Integer>> indices, String[] names) {}
+
+    private static Palette align(JsonArray authored, JsonArray packed) {
+        Map<Boolean, Map<String, Integer>> indices = Map.of(false, new HashMap<>(), true, new HashMap<>());
+        Map<Boolean, Map<String, Integer>> slots = Map.of(false, new HashMap<>(), true, new HashMap<>());
+        var names = new String[authored.size() + packed.size() + 1];
+        names[0] = "minecraft:air";
+        for (int i = 0; i < authored.size(); i++) {
+            var m = authored.get(i).getAsJsonObject();
+            names[i+1] = m.get("state").getAsString();
+            assertNull(slots.get(m.get("landform").getAsBoolean()).put(names[i+1], i+1));
+        }
+        for (int i = 0; i < packed.size(); i++) {
+            var m = packed.get(i).getAsJsonObject();
+            boolean land = m.get("landform").getAsBoolean();
+            String state = m.get("state").getAsString();
+            String origin = m.has("source") ? m.get("source").getAsString() : state;
+            int slot = slots.get(land).getOrDefault(origin, authored.size() + i + 1);
+            names[slot] = origin;
+            assertNull(indices.get(land).put(state, slot));
+        }
+        return new Palette(indices, names);
+    }
 
     private static Set<Cell> deckCells(String layout) throws Exception {
         var input = Path.of("blueprints/sects/furnishings/layouts", layout + ".json");
@@ -94,9 +156,21 @@ class SectColumnProfilesTest {
         var details = details();
         assertFalse(details.lamps.isEmpty());
         assertFalse(details.rugs.isEmpty());
+        var roofs = JsonParser.parseString(Files.readString(Path.of("blueprints/sects/court_roofs.json"))).getAsJsonObject();
+        var manifests = new ArrayList<JsonObject>();
+        var lights = new HashSet<String>();
         for (var layout : layouts) {
             String resource = layout.getAsJsonObject().get("resource").getAsString();
             var spec = json("data/" + resource.replace(':', '/'));
+            manifests.add(spec);
+            for (var item : spec.getAsJsonObject("form").getAsJsonArray("materials")) {
+                var m = item.getAsJsonObject();
+                if (details.lamps.contains(m.get("state").getAsString())) lights.add(m.get("source").getAsString());
+            }
+        }
+        details.lamps.clear();
+        details.lamps.addAll(lights);
+        for (var spec : manifests) {
             var form = spec.getAsJsonObject("form");
             int width = spec.getAsJsonArray("size").get(0).getAsInt();
             int depth = spec.getAsJsonArray("size").get(2).getAsInt();
@@ -104,23 +178,17 @@ class SectColumnProfilesTest {
             var runtime = SectForms.read(width, depth, height - 1, form);
             String layoutId = spec.get("id").getAsString().split(":", 2)[1];
             var deck = deckCells(layoutId);
-            int furnished = 0;
+            int furnished = 0, roofCount = 0;
+            var roof = roofCells(spec.getAsJsonObject("arena"), roofs.getAsJsonObject(layoutId));
             Path original = Path.of("blueprints/sects/forms").resolve(layoutId).resolve("form.bin.gz");
             ByteBuffer input;
             try (var gzip = new GZIPInputStream(Files.newInputStream(original))) {
                 input = ByteBuffer.wrap(gzip.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
             }
-            // 同名石材可同时用于山体和建筑，两种施工层分别索引。
-            var indices = Map.of(false, new HashMap<String, Integer>(), true, new HashMap<String, Integer>());
-            var materials = form.getAsJsonArray("materials");
-            var names = new String[materials.size() + 1];
-            names[0] = "minecraft:air";
-            for (int i = 0; i < materials.size(); i++) {
-                var material = materials.get(i).getAsJsonObject();
-                names[i + 1] = material.get("state").getAsString();
-                assertNull(indices.get(material.get("landform").getAsBoolean()).put(names[i + 1], i + 1));
-            }
-            // 加灯和迁移设施会分割原始分段。按格比对，只有明确的室内施工可以不同。
+            var authored = JsonParser.parseString(Files.readString(original.resolveSibling("form.json"))).getAsJsonObject();
+            var palette = align(authored.getAsJsonObject("form").getAsJsonArray("materials"), form.getAsJsonArray("materials"));
+            var names = palette.names();
+            // 院顶按开间核对，其他区域的逐格差异仍须来自室内陈设、灯具或原定设施。
             int[] expected = new int[height], actual = new int[height];
             int[] runs = {0};
             for (int z = 0; z < depth; z++) for (int x = 0; x < width; x++) {
@@ -132,7 +200,7 @@ class SectColumnProfilesTest {
                     int bottom = input.getShort(), count = input.getShort();
                     Arrays.fill(expected, bottom, bottom + count, input.getShort() + 1);
                 }
-                for (var layer : indices.entrySet()) {
+                for (var layer : palette.indices().entrySet()) {
                     boolean land = layer.getKey();
                     runtime.visit(x, z, land, (bottom, end, state) -> {
                         Arrays.fill(actual, bottom, end, layer.getValue().get(state));
@@ -142,18 +210,29 @@ class SectColumnProfilesTest {
                 if (Arrays.equals(expected, actual)) continue;
                 for (int y = 0; y < height; y++) if (expected[y] != actual[y]) {
                     String before = names[expected[y]], after = names[actual[y]];
+                    if (roof.contains(new Cell(x, y, z))) {
+                        assertTrue(before.startsWith("yuanxian:sect_detail_") || Set.of("minecraft:air", "detail:lacquer",
+                                "minecraft:dark_oak_wood", "minecraft:spruce_planks", "minecraft:dark_oak_planks",
+                                "minecraft:stripped_mangrove_wood", "minecraft:stripped_spruce_wood").contains(before), before);
+                        if (!after.equals("minecraft:air")) {
+                            assertTrue(details.materials.contains(after), after);
+                            roofCount++;
+                        }
+                        continue;
+                    }
                     if (after.equals("minecraft:spruce_slab[type=top,waterlogged=false]")) {
                         assertEquals("minecraft:air", before);
                         assertTrue(deck.remove(new Cell(x, y, z)), layoutId);
                         continue;
                     }
-                    if (details.furniture.contains(after)) furnished++;
+                    if (details.furniture.contains(after) || details.materials.contains(after)) furnished++;
                     assertTrue(interiorEdit(before, after, details),
                         layoutId + " " + x + "," + y + "," + z + " " + before + " -> " + after);
                 }
             }
             assertTrue(deck.isEmpty(), layoutId);
             assertTrue(furnished > 0, layoutId);
+            assertTrue(roofCount > 0, layoutId);
             assertFalse(input.hasRemaining());
             assertEquals(form.get("runs").getAsInt(), runs[0]);
             for (var shelf : spec.getAsJsonArray("shelves")) checkFloor(runtime, shelf.getAsJsonObject());
