@@ -111,6 +111,10 @@ def rope_quarter(x, y, z):
 
 
 BEAM = (box(0, 5, 5, 16, 11, 11),)
+LOW_DESK = (
+    box(1, 0, 3, 3, 5, 13, "back"), box(13, 0, 3, 15, 5, 13, "back"),
+    box(1, 4, 3, 15, 6, 13, "edge"), box(0, 6, 2, 16, 8, 14),
+)
 PAPER_LIGHT = (
     box(0, 0, 5, 2, 16, 12), box(14, 0, 5, 16, 16, 12),
     box(2, 0, 7, 14, 16, 9, "paper"), box(7, 0, 6, 9, 16, 11, "back"),
@@ -408,6 +412,15 @@ SHAPES = {
         *(box(x, 0, z, x+2, 10, z+2, "back") for x in (2, 12) for z in (2, 12)),
         box(1, 9, 1, 15, 11, 15, "edge"), box(0, 11, 0, 16, 13, 16),
     )),
+    "low": Shape("矮几", LOW_DESK),
+    "reading": Shape("摊卷矮案", (
+        *LOW_DESK, box(2, 8, 4, 14, 9, 12, "indigo"),
+        box(2, 9, 4, 7, 10, 12, "white"), box(7, 9, 4, 9, 10, 12, "paper"),
+        box(9, 9, 4, 14, 10, 12, "white"), box(10, 9, 12, 11, 10, 14, "burgundy"),
+    )),
+    "pad": Shape("方垫", (
+        box(1, 0, 1, 15, 2, 15, "edge"), box(2, 2, 2, 14, 3, 14),
+    )),
     "trestle": Shape("案脚", (
         *(box(x, 0, z, x+3, 12, z+3) for x in (2, 11) for z in (2, 11)),
         box(1, 2, 2, 15, 4, 5, "back"), box(1, 2, 11, 15, 4, 14, "back"),
@@ -457,6 +470,12 @@ SHAPES = {
         box(1, 0, 1, 15, 3, 15, "rim"), box(4, 3, 4, 12, 6, 12, "edge"),
         box(5, 6, 5, 11, 12, 11, "warm"), box(3, 12, 3, 13, 14, 13, "edge"),
         box(5, 14, 5, 11, 16, 11),
+    )),
+    "shade": Shape("宫灯", (
+        box(3, 0, 3, 13, 2, 13, "back"), box(2, 2, 2, 14, 4, 14),
+        box(3, 4, 3, 13, 12, 13, "warm"),
+        *(box(x, 4, z, x+2, 12, z+2, "edge") for x in (2, 12) for z in (2, 12)),
+        box(1, 12, 1, 15, 14, 15, "back"), box(4, 14, 4, 12, 15, 12), box(6, 15, 6, 10, 16, 10),
     )),
     "board": Shape("画板", (
         box(0, 0, 6, 16, 2, 10, "back"), box(0, 14, 6, 16, 16, 10, "back"),

@@ -1,4 +1,4 @@
-"""按宗门形制套用木作配色，给每一件陈设生成唯一的格内几何、碰撞和发光状态。"""
+"""按各房图纸拼装通用木作。画屏、乐器等单独雕制的陈设保留细网格。"""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 
 from province_capitals.regional.v2.common import write_json
+from sect_blueprints import joinery
 from sect_blueprints.furniture_mesh import Atlas, FACE, Piece
 
 BANK_SIZE = 32
@@ -106,7 +107,7 @@ class Furnishings:
 
     def piece(self, key, family):
         if key not in self.titles:
-            path = self.source/'landing_rail.json' if key == 'landing_rail' else self.source/'pieces'/f'{key}.json'
+            path = self.source/'pieces'/f'{key}.json'
             definition = json.loads(path.read_bytes())
             self.titles[key] = definition['name']
             for variant in definition['variants']:
@@ -153,9 +154,10 @@ class Furnishings:
         rooms = json.loads(source.read_bytes())['rooms']
         result = Arrangement()
         for room in rooms:
-            if not room['pieces']:
+            if not room.get('pieces') and not room.get('joinery'):
                 raise ValueError(f"空置的宗门房间：{name} {room['name']}")
-            for key, x, y, z, turns, scale in room['pieces']:
+            joinery.place(room, result)
+            for key, x, y, z, turns, scale in room.get('pieces', ()):
                 result.add(self.template(family, key, turns, scale), x, y, z)
             if 'deck' in room:
                 x, y, z, width, depth, turns = room['deck']
@@ -163,9 +165,6 @@ class Furnishings:
                     for j in range(depth):
                         u, v = transform(i, j, turns)
                         result.put((x+u, y-1, z+v), DECK)
-                dx, dz = transform(width-1, depth-1, turns)
-                rail = self.template(family, 'landing_rail', turns, 1)
-                result.add(rail, x+min(0, dx), y, z+min(0, dz))
             for x, y, z, width, depth, turns, pattern in room.get('runners', ()):
                 image = weave(self.palettes[family], width, depth, pattern)
                 for i in range(width):

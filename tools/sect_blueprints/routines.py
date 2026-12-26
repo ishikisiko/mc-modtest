@@ -51,7 +51,8 @@ def grid_of(spec, runs, heights):
     width, height, depth = spec['size']
     materials = spec['form']['materials']
     # NpcEntity 的 OpenDoorGoal 可以开木门；石墙、灯柱和玻璃仍然阻挡通行。
-    names = [m['state'] for m in materials]
+    # 照月的漆木铺地是整格。导出后按原稿材质判定，不能和同组前缀的半格木作混为一类。
+    names = [m.get('source', m['state']) for m in materials]
     codes = np.array([0 if name == AIR or name.startswith('minecraft:spruce_door[') else
                       3 if name.startswith(WATER) else 1 if is_floor(name) else 2 for name in names], dtype=np.uint8)
     built = [0 if m['landform'] else 2 if m['state'].startswith(('yuanxian:manor_town_', 'yuanxian:road_')) else 1
