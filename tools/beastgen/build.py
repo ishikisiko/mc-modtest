@@ -15,6 +15,7 @@ from . import anim, cuboid, mobility, paint
 REPO = Path(__file__).resolve().parents[2]
 RESOURCES = REPO / "src/main/resources"
 DEFINITIONS = ("demon_wolf", "thunder_tiger", "tomb_corpse_king", "yan_dengzhen", "zhu_jiuyin",
+               "pei_shoudeng", "zhaopo_peacock",
                "lotus_guard", "lantern_carrier", "cliff_ray", "ash_talismanist", "thornback_badger",
                "redplate_lizard", "frostplume_pheasant", "lantern_sporeling")
 

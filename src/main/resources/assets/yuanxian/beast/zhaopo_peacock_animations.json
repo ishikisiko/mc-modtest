@@ -1,0 +1,1239 @@
+{
+  "schema": 1,
+  "id": "yuanxian:zhaopo_peacock",
+  "clips": {
+    "idle": {
+      "length": 3.4,
+      "loop": true,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-1.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [4.0, 0.0, -0.25], "interp": "linear"},
+            {"time": 2.4, "value": [-4.0, 0.0, 0.25], "interp": "linear"},
+            {"time": 3.4, "value": [-1.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [-8.0, -19.0, 0.5], "interp": "linear"},
+            {"time": 2.4, "value": [3.0, 15.0, -0.5], "interp": "linear"},
+            {"time": 3.4, "value": [0.0, 4.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.32, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [3.0, -1.52, 0.7], "interp": "linear"},
+            {"time": 2.4, "value": [1.0, 1.2, -0.7], "interp": "linear"},
+            {"time": 3.4, "value": [0.0, 0.32, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, -1.0, 5.0], "interp": "linear"},
+            {"time": 2.4, "value": [0.0, 1.0, 0.0], "interp": "linear"},
+            {"time": 3.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 1.0, -5.0], "interp": "linear"},
+            {"time": 2.4, "value": [0.0, -1.0, 0.0], "interp": "linear"},
+            {"time": 3.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 0.0, 0.85], "interp": "linear"},
+            {"time": 2.4, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 0.0, -0.85], "interp": "linear"},
+            {"time": 2.4, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [1.5, -1.0, 0.0], "interp": "linear"},
+            {"time": 2.4, "value": [0.5, 1.0, 0.0], "interp": "linear"},
+            {"time": 3.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 0.0, 1.0], "interp": "linear"},
+            {"time": 2.4, "value": [0.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 3.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "walk": {
+      "length": 0.9,
+      "loop": true,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, 0.0, -0.75], "interp": "linear"},
+            {"time": 0.225, "value": [-6.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [4.0, 0.0, 0.75], "interp": "linear"},
+            {"time": 0.675, "value": [-6.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [3.0, 0.0, -0.75], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [2.0, 2.0, 1.5], "interp": "linear"},
+            {"time": 0.225, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [-3.0, -2.0, -1.5], "interp": "linear"},
+            {"time": 0.675, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [2.0, 2.0, 1.5], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, -3.0, 5.0], "interp": "linear"},
+            {"time": 0.225, "value": [0.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 3.0, 5.0], "interp": "linear"},
+            {"time": 0.675, "value": [0.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 0.9, "value": [0.0, -3.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 3.0, -5.0], "interp": "linear"},
+            {"time": 0.225, "value": [0.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, -3.0, -5.0], "interp": "linear"},
+            {"time": 0.675, "value": [0.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 0.9, "value": [0.0, 3.0, -5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.85], "interp": "linear"},
+            {"time": 0.225, "value": [0.0, 0.0, 0.51], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, 0.85], "interp": "linear"},
+            {"time": 0.675, "value": [0.0, 0.0, 0.51], "interp": "linear"},
+            {"time": 0.9, "value": [0.0, 0.0, 0.85], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, -0.85], "interp": "linear"},
+            {"time": 0.225, "value": [0.0, 0.0, -0.51], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, -0.85], "interp": "linear"},
+            {"time": 0.675, "value": [0.0, 0.0, -0.51], "interp": "linear"},
+            {"time": 0.9, "value": [0.0, 0.0, -0.85], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, 0.16, 2.1], "interp": "linear"},
+            {"time": 0.225, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [4.0, -0.16, -2.1], "interp": "linear"},
+            {"time": 0.675, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [3.0, 0.16, 2.1], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [1.5, -3.0, 0.0], "interp": "linear"},
+            {"time": 0.225, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [2.0, 3.0, 0.0], "interp": "linear"},
+            {"time": 0.675, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [1.5, -3.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [1.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 0.225, "value": [3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [1.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 0.675, "value": [3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [1.0, 0.0, 3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [23.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.225, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [-23.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.675, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [23.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-23.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.225, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [23.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.675, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.9, "value": [-23.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "run": {
+      "length": 0.6,
+      "loop": true,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, 0.0, -0.75], "interp": "linear"},
+            {"time": 0.15, "value": [-6.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [4.0, 0.0, 0.75], "interp": "linear"},
+            {"time": 0.45, "value": [-6.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [3.0, 0.0, -0.75], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [2.0, 2.0, 1.5], "interp": "linear"},
+            {"time": 0.15, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [-3.0, -2.0, -1.5], "interp": "linear"},
+            {"time": 0.45, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [2.0, 2.0, 1.5], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, -3.0, 5.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 0.3, "value": [0.0, 3.0, 5.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, -3.0, 5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 3.0, -5.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 0.3, "value": [0.0, -3.0, -5.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 3.0, -5.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.85], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, 0.51], "interp": "linear"},
+            {"time": 0.3, "value": [0.0, 0.0, 0.85], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, 0.51], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 0.0, 0.85], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, -0.85], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, -0.51], "interp": "linear"},
+            {"time": 0.3, "value": [0.0, 0.0, -0.85], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, -0.51], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 0.0, -0.85], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [3.0, 0.16, 2.1], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [4.0, -0.16, -2.1], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [3.0, 0.16, 2.1], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [1.5, -3.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [2.0, 3.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [1.5, -3.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [1.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 0.15, "value": [3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [1.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 0.45, "value": [3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [1.0, 0.0, 3.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [36.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [-36.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [36.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "leg_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [-36.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.3, "value": [36.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.45, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [-36.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "stagger": {
+      "length": 0.5,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [-21.0, 0.0, 2.75], "interp": "linear"},
+            {"time": 0.35, "value": [16.0, 0.0, -1.75], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [-17.0, -15.0, -5.5], "interp": "linear"},
+            {"time": 0.35, "value": [24.0, 2.0, 3.5], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 11.0, 12.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, -7.0, -12.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, -11.0, -12.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 7.0, 12.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, 2.04], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, -2.04], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [0.0, 0.0, -2.04], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 2.04], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [9.0, -1.2, -7.7], "interp": "linear"},
+            {"time": 0.35, "value": [12.0, 0.16, 4.9], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [4.5, 11.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [6.0, -7.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.15, "value": [-6.0, 0.0, -11.0], "interp": "linear"},
+            {"time": 0.35, "value": [6.0, 0.0, 7.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "hurt": {
+      "length": 0.35,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [-9.0, 0.0, 1.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [-13.0, -11.0, -2.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [0.0, 4.0, 4.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [0.0, -4.0, -4.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [0.0, 0.0, 0.68], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [0.0, 0.0, -0.68], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [0.0, -0.88, -2.8], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [0.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.1, "value": [0.0, 0.0, -4.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "death": {
+      "length": 1.0,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [-14.0, 0.0, 2.5], "interp": "linear"},
+            {"time": 0.7, "value": [22.0, 0.0, 2.25], "interp": "linear"},
+            {"time": 1.0, "value": [28.0, 0.0, 2.25], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [19.0, -16.0, -5.0], "interp": "linear"},
+            {"time": 0.7, "value": [20.0, -7.0, -4.5], "interp": "linear"},
+            {"time": 1.0, "value": [16.0, -7.0, -4.5], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 10.0, -10.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 9.0, 7.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 9.0, 7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, -10.0, 10.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, -9.0, -7.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, -9.0, -7.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 0.0, -1.7], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 0.0, 1.19], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, 1.19], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 0.0, 1.7], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 0.0, -1.19], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 0.0, -1.19], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, -1.28, -7.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, -0.56, -6.3], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, -0.56, -6.3], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 10.0, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 9.0, 0.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, 9.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [3.0, 0.0, -10.0], "interp": "linear"},
+            {"time": 0.7, "value": [9.0, 0.0, -9.0], "interp": "linear"},
+            {"time": 1.0, "value": [9.0, 0.0, -9.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "root",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.25, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, -12.0, 78.0], "interp": "linear"},
+            {"time": 1.0, "value": [0.0, -16.0, 86.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "peck": {
+      "length": 1.5,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [-26.0, 0.0, -1.5], "interp": "linear"},
+            {"time": 0.5, "value": [-15.0, 0.0, 1.0], "interp": "linear"},
+            {"time": 0.7, "value": [43.0, 0.0, 0.5], "interp": "linear"},
+            {"time": 0.85, "value": [39.0, 0.0, -0.5], "interp": "linear"},
+            {"time": 1.2, "value": [-7.0, 0.0, 0.75], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [-15.0, 22.0, 3.0], "interp": "linear"},
+            {"time": 0.5, "value": [5.0, 16.0, -2.0], "interp": "linear"},
+            {"time": 0.7, "value": [22.0, 12.0, -1.0], "interp": "linear"},
+            {"time": 0.85, "value": [22.0, 12.0, 1.0], "interp": "linear"},
+            {"time": 1.2, "value": [12.0, 6.0, -1.5], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, -6.0, 18.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 4.0, 12.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 2.0, -16.0], "interp": "linear"},
+            {"time": 0.85, "value": [0.0, -2.0, -9.0], "interp": "linear"},
+            {"time": 1.2, "value": [0.0, 3.0, 7.0], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 6.0, -18.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, -4.0, -12.0], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, -2.0, 16.0], "interp": "linear"},
+            {"time": 0.85, "value": [0.0, 2.0, 9.0], "interp": "linear"},
+            {"time": 1.2, "value": [0.0, -3.0, -7.0], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 3.06], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 2.04], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 0.0, -2.72], "interp": "linear"},
+            {"time": 0.85, "value": [0.0, 0.0, -1.53], "interp": "linear"},
+            {"time": 1.2, "value": [0.0, 0.0, 1.19], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, -3.06], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, -2.04], "interp": "linear"},
+            {"time": 0.7, "value": [0.0, 0.0, 2.72], "interp": "linear"},
+            {"time": 0.85, "value": [0.0, 0.0, 1.53], "interp": "linear"},
+            {"time": 1.2, "value": [0.0, 0.0, -1.19], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [4.0, 1.76, 4.2], "interp": "linear"},
+            {"time": 0.5, "value": [6.0, 1.28, -2.8], "interp": "linear"},
+            {"time": 0.7, "value": [2.0, 0.96, -1.4], "interp": "linear"},
+            {"time": 0.85, "value": [6.0, 0.96, 1.4], "interp": "linear"},
+            {"time": 1.2, "value": [3.0, 0.48, -2.1], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [2.0, -6.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [3.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.7, "value": [1.0, 2.0, 0.0], "interp": "linear"},
+            {"time": 0.85, "value": [3.0, -2.0, 0.0], "interp": "linear"},
+            {"time": 1.2, "value": [1.5, 3.0, 0.0], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [-6.0, 0.0, 6.0], "interp": "linear"},
+            {"time": 0.5, "value": [1.0, 0.0, -4.0], "interp": "linear"},
+            {"time": 0.7, "value": [15.0, 0.0, -2.0], "interp": "linear"},
+            {"time": 0.85, "value": [16.0, 0.0, 2.0], "interp": "linear"},
+            {"time": 1.2, "value": [1.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "sweep": {
+      "length": 1.95,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [-6.0, 0.0, -2.0], "interp": "linear"},
+            {"time": 0.8, "value": [3.0, 0.0, 1.5], "interp": "linear"},
+            {"time": 0.95, "value": [12.0, 0.0, 2.25], "interp": "linear"},
+            {"time": 1.15, "value": [5.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 1.6, "value": [-5.0, 0.0, 1.5], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [7.0, 12.0, 4.0], "interp": "linear"},
+            {"time": 0.8, "value": [-8.0, -3.0, -3.0], "interp": "linear"},
+            {"time": 0.95, "value": [-6.0, -5.0, -4.5], "interp": "linear"},
+            {"time": 1.15, "value": [9.0, -6.0, 2.0], "interp": "linear"},
+            {"time": 1.6, "value": [-4.0, 3.0, -3.0], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, -8.0, 31.0], "interp": "linear"},
+            {"time": 0.8, "value": [0.0, 6.0, 12.0], "interp": "linear"},
+            {"time": 0.95, "value": [0.0, 9.0, -18.0], "interp": "linear"},
+            {"time": 1.15, "value": [0.0, -4.0, 4.0], "interp": "linear"},
+            {"time": 1.6, "value": [0.0, 6.0, 22.0], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 8.0, -31.0], "interp": "linear"},
+            {"time": 0.8, "value": [0.0, -6.0, -12.0], "interp": "linear"},
+            {"time": 0.95, "value": [0.0, -9.0, 18.0], "interp": "linear"},
+            {"time": 1.15, "value": [0.0, 4.0, -4.0], "interp": "linear"},
+            {"time": 1.6, "value": [0.0, -6.0, -22.0], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, 5.27], "interp": "linear"},
+            {"time": 0.8, "value": [0.0, 0.0, 2.04], "interp": "linear"},
+            {"time": 0.95, "value": [0.0, 0.0, -3.06], "interp": "linear"},
+            {"time": 1.15, "value": [0.0, 0.0, 0.68], "interp": "linear"},
+            {"time": 1.6, "value": [0.0, 0.0, 3.74], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 0.0, -5.27], "interp": "linear"},
+            {"time": 0.8, "value": [0.0, 0.0, -2.04], "interp": "linear"},
+            {"time": 0.95, "value": [0.0, 0.0, 3.06], "interp": "linear"},
+            {"time": 1.15, "value": [0.0, 0.0, -0.68], "interp": "linear"},
+            {"time": 1.6, "value": [0.0, 0.0, -3.74], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [-9.0, 0.96, 5.6], "interp": "linear"},
+            {"time": 0.8, "value": [0.0, -0.24, -4.2], "interp": "linear"},
+            {"time": 0.95, "value": [0.0, -0.4, -6.3], "interp": "linear"},
+            {"time": 1.15, "value": [7.0, -0.48, 2.8], "interp": "linear"},
+            {"time": 1.6, "value": [0.0, 0.24, -4.2], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [-4.5, -8.0, 0.0], "interp": "linear"},
+            {"time": 0.8, "value": [0.0, 6.0, 0.0], "interp": "linear"},
+            {"time": 0.95, "value": [0.0, 9.0, 0.0], "interp": "linear"},
+            {"time": 1.15, "value": [3.5, -4.0, 0.0], "interp": "linear"},
+            {"time": 1.6, "value": [0.0, 6.0, 0.0], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.5, "value": [0.0, 34.0, 0.0], "interp": "linear"},
+            {"time": 0.8, "value": [0.0, 39.0, 0.0], "interp": "linear"},
+            {"time": 0.95, "value": [7.0, -7.0, -9.0], "interp": "linear"},
+            {"time": 1.15, "value": [7.0, -45.0, 0.0], "interp": "linear"},
+            {"time": 1.6, "value": [0.0, 0.0, -6.0], "interp": "linear"},
+            {"time": 1.95, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    },
+    "fan": {
+      "length": 12.4,
+      "loop": false,
+      "channels": [
+        {
+          "bone": "neck",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [-7.0, 0.0, 1.0], "interp": "linear"},
+            {"time": 0.6, "value": [-6.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [4.0, 0.0, -0.25], "interp": "linear"},
+            {"time": 1.5, "value": [8.0, 0.0, 0.5], "interp": "linear"},
+            {"time": 1.8, "value": [-12.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.35, "value": [2.0, 0.0, -0.5], "interp": "linear"},
+            {"time": 2.7, "value": [9.0, 0.0, 0.5], "interp": "linear"},
+            {"time": 3.0, "value": [-9.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.55, "value": [-3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.9, "value": [11.0, 0.0, 0.5], "interp": "linear"},
+            {"time": 4.2, "value": [-12.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 4.5, "value": [12.0, 0.0, -3.25], "interp": "linear"},
+            {"time": 4.8, "value": [-17.0, 0.0, 1.25], "interp": "linear"},
+            {"time": 5.6, "value": [-12.0, 0.0, -0.5], "interp": "linear"},
+            {"time": 6.4, "value": [-14.0, 0.0, 0.25], "interp": "linear"},
+            {"time": 6.6, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 6.95, "value": [-8.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.2, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.55, "value": [-8.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.8, "value": [16.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 8.15, "value": [-8.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 8.4, "value": [1.0, 0.0, -0.5], "interp": "linear"},
+            {"time": 9.05, "value": [-11.0, 0.0, 0.75], "interp": "linear"},
+            {"time": 9.6, "value": [6.0, 0.0, -1.5], "interp": "linear"},
+            {"time": 9.9, "value": [-5.0, 0.0, 1.0], "interp": "linear"},
+            {"time": 10.2, "value": [11.0, 0.0, 1.75], "interp": "linear"},
+            {"time": 10.5, "value": [-14.0, 0.0, -1.5], "interp": "linear"},
+            {"time": 10.8, "value": [6.0, 0.0, 3.0], "interp": "linear"},
+            {"time": 11.3, "value": [-9.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 11.95, "value": [1.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "head",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [-20.0, -5.0, -2.0], "interp": "linear"},
+            {"time": 0.6, "value": [-4.0, 12.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 9.0, 0.5], "interp": "linear"},
+            {"time": 1.5, "value": [9.0, 9.0, -1.0], "interp": "linear"},
+            {"time": 1.8, "value": [0.0, 12.0, 0.0], "interp": "linear"},
+            {"time": 2.35, "value": [2.0, 0.0, 1.0], "interp": "linear"},
+            {"time": 2.7, "value": [7.0, 10.0, -1.0], "interp": "linear"},
+            {"time": 3.0, "value": [0.0, 12.0, 0.0], "interp": "linear"},
+            {"time": 3.55, "value": [2.0, 11.0, 0.0], "interp": "linear"},
+            {"time": 3.9, "value": [8.0, -4.0, -1.0], "interp": "linear"},
+            {"time": 4.2, "value": [0.0, 13.0, 0.0], "interp": "linear"},
+            {"time": 4.5, "value": [-6.0, 6.0, 6.5], "interp": "linear"},
+            {"time": 4.8, "value": [6.0, 11.0, -2.5], "interp": "linear"},
+            {"time": 5.6, "value": [-9.0, 12.0, 1.0], "interp": "linear"},
+            {"time": 6.4, "value": [4.0, 14.0, -0.5], "interp": "linear"},
+            {"time": 6.6, "value": [8.0, 12.0, 0.0], "interp": "linear"},
+            {"time": 6.95, "value": [-3.0, 13.0, 0.0], "interp": "linear"},
+            {"time": 7.2, "value": [8.0, 12.0, 0.0], "interp": "linear"},
+            {"time": 7.55, "value": [-3.0, 13.0, 0.0], "interp": "linear"},
+            {"time": 7.8, "value": [8.0, 12.0, 0.0], "interp": "linear"},
+            {"time": 8.15, "value": [-3.0, 13.0, 0.0], "interp": "linear"},
+            {"time": 8.4, "value": [4.0, 6.0, 1.0], "interp": "linear"},
+            {"time": 9.05, "value": [-12.0, 3.0, -1.5], "interp": "linear"},
+            {"time": 9.6, "value": [-9.0, 18.0, 3.0], "interp": "linear"},
+            {"time": 9.9, "value": [3.0, 11.0, -2.0], "interp": "linear"},
+            {"time": 10.2, "value": [-6.0, 9.0, -3.5], "interp": "linear"},
+            {"time": 10.5, "value": [0.0, 11.0, 3.0], "interp": "linear"},
+            {"time": 10.8, "value": [1.0, 10.0, -6.0], "interp": "linear"},
+            {"time": 11.3, "value": [2.0, 4.0, 2.0], "interp": "linear"},
+            {"time": 11.95, "value": [-9.0, 1.0, 0.0], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 4.0, 24.0], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 0.0, 34.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, -1.0, -3.0], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 2.0, 3.0], "interp": "linear"},
+            {"time": 1.8, "value": [0.0, 0.0, 13.0], "interp": "linear"},
+            {"time": 2.35, "value": [0.0, -2.0, 2.0], "interp": "linear"},
+            {"time": 2.7, "value": [0.0, 2.0, 0.0], "interp": "linear"},
+            {"time": 3.0, "value": [0.0, 0.0, 18.0], "interp": "linear"},
+            {"time": 3.55, "value": [0.0, 0.0, 5.0], "interp": "linear"},
+            {"time": 3.9, "value": [0.0, 2.0, -2.0], "interp": "linear"},
+            {"time": 4.2, "value": [0.0, 0.0, 32.0], "interp": "linear"},
+            {"time": 4.5, "value": [0.0, -13.0, -22.0], "interp": "linear"},
+            {"time": 4.8, "value": [0.0, 5.0, 29.0], "interp": "linear"},
+            {"time": 5.6, "value": [0.0, -2.0, 38.0], "interp": "linear"},
+            {"time": 6.4, "value": [0.0, 1.0, 45.0], "interp": "linear"},
+            {"time": 6.6, "value": [0.0, 0.0, -21.0], "interp": "linear"},
+            {"time": 6.95, "value": [0.0, 0.0, 23.0], "interp": "linear"},
+            {"time": 7.2, "value": [0.0, 0.0, -21.0], "interp": "linear"},
+            {"time": 7.55, "value": [0.0, 0.0, 23.0], "interp": "linear"},
+            {"time": 7.8, "value": [0.0, 0.0, -21.0], "interp": "linear"},
+            {"time": 8.15, "value": [0.0, 0.0, 23.0], "interp": "linear"},
+            {"time": 8.4, "value": [0.0, -2.0, 3.0], "interp": "linear"},
+            {"time": 9.05, "value": [0.0, 3.0, 28.0], "interp": "linear"},
+            {"time": 9.6, "value": [0.0, -6.0, -14.0], "interp": "linear"},
+            {"time": 9.9, "value": [0.0, 4.0, 20.0], "interp": "linear"},
+            {"time": 10.2, "value": [0.0, 7.0, -19.0], "interp": "linear"},
+            {"time": 10.5, "value": [0.0, -6.0, 24.0], "interp": "linear"},
+            {"time": 10.8, "value": [0.0, 12.0, -9.0], "interp": "linear"},
+            {"time": 11.3, "value": [0.0, -4.0, 13.0], "interp": "linear"},
+            {"time": 11.95, "value": [0.0, 0.0, 27.0], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "span_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, -4.0, -24.0], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 0.0, -34.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 1.0, 3.0], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, -2.0, -3.0], "interp": "linear"},
+            {"time": 1.8, "value": [0.0, 0.0, -13.0], "interp": "linear"},
+            {"time": 2.35, "value": [0.0, 2.0, -2.0], "interp": "linear"},
+            {"time": 2.7, "value": [0.0, -2.0, 0.0], "interp": "linear"},
+            {"time": 3.0, "value": [0.0, 0.0, -18.0], "interp": "linear"},
+            {"time": 3.55, "value": [0.0, 0.0, -5.0], "interp": "linear"},
+            {"time": 3.9, "value": [0.0, -2.0, 2.0], "interp": "linear"},
+            {"time": 4.2, "value": [0.0, 0.0, -32.0], "interp": "linear"},
+            {"time": 4.5, "value": [0.0, 13.0, 22.0], "interp": "linear"},
+            {"time": 4.8, "value": [0.0, -5.0, -29.0], "interp": "linear"},
+            {"time": 5.6, "value": [0.0, 2.0, -38.0], "interp": "linear"},
+            {"time": 6.4, "value": [0.0, -1.0, -45.0], "interp": "linear"},
+            {"time": 6.6, "value": [0.0, 0.0, 21.0], "interp": "linear"},
+            {"time": 6.95, "value": [0.0, 0.0, -23.0], "interp": "linear"},
+            {"time": 7.2, "value": [0.0, 0.0, 21.0], "interp": "linear"},
+            {"time": 7.55, "value": [0.0, 0.0, -23.0], "interp": "linear"},
+            {"time": 7.8, "value": [0.0, 0.0, 21.0], "interp": "linear"},
+            {"time": 8.15, "value": [0.0, 0.0, -23.0], "interp": "linear"},
+            {"time": 8.4, "value": [0.0, 2.0, -3.0], "interp": "linear"},
+            {"time": 9.05, "value": [0.0, -3.0, -28.0], "interp": "linear"},
+            {"time": 9.6, "value": [0.0, 6.0, 14.0], "interp": "linear"},
+            {"time": 9.9, "value": [0.0, -4.0, -20.0], "interp": "linear"},
+            {"time": 10.2, "value": [0.0, -7.0, 19.0], "interp": "linear"},
+            {"time": 10.5, "value": [0.0, 6.0, -24.0], "interp": "linear"},
+            {"time": 10.8, "value": [0.0, -12.0, 9.0], "interp": "linear"},
+            {"time": 11.3, "value": [0.0, 4.0, -13.0], "interp": "linear"},
+            {"time": 11.95, "value": [0.0, 0.0, -27.0], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_l",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, 4.08], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 0.0, 5.78], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 0.0, -0.51], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, 0.51], "interp": "linear"},
+            {"time": 1.8, "value": [0.0, 0.0, 2.21], "interp": "linear"},
+            {"time": 2.35, "value": [0.0, 0.0, 0.34], "interp": "linear"},
+            {"time": 2.7, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.0, "value": [0.0, 0.0, 3.06], "interp": "linear"},
+            {"time": 3.55, "value": [0.0, 0.0, 0.85], "interp": "linear"},
+            {"time": 3.9, "value": [0.0, 0.0, -0.34], "interp": "linear"},
+            {"time": 4.2, "value": [0.0, 0.0, 5.44], "interp": "linear"},
+            {"time": 4.5, "value": [0.0, 0.0, -3.74], "interp": "linear"},
+            {"time": 4.8, "value": [0.0, 0.0, 4.93], "interp": "linear"},
+            {"time": 5.6, "value": [0.0, 0.0, 6.46], "interp": "linear"},
+            {"time": 6.4, "value": [0.0, 0.0, 7.65], "interp": "linear"},
+            {"time": 6.6, "value": [0.0, 0.0, -3.57], "interp": "linear"},
+            {"time": 6.95, "value": [0.0, 0.0, 3.91], "interp": "linear"},
+            {"time": 7.2, "value": [0.0, 0.0, -3.57], "interp": "linear"},
+            {"time": 7.55, "value": [0.0, 0.0, 3.91], "interp": "linear"},
+            {"time": 7.8, "value": [0.0, 0.0, -3.57], "interp": "linear"},
+            {"time": 8.15, "value": [0.0, 0.0, 3.91], "interp": "linear"},
+            {"time": 8.4, "value": [0.0, 0.0, 0.51], "interp": "linear"},
+            {"time": 9.05, "value": [0.0, 0.0, 4.76], "interp": "linear"},
+            {"time": 9.6, "value": [0.0, 0.0, -2.38], "interp": "linear"},
+            {"time": 9.9, "value": [0.0, 0.0, 3.4], "interp": "linear"},
+            {"time": 10.2, "value": [0.0, 0.0, -3.23], "interp": "linear"},
+            {"time": 10.5, "value": [0.0, 0.0, 4.08], "interp": "linear"},
+            {"time": 10.8, "value": [0.0, 0.0, -1.53], "interp": "linear"},
+            {"time": 11.3, "value": [0.0, 0.0, 2.21], "interp": "linear"},
+            {"time": 11.95, "value": [0.0, 0.0, 4.59], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "wing_r",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [0.0, 0.0, -4.08], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 0.0, -5.78], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 0.0, 0.51], "interp": "linear"},
+            {"time": 1.5, "value": [0.0, 0.0, -0.51], "interp": "linear"},
+            {"time": 1.8, "value": [0.0, 0.0, -2.21], "interp": "linear"},
+            {"time": 2.35, "value": [0.0, 0.0, -0.34], "interp": "linear"},
+            {"time": 2.7, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.0, "value": [0.0, 0.0, -3.06], "interp": "linear"},
+            {"time": 3.55, "value": [0.0, 0.0, -0.85], "interp": "linear"},
+            {"time": 3.9, "value": [0.0, 0.0, 0.34], "interp": "linear"},
+            {"time": 4.2, "value": [0.0, 0.0, -5.44], "interp": "linear"},
+            {"time": 4.5, "value": [0.0, 0.0, 3.74], "interp": "linear"},
+            {"time": 4.8, "value": [0.0, 0.0, -4.93], "interp": "linear"},
+            {"time": 5.6, "value": [0.0, 0.0, -6.46], "interp": "linear"},
+            {"time": 6.4, "value": [0.0, 0.0, -7.65], "interp": "linear"},
+            {"time": 6.6, "value": [0.0, 0.0, 3.57], "interp": "linear"},
+            {"time": 6.95, "value": [0.0, 0.0, -3.91], "interp": "linear"},
+            {"time": 7.2, "value": [0.0, 0.0, 3.57], "interp": "linear"},
+            {"time": 7.55, "value": [0.0, 0.0, -3.91], "interp": "linear"},
+            {"time": 7.8, "value": [0.0, 0.0, 3.57], "interp": "linear"},
+            {"time": 8.15, "value": [0.0, 0.0, -3.91], "interp": "linear"},
+            {"time": 8.4, "value": [0.0, 0.0, -0.51], "interp": "linear"},
+            {"time": 9.05, "value": [0.0, 0.0, -4.76], "interp": "linear"},
+            {"time": 9.6, "value": [0.0, 0.0, 2.38], "interp": "linear"},
+            {"time": 9.9, "value": [0.0, 0.0, -3.4], "interp": "linear"},
+            {"time": 10.2, "value": [0.0, 0.0, 3.23], "interp": "linear"},
+            {"time": 10.5, "value": [0.0, 0.0, -4.08], "interp": "linear"},
+            {"time": 10.8, "value": [0.0, 0.0, 1.53], "interp": "linear"},
+            {"time": 11.3, "value": [0.0, 0.0, -2.21], "interp": "linear"},
+            {"time": 11.95, "value": [0.0, 0.0, -4.59], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "fan",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [-6.0, -0.4, -2.8], "interp": "linear"},
+            {"time": 0.6, "value": [-1.0, 0.96, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [2.0, 0.72, 0.7], "interp": "linear"},
+            {"time": 1.5, "value": [1.0, 0.72, -1.4], "interp": "linear"},
+            {"time": 1.8, "value": [-4.0, 0.96, 0.0], "interp": "linear"},
+            {"time": 2.35, "value": [1.0, 0.0, 1.4], "interp": "linear"},
+            {"time": 2.7, "value": [2.0, 0.8, -1.4], "interp": "linear"},
+            {"time": 3.0, "value": [-4.0, 0.96, 0.0], "interp": "linear"},
+            {"time": 3.55, "value": [0.0, 0.88, 0.0], "interp": "linear"},
+            {"time": 3.9, "value": [5.0, -0.32, -1.4], "interp": "linear"},
+            {"time": 4.2, "value": [-6.0, 1.04, 0.0], "interp": "linear"},
+            {"time": 4.5, "value": [0.0, 0.48, 9.1], "interp": "linear"},
+            {"time": 4.8, "value": [-8.0, 0.88, -3.5], "interp": "linear"},
+            {"time": 5.6, "value": [-2.0, 0.96, 1.4], "interp": "linear"},
+            {"time": 6.4, "value": [-5.0, 1.12, -0.7], "interp": "linear"},
+            {"time": 6.6, "value": [8.0, 0.96, 0.0], "interp": "linear"},
+            {"time": 6.95, "value": [-1.0, 1.04, 0.0], "interp": "linear"},
+            {"time": 7.2, "value": [8.0, 0.96, 0.0], "interp": "linear"},
+            {"time": 7.55, "value": [-1.0, 1.04, 0.0], "interp": "linear"},
+            {"time": 7.8, "value": [8.0, 0.96, 0.0], "interp": "linear"},
+            {"time": 8.15, "value": [-1.0, 1.04, 0.0], "interp": "linear"},
+            {"time": 8.4, "value": [2.0, 0.48, 1.4], "interp": "linear"},
+            {"time": 9.05, "value": [0.0, 0.24, -2.1], "interp": "linear"},
+            {"time": 9.6, "value": [-4.0, 1.44, 4.2], "interp": "linear"},
+            {"time": 9.9, "value": [2.0, 0.88, -2.8], "interp": "linear"},
+            {"time": 10.2, "value": [-3.0, 0.72, -4.9], "interp": "linear"},
+            {"time": 10.5, "value": [0.0, 0.88, 4.2], "interp": "linear"},
+            {"time": 10.8, "value": [2.0, 0.8, -8.4], "interp": "linear"},
+            {"time": 11.3, "value": [-8.0, 0.32, 2.8], "interp": "linear"},
+            {"time": 11.95, "value": [-4.0, 0.08, 0.0], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "train",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [-3.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 0.6, "value": [-0.5, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [1.0, -1.0, 0.0], "interp": "linear"},
+            {"time": 1.5, "value": [0.5, 2.0, 0.0], "interp": "linear"},
+            {"time": 1.8, "value": [-2.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.35, "value": [0.5, -2.0, 0.0], "interp": "linear"},
+            {"time": 2.7, "value": [1.0, 2.0, 0.0], "interp": "linear"},
+            {"time": 3.0, "value": [-2.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.55, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.9, "value": [2.5, 2.0, 0.0], "interp": "linear"},
+            {"time": 4.2, "value": [-3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 4.5, "value": [0.0, -13.0, 0.0], "interp": "linear"},
+            {"time": 4.8, "value": [-4.0, 5.0, 0.0], "interp": "linear"},
+            {"time": 5.6, "value": [-1.0, -2.0, 0.0], "interp": "linear"},
+            {"time": 6.4, "value": [-2.5, 1.0, 0.0], "interp": "linear"},
+            {"time": 6.6, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 6.95, "value": [-0.5, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.2, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.55, "value": [-0.5, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.8, "value": [4.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 8.15, "value": [-0.5, 0.0, 0.0], "interp": "linear"},
+            {"time": 8.4, "value": [1.0, -2.0, 0.0], "interp": "linear"},
+            {"time": 9.05, "value": [0.0, 3.0, 0.0], "interp": "linear"},
+            {"time": 9.6, "value": [-2.0, -6.0, 0.0], "interp": "linear"},
+            {"time": 9.9, "value": [1.0, 4.0, 0.0], "interp": "linear"},
+            {"time": 10.2, "value": [-1.5, 7.0, 0.0], "interp": "linear"},
+            {"time": 10.5, "value": [0.0, -6.0, 0.0], "interp": "linear"},
+            {"time": 10.8, "value": [1.0, 12.0, 0.0], "interp": "linear"},
+            {"time": 11.3, "value": [-4.0, -4.0, 0.0], "interp": "linear"},
+            {"time": 11.95, "value": [-2.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        },
+        {
+          "bone": "body",
+          "target": "rotation",
+          "keyframes": [
+            {"time": 0.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 0.35, "value": [-3.0, 0.0, -4.0], "interp": "linear"},
+            {"time": 0.6, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 1.1, "value": [0.0, 0.0, 1.0], "interp": "linear"},
+            {"time": 1.5, "value": [2.0, 0.0, -2.0], "interp": "linear"},
+            {"time": 1.8, "value": [-2.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 2.35, "value": [0.0, 0.0, 2.0], "interp": "linear"},
+            {"time": 2.7, "value": [0.0, 0.0, -2.0], "interp": "linear"},
+            {"time": 3.0, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.55, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 3.9, "value": [0.0, 0.0, -2.0], "interp": "linear"},
+            {"time": 4.2, "value": [-3.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 4.5, "value": [9.0, 0.0, 13.0], "interp": "linear"},
+            {"time": 4.8, "value": [-2.0, 0.0, -5.0], "interp": "linear"},
+            {"time": 5.6, "value": [-4.0, 0.0, 2.0], "interp": "linear"},
+            {"time": 6.4, "value": [-5.0, 0.0, -1.0], "interp": "linear"},
+            {"time": 6.6, "value": [6.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 6.95, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.2, "value": [6.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.55, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 7.8, "value": [6.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 8.15, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 8.4, "value": [0.0, 0.0, 2.0], "interp": "linear"},
+            {"time": 9.05, "value": [-3.0, 0.0, -3.0], "interp": "linear"},
+            {"time": 9.6, "value": [8.0, 0.0, 6.0], "interp": "linear"},
+            {"time": 9.9, "value": [0.0, 0.0, -4.0], "interp": "linear"},
+            {"time": 10.2, "value": [6.0, 0.0, -7.0], "interp": "linear"},
+            {"time": 10.5, "value": [0.0, 0.0, 6.0], "interp": "linear"},
+            {"time": 10.8, "value": [5.0, 0.0, -12.0], "interp": "linear"},
+            {"time": 11.3, "value": [-3.0, 0.0, 4.0], "interp": "linear"},
+            {"time": 11.95, "value": [0.0, 0.0, 0.0], "interp": "linear"},
+            {"time": 12.4, "value": [0.0, 0.0, 0.0], "interp": "linear"}
+          ]
+        }
+      ]
+    }
+  }
+}

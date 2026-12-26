@@ -6,7 +6,8 @@ import json
 import math
 from pathlib import Path
 
-from . import build
+from . import anim, build, sky_battle, undead
+from .builder import Builder
 
 ROOT = Path(__file__).resolve().parents[2]
 ROSTER = ROOT / "blueprints/beasts/nascent_bosses.json"
@@ -16,6 +17,60 @@ BIRD = "zhaopo_peacock"
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def rig(name):
+    data = sky_battle.source(name)
+    builder = Builder("yuanxian:" + name, look={"bone": "head", "max_yaw": 24, "max_pitch": 14},
+                      shadow_radius=data["shadow"])
+    builder.model.scale = data["scale"]
+    for joint in data["bones"]:
+        builder.bone(joint["name"], joint["parent"], at_local=undead.model_axes(joint["pivot"]))
+    # 贴地步速采样只需要两足的承重面；实体几何和发光均从 surface_mesh 绘制。
+    for side, suffix in ((-1, "l"), (1, "r")):
+        x = side * (4.15 if name == PEI else 8.75)
+        z = side * (-.6 if name == PEI else -5.6)
+        builder.box("leg_" + suffix, "foot_" + suffix, (x - 3, -4, z - 5), (6, 4, 9))
+    return builder.model
+
+
+def finalize(built):
+    data = sky_battle.source(built.name)
+    detail = set(data["detail"])
+    far = []
+    for i, box in enumerate(data["near"]):
+        if i in detail:
+            continue
+        faces = data["far_masks"].get(str(i))
+        if faces is not None:
+            box = dict(box, uv=[cell if side in faces else None for side, cell in enumerate(box["uv"])])
+        far.append(box)
+    undead.finish_surface(built, dict(near=data["near"], far=far),
+                          undead.read_atlas(sky_battle.ART / built.name / "atlas.png"), data["far_distance"])
+    total = sum(len(part["quads"]) for tier in ("parts", "far_parts") for part in built.surface[tier])
+    if total > 4096:
+        raise ValueError(f"{built.name} 两档表面共有 {total} 个四边形，超过模型上限")
+
+
+def extra_outputs(built):
+    angle = (-.19, .11, -1) if built.name == PEI else (-.34, .11, -1)
+    return sky_battle.face_outputs(built, {"head"}, angle)
+
+
+def clips(model, server):
+    name = model.id.split(":")[1]
+    samples = read(sky_battle.ART / name / "poses.json")
+    lengths = {move["animation"]: move["total_ticks"] for move in server["moves"]}
+    if set(samples) != set(lengths) | {"idle", "walk", "run", "hurt", "death", "stagger"}:
+        raise ValueError(f"{name} 缺少动作")
+    for action, frames in samples.items():
+        if frames[0][0] != 0 or frames[-1][0] != lengths.get(action, frames[-1][0]):
+            raise ValueError(f"{name}/{action} 时长与战斗定义不符")
+        keys = []
+        for tick, angles in frames:
+            pose = {bone: {"rotation": undead.model_axes(v)} for bone, v in angles.items()}
+            keys.append(anim.Key(tick / 20, pose, "linear"))
+        yield anim.Clip(action, keys[-1].time, action in ("idle", "walk", "run"), keys)
 
 
 def validate_timing(spec):

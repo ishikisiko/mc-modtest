@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "yuanxian:zhaopo_peacock",
+  "texture": {"width": 512, "height": 512},
+  "look": {"bone": "head", "max_yaw": 24, "max_pitch": 14},
+  "shadow_radius": 1.48,
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "pivot": [0.0, 24.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "pivot": [0.0, -35.2, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "neck",
+      "parent": "body",
+      "pivot": [0.0, -10.56, -22.08],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "pivot": [0.0, -32.624, -4.816],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_l",
+      "parent": "root",
+      "pivot": [-8.8, -30.88, 5.6],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-2.95, 26.88, -5.0],
+          "size": [6.0, 4.0, 9.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "wing_l",
+      "parent": "body",
+      "pivot": [-18.88, -6.72, -5.44],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "span_l",
+      "parent": "body",
+      "pivot": [-17.216, -8.848, -7.6],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_r",
+      "parent": "root",
+      "pivot": [8.8, -30.88, -5.6],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-3.05, 26.88, -5.0],
+          "size": [6.0, 4.0, 9.0],
+          "uv": [30, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "wing_r",
+      "parent": "body",
+      "pivot": [18.88, -6.72, -5.44],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "span_r",
+      "parent": "body",
+      "pivot": [17.216, -8.848, -7.6],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "fan",
+      "parent": "body",
+      "pivot": [0.0, 1.12, 30.24],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "train",
+      "parent": "body",
+      "pivot": [0.0, 1.12, 23.68],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "spot_0",
+      "parent": "fan",
+      "pivot": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "spot_1",
+      "parent": "fan",
+      "pivot": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "spot_2",
+      "parent": "fan",
+      "pivot": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "spike",
+      "parent": "root",
+      "pivot": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    }
+  ],
+  "surface_mesh": "yuanxian:beast/zhaopo_peacock_surface.json"
+}

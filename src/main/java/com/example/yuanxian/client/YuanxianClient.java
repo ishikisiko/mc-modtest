@@ -7,6 +7,7 @@ import com.example.yuanxian.client.entity.SimpleFoxRenderer;
 import com.example.yuanxian.client.entity.beast.BeastRenderer;
 import com.example.yuanxian.client.entity.beast.HumanBossRenderer;
 import com.example.yuanxian.client.entity.beast.FinalBossRenderer;
+import com.example.yuanxian.client.entity.beast.NascentBossRenderer;
 import com.example.yuanxian.client.entity.npc.NpcRenderer;
 import com.example.yuanxian.entity.npc.RidgeReaverEntity;
 import com.example.yuanxian.client.entity.npc.NpcSkins;
@@ -71,8 +72,8 @@ public final class YuanxianClient {
         BeastRenderer.register(event, ModEntities.THUNDER_TIGER);
         BeastRenderer.register(event, ModEntities.LOTUS_GUARD);
         BeastRenderer.register(event, ModEntities.TOMB_CORPSE_KING);
-        BeastRenderer.register(event, ModEntities.PEI_SHOUDENG);
-        BeastRenderer.register(event, ModEntities.ZHAOPO_PEACOCK);
+        NascentBossRenderer.registerBoss(event, ModEntities.PEI_SHOUDENG);
+        NascentBossRenderer.registerBoss(event, ModEntities.ZHAOPO_PEACOCK);
         FinalBossRenderer.registerBoss(event, ModEntities.YAN_DENGZHEN);
         FinalBossRenderer.registerBoss(event, ModEntities.ZHU_JIUYIN);
         for (var type : ModEntities.HUMAN_BOSSES.values())

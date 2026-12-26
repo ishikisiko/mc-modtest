@@ -4,6 +4,7 @@ import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.LotusGuardEntity;
 import com.example.yuanxian.entity.beast.HumanBossEntity;
 import com.example.yuanxian.entity.beast.FinalBossEntity;
+import com.example.yuanxian.entity.beast.NascentBossEntity;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
 import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
 import com.example.yuanxian.entity.tactics.MotionCue;
@@ -143,6 +144,8 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
                 || beast instanceof LotusGuardEntity lotus && lotus.isPresentationShown()
                 || beast instanceof TombCorpseKingEntity king && king.isPresentationShown()
                 || beast instanceof FinalBossEntity && (beast.isMoveShown() || beast.isDeadOrDying() || beast.isStaggerShown());
+        if (beast instanceof NascentBossEntity boss)
+            presentation |= boss.isMoveShown() || boss.down() || boss.isDeadOrDying() || boss.isStaggerShown();
         if (beast instanceof HumanBossEntity boss) {
             presentation |= boss.isPresentationShown() || boss.isMoveShown();
             if (bones.containsKey("dose_0")) {
@@ -194,6 +197,8 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
                 belly.xScale*=scale;belly.yScale*=scale;belly.zScale*=scale;
             }
         }
+        if (beast instanceof NascentBossEntity boss)
+            NascentBossRenderer.pose(boss, bones, ageInTicks - beast.tickCount);
         if (beast instanceof FinalBossEntity boss) {
             FinalBossRenderer.pose(boss, bones, ageInTicks - beast.tickCount, headPitch);
         }

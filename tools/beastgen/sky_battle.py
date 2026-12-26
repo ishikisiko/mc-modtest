@@ -93,13 +93,17 @@ def paint(_texel):
 
 def extra_outputs(built):
     """FTB 的实体头像直接取本体面部和冠角，不能把整张分区图集当作头像。"""
-    from . import preview
-    mesh = preview.Mesh(built.model, preview.rows_to_array(built.texture), preview.rows_to_array(built.glow))
     face = {"head", "crown", "hair"} if built.name == YAN else {
         "head", "antlers", "mane_top", "mane_left", "mane_right", "jaw", "candle"}
+    angle = (.18, .11, -1) if built.name == YAN else (.64, .26, -1)
+    return face_outputs(built, face, angle)
+
+
+def face_outputs(built, face, angle):
+    from . import preview
+    mesh = preview.Mesh(built.model, preview.rows_to_array(built.texture), preview.rows_to_array(built.glow))
     mesh.polys = {bone: panels for bone, panels in mesh.polys.items() if bone in face}
     quads = mesh.world(anim.posed_matrices(built.model))
-    angle = (.18, .11, -1) if built.name == YAN else (.64, .26, -1)
     frame = preview.fit_frame(quads, angle, 64, 64, margin=1.02, ss=1)
     pixels = preview.render(quads, frame, bg=(0, 0, 0), ground=False, cull=False).load()
     icon = [[(*pixels[x, y], 255 if any(pixels[x, y]) else 0) for x in range(64)] for y in range(64)]

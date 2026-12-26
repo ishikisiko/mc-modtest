@@ -110,14 +110,16 @@ public final class ZhaopoPeacockEntity extends NascentBossEntity {
 
     public Vec3 origin() { return position().add(0, getBbHeight() * .4, 0); }
 
-    public boolean covered(Vec3 end) {
+    public Vec3 intercept(Vec3 end) {
+        Vec3 first = end;
+        Vec3 start = origin();
         for (int i = 0; i < marks().size(); i++) {
             if (!unique(i)) continue;
             Vec3 at = marks().get(i).end();
             var post = new AABB(at, at.add(0, PLUME.height(), 0)).inflate(PLUME.coverWidth() * .5, 0, PLUME.coverWidth() * .5);
-            if (!post.contains(end) && post.clip(origin(), end).isPresent()) return true;
+            if (!post.contains(end)) first = post.clip(start, first).orElse(first);
         }
-        return false;
+        return first;
     }
 
     @Override protected void strike(BeastMoveDefinition move, LivingEntity target) {
@@ -158,7 +160,7 @@ public final class ZhaopoPeacockEntity extends NascentBossEntity {
             Vec3 point = enemy.getBoundingBox().getCenter();
             Vec3 delta = point.subtract(start);
             if (delta.lengthSqr() > Mth.square(distance) || delta.multiply(1, 0, 1).normalize().dot(direction) < cutoff
-                    || covered(point)) continue;
+                    || !intercept(point).equals(point)) continue;
             ranged(move, enemy, start, move.damageMultiplier());
         }
     }
