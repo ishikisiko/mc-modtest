@@ -18,7 +18,7 @@
   "pine_pagoda":       {"tier": "legendary", "pos": [5, 9, 7], "facing": "east"},
   "lotus_pagoda":      {"tier": "legendary", "pos": [5, 1, 1], "facing": "north"},
   "oak_treehouse":     {"tier": "rare", "pos": [2, 6, 2], "facing": "south"},
-  "icebound_ferry":    {"tier": "rare", "pos": [4, -1, 6], "facing": "east", "stand": "spruce"},
+  "icebound_ferry":    {"tier": "rare", "pos": [4, -1, 6], "facing": "east"},
   "salt_caravan":      {"tier": "common", "pos": [8, 0, 9], "facing": "south"},
   "lava_chain_bridge": {"tier": "common", "pos": [1, 0, 8], "facing": "north"},
   "crystal_shrine":    {"tier": "rare", "pos": [6, 1, 6], "facing": "south"},

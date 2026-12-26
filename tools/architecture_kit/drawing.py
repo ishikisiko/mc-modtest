@@ -56,7 +56,8 @@ class Frame:
                 if n:
                     self.put(a, y+n-1, c, material, "inverted", turn)
 
-    def gable(self, x, z, width, ridge, back, front, tile, turn=0, *, wood="cedar", supports=(), snow=(), masts=()):
+    def gable(self, x, z, width, ridge, back, front, tile, turn=0, *, wood="cedar",
+              supports=(), snow=(), masts=(), openings=()):
         """从正脊的起点沿宽度拼双坡。坡长含檐口，长短坡可独立设置。"""
         if width < 2 or back < 1 or back % 2 != 1 or front < 0 or (front and front % 2 != 1):
             raise ValueError(("坡瓦必须成对连接到檐口", width, back, front))
@@ -65,11 +66,14 @@ class Frame:
             rx, rz = x+dx*i, z+dz*i
             end = i in (0, width-1)
             cap = "end" if end else "ridge"
-            self.put(rx, ridge, rz, tile, "mast" if i in masts else cap, (turn+2) % 4 if i == 0 else turn)
+            if (rx, rz) not in openings:
+                self.put(rx, ridge, rz, tile, "mast" if i in masts else cap, (turn+2) % 4 if i == 0 else turn)
             for side, rows in ((-1, back), (1, front)):
                 angle = (turn+2) % 4 if side < 0 else turn
                 for d in range(1, rows+1):
                     a, c = rx-dz*side*d, rz+dx*side*d
+                    if (a, c) in openings:
+                        continue
                     h = ridge-d//2
                     if d == rows:
                         self.put(a, h, c, tile, "wing" if end else "eave", angle)

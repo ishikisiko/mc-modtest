@@ -8,7 +8,7 @@ from .shapes import SHAPES
 
 FACINGS = ("north", "east", "south", "west")
 PRINTS = {"tea": "茶", "look": "望", "creek": "溪", "deer": "鹿", "boar": "野猪", "crane": "鹤",
-          "post": "寄", "note": "笺"}
+          "post": "寄", "note": "笺", "ferry": "渡", "hill": "山", "spirit": "神"}
 PRINT_ROLES = {"print_" + key for key in PRINTS}
 
 
@@ -40,7 +40,21 @@ STOCK = {
                    ("ledge", "high_ledge", "mitre", "high_mitre", "spindle", "lotus", "slit", "niche",
                     "arch", "bevel", "soffit", "band", "crown")),
     "oak": Stock("橡木", "oak", "dark_oak", "cedar",
-                 ("deck", "base", "stair", "inverted", "half", "table", "bench", "rail", "lattice")),
+                 ("deck", "base", "stair", "inverted", "half", "table", "bench", "rail", "lattice", "stair_rail")),
+    "spruce": Stock("云杉木", "spruce", "dark_oak", "black_wood", ("deck", "panel", "stair", "bevel", "rail")),
+    "charred": Stock("熏木", "black_wood", "black_iron", "iron", ("plank", "half", "deck")),
+    "basalt": Stock("玄岩", "black_brick", "void_tile_rim", "black_iron",
+                    ("ember_post", "joint", "band", "keystone", "post_light", "rock")),
+    "iron": Stock("玄铁", "black_iron", "iron", "rust",
+                  ("stay", "chain_low", "chain_high", "tie", "through", "rail")),
+    "amethyst": Stock("紫晶", "crystal_mid", "crystal_face", "crystal_dark",
+                      ("cluster", "facet", "shoulder", "point")),
+    "clay": Stock("彩塑", "faded_red", "black_wood", "brass", ("idol", "head")),
+    "lake_ice": Stock("湖冰", "lake_ice", "ice_edge", "deep_ice", ("rock", "cairn")),
+    "black_mat": Stock("乌篷席", "black_wood", "bamboo", "cedar", ("awning", "vault")),
+    "rim": Stock("包铁木轮", "oak", "black_iron", "dark_oak", ("rim_top", "rim_bottom", "rim_flat")),
+    "bone": Stock("枯骨", "old_bone", "bone_shade", "dark_oak", ("rib", "skull", "beam")),
+    "salt": Stock("盐晶", "salt_crystal", "salt_rose", "salt_crust", ("cluster", "rock")),
     "dressed": Stock("凿石", "dressed", "pave_light", "pave_edge",
                      ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet", "table", "bench")),
     "slate": Stock("青板岩", "slate", "ash_sill", "dark_stone", ("coping", "rock", "cairn", "arch", "band", "slit")),
@@ -54,8 +68,10 @@ STOCK = {
                     ("bevel", "slit", "rock", "rail", "beam", "through")),
     "sandstone": Stock("砂岩", "wind_sill", "sandstone", "dune_stone",
                        ("coping", "bench", "stair", "inverted", "soffit", "band", "cornice", "base", "slit", "finial")),
-    "canvas": Stock("沙色篷布", "dune_fabric", "indigo", "bronze", ("canopy", "valance")),
+    "canvas": Stock("沙色篷布", "dune_fabric", "indigo", "bronze", ("canopy", "valance", "awning", "vault", "torn")),
     "blue_tile": Stock("青灰瓦", "dark_tile", "ink_tile_deep", "cedar", ROOF),
+    "violet_tile": Stock("紫黑瓦", "void_tile", "void_tile_deep", "black_wood", ROOF),
+    "shake": Stock("木瓦", "shake", "shake_deep", "cedar", ROOF),
     "rain_tile": Stock("雨青瓦", "rain_tile", "rain_tile_deep", "cedar", (*ROOF, "foot", "crown", "hip", "mast")),
     "ink_tile": Stock("墨瓦", "ink_tile", "ink_tile_deep", "lacquer",
                       ("eave", "hip", "upper", "lower", "deck", "foot", "crown")),
@@ -65,10 +81,10 @@ STOCK = {
     "lantern": Stock("铜吊灯", "brass", "bronze_pat", "black_wood", ("lamp",)),
     "logs": Stock("松木柴捆", "tower_pine", "wood_trim", "dark_oak", ("logs",)),
     "stove": Stock("炭炉", "brass", "bronze_pat", "black_wood", ("stove",)),
-    "rope": Stock("麻绳", "rope", "iron", "cedar", ("start", "west", "south", "finish", "tie")),
+    "rope": Stock("麻绳", "rope", "iron", "cedar", ("start", "west", "south", "finish", "tie", "stay")),
     "bronze": Stock("青铜", "bronze_pat", "iron", "cedar", ("pulley", "winch", "dial", "bird")),
-    "brass": Stock("黄铜", "brass", "bronze_pat", "dark_oak", ("crown", "spindle")),
-    "linen": Stock("麻布", "linen", "rope", "cedar", ("flag", "tail", "canopy")),
+    "brass": Stock("黄铜", "brass", "bronze_pat", "dark_oak", ("crown", "spindle", "horn")),
+    "linen": Stock("麻布", "linen", "rope", "cedar", ("flag", "tail", "canopy", "sail", "torn")),
     "net": Stock("渔网", "linen", "rope", "cedar", ("hanging_net", "lift_net")),
     "bamboo": Stock("竹", "wet_bamboo", "rope", "rain_wood", ("bow", "raft", "stair", "deck", "rail", "lattice", "panel")),
     "thatch": Stock("茅草", "straw", "straw", "bamboo", ("upper", "eave", "sheaf", "deck")),

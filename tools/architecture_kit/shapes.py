@@ -70,6 +70,13 @@ LEDGE = (
 )
 MITRE = tuple(box(0, b, z, x, e, end, role) for x, z, end in BEVEL
               for b, e, role in ((0, 3, "edge"), (3, 5, "face"), (5, 7, "back")))
+# 轮毂在左下角。立放时对面由朝向翻转，平放只需要这一扇。
+WHEEL = (
+    box(0, 0, 0, 3, 3, 13, "back"), box(0, 0, 7, 13, 1, 9), box(0, 0, 7, 1, 13, 9),
+    *(box(i, i, 7, i+2, i+2, 9) for i in range(2, 11)),
+    *(box(a, b, 6, c, d, 10, "edge") for a, b, c, d in
+      ((0, 13, 6, 16), (6, 11, 9, 15), (9, 9, 12, 13), (11, 6, 15, 10), (13, 0, 16, 6))),
+)
 RIDGE = (
     box(0, 0, 5, 16, 5, 11, "back"), box(0, 4, 0, 16, 7, 16, "back"),
     box(0, 7, 0, 16, 9, 16), box(0, 9, 3, 16, 11, 13, "edge"),
@@ -99,6 +106,10 @@ SHAPES = {
     "rail": Shape("栏片", (
         box(0, 0, 6, 2, 14, 10), box(14, 0, 6, 16, 14, 10),
         box(2, 3, 7, 14, 5, 9), box(2, 10, 7, 14, 12, 9), box(0, 12, 6, 16, 14, 10, "edge"),
+    )),
+    "stair_rail": Shape("梯栏", (
+        box(14, 0, 2, 16, 14, 4),
+        *(box(14, max(0, 12-2*i), 2*i, 16, 16-2*i, 2*i+2, "edge") for i in range(8)),
     )),
     "lattice": Shape("直棂窗", (
         box(0, 0, 6, 16, 2, 10), box(0, 14, 6, 16, 16, 10),
@@ -289,6 +300,23 @@ SHAPES = {
         box(0, 0, 0, 16, 3, 13), box(0, 0, 13, 16, 3, 16, "edge"),
         box(5, 2, 13, 11, 4, 15, "back"),
     )),
+    "vault": Shape("篷顶", (
+        box(0, 12, 0, 16, 16, 16), box(1, 9, 0, 3, 12, 16, "edge"),
+    )),
+    "awning": Shape("弧篷", (
+        box(0, 12, 0, 16, 16, 6), box(0, 9, 6, 16, 14, 10), box(0, 5, 10, 16, 11, 13),
+        box(0, 0, 12, 16, 6, 15), box(0, 0, 6, 16, 3, 13, "back"),
+        box(1, 9, 0, 3, 12, 6, "edge"), box(1, 6, 6, 3, 9, 10, "edge"), box(1, 3, 9, 3, 6, 12, "edge"),
+    )),
+    "sail": Shape("横帆", (
+        box(0, 14, 6, 16, 16, 10, "back"), box(0, 8, 8, 16, 14, 10),
+        box(0, 3, 9, 16, 8, 11), box(0, 0, 8, 16, 3, 10),
+        box(1, 0, 10, 2, 15, 11, "edge"),
+    )),
+    "torn": Shape("破帆", (
+        box(0, 14, 6, 16, 16, 10, "back"), box(0, 9, 8, 13, 14, 10),
+        box(0, 4, 9, 6, 9, 11), box(9, 1, 9, 12, 9, 11), box(14, 7, 8, 16, 14, 10),
+    )),
     "slit": Shape("窄窗", (
         box(0, 0, 0, 3, 16, 16), box(13, 0, 0, 16, 16, 16),
         box(3, 13, 0, 13, 16, 16), box(0, 0, 0, 16, 2, 16, "edge"),
@@ -312,6 +340,71 @@ SHAPES = {
                                for x, y, z, right, top, back, role in NET)),
     "bow": Shape("弯撑", tuple(box(2*i, i, 7, 2*i+2, i+3, 9) for i in range(8))),
     "tie": Shape("吊绳", (box(7, 0, 7, 9, 16, 9),)),
+    "stay": Shape("斜索", tuple(box(2*i, max(0, 2*i-1), 7, 2*i+2, min(16, 2*i+3), 9)
+                              for i in range(8))),
+    "chain_low": Shape("下坡链", (
+        *(box(2*i, max(0, i-1), 6, 2*i+2, i+2, 10) for i in range(8)),
+        box(6, 0, 7, 10, 5, 9, "edge"),
+    )),
+    "chain_high": Shape("上坡链", tuple(box(2*i, i+7, 6, 2*i+2, min(16, i+10), 10) for i in range(8))),
+    "plank": Shape("吊桥板", (
+        box(4, 0, 0, 12, 2, 16, "edge"), box(0, 2, 0, 7, 5, 16), box(8, 2, 0, 16, 5, 16),
+    )),
+    "ember_post": Shape("火纹柱", (
+        box(3, 0, 3, 13, 16, 13), box(2, 0, 2, 14, 3, 14, "edge"),
+        *(box(x, 4, 6, x+2, 13, 10, "ember") for x in (1, 13)),
+        box(2, 13, 2, 14, 16, 14, "back"),
+    )),
+    "horn": Shape("兽角", (
+        box(3, 0, 3, 13, 3, 13, "edge"), box(5, 2, 5, 11, 6, 11),
+        box(6, 4, 9, 10, 9, 14), box(6, 8, 12, 10, 13, 15), box(7, 12, 11, 9, 16, 14),
+    )),
+    "rim_top": Shape("上轮辐", WHEEL),
+    "rim_bottom": Shape("下轮辐", tuple((a, 16-e, c, d, 16-b, g, role) for a, b, c, d, e, g, role in WHEEL)),
+    "rim_flat": Shape("平轮辐", tuple((a, c//2, b, d, g//2+1, e, role) for a, b, c, d, e, g, role in WHEEL)),
+    "rib": Shape("肋骨", (
+        box(0, 10, 6, 16, 13, 10, "edge"),
+        *(box(x, 12, 7, x+2, 15, 9) for x in (3, 11)),
+        *(box(x, 9, 3, x+2, 11, 13) for x in (3, 11)),
+        *(box(x, 3, z, x+2, 10, z+2) for x in (3, 11) for z in (2, 12)),
+        *(box(x, 0, z, x+2, 4, z+2, "edge") for x in (3, 11) for z in (3, 11)),
+    )),
+    "skull": Shape("兽骨", (
+        box(4, 2, 1, 12, 9, 8), box(5, 0, 2, 11, 2, 13, "edge"), box(5, 2, 8, 11, 6, 15),
+        box(3, 4, 4, 4, 7, 7, "black_wood"), box(12, 4, 4, 13, 7, 7, "black_wood"),
+        box(7, 2, 14, 9, 5, 16, "edge"),
+    )),
+    "cluster": Shape("晶簇", (
+        box(1, 0, 2, 14, 3, 15, "back"), box(3, 2, 4, 9, 10, 9), box(4, 10, 5, 8, 12, 8, "edge"),
+        box(8, 1, 7, 13, 6, 13), box(9, 6, 8, 12, 8, 12, "edge"),
+    )),
+    "facet": Shape("晶柱", (
+        box(0, 0, 4, 16, 16, 12), box(3, 0, 1, 13, 16, 4, "back"),
+        box(3, 0, 12, 13, 16, 15, "edge"), box(11, 0, 15, 13, 16, 16, "crystal_lit"),
+    )),
+    "shoulder": Shape("晶肩", (
+        box(0, 0, 4, 16, 6, 12), box(3, 0, 1, 13, 6, 4, "back"), box(3, 0, 12, 13, 6, 15, "edge"),
+        box(1, 6, 4, 15, 12, 12), box(4, 6, 2, 12, 12, 4, "back"), box(4, 6, 12, 12, 12, 14, "edge"),
+        box(2, 12, 4, 14, 16, 12), box(4, 12, 12, 12, 16, 13, "edge"),
+    )),
+    "point": Shape("晶尖", (
+        box(3, 0, 4, 13, 5, 12), box(4, 0, 12, 11, 5, 13, "edge"),
+        box(4, 5, 5, 12, 9, 11), box(5, 5, 11, 10, 9, 12, "edge"),
+        box(5, 9, 6, 11, 13, 10, "edge"), box(7, 13, 7, 9, 16, 9, "crystal_lit"),
+    )),
+    "idol": Shape("坐像", (
+        box(1, 0, 2, 15, 4, 15), box(2, 4, 3, 14, 6, 14, "edge"),
+        box(3, 6, 3, 13, 14, 11), box(4, 14, 4, 12, 16, 10),
+        box(6, 6, 11, 10, 14, 12, "back"), box(6, 6, 12, 10, 8, 14, "old_bone"),
+        *(box(x, 6, 5, x+4, 12, 13) for x in (1, 11)),
+        *(box(x, 1, 10, x+4, 6, 16) for x in (1, 11)),
+    )),
+    "head": Shape("头像", (
+        box(4, 0, 4, 12, 9, 12, "old_bone"), box(3, 7, 3, 13, 11, 12, "edge"),
+        box(5, 11, 5, 11, 14, 10), box(7, 2, 12, 9, 5, 13, "old_bone"),
+        *(box(x, 5, 12, x+2, 6, 13, "black_wood") for x in (5, 9)),
+        box(6, 1, 12, 10, 2, 13, "bone_shade"),
+    )),
     "fish": Shape("晾鱼杆", (
         box(0, 13, 7, 16, 15, 9, "cedar"),
         *(box(x, 9, 7, x+1, 13, 8, "rope") for x in (3, 11)),

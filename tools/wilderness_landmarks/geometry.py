@@ -217,6 +217,11 @@ class Model:
         if mark:
             self.marks[mark] = [x, y, z]
 
+    def bed(self, kind, x, y, z):
+        """床脚为互动位置，床头占北侧一格。"""
+        self.fix(f"yuanxian:{kind}_way_bed[facing=north,part=head]", x, y, z-1)
+        self.fix(f"yuanxian:{kind}_way_bed[facing=north,part=foot]", x, y, z, "bed")
+
     def room(self, x0, y0, z0, x1, y1, z1):
         """水下的干燥房间，墙体不含水，空处写成空气。"""
         self.rooms.append((x0, y0, z0, x1, y1, z1))
