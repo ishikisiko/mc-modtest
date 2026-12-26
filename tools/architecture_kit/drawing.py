@@ -133,7 +133,7 @@ class Frame:
         """从正脊的起点沿宽度拼双坡。坡长含檐口，长短坡可独立设置。"""
         if width < 2 or back < 1 or back % 2 != 1 or front < 0 or (front and front % 2 != 1):
             raise ValueError(("坡瓦必须成对连接到檐口", width, back, front))
-        dx, dz = ((1, 0), (0, 1), (-1, 0), (0, -1))[turn]
+        dx, dz = ALONG[turn]
         for i in range(width):
             rx, rz = x+dx*i, z+dz*i
             end = i in (0, width-1)

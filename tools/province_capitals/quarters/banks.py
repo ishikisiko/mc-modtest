@@ -1,5 +1,8 @@
 """双埠和中州天衡殿的桥、临水翼楼及展廊。"""
 
+from tools.architecture_kit import Frame as Drawing
+
+from . import interiors
 from .architecture import divisions, facade, highwall, lip, patio, roof
 from .hall import (
     arcade,
@@ -19,139 +22,86 @@ from .hall import (
     stone_lamp,
     walk,
 )
-from .kit import DIRS, WATER, slab, stair, vmat
-from .streetlife import (
-    bamboo_blind,
-    basket,
-    cabinet,
-    chimney,
-    cloud_brace,
-    split_banner,
-    tray,
-)
+from .kit import DIRS, WATER, stair, vmat
+from .streetlife import bamboo_blind, basket, chimney, cloud_brace, split_banner
 
 
-def skiff(p, dye="青", long=5):
-    k = p.k
-    for u in [-1, 0, 1]:
-        for v in range(-long + abs(u), long + 1 - abs(u)):
-            p.put(u, -1, v, k.plank)
-            if u:
-                p.put(u, 0, v, k.one("boat_side", "舷板", k.frame + "x", (0, 0, 12, 16, 7, 16), (p.q + u) % 4))
-            elif abs(v) == long:
-                p.put(u, 0, v, k.footpost())
-            elif abs(v) == long - 1:
-                p.put(u, 0, v, slab("spruce"))
-    for v in (-2, 2):
-        for u in (-1, 1):
-            p.fill(u, 0, v, u, 1, v, k.post(6))
-        p.put(0, 0, v, slab("spruce"))
-    for v in range(-2, 3):
-        for u in (-1, 0, 1):
-            if not u:
-                p.put(u, 2, v, k.one("junk" + dye, "舱篷顶", k.mat("cloth" + dye), (0, 6, 0, 16, 10, 16)), 2)
+def skiff(p, cover="black_mat", long=5):
+    """左右两侧共用弧篷。船端留出放灯和系缆的位置。"""
+    for x in (-1, 0, 1):
+        bow = long - abs(x)
+        p.fill(x, -1, -bow, x, -1, bow, p.k.plank)
+    for x, turn in ((-1, 1), (1, 3)):
+        for v in range(1-long, long):
+            if abs(v) == 2:
+                p.join(x, 0, v, "cedar", "post")
+                p.join(x, 1, v, "cedar", "post")
             else:
-                p.put(u, 2, v, k.blind((p.q + u) % 4, dye), 2)
-    p.light(0, 1, 2, "朱")
-    p.put(0, 0, -3, k.goods(p.q, "鱼" if k.r == "donghai" else "粮"))
+                p.join(x, 0, v, "spruce", "gunwale", turn)
+        for v in range(-2, 3):
+            p.join(x, 2, v, cover, "awning", turn, 2)
+    for v in range(-2, 3):
+        p.join(0, 2, v, cover, "vault", 1, 2)
+    for v in (-long, long):
+        p.join(0, 0, v, "cedar", "bollard")
+    p.put(0, 0, -3, "minecraft:barrel[facing=up,open=false]")
+    p.put(0, 0, 3, "minecraft:lantern[hanging=false,waterlogged=false]")
+    p.join(0, 0, 2, "cedar", "bench")
 
 
-def winch(p, tall=7):
-    k = p.k
-    for u in (-1, 1):
-        p.put(u, 0, 0, k.foot)
-        p.fill(u, 1, 0, u, tall - 2, 0, k.beam)
-        p.put(u, tall - 1, 0, k.bracket(p.q))
-        for j in range(1, 4):
-            p.put(u, tall - 1 - j, -j, k.beam)
-            p.put(u, tall - 1 - j, 1 - j, k.beam)
-        p.fill(u, 0, -3, u, tall - 5, -3, k.post(10))
-    for j in range(-3, 5):
-        p.put(0, tall - 1, j, k.beamx((p.q + 1) % 4))
-        p.put(0, tall, j, k.plank)
-    p.put(0, tall + 1, 4, k.drip(p.q))
-    p.fill(0, tall - 4, 4, 0, tall - 2, 4, "minecraft:chain[axis=y,waterlogged=false]")
-    p.put(0, tall - 5, 4, "minecraft:barrel[facing=up,open=false]")
-    p.put(0, 1, 0, "minecraft:barrel[facing=east,open=false]")
-    p.put(0, 2, 0, k.grille(p.q, "冰", False))
+def winch(p, tall):
+    """两榀木架共承一根吊臂，岸侧收绳，水面上方悬货。"""
+    frame = Drawing()
+    cap = tall - 1
+    for x in (-1, 1):
+        frame.column(x, -2, 0, cap, cross=2)
+        frame.column(x, 0, 0, cap, cross=2)
+        frame.put(x, 2, -1, "cedar", "beam", 1)
+        frame.put(x, cap, -1, "cedar", "beam", 1)
+    frame.put(0, cap, 0, "cedar", "joint")
+    for v in (-1, 1, 2, 3):
+        frame.put(0, cap, v, "cedar", "beam", 1)
+    for v in (-2, 4):
+        frame.put(0, cap, v, "bronze", "pulley")
+    frame.put(0, 0, -2, "dressed", "pedestal")
+    frame.put(0, 1, -2, "bronze", "winch")
+    for y in range(2, cap):
+        frame.put(0, y, -2, "rope", "tie")
+    for y in range(cap-3, cap):
+        frame.put(0, y, 4, "rope", "tie")
+    p.install(frame)
+    p.put(0, cap-4, 4, "minecraft:barrel[facing=up,open=false]")
 
 
 def bell(p):
-    k = p.k
-    p.put(0, 0, 0, k.foot)
-    for i in [-1, 1]:
+    for i in (-1, 1):
         p.pillar(i, 0, 0, 4, 1)
-    p.put(0, 4, 0, k.beamx(p.q, True))
+    p.join(0, 4, 0, "cedar", "lintel")
     p.put(0, 3, 0, "minecraft:chain[axis=y,waterlogged=false]")
-    p.put(
-        0,
-        2,
-        0,
-        k.unit(
-            "bell",
-            "铜铃",
-            [
-                (k.gilt, 6, 12, 6, 10, 16, 10),
-                (k.accent, 4, 6, 4, 12, 12, 12),
-                (k.accent, 2, 2, 2, 14, 6, 14),
-                (k.gilt, 0, 1, 0, 16, 3, 16),
-                (k.gilt, 4, 8, 4, 12, 10, 12),
-            ],
-        ),
-    )
+    p.join(0, 2, 0, "bronze", "bell")
     roof(p, 2, 1, 5, 1, 1)
 
 
-def sail(p, w, span, h, color):
-    k = p.k
-    for x in range(-w, w + 1):
-        for v in range(span + 1):
-            dy = abs(2 * v - span)
-            mat = k.mat("trim" + color if abs(x) == w else "cloth" + color)
-            off = min(12, dy)
-            if v == 0 or v == span:
-                p.put(x, h, v, k.bar(p.q), 2)
-            else:
-                p.put(
-                    x,
-                    h - 1,
-                    v,
-                    k.one(
-                        "sail" + color + str(off) + str(abs(x) == w),
-                        "遮阳帆布",
-                        mat,
-                        (0, off + 1, 0, 16, off + 3, 16),
-                        p.q,
-                    ),
-                    2,
-                )
-    for z in (0, span):
-        for x in (-w, w):
-            p.pillar(x, z, 0, h)
+def sail(p, span, cloth):
+    """池上长篷和市集短篷的坡布相同，后端旋转半圈，篷心按进深续接。"""
+    for v, turn, inset in ((0, 0, 1), (span, 2, span-1)):
+        for x in (-2, 2):
+            p.join(x, 0, v, "cedar", "foot")
+            for y in range(1, 6):
+                p.join(x, y, v, "cedar", "post")
+            p.join(x, 6, v, "cedar", "joint")
+        for x in (-1, 0, 1):
+            p.join(x, 6, v, "cedar", "beam")
+        for x in range(-2, 3):
+            p.join(x, 6, inset, cloth, "drape", turn, 2)
+    for x in range(-2, 3):
+        for v in range(2, span-1):
+            p.join(x, 6, v, cloth, "canopy", tag=2)
 
 
 def brazier(p):
-    k = p.k
-    iron = k.mat("metal")
-    gold = k.gilt
-    p.put(0, 0, 0, k.footpost())
-    p.put(
-        0,
-        1,
-        0,
-        k.unit(
-            "coal",
-            "燃炭火盆",
-            [
-                (iron, 3, 0, 3, 13, 3, 13),
-                (iron, 1, 3, 1, 15, 6, 15),
-                (gold, 0, 6, 0, 16, 8, 16),
-                (k.mat("red_lamp"), 1, 8, 1, 15, 10, 15),
-                (k.mat("light"), 4, 10, 5, 10, 13, 12),
-                (k.mat("red_lamp"), 10, 10, 1, 13, 15, 6),
-            ],
-        ),
-    )
+    p.join(0, 0, 0, "basalt", "ember_post")
+    p.join(0, 1, 0, "brass", "basin")
 
 
 def bridge(p, covered=True, span=5):
@@ -178,10 +128,10 @@ def bridge(p, covered=True, span=5):
             p.light(u, 4, 2)
 
 
-def landing_house(p, title, wide=7, upper=True, open=False):
+def landing_house(p, title, wide, arrange, *, upper=True, riverfront=False):
     k = p.k
     p.fill(-wide, -1, -5, wide, -1, 7, k.floor)
-    highwall(p, wide, 5, 5, "open" if open else "hall", "wall", "screen", 0, 5, "长")
+    highwall(p, wide, 5, 5, "open" if riverfront else "hall", "wall", "screen", 0, 5, "长")
     side = p.local(0, 0, 5)
     posts = divisions(-wide, wide, 5)
     patio(side, posts, 5, 2)
@@ -191,24 +141,15 @@ def landing_house(p, title, wide=7, upper=True, open=False):
     if upper:
         p.fill(-wide, 5, -5, wide, 5, 6, k.floor, 4)
         top = p.local(0, 6, 0)
-        highwall(top, wide - 1, 4, 4, "screen", "wall", "wall", 0, 4, "回")
+        highwall(top, wide - 1, 4, 4, "hall", "wall", "wall", 0, 4, "回")
         patio(top.local(0, 0, 4), divisions(-wide + 1, wide - 1, 5), 4, 2, 0, True)
         roof(top, wide + 1, 7, 5, 3, 1)
         lip(side, wide + 1, 6, 3, posts=posts)
-        for i in range(6):
-            p.put(wide - 1, i, 3 - i, stair("spruce", p.q + 2))
-            if i >= 3 and i < 5:
-                p.put(wide - 1, 5, 3 - i, None)
+        interiors.loft_stairs(p, wide - 2)
     else:
         roof(p, wide + 1, 8, 6, 3)
     plaque(p.local(0, 5, 8), title)
-    for side in (-1, 1):
-        cabinet(p.local(side * 3, 0, -4), 2, "书" if side > 0 else "陶")
-        for z in range(-2, 3):
-            p.put(4 * side, 0, z, k.goods(p.q, "案"))
-            if z % 2:
-                p.put(4 * side, 1, z, k.goods(p.q, "纸" if side < 0 else "茶"))
-            p.put(5 * side, 0, z, stair("spruce", p.q + side))
+    arrange(p)
 
 
 def paint_moyu(p):
@@ -252,9 +193,10 @@ def hall_two(p):
                 p.put(u, -1, z, k.floor)
                 p.put(u, -2, z, k.beam if z % 5 == 1 else k.foot)
                 if u in [20, 28] and z % 5 == 1:
-                    p.put(u, 0, z, k.footpost())
                     if z % 10 == 1:
-                        p.put(u, 1, z, k.light("白", False))
+                        stone_lamp(p.local(u, 0, z))
+                    else:
+                        p.join(u, 0, z, "cedar", "bollard")
     walk(p, 72, 4)
     for z in (-10, -43, -67):
         walk(p.local(-16, 0, z, 3), 81, 2 if z != -10 else 3)
@@ -266,9 +208,8 @@ def hall_two(p):
     # 主堂前左为展架，右为琳琅阁。下檐把入阁处收入同一座避雨廊。
     assembly(p.local(0, 0, -26), 11, 10)
     shopfront = p.local(8, 0, -14)
+    interiors.shop_counter(shopfront)
     for u in range(-2, 3):
-        shopfront.put(u, 0, 0, k.counter(p.q))
-        tray(shopfront.local(u, 1, 0), "书" if u % 2 else "陶", abs(u))
         shopfront.put(u, 4, 0, k.beamx(p.q, True))
     for u in (-3, 3):
         shopfront.pillar(u, 0, 0, 4, 1)
@@ -288,8 +229,11 @@ def hall_two(p):
         bridge(p.local(24, 0, z), z == -43 or (r == "nanjiang" and z == -10))
     # 泊船处的流水不穿过陆桥基座。
     for z in (-23, -54):
-        skiff(p.local(24, 0, z), k.fabric, 4 if r == "ximo" else 5)
-    landing_house(p.local(0, 0, -58), "寄宝楼", 10, True)
+        if r == "ximo":
+            skiff(p.local(24, 0, z), "canvas", 4)
+        else:
+            skiff(p.local(24, 0, z))
+    landing_house(p.local(0, 0, -58), "寄宝楼", 10, interiors.deposit)
     for x in (-12, 12):
         garden(p.local(x, 0, -46), 3, 4)
         garden(p.local(x, 0, -66), 3, 4)
@@ -298,20 +242,18 @@ def hall_two(p):
             stone_lamp(p.local(u, 0, z))
     # 对岸的建筑按各处营生重新排布，不将同一座副殿反复换色。
     if r == "donghai":
-        landing_house(p.local(48, 0, -27, 3), "验货栈", 11, True, True)
-        landing_house(p.local(47, 0, -57, 3), "听涛阁", 8, False)
+        landing_house(p.local(48, 0, -27, 3), "验货栈", 11, interiors.freight, riverfront=True)
+        landing_house(p.local(47, 0, -57, 3), "听涛阁", 8, interiors.listen, upper=False)
         for v in [-17, -32, -58]:
             winch(p.local(30, 0, v, 3), 8)
         arcade(p.local(47, 0, -6), 14, 4, True, False, (0,), 1)
-        for v in (-22, -25, -28):
-            for u in (34, 35):
-                p.put(u, 0, v, "minecraft:barrel[facing=up,open=false]")
-                p.put(u, 1, v, k.goods(p.q, "鱼"))
+        for u, v in ((34, -22), (35, -22), (35, -23), (34, -28)):
+            p.put(u, 0, v, "minecraft:barrel[facing=up,open=false]")
         for z in (-22, -51, -65):
             garden(p.local(60, 0, z), 3, 5)
         framed_pond(p.local(46, 0, -43), 6, 4, True)
     elif r == "nanjiang":
-        landing_house(p.local(50, 0, -41, 3), "水榭茶楼", 9, True, True)
+        landing_house(p.local(50, 0, -41, 3), "水榭茶楼", 9, interiors.tea_house, riverfront=True)
         arcade(p.local(33, 0, -24, 3), 12, 4, False, True, (0,), 2)
         arcade(p.local(33, 0, -56, 3), 10, 4, False, True, (0,), 2)
         for u in (43, 57):
@@ -322,37 +264,35 @@ def hall_two(p):
             bamboo_blind(p.local(31, 4, z, 3), 3)
         bell(p.local(36, 0, -41, 3))
     elif r == "ximo":
-        landing_house(p.local(50, 0, -57, 3), "藏珍楼", 10, True)
+        landing_house(p.local(50, 0, -57, 3), "藏珍楼", 10, interiors.treasures)
         for u in (35, 60):
             arcade(p.local(u, 0, -24, 3 if u < 40 else 1), 12, 4, True, False, (0,), 2)
         framed_pond(p.local(47, 0, -24), 5, 7, True)
         for v in (-16, -35):
-            sail(p.local(39, 0, v, 1), 2, 16, 6, "青")
+            sail(p.local(39, 0, v, 1), 16, "indigo")
         bell(p.local(34, 0, -45, 3))
     else:
-        landing_house(p.local(51, 0, -51, 3), "验器厅", 10, True)
-        landing_house(p.local(47, 0, -21, 3), "熔金栈", 9, False, True)
+        landing_house(p.local(51, 0, -51, 3), "验器厅", 10, interiors.inspection)
+        landing_house(p.local(47, 0, -21, 3), "熔金栈", 9, interiors.smelter, upper=False, riverfront=True)
         paint_moyu(p.local(45, 0, -21, 3))
         winch(p.local(31, 0, -25, 3), 9)
         winch(p.local(31, 0, -50, 3), 8)
-        for u in (34, 39, 60):
+        for u in (34, 39):
             for z in (-13, -34, -59, -68):
                 brazier(p.local(u, 0, z))
+        for x, z in ((60, -13), (60, -34), (63, -59), (60, -68)):
+            brazier(p.local(x, 0, z))
         for z in (-30, -62):
             garden(p.local(59, 0, z), 3, 3)
         bronze_scale(p.local(36, 0, -39, 3))
         arcade(p.local(49, 0, -70), 13, 4, False, False, (0,), 2)
 
 
-def zhong_gallery(p, dye, title, wares):
+def zhong_gallery(p, dye, title):
     k = p.k
     arcade(p, 15, 5, True, False, (0,), 2)
-    for i, name in enumerate(wares):
-        x = -12 + i * 6
+    for x in (-12, -6, 0, 6, 12):
         b = p.local(x, 0, 0)
-        for u in (-1, 0, 1):
-            b.put(u, 0, 0, k.counter(p.q))
-            tray(b.local(u, 1, 0), name, abs(u))
         for u in (-1, 0, 1):
             b.put(u, 4, 1, k.bar(b.q))
         b.put(0, 5, 1, k.beamx(b.q))
@@ -363,7 +303,7 @@ def zhong_gallery(p, dye, title, wares):
 
 
 def hall_three(p):
-    # 展示总殿临街和前两进；后山院落在本次剖切范围以外。
+    from .rear import rear_court
     k = p.k
     court_floor(p, -58, -32, 58, 2)
     court_floor(p, -58, -79, 58, -33, 5)
@@ -392,14 +332,24 @@ def hall_three(p):
         arcade(p.local(u, 0, -4), 16, 4, True, False, (0,), 2)
         for x in (-12, 12):
             stone_lamp(p.local(u + x, 0, 1), 3)
-    zhong_gallery(p.local(31, 0, -15, 2), "青", "经籍廊", ("书", "纸", "香", "书", "陶"))
-    zhong_gallery(p.local(-31, 0, -15, 2), "朱", "器物廊", ("陶", "铁", "玉", "灯", "纸"))
+    scrolls = p.local(31, 0, -15, 2)
+    zhong_gallery(scrolls, "青", "经籍廊")
+    for x in (-12, 0, 12):
+        for u in (-1, 0, 1):
+            scrolls.join(x+u, 0, 0, "pine", "cabinet")
+        scrolls.put(x, 1, 0, k.goods(scrolls.q, "书"))
+    for x in (-6, 6):
+        scrolls.join(x, 0, 0, "cedar", "bench")
+    wares = p.local(-31, 0, -15, 2)
+    zhong_gallery(wares, "朱", "器物廊")
+    for x, material, cut in ((-12, "dressed", "censer"), (-6, "lotus", "lotus"),
+                             (0, "bronze", "dial"), (6, "amethyst", "cluster"), (12, "bronze", "bird")):
+        wares.join(x, 0, 0, "dressed", "pedestal")
+        wares.join(x, 1, 0, material, cut)
     for i in (-1, 1):
         for v in (-8, -23):
             garden(p.local(52 * i, 0, v), 4, 5)
         framed_pond(p.local(12 * i, 0, -20), 4, 5, i == -1)
-        for u in (17, 26, 43, 51):
-            stone_lamp(p.local(i * u, 6, -33))
         arcade(p.local(i * 50, 6, -56, 1 if i < 0 else 3), 20, 5, True, True, (0,), 2)
         garden(p.local(i * 22, 6, -56), 4, 7)
         garden(p.local(i * 23, 6, -71), 6, 5)
@@ -420,11 +370,14 @@ def hall_three(p):
         for x in (-5, 5):
             stand.light(x, 7, 3, "朱", 1)
         plaque(stand.local(0, 8, 4), "观礼台")
-    bookshop(top.local(35, 0, -39), 7, 4, 5, True)
-    landing_house(top.local(-35, 0, -40), "典藏楼", 7, False)
-    for u in (-34, 35):
-        landing_house(top.local(u, 0, -69), "鉴宝院", 7, False)
+    bookshop(top.local(35, 0, -39), 7)
+    landing_house(top.local(-35, 0, -40), "典藏楼", 7, interiors.archives, upper=False)
+    landing_house(top.local(-34, 0, -69), "鉴宝院", 7, interiors.west_appraisal, upper=False)
+    landing_house(top.local(35, 0, -69), "鉴宝院", 7, interiors.east_appraisal, upper=False)
     arcade(top.local(0, 0, -75), 15, 4, True, False, (0,), 2)
     grey_rail(top.local(-58, 0, -33), 117, (23, 58, 93))
+    for x in (-51, -43, -26, -17, 17, 26, 43, 51):
+        stone_lamp(top.local(x, 0, -33))
     for x in (-8, 8):
         stone_lamp(top.local(x, 0, -39), 3)
+    rear_court(p)

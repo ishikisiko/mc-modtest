@@ -134,7 +134,7 @@ class Catalog:
 
     def add(self, name, raw):
         family = json.loads(raw)
-        if family['schema'] != 1 or not family['banks']:
+        if family['schema'] != 1 or not (family['banks'] or name == 'tianheng' and family['materials']):
             raise ValueError('无效的构件来源：' + name)
         family['source_sha256'] = hashlib.sha256(raw).hexdigest()
         lettering = family.pop('lettering', {})

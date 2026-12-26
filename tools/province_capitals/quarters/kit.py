@@ -7,9 +7,9 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .district import District
-from collections import defaultdict
 from dataclasses import dataclass
 
+from tools.architecture_kit import Piece
 from .surfaces import approach_stone, palette
 
 
@@ -111,6 +111,16 @@ class Kit:
         self.parts = {}
         t, f, l, g, s, h, red = palette(r, self.textures)
         self.tile = t
+        self.tile_stock = {
+            "donghuang": "blue_tile",
+            "lingyue": "ink_tile",
+            "beiyuan": "winter_tile",
+            "donghai": "ink_tile",
+            "ximo": "rain_tile",
+            "nanjiang": "green_tile",
+            "moyu": "violet_tile",
+            "zhongzhou": "green_tile",
+        }[r]
         self.frame = f
         self.woodlight = l
         self.stone = s
@@ -298,65 +308,8 @@ class Kit:
         return self.unit("gutter" + str(drain), "沟盖" if drain else "凹石水槽", pieces, q)
 
     @lru_cache(None)
-    def drip(self, q, level=0):
-        return dict(self.shingle(q, 0, 0, 0, 0, False, level))[0]
-
-    @lru_cache(None)
-    def shingle(self, q, step, lift, side, cover, snow, grade, variant=0):
-        # 不同瓦口、勾头和垂脊都在单格边界内收住。上层的垄瓦始终先落在下方的望板上。
-        state = "w" + ".".join(map(str, (step, lift, side, cover, int(snow), int(grade), variant)))
-        t = self.mat("course" + str(variant))
-        e = self.mat("edge")
-        f = self.frame + "x"
-        field = (e, t, f)
-        roll = (e, self.mat("roll"), f)
-        ridge = self.mat("ridge")
-        recipes = defaultdict(list)
-
-        def box(mat, x, y, z, X, Y, Z):
-            for layer in range(y // 16, (Y - 1) // 16 + 1):
-                recipes[layer].append((mat, x, max(0, y - layer * 16), z, X, min(16, Y - layer * 16), Z))
-
-        if step == 0:
-            levels = [(0, 8, 7), (8, 16, 5)]
-        elif step == 1:
-            levels = [(0, 8, 14), (8, 16, 10)]
-        elif step == 2:
-            levels = [(0, 8, 6), (8, 16, 2)]
-        elif step == 3:
-            levels = [(0, 8, 14), (8, 16, 10)]
-        else:
-            levels = [(0, 4, 14), (4, 8, 10), (8, 12, 6), (12, 16, 2)]
-        base = lift - 5 if step == 0 else lift - 6 if step == 2 else lift - 8 if step == 4 else lift
-        for a, b, h in levels:
-            z = h + lift
-            box(field, 0, base, a, 16, z, b)
-            for x in (2, 10):
-                box(roll, x, z, a, x + 4, z + 2, b)
-            if snow:
-                box(node("snow"), 0, z + 1, a, 16, z + 3, b)
-            if side:
-                l = 0 if side < 0 else 10
-                box(ridge, l, z, a, l + 6, z + 4, b)
-                box(roll, l + 1, z + 4, a, l + 5, z + 6, b)
-            if cover:
-                m = 12 - b // 2 if cover > 0 else b // 2 - 2
-                m = max(0, min(m, 8))
-                box(ridge, m, z, a, m + 8, z + 3, b)
-                box(roll, m + 1, z + 3, a, m + 7, z + 5, b)
-        if step == 0:
-            box(f, 0, lift - 2, 1, 16, lift + 2, 13)
-            box(self.edge if grade else self.frame + "x", 0, lift - 1, 12, 16, lift + 3, 16)
-            for x in (2, 10):
-                box(self.mat("ridge"), x - 1, lift + 2, 14, x + 5, lift + 6, 16)
-                box(roll, x, lift + 1, 14, x + 4, lift + 7, 16)
-                box(self.mat("roll"), x + 1, lift + 3, 15, x + 3, lift + 5, 16)
-        name = (
-            "覆雪瓦"
-            if snow
-            else ("翘角" if lift else "垂脊" if side or cover else "滴水瓦当" if step == 0 else "筒瓦坡")
-        )
-        return tuple((i, self.unit(state + "/" + str(i), name, b, q)) for i, b in sorted(recipes.items()))
+    def drip(self, q):
+        return Piece(self.tile_stock, "drip", -q % 4).state()
 
     @lru_cache(None)
     def post(self, size=12, paint=False):
@@ -809,6 +762,18 @@ class Frame:
 
     def put(self, u, h, v, s, tag=1):
         self.w.put(*self.at(u, h, v), s, tag)
+
+    def join(self, u, h, v, material, cut, turn=0, tag=1):
+        """街区以正面朝南为零，局部坐标的转向与建材的顺时针编号相反。"""
+        piece = Piece(material, cut, (turn-self.q) % 4)
+        state = piece.state()
+        if cut in ("sash_top", "corbel", "pier", "post", "lamp"):
+            self.k.lintel_contacts.add(state)
+        self.put(u, h, v, state, tag)
+
+    def install(self, drawing):
+        for pos, piece in drawing.pieces.items():
+            self.join(*pos, piece.material, piece.cut, piece.turn)
 
     def get(self, u, h, v):
         return self.w.get(self.at(u, h, v))

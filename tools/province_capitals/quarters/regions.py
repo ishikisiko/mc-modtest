@@ -418,7 +418,7 @@ def build_shop(w, idx, rows):
     return p
 
 
-def moor(p, dye):
+def moor(p, cover):
     # 只在真实水域安放篷船；原有木栈桥或岸地占用的泊位留空。
     for du in (0, 2, -2, 3, -3):
         for dv in (0, 3, -3):
@@ -429,7 +429,7 @@ def moor(p, dye):
                 for v in range(-5, 6)
                 for j in (0, 1, 2, 3)
             ):
-                skiff(b, dye)
+                skiff(b, cover)
                 return
 
 
@@ -546,7 +546,7 @@ def streets(w, r, area):
                         for v in (-2, 2):
                             f(x, 13, z + v).fill(0, -5, 0, 0, 0, 0, k.beam)
                             w.put(x, 14, z + v, k.light("白", False))
-                moor(f(322, 12, z), "青" if z % 2 else "黛")
+                moor(f(322, 12, z), "canvas" if z % 2 else "black_mat")
             for z in (249, 278, 297):
                 winch(f(311, 13, z, 1), 7)
             for z in (258, 266, 290, 301):
@@ -600,7 +600,7 @@ def streets(w, r, area):
                     for v in (-1, 1):
                         f(x, height, z + v).fill(0, -4, 0, 0, 1, 0, k.beam)
                         w.put(x, height + 2, z + v, k.light("白", False))
-            moor(f(xs + (dx + 18) * side, 14, z), "绿")
+            moor(f(xs + (dx + 18) * side, 14, z), "black_mat")
         for z in range(lo + 13, hi, 24):
             lanterns(f(xs + side * 5, 18, z), 3, 5)
     elif r == "ximo":
@@ -609,7 +609,7 @@ def streets(w, r, area):
             path_run(f(x, y, b), 4, a - b, 2)
             for i, z in enumerate(range(a + 5, b - 1, 16)):
                 if i % 2 == 0:
-                    sail(f(x - 3, y, z, 1), 2, 7, 6, "青" if z % 3 else "赭")
+                    sail(f(x - 3, y, z, 1), 7, "indigo" if z % 3 else "canvas")
             for z in (a + 10, b - 5):
                 for u in [-3, 3]:
                     jars(f(x + u, y, z), "青瓷" if u < 0 else "酱瓮")

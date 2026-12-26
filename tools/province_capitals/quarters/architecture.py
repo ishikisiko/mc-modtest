@@ -8,12 +8,10 @@ def divisions(start, end, span=4):
     return [start + round(i * (end - start) / n) for i in range(n + 1)]
 
 
-def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, snow=None, steep=0, *, join=0):
+def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, steep=0, *, join=0):
     """低檐平出，内坡改台阶；端部收山。join 为曲尺两翼交接的脊端方向（±1）。"""
     k = p.k
     hip = min(hip, rz, max(0, rx - 1))
-    if snow is None:
-        snow = k.r == "beiyuan"
     hip = max(0, hip)
 
     def outside(u, v):
@@ -24,14 +22,15 @@ def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, snow=None, steep=0, *, joi
         return end < eave or (end == eave and join < 0)
 
     def profile(d):
-        if d < 2:
-            return (d, 0)
+        if not d:
+            return "drip", 0
         if d < 4 or d <= rz and d < (6 if rz > 7 else 8) - steep * 2:
-            return (2 + (d % 2), d // 2)
-        return (4, d - max(2, (3 if rz > 7 else 4) - steep))
+            return ("high" if d % 2 else "low"), d // 2
+        return "steep", d - max(2, (3 if rz > 7 else 4) - steep)
 
-    cy = h + profile(rz - 1)[1] + int(profile(rz - 1)[0] not in (0, 2))
-    low_crest = profile(rz - 1)[0] in (0, 2)
+    head, offset = profile(rz-1)
+    low_crest = head in ("drip", "low")
+    cy = h + offset + int(not low_crest)
     for u in range(-rx, rx + 1):
         for v in range(-rz, rz + 1):
             if outside(u, v) or (open_top and abs(u) <= open_top[0] and abs(v) <= open_top[1]):
@@ -48,20 +47,23 @@ def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, snow=None, steep=0, *, joi
                 if not p.get(u, cy - 1, 0):
                     p.put(u, cy - 1, 0, k.half(True), 2)
                 continue
-            # 角梁经过末三格逐级抬高，收进垂脊。正面与山面的瓦垄都顺坡向下。
+            # 翘檐以挑起的长度区分等级。坡面只拼上、下两种半坡和陡坡瓦。
             corner = du + dv
-            lift = ([13, 7, 3, 1] if grand else [9, 5, 2, 0])[corner] if corner < 4 and rx > 2 else 0
-            sign = 1 if u * v >= 0 else -1
-            verge = sign if not open_top and du == hip and dv >= hip else 0
-            diagonal = sign if du == dv and (du < hip or open_top) else 0
-            if join == 1 and rx - u == rz - v:
-                diagonal = 1
-            variant = 1 if (u + v * 3) % 9 == 3 else 0
-            for dy, block in k.shingle(q, form, lift, verge, diagonal, snow, grand, variant):
-                if dy >= 0 or not p.get(u, y + dy, v) or p.get(u, y + dy, v) == k.half():
-                    if d == 1 and lift and dy == 0:
-                        block = k.seated(block)
-                    p.put(u, y + dy, v, block, 2)
+            verge = not open_top and du == hip and dv >= hip
+            diagonal = (du == dv and (du < hip or open_top)) or (join == 1 and rx-u == rz-v)
+            if form == "drip":
+                cut = "drip"
+                if not corner:
+                    cut = "tip"
+                elif corner <= (2 if grand else 1):
+                    cut = "rise"
+            elif diagonal and form == "high":
+                cut = "hip_right" if u*v >= 0 else "hip_left"
+            else:
+                cut = ("rib_" if verge or diagonal else "roll_") + form
+            p.join(u, y, v, k.tile_stock, cut, -turn, tag=2)
+            if form in ("low", "steep") and not p.get(u, y-1, v):
+                p.put(u, y-1, v, k.half(True), 2)
             if d == 0 and not corner == 0 and not p.get(u, h - 1, v):
                 p.put(u, h - 1, v, k.soffit(q, grand > 0), 2)
             if d == 1 and not p.get(u, h - 1, v):
@@ -152,9 +154,7 @@ def lip(p, extent, base, depth=2, grand=0, posts=()):
     for u in range(-extent, extent + 1):
         for v in range(1, depth + 1):
             if v >= depth - 1:
-                for j, state in k.shingle(p.q, depth - v, 0, 0, 0, k.r == "beiyuan", grand):
-                    if j == 0 or not p.get(u, base + j, v):
-                        p.put(u, base + j, v, state, 2)
+                p.join(u, base, v, k.tile_stock, "drip" if v == depth else "roll_high", tag=2)
             else:
                 p.put(u, base + 1, v, k.half(), 2)
         if u in posts:

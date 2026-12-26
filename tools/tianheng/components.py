@@ -1,9 +1,8 @@
-"""Compile the selected Tianheng blueprints into native material and profile banks."""
+"""天衡殿底图负责院址、交易站位和总殿后院的整块主体。檐廊与陈设由街区图纸施工。"""
 from __future__ import annotations
 
 import argparse
 import base64
-from collections import defaultdict
 from functools import lru_cache
 import gzip
 import io
@@ -14,19 +13,18 @@ import struct
 import numpy as np
 from PIL import Image
 from tools import block_relief
+from tools.language_assets import language_text, load_language
 
 ROOT = Path(__file__).resolve().parents[2]
 AUTHOR = ROOT / 'blueprints/tianheng'
 ASSETS = Path('assets/yuanxian')
 DATA = Path('data/yuanxian')
-FULL = (0, 0, 0, 16, 16, 16)
 NAMES = {
     'foot':'深色台基', 'stone':'青石', 'pave':'街坪', 'ashlar':'石砌饰面',
     'wall':'灰泥墙', 'earth':'赭砖', 'beam':'梁木', 'wood':'深木',
-    'deck':'楼板', 'roof':'碧瓦', 'ridge':'青脊', 'gold':'铜线',
-    'grille':'格窗纸', 'lamp':'灯芯', 'grass':'院地', 'leaf':'庭树冠',
-    'dirt':'土坪', 'crate':'货箱', 'red':'朱毯', 'fabric':'红篷',
-    'green':'青席', 'jade':'碧玉', 'porcelain':'浅玉', 'relief':'浮雕石',
+    'deck':'楼板', 'ridge':'青脊', 'gold':'铜线',
+    'grille':'格窗纸', 'red':'朱毯',
+    'jade':'碧玉', 'porcelain':'浅玉', 'relief':'浮雕石',
     'gilt':'鎏金', 'lacquer':'漆木', 'slate':'墨瓦', 'ink_jade':'深青饰面',
 }
 
@@ -52,96 +50,65 @@ class Output:
         self.put(path, encode(value))
 
 
-def prisms(row):
-    lo, hi, bevel, axis = row[:3], row[3:6], row[7], row[8]
-    u, v = (axis+1)%3, (axis+2)%3
-    bevel = min(bevel, (hi[u]-lo[u])//2, (hi[v]-lo[v])//2)
-    for side in range(2):
-        for i in range(bevel):
-            low, high = list(lo), list(hi)
-            n = lo[v]+i if side==0 else hi[v]-1-i
-            low[v], high[v] = n, n+1
-            low[u] += bevel-i
-            high[u] -= bevel-i
-            if high[u]>low[u]:
-                yield tuple(low+high)
-    low, high = list(lo), list(hi)
-    low[v] += bevel
-    high[v] -= bevel
-    if high[v]>low[v]:
-        yield tuple(low+high)
-
-
-def add_parts(pieces, solid, bounds, role, collision):
-    x,y,z,X,Y,Z = bounds
-    for yy in range(y//16, (Y+15)//16):
-        for zz in range(z//16, (Z+15)//16):
-            for xx in range(x//16, (X+15)//16):
-                if solid[yy,zz,xx]:
-                    continue
-                pos=(xx,yy,zz)
-                off=(16*xx,16*yy,16*zz)
-                lo=tuple(max(0,bounds[i]-off[i]) for i in range(3))
-                hi=tuple(min(16,bounds[i+3]-off[i]) for i in range(3))
-                if all(a<b for a,b in zip(lo,hi)):
-                    pieces[pos].add((lo+hi+(role,),collision))
+def rear_structure(solid, frame, roles):
+    """保留总殿后墙、两翼殿身、石台和整块瓦顶。旧货堆、灯柱和树在这段主体之后。"""
+    width, height, depth = frame['size']
+    raw = np.zeros((height, depth, width), np.uint8)
+    commands = blob(frame['commands'])
+    count = frame['structural_commands']
+    if len(commands) % 8 or not 0 < count <= len(commands)//8:
+        raise ValueError('总殿后院主体指令长度错误')
+    for x, y, z, X, Y, Z, value, _ in struct.iter_unpack('<8B', commands[:count * 8]):
+        if not (0 <= x < X <= width and 0 <= y < Y <= height and 0 <= z < Z <= depth and value < len(roles)):
+            raise ValueError(('总殿后院体块越界', x, y, z, X, Y, Z))
+        raw[y:Y, z:Z, x:X] = value
+    x, z = frame['origin']
+    front = frame['front']
+    _, d, w = solid.shape
+    solid[:, front-z:, :] = raw[:, front:z+d, x:x+w]
 
 
 @lru_cache(maxsize=1)
 def compile_architecture():
     data = json.loads((AUTHOR/'architecture.json').read_bytes())
-    roles = ['']+data['role_order']
-    if data['schema']!=1 or set(roles[1:])!={*NAMES,'water'}:
+    roles = [''] + data['role_order']
+    if data['schema'] != 2 or len(set(roles)) != len(roles):
         raise ValueError('天衡殿材质目录无效')
+    choices = {}
+    used = set()
+    for key, plan in data['plans'].items():
+        w, h, d = plan['size']
+        solid = np.zeros((h, d, w), np.uint8)
+        for x, y, z, X, Y, Z, role in plan['courses']:
+            if not (0 <= x < X <= w and 0 <= y < Y <= h and 0 <= z < Z <= d):
+                raise ValueError((key, '天衡殿台基越界', x, y, z))
+            solid[y:Y, z:Z, x:X] = roles.index(role)
+        if 'rear_frame' in plan:
+            rear_structure(solid, plan['rear_frame'], roles)
+        if (solid[0] == 0).any():
+            raise ValueError((key, '缺少完整院落地基'))
+        used.update(roles[i] for i in np.unique(solid) if i)
+        choices[key] = plan, solid
     mats = {role: {
-        'id':'tianheng_'+role, 'role':role, 'name':'天衡殿·'+label,
-        'collides':True, 'opaque':role != 'leaf',
-        'sound':'grass' if role == 'leaf' else 'wood' if role in ('beam','wood','deck','crate','lacquer') else 'stone',
-        'light_level':12 if role=='lamp' else 0,
-    } for role,label in NAMES.items()}
-    choices={}
-    profiles=set()
-    for key, plan in sorted(data['plans'].items()):
-        w,h,d=plan['size']
-        solid=np.zeros((h,d,w),np.uint8)
-        for x,y,z,X,Y,Z,value,_ in struct.iter_unpack('<8B',blob(plan['commands'])):
-            if not (0<=x<X<=w and 0<=y<Y<=h and 0<=z<Z<=d and value<len(roles)):
-                raise ValueError((key,'体块越界'))
-            solid[y:Y,z:Z,x:X]=value
-        if (solid[0]==0).any():
-            raise ValueError((key,'缺少完整院落地基'))
-        pieces=defaultdict(set)
-        collision=set(plan['collision_components'])
-        for i,row in enumerate(struct.iter_unpack('<10H',blob(plan['decor']))):
-            if not (0<=row[0]<row[3]<=w*16 and 0<=row[1]<row[4]<=h*16
-                    and 0<=row[2]<row[5]<=d*16 and row[8] in (0,1,2) and roles[row[6]] in mats):
-                raise ValueError((key,'构件越界',row))
-            for box in prisms(row):
-                add_parts(pieces,solid,box,roles[row[6]],i in collision)
-        shapes={pos:tuple(sorted(boxes)) for pos, boxes in pieces.items()}
-        profiles.update(shapes.values())
-        choices[key]=(plan,solid,shapes)
-    bank=sorted(profiles)
-    if not bank or len(bank)>8192:
-        raise ValueError('天衡殿细分构件规模越界')
-    indices={profile:i for i,profile in enumerate(bank)}
-    return roles, mats, data['textures'], bank, indices, choices
+        'id': 'tianheng_'+role, 'role': role, 'name': '天衡殿·'+NAMES[role],
+        'collides': True, 'opaque': True,
+        'sound': 'wood' if role in ('beam', 'wood', 'deck', 'lacquer') else 'stone',
+        'light_level': 0,
+    } for role in sorted(used)}
+    return roles, mats, data['textures'], choices
 
 
 FINISHES = {
     'foot': 'block', 'stone': 'stone', 'pave': 'paving', 'ashlar': 'stone',
-    'wall': 'plaster', 'earth': 'stone', 'dirt': 'earth', 'jade': 'jade', 'porcelain': 'jade',
-    'beam': 'wood', 'wood': 'wood', 'deck': 'planks', 'crate': 'planks', 'lacquer': 'wood',
-    'roof': 'tile', 'ridge': 'tile', 'slate': 'tile', 'gold': 'metal', 'gilt': 'metal',
-    'red': 'cloth', 'fabric': 'cloth', 'green': 'cloth', 'lamp': 'lamp',
-    'relief': 'relief', 'grille': 'paper',
+    'wall': 'plaster', 'earth': 'stone', 'jade': 'jade', 'porcelain': 'jade',
+    'beam': 'wood', 'wood': 'wood', 'deck': 'planks', 'lacquer': 'wood',
+    'ridge': 'tile', 'slate': 'tile', 'gold': 'metal', 'gilt': 'metal',
+    'red': 'cloth', 'relief': 'relief', 'grille': 'paper',
 }
 
 
-def export(directory):
-    from tools.foliage import foliage
-    from tools.lord_manors.surfaces import bind_materials
-    _,mats,images,profiles,_,choices=compile_architecture()
+def export(directory, write_language=False):
+    _,mats,images,choices=compile_architecture()
     out=Output(directory)
     names={}
     for role,material in mats.items():
@@ -150,11 +117,7 @@ def export(directory):
         original = base64.b64decode(images[role], validate=True)
         kind = FINISHES.get(role)
         model = {'parent':'minecraft:block/cube_all','textures':{'all':texture}}
-        # 建筑稿决定底色，叶片保留本院的绿色。
         base = np.asarray(Image.open(io.BytesIO(original)).convert('RGB')).mean(axis=(0, 1))
-        if role == 'leaf':
-            original = foliage(base, ident)
-            model['render_type'] = 'minecraft:cutout_mipped'
         block_relief.cube(out, ASSETS, ident, model,
                           lambda i: block_relief.png(kind, base, ident, i) if kind else original, kind)
         out.json(ASSETS/f'models/item/{ident}.json',{'parent':'yuanxian:block/'+ident})
@@ -162,29 +125,25 @@ def export(directory):
             'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'yuanxian:'+ident}]}],
         })
         names['block.yuanxian.'+ident]=material['name']
-    banks=[]
-    for offset in range(0,len(profiles),32):
-        pieces=profiles[offset:offset+32]
-        pieces+=pieces[:1]*(32-len(pieces))
-        bank={'id':f'tianheng_carved_{offset//32}','name':'天衡殿精雕构件',
-              'profiles':[[box for box,_ in parts] for parts in pieces]}
-        names['block.yuanxian.'+bank['id']]=bank['name']
-        bank['profiles']=[{
-            'boxes':[box for box,_ in parts],
-            'collision':[box[:6] for box,solid in parts if solid],
-            'occlusion':[],
-            'translucent':{},
-            'light_level':max(mats[box[6]]['light_level'] for box,_ in parts),
-        } for parts in pieces]
-        bind_materials(bank, mats, 'tianheng')
-        banks.append(bank)
+    # 街区的白灯罩仍使用旧灯芯贴面，可直接取材，无须单独注册整立方灯芯。
+    lamp = Image.open(io.BytesIO(base64.b64decode(images['lamp'], validate=True))).convert('RGB')
+    out.put(ASSETS/'textures/block/tianheng/tianheng_lamp.png',
+            block_relief.png('lamp', np.asarray(lamp).mean(axis=(0, 1)), 'tianheng_lamp', 0))
     out.json(DATA/'tianheng/components/catalog.json',dict(schema=1,materials=list(mats.values()),
-             banks=banks,layout={},strength=2.0,explosion_resistance=5.0))
-    out.json(DATA/'tianheng/components/names.json',names)
-    print(json.dumps(dict(materials=len(mats),profiles=len(profiles),banks=len(banks),buildings=list(choices)),ensure_ascii=False))
+             banks=[],layout={},strength=2.0,explosion_resistance=5.0))
+    language = ROOT/'src/main/resources/assets/yuanxian/lang/zh_cn.json'
+    original = load_language(language.read_text())
+    wanted = {k: v for k, v in original.items() if not k.startswith('block.yuanxian.tianheng_')} | names
+    if write_language:
+        language.write_text(language_text(original, wanted))
+    elif original != wanted:
+        raise ValueError('天衡殿建材已变更，请用 tools.tianheng.components --language 同步中文')
+    print(json.dumps(dict(materials=len(mats),buildings=list(choices)),ensure_ascii=False))
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',type=Path,required=True)
-    export(parser.parse_args().out)
+    parser.add_argument('--language',action='store_true',help='同步天衡殿建材的中文名称')
+    args = parser.parse_args()
+    export(args.out, args.language)

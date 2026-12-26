@@ -15,7 +15,7 @@ public final class QianjiCatalog {
     public final List<Bank> banks;
     public final float strength,resistance;
     public final JsonObject layout;
-    private QianjiCatalog(JsonObject root) {
+    private QianjiCatalog(String family, JsonObject root) {
         if(root.get("schema").getAsInt()!=1)throw new IllegalArgumentException("千机阁构件目录格式错误");
         strength=root.get("strength").getAsFloat();resistance=root.get("explosion_resistance").getAsFloat();
         layout=root.getAsJsonObject("layout").deepCopy();
@@ -39,7 +39,11 @@ public final class QianjiCatalog {
             }
             if(profiles.size()!=32)throw new IllegalArgumentException("千机阁构件状态不齐全");bb.add(new Bank(id,List.copyOf(profiles),List.copyOf(lights),Map.copyOf(bookcases)));
         }
-        if(mm.isEmpty()||bb.isEmpty()||bb.size()>2048)throw new IllegalArgumentException("千机阁构件规模无效");materials=List.copyOf(mm);banks=List.copyOf(bb);
+        if (mm.isEmpty() || bb.size() > 2048 || bb.isEmpty() && !family.equals("tianheng")) {
+            throw new IllegalArgumentException("建筑材料或构件规模无效：" + family);
+        }
+        materials = List.copyOf(mm);
+        banks = List.copyOf(bb);
     }
     private static final class Holder {static final QianjiCatalog INSTANCE=read("qianji");}
     private static final class TianhengHolder {static final QianjiCatalog INSTANCE=read("tianheng");}
@@ -48,6 +52,6 @@ public final class QianjiCatalog {
     public static QianjiCatalog tianheng(){return TianhengHolder.INSTANCE;}
     static QianjiCatalog dungeons(){return DungeonHolder.INSTANCE;}
     private static QianjiCatalog read(String place) {
-        return new QianjiCatalog(ArchitectureCatalog.get().family(place));
+        return new QianjiCatalog(place, ArchitectureCatalog.get().family(place));
     }
 }

@@ -45,6 +45,42 @@ def rafters(top):
                  for x in (3, 11) for i in range(4))
 
 
+def rolled(levels, *, drip=False, rib=False, hip=0):
+    """筒瓦每格两垄。檐下的垫板和脊头另铺，坡片始终在本格内。"""
+    step = 16 // len(levels)
+    parts = []
+    for i, height in enumerate(levels):
+        z = step*i
+        parts.append(box(0, 0, z, 16, height, z+step, "channel"))
+        for x in (2, 10):
+            parts.append(box(x, height, z, x+4, height+2, z+step, "roll"))
+        if rib or hip:
+            center = 8 if rib else 8 + hip * (8*i-4)
+            parts.append(box(center-4, height, z, center+4, height+2, z+step, "ridge_bed"))
+            parts.append(box(center-3, height+2, z, center+3, height+4, z+step, "ridge_cap"))
+    if drip:
+        lip = levels[-1]
+        parts.append(box(0, lip-5, 12, 16, lip-2, 16, "back"))
+        for x in (2, 10):
+            parts.append(box(x-1, lip-3, 14, x+5, lip+1, 16, "edge"))
+            parts.append(box(x, lip-2, 15, x+4, lip+2, 16))
+    return tuple(parts)
+
+
+def snow_cover(shape):
+    """薄雪盖过筒瓦，露出瓦当和高于雪面的脊线。"""
+    parts = []
+    for x, y, z, X, top, Z, role in shape.boxes:
+        if role == "channel":
+            parts.append(box(x, y, z, X, top, Z))
+            parts.append(box(x, top, z, X, top+2, Z, "snow"))
+        elif role == "ridge_cap":
+            parts.append(box(x, y, z, X, top, Z, "snow"))
+        elif role not in ("roll", "ridge_bed"):
+            parts.append(box(x, y, z, X, top, Z, role))
+    return Shape("覆雪" + shape.name, tuple(parts))
+
+
 def firewood():
     parts = []
     for x, y in ((2, 0), (8, 0), (5, 5)):
@@ -240,6 +276,10 @@ SHAPES = {
         box(6, 0, 6, 10, 16, 10), box(2, 0, 2, 14, 3, 14, "edge"),
         box(2, 5, 2, 14, 7, 14), box(3, 10, 3, 13, 12, 13), box(4, 14, 4, 12, 16, 12),
     )),
+    "pedestal": Shape("束腰台座", (
+        box(0, 0, 0, 16, 4, 16, "back"), box(0, 4, 2, 16, 11, 14),
+        box(0, 11, 0, 16, 14, 16, "back"), box(0, 14, 2, 16, 16, 14, "brass"),
+    )),
     "lotus": Shape("莲座", (
         box(2, 0, 2, 14, 2, 14, "edge"), box(4, 2, 4, 12, 5, 12),
         box(6, 5, 6, 10, 10, 10, "lotus_oxide"),
@@ -332,6 +372,17 @@ SHAPES = {
     "upper": Shape("上坡瓦", (*slope((16, 12)), box(0, 0, 8, 16, 6, 12, "back"))),
     "lower": Shape("下坡瓦", slope((9, 5))),
     "eave": Shape("滴水檐", slope((8, 7), True)),
+    "drip": Shape("瓦当", rolled((7, 5), drip=True)),
+    "rise": Shape("起翘瓦", rolled((10, 11), drip=True)),
+    "tip": Shape("檐角瓦", rolled((12, 14), drip=True)),
+    "roll_high": Shape("上坡筒瓦", rolled((14, 10))),
+    "roll_low": Shape("下坡筒瓦", rolled((6, 2))),
+    "roll_steep": Shape("陡坡筒瓦", rolled((14, 10, 6, 2))),
+    "rib_high": Shape("上坡垂脊", rolled((12, 9), rib=True)),
+    "rib_low": Shape("下坡垂脊", rolled((6, 2), rib=True)),
+    "rib_steep": Shape("陡坡垂脊", rolled((12, 9, 6, 2), rib=True)),
+    "hip_left": Shape("左戗脊", rolled((12, 10), hip=-1)),
+    "hip_right": Shape("右戗脊", rolled((12, 10), hip=1)),
     "wing": Shape("翘檐", (*slope((9, 12), True), box(0, 12, 13, 16, 14, 16), box(6, 14, 13, 10, 15, 16))),
     # 两片正交檐口在东南角交接；戗脊只抬高最外角，不把整块瓦抬离邻边。
     "hip": Shape("戗脊角瓦", (
@@ -456,6 +507,12 @@ SHAPES = {
     "canopy": Shape("篷面", (
         box(0, 0, 0, 16, 3, 16), box(0, 3, 0, 1, 4, 16, "edge"),
     )),
+    "drape": Shape("斜篷", (
+        box(0, 7, 0, 16, 10, 5), box(0, 5, 5, 16, 8, 10),
+        box(0, 3, 10, 16, 6, 14), box(0, 1, 14, 16, 4, 16),
+        box(0, 10, 0, 1, 11, 5, "edge"), box(0, 8, 5, 1, 9, 10, "edge"),
+        box(0, 6, 10, 1, 7, 14, "edge"), box(0, 4, 14, 1, 5, 16, "edge"),
+    )),
     "valance": Shape("垂边篷布", (
         box(0, 0, 0, 16, 3, 13), box(0, 0, 13, 16, 3, 16, "edge"),
         box(5, 2, 13, 11, 4, 15, "back"),
@@ -495,11 +552,25 @@ SHAPES = {
         box(4, 0, 4, 12, 11, 12), box(3, 4, 3, 13, 7, 13, "rope"),
         box(4, 11, 4, 12, 12, 12, "wood_end"),
     )),
+    "gunwale": Shape("矮挡板", (
+        box(0, 0, 10, 16, 6, 13), box(0, 6, 9, 16, 8, 14, "edge"),
+    )),
     "hanging_net": Shape("竖网", NET),
     "lift_net": Shape("平网", tuple((x, z+8, y, right, back+8, top, role)
                                for x, y, z, right, top, back, role in NET)),
     "bow": Shape("弯撑", tuple(box(2*i, i, 7, 2*i+2, i+3, 9) for i in range(8))),
     "tie": Shape("吊绳", (box(7, 0, 7, 9, 16, 9),)),
+    "lug": Shape("横担吊耳", (
+        box(0, 5, 5, 10, 11, 11), box(3, 3, 3, 13, 13, 13, "edge"), box(6, 0, 6, 10, 16, 10),
+    )),
+    "fork": Shape("双股吊索", (
+        box(6, 10, 6, 10, 16, 10), box(4, 6, 6, 6, 11, 10), box(10, 6, 6, 12, 11, 10),
+        box(2, 0, 7, 4, 7, 9), box(12, 0, 7, 14, 7, 9),
+    )),
+    "pan": Shape("托盘", (
+        box(0, 11, 0, 16, 16, 16), box(1, 9, 1, 15, 11, 15, "edge"), box(3, 7, 3, 13, 10, 13),
+    )),
+    "lip": Shape("翻边", (box(0, 13, 1, 6, 16, 15),)),
     "stay": Shape("斜索", tuple(box(2*i, max(0, 2*i-1), 7, 2*i+2, min(16, 2*i+3), 9)
                               for i in range(8))),
     "chain_low": Shape("下坡链", (
@@ -591,6 +662,17 @@ SHAPES = {
         box(2, 0, 2, 14, 2, 14, "cedar"), box(3, 2, 3, 5, 12, 13, "cedar"),
         box(11, 2, 3, 13, 12, 13, "cedar"), box(5, 4, 4, 11, 12, 12, "rope"),
         box(1, 7, 7, 15, 9, 9), box(13, 8, 7, 15, 14, 9, "edge"),
+        box(7, 12, 7, 9, 16, 9, "rope"),
+    )),
+    "bell": Shape("吊钟", (
+        box(6, 12, 6, 10, 16, 10, "edge"), box(4, 6, 4, 12, 12, 12),
+        box(2, 2, 2, 14, 6, 14), box(1, 1, 1, 15, 3, 15, "brass"),
+        box(3, 8, 3, 13, 10, 13, "brass"),
+    )),
+    "basin": Shape("火盆", (
+        box(3, 0, 3, 13, 3, 13, "iron"), box(1, 3, 1, 15, 6, 15, "iron"),
+        box(0, 6, 0, 16, 8, 16), box(1, 8, 1, 15, 10, 15, "ember"),
+        box(4, 10, 5, 10, 13, 12, "warm"), box(10, 10, 2, 13, 15, 6, "ember"),
     )),
     "stove": Shape("炭炉", (
         box(0, 0, 0, 16, 2, 16, "slate"), box(1, 2, 2, 15, 4, 14, "black_brick"),

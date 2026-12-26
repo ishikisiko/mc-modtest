@@ -1,8 +1,9 @@
 """天衡殿院落。保留院址、入院方向、交易点与座席标高；局部坐标的 +v 朝街。"""
 
 from .architecture import divisions, highwall, lip, patio, roof
-from .kit import GRASS, WATER, node, qdir, slab, stair, vmat
-from .streetlife import cabinet, cloud_brace, lane_gate, tray
+from .interiors import books, front_arcade, loft_stairs, shop_counter
+from .kit import GRASS, WATER, qdir, slab, stair, vmat
+from .streetlife import cloud_brace, lane_gate
 
 
 def hall_frame(w):
@@ -42,39 +43,18 @@ def walk(p, length, width=2, start=0):
 
 
 def stone_lamp(p, h=2):
-    k = p.k
-    st = k.footmat
-    p.put(
-        0,
-        0,
-        0,
-        k.unit(
-            "lanternfoot",
-            "石灯座",
-            [(st, 0, 0, 0, 16, 3, 16), (st, 2, 3, 2, 14, 6, 14), (st, 4, 6, 4, 12, 16, 12)],
-        ),
-    )
-    for j in range(1, h - 1):
-        p.put(0, j, 0, k.one("lampbase", "石灯柱", st, (4, 0, 4, 12, 16, 12)))
-    b = [
-        (st, 1, 0, 1, 15, 2, 15),
-        (k.mat("light"), 4, 2, 4, 12, 12, 12),
-        (st, 0, 11, 0, 16, 13, 16),
-        (st, 3, 13, 3, 13, 15, 13),
-        (k.gilt, 7, 15, 7, 9, 16, 9),
-    ]
-    for x in (3, 11):
-        for z in (3, 11):
-            b.append((st, x, 2, z, x + 2, 12, z + 2))
-    p.put(0, h - 1, 0, k.unit("stonelantern", "石宫灯", b))
+    p.join(0, 0, 0, "dressed", "foot")
+    for j in range(1, h-1):
+        p.join(0, j, 0, "dressed", "post")
+    p.join(0, h-1, 0, "dressed", "lantern")
 
 
 def lattice_panel(p, bands=2):
-    k = p.k
-    p.put(0, 0, 0, k.panel(p.q))
-    for y in range(1, bands + 1):
-        p.put(0, y, 0, k.grille(p.q, "回" if y == bands else "长", True))
-    p.put(0, bands + 1, 0, k.fascia(p.q))
+    """门两旁用窗槛收口，上槛与檐枋相接。"""
+    p.join(0, 0, 0, "pine", "sash_foot")
+    for y in range(1, bands+1):
+        p.join(0, y, 0, "pine", "sash")
+    p.join(0, bands+1, 0, "pine", "sash_top")
 
 
 def perimeter(p, n, h=3, screen=True):
@@ -203,9 +183,10 @@ def gatehouse(p, wide=7, h=7, depth=7, title="天衡殿", grand=1):
         roof(part, wide, 4, 5, 2, 1)
 
 
-def bookshop(p, rx=6, deep=4, high=5, upper=True, heading="琳琅阁"):
+def bookshop(p, rx):
     # p 为柜心；前方一格永远留给读者，展架向两侧退让。
     k = p.k
+    deep, high = 4, 5
     mid = p.local(0, 0, -1)
     mid.fill(-rx, -1, -deep, rx, -1, deep, k.floor)
     highwall(mid, rx, deep, high, "open", "screen", "wall", 0, 4, "回")
@@ -221,123 +202,40 @@ def bookshop(p, rx=6, deep=4, high=5, upper=True, heading="琳琅阁"):
     cloud_brace(front, [-rx, -3, 3, rx], high, True)
     for u in (-3, 3):
         front.light(u, high - 1, 1, "白", 1)
-    for u in range(-2, 3):
-        p.put(u, 0, 0, k.counter(p.q))
-        tray(p.local(u, 1, 0), "书" if u % 2 else "纸", u)
-    for u in (-rx + 1, rx - 1):
-        cabinet(mid.local(u, 0, 0, 3 if u > 0 else 1), deep - 1, "书")
-    cabinet(mid.local(-2, 0, -deep + 1), min(rx - 3, 3), "书")
-    for u in (-4, 4):
-        p.put(u, 0, 1, k.goods(p.q, "案"))
-        p.put(u, 1, 1, k.goods(p.q, "灯"))
-    if upper:
-        mid.fill(-rx, high, -deep, rx, high, deep + 1, k.floor, 4)
-        # 留出阁内侧的登楼梯口。
-        for i in range(high + 1):
-            mid.put(rx - 2, i, 2 - i, stair("spruce", p.q + 2))
-            if i >= high - 2 and i < high:
-                mid.put(rx - 2, high, 2 - i, None)
-        top = mid.local(0, high + 1, 0)
-        highwall(top, rx - 1, deep - 1, 4, "screen", "wall", "screen", 0, 4, "冰")
-        gallery = top.local(0, 0, deep + 1)
-        patio(top.local(0, 0, deep - 1), [-rx + 1, -2, 2, rx - 1], 4, 2, 1, True)
-        for u in (-rx + 2, rx - 2):
-            gallery.light(u, 3, 0, "朱")
-            gallery.put(u, 0, -1, k.pot())
-        cabinet(top.local(-1, 0, -deep + 2), min(3, rx - 3), "书", 1)
-        roof(top, rx + 1, deep + 2, 5, 3, 1)
-        lip(front, rx + 1, high, 2, grand=1, posts=(-rx, -3, 3, rx))
-    else:
-        roof(mid, rx + 2, deep + 2, high + 1, 2, 1)
-    plaque(front.local(0, high, 1), heading)
+    shop_counter(p)
+    mid.fill(-rx, high, -deep, rx, high, deep + 1, k.floor, 4)
+    top = mid.local(0, high + 1, 0)
+    highwall(top, rx - 1, deep - 1, 4, "hall", "wall", "screen", 0, 4, "冰")
+    gallery = top.local(0, 0, deep + 1)
+    patio(top.local(0, 0, deep - 1), [-rx + 1, -2, 2, rx - 1], 4, 2, 1, True)
+    for u in (-rx + 2, rx - 2):
+        gallery.light(u, 3, 0, "朱")
+        gallery.put(u, 0, -1, k.pot())
+    roof(top, rx + 1, deep + 2, 5, 3, 1)
+    lip(front, rx + 1, high, 2, grand=1, posts=(-rx, -3, 3, rx))
+    loft_stairs(mid, rx - 2)
+    books(mid)
+    plaque(front.local(0, high, 1), "琳琅阁")
 
 
 def bronze_scale(p, base=0):
-    k = p.k
-    f = k.mat("bronze")
-    g = k.gilt
-    # 衡器在一人高须弥座上，横梁远小于院宽，双盘与吊索都看得见。
+    """庭内铜衡和总殿的衡纹共用横担、吊耳、吊索和托盘。左右翻边由同一块旋转。"""
     for u in (-1, 0, 1):
-        p.put(
-            u,
-            base,
-            0,
-            k.unit(
-                "stand",
-                "青石台座",
-                [
-                    (k.footmat, 0, 0, 0, 16, 4, 16),
-                    (k.stone, 0, 4, 2, 16, 11, 14),
-                    (k.footmat, 0, 11, 0, 16, 14, 16),
-                    (g, 0, 14, 2, 16, 16, 14),
-                ],
-                p.q,
-            ),
-        )
+        p.join(u, base, 0, "dressed", "pedestal")
     for h in range(1, 5):
-        p.put(
-            0,
-            base + h,
-            0,
-            k.unit(
-                "scalePost",
-                "铜衡立柱",
-                [(f, 4, 0, 4, 12, 16, 12), (g, 3, 0, 3, 13, 2, 13), (g, 6, 3, 3, 10, 14, 13)],
-                p.q,
-            ),
-        )
-    for u in range(-3, 4):
-        b = [(g, 0, 5, 5, 16, 11, 11), (f, 0, 6, 4, 16, 10, 12)]
-        if abs(u) == 3:
-            b.extend([(g, 3, 3, 3, 13, 13, 13), (g, 6, 0, 6, 10, 16, 10)])
-        if not u:
-            b.extend([(f, 1, 0, 3, 15, 16, 13), (g, 3, 2, 2, 13, 14, 14), (f, 6, 5, 1, 10, 11, 15)])
-        p.put(u, base + 5, 0, k.unit("lever" + str(abs(u)), "铜衡横担", b, p.q))
-    p.put(
-        0,
-        base + 6,
-        0,
-        k.unit("needle", "金衡指星", [(g, 4, 0, 4, 12, 4, 12), (f, 6, 4, 6, 10, 12, 10), (g, 7, 12, 7, 9, 16, 9)]),
-    )
-    for u in (-3, 3):
-        p.put(u, base + 4, 0, k.one("scaleWire", "铜秤索", g, (7, 0, 7, 9, 16, 9)))
-        p.put(
-            u,
-            base + 3,
-            0,
-            k.unit(
-                "scaleWireEnd",
-                "铜秤索结",
-                [
-                    (g, 6, 10, 6, 10, 16, 10),
-                    (g, 4, 6, 6, 6, 11, 10),
-                    (g, 10, 6, 6, 12, 11, 10),
-                    (g, 2, 0, 7, 4, 7, 9),
-                    (g, 12, 0, 7, 14, 7, 9),
-                ],
-                p.q,
-            ),
-        )
-        p.put(
-            u,
-            base + 2,
-            0,
-            k.unit(
-                "scalePan", "衡盘", [(g, 0, 11, 0, 16, 16, 16), (f, 1, 9, 1, 15, 11, 15), (g, 3, 7, 3, 13, 10, 13)]
-            ),
-        )
-        for d in (-1, 1):
-            p.put(
-                u + d,
-                base + 2,
-                0,
-                k.unit(
-                    "scalePanEdge" + str(d),
-                    "衡盘翻口",
-                    [(g, 0 if d > 0 else 10, 13, 1, 6 if d > 0 else 16, 16, 15)],
-                    p.q,
-                ),
-            )
+        p.join(0, base+h, 0, "brass", "post")
+    p.join(0, base+5, 0, "brass", "through")
+    p.join(0, base+6, 0, "brass", "crown")
+    for side in (-1, 1):
+        for offset in (1, 2):
+            p.join(side*offset, base+5, 0, "brass", "beam")
+        u = side*3
+        p.join(u, base+5, 0, "brass", "lug", 0 if side == 1 else 2)
+        p.join(u, base+4, 0, "brass", "tie")
+        p.join(u, base+3, 0, "brass", "fork")
+        p.join(u, base+2, 0, "brass", "pan")
+        p.join(u-1, base+2, 0, "brass", "lip", 2)
+        p.join(u+1, base+2, 0, "brass", "lip")
 
 
 def framed_pond(p, rx, rz, scale=False):
@@ -351,47 +249,19 @@ def framed_pond(p, rx, rz, scale=False):
             else:
                 p.put(u, -2, v, k.foot)
                 p.put(u, -1, v, WATER)
-                if (u * 7 + v * 3) % 13 == 1:
-                    p.put(u, 0, v, k.one("lily", "睡莲叶", node("moss_block"), (2, 0, 2, 14, 1, 14)))
+                if k.r != "beiyuan" and (not scale or max(abs(u), abs(v)) > 1) and (u * 7 + v * 3) % 13 == 1:
+                    p.put(u, 0, v, "minecraft:lily_pad")
     if scale:
         p.fill(-1, -1, -1, 1, -1, 1, k.foot)
         bronze_scale(p)
 
 
 def grey_rail(p, n, openings=()):
-    k = p.k
-    a = k.footmat
     for u in range(n):
         if any(abs(u - o) <= 2 for o in openings):
             continue
-        if not u % 4 or u + 1 == n:
-            p.put(
-                u,
-                0,
-                0,
-                k.unit(
-                    "stonepost",
-                    "石望柱",
-                    [
-                        (a, 0, 0, 0, 16, 3, 16),
-                        (a, 3, 3, 3, 13, 12, 13),
-                        (a, 1, 12, 1, 15, 15, 15),
-                        (a, 5, 15, 5, 11, 16, 11),
-                    ],
-                ),
-            )
-        else:
-            p.put(
-                u,
-                0,
-                0,
-                k.unit(
-                    "stoneRail",
-                    "青石阑板",
-                    [(a, 0, 0, 3, 16, 3, 13), (a, 0, 3, 6, 16, 9, 10), (a, 0, 9, 4, 16, 12, 12)],
-                    p.q,
-                ),
-            )
+        end = u % 4 == 0 or u+1 == n
+        p.join(u, 0, 0, "dressed", "finial" if end else "parapet")
 
 
 def assembly(p, rx=11, rz=10, h=7, upper=5):
@@ -467,12 +337,11 @@ def assembly(p, rx=11, rz=10, h=7, upper=5):
 
 def rostrum(p):
     k = p.k
-    for i in range(-2, 3):
-        p.put(i, 0, 0, k.counter(p.q))
-        if abs(i) == 2:
-            p.put(i, 1, 0, k.light("白", False))
-        if not i:
-            p.put(i, 1, 0, k.goods(p.q, "书"))
+    p.put(0, 0, 0, k.counter(p.q))
+    for x in (-2, -1, 1, 2):
+        p.join(x, 0, 0, "pine", "cabinet")
+    for x in (-2, 2):
+        p.join(x, 1, 0, "dressed", "lantern")
     for x in [-2, 2]:
         p.pillar(x, -1, 0, 4, 1)
     for x in range(-1, 2):
@@ -490,18 +359,15 @@ def seat_deck(p, half, h, aisle=1):
     for u in range(-half, half + 1):
         p.put(u, h - 1, 1, k.floor)
         if abs(u) > aisle:
-            p.put(u, h, -1, stair("spruce", p.q + 2))
-            if u % 3 == 1:
-                p.put(u, h, 1, k.goods(p.q, "案"))
-                p.put(u, h + 1, 1, k.goods(p.q, "茶"))
+            p.join(u, h, -1, "cedar", "bench")
         if u in (-half, half):
-            p.put(u, h, 0, k.rail((p.q + 1) % 4, 1))
+            p.join(u, h, 0, "pine", "rail", 1)
     for u in range(-aisle, aisle + 1):
         for j in range(h):
             p.fill(u, 0, 1 + h - j, u, j - 1, 1 + h - j, k.plank)
             p.put(u, j, 1 + h - j, stair("spruce", p.q + 2))
     for u in (-half, half):
-        p.put(u, h, 1, k.light("白", False))
+        p.join(u, h, 1, "dressed", "lantern")
 
 
 def garden(p, rx, rz):
@@ -537,7 +403,7 @@ def podium(p, width=3):
                     p.put(u, j, -2, k.grille(p.q, "冰"))
                 else:
                     p.put(u, j, -2, k.paint)
-    p.put(0, 1, 0, k.counter(p.q))
+    p.join(0, 1, 0, "dressed", "pedestal")
     p.put(
         0,
         2,
@@ -560,8 +426,8 @@ def podium(p, width=3):
     )
     plaque(p.local(0, 4, -1), "鉴宝台")
     for u in (-width + 1, width - 1):
-        p.put(u, 1, -1, k.goods(p.q, "案"))
-        p.put(u, 2, -1, k.light("白", False))
+        p.join(u, 1, -1, "dressed", "pedestal")
+        p.join(u, 2, -1, "dressed", "lantern")
 
 
 def auction_interior(p):
@@ -596,13 +462,10 @@ def hall_one(p):
                 p.put(10, 2, v + j, k.grille((p.q + 1) % 4, "冰", False) if 1 < j < 5 else k.wall)
                 p.put(10, 3, v + j, k.drip((p.q + 1) % 4), 2)
     gatehouse(p, 7, 7, 7, "天衡殿")
-    bookshop(p.local(-18, 0, -9), 6, 4, 5, True)
+    bookshop(p.local(-18, 0, -9), 6)
     # 左端低廊与藏品展壁。保留通向内院的穿堂。
     arcade(p.local(-36, 0, -4), 9, 4, True, True, (0,), 2)
-    for u in [-44, -39, -31, -27]:
-        b = p.local(u, 0, -4)
-        b.put(0, 0, 0, k.counter(p.q))
-        tray(b.local(0, 1, 0), "陶", u)
+    front_arcade(p)
     for u in [-44, -32, -23, -14, -9, 8]:
         stone_lamp(p.local(u, 0, 1))
     arcade(p.local(7, 0, -31, 3), 18, 4, True, False, (0,), 1)
@@ -687,7 +550,7 @@ def build_hall(w):
     y = s["entry"][1]
     g = s["scheme"]
     if r == "zhongzhou":
-        # 重檐总殿只重建门前两进，保留后院。
+        # 重檐总殿只清除门前两进，后院在原有台基与瓦顶之间接木作。
         A = s["entry"][0] + 81
         b, B = s["entry"][2] - 60, s["entry"][2] + 61
     w.clear(a, b, A, B, y - 1)

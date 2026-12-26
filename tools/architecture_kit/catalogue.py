@@ -5,7 +5,7 @@ from functools import cache
 
 from tools.lord_manors.geometry import clockwise
 
-from .shapes import SHAPES
+from .shapes import SHAPES, snow_cover
 
 
 FACINGS = ("north", "east", "south", "west")
@@ -33,6 +33,8 @@ class Stock:
 
 
 ROOF = ("lower", "upper", "eave", "wing", "ridge", "end")
+CHANNELS = ("drip", "rise", "tip", "roll_high", "roll_low", "roll_steep",
+            "rib_high", "rib_low", "rib_steep", "hip_left", "hip_right")
 WOOD = ("beam", "post", "foot", "joint")
 RAFTERS = ("rafter_upper", "rafter_lower")
 FURNITURE = ("trestle", "counter", "chair", "cabinet", "shelf")
@@ -58,7 +60,7 @@ STOCK = {
                     "arch", "bevel", "soffit", "band", "crown")),
     "oak": Stock("橡木", "oak", "dark_oak", "cedar",
                  ("deck", "base", "stair", "inverted", "half", "table", "bench", "rail", "lattice", "stair_rail")),
-    "spruce": Stock("云杉木", "spruce", "dark_oak", "black_wood", ("deck", "panel", "stair", "bevel", "rail")),
+    "spruce": Stock("云杉木", "spruce", "dark_oak", "black_wood", ("deck", "panel", "stair", "bevel", "rail", "gunwale")),
     "charred": Stock("熏木", "black_wood", "black_iron", "iron", ("plank", "half", "deck")),
     "basalt": Stock("玄岩", "black_brick", "void_tile_rim", "black_iron",
                     ("ember_post", "joint", "band", "keystone", "post_light", "rock")),
@@ -78,7 +80,8 @@ STOCK = {
     "bone": Stock("枯骨", "old_bone", "bone_shade", "dark_oak", ("rib", "skull", "beam")),
     "salt": Stock("盐晶", "salt_crystal", "salt_rose", "salt_crust", ("cluster", "rock")),
     "dressed": Stock("凿石", "dressed", "pave_light", "pave_edge",
-                     ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet", "table", "bench", "censer")),
+                     ("stair", "half", "coping", "springer", "soffit", "keystone", "finial", "parapet", "table", "bench",
+                      "censer", "foot", "post", "lantern", "plinth", "pier", "balustrade", "end_post", "pedestal")),
     "slate": Stock("青板岩", "slate", "ash_sill", "dark_stone",
                    ("coping", "rock", "cairn", "arch", "band", "slit", "springer", "soffit", "inverted")),
     "chalk": Stock("白垩石", "chalk", "verdigris", "light_brick",
@@ -91,29 +94,33 @@ STOCK = {
                     ("bevel", "slit", "rock", "rail", "beam", "through")),
     "sandstone": Stock("砂岩", "wind_sill", "sandstone", "dune_stone",
                        ("coping", "bench", "stair", "inverted", "soffit", "band", "cornice", "base", "slit", "finial")),
-    "canvas": Stock("沙色篷布", "dune_fabric", "indigo", "bronze", ("canopy", "valance", "awning", "vault", "torn")),
-    "blue_tile": Stock("青灰瓦", "dark_tile", "ink_tile_deep", "cedar", ROOF),
-    "violet_tile": Stock("紫黑瓦", "void_tile", "void_tile_deep", "black_wood", ROOF),
+    "canvas": Stock("沙色篷布", "dune_fabric", "indigo", "bronze", ("canopy", "valance", "awning", "vault", "torn", "drape")),
+    "blue_tile": Stock("青灰瓦", "dark_tile", "ink_tile_deep", "cedar", (*ROOF, *CHANNELS)),
+    "violet_tile": Stock("紫黑瓦", "void_tile", "void_tile_deep", "black_wood", (*ROOF, *CHANNELS)),
     "shake": Stock("木瓦", "shake", "shake_deep", "cedar", ROOF),
-    "rain_tile": Stock("雨青瓦", "rain_tile", "rain_tile_deep", "cedar", (*ROOF, "foot", "crown", "hip", "mast")),
+    "rain_tile": Stock("雨青瓦", "rain_tile", "rain_tile_deep", "cedar",
+                       (*ROOF, "foot", "crown", "hip", "mast", *CHANNELS)),
+    "green_tile": Stock("松青瓦", "forest_shingle", "rain_tile_deep", "cedar", CHANNELS),
     "ink_tile": Stock("墨瓦", "ink_tile", "ink_tile_deep", "lacquer",
-                      ("eave", "hip", "upper", "lower", "deck", "foot", "crown")),
+                      ("eave", "hip", "upper", "lower", "deck", "foot", "crown", *CHANNELS)),
     "winter_tile": Stock("冬青瓦", "winter_tile", "ink_tile_deep", "tower_pine",
-                         (*ROOF, "snow_lower", "snow_upper", "snow_cap")),
+                         (*ROOF, "snow_lower", "snow_upper", "snow_cap", *CHANNELS)),
     "board": Stock("画板", "linen", "indigo", "cedar", tuple(PRINTS)),
     "tablet": Stock("青石刻字", "dark_stone", "pagoda_stone_cap", "slate", tuple(LETTERS)),
     "lantern": Stock("铜吊灯", "brass", "bronze_pat", "black_wood", ("lamp",)),
     "logs": Stock("松木柴捆", "tower_pine", "wood_trim", "dark_oak", ("logs",)),
     "stove": Stock("炭炉", "brass", "bronze_pat", "black_wood", ("stove",)),
     "rope": Stock("麻绳", "rope", "iron", "cedar", ("start", "west", "south", "finish", "tie", "stay")),
-    "bronze": Stock("青铜", "bronze_pat", "iron", "cedar", ("pulley", "winch", "dial", "bird")),
-    "brass": Stock("黄铜", "brass", "bronze_pat", "dark_oak", ("crown", "spindle", "horn", "rake", "under_rake")),
+    "bronze": Stock("青铜", "bronze_pat", "iron", "cedar", ("pulley", "winch", "dial", "bird", "bell")),
+    "brass": Stock("黄铜", "brass", "bronze_pat", "dark_oak",
+                   ("crown", "spindle", "horn", "rake", "under_rake", "beam", "post", "through", "tie",
+                    "lug", "fork", "pan", "lip", "basin")),
     "linen": Stock("麻布", "linen", "rope", "cedar", ("flag", "tail", "canopy", "sail", "torn")),
     "net": Stock("渔网", "linen", "rope", "cedar", ("hanging_net", "lift_net")),
     "bamboo": Stock("竹", "wet_bamboo", "rope", "rain_wood", ("bow", "raft", "stair", "deck", "rail", "lattice", "panel")),
     "thatch": Stock("茅草", "straw", "straw", "bamboo", ("upper", "eave", "sheaf", "deck")),
     "fish": Stock("晾鱼杆", "indigo", "ash_sill", "cedar", ("fish",)),
-    "indigo": Stock("靛蓝布", "indigo", "rope", "cedar", ("flag", "tail")),
+    "indigo": Stock("靛蓝布", "indigo", "rope", "cedar", ("flag", "tail", "canopy", "drape")),
     "burgundy": Stock("绛布", "burgundy", "rope", "cedar", ("flag", "tail")),
 }
 
@@ -152,8 +159,17 @@ def from_state(state):
 @cache
 def pattern(material, cut):
     stock = STOCK[material]
-    roles = dict(face=stock.face, edge=stock.edge, back=stock.back, plinth="pave_edge", rim="pave_light")
-    if cut in ("snow_lower", "snow_upper"):
+    roles = dict(face=stock.face, edge=stock.edge, back=stock.back,
+                 plinth="pave_edge", rim="pave_light")
+    if cut in CHANNELS:
+        shape = SHAPES[cut]
+        if material == "winter_tile":
+            shape = snow_cover(shape)
+        else:
+            tube = stock.face + "_tube"
+            roles.update(roll=tube, channel=tube, ridge_bed=stock.edge, ridge_cap=tube)
+        title = shape.name
+    elif cut in ("snow_lower", "snow_upper"):
         roles.update(face="snow", edge="snow")
         shape = SHAPES[cut.removeprefix("snow_")]
         title = "覆雪" + shape.name

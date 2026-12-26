@@ -19,7 +19,9 @@ from .regions import AREAS, market_patch, verify_markets
 
 
 def sources():
-    return [*sorted(Path(__file__).parent.glob("*.py")), trees.ROOT / trees.PLANTING, trees.ROOT / trees.SHAPES]
+    return [*sorted(Path(__file__).parent.glob("*.py")),
+            *sorted((trees.ROOT / "tools/architecture_kit").glob("*.py")),
+            trees.ROOT / trees.PLANTING, trees.ROOT / trees.SHAPES]
 
 
 def assemble(w, out, street_floors=None):

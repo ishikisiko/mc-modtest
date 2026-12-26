@@ -97,7 +97,7 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
                        upstream=upstream or {}, package=package and not check, tracked=tracked, check=check, node=node)
     if owner in FRAGMENTS:
         JOBS[owner]['fragment'] = True
-    if owner in ('encounters', 'capital_world', 'sect_blueprints'):
+    if owner in ('encounters', 'capital_world', 'sect_blueprints', 'tianheng'):
         JOBS[owner]['scopedLanguage'] = True
     if owner in CITY_BATCHES:
         JOBS[owner]['parallelCities'] = CITY_BATCHES[owner]
@@ -190,7 +190,7 @@ job('generateCombatTargeting', 'combat_targeting',
     [*ARTS, 'tools/language_assets.py', 'tools/combat_targeting/**', DATA + 'yuanxian/technique/*.json',
      DATA + 'combat/index.json', DATA + 'combat/basic_combat.json', DATA + 'combat/style/*.json'])
 job('generateTianhengAssets', 'tianheng', '-m tools.tianheng.components --out build/generated/tianheng/resources',
-    [*MODSET, *MANOR, 'tools/language_assets.py', 'tools/foliage.py', 'blueprints/tianheng/**', 'tools/tianheng/**'])
+    ['tools/block_relief.py', 'tools/language_assets.py', 'blueprints/tianheng/architecture.json', 'tools/tianheng/components.py'])
 job('generateStarterMineAssets', 'starter_mine', '-m tools.starter_mine.generate',
     [*MODSET, 'blueprints/starter_mine/**', 'tools/starter_mine/**'])
 job('generateQuestRealms', 'quest_realms', '-m tools.quest_realms.game --out build/generated/quest_realms/resources',
@@ -400,6 +400,7 @@ def language_inputs(root):
     return {
         'encounters': {key: zh[key]},
         'sect_blueprints': {k: v for k, v in zh.items() if k.startswith('block.yuanxian.sect_detail_')},
+        'tianheng': {k: v for k, v in zh.items() if k.startswith('block.yuanxian.tianheng_')},
         'capital_world': {name: value for name, value in zh.items() if name.startswith(('block.yuanxian.dungeon_', 'block.yuanxian.wayside_', 'block.yuanxian.building_'))},
     }
 

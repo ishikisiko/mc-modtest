@@ -50,7 +50,7 @@ abstract class LandmarkBlock extends QianjiComponentBlock {
     }
 
     /** 水岸和水下的构件，插在水中时保留水体。 */
-    private static class Waterside extends LandmarkBlock implements SimpleWaterloggedBlock {
+    abstract static class Waterside extends LandmarkBlock implements SimpleWaterloggedBlock {
         static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
         Waterside(QianjiCatalog.Bank bank, List<SoundType> sounds, Properties properties) {

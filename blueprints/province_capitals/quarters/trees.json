@@ -51,7 +51,11 @@
       {"root": [692, 86, 1077], "kind": "fancy_oak", "seed": 1233297233},
       {"root": [677, 86, 1181], "kind": "fancy_oak", "seed": 1233297200},
       {"root": [692, 86, 1181], "kind": "fancy_oak", "seed": 1233297197},
-      {"root": [725, 92, 1151], "kind": "fancy_oak", "seed": 1233297167}
+      {"root": [725, 92, 1151], "kind": "fancy_oak", "seed": 1233297167},
+      {"root": [761, 92, 1192], "kind": "fancy_oak", "seed": 1233297233},
+      {"root": [761, 92, 1067], "kind": "fancy_oak", "seed": 1233297200},
+      {"root": [798, 92, 1192], "kind": "oak", "seed": 1233295233},
+      {"root": [798, 92, 1067], "kind": "oak", "seed": 1233295207}
     ]
   }
 }

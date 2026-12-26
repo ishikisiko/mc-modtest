@@ -1,5 +1,5 @@
 """通用建材与野外整块的像素面。图纸只选择用料，不另定义同名材质的颜色。"""
-from .catalogue import PRINT_ROLES
+from .catalogue import PRINT_ROLES, STOCK
 
 
 PALETTE = {
@@ -85,6 +85,11 @@ PALETTE = {
 }
 
 PALETTE.update(dict.fromkeys(PRINT_ROLES, PALETTE["linen"]))
+TUBES = {}
+for key, stock in STOCK.items():
+    if "drip" in stock.cuts and key != "winter_tile":
+        TUBES[stock.face + "_tube"] = stock.name
+        PALETTE[stock.face + "_tube"] = PALETTE[stock.face]
 
 
 def collision(profile):

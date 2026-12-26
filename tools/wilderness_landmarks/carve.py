@@ -12,7 +12,8 @@ from tools.lord_manors.generate import model
 from tools.lord_manors.surfaces import bind_materials
 from tools.tianheng.components import ASSETS, DATA
 
-from tools.architecture_kit.materials import PALETTE, collision
+from tools.architecture_kit.materials import PALETTE, TUBES, collision
+from tools.architecture_kit.tile_finish import tile
 from .prints import board_sheet
 
 COMPONENTS = DATA / "wilderness/landmark/components/catalog.json"
@@ -55,10 +56,25 @@ def native_model(profile, materials, name):
     return value
 
 
+def tube_texture(role, side=False):
+    color = PALETTE[role][0][1:]
+    field = tile(color, "side" if side else "field", 11)
+    if not side:
+        # 两条瓦垄与沟底共用同一张贴面，横向取样与格内两道凸起对齐。
+        rolls = tile(color, "roll")
+        for a in (4, 20):
+            field[:, a:a+8] = rolls[:, a:a+8]
+    stream = io.BytesIO()
+    Image.fromarray(field).save(stream, "PNG")
+    return stream.getvalue()
+
+
 def texture(role, variant=0):
     color, style = PALETTE[role]
     if role in GLASS:
         return glass(color)
+    if role in TUBES:
+        return tube_texture(role)
     kind = ROLE_FINISH.get(role, FINISH[style])
     if kind == "worn":
         return block_relief.png("earth", color, "wayside_" + role, variant)
@@ -81,6 +97,7 @@ def glass(color):
 def export(out, solids, language, names, write_language):
     """solids 为实际用到整格的材质；其余材质只输出贴图。"""
     stock = list(groups())
+    names = names | TUBES
     roles = solids - NATURAL.keys()
     roles.update(b[6] for _, _, _, variants in stock for _, boxes in variants for b in boxes)
     materials, texts = {}, {}
@@ -102,6 +119,8 @@ def export(out, solids, language, names, write_language):
         elif role not in PRINT_ROLES:
             out.put(ASSETS / f"textures/block/wayside/wayside_{role}.png", texture(role))
     rows = []
+    for role in sorted(roles & TUBES.keys()):
+        out.put(ASSETS / f"textures/block/wayside/wayside_{role}_side.png", tube_texture(role, side=True))
 
     for ident, title, wet, variants in stock:
         profiles = [boxes for _, boxes in variants]
@@ -112,6 +131,9 @@ def export(out, solids, language, names, write_language):
             translucent={"wayside_" + role: [b[:6] for b in p if b[6] == role] for role in {b[6] for b in p} & GLASS},
             sound=footstep(p, materials), light_level=max(LIGHT.get(b[6], 0) for b in p)) for p in profiles]))
         bind_materials(rows[-1], materials, "wayside")
+        for role in rows[-1]["palette"].keys() & TUBES.keys():
+            spec = rows[-1]["palette"][role]
+            spec["sides"] = {face: spec["texture"]+"_side" for face in ("north", "west", "east", "south")}
         rows[-1]["cuts"] = [name for name, _ in variants]
     out.json(COMPONENTS, dict(schema=1, materials=[m for r, m in materials.items() if r in solids], banks=rows, lettering=board_sheet(out),
                               layout={}, strength=STRENGTH, explosion_resistance=RESISTANCE))

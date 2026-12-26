@@ -3,6 +3,8 @@ import unittest
 
 import numpy as np
 
+from tools.architecture_kit import Piece
+from tools.architecture_kit.catalogue import from_state
 from province_capitals.quarters.district import District
 from province_capitals.quarters.kit import FLAG, HANGING_CHAIN
 from province_capitals.quarters.market import residential
@@ -39,12 +41,15 @@ class StreetHouseTest(unittest.TestCase):
                 self.assertEqual(w.k.plank, w.get((x, y - 1, z)))
                 state = w.get((x, y, z))
                 self.assertTrue(state, (name, x, y, z))
-                if state.startswith("@"):
+                if state.startswith("@") or from_state(state):
                     self.assertEqual(0, self.bottom(w, state), (name, x, y, z))
         return w, plan
 
     @staticmethod
     def bottom(w, state):
+        piece = from_state(state)
+        if piece:
+            return min(box[1] for box in piece.oriented)
         code = state[1:].rsplit("/", 1)[0]
         return min(box[2] for box in w.k.parts[code][1])
 
@@ -104,7 +109,8 @@ class StreetHouseTest(unittest.TestCase):
                 if u in (9, 15) and z in (10, 16):
                     self.assertEqual(w.k.coping(0), w.get((u, feet, z)))
                     self.assertEqual((0, 13, 0, 16, 16, 16), w.k.parts["foundationCap"][1][-1][1:])
-                    self.assertEqual("石灯座", w.info((u, feet + 1, z)))
+                    self.assertEqual(Piece("dressed", "foot").state(), w.get((u, feet + 1, z)))
+                    self.assertEqual(Piece("dressed", "lantern").state(), w.get((u, feet + 2, z)))
                 else:
                     self.assertIsNone(w.get((u, feet, z)))
         self.assertNotIn((15, 6, 17), w.changes)

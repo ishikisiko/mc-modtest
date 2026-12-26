@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from copy import deepcopy
 import gzip
 import hashlib
 import json
@@ -53,53 +52,6 @@ def rectangle(box):
 
 def overlaps(a, b):
     return a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]
-
-
-def province_lot(scheme, source, voxels, shapes, roles):
-    # Keep the rooms, seating levels and interior routes at their authored sizes.
-    # On the paired quays, the adjustments apply to the west warehouse and canal.
-    if scheme == '1B':
-        xx = list(range(6,64))
-        east = west = range(4,60)
-    elif scheme == '2B':
-        xx = [*range(7,46), *range(61,106)]
-        east = range(6,84)
-        west = [*range(6,64), *range(83,103)]
-    elif scheme == '3A':
-        xx = list(range(12,146))
-        east = west = range(8,157)
-    else:
-        raise ValueError(f'未知天衡殿院型 {scheme}')
-    xe = {x:i for i,x in enumerate(xx)}
-    ze = {z:i for i,z in enumerate(east)}
-    zw = {z:i for i,z in enumerate(west)}
-    assembled = np.stack([voxels[:,west if x<46 else east,x] for x in xx],axis=-1)
-    plan = deepcopy(source)
-    plan['size'] = [len(xx), source['size'][1], len(east)]
-
-    def at(p):
-        x, y, z = p
-        return [xe[x], y, (zw if x<46 else ze)[z]]
-
-    points = source['fixtures']
-    plan['fixtures'] = {k: at(v) if k=='entry' else [at(p) for p in v] for k,v in points.items()}
-    mapped = {}
-    for (x,y,z), shape in shapes.items():
-        zs = zw if x<46 else ze
-        if x in xe and z in zs and (scheme!='2B' or x!=61 or not 17<=z<=45):
-            mapped[(xe[x],y,zs[z])] = shape
-    if scheme == '2B':
-        # Remove the wider canal's island before laying the compact receiving
-        # bridge. The east auction building and its two galleries are intact.
-        assembled[2:,11:40,39:46] = 0
-        water = roles.index('water')
-        assembled[1,11:40,39:46] = water
-        assembled[2,74:77,35:51] = roles.index('deck')
-        # The shortened canal meets streets or steep ground at its new ends.
-        for edge in (0,-1):
-            bank = assembled[1,edge]
-            bank[bank==water] = roles.index('stone')
-    return plan, assembled, mapped
 
 
 class Tiles:
@@ -195,7 +147,7 @@ class Tiles:
         self.city['tiles'] = sorted(self.index.values(),key=lambda t:(t['z'],t['x']))
 
 
-def stop_at(terrain, tiles, pos, profiles):
+def stop_at(terrain, tiles, pos):
     x,y,z = pos
 
     def solid(p):
@@ -205,16 +157,12 @@ def stop_at(terrain, tiles, pos, profiles):
             return py <= terrain[pz,px]
         if value in (AIR,'minecraft:water[level=0]'):
             return False
-        if value.startswith('yuanxian:tianheng_carved_'):
-            bank = int(value.split('_carved_')[1].split('[')[0])
-            shape = int(value.split('shape=')[1].split(']')[0])
-            return any(collides for _,collides in profiles[bank*32+shape])
         return True
 
     return solid((x,y-1,z)) and not any(solid((x,y+h,z)) for h in (0,1))
 
 
-def room_places(city, site, plan, terrain, tiles, profiles):
+def room_places(city, site, plan, terrain, tiles):
     def world(p):
         return list(transform(site,plan['size'],p))
 
@@ -225,7 +173,7 @@ def room_places(city, site, plan, terrain, tiles, profiles):
         dx,dz = reader[0]-pos[0],reader[2]-pos[2]
         face = SIDE[DXZ.index((dx,dz))]
         tiles.put(pos,COUNTER+'[facing='+face+']')
-        if not stop_at(terrain,tiles,reader,profiles):
+        if not stop_at(terrain,tiles,reader):
             raise ValueError((city['city_id'],role,'柜台前缺少站位',reader))
         result[role] = {'position':pos,'reader':reader,'facing':face}
     result['entry'] = world(points['entry'])
@@ -233,7 +181,7 @@ def room_places(city, site, plan, terrain, tiles, profiles):
     for index,local in enumerate(points['seat']):
         candidates = [local]+[[local[0]+dx,local[1],local[2]+dz]
                               for dx,dz in ((0,1),(0,-1),(1,0),(-1,0),(0,2))]
-        selected = next((world(p) for p in candidates if stop_at(terrain,tiles,world(p),profiles)),None)
+        selected = next((world(p) for p in candidates if stop_at(terrain,tiles,world(p))),None)
         if selected is None:
             raise ValueError((city['city_id'],'拍卖座位缺少站位',index))
         result['seats'].append(selected)
@@ -350,9 +298,8 @@ def prepare_site(city, site, terrain, tiles, lot, inside):
 
 
 def place(output,key,site):
-    roles,mats,_,profiles,indices,choices = compile_architecture()
-    old_plan,voxels,shapes = choices[site['scheme']]
-    plan,voxels,shapes = province_lot(site['scheme'],old_plan,voxels,shapes,roles)
+    roles, mats, _, choices = compile_architecture()
+    plan, voxels = choices[site['scheme']]
     path = output/f'data/yuanxian/capitals/v4/{site["city"]}/city.json'
     city = json.loads(path.read_bytes())
     if city.get('tianheng'):
@@ -376,15 +323,12 @@ def place(output,key,site):
     a,b,A,B = site['bounds']
     terrain[b:B,a:A] = y-1
     facing = SIDE[site['rotation']]
-    states = ['']+[('minecraft:water[level=0]' if v=='water' else 'yuanxian:'+mats[v]['id']) for v in roles[1:]]
-    for yy,zz,xx in np.argwhere(voxels):
-        p = transform(site,plan['size'],(xx,yy,zz))
-        tiles.put(p,states[int(voxels[yy,zz,xx])])
-    for p,shape in shapes.items():
-        ident = indices[shape]
-        tiles.put(transform(site,plan['size'],p),f'yuanxian:tianheng_carved_{ident//32}[facing={facing},shape={ident%32}]')
+    states = {roles.index(role): 'yuanxian:' + material['id'] for role, material in mats.items()}
+    for yy, zz, xx in np.argwhere(voxels):
+        p = transform(site, plan['size'], (xx, yy, zz))
+        tiles.put(p, states[voxels[yy, zz, xx]])
 
-    places = room_places(city,site,plan,terrain,tiles,profiles)
+    places = room_places(city, site, plan, terrain, tiles)
     ex,ey,ez = places['entry']
     frontage = [(ex,ey-1,ez)]+[tuple(p) for p in site['street']]
     sx,sy,sz = frontage[-1]
@@ -400,7 +344,7 @@ def place(output,key,site):
         for (x, z), support in paved.items():
             streets[z, x] = 2 * (support + 1)
         city['terrain']['street_feet2'] = encode_streets(streets)
-    if not stop_at(terrain,tiles,places['entry'],profiles):
+    if not stop_at(terrain,tiles,places['entry']):
         raise ValueError((key,'院门路面未接通',places['entry']))
     dims = [a,y,b],[A-1,y+plan['size'][1]-1,B-1]
     city['buildings'].append(dict(id='tianheng',name='天衡殿·'+plan['name'],role='tianheng',
@@ -435,7 +379,7 @@ def place(output,key,site):
 
 def input_identity():
     return digest((AUTHOR/'sites.json').read_bytes()+(AUTHOR/'architecture.json').read_bytes()
-                  +Path(__file__).read_bytes())
+                  +Path(__file__).read_bytes()+Path(__file__).with_name('components.py').read_bytes())
 
 
 def integrate(out):
