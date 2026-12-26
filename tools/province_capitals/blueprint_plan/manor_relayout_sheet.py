@@ -24,7 +24,7 @@ def svg(planner,data):
                 color = PALETTE[max(piece.boxes, key=lambda b: b[4])[6]][0]
             elif base in cubes:color=colors.get(cubes[base]['role'],'#746662')
             elif base in banks:
-                boxes=banks[base]['profiles'][int(properties(state)['shape'])]['boxes']
+                boxes=banks[base]['profiles'][int(properties(state).get('shape', 0))]['boxes']
                 color=colors.get(max(boxes,key=lambda b:b[4])[-1],'#746662')
             elif base=='yuanxian:demon_pact_pillar':color='#65515e'
             else:color=palette.palette[palette.material(state,layer)]

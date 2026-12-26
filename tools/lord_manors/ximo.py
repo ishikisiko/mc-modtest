@@ -1,7 +1,75 @@
-"""镇泉府的砂岩拱廊、议水两院和露台后寝。玉阙、天轮、灵渠和横跨水面的踏桥沿用原稿。"""
+"""镇泉府。各座承露盘按自己的水口宽度放坡，金口只沿盘边走一周。"""
+
+
+def shoulders(start, end, courses):
+    """从两端向水口铺设整排玉板，宽度和抬高量由各座的剖面给出。"""
+    for width, rise in courses:
+        yield start, start+width, rise
+        yield end-width, end, rise
+        start += width
+        end -= width
+    if start >= end:
+        raise ValueError("玉盘中央没有给水口留位置")
+    yield start, end, 0
+
+
+def basin(f, owner, stone, rim, base, level, sides, ends):
+    left, front, right, back = rim
+    for x, a, across in shoulders(left, right, sides):
+        for z, b, along in shoulders(front, back, ends):
+            top = level+across+along
+            inner_x = x+.375 if x == left else x
+            inner_z = z+.375 if z == front else z
+            inner_a = a-.375 if a == right else a
+            inner_b = b-.375 if b == back else b
+            f.bearing(owner, (inner_x, base, inner_z, inner_a, top, inner_b), stone, "roof")
+            # 金边与玉面齐平。两条长边通到角上，短边在接头前停住。
+            for x0, z0, x1, z1 in ((x, z, a, inner_z), (x, inner_b, a, b),
+                                   (x, inner_z, inner_x, inner_b), (inner_a, inner_z, a, inner_b)):
+                if x0 < x1 and z0 < z1:
+                    f.bearing(owner, (x0, base, z0, x1, top-.1875, z1), stone, "roof")
+                    f.bearing(owner, (x0, top-.1875, z0, x1, top, z1), "gold_light", "roof")
+            if not across and not along:
+                f.bearing(owner, (x, top, z, a, top+.125, b), "spirit_water", "water")
+
+
+def audience_pool(f):
+    # 正殿的宽口在中轴上，正背两边各升一格。左右的玉翼比正面高两格。
+    f.open_bay("main_hall", (-18, 31, 42, 18, 38, 63), "roof", "water",
+               materials=("jade", "gold_light", "stone", "edge", "spirit_water"))
+    basin(f, "main_hall", "jade", (-18, 42, 18, 63), 31.25, 32.875,
+          ((1, 3), (1, 2.5), (1, 2), (1, 1.5), (1, 1.25), (1, 1), (2, .75), (2, .5), (2, .25)),
+          ((1, 1), (1, .75), (2, .5), (3, .25)))
+
+
+def gate_pools(f):
+    # 两座门阙下方各有一块镇字印。短边对街，盘底落在印楼顶，台阶向里收到四格宽。
+    for centre in (-13, 13):
+        f.open_bay("gate", (centre-5, 25, 0, centre+5, 29, 13), "roof", "water",
+                   materials=("jade_dark", "gold_light", "spirit_water"))
+        basin(f, "gate", "jade_dark", (centre-4, 0, centre+4, 13), 25.75, 27.25,
+              ((1, 1), (1, .5)), ((2, .5), (3, .25)))
+
+
+def upper_pools(f):
+    # 后寝用宽而浅的盘，留出原来的下檐和四周承板。
+    f.open_bay("residence", (-7, 32.5, 82, 14, 36, 95), "roof", "water",
+               materials=("jade_dark", "edge", "stone", "gold_light", "spirit_water"))
+    basin(f, "residence", "jade_dark", (-6, 82, 13, 95), 32.5, 34.375,
+          ((1, 1), (1, .75), (2, .5), (2, .25)), ((2, .5), (2, .25)))
+
+    # 望台的盘横架在两根符柱上。金轮与印身仍悬在原来的位置。
+    f.open_bay("lookout", (16, 46.75, 84, 33, 51, 93), "roof", "water",
+               materials=("jade_dark", "gold_light", "spirit_water"))
+    basin(f, "lookout", "jade_dark", (16, 84, 33, 93), 46.75, 48.375,
+          ((1, 1.25), (1, .75), (2, .5), (2, .25)), ((1, .5), (2, .25)))
 
 
 def draw(f):
+    f.title = "西漠·镇泉城主府"
+    audience_pool(f)
+    gate_pools(f)
+    upper_pools(f)
     # 左右凉廊各四跨，原青釉压顶下面续一道横券。柱位取整，拱腹从两头朝中间砌。
     f.rebuild("shade_gallery", "body", "structure")
     for x in (-21, 20):

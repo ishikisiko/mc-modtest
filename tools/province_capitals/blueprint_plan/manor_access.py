@@ -21,7 +21,7 @@ def collision_boxes(state):
         bank = banks.get(name.split(':', 1)[1])
         if bank is None:
             raise ValueError('府前碰撞引用未知构件：' + name)
-        boxes = [tuple(v / 16 for v in b) for b in bank['profiles'][int(properties['shape'])]['collision']]
+        boxes = [tuple(v / 16 for v in b) for b in bank['profiles'][int(properties.get('shape', 0))]['collision']]
         turns = ('north', 'east', 'south', 'west').index(properties.get('facing', 'north'))
         for _ in range(turns):
             boxes = [(1-b[5], b[1], b[0], 1-b[2], b[4], b[3]) for b in boxes]

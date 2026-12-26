@@ -14,7 +14,7 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tools'))
 from tools.gen_alchemy_assets import png
-from tools.architecture_kit.catalogue import VARIANTS
+from tools.architecture_kit.catalogue import VARIANTS, variant_state
 from tools.lord_manors.geometry import cells,canonical,add_plaques,FULL
 from tools.lord_manors.surfaces import FACES, bind_materials, exposed, layer
 from tools.lord_manors.component_grid import standardize
@@ -238,7 +238,8 @@ def construct_city(city,cfg,writer,names,display_rules,display):
             unique.add(p);uses[p].update(presentation.candidates(p,source_boxes.get(position,[]),display_rules))
     profiles=sorted(unique,key=repr);lookup={p:i for i,p in enumerate(profiles)};banks=[];count=cfg['bank_size']
     for offset in range(0,len(profiles),count):
-        bank_index=offset//count;part=profiles[offset:offset+count];part+=part[:1]*(count-len(part))
+        bank_index = offset // count
+        part = profiles[offset:offset+count]
         bank={'id':f'manor_{city}_carved_{bank_index}','name':cfg['city_names'][city]+'式建筑构件',
               'profiles':[list(map(list,p)) for p in part]}
         display['banks'][bank['id']]={'city':city,'profiles':[presentation.profile_info(p,uses[tuple(map(tuple,p))],display_rules) for p in part]}
@@ -251,7 +252,9 @@ def construct_city(city,cfg,writer,names,display_rules,display):
     for position,(p,turn) in converted.items():
         if len(p)==1 and p[0][:6]==FULL and len(p[0])==7:state='yuanxian:'+definitions[p[0][6]]['id']
         else:
-            index=lookup[p];ident=banks[index//count]['id'];state=f'yuanxian:{ident}[facing={FACINGS[turn]},shape={index%count}]'
+            group, slot = divmod(lookup[p], count)
+            bank = banks[group]
+            state = variant_state(bank['id'], FACINGS[turn], slot, len(bank['profiles']))
         blocks[position]=state
     if scene.get('edict_roots'):
         pillar=read(DATA/'decoration/demon_pact_pillar.json')
@@ -271,9 +274,9 @@ def construct_city(city,cfg,writer,names,display_rules,display):
     tiles=defaultdict(dict)
     for position,state in blocks.items():
         x,y,z=[p-a for p,a in zip(position,low)];tiles[x//16,z//16][x%16,y,z%16]=state
-    manifest={'city':city,'name':identity['title'],'source_min':low,'size':size,'blocks':len(blocks),'profiles':len(profiles),
+    manifest={'city':city,'name':plan.title or identity['title'],'source_min':low,'size':size,'blocks':len(blocks),'profiles':len(profiles),
               'materials':len(materials),'banks':len(banks),'source_sha256':sha((ROOT/INPUT/f'cities/{city}.json').read_bytes()),'tiles':[],
-              'cameras':scene['cameras'],'signs':[s[0] for s in scene.get('signs',[])],'effects':False,'city_binding':False}
+              'cameras':{**scene['cameras'], **plan.views},'signs':[s[0] for s in scene.get('signs',[])],'effects':False,'city_binding':False}
     manifest['construction']={**construction,'rules_sha256':sha((ROOT/INPUT/'structure_rules.json').read_bytes()),'checks':'pass'}
     manifest['kit'] = plan.manifest()
     manifest['native_trees']={'source_sha256':sha((ROOT/TREE_SOURCE).read_bytes()),'trees':scene['native_tree_records'],

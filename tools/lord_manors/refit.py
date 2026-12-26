@@ -16,6 +16,8 @@ class Refit(Frame):
         self.solids = []
         self.bedded = set()
         self.bays = []
+        self.title = None
+        self.views = {}
 
     def rebuild(self, owner, *layers):
         """整段退下的旧稿。保留题匾、挂幡、屋面接缝和原生树木的承点。"""

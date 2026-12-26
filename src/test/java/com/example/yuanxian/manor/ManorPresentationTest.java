@@ -4,12 +4,21 @@ import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,12 +40,15 @@ class ManorPresentationTest {
         try(var input=getClass().getResourceAsStream("/assets/yuanxian/lang/zh_cn.json")) {
             assertNotNull(input);var lang=JsonParser.parseString(new String(input.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
             int total=0;
-            for(var bank:ManorCatalog.get().banks)for(int shape=0;shape<32;shape++) {
+            for(var bank:ManorCatalog.get().banks)for(int shape=0;shape<bank.profiles().size();shape++) {
                 var info=ManorPresentation.get().component(bank.id(),shape);assertTrue(lang.has(info.nameKey()));
                 String name=lang.get(info.nameKey()).getAsString();assertFalse(name.contains("精雕"));assertFalse(name.matches(".*[0-9].*"));
                 assertFalse(info.materials().isEmpty());info.materials().forEach(material -> assertTrue(lang.has(material)));total++;
             }
-            assertEquals(ArchitectureCatalog.get().family("lord_manors").getAsJsonArray("banks").size() * 32, total);
+            var banks = ArchitectureCatalog.get().family("lord_manors").getAsJsonArray("banks");
+            int count = banks.asList().stream().mapToInt(b -> b.getAsJsonObject().getAsJsonArray("profiles").size()).sum();
+            assertEquals(count, total);
+            assertTrue(count < banks.size() * 32);
         }
     }
     @Test void itemStateSelectionMatchesPlacementAndRejectsInvalidShapeValues() {
@@ -48,6 +60,44 @@ class ManorPresentationTest {
         for(String value:java.util.List.of("-1","32","99999999999999999","window","")) {
             stack.set(DataComponents.BLOCK_STATE,new BlockItemStateProperties(Map.of("shape",value)));
             assertEquals(0,ManorPresentation.shape(stack));
+        }
+    }
+    @Test void shortBanksUseTheirRealPropertyForPlacementAndNames() {
+        var blocks = (MappedRegistry<Block>) BuiltInRegistries.BLOCK;
+        var items = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
+        var shortBanks = ManorCatalog.get().banks.stream().filter(b -> b.profiles().size() < 32).toList();
+        assertFalse(shortBanks.isEmpty());
+        synchronized (blocks) {
+            blocks.unfreeze();
+            items.unfreeze();
+            try {
+                for (var bank : shortBanks) {
+                    var id = ResourceLocation.fromNamespaceAndPath("yuanxian", bank.id());
+                    var block = Registry.register(blocks, id, ManorComponentBlock.create(bank, BlockBehaviour.Properties.of()));
+                    var item = Registry.register(items, id, new ManorComponentItem(block, block.itemProperties(new Item.Properties())));
+                    item.registerBlocks(Item.BY_BLOCK, item);
+                }
+            } finally {
+                blocks.freeze();
+                items.freeze();
+            }
+        }
+        var presentation = ManorPresentation.get();
+        for (var bank : shortBanks) {
+            var id = ResourceLocation.fromNamespaceAndPath("yuanxian", bank.id());
+            var block = (ManorComponentBlock) blocks.get(id);
+            int count = bank.profiles().size();
+            assertEquals(count * 4, block.getStateDefinition().getPossibleStates().size(), bank.id());
+            assertEquals(count == 1, block.shapeProperty() == null);
+            for (var state : block.getStateDefinition().getPossibleStates()) {
+                int slot = ShapeGroup.shape(state);
+                assertSame(bank.profile(slot), block.profile(state.rotate(Rotation.CLOCKWISE_90)));
+                var stack = state.getCloneItemStack(null, null, BlockPos.ZERO, null);
+                assertEquals(slot, ManorPresentation.shape(stack));
+                assertEquals(presentation.describe(state).orElseThrow(), presentation.describe(stack).orElseThrow());
+                stack.set(DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of("shape", Integer.toString(count))));
+                assertEquals(presentation.component(bank.id(), 0), presentation.describe(stack).orElseThrow());
+            }
         }
     }
     @Test void unrelatedBlocksAndItemsKeepTheirOwnNamesAndTooltips() {

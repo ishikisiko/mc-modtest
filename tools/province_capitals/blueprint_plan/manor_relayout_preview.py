@@ -26,7 +26,7 @@ def preview_scene(planner,data):
                     extra["kit_"+role] = {"color": PALETTE[role][0]}
                 boxes = [[*b[:6], "kit_"+b[6]] for b in piece.oriented]
             elif base in banks:
-                profile=banks[base]['profiles'][int(values['shape'])];boxes=profile['boxes'];turn=('north','east','south','west').index(values['facing'])
+                profile=banks[base]['profiles'][int(values.get('shape', 0))];boxes=profile['boxes'];turn=('north','east','south','west').index(values['facing'])
             elif base in materials:
                 if 'pattern' in materials[base]:
                     extra[base]={'color':'#'+materials[base]['color']}

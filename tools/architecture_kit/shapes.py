@@ -92,14 +92,13 @@ def firewood():
     return tuple(parts)
 
 
-def inlaid_slope(bottom):
-    """斜肩旁的整砖，缺角处续上同宽的铜线。两面均能接上斜石。"""
+def inlaid_slope():
+    """倒斜肩旁的整砖，缺角处续上同宽的铜线。"""
     parts = []
     for x in (0, 4, 8, 12):
-        y = x if bottom else 16-x
         if x:
-            parts.append(box(x, 0 if bottom else y, 0, x+4, y if bottom else 16, 16, "edge"))
-        parts.append(box(x, y if bottom else 0, 0, x+4, 16 if bottom else y, 16))
+            parts.append(box(x, 0, 0, x+4, x, 16, "edge"))
+        parts.append(box(x, x, 0, x+4, 16, 16))
     return tuple(parts)
 
 
@@ -259,8 +258,7 @@ SHAPES = {
     "rake_low": Shape("缓坡下沿", tuple(box(x, 0, 0, x+4, 8-x//2, 16) for x in (0, 4, 8, 12))),
     "under_high": Shape("倒坡上沿", tuple(box(x, 8+x//2, 0, x+4, 16, 16) for x in (0, 4, 8, 12))),
     "under_low": Shape("倒坡下沿", tuple(box(x, x//2, 0, x+4, 16, 16) for x in (0, 4, 8, 12))),
-    "rake_inlay": Shape("上嵌铜线", inlaid_slope(False)),
-    "under_inlay": Shape("下嵌铜线", inlaid_slope(True)),
+    "under_inlay": Shape("下嵌铜线", inlaid_slope()),
     "inlay": Shape("嵌铜竖带", (
         box(0, 0, 0, 16, 16, 14), box(0, 0, 14, 3, 16, 16), box(13, 0, 14, 16, 16, 16),
         box(3, 0, 14, 13, 16, 16, "edge"),

@@ -107,6 +107,55 @@ def passages(f):
                       retained={(x, 47) for x in range(left+1, right)}, stone="pine", lights=SASH)
 
 
+def twin_towers(f):
+    """两面玉阙。柱身分三次收分，外沿压通长铜条，剑纹落在中间两格。"""
+    f.open_bay("inner_gate", (-15, 28, 37, 15, 57, 41), "body", materials=("gate_jade",))
+    f.open_bay("inner_gate", (-15, 28, 37, 15, 56, 38), "detail", materials=("bronze", "sigil"))
+    for centre in (-12, 12):
+        for base, top, radius in ((28, 33, 2.375), (33, 41, 2.125), (41, 50, 2), (50, 56, 1.875)):
+            f.bearing("inner_gate", (centre-radius, base, 37.5, centre+radius, top, 41), "gate_jade", "body")
+            for x in (centre-radius, centre+radius-.1875):
+                f.bearing("inner_gate", (x, base, 37.375, x+.1875, top, 37.5), "bronze", "detail")
+        f.bearing("inner_gate", (centre-1, 34, 37.375, centre+1, 50, 37.5), "sigil", "detail")
+
+
+def jade_portico(f):
+    # 檐下保留原铜斗与足座。玉柱用整块素玉续长，靠近柱头和柱脚的卷纹各占两格。
+    f.open_bay("main_hall", (-22, 34, 80, 22, 44, 82), "structure", materials=("jade_column",))
+    for x in (-22, -16, -10, -5, 4, 9, 15, 21):
+        f.solid("main_hall", (x, 35, 80, x+1, 37, 81), "jade_column", "structure")
+        f.solid("main_hall", (x, 37, 80, x+1, 40, 81), "gate_jade", "structure")
+        f.solid("main_hall", (x, 40, 80, x+1, 42, 81), "jade_column", "structure")
+
+
+def jade_court(f):
+    # 庭心留一块完整的「镇谷」玉牌，四周由素玉和一圈铜线嵌入，面层仍与廊下齐平。
+    f.open_bay("sword_court", (-8, 33, 68, 8, 34, 80), "detail", materials=("court_jade",))
+    f.solid("sword_court", (-8, 33, 68, 8, 34, 80), "gate_jade", "floor")
+    f.bearing("sword_court", (-4, 33.875, 70, 4, 34, 78), "court_jade", "detail")
+    for z in (69, 78.8125):
+        f.bearing("sword_court", (-7, 33.875, z, 7, 34, z+.1875), "bronze", "detail")
+    for x in (-7, 6.8125):
+        f.bearing("sword_court", (x, 33.875, 69.1875, x+.1875, 34, 78.8125), "bronze", "detail")
+
+    # 后院井口与夹层不动。前两根柱穿过正殿后檐，穿檐处内收，保留原有瓦面和收口。
+    f.rebuild("sword_court", "structure")
+    for x, z, crossing in ((13, 109, (46, 48)), (26, 109, (45, 46)), (13, 122, None), (26, 122, None)):
+        f.solid("sword_court", (x, 34, z, x+1, 35, z+1), "jade_dark", "structure")
+        f.solid("sword_court", (x, 35, z, x+1, 37, z+1), "jade_column", "structure")
+        f.solid("sword_court", (x, 37, z, x+1, 42, z+1), "gate_jade", "structure")
+        f.solid("sword_court", (x, 42, z, x+1, 44, z+1), "jade_column", "structure")
+        if crossing:
+            low, top = crossing
+            f.solid("sword_court", (x, 44, z, x+1, low, z+1), "gate_jade", "structure")
+            f.bearing("sword_court", (x+.0625, low, z+.0625, x+.9375, top, z+.9375), "gate_jade")
+            f.solid("sword_court", (x, top, z, x+1, 49, z+1), "gate_jade", "structure")
+        else:
+            f.solid("sword_court", (x, 44, z, x+1, 49, z+1), "gate_jade", "structure")
+        f.solid("sword_court", (x, 49, z, x+1, 51, z+1), "jade_column", "structure")
+        f.solid("sword_court", (x, 51, z, x+1, 52, z+1), "bronze", "structure")
+
+
 def halls(f):
     f.rebuild("under_court", "body", "detail", "furniture", "structure")
     # 北面紧贴正殿的实心基座，南面紧贴双阙的两段也不开窗。
@@ -168,7 +217,11 @@ def rear_courts(f):
 
 
 def draw(f):
+    f.title = "东荒·镇谷重楼府"
     east_and_west(f)
     passages(f)
     halls(f)
     rear_courts(f)
+    twin_towers(f)
+    jade_portico(f)
+    jade_court(f)

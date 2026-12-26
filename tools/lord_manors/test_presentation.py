@@ -50,7 +50,9 @@ class PresentationTest(unittest.TestCase):
         for bank in catalog['banks']:
             self.assertNotRegex(bank['name'], r'精雕|\d')
             profiles = display['banks'][bank['id']]['profiles']
-            self.assertEqual(32, len(profiles))
+            self.assertTrue(1 <= len(profiles) <= 32)
+            self.assertEqual(len(bank['profiles']), len(profiles))
+            self.assertEqual(len(profiles), len({repr(p['boxes']) for p in bank['profiles']}))
             for source, info in zip(bank['profiles'], profiles):
                 self.assertIn(info['name'], lang)
                 self.assertNotRegex(lang[info['name']], r'精雕|\d')

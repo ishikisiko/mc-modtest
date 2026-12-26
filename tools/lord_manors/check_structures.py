@@ -46,7 +46,7 @@ def audit(root=ROOT,runtime=None):
             m=materials[name]
             return volume_bits((0,0,0,16,16,16)) if (kind=='opaque' and m['opaque']) or kind==m['role'] else 0
         if name not in banks:raise ValueError('屋面或挂幡读到未知构件：'+state)
-        properties=dict(p.split('=') for p in props.rstrip(']').split(','));p=banks[name]['profiles'][int(properties['shape'])]
+        properties=dict(p.split('=') for p in props.rstrip(']').split(','));p=banks[name]['profiles'][int(properties.get('shape', 0))]
         boxes=p['occlusion'] if kind=='opaque' else [b[:6] for b in p['boxes'] if b[6]==kind]
         turn=('north','east','south','west').index(properties['facing']);result=0
         for box in boxes:
