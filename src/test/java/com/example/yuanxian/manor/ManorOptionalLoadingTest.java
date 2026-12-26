@@ -30,7 +30,9 @@ class ManorOptionalLoadingTest {
                 assertTrue(loader.loadClass("com.example.yuanxian.manor."+type).getDeclaredMethods().length>0);
             var type=loader.loadClass("com.example.yuanxian.manor.ManorPresentation");
             Object catalog=type.getMethod("get").invoke(null);
-            Object info=type.getMethod("component",String.class,int.class).invoke(catalog,"manor_lingyue_carved_0",30);
+            var window = LingyueWindow.framed();
+            Object info = type.getMethod("component", String.class, int.class)
+                    .invoke(catalog, window.bank().id(), window.shape());
             assertEquals("manor_part.yuanxian.window",info.getClass().getMethod("nameKey").invoke(info));
         }
     }

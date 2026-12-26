@@ -39,20 +39,18 @@ def draw(f):
         if z > 78:
             f.put(26, 42, z, "pine", "rail", 1)
 
-    # 下殿西后角骑在膳房屋面上。保留两座建筑相交的位置，换掉其余墙段。
-    f.floor("main_hall", -17, 90, 17, 104, 45, "stone")
-    f.floor("main_hall", -13, 104, 17, 114, 45, "stone")
-    f.open_bay("main_hall", (-19, 45, 89, 19, 48, 104), "body", "detail", "structure")
-    f.open_bay("main_hall", (-13, 45, 104, 19, 48, 115), "body", "detail", "structure")
-    f.open_bay("main_hall", (-19, 49, 89, 19, 52, 115), "body", "detail", "structure")
-    f.seven_bays(45, 90, "whitewash", archive_door=103,
-                 shared={(-18, z) for z in range(104, 114)} | {(x, 113) for x in range(-17, -13)})
-    # 两侧腰窗嵌进坡瓦，前后两面重排横披窗。
-    f.open_bay("main_hall", (-12, 53, 92, 12, 57, 112), "body", "detail")
-    f.room(-13, 12, 93, 110, 53, 4, "whitewash", doors=(), window="casement",
-           shared={(x, z) for x in (-13, 12) for z in range(93, 111)},
-           windows={(x, z) for x in range(-12, 12) for z in (93, 110)},
-           studs={(x, z) for x in (-8, -3, 2, 7) for z in (93, 110)})
+    f.floor("main_hall", -18, 90, 18, 114, 45, "stone")
+    f.open_bay("main_hall", (-19, 45, 89, 19, 48, 115), "body", "detail", "structure")
+    f.seven_bays(45, 90, "whitewash", "pine", archive_door=103)
+    # 硬山屋顶的两片封火墙在檐下收头，采光窗只开在前后两面。
+    f.room(-12, 11, 93, 110, 54, 4, "whitewash", doors=(), window="casement", window_rows=(2,),
+           windows={(x, z) for x in range(-11, 11) for z in (93, 110)},
+           studs={(x, z) for x in (-8, -3, 2, 7) for z in (93, 110)}
+           | {(x, z) for x in (-12, 11) for z in (98, 105)})
+    for z in (93, 110):
+        f.bearing("main_hall", (-12, 58, z, 12, 58.5, z+1), "frame")
+    for x in (-12.5, 11):
+        f.bearing("main_hall", (x, 58, 94, x+1.5, 58.5, 110), "frame")
     f.rebuild("main_hall", "furniture")
     f.desk(-3, 45, 109, 6, "pine")
     f.put(0, 45, 110, "pine", "chair", 2)
@@ -88,6 +86,7 @@ def draw(f):
     # 后阁东西宽、南北浅，内侧两铺和上层望山书案都避开东侧梯井。
     f.rebuild("residence", "furniture")
     for y in (42, 49):
+        f.gallery_floor(18, 38, 122, 138, y+7)
         f.open_bay("residence", (17, y, 121, 39, y+6, 139), "body", "detail", "structure")
         f.room(18, 37, 122, 137, y, 6, "whitewash", clear=4, window="casement",
                doors={(x, 122) for x in range(26, 30)},
@@ -95,7 +94,25 @@ def draw(f):
                | {(x, z) for x in (18, 37) for z in range(123, 137)},
                studs={(x, z) for x in (22, 25, 30, 33) for z in (122, 137)}
                | {(x, z) for x in (18, 37) for z in (127, 132)})
-    f.open_bay("residence", (19, 56, 130, 31, 60, 137), "body", "detail")
+    # 观岳阁匾额钉在北面靠西的立柱上。保留这一根的出挑和挂点。
+    f.open_bay("residence", (17, 56, 121, 39, 61, 139), "body", "detail")
+    f.open_bay("residence", (17, 56, 121, 25, 61, 139), "structure")
+    f.open_bay("residence", (27, 56, 121, 39, 61, 139), "structure")
+    f.open_bay("residence", (25, 56, 123, 27, 61, 139), "structure")
+    for x in (18, 22, 30, 34, 37):
+        f.column(x, 122, 56, 60, "pine")
+    for x in (18, 22, 26, 30, 34, 37):
+        f.column(x, 137, 56, 60, "pine")
+    for x in (18, 37):
+        f.bearing("residence", (x+0.25, 61, 123, x+0.75, 62, 138), "frame")
+        for z in range(123, 137):
+            if z in (127, 132):
+                f.column(x, z, 56, 60, "pine")
+            else:
+                f.put(x, 56, z, "pine", "rail", 1)
+    f.bearing("residence", (18, 61, 122.25, 38, 61.5, 122.75), "frame")
+    f.bearing("residence", (19, 61, 137.25, 37, 61.5, 137.75), "frame")
+    f.bearing("residence", (20, 60, 131, 30, 60.3125, 137), "frame")
     f.room(20, 29, 131, 136, 56, 4, "whitewash",
            doors={(24, 131), (25, 131)},
            windows={(x, z) for x in (21, 22, 27, 28) for z in (131, 136)}
@@ -110,16 +127,24 @@ def draw(f):
     f.desk(23, 56, 134, 4, "pine")
     f.put(25, 56, 135, "pine", "chair", 2)
 
-    f.open_bay("kitchen", (-29, 42, 105, -22, 45, 125), "body", "detail", "structure")
-    f.open_bay("kitchen", (-22, 42, 116, -14, 45, 125), "body", "detail", "structure")
-    f.rebuild("kitchen", "furniture")
-    f.room(-28, -16, 106, 123, 42, 3, "whitewash", clear=3,
-           shared={(-16, z) for z in range(106, 116)} | {(x, 106) for x in range(-22, -16)},
-           doors={(-28, 112), (-28, 113)},
-           windows={(x, z) for x in (-28, -16) for z in (108, 109, 110, 118, 119, 120)}
-           | {(x, z) for x in (-26, -25, -23, -22, -19, -18) for z in (106, 123)},
-           studs={(-28, 111), (-28, 114), (-16, 113), (-16, 116)})
+    # 西面沿原来送膳的石路进门。东墙退到上院石台外，檐口只伸到栏杆上方。
+    f.rebuild("kitchen", "floor", "body", "detail", "structure", "furniture", "roof")
+    f.floor("kitchen", -30, 106, -23, 124, 42, "wood_floor")
+    f.room(-30, -24, 106, 123, 42, 6, "whitewash", clear=4,
+           doors={(-30, 112), (-30, 113)},
+           windows={(-30, z) for z in (108, 109, 110, 116, 117, 118, 120, 121)}
+           | {(-24, z) for z in (116, 117, 118, 120, 121)}
+           | {(x, z) for x in (-29, -28, -26, -25) for z in (106, 123)},
+           studs={(x, z) for x in (-30, -24) for z in (111, 114, 119)}
+           | {(-27, 106), (-27, 123)})
+    for z in (106, 123):
+        f.put(-27, 48, z, "pine", "lattice", 2 if z == 106 else 0)
+        for x in (-28, -26):
+            f.put(x, 48, z, "whitewash", "infill")
+    supports = {(x, z) for x in (-30, -24) for z in range(106, 124)}
+    supports.update((x, z) for x in (-28, -26) for z in (106, 123))
+    f.gable(-27, 104, 22, 49, 5, 5, "blue_tile", turn=1, wood="pine", supports=supports)
     for z in (117, 120):
         f.put(-25, 42, z, "stove", "stove", 3)
         f.put(-25, 42, z+1, "logs", "logs")
-    f.desk(-26, 42, 109, 3, "pine")
+    f.desk(-28, 42, 109, 3, "pine")

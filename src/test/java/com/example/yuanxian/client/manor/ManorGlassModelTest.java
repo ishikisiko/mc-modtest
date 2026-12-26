@@ -29,9 +29,10 @@ class ManorGlassModelTest {
         if(LoadingModList.get()==null)LoadingModList.of(List.of(),List.of(),List.of(),List.of(),Map.of());
         SharedConstants.tryDetectVersion();Bootstrap.bootStrap();
     }
-    private static ManorCatalog.Profile window(){
-        var bank=ManorCatalog.get().banks.stream().filter(b->b.id().equals("manor_lingyue_carved_1")).findFirst().orElseThrow();
-        return bank.profile(5);
+    private static LingyueWindow flatWindow() {
+        var pane = Block.box(0, 0, 0, 12, 16, 16);
+        return LingyueWindow.find(w -> w.info().materials().size() == 4 && !Shapes.joinIsNotEmpty(pane,
+                w.profile().translucentShape(LingyueWindow.GLASS, Direction.NORTH), BooleanOp.NOT_SAME));
     }
     private static List<ManorQuadClipper.Rect> mask(ManorCatalog.Profile profile,Direction face,String material){
         Direction inward=face.getOpposite();
@@ -49,23 +50,25 @@ class ManorGlassModelTest {
         return new BakedQuad(data,3,face,null,true,false);
     }
     @Test void realLingyueFrameWouldCullTheWholeGlassFaceUnderVanillaOcclusion(){
-        // 这一扇嵌在山墙里，西面前六像素是窗框和墙，其余十像素露出玻璃。
-        var profile=ManorCatalog.get().banks.stream().filter(b->b.id().equals("manor_lingyue_carved_0"))
-                .findFirst().orElseThrow().profile(25);
-        var border=Block.box(0,0,0,16,16,6).getFaceShape(Direction.EAST);
+        // 府楼抱角窗的西面有十像素玻璃，压条落在后两像素。
+        var glassFace = Block.box(0, 0, 0, 16, 16, 10).getFaceShape(Direction.WEST);
+        var profile = LingyueWindow.find(w -> !Shapes.joinIsNotEmpty(glassFace,
+                w.profile().translucentShape(LingyueWindow.GLASS, Direction.NORTH).getFaceShape(Direction.WEST),
+                BooleanOp.NOT_SAME) && w.info().materials().size() == 3).profile();
+        var border=Block.box(0,0,8,16,16,16).getFaceShape(Direction.EAST);
         assertFalse(profile.occlusionShape(Direction.NORTH).getFaceShape(Direction.WEST).isEmpty());
         // Block.shouldRenderFace 对 canOcclude 邻块使用的原版 ONLY_FIRST 运算。
         assertFalse(Shapes.joinIsNotEmpty(profile.occlusionShape(Direction.NORTH).getFaceShape(Direction.WEST),border,BooleanOp.ONLY_FIRST),"旧 cullface 会让木框遮挡范围决定整块玻璃显隐");
-        var glass=quad(Direction.WEST,0,6.0/16,0,1,1);
+        var glass=quad(Direction.WEST,0,0,0,.5,1);
         assertSame(glass,ManorQuadClipper.clip(glass,ManorGlassModel.faceMask(border,Shapes.empty(),Direction.WEST)).getFirst(),"实际外露玻璃必须保留");
     }
     @Test void adjacentRealSculptedGlassDropsTheSharedPlane(){
-        var glass=quad(Direction.UP,1,0,1.0/16,10.0/16,1);
-        assertTrue(ManorQuadClipper.clip(glass,mask(window(),Direction.UP,"manor_lingyue_window")).isEmpty());
+        var glass=quad(Direction.UP,1,0,.75,.75,1);
+        assertTrue(ManorQuadClipper.clip(glass,mask(flatWindow().profile(),Direction.UP,LingyueWindow.GLASS)).isEmpty());
     }
     @Test void differentGlassMaterialDoesNotRemoveTheExposedSurface(){
-        var glass=quad(Direction.UP,1,0,1.0/16,10.0/16,1);
-        assertSame(glass,ManorQuadClipper.clip(glass,mask(window(),Direction.UP,"manor_donghai_window")).getFirst());
+        var glass=quad(Direction.UP,1,0,.75,.75,1);
+        assertSame(glass,ManorQuadClipper.clip(glass,mask(flatWindow().profile(),Direction.UP,"manor_donghai_window")).getFirst());
     }
     @Test void partialOcclusionPreservesUvsAndVertexAttributesInEveryDirection(){
         for(Direction face:Direction.values()){
@@ -87,13 +90,13 @@ class ManorGlassModelTest {
         assertSame(glass,ManorQuadClipper.clip(glass,List.of(new ManorQuadClipper.Rect(0,0,1,1))).getFirst());
     }
     @Test void rotatedMaterialShapesFollowAllFourBuildingFacings(){
-        var profile=window();
+        var profile=flatWindow().profile();
         for(Direction facing:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
             var shape=profile.translucentShape("manor_lingyue_window",facing);
             assertFalse(shape.isEmpty());assertTrue(profile.translucentShape("manor_donghai_window",facing).isEmpty());
             var box=shape.bounds();
-            if(facing==Direction.NORTH||facing==Direction.SOUTH)assertEquals(.625,box.maxX-box.minX);
-            else assertEquals(.625,box.maxZ-box.minZ);
+            if(facing==Direction.NORTH||facing==Direction.SOUTH)assertEquals(.75,box.maxX-box.minX);
+            else assertEquals(.75,box.maxZ-box.minZ);
         }
     }
     @Test void actualModelBakeHookWrapsWorldWindowsAndPreservesInventoryGeometry(){
@@ -107,8 +110,9 @@ class ManorGlassModelTest {
             @Override public TextureAtlasSprite getParticleIcon(){return null;}
             @Override public ItemOverrides getOverrides(){return ItemOverrides.EMPTY;}
         };
-        var id=ResourceLocation.fromNamespaceAndPath("yuanxian","manor_lingyue_carved_1");
-        var world=new ModelResourceLocation(id,"facing=north,shape=5");var item=new ModelResourceLocation(id,"inventory");
+        var sample = flatWindow();
+        var id=ResourceLocation.fromNamespaceAndPath("yuanxian", sample.bank().id());
+        var world=new ModelResourceLocation(id,"facing=north,shape="+sample.shape());var item=new ModelResourceLocation(id,"inventory");
         var other=new ModelResourceLocation(ResourceLocation.withDefaultNamespace("stone"),"");
         Map<ModelResourceLocation,BakedModel> models=new HashMap<>(Map.of(world,original,item,original,other,original));
         assertEquals(EventBusSubscriber.Bus.MOD,ManorModelEvents.class.getAnnotation(EventBusSubscriber.class).bus());

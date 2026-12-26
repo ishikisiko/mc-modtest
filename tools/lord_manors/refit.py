@@ -69,16 +69,61 @@ class Refit(Frame):
             if bottom < top:
                 self.solid(owner, (x, bottom, z, x+1, top, z+1), wall)
 
-    def seven_bays(self, y, z, wall, archive_door, *, shared=()):
-        """镇澜殿和镇岳殿共用的七开间。夹层楼板不动，东山面按各自连廊的位置开门。"""
+    def seven_bays(self, y, z, wall, wood, archive_door):
+        """七开间正殿。藏档廊沿东山墙架设，两道大梁和两根纵枋承托重檐间的腰窗。"""
+        # 玉础向门外展宽，正门前的四列踏面从台阶到门槛都要留出来。
+        self.open_bay("main_hall", (-19, y, z-5, 19, y+1, z-2), "structure", materials=("jade",))
+        for left in (-18.25, -13.25, -8.25, -3.25, 2, 7, 12, 17):
+            self.bearing("main_hall", (left, y, z-4, left+1.25, y+0.75, z-2.75), "jade")
+        self.open_bay("main_hall", (-19, y+3, z-1, 19, y+12, z+25), "body", "detail", "structure")
+        self.rebuild("archive", "floor", "structure")
+        self.open_bay("upper_gallery", (17, y+3, archive_door-1, 18, y+4, archive_door+3),
+                      "floor", "structure")
+        for x in range(12, 17):
+            for d in range(z+4, z+23):
+                self.put(x, y+3, d, wood, "deck", 1)
+
+        # 连廊入门处的铺板穿过山墙，与两侧走道同高。
+        landing = {(17, archive_door), (17, archive_door+1)}
+        for x, d in landing:
+            self.put(x, y, d, wall, "infill", 3)
+            for level in (y+1, y+2):
+                self.put(x, level, d, wall, "casement", 3)
+            self.put(x, y+3, d, wood, "deck", 1)
         posts = {(x, end) for x in (-13, -8, -3, 2, 7, 12) for end in (z, z+23)}
         posts.update((x, z+step) for x in (-18, 17) for step in (5, 10, 15, 20))
         windows = {(x, end) for x in range(-17, 17) for end in (z, z+23)}
         windows.update((x, d) for x in (-18, 17) for d in range(z+1, z+23))
-        self.room(-18, 17, z, z+23, y, 3, wall, clear=3, window="casement", shared=shared,
+        self.room(-18, 17, z, z+23, y, 4, wall, clear=3, window="casement", shared=landing,
                   doors={(x, z) for x in (-2, -1, 0, 1)}, windows=windows, studs=posts)
-        self.room(-18, 17, z, z+23, y+4, 3, wall, clear=3,
-                  doors={(17, archive_door), (17, archive_door+1)}, studs=posts)
+        self.room(-18, 17, z, z+23, y+4, 4, wall, clear=3, window_rows=(2,),
+                  doors=landing, studs=posts, windows=windows)
+
+        # 下层屋瓦的底面在第十格下方一像素。四周的封檐木正好接到瓦底。
+        for d in (z, z+23):
+            self.bearing("main_hall", (-18, y+8, d, 18, y+9.9375, d+1), "frame")
+        for x in (-18, 17):
+            self.bearing("main_hall", (x, y+8, z+1, x+1, y+9.9375, z+23), "frame")
+        for d in (z+3, z+20):
+            self.solid("main_hall", (-17, y+8, d, 17, y+9, d+1), "frame", "structure")
+        for x in (-12, 11):
+            self.solid("main_hall", (x, y+8, z+4, x+1, y+9, z+20), "frame", "structure")
+        # 两坡瓦口都向西偏半格。用两段长短不同的木槛接到腰窗下，保留瓦面的原坡度。
+        self.bearing("main_hall", (-13.5, y+10, z+3, -12, y+10.75, z+21), "frame")
+        self.bearing("main_hall", (12, y+10, z+3, 12.5, y+10.75, z+21), "frame")
+
+    def gallery_floor(self, left, right, front, back, level):
+        """后阁的两跑梯各宽三格，转台进深三格。留出整口梯井，东墙下补齐两格边廊。"""
+        self.open_bay("residence", (left-1, level-1, front-1, right+1, level, back+1),
+                      "body", "detail", "structure", "floor")
+        for z in (front, back-1):
+            self.floor("residence", left, z, right, z+1, level, "frame")
+        for x in (left, right-1):
+            self.floor("residence", x, front+1, x+1, back-1, level, "frame")
+        self.floor("residence", left+1, front+1, right-8, back-1, level, "wood_floor")
+        self.floor("residence", right-8, front+1, right-2, front+2, level, "wood_floor")
+        self.floor("residence", right-8, front+12, right-2, back-1, level, "wood_floor")
+        self.floor("residence", right-2, front+1, right-1, back-1, level, "wood_floor")
 
     def triple_gate(self, x, y, wall, side_doors=()):
         """中间四格，两边各三格。四角和柱脚保留原来的玉座与大柱。"""
