@@ -95,7 +95,7 @@ STOCK = {
                     ("bevel", "slit", "rock", "rail", "beam", "through")),
     "sandstone": Stock("砂岩", "wind_sill", "sandstone", "dune_stone",
                        ("coping", "bench", "stair", "inverted", "soffit", "band", "cornice", "base", "slit", "finial")),
-    "canvas": Stock("沙色篷布", "dune_fabric", "indigo", "bronze", ("canopy", "valance", "awning", "vault", "torn")),
+    "canvas": Stock("沙色篷布", "dune_fabric", "indigo", "bronze", ("canopy", "valance", "awning", "vault", "torn", "drape")),
     "blue_tile": Stock("青灰瓦", "dark_tile", "ink_tile_deep", "cedar", (*ROOF, *CHANNELS, "mast")),
     "violet_tile": Stock("紫黑瓦", "void_tile", "void_tile_deep", "black_wood", (*ROOF, *CHANNELS)),
     "shake": Stock("木瓦", "shake", "shake_deep", "cedar", ROOF),

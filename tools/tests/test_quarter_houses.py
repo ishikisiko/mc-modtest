@@ -5,6 +5,7 @@ import numpy as np
 
 from tools.architecture_kit import Piece
 from tools.architecture_kit.catalogue import from_state
+from province_capitals.quarters.banks import sail
 from province_capitals.quarters.district import District
 from province_capitals.quarters.kit import FLAG, HANGING_CHAIN
 from province_capitals.quarters.market import residential
@@ -95,6 +96,16 @@ class StreetHouseTest(unittest.TestCase):
                 self.assertEqual(0, self.bottom(w, w.get((x, y, 1))))
         for x in (8, 9):
             self.assertEqual(w.k.beamx(0), w.get((x, 8, 1)))
+
+    def test_market_and_hall_canopies_turn_the_same_sloping_cloth_at_both_ends(self):
+        for cloth, span in (("canvas", 7), ("indigo", 16)):
+            p = self.district({}).frame(24, 7, 24, 1)
+            sail(p, span, cloth)
+            for x in range(-2, 3):
+                self.assertEqual(Piece(cloth, "drape", 3), from_state(p.get(x, 6, 1)))
+                self.assertEqual(Piece(cloth, "drape", 1), from_state(p.get(x, 6, span-1)))
+                for v in range(2, span-1):
+                    self.assertEqual(Piece(cloth, "canopy", 3), from_state(p.get(x, 6, v)))
 
     def test_hall_stairs_match_the_lane_across_each_row_and_support_all_lamps(self):
         path = [[10, 10 - i // 2, 10 + i] for i in range(8)]

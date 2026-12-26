@@ -73,7 +73,8 @@ class ManorPresentationTest {
             try {
                 for (var bank : shortBanks) {
                     var id = ResourceLocation.fromNamespaceAndPath("yuanxian", bank.id());
-                    var block = Registry.register(blocks, id, ManorComponentBlock.create(bank, BlockBehaviour.Properties.of()));
+                    var block = ManorComponentBlock.create(bank, BlockBehaviour.Properties.of());
+                    Registry.register(blocks, id, block);
                     var item = Registry.register(items, id, new ManorComponentItem(block, block.itemProperties(new Item.Properties())));
                     item.registerBlocks(Item.BY_BLOCK, item);
                 }
