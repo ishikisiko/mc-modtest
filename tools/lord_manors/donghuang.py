@@ -215,6 +215,15 @@ def rear_courts(f):
                       {(x, 108) for x in (-26, -25, -24, -23)}, y+4,
                       stone="pine", lights=SASH, wall=mat)
 
+    # 望谷楼原来的六根柱子只到铜枋，外檐比柱顶低，柱网上方的坡瓦却高两格。
+    # 栌斗紧贴铜枋，托住四边的承檩，在瓦口的搭接条内侧收头。
+    for z, turn in ((108, 2), (125, 0)):
+        for x in (-35, -26, -18):
+            f.put(x, 61, z, "pine", "corbel", turn)
+        f.bearing("lookout", (-34.875, 62, z+0.125, -17.125, 63, z+0.875), "frame")
+    for x in (-35, -18):
+        f.bearing("lookout", (x+0.125, 62, 108.875, x+0.875, 63, 125.125), "frame")
+
 
 def draw(f):
     f.title = "东荒·镇谷重楼府"
