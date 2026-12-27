@@ -57,11 +57,15 @@ class Review:
             return [(0, 0, 0, 16, 15, 16)]
         return [CUBE]
 
-    def walk(self, home, entry_y=0):
+    def walk(self, home, entry_y=0, *, plot=None):
         # 每格取四个落脚点，高度按 1/16 格。水面不当作通路，门按开启检查。
         spans = defaultdict(list)
         water = set()
-        for (x, y, z), state in home.blocks.items():
+        blocks = home.blocks if plot is None else home.blocks | plot.approach
+        for (x, y, z), state in blocks.items():
+            # 即使预留区以后全部建满，街坊的房间和公共设施也得各自能到达。
+            if plot is not None and (x, z) in plot.reserved:
+                continue
             if state.startswith("minecraft:water[") or state == "minecraft:water":
                 water.add((x, y, z))
                 continue
@@ -77,7 +81,8 @@ class Review:
                 if roof-high >= 29 and (x//2, high//16, z//2) not in water:
                     gaps[x,z][high] = roof
                 roof = min(low, roof)
-        start = (home.entry*2, entry_y*16, 0)
+        ex, ey, ez = (home.entry, entry_y, 0) if plot is None else plot.entry
+        start = (ex*2, ey*16, ez*2)
         if start[1] not in gaps[start[0], start[2]]:
             raise ValueError(("前缘入口不通", start))
         seen = {start}
@@ -101,13 +106,16 @@ class Review:
             raise ValueError(("未接通的站位", missing))
         return list(home.stops)
 
-    def check(self, home, entry_y=0):
-        if home.width > 64 or home.depth > 72:
+    def check(self, home, entry_y=0, *, plot=None):
+        if plot is None and (home.width > 64 or home.depth > 72):
             raise ValueError("超出岛上平地")
         for (x, y, z), state in home.blocks.items():
             if not (0 <= x < home.width and 0 <= z < home.depth and -2 <= y < 64):
                 raise ValueError(("越界", (x,y,z), state))
-            if not state.startswith(("minecraft:", "yuanxian:courtyard_")) and not from_state(state):
+            street = plot is not None and (
+                state == plot.paving or state.partition("[")[0] in self.models.banks
+            )
+            if not street and not state.startswith(("minecraft:", "yuanxian:courtyard_")) and not from_state(state):
                 raise ValueError(("未采用通用建材", state))
             if state == "minecraft:gravel" and CUBE not in self.boxes(home.blocks[x, y-1, z]):
                 raise ValueError(("沙砾没有完整支撑", x,y,z))
@@ -124,4 +132,4 @@ class Review:
                         raise ValueError(("池岸缺口", p))
         if not any("_bed[" in block for block in home.blocks.values()):
             raise ValueError("缺少床")
-        return self.walk(home, entry_y)
+        return self.walk(home, entry_y, plot=plot)

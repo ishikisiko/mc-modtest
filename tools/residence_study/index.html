@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>洞天住宅与州城留地</title>
+  <title>洞天住宅与州城街坊</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="layout.css">
 </head>
 <body>
 <header>
-  <div class="brand">洞天住宅</div>
+  <div class="brand">洞天与州城</div>
   <nav id="tabs" aria-label="图纸类别">
     <button data-tab="home">住宅改稿</button>
     <button data-tab="island">洞天浮岛</button>
-    <button data-tab="town">州城留地</button>
+    <button data-tab="street">州城街坊</button>
+    <button data-tab="town">宅地分区</button>
   </nav>
   <span id="edition"></span>
 </header>
@@ -32,6 +33,8 @@
         <button id="after">新稿</button><button id="before">现版</button>
       </div>
       <div class="float right" id="cuts">
+        <button id="nearby" aria-pressed="false" hidden>周边街景</button>
+        <button id="boundary" aria-pressed="false" hidden>标出留地</button>
         <button id="roof">去屋顶</button><button id="lower">水平剖切</button>
         <button id="reset" title="回到全貌">复位</button>
       </div>
@@ -66,7 +69,7 @@
           <dt class="public">民居、公共设施和巷道</dt><dd id="public"></dd>
         </dl>
         <p>玩家留地的用途以后再定。图上只划地界，巷道从预留区外经过。</p>
-        <button id="street" hidden>查看东荒立体试排</button>
+        <button id="street">查看立体街坊</button>
         <div class="legend">
           <span class="road">现有道路</span><span class="branch">拟接巷道</span>
           <span class="building">周边原建筑</span><span class="point">原入口</span>

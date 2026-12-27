@@ -1,15 +1,22 @@
 "use strict";
 const T = THREE;
 const $ = id => document.getElementById(id);
-const {houses, towns, states, offsets, full, ward} = STUDY;
-// 图册中的六张近景与页面共用机位，按名字对应，调整浏览顺序不影响链接。
+const {houses, towns, states, offsets, full} = STUDY;
+// 图册近景与页面共用机位，按名字对应，调整浏览顺序不影响链接。
 const insideViews = {
   water_courts: "亭中看月洞",
   library_bridge: "长窗书案",
   workshop_courts: "作坊气窗",
   shanlang: "杉木长廊",
   chitao: "前院看桥",
-  yantai: "栈道望亭"
+  yantai: "栈道望亭",
+  donghuang: "折街集场",
+  lingyue: "临渠小梯",
+  beiyuan: "炉院",
+  donghai: "船架与网棚",
+  ximo: "汲水院",
+  nanjiang: "干栏民居",
+  moyu: "街坊钟亭"
 };
 const stage = $("stage");
 const selected = (button, yes) => button.setAttribute("aria-pressed", String(yes));
@@ -28,7 +35,25 @@ let ground = "gravel";
 let house = houses[0], town = towns[0], tab, edition, cut, currentView, frame;
 const cloud = new T.HemisphereLight(0xfffcf5, 0xc4ced9, .6);
 const ray = new T.Raycaster();
-const drawing = () => tab==="street" ? ward : house;
+const drawing = () => tab==="street" ? town.ward : house;
+const isCity = mode => mode==="street" || mode==="town";
+const withSurroundings = () => tab==="street" && $("nearby").getAttribute("aria-pressed")==="true";
+const reserved = new T.Mesh(new T.PlaneGeometry(1,1), new T.MeshBasicMaterial({
+  color:0x27cfaf, transparent:true, opacity:.36, depthWrite:false
+}));
+reserved.add(new T.LineSegments(new T.EdgesGeometry(reserved.geometry),
+  new T.LineBasicMaterial({color:0xfffada})));
+reserved.rotation.x=-Math.PI/2;
+reserved.visible=false;
+
+function markPlot() {
+  const [x,z,w,d]=town.reserve;
+  const level=cut==="lower" ? Math.min(0,Number($("level").value)+1) : 0;
+  reserved.position.set(x+w/2,level+.035,z+d/2);
+  reserved.scale.set(w,d,1);
+  reserved.visible=tab==="street" && $("boundary").getAttribute("aria-pressed")==="true";
+  render();
+}
 
 function button(label, action, active=false) {
   const item = document.createElement("button");
@@ -113,12 +138,17 @@ function render() {
 
 function build() {
   clearPicked();
+  markPlot();
   const isIsland = tab === "island";
-  const source = isIsland ? terrain() : drawing()[edition];
+  const nearby=withSurroundings();
+  let source = isIsland ? terrain() : drawing()[edition];
+  if (nearby) source=source.concat(town.ward.surroundings);
   const occupied = new Set();
   const batches = new Map();
   for (const row of source) {
     const [x,y,z,m,f] = row;
+    // 灵岳摊边有两棵树长在地界外，单看地块时一起隐去伸进来的树梢。
+    if (tab==="street" && !nearby && !(f&2) && states[m][0].includes("_leaves[")) continue;
     if (cut==="roof" && (f&1)) continue;
     if (cut==="lower" && y>Number($("level").value)) continue;
     if (full[m]===1) occupied.add(key(x,y,z));
@@ -154,7 +184,7 @@ function build() {
       world.add(mesh);
     }
   }
-  const span = isIsland ? 83 : tab==="street" ? 56 : 44;
+  const span = isIsland ? 83 : nearby ? 76 : tab==="street" ? 56 : 44;
   sun.target.position.set(isIsland?32:drawing().size[0]/2, 0, isIsland?36:drawing().size[1]/2);
   sun.position.copy(sun.target.position).add(new T.Vector3(66,77,-36));
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:1,far:200});
@@ -179,7 +209,9 @@ function overview(fromAbove) {
   const front = {
     water_courts: [-.5,.82,-1], library_bridge: [-.44,.78,-1],
     workshop_courts: [.53,.87,-1], shanlang: [-.54,1,-1],
-    chitao: [-.36,.58,-1], yantai: [.57,.77,-1], donghuang:[.44,1.25,-1]
+    chitao: [-.36,.58,-1], yantai: [.57,.77,-1],
+    donghuang:[.44,1.25,-1], lingyue:[-.65,1.04,1], beiyuan:[-.7,1.08,-1],
+    donghai:[.67,1.08,1], ximo:[.64,1.05,1], nanjiang:[-.55,1.06,1], moyu:[.65,1.16,-1]
   };
   const direction = island ? [-.52,.27,-1] : front[drawing().id];
   const top = [0,1,tab==="street" ? .0001 : -.0001];
@@ -191,7 +223,8 @@ function overview(fromAbove) {
   const fov = 29;
   const slope = Math.tan(fov*Math.PI/360);
   let left=-Infinity, high=-Infinity, low=-Infinity, east=-Infinity;
-  const viewRows = island ? terrain() : drawing()[edition];
+  let viewRows = island ? terrain() : drawing()[tab==="street" ? "after" : edition];
+  if (withSurroundings()) viewRows = viewRows.concat(town.ward.surroundings);
   for (const [x,y,z] of viewRows) {
     if (cut==="lower" && y>Number($("level").value)) continue;
     point.set(x+.5,y+.5,z+.5).sub(aim);
@@ -231,7 +264,9 @@ function inspect(row) {
   const [id,name,soil] = states[m];
   const group = id.startsWith("minecraft:") ? "原版方块" :
     id.startsWith("yuanxian:building_") ? "七府营造" :
-    id.startsWith("yuanxian:courtyard_") ? "庭院门窗与瓦件" : "旧宅细部";
+    id.startsWith("yuanxian:courtyard_") ? "庭院门窗与瓦件" :
+    id.startsWith("yuanxian:quarter_") || id.startsWith("yuanxian:capital_street_") ? "州城街坊" :
+    id.startsWith("yuanxian:housing_details_") ? "旧宅细部" : "州城建材";
   const surface = soil.length ? (soil.includes("gravel")?"含沙砾贴图":"含泥土贴图") : group;
   $("block").textContent = name;
   $("type").textContent = surface+" · "+[x,y,z].join(", ");
@@ -249,8 +284,17 @@ function pick(e) {
     2*(e.clientX-bounds.left)/bounds.width-1, 1-2*(e.clientY-bounds.top)/bounds.height
   ),camera);
   const hit=ray.intersectObjects(world.children,false)[0];
-  if (hit) inspect(hit.object.userData.rows[hit.instanceId]);
-  else { clearPicked(); render(); }
+  if (!hit) {
+    clearPicked();
+    render();
+    return;
+  }
+  const row=hit.object.userData.rows[hit.instanceId];
+  if (row[4]&4) {
+    // 原有街铺按页合批，取样时还原光标点中的那一格。
+    const p=hit.point.clone().addScaledVector(hit.face.normal,-.001).floor();
+    inspect([p.x,p.y,p.z,row[3]]);
+  } else inspect(row);
 }
 
 function hasOriginalSample() {
@@ -259,7 +303,7 @@ function hasOriginalSample() {
 }
 
 function compare(side, locate) {
-  const available = side==="after" || hasOriginalSample();
+  const available = !locate || side==="after" || hasOriginalSample();
   version(side, locate && !available);
   if (locate && available) sample(ground);
 }
@@ -298,21 +342,46 @@ function sample(material="gravel") {
 function views() {
   const close = tab==="island" ?
     [["上岛", [31.5,3,-6],[31.5,2,15]],["岛底", [102,-51,-60],[28,-9,34]]] :
-    (edition==="after" ? drawing().views : []);
+    (edition==="after" || tab==="street" ? drawing().views : []);
   return [["全貌"], ["俯视"], ...close];
 }
 
 function insideView() {
-  return views().findIndex(([title])=>title===insideViews[house.id]);
+  return views().findIndex(([title])=>title===insideViews[drawing().id]);
 }
 
 function setCut(mode) {
+  const isolate=mode && withSurroundings();
+  if (isolate) selected($("nearby"),false);
   cut=mode;
   selected($("roof"),cut==="roof");
   selected($("lower"),cut==="lower");
   $("slicer").hidden = cut!=="lower";
   $("height").textContent = "显示至 Y = "+$("level").value;
   build();
+  if (isolate) {
+    if (currentView<2) changeView(currentView);
+    else save();
+  }
+}
+
+function stillName() {
+  if (tab==="island") return edition==="after" ? house.id+"-island" : "empty";
+  const side=edition==="after" ? "" : "-old";
+  return drawing().id+side+(withSurroundings() ? "-nearby" : "");
+}
+
+function addStillView(el, label) {
+  if (renderer || edition!=="after") return;
+  const toggle = button(label,()=>{
+    const inside = currentView!==insideView();
+    currentView = inside ? insideView() : 0;
+    $("poster").src = (inside ? drawing().id+"-inside" : stillName())+".jpg";
+    toggle.textContent = inside ? "全貌" : label;
+    save();
+  });
+  toggle.id="inside";
+  el.append(toggle);
 }
 
 function showNote() {
@@ -323,9 +392,17 @@ function showNote() {
   el.append(p);
   p.append(lead);
   if (tab==="street") {
-    lead.textContent="玩家留地";
-    p.append("北侧草地为 32 × 36 格。巷子、屋檐和树冠都留在地界外。这张图只展示原宅地范围。");
-    el.append(button("返回分区图",()=>show("town",town)));
+    const [,,w,d]=town.reserve;
+    lead.textContent="玩家留地 "+w+" × "+d+" 格";
+    p.append("这片地占原宅地的四分之一，具体用途以后再定。巷道和屋檐都在地界外。");
+    el.append(button("查看分区图",()=>show("town",town)));
+    if (!renderer) {
+      el.append(button(withSurroundings() ? "只看原地块" : "周边街景",()=>{
+        selected($("nearby"),!withSurroundings());
+        version(edition,true);
+      }));
+    }
+    addStillView(el,"街坊近景");
     return;
   }
   if (tab==="island") {
@@ -365,35 +442,38 @@ function showNote() {
     const inspectGround = button("查看新稿",()=>compare("after",true));
     inspectGround.id="sample";
     el.append(choose,original,inspectGround);
-  } else if (edition==="after") {
-    const toggle = button("院内近景",()=>{
-      const inside = currentView!==insideView();
-      currentView = inside ? insideView() : 0;
-      $("poster").src = house.id+(inside ? "-inside" : "")+".jpg";
-      toggle.textContent = inside ? "全貌" : "院内近景";
-      save();
-    });
-    toggle.id="inside";
-    el.append(toggle);
   }
+  addStillView(el,"院内近景");
 }
 
 function version(which, reset=false) {
   const isIsland=tab==="island";
   const form=drawing();
   edition=which;
-  $("editions").hidden=tab==="street";
-  $("after").textContent=isIsland?"放入住宅":"新稿";
-  $("before").textContent=isIsland?"空岛":"现版";
+  $("boundary").hidden=tab!=="street";
+  $("nearby").hidden=tab!=="street";
+  $("after").textContent=isIsland ? "放入住宅" : tab==="street" ? "街坊新稿" : "新稿";
+  $("before").textContent=isIsland ? "空岛" : tab==="street" ? "现版宅地" : "现版";
   selected($("after"),edition==="after");
   selected($("before"),edition==="before");
   $("roof").hidden = isIsland || edition==="before";
   $("lower").hidden = isIsland;
   $("title").textContent=isIsland?"洞天浮岛":form.name;
   $("size").textContent=(isIsland?"中央平地 64 × 72":form.size.join(" × "))+" 格";
-  $("idea").textContent=isIsland?
-    "几位朋友共用一片虚空，每人一座浮岛。正面石坪是落脚处，后面的整片草地可以选房，也可以自己盖。":
-    edition==="after" ? form.idea : "按 "+STUDY.version+" 分包的住宅施工单还原。切换新稿可以在相同位置比较。";
+  let idea=form.idea;
+  if (isIsland) {
+    idea="几位朋友共用一片虚空，每人一座浮岛。正面石坪是落脚处，后面的整片草地可以选房，也可以自己盖。";
+  } else if (tab==="street") {
+    if (edition==="after") {
+      $("size").textContent+="　"+form.homes+" 户民居";
+    } else {
+      idea="按 "+STUDY.version+" 分包里的原宅地和入口铺面还原。";
+      if (town.id==="lingyue") idea+="东南侧的果菜摊在原址上，新稿保留了摊位和摊间通道。";
+    }
+  } else if (edition==="before") {
+    idea="按 "+STUDY.version+" 分包的住宅施工单还原。切换新稿可以在相同位置比较。";
+  }
+  $("idea").textContent=idea;
   $("views").replaceChildren(...views().map(([title],i)=>button(title,()=>changeView(i),currentView===i)));
   showNote();
   if (renderer) {
@@ -403,49 +483,47 @@ function version(which, reset=false) {
     if (reset) changeView(0);
   } else {
     currentView=0;
-    const name = isIsland ? (edition==="after"?house.id+"-island":"empty") :
-      form.id+(edition==="after"?"":"-old");
-    $("poster").src = name+".jpg";
+    $("poster").src = stillName()+".jpg";
     $("poster").alt = $("title").textContent;
   }
   save();
 }
 
 function save() {
-  const hash = tab==="town" || tab==="street" ? tab+"/"+town.id :
-    (tab==="island"?"island/":"")+house.id+(edition==="before"?"/before":"");
+  let hash = tab==="home" ? house.id : tab+"/"+(isCity(tab)?town:house).id;
+  if (edition==="before" && tab!=="town") hash+="/before";
   let mark="";
   if (tab==="home" && currentView===-1) mark="/ground/"+ground;
-  if (tab==="home" && edition==="after" && currentView>0) {
-    mark = currentView===insideView() ? "/inside" : "/view/"+currentView;
+  if ((tab==="street" || (tab==="home" && edition==="after")) && currentView>0) {
+    mark = edition==="after" && currentView===insideView() ? "/inside" : "/view/"+currentView;
   }
+  if (withSurroundings()) mark+="/nearby";
   history.replaceState(null,"","#"+hash+mark);
 }
 
 function show(mode, item, side="after") {
   tab=mode;
-  const city=tab==="town" || tab==="street";
+  const city=isCity(tab);
   $("parcel").hidden=tab!=="town";
   $("model").hidden=tab==="town";
   stage.dataset.kind=tab;
-  for (const b of $("tabs").children) selected(b,b.dataset.tab===(city?"town":tab));
+  for (const b of $("tabs").children) selected(b,b.dataset.tab===tab);
   if (city) town=item;
   else house=item;
   const options=(city?towns:houses).map(h=>{
-    const b=button("",()=>show(city?"town":tab,h),item===h);
+    const b=button("",()=>show(tab,h,tab==="street" ? edition : "after"),item===h);
     b.dataset.id=h.id;
-    if (!city) {
-      const img = document.createElement("img");
-      img.src=h.id+".jpg";
-      img.alt="";
-      b.append(img);
-    } else b.className="district";
+    if (city) b.className="district";
+    const img = document.createElement("img");
+    img.src=h.id+".jpg";
+    img.alt="";
+    b.append(img);
     const title=document.createElement("span");
     title.textContent=h.name;
     const size=document.createElement("small");
-    size.textContent=(city?h.reserve.slice(2):h.size).join(" × ")+" 格";
+    size.textContent=city ? h.city.split("·").at(-1) : h.size.join(" × ")+" 格";
     b.append(title);
-    (city?b:title).append(size);
+    title.append(size);
     return b;
   });
   $("list").replaceChildren(...options);
@@ -484,13 +562,15 @@ async function setup() {
   sun.shadow.mapSize.set(2048,2048);
   sun.shadow.bias=-.00014;
   sun.shadow.normalBias=.04;
-  sky.add(world,cloud,sun,sun.target,outline);
+  sky.add(world,cloud,sun,sun.target,outline,reserved);
   const pixels=new Image();
   pixels.src="data:image/png;base64,"+STUDY.atlas;
-  [positions,uv,tags,STUDY.island,ward.after] = await Promise.all([
+  const drawings=[...houses,...towns.map(t=>t.ward)];
+  [positions,uv,tags,STUDY.island] = await Promise.all([
     unpack(STUDY.xyz,Int16Array),unpack(STUDY.uv,Uint16Array),unpack(STUDY.tags,Int8Array),
-    cells(STUDY.island),cells(ward.after),pixels.decode(),
-    ...houses.map(async h=>{[h.before,h.after]=await Promise.all([cells(h.before),cells(h.after)])})
+    cells(STUDY.island),pixels.decode(),
+    ...drawings.map(async h=>{[h.before,h.after]=await Promise.all([cells(h.before),cells(h.after)])}),
+    ...towns.map(async t=>{t.ward.surroundings=await cells(t.ward.surroundings)})
   ]);
   STUDY.pathBlock=states.findIndex(s=>s[0]==="minecraft:smooth_stone");
   const texture=new T.Texture(pixels);
@@ -509,10 +589,21 @@ async function setup() {
     if (origin && Math.hypot(origin[0]-e.clientX, origin[1]-e.clientY)<4) pick(e);
   });
   $("clear").onclick=()=>{clearPicked();render()};
+  $("nearby").onclick=()=>{
+    selected($("nearby"),!withSurroundings());
+    setCut("");
+    if (currentView<2) changeView(currentView);
+    else save();
+  };
+  $("boundary").onclick=()=>{
+    selected($("boundary"), !reserved.visible);
+    markPlot();
+  };
   $("roof").onclick=()=>setCut(cut==="roof"?"":"roof");
   $("lower").onclick=()=>setCut(cut==="lower"?"":"lower");
   $("level").oninput=()=>setCut("lower");
   $("reset").onclick=()=>{
+    selected($("boundary"),false);
     $("level").value = $("level").defaultValue;
     setCut("");
     changeView(0);
@@ -536,19 +627,20 @@ async function setup() {
 
 function restore() {
   const hash=location.hash.slice(1).split("/");
-  if (hash[0]==="street") return show("street",towns.find(t=>t.id===ward.id));
-  const mode = hash[0]==="town" || hash[0]==="island" ? hash.shift() : "home";
-  const options=mode==="town" ? towns : houses;
+  const mode = isCity(hash[0]) || hash[0]==="island" ? hash.shift() : "home";
+  const options=isCity(mode) ? towns : houses;
+  selected($("nearby"), mode==="street" && hash.includes("nearby"));
   const requested=hash.at(-1);
   ground = ["gravel","dirt","grass_block"].includes(requested) ? requested : "gravel";
   show(mode,options.find(x=>x.id===hash[0])||options[0],hash[1]==="before"?"before":"after");
-  if (mode!=="home") return;
-  if (renderer && hash.includes("ground")) sample(ground);
+  if (mode!=="home" && mode!=="street") return;
+  if (renderer && mode==="home" && hash.includes("ground")) sample(ground);
+  const viewStart=hash[1]==="before" ? 2 : 1;
   if (hash[1]==="inside") {
     if (renderer) changeView(insideView());
     else $("inside").click();
-  } else if (renderer && hash[1]==="view") {
-    const index=Number(hash[2]);
+  } else if (renderer && hash[viewStart]==="view") {
+    const index=Number(hash[viewStart+1]);
     if (Number.isInteger(index) && index>0 && index<views().length) changeView(index);
   }
 }
@@ -562,14 +654,14 @@ async function start() {
     renderer=null;
     $("poster").hidden=false;
     $("world").hidden=$("views").hidden=$("cuts").hidden=true;
-    $("help").textContent="当前环境显示静态全貌。";
+    $("help").textContent="当前环境显示静态图。";
   }
   $("loading").hidden=true;
   $("after").onclick=()=>compare("after",currentView===-1);
   $("before").onclick=()=>compare("before",currentView===-1);
   $("street").onclick=()=>show("street",town);
   for (const b of $("tabs").children) {
-    b.onclick=()=>show(b.dataset.tab,b.dataset.tab==="town"?town:house);
+    b.onclick=()=>show(b.dataset.tab,isCity(b.dataset.tab)?town:house);
   }
   addEventListener("hashchange",restore);
   restore();
@@ -577,7 +669,7 @@ async function start() {
 }
 
 function drawPlan(plan) {
-  $("street").hidden=plan.id!==ward.id;
+  $("street").textContent="查看"+plan.name+"立体街坊";
   const [w,d]=plan.size;
   const [u,v,a,b]=plan.reserve;
   $("city").textContent=plan.name;
@@ -619,20 +711,15 @@ function drawPlan(plan) {
   for(const [name,x,z,width,height] of plan.uses) {
     const homes=/民居|宅|坊屋|居住/.test(name);
     box(x,z,width,height,homes?"#dbc39d":"#ead9b4","#ad8f60");
-    if(plan.id==="donghuang" && homes) {
-      box(x+3,z,20,11,"#c9ab7e","#ac885a",.1);
-      box(x+1,z+18,17,11,"#c9ab7e","#ac885a",.1);
-    } else if(homes) {
-      for (let j=x+2; j<x+width-6; j+=8) {
-        box(j,z+2,6,4,"#c9ab7e","#ac885a",.1);
-        if (height>=21) box(j,z+height-6,6,4,"#c9ab7e","#ac885a",.1);
-      }
-    } else {
-      g.strokeStyle="#cfb686";
-      g.lineWidth=.16;
-      g.strokeRect(x+1.1,z+1.1,width-2.2,height-2.2);
-    }
-    label(name,x+width/2,z+height/2,"#654724",2.45);
+  }
+  g.fillStyle="#c7a97d";
+  for(const [x,z] of plan.roof) g.fillRect(x,z,1.04,1.04);
+  for(const [name,x,z,width,height] of plan.uses) {
+    const centerX=x+width/2,centerZ=z+height/2;
+    const span=name.length*2.4+1.6;
+    g.fillStyle="#f5e3c5";
+    g.fillRect(centerX-span/2,centerZ-2.25,span,4.5);
+    label(name,centerX,centerZ,"#654724",2.4);
   }
   box(u,v,a,b,"#4c796a","#31594d",.26);
   g.strokeStyle="#91b3a0";

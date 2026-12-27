@@ -7,7 +7,7 @@ import base64
 import hashlib
 import json
 
-from tools.architecture_kit.catalogue import FACINGS
+from tools.architecture_kit.catalogue import FACINGS, variant_state
 from tools.lord_manors.surfaces import FACES, default_uv
 from tools.wilderness_landmarks.preview import Baker, CLIENT, DIRECTIONS, atlas, pack
 
@@ -27,8 +27,9 @@ class Models(Baker):
     def __init__(self, resources):
         super().__init__(resources)
         self.catalog = json.loads(resources.read("data/yuanxian/architecture/catalog.json"))
-        family = self.catalog["families"]["wayside"]
-        self.banks = {"yuanxian:"+b["id"]: b for b in family["banks"]}
+        families = self.catalog["families"]
+        self.banks = {"yuanxian:"+b["id"]: b for family in ("wayside", "quarters")
+                      for b in families[family]["banks"]}
         self.levels = {k: [p["light_level"] for p in b["profiles"]] for k, b in self.banks.items()}
         assets = CLIENT.parents[1] / "assets"
         entry = json.loads((assets / "indexes/17.json").read_text())["objects"]["minecraft/lang/zh_cn.json"]
@@ -39,6 +40,17 @@ class Models(Baker):
         self.suspect = {}
         self.variants = {}
 
+    def wares(self, region):
+        """从本城已收录的街市陈设中按用途取样，不固定分包的页号和形制编号。"""
+        items = {}
+        for bank in self.catalog["families"]["quarters"]["banks"]:
+            if bank["region"] != region:
+                continue
+            for index, profile in enumerate(bank["profiles"]):
+                state = variant_state(bank["id"], "south", index, len(bank["profiles"]))
+                items.setdefault(profile["name"], state)
+        return items
+
     def texture(self, asset, tint=None):
         if asset.endswith(("cherry_leaves", "azalea_leaves", "flowering_azalea_leaves")):
             tint = None
@@ -47,7 +59,7 @@ class Models(Baker):
         return super().texture(asset, tint)
 
     def specs(self, block, state):
-        if not block.startswith("yuanxian:"):
+        if not block.startswith(("yuanxian:courtyard_", DETAIL)):
             return super().specs(block, state)
         if block not in self.variants:
             variants = json.loads(self.res.read(self.path("blockstates", block, ".json")))["variants"]
@@ -120,7 +132,9 @@ class Models(Baker):
         self.palette[index] = (faces, full)
         title = self.names.get("block."+kind.replace(":", "."), kind.split(":")[1])
         if kind in self.banks:
-            title = self.banks[kind]["cuts"][int(props.get("shape", 0))]
+            bank = self.banks[kind]
+            slot = int(props.get("shape", 0))
+            title = bank["cuts"][slot] if "cuts" in bank else bank["profiles"][slot]["name"]
         # 统计见于实际模型面的贴图，不将同一格的不同面重复计数。
         textures = {key[0].rsplit("/", 1)[-1] for _, _, key, _, _ in faces}
         soil = sorted(textures & GROUND) if kind.startswith("yuanxian:") else []
@@ -129,7 +143,7 @@ class Models(Baker):
         self.states.append([text, title, soil])
         return index
 
-    def scene(self, blocks, roof=(), trees=()):
+    def scene(self, blocks, roof=(), trees=(), *, extra=()):
         records = array("h")
         counts = Counter()
         indices = {}
@@ -145,6 +159,8 @@ class Models(Baker):
             counts[m] += 1
             flags = int((x, y, z) in roof) | 2*int((x, y, z) in trees)
             records.extend((x, y, z, m, flags))
+        for row in extra:
+            records.extend(row)
         return pack(records.tobytes()), counts
 
     def audit(self, counts):
@@ -163,7 +179,27 @@ class Models(Baker):
                     shared=sum(n for k, n in by_kind.items() if k in self.banks),
                     actual={k: by_kind["minecraft:"+k] for k in ("gravel", "dirt", "grass_block")})
 
+    def trim_sign_sheet(self):
+        # 街区只用到少数字面，按实际 UV 打包，避免为几块木匾把整套贴图扩到 4096²。
+        signs = ("yuanxian:block/quarters/signs", None)
+        sheet = self.textures.pop(signs, None)
+        if sheet is None:
+            return
+        for faces, _ in self.palette:
+            for index, (points, uv, key, cull, clear) in enumerate(faces):
+                if key != signs:
+                    continue
+                pixels = [(round(u*sheet.width), round(v*sheet.height)) for u, v in uv]
+                xs, ys = zip(*pixels)
+                left, top, right, bottom = min(xs), min(ys), max(xs), max(ys)
+                tile = (f"{signs[0]}/{left}-{top}-{right}-{bottom}", None)
+                if tile not in self.textures:
+                    self.textures[tile] = sheet.crop((left, top, right, bottom))
+                local = [((x-left)/(right-left), (y-top)/(bottom-top)) for x, y in pixels]
+                faces[index] = points, local, tile, cull, clear
+
     def encode(self):
+        self.trim_sign_sheet()
         sheet, tiles = atlas(self.textures, gap=4)
         png = BytesIO()
         sheet.save(png, "PNG")

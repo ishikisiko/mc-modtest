@@ -59,7 +59,9 @@ main { display: grid; grid-template-columns: clamp(230px,18vw,306px) minmax(0,1f
 }
 #list span { font-weight: 600 }
 #list small { display: block; font: 13px/1.7 "Segoe UI",sans-serif; color: var(--muted) }
-#list .district { padding: 11px 16px; align-items: baseline; justify-content: space-between; font-size: 17px }
+#list .district { font-size: 16px }
+#list .district img { aspect-ratio: 1.45; width: 44%; object-fit: contain }
+#list .district small { font-family: inherit }
 .intro { padding: 17px 0 15px; min-height: 98px }
 .intro>div { display: flex; gap: 18px; align-items: baseline }
 h1 { margin: 0; font: 700 27px/1.45 var(--serif) }

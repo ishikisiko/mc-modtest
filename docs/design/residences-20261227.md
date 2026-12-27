@@ -37,9 +37,21 @@
 
 ## 州城如何分地
 
-[七城分区图](https://assets.ishiki333hhh.win/previews/residences-20261227/#town/donghuang)按分包里的原始地界、入口、道路和周边建筑绘制。每处给玩家留一片连续的 1,152 格空地，约为原面积的四分之一，具体用途以后再定。其余 3,456 格包含民居、公共设施和巷道。中州庄园保持原样。
+[七城分区图](https://assets.ishiki333hhh.win/previews/residences-20261227/#town/donghuang)按分包里的原始地界、入口、道路和周边建筑绘制。每处给玩家留一片连续的 1,152 格空地，占原面积的四分之一，具体用途以后再定。其余 3,456 格包含民居、公共设施和巷道。中州庄园保持原样。
 
-[东荒立体试排](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/donghuang)从府门前的原路口接入，北边两户人家隔巷相望。靠折街市厅的一面安排赶集的摊棚，仓屋外留出装卸位置。沿街向南走无需穿过玩家留地。立体图只包含原地块，周边街巷见分区图。其余六城根据相邻街道安排茶廊、粮棚、补网棚、饮水院、晒药场和分药院，具体房屋尚未落位。
+七处街坊共安排 15 户民居。点城名可以连同周边街巷看全貌，点入口可以站在原街口看新布局。在同一机位切换「现版宅地」和「街坊新稿」，可以比较街坊改造前后的视野。「标出留地」显示给玩家留出的范围。
+
+| 州城 | 从原入口看 | 民居和公共设施 |
+|---|---|---|
+| [东荒](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/donghuang/nearby) | [府门前阶](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/donghuang/view/2/nearby) | 巷子从两户人家和留地之间穿过，南边是折街集场、卸货坪和仓屋。 |
+| [灵岳](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/lingyue/nearby) | [南巷口](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/lingyue/view/2/nearby) | 保留东南侧的果菜摊，歇脚院正对摊间穿堂。向北经正阶或水边小梯上茶廊。 |
+| [北原](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/beiyuan/nearby) | [宅田巷](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/beiyuan/view/2/nearby) | 东面布置谷仓与理粮棚，南边用矮墙和有窗的后廊围出暖炉院。 |
+| [东海](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/donghai/nearby) | [西宅巷](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/donghai/view/2/nearby) | 北面的船架和三排补网架共用作业场，西侧两户联宅和南边的小院共用支巷。 |
+| [西漠](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/ximo/nearby) | [西泉密巷](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/ximo/view/2/nearby) | 驼棚一侧留出卸货通道，另一端通向汲水院。两户之间有石阶上屋顶。 |
+| [南疆](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/nanjiang/nearby) | [南巷口](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/nanjiang/view/2/nearby) | 晒药场和收药柜之间有雨廊。竹梯通到两栋干栏住宅之间的晒台，底下留出水沟。 |
+| [魔域](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/moyu/nearby) | [东巷口](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/moyu/view/2/nearby) | 台屋相向而建，共用两段石阶之间的小巷。钟亭与分药堂之间留出供街坊通行的石坪。 |
+
+只有灵岳这处宅地里已经有一排铺子。分区草图最初只读了建筑清单，回读实际施工切片后，才看到了果菜摊和摊前的铺面。新稿把歇脚院移到它们西边，可直接[查看原摊位](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/lingyue/before/view/3/nearby)。七处原街口的位置和标高都沿用分包数据。东荒和灵岳的街口比宅地高一格，新稿把下行石阶放在地界内，另外五城平接。检查时将整片玩家留地从通路中排除，从街口出发仍能抵达 78 个标注位置。
 
 ## 复看图纸
 
@@ -50,4 +62,4 @@ python3 -m tools.residence_study.build --bundle reports/yx-push/current/bundle -
 node tools/residence_study/posters.cjs reports/residence-study/site
 ```
 
-构建时回读方块状态和贴图，检查占地、池岸、沙砾支撑和预留区边界。按半格采样，用开启的院门检查从入口到标注站位的通路。网页里的床按原占地简化绘制，树木使用原版生成记录，光影和水流为离线展示。图纸尚未接入住宅施工、州城生成或维度传送。
+生成预览时回读方块状态和贴图，检查占地、池岸、沙砾支撑和预留区边界。按半格采样，用开启的院门检查从入口到标注站位的通路。「周边街景」从同一组州城地形和施工切片截取，画面边缘可能切到更远的建筑。床按原占地简化绘制，树木使用原版生成记录，光影和水流为离线展示。图纸尚未接入住宅施工、州城生成、居民分配或维度传送。

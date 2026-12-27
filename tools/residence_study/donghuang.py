@@ -33,6 +33,7 @@ def booth(h, center, back, sign, cloth, stock):
         for z in range(5):
             layer = "canvas" if z < 3 else cloth
             frame.put(x, 4, back+z*sign, layer, "canopy", turn)
+            h.roof.add((x, 4, back+z*sign))
         for z in (back, back+3*sign):
             if abs(x-center) == 3:
                 frame.column(x, z, 0, 3)
@@ -102,7 +103,7 @@ def unloading(h):
     h.stops["卸货坪"] = (44, 0, 58)
 
 
-def build(plan):
+def build(plan, wares):
     w, d = plan["size"]
     x, _ = plan["path"][0]
     h = House({"size": [w,0,d]}, Style("blue_tile", "pine"), x,
@@ -116,7 +117,6 @@ def build(plan):
     h.pave((41, 49, 60, 67), mc("polished_andesite"))
     h.pave((8, 20, 30, 24))
     h.pave((0, 57, 47, 61))
-    h.path([(x, 1), *plan["path"][1:]], block=FLAG)
     h.path([(29, 45), (29, 58), (42, 58), (42, 48)], block=FLAG)
     h.garden([(5, 3, "donghuang_1"), (15, 3, "donghuang_3"), (22, 3, "donghuang_2"),
               (6, 42, "donghuang_4"), (18, 42, "donghuang_2")],
@@ -124,10 +124,13 @@ def build(plan):
     for i in range(3, 25):
         h.join(i, 0, 6, "dressed", "end_post" if i in (3, 24) else "balustrade")
     h.steps_up(x-1, 0, 0, 1, face=NORTH)
-    h.lanterns((27,0,5), (27,0,19), (27,0,26), (27,0,40), (32,0,44), (38,0,55), (38,0,63))
+    h.lanterns((27,0,5), (27,0,19), (27,0,26), (27,0,40), (32,0,43), (38,0,55), (38,0,63))
     houses(h)
     market(h)
     unloading(h)
+    h.set(19, 1, 65, wares["陶 · 陈列"])
+    h.set(32, 1, 65, wares["稻谷竹篓"])
+    h.set(45, 0, 63, wares["竹器竹篓"])
     # 最后核对预留区，包括檐角、树冠和路肩，不能伸进入户一侧的净地。
     reserve = cells(plan["reserve"])
     if any((a,b) in reserve and y >= 0 for a,y,b in h.blocks):
@@ -136,12 +139,12 @@ def build(plan):
         if h.blocks[i,-1,j] != GRAVEL:
             raise ValueError(("街道占用预留地", i, j))
         h.blocks[i,-1,j] = GRASS
-    h.stops["留地临巷口"] = (32,0,22)
+    h.stops["留地临巷口"] = (31,0,22)
     h.views = [
         ("站在原入口", (32.5, 2.65, -.5), (29.5, 2, 17)),
         ("巷内看留地", (22.5, 1.65, 22.5), (39, 1.7, 24)),
         ("两户之间", (29.5, 1.65, 22.5), (10, 3, 22)),
         ("折街集场", (33, 2.6, 60), (12, 2.2, 57)),
-        ("卸货坪", (38, 2.65, 53), (53, 2.5, 59)),
+        ("卸货坪", (36.5, 2.65, 58.5), (52, 2.8, 55)),
     ]
     return h

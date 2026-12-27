@@ -10,9 +10,10 @@ SKETCHES = {
         [("巷宅", 2, 7, 24, 30), ("折街集场", 2, 48, 35, 22), ("卸货院", 41, 48, 21, 22)],
         [(32, 3), (29, 3), (29, 45), (51, 45)]),
     "lingyue": (
-        "灵岳", "玩家从听泉栈院方向进来，沿东侧茶廊上行。靠水渠的台边留出看山的坐席。",
+        "灵岳", "从南边入口沿巷上行，东边保留现有的果菜摊。摊后设歇脚院，北面的石阶上是茶廊和台地民居。",
         (0, 30, 32, 36),
-        [("台地民居", 3, 3, 29, 21), ("临崖茶廊", 39, 6, 22, 40), ("歇脚院", 39, 49, 22, 16)],
+        [("台地民居", 3, 3, 29, 21), ("临崖茶廊", 39, 5, 23, 32),
+         ("歇脚院", 39, 40, 11, 26), ("原果菜摊", 51, 39, 13, 32)],
         [(32, 69), (35, 69), (35, 27), (18, 27)]),
     "beiyuan": (
         "北原", "原来的宅田巷从西边接进来。南面围起挡风的炉院，东边靠粮坊安排理粮棚。",
@@ -20,7 +21,7 @@ SKETCHES = {
         [("理粮棚", 41, 3, 21, 32), ("暖炉院", 6, 42, 26, 26), ("仓边巷宅", 36, 42, 25, 26)],
         [(2, 33), (2, 39), (39, 39)]),
     "donghai": (
-        "东海", "东边的巷口接西宅巷。靠盐巷的一侧留出补网棚，西侧坊屋延续原来的巷宽。",
+        "东海", "东边的巷口接西宅巷。北面的补网棚朝向船架，西侧两户坊屋和一座小院共用一条支巷。",
         (27, 36, 32, 36),
         [("坊屋", 2, 4, 20, 26), ("补网棚", 26, 4, 32, 26), ("居住小院", 2, 37, 20, 31)],
         [(61, 36), (61, 33), (24, 33), (24, 55)]),
@@ -47,6 +48,15 @@ def cells(box):
     return {(a, b) for a in range(x, x+w) for b in range(z, z+d)}
 
 
+def lane_cells(path):
+    road = set()
+    for (x, z), (a, b) in zip(path, path[1:]):
+        if x != a and z != b:
+            raise ValueError(("巷道斜穿", path))
+        road.update(cells((min(x,a)-1, min(z,b)-1, abs(a-x)+3, abs(b-z)+3)))
+    return road
+
+
 def verify(width, depth, reserve, uses, path):
     lot = cells((0, 0, width, depth))
     private = cells(reserve)
@@ -58,11 +68,7 @@ def verify(width, depth, reserve, uses, path):
         if not area <= lot or area & occupied:
             raise ValueError(("场院出界或重叠", name))
         occupied.update(area)
-    road = set()
-    for (x, z), (a, b) in zip(path, path[1:]):
-        if x != a and z != b:
-            raise ValueError(("巷道斜穿", path))
-        road.update(cells((min(x,a)-1, min(z,b)-1, abs(a-x)+3, abs(b-z)+3)))
+    road = lane_cells(path)
     if road & occupied:
         raise ValueError(("巷道侵入场院", sorted(road & occupied)[:4]))
     if not any((x+dx, z+dz) in private for x, z in road for dx, dz in ((2,0),(-2,0),(0,2),(0,-2))):
@@ -90,7 +96,8 @@ def proposals(resources):
             pts = [(i-x, j-z) for i, _, j in item["points"]]
             if any(-19 <= u <= width+19 and -19 <= v <= depth+19 for u, v in pts):
                 roads.append([item.get("width", 2), pts])
-        towns.append(dict(id=region, name=name, idea=idea, size=[width, depth], origin=[x,z],
+        towns.append(dict(id=region, name=name, city=city["display_name"], idea=idea,
+                          size=[width, depth], origin=[x,z],
                           step=entrance_y-plot["floor_y"],
                           reserve=reserve, uses=uses, path=path, buildings=outlines, roads=roads))
     return towns

@@ -1,4 +1,4 @@
-"""把六张独立院宅图纸与分包中的旧宅放在同一个可取样的查看器里。"""
+"""把六套住宅和七处街坊的改稿与分包里的现状放在同一位置对照。"""
 
 import argparse
 import hashlib
@@ -8,12 +8,15 @@ import shutil
 
 from tools.wilderness_landmarks.preview import Resources
 
-from . import chitao, donghuang, library_bridge, shanlang, water_courts, workshop_courts, yantai
+from . import chitao, library_bridge, shanlang, water_courts, workshop_courts, yantai
+from . import beiyuan, donghai, donghuang, lingyue, moyu, nanjiang, ximo
 from .craft import DIRT, GRASS
 from .island import island
 from .models import Models, original
 from .parcels import proposals
+from .plots import read_plot
 from .review import CUBE, Review
+from .streetscape import surrounding_scene
 
 
 HERE = Path(__file__).resolve().parent
@@ -24,6 +27,15 @@ PLANS = {
     "shanlang": shanlang.build,
     "chitao": chitao.build,
     "yantai": yantai.build,
+}
+WARDS = {
+    "donghuang": donghuang.build,
+    "lingyue": lingyue.build,
+    "beiyuan": beiyuan.build,
+    "donghai": donghai.build,
+    "ximo": ximo.build,
+    "nanjiang": nanjiang.build,
+    "moyu": moyu.build,
 }
 
 
@@ -38,15 +50,16 @@ def check_pack(folder):
     return data["version"]
 
 
-def drawing(models, review, name, ident, new, entry_y=0):
+def drawing(models, review, name, ident, new, *, plot=None):
     # 铺在整块台基和室内地板下面的是底土，避免草面被埋在房子里。
     for (x, y, z), state in new.blocks.items():
         if state == GRASS:
             cover = new.blocks.get((x, y+1, z))
             if cover and review.boxes(cover) == [CUBE]:
                 new.blocks[x, y, z] = DIRT
-    stops = review.check(new, entry_y)
-    after, counts = models.scene(new.blocks, new.roof, new.trees)
+    stops = review.check(new, plot=plot)
+    blocks = new.blocks if plot is None else new.blocks | plot.approach
+    after, counts = models.scene(blocks, new.roof, new.trees)
     audit = models.audit(counts)
     if audit["mixed"] or audit["detail"] or not audit["shared"]:
         raise ValueError(("有不合适的用料", name, audit))
@@ -74,10 +87,20 @@ def study(resources, version):
         raise ValueError("与选房目录不一致")
     terrain, _ = models.scene(island())
     towns = proposals(resources)
-    plan = next(t for t in towns if t["id"] == "donghuang")
-    ward = drawing(models, review, "东荒宅地试排", "donghuang", donghuang.build(plan), plan["step"])
-    print(ward["name"], "标注站位", len(ward["stops"]))
-    return dict(version=version, houses=houses, island=terrain, towns=towns, ward=ward, **models.encode())
+    for plan in towns:
+        region = plan["id"]
+        plot = read_plot(resources, plan)
+        draft = WARDS[region](plan, models.wares(region))
+        plot.finish(draft)
+        ward = drawing(models, review, plan["city"], region, draft, plot=plot)
+        ward["before"], _ = models.scene(plot.original | plot.approach)
+        ward["surroundings"] = surrounding_scene(models, plot)
+        ward["homes"] = sum("_bed[" in state and "part=foot" in state for state in draft.blocks.values())
+        plan["roof"] = sorted({(x, z) for x, _, z in draft.roof})
+        plan["ward"] = ward
+        print(plan["name"], "民居", ward["homes"], "标注站位", len(ward["stops"]),
+              "预留", len(plot.reserved), flush=True)
+    return dict(version=version, houses=houses, island=terrain, towns=towns, **models.encode())
 
 
 def main():
