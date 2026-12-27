@@ -87,6 +87,9 @@ def textures(bark):
             d.rectangle((11,2,12,4), fill="#edc173")
         yield "wangquan_door_"+half, door
     for name, tile in materials():
+        # 果柄和果面的小色块占满整张 UV。整数倍铺成 16 像素，避免压低图集的 mip 层数。
+        if tile.width < 16:
+            tile = tile.resize((16, 16), Image.Resampling.NEAREST)
         yield "wangquan_"+("sapling" if name == "shoot" else name), tile
 
 
