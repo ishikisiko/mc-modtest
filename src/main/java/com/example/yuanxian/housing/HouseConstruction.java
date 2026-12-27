@@ -40,7 +40,8 @@ final class HouseConstruction {
         int depth = build.turn % 2 == 0 ? info.depth() : info.width();
         corner = island.origin().offset(build.offsetX, 0, build.offsetZ);
         rotation = HousingTemplates.rotation(build.turn);
-        bounds = new AABB(corner.below(2), corner.offset(width, info.height(), depth));
+        bounds = new AABB(corner.getX(), corner.getY() - 2, corner.getZ(),
+                corner.getX() + width, corner.getY() + info.height(), corner.getZ() + depth);
         var plan = IslandPlan.get();
         lease = new ChunkLease(level, island.origin(), island.origin().offset(plan.width() - 1, 0, plan.depth() - 1));
     }
