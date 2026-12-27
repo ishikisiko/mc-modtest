@@ -5,7 +5,7 @@
     "human_radius": 46, "field_radius": 54, "sky_radius": 134,
     "lighting_interval": 10, "stair_interval": 4, "wake_ticks": 80,
     "medicine_price": 3, "wake_cost": 100, "practice_period": 140, "echo_chance": 0.35, "step_timeout": 600,
-    "pillar_reach": 2.1, "join_limit": 6, "dismount_ticks": 30
+    "join_limit": 6, "dismount_ticks": 30
   },
   "grounds": [
     {

@@ -12,12 +12,12 @@ import net.minecraft.world.entity.LivingEntity;
 /** 战斗和客户端读同一份时序；所有数字来自元婴首领蓝图。 */
 public record NascentRules(String realm, Map<String, Fighter> fighters, Soul soul, Plume plume, Artifacts artifacts) {
     public record Fighter(int stage, int health) {}
-    public record Soul(double transfer, int brokenTicks, int crossStun, int soulTicks,
+    public record Soul(double transfer, int brokenTicks, int orderStun, int soulTicks,
                        double chargeRange, double chargeSpeed, double retreat, double escapeRange, double airHeight,
                        double paperSpacing, int paperInterval, double paperHeight, double possessedPower,
                        int possessedLead, double summonDistance, int orphanTicks) {}
     public record Plume(int count, int interval, int fallTicks, double height, double overlap, double fallPower,
-                        double coverWidth, double secondPhase, double slide, int slideTicks, int rainWarning,
+                        double secondPhase, double slide, int slideTicks, int rainWarning,
                         int rainCount, int rainInterval, double angle, int recallWarning, int recallInterval,
                         int recallTravel, double recallWidth, double recallPower, int fallStun, int floorSearch,
                         double hover, int slideAt, int rainAt, int recallAt) {
@@ -33,9 +33,9 @@ public record NascentRules(String realm, Map<String, Fighter> fighters, Soul sou
     public NascentRules {
         fighters = Map.copyOf(fighters);
         if (fighters.size() != 3 || fighters.values().stream().anyMatch(f -> f.health <= 0 || f.stage < 0 || f.stage > 2)
-                || soul.transfer < 0 || soul.transfer >= 1 || soul.chargeSpeed <= 0 || soul.soulTicks < 1
+                || soul.transfer < 0 || soul.transfer >= 1 || soul.chargeSpeed <= 0 || soul.soulTicks < 1 || soul.orderStun < 1
                 || plume.count < 1 || plume.count > 8 || plume.interval <= plume.fallTicks
-                || plume.recallTravel <= 0 || plume.rainInterval <= 0 || plume.slideTicks <= 0
+                || plume.recallTravel <= 0 || plume.rainInterval <= 0 || plume.slideTicks <= 0 || plume.fallStun < 1
                 || plume.slideAt + plume.slideTicks + plume.rainWarning != plume.rainAt)
             throw new IllegalArgumentException("元婴首领的气血或招式时序无效");
     }

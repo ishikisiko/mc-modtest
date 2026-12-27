@@ -3,10 +3,8 @@
 from math import cos, pi, sin
 
 from .. import craft
-from ..geometry import ROOF, noise, octarea, octdist
+from ..geometry import ROOF, SCENERY, noise, octarea, octdist
 from .common import (
-    ACTIVE,
-    REST,
     TAU,
     die,
     floor_steps,
@@ -217,7 +215,7 @@ def yard(g):
         for j in range(5):
             x = s * (9 if j in (0, 4) else 10)
             z = -10 + j * 3.2
-            with g.layer(REST):
+            with g.layer(SCENERY):
                 g.box("log", x, Y, z, 0.65, 2.45, 0.65)
                 g.box("endgrain", x, Y + 2.45, z, 0.67, 0.065, 0.67)
                 for yy in (0.37, 1.1, 2.23):
@@ -230,11 +228,6 @@ def yard(g):
                         (x - 0.85 * s, Y + 1.56 + 0.36 * sign, z + sign * 0.56),
                         0.21,
                     )
-            with g.layer(ACTIVE):
-                g.box("log", x, Y, z, 0.65, 0.51, 0.65)
-                g.box("endgrain", x, Y + 0.51, z, 0.49, 0.13, 0.6)
-                g.beam("log", (x + 0.38, Y + 0.55, z), (x + 2.2, Y - 1.36, z + 0.5), 0.59)
-                g.beam("verm", (x + 0.54, Y + 0.5, z), (x + 0.8, Y + 0.24, z + 0.09), 0.69)
     for s in (-1, 1):
         craft.rail(g, 12 * s, -12, 12 * s, -0.3, 13.17, "log", 3)
         for j in (-12, -6, 0):

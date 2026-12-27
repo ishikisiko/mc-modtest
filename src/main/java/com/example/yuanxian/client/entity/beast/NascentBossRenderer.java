@@ -126,7 +126,8 @@ public final class NascentBossRenderer<T extends NascentBossEntity> extends Beas
             for (int i = 0; i < bird.marks().size(); i++) {
                 var mark = bird.marks().get(i);
                 if (tick < mark.tick() - PLUME.fallTicks() || tick >= PLUME.pullAt(i) + PLUME.recallTravel()) continue;
-                if (!bird.unique(i) && tick >= mark.tick()) continue;
+                // 落地后只留落点提示，收翎时再画飞回的羽片。
+                if (tick >= mark.tick() && (tick < PLUME.pullAt(i) || !bird.unique(i))) continue;
                 Vec3 point = tick < mark.tick() ? mark.at().add(0, 11, 0).lerp(mark.end(),
                         Mth.clamp(1 - (mark.tick() - tick) / 8, 0, 1)) : bird.feather(i, tick);
                 // 初次落翎可以命中脚下。镜头在羽片内部时保留地面提示，不让近裁面遮满屏幕。

@@ -115,15 +115,6 @@ public final class ArenaRuntime {
         if (round(level,event.getEntity())==null) event.setCanceled(true);
     }
 
-    /** 飞剑先按原来的射线判定命中，随后才允许折断桅杆。 */
-    public static void impact(HumanBossEntity boss,Vec3 hit) {
-        if (!(boss.level() instanceof ServerLevel level) || !bound(boss)) return;
-        var r=round(level,boss);
-        if (r==null || r.phase!=Phase.FIGHT) return;
-        var site=site(level,r.key);
-        if (site!=null) ArenaScene.impact(level,layout(level),site,r,hit,rules(level).pillarReach());
-    }
-
     public static boolean bindCorpse(BeastEntity owner,BeastEntity king) {
         if (!bound(owner)) return true;
         var level=(ServerLevel)owner.level();
@@ -437,12 +428,9 @@ public final class ArenaRuntime {
             }
         } else if (r.previousCue<0) {
             r.previousCue=0;
-            if (site.kind()==Landform.RIFT || site.kind()==Landform.FEN)
+            if (site.kind()==Landform.RIFT || site.kind()==Landform.FEN || site.kind()==Landform.SHORE
+                    || site.kind()==Landform.SALT && r.dose!=null)
                 ArenaScene.apply(level,layout,site,r,p -> true);
-            if (site.kind()==Landform.SALT && r.dose!=null)
-                ArenaScene.apply(level,layout,site,r,p -> true);
-            if (site.kind()==Landform.SHORE)
-                ArenaScene.apply(level,layout,site,r,p -> p.getX()<0);
             if (site.form().human()) {
                 boss.residence(-1);
                 boss.setNoAi(false);

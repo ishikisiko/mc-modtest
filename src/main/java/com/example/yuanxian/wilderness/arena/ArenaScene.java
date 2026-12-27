@@ -142,25 +142,4 @@ final class ArenaScene {
                     p.getX()+.5,p.getY(),p.getZ()+.5,dark?5:2,.1,.1,.1,.01);
         }
     }
-
-    /** 按铁山靠的实际路径和飞剑撞到的方块处理，不能因选中了此招就把全场障碍换掉。 */
-    static void impact(ServerLevel level, ArenaLayout layout, Site site, Round round, Vec3 hit, double reach) {
-        var changes=site.form().changes();
-        if (site.kind()==Landform.SHORE) {
-            boolean mast=changes.stream().anyMatch(change -> change.at().getX()>0
-                    && site.block(change.at()).getCenter().distanceToSqr(hit)<1.1);
-            if (mast) apply(level,layout,site,round,p -> p.getX()>0);
-            return;
-        }
-        if (site.kind()!=Landform.RIDGE) return;
-        int before=round.placed.cardinality();
-        for (int s : new int[]{-1,1}) for (int j=0;j<5;j++) {
-            int x=s*(j==0||j==4?9:10), z=Math.round(-10+j*3.2f);
-            var center=site.block(x,1,z).getCenter();
-            if (center.distanceToSqr(hit)>reach*reach) continue;
-            apply(level,layout,site,round,p -> Math.abs(p.getX()-x)<=2 && Math.abs(p.getZ()-z)<=1);
-        }
-        if (round.placed.cardinality()!=before)
-            level.playSound(null,BlockPos.containing(hit),SoundEvents.WOOD_BREAK,SoundSource.BLOCKS,1.5f,.7f);
-    }
 }

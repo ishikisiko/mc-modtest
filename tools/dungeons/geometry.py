@@ -8,6 +8,7 @@ import numpy as np
 
 TIERS = ("common", "rare", "legendary")
 LAND, ROOF = 256, 512
+SCENERY = 1 << 14  # 只绘制细构件，碰撞仍由同格的地板、墙体等实体部分提供。
 MATERIAL = {}
 PALETTE = [None]
 

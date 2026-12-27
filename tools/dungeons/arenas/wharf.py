@@ -3,8 +3,8 @@
 from math import cos, pi, sin
 
 from .. import craft
-from ..geometry import noise, octarea, octdist
-from .common import ACTIVE, REST, die, landscape, lantern, tiled_roof
+from ..geometry import SCENERY, noise, octarea, octdist
+from .common import REST, die, landscape, lantern, tiled_roof
 
 SEA = 10
 DECK = 14.2
@@ -163,15 +163,16 @@ class Hull:
         lantern(g, *self.pos(-L * 0.577, 3.45, 0), 0.8, False, 0.42)
 
     def mast(self, x, h, cloth, width, sign, bars, damage=False):
-        self.box("pole", x, -0.17, 0, 0.68, h + 0.17, 0.67)
-        for y in [0.1, 0.52, 1.2, h * 0.48, h - 0.61]:
-            self.box("iron", x, y, 0, 0.79, 0.19, 0.79)
-        self.box("brassband", x, h - 0.28, 0, 0.71, 0.39, 0.71)
-        for side in (-1, 1):
-            self.cable(
-                (x, h - 0.32, 0), (x + side * min(self.L * 0.29, 9), 1.17, side * self.r * 0.79), 0.8, w=0.091
-            )
-            self.cable((x, h * 0.8, 0), (x - side * 2, 0.06, side * self.r * 0.86), 0.29, w=0.077)
+        with self.g.layer(SCENERY):
+            self.box("pole", x, -0.17, 0, 0.68, h + 0.17, 0.67)
+            for y in [0.1, 0.52, 1.2, h * 0.48, h - 0.61]:
+                self.box("iron", x, y, 0, 0.79, 0.19, 0.79)
+            self.box("brassband", x, h - 0.28, 0, 0.71, 0.39, 0.71)
+            for side in (-1, 1):
+                self.cable(
+                    (x, h - 0.32, 0), (x + side * min(self.L * 0.29, 9), 1.17, side * self.r * 0.79), 0.8, w=0.091
+                )
+                self.cable((x, h * 0.8, 0), (x - side * 2, 0.06, side * self.r * 0.86), 0.29, w=0.077)
         # 板帆分成弧度不同的几扇，以深色横竹作骨，边缘破口按片留出。
         low = h * 0.31
         high = h - 1.85
@@ -340,29 +341,25 @@ def build():
     main = Hull(g, 0, 2, DECK, 44, 6.1, 0)
     main.skin(main=True)
     main.mast(-7.6, 21, "sailred", 13.4, 1, 7, True)
-    main.cable((-21.8, 3, 0), (-7.6, 20.1, 0), 0.77, w=0.13)
-    main.cable((-7.6, 19.6, 0), (18, 6, -3), 1.43, "iron", 0.085)
-    # 留在海侧的半根桅杆，接战后的折断方向避开岸边的舷梯。
-    for px in (3.4, 6.7):
-        g.box("keel", px, DECK, 5.82, 0.75, 0.44, 0.72)
-        g.box("goldchain", px, DECK + 0.44, 5.82, 0.72, 0.125, 0.7)
-        with g.layer(REST):
+    with g.layer(SCENERY):
+        main.cable((-21.8, 3, 0), (-7.6, 20.1, 0), 0.77, w=0.13)
+        main.cable((-7.6, 19.6, 0), (18, 6, -3), 1.43, "iron", 0.085)
+        for px in (3.4, 6.7):
+            g.box("keel", px, DECK, 5.82, 0.75, 0.44, 0.72)
+            g.box("goldchain", px, DECK + 0.44, 5.82, 0.72, 0.125, 0.7)
             g.box("pole", px, DECK + 0.52, 5.82, 0.52, 5.22, 0.47)
             g.box("iron", px, DECK + 4.32, 5.82, 0.61, 0.24, 0.52)
-        with g.layer(ACTIVE):
-            g.box("pole", px, DECK + 0.52, 5.82, 0.52, 1.14, 0.47)
-            g.beam("pole", (px, DECK + 1.64, 5.82), (px + 0.7, DECK + 0.18, 9.22), 0.52)
-            g.box("endgrain", px, DECK + 1.66, 5.82, 0.44, 0.1, 0.4)
-    with g.layer(REST):
         craft.suspended(g, (3.4, DECK + 4.52, 5.82), (6.7, DECK + 4.52, 5.82), 0.44)
     cabin(g)
     back = Hull(g, -8.7, 18, 12.36, 35, 4.5, -11)
     back.skin(broken=True)
     back.mast(-7.3, 15.8, "ivorycloth", 11, 1, 6, True)
-    back.broken(6, 6.05)
+    with g.layer(SCENERY):
+        back.broken(6, 6.05)
     side = Hull(g, -23.65, -10.9, 11.73, 23, 3.5, 21)
     side.skin(broken=True)
-    side.broken(-3, 6.9, -1)
+    with g.layer(SCENERY):
+        side.broken(-3, 6.9, -1)
     for i in range(4):
         craft.casket(g, -20.3 + i, 11.81, -9.3 + i * 0.33, 0.79, jar=not i % 3)
     craft.suspended(g, (-7.6, DECK + 17.8, 2), back.pos(-7.3, 15.3, 0), 2.63, "twine", 0.126)

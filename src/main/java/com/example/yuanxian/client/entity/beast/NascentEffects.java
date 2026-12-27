@@ -119,7 +119,7 @@ final class NascentEffects {
         for (int i = 0; i <= count; i++) {
             float angle = (float) (yaw + PLUME.angle() * ((double) i / count - .5));
             Vec3 delta = BeastGeometry.forward(angle).scale(reach);
-            Vec3 destination = bird.intercept(new Vec3(from.x + delta.x, target.y + 1, from.z + delta.z));
+            Vec3 destination = new Vec3(from.x + delta.x, target.y + 1, from.z + delta.z);
             if (warning) {
                 mesh.beam(from, destination, .063, i == 1 ? JADE.mid() : GOLD.mid(), .72);
             } else if (progress < .56) {

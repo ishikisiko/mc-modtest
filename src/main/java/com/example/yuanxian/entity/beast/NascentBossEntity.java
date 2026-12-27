@@ -25,6 +25,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -35,7 +36,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** 本体与飞灯、翎根各有碰撞体；同次挥击仍沿用所属实体的命中预算。 */
+/** 本体和飞灯沿用所属实体的命中预算。 */
 public abstract class NascentBossEntity extends MultipartBossEntity {
     protected static final NascentRules RULES = NascentRules.get();
     private static final EntityDataAccessor<CompoundTag> MARKS =
@@ -51,7 +52,7 @@ public abstract class NascentBossEntity extends MultipartBossEntity {
     private int downTicks;
     private int previousHurt;
 
-    /** 坐标只在锁定、落地、折断时同步。飞行与收回由两端用同一时钟插值。 */
+    /** 坐标在锁定与撤招时同步。飞行与收回由两端用同一时钟插值。 */
     public record Mark(Vec3 at, Vec3 end, int tick) {
         public Vec3 between(double t) { return at.lerp(end, Mth.clamp(t, 0, 1)); }
 
@@ -74,11 +75,12 @@ public abstract class NascentBossEntity extends MultipartBossEntity {
     }
 
     protected NascentBossEntity(EntityType<? extends NascentBossEntity> type, Level level,
-                                int count, float width, float height) {
+                                EntityDimensions... targets) {
         super(type, level);
         var parts = new ArrayList<BossPart>();
         parts.add(new BossPart(this, getBbWidth(), getBbHeight(), -1));
-        for (int i = 0; i < count; i++) parts.add(new BossPart(this, width, height, i));
+        for (int i = 0; i < targets.length; i++)
+            parts.add(new BossPart(this, targets[i].width(), targets[i].height(), i));
         installParts(parts);
         setPersistenceRequired();
         xpReward = 0;
@@ -143,16 +145,22 @@ public abstract class NascentBossEntity extends MultipartBossEntity {
         fallDistance = 0;
     }
 
-    @Override final boolean hurtAt(BossPart part, DamageSource source, float amount) {
-        if (part.weakPoint() < 0) return hurt(source, amount);
-        if (level().isClientSide() || !(source.getEntity() instanceof LivingEntity attacker)
-                || !CombatActors.mayHarm(attacker, this) || !ArenaRuntime.opponent(this, attacker)
-                || !(amount > 0) || isInvulnerableTo(source)) return false;
-        return breakWeakPoint(part.weakPoint());
+    @Override boolean hurtAt(BossPart part, DamageSource source, float amount) {
+        return hurt(source, amount);
     }
 
-    protected abstract boolean breakWeakPoint(int index);
-    protected abstract void placeWeakPoints(double tick);
+    /** 普通命中和部位命中都在这里结算一次。被闪避、吸收或取消的伤害不能打断招式。 */
+    @Override public boolean hurt(DamageSource source, float amount) {
+        float before = getHealth();
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !level().isClientSide() && isAlive() && getHealth() < before
+                && source.getEntity() instanceof LivingEntity attacker && CombatActors.mayHarm(attacker, this)
+                && ArenaRuntime.opponent(this, attacker))
+            shownMove().ifPresent(move -> onBodyHit(move, runningMoveTick()));
+        return hurt;
+    }
+
+    protected abstract void onBodyHit(BeastMoveDefinition move, int tick);
     protected abstract String status();
 
     protected final void ranged(BeastMoveDefinition move, LivingEntity target, Vec3 origin, double power) {
@@ -189,10 +197,8 @@ public abstract class NascentBossEntity extends MultipartBossEntity {
             else if (hurtTime > previousHurt && !isMoveShown() && !down()) hurtPose.start((int) clipTime(0));
             if (isDeadOrDying() || hurtTime == 0 || isMoveShown() || down()) hurtPose.stop();
             previousHurt = hurtTime;
-            placeWeakPoints(shownMoveTime(0));
         } else if (isAlive()) {
             if (downTicks > 0 && --downTicks == 0) entityData.set(DOWN, false);
-            placeWeakPoints(runningMoveTick());
             bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0, 1));
             if (tickCount % 4 == 0) updateBar();
         } else bar.removeAllPlayers();

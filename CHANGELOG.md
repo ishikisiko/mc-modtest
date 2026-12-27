@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.244.1
+
+- 韩伏山的铁山靠会穿过拳场木桩，陆停舟的飞剑会穿过剑坞桅杆。木桩和桅杆保留原貌，交手时不会折断。
+- 尸王冲阵时击伤裴守灯可以打断命索。照魄孔雀的羽雨会扫过落翎的位置，趁它收翎时击伤本体可以把它击落。
+- 场地构件目录和孔雀的命中部位已调整，网络协议更新至 133。
+
 ## 0.244.0
 
 - 修仙大陆新增伏山拳场、丹砂别院、沉舟剑坞、昼夜冰渊、悬棺渡和落翎洲。晏登真守在通天之阶的峰外双阙。舆图可以查看七处首领的入口。

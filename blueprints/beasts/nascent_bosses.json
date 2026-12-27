@@ -2,7 +2,7 @@
   "battle": {
     "realm": "yuanxian:nascent_soul",
     "soul": {
-      "transfer": 0.30, "brokenTicks": 80, "crossStun": 60, "soulTicks": 60,
+      "transfer": 0.30, "brokenTicks": 80, "orderStun": 60, "soulTicks": 60,
       "chargeRange": 16, "chargeSpeed": 1.6, "retreat": 10,
       "escapeRange": 5.5, "airHeight": 3,
       "paperSpacing": 3.5, "paperInterval": 7, "paperHeight": 4,
@@ -11,7 +11,7 @@
     },
     "plume": {
       "count": 3, "interval": 24, "fallTicks": 18, "height": 4, "overlap": 1.75,
-      "fallPower": 0.85, "coverWidth": 2.5, "secondPhase": 0.5,
+      "fallPower": 0.85, "secondPhase": 0.5,
       "slideDelay": 6, "slide": 12, "slideTicks": 12, "rainWarning": 36, "rainCount": 3, "rainInterval": 12,
       "angle": 62, "recallWarning": 24, "recallInterval": 12, "recallTravel": 10,
       "recallWidth": 1.3, "recallPower": 0.9, "fallStun": 60, "floorSearch": 64, "hover": 2.2

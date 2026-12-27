@@ -37,6 +37,12 @@ class ArenaGroundsTest {
                 assertFalse(form.palette().stream().anyMatch(name -> name.startsWith("minecraft:")
                         && (name.contains("_leaves") || name.contains("_log"))), form.id());
                 if (form.landform() == ArenaRules.Landform.RIFT) checkFoundations(form);
+                if (form.landform() == ArenaRules.Landform.RIDGE) assertTrue(form.changes().isEmpty());
+                if (form.landform() == ArenaRules.Landform.SHORE) {
+                    assertFalse(form.changes().isEmpty());
+                    // 拔剑时只收走船头的剑和钓具，海侧的桅杆保持原样。
+                    assertTrue(form.changes().stream().allMatch(change -> change.at().getX() <= form.trigger()[3]));
+                }
                 for (var rotation : Rotation.values()) {
                     var site = new ArenaLayout.Site(form, center, rotation, BoundingBox.fromCorners(center,center).inflatedBy(160));
                     var layout = new ArenaLayout(List.of(site), Map.of());

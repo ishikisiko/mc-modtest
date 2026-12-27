@@ -1,5 +1,6 @@
 package com.example.yuanxian.entity.beast;
 
+import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatTargetLock;
 import com.example.yuanxian.entity.ModEntities;
 import com.example.yuanxian.entity.beast.TombCorpseKingEntity.Charge;
@@ -45,7 +46,7 @@ public final class PeiShoudengEntity extends NascentBossEntity {
     private Vec3 retreat;
 
     public PeiShoudengEntity(EntityType<? extends PeiShoudengEntity> type, Level level) {
-        super(type, level, 1, 1.15F, 1.4F);
+        super(type, level, EntityDimensions.scalable(1.15F, 1.4F));
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -111,6 +112,7 @@ public final class PeiShoudengEntity extends NascentBossEntity {
 
     @Override public void tick() {
         super.tick();
+        placeLamp(level().isClientSide() ? shownMoveTime(0) : runningMoveTick());
         if (!(level() instanceof ServerLevel level) || !isAlive() || corpse == null) return;
         var king = king();
         if (king == null) {
@@ -187,7 +189,7 @@ public final class PeiShoudengEntity extends NascentBossEntity {
     @Override protected String status() {
         if (spirit()) return "元婴离体";
         if (linkingDelay > 0) return "命索断裂";
-        if (ordering() && runningMoveTick() >= shownMove().orElseThrow().turnLockTick()) return "冲阵";
+        if (ordering() && shownMove().orElseThrow().activeAt(runningMoveTick())) return "冲阵";
         if (isMoveShown()) return "";
         return linked() ? "命索" : "御尸邪修";
     }
@@ -256,7 +258,7 @@ public final class PeiShoudengEntity extends NascentBossEntity {
             cancelCurrentMove(definition().chase().cancelledCooldownTicks());
             return;
         }
-        // 锁方向后主人停在原地。诱导冲阵时，即使目标已经横移也不能再修正。
+        // 第二声铃响后裴守灯留在原地，尸王沿锁定方向冲锋。
         takeMovement();
         if (tick < move.activeTicks().first()) king.pact().hold(Charge.BRACE);
         if (tick <= move.turnLockTick()) {
@@ -288,14 +290,6 @@ public final class PeiShoudengEntity extends NascentBossEntity {
         king.move(MoverType.SELF, travel);
         king.setDeltaMovement(Vec3.ZERO);
         AABB path = king.getBoundingBox().expandTowards(from.subtract(king.position())).inflate(.16, 0, .16);
-        if (path.intersects(getBoundingBox())) {
-            playSound(SoundEvents.SHIELD_BREAK, 2, .65F);
-            collapse(SOUL.crossStun());
-            linkingDelay = SOUL.crossStun();
-            entityData.set(LINKED, false);
-            king.pact().hold(Charge.CRASH);
-            return;
-        }
         for (var enemy : enemies(path)) {
             if (king.hasLineOfSight(enemy) && registerMoveVictim(move, enemy))
                 king.hitVictim(move, enemy, move.damageMultiplier(), move.knockback(), king.getYRot(), damageSources().mobAttack(king));
@@ -359,7 +353,18 @@ public final class PeiShoudengEntity extends NascentBossEntity {
         }
     }
 
-    @Override protected void placeWeakPoints(double tick) {
+    @Override protected void onBodyHit(BeastMoveDefinition move, int tick) {
+        if (!move.animation().equals("order") || !move.activeAt(tick) || !linked()) return;
+        var king = king();
+        if (king == null) return;
+        playSound(SoundEvents.SHIELD_BREAK, 2, .65F);
+        collapse(SOUL.orderStun());
+        linkingDelay = SOUL.orderStun();
+        entityData.set(LINKED, false);
+        king.pact().hold(Charge.CRASH);
+    }
+
+    private void placeLamp(double tick) {
         BossPart lamp = getParts()[1];
         var move = shownMove().orElse(null);
         if (move != null && move.animation().equals("lamp") && tick < move.turnLockTick() && !marks().isEmpty())
@@ -367,8 +372,12 @@ public final class PeiShoudengEntity extends NascentBossEntity {
         else lamp.hide();
     }
 
-    @Override protected boolean breakWeakPoint(int index) {
-        if (index != 0 || shownMove().filter(m -> m.animation().equals("lamp")
+    @Override boolean hurtAt(BossPart part, DamageSource source, float amount) {
+        if (part.weakPoint() < 0) return super.hurtAt(part, source, amount);
+        if (level().isClientSide() || !(source.getEntity() instanceof LivingEntity attacker)
+                || !CombatActors.mayHarm(attacker, this) || !ArenaRuntime.opponent(this, attacker)
+                || !(amount > 0) || isInvulnerableTo(source)) return false;
+        if (shownMove().filter(m -> m.animation().equals("lamp")
                 && runningMoveTick() < m.turnLockTick()).isEmpty()) return false;
         playSound(SoundEvents.GLASS_BREAK, 1.6F, .8F);
         cancelCurrentMove(definition().chase().cancelledCooldownTicks());

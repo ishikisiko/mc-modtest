@@ -3,7 +3,7 @@
   "soul": {
     "transfer": 0.3,
     "brokenTicks": 80,
-    "crossStun": 60,
+    "orderStun": 60,
     "soulTicks": 60,
     "chargeRange": 16,
     "chargeSpeed": 1.6,
@@ -25,7 +25,6 @@
     "height": 4,
     "overlap": 1.75,
     "fallPower": 0.85,
-    "coverWidth": 2.5,
     "secondPhase": 0.5,
     "slideDelay": 6,
     "slide": 12,

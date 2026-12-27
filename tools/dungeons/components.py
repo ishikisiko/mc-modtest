@@ -17,7 +17,7 @@ from tools.qianji.generate_assets import png, texture
 from tools.tianheng.components import ASSETS, DATA, Output
 
 from . import AUTHOR, trees
-from .geometry import MATERIAL, PALETTE
+from .geometry import MATERIAL, PALETTE, SCENERY
 
 ROOT = Path(__file__).resolve().parents[2]
 LANGUAGE = ROOT / "src/main/resources" / ASSETS / "lang/zh_cn.json"
@@ -41,8 +41,10 @@ NATURAL = {
 
 
 # 斜撑和绳链以 1/4 格沿最长轴分段。
-def boxes(scene):
+def boxes(scene, *, scenery=False):
     for part in scene.parts:
+        if bool(part[0] & SCENERY) != scenery:
+            continue
         role = PALETTE[part[0] & 255][0]
         if len(part) == 7:
             _, x, y, z, w, h, d = part
@@ -68,6 +70,10 @@ def boxes(scene):
 def profiles(scene, *, clearance=()):
     glyphs = [key for key in MATERIAL if key.startswith("glyph_")]
     pieces = cells({"boxes": boxes(scene)}, engraved_roles=glyphs)
+    if any(part[0] & SCENERY for part in scene.parts):
+        # 先分别切格，防止整格装饰覆盖实物。标记随体积参与去重，在输出模型前剥离。
+        for pos, props in cells({"boxes": boxes(scene, scenery=True)}, engraved_roles=glyphs).items():
+            pieces[pos].extend((*box, SCENERY) for box in props)
     result = {}
     # 在细部合并成整块之前排除通道和箱盖，避免梁柱重新封住已挖通的阶道。
     reserved = {(x, y + offset, z) for x, y, z in (c["pos"] for c in scene.treasure) for offset in (0, 1)}
@@ -120,12 +126,19 @@ def lowered_standards(scene, raised):
     return result
 
 
+def is_scenery(box):
+    # 普通体积有 7 列，题字另带 24 个 UV 值。
+    return len(box) in (8, 32) and box[-1] == SCENERY
+
+
 def collision(profile):
     # 细绳、垂穗和一像素压线不挡路。半格踏步、檐瓦、梁柱和护栏参与碰撞。
     return [
         box[:6]
         for box in profile
-        if min(box[i + 3] - box[i] for i in range(3)) >= 2 and box[6] not in ("fern", "sprig", "foam", "aqua")
+        if not is_scenery(box)
+        and min(box[i + 3] - box[i] for i in range(3)) >= 2
+        and box[6] not in ("fern", "sprig", "foam", "aqua")
     ]
 
 
@@ -293,7 +306,7 @@ def export(out: Output, bank, roles, settings, write_language):
         names['block.yuanxian.' + group['id']] = group['name']
         group["profiles"] = [
             dict(
-                boxes=list(parts),
+                boxes=[box[:-1] if is_scenery(box) else box for box in parts],
                 collision=collision(parts),
                 occlusion=[],
                 translucent={},

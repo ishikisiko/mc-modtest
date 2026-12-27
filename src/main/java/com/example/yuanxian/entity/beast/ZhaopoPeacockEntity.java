@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** 一轮里三次脚印各自独立锁定。金翎遮挡羽雨和回收时使用同一个世界坐标。 */
+/** 每次落翎各自锁定脚印。羽雨朝最后一个落点展开，金翎随后从各个落点飞回。 */
 public final class ZhaopoPeacockEntity extends NascentBossEntity {
     private static final NascentRules.Plume PLUME = RULES.plume();
     private final Set<Integer> recalledHits = new HashSet<>();
@@ -20,7 +20,7 @@ public final class ZhaopoPeacockEntity extends NascentBossEntity {
     private Vec3 slide = Vec3.ZERO;
 
     public ZhaopoPeacockEntity(EntityType<? extends ZhaopoPeacockEntity> type, Level level) {
-        super(type, level, PLUME.count(), (float) PLUME.coverWidth(), (float) PLUME.height());
+        super(type, level);
     }
 
     public boolean displaying() { return shownMove().filter(m -> m.animation().equals("fan")).isPresent(); }
@@ -30,7 +30,8 @@ public final class ZhaopoPeacockEntity extends NascentBossEntity {
 
     @Override protected String status() {
         if (!displaying()) return isMoveShown() ? "" : "照魄";
-        if (runningMoveTick() >= PLUME.recallAt()) return "收翎";
+        if (runningMoveTick() >= PLUME.recallAt())
+            return shownMove().orElseThrow().activeAt(runningMoveTick()) ? "收翎" : "落地";
         if (runningMoveTick() >= PLUME.slideAt()) return "羽雨";
         return "开屏记步";
     }
@@ -92,7 +93,7 @@ public final class ZhaopoPeacockEntity extends NascentBossEntity {
         }
     }
 
-    /** 重叠的脚印仍会落羽，但不会额外生成掩体、弱点和收翎伤害。 */
+    /** 脚印重叠时仍逐次落羽，回收时只沿这条路径攻击一次。 */
     public boolean unique(int index) {
         Vec3 point = marks().get(index).end();
         for (int i = 0; i < index; i++) {
@@ -109,18 +110,6 @@ public final class ZhaopoPeacockEntity extends NascentBossEntity {
     }
 
     public Vec3 origin() { return position().add(0, getBbHeight() * .4, 0); }
-
-    public Vec3 intercept(Vec3 end) {
-        Vec3 first = end;
-        Vec3 start = origin();
-        for (int i = 0; i < marks().size(); i++) {
-            if (!unique(i)) continue;
-            Vec3 at = marks().get(i).end();
-            var post = new AABB(at, at.add(0, PLUME.height(), 0)).inflate(PLUME.coverWidth() * .5, 0, PLUME.coverWidth() * .5);
-            if (!post.contains(end)) first = post.clip(start, first).orElse(first);
-        }
-        return first;
-    }
 
     @Override protected void strike(BeastMoveDefinition move, LivingEntity target) {
         if (!move.animation().equals("fan")) {
@@ -157,10 +146,9 @@ public final class ZhaopoPeacockEntity extends NascentBossEntity {
         double cutoff = Math.cos(Math.toRadians(PLUME.angle() * .5));
         playSound(SoundEvents.CROSSBOW_SHOOT, 2, .75F);
         for (LivingEntity enemy : enemies(getBoundingBox().inflate(distance))) {
-            Vec3 point = enemy.getBoundingBox().getCenter();
-            Vec3 delta = point.subtract(start);
-            if (delta.lengthSqr() > Mth.square(distance) || delta.multiply(1, 0, 1).normalize().dot(direction) < cutoff
-                    || !intercept(point).equals(point)) continue;
+            Vec3 delta = enemy.getBoundingBox().getCenter().subtract(start);
+            if (delta.lengthSqr() > Mth.square(distance)
+                    || delta.multiply(1, 0, 1).normalize().dot(direction) < cutoff) continue;
             ranged(move, enemy, start, move.damageMultiplier());
         }
     }
@@ -179,21 +167,9 @@ public final class ZhaopoPeacockEntity extends NascentBossEntity {
         }
     }
 
-    @Override protected void placeWeakPoints(double tick) {
-        for (int i = 0; i < PLUME.count(); i++) {
-            BossPart part = getParts()[i + 1];
-            if (displaying() && i < marks().size() && PLUME.glowing(i, tick) && unique(i))
-                part.place(marks().get(i).end().add(0, PLUME.height() * .5, 0));
-            else part.hide();
-        }
-    }
-
-    @Override protected boolean breakWeakPoint(int index) {
-        if (!displaying() || index >= marks().size() || !unique(index)
-                || !PLUME.glowing(index, runningMoveTick())) return false;
+    @Override protected void onBodyHit(BeastMoveDefinition move, int tick) {
+        if (!move.animation().equals("fan") || tick < PLUME.recallAt() || !move.activeAt(tick)) return;
         playSound(SoundEvents.GLASS_BREAK, 2, .62F);
-        // 终止整轮会同时撤去其余弱点，不能靠连续命中延长倒地。
         collapse(PLUME.fallStun());
-        return true;
     }
 }

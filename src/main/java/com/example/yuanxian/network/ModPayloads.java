@@ -43,7 +43,8 @@ public final class ModPayloads {
     // 协议125按功法 ID 同步修士详情、心法栏位与本人熟练度。
     // 协议126为买卖界面增加店主信息、限购状态和货单刷新。
     // 伤害飘字单独发给出手者，公共命中表现包仍不携带伤害数值。
-    public static final String PROTOCOL_VERSION = "132";
+    // 协议133要求双方采用同一版场地构件目录和照魄孔雀的单部位实体布局。
+    public static final String PROTOCOL_VERSION = "133";
 
     private ModPayloads() {
     }

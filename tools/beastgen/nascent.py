@@ -117,7 +117,7 @@ def data_outputs():
             lock = m["lock"]
             if not 0 <= lock <= first <= last < m["ticks"]:
                 raise ValueError("招式时间轴有误：" + key)
-            # 系命索允许在整个起手期间被打断。羽雨和冲阵锁定后可用各自的场内解法打断。
+            # 系命索起手可打断。冲阵和收翎期间的本体受击由首领各自处理。
             moves.append(dict(
                 id=f"{entity}_{key}", animation=key, total_ticks=m["ticks"], windup_ticks=first,
                 turn_lock_tick=lock, active_ticks=m["active"], immune_ticks=[first, last],

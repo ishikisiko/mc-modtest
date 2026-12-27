@@ -87,8 +87,6 @@ final class HumanBossAttack {
                 }
             }
         }
-        if (art.kind()==Kind.SHOULDER_RUSH && (stepBlocked || !previousFeet.equals(owner.position())))
-            com.example.yuanxian.wilderness.arena.ArenaRuntime.impact(owner,owner.getBoundingBox().getCenter());
         footwork.tick(tick, opponent());
         switch (art.kind()) {
             case LINGERING_CUT -> {
@@ -268,8 +266,6 @@ final class HumanBossAttack {
             if (collision.getType() != HitResult.Type.MISS) {
                 blocked |= 1 << lane;
                 to = collision.getLocation();
-                if (art.kind()==Kind.STAR_SWORDS)
-                    com.example.yuanxian.wilderness.arena.ArenaRuntime.impact(owner,to);
             }
             Vec3 direction = to.subtract(from);
             float yaw = direction.horizontalDistanceSqr() > 1e-8
