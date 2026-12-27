@@ -23,6 +23,7 @@ ROLES = {
     "market": "市厅",
     "guide": "向导亭",
     "house": "民居",
+    "courtyard": "住户院宅",
     "stable": "马厩",
     "waystone": "传送亭",
     "gate": "门楼",

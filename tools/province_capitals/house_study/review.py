@@ -20,6 +20,7 @@ from .branches import design_branch
 from .briefs import household
 from .courts import court
 from .facades import exterior
+from .homesteads import courtyards
 from .interiors import ACCESS, furnish
 from .oasis import sun_court
 from .pavilions import EXTRAS
@@ -73,7 +74,7 @@ def inspect(h):
             raise ValueError(("陈设缺少支承", h.region, h.key, p, h.blocks[p]))
 
 
-def design(city, read, wares):
+def design(city, read, wares, resources):
     drawings = []
     writes = {}
     for b in plans(city, read):
@@ -88,6 +89,7 @@ def design(city, read, wares):
                 sun_court(h)
         drawings.append(h)
     drawings.append(design_branch(city, read, wares))
+    drawings.extend(courtyards(city, read, wares, resources))
     for h in drawings:
         inspect(h)
         for pos, state in h.changes():

@@ -223,7 +223,7 @@ NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代�
 
 [洞天住宅和七城街坊](../features/housing-integration.md)：归府符、共用虚空浮岛、石坪选房与回程、施工存档、城内留地和定居登记。
 
-[七州旧屋的外观和室内改造](../design/seven-city-houses-20261228.md)：按 0.246.0 原址重做 180 处旧屋与亭楼、七座千机阁围院的屋面、墙身和陈设。[逐栋看新旧两版](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/)或[放回街区看](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/town.html#donghuang/inn/after/near)。当前为设计稿。
+[七州旧屋的外观和室内改造](../design/seven-city-houses-20261228.md)：按 0.246.0 原址重做 180 处旧屋和亭楼、29 处住户院宅与七座千机阁围院的屋面、墙身和陈设。[逐栋看新旧两版](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/)或[放回街区看](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/town.html#donghuang/inn/after/near)。当前为设计稿。
 
 [洞天住宅与州城留地设计稿](../design/residences-20261227.md)：[六套住宅和浮岛](https://assets.ishiki333hhh.win/previews/residences-20261227/)、[七座州城与原宅地](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#lingyue/city)。在整城里切换新旧街坊、标出留地；[留地近景](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#beiyuan/ground)可切换七城查看铺面，街坊剖切可逐格查看建材。
 

@@ -1,7 +1,7 @@
 "use strict";
 
 const byId = id => document.getElementById(id);
-const groups = ["inn","house","apothecary","smith","market","warehouse","guide","qianji","stable","waystone","gate","tower"];
+const groups = ["inn","house","courtyard","apothecary","smith","market","warehouse","guide","qianji","stable","waystone","gate","tower"];
 const floors = ["floor","upstairs","third"];
 const rooms = ["inside","guest","loft"];
 let painter, region, city, house, edition, view, level, rows, revision = 0;
@@ -85,11 +85,14 @@ function updateHeader() {
   byId("origin").textContent = "原样 " + BOOK.version;
   byId("street").hidden = BOOK.towns===false;
   byId("street").href = "town.html#"+[region,house.id,edition,"near"].join("/");
+  const raised = house.id === "npc_courtyard_stone_terrace";
   for (const b of byId("views").children) {
     const value = b.dataset.value;
     b.hidden = Math.max(floors.indexOf(value),rooms.indexOf(value))>=house.levels ||
       (!painter && value==="front");
-    if (value==="guest") b.textContent=house.levels===3?"二层近景":"楼上近景";
+    if (value==="floor") b.textContent=raised?"起居厅":"一层";
+    if (value==="upstairs") b.textContent=raised?"高台卧房":"二层";
+    if (value==="guest") b.textContent=raised?"卧房近景":house.levels===3?"二层近景":"楼上近景";
     if (value==="inside") b.textContent=house.id==="qianji"?"院门近景":house.levels===3?"一层近景":"屋内";
     pressed(b,b.dataset.value===view);
   }

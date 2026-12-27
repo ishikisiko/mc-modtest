@@ -9,11 +9,26 @@ from tools.residence_study.models import Models
 from tools.wilderness_landmarks.preview import rotate
 
 from .briefs import household
-from .roofs import boundary, footprint
+from .homesteads import ROOMS
+from .roofs import boundary, footprint, rect
 from .sites import ROLES
 
 
 class HouseModels(Models):
+    def put(self, text, neighbours):
+        # 城内的栅栏已写明与柱、门相接的方向。裁出单栋后，不能只靠相邻同类栅栏重算。
+        block, _, fields = text.rstrip("]").partition("[")
+        if not block.endswith("_fence") or not fields:
+            return super().put(text, neighbours)
+        links = dict(v.split("=", 1) for v in fields.split(","))
+
+        def connection(side):
+            if side not in links:
+                return neighbours(side)
+            return block if links[side] == "true" else ""
+
+        return super().put(text, connection)
+
     def sign(self, block, state):
         if not block.endswith("_wall_sign"):
             return super().sign(block, state)
@@ -48,10 +63,16 @@ def interior(h, level=0):
     if h.key == "qianji":
         x, _ = h.front
         return [[x + 0.5, 1.62, 5.5], [x - 3.5, 1.1, 2.5]]
-    y = h.floors[level] if h.role == "qianji" else level * h.storey
+    y = h.floors[level] if hasattr(h, "floors") else level * h.storey
     if h.plan.get("roof"):
         floor = footprint(h, level)
         room = floor - boundary(floor)
+    elif h.role == "courtyard":
+        room = set()
+        for lo, _, box in ROOMS[h.family].values():
+            if lo == y:
+                floor = set(rect(*box))
+                room.update(floor - boundary(floor))
     else:
         room = {(x, z) for (x, k, z) in h.blocks if k == -1}
 
@@ -62,13 +83,25 @@ def interior(h, level=0):
             and all((u, k, v) not in b for k in (y, y + 1) for b in (h.blocks, h.original))
         )
 
+    # 从门边看卧房，床铺、新柜和过道能同时入镜。
+    if h.role == "courtyard" and level == 1:
+        a, b, x, z = {
+            "terrace": (31, 31, 26, 35),
+            "terracotta_longhouse": (12, 25, 8, 29),
+            "stone_terrace": (31, 29, 35, 34),
+        }[h.family]
+        if free(a, b):
+            return [[a + 0.5, y + 1.62, b + 0.5], [x + 0.5, y + 0.84, z + 0.5]]
     options = sorted(p for p in room if free(*p))
     objects = {(x, z) for x, k, z in h.furnishings if k == y and (x, z) in room}
     # 住户的主要陈设优先入镜。暖亭要看得到炉火，雪楼则各拍自己的值守用具。
     focus = set()
-    if h.role == "house":
-        samples = {h.ware(household(h).display, q) for q in range(4)}
+    if h.role in ("house", "courtyard"):
+        display = household(h).display if h.role == "house" else h.display
+        samples = {h.ware(display, q) for q in range(4)}
         focus = {(x, z) for x, z in objects if h.blocks.get((x, y + 1, z)) in samples}
+        if h.role == "courtyard" and not focus:
+            focus = {(x, z) for x, z in objects if (x, y + 1, z) in h.furnishings}
     elif h.role == "qianji":
         focus = {(x, z) for x, z in objects if (x, y + 1, z) in h.furnishings}
     elif h.role == "waystone":
@@ -101,6 +134,9 @@ def interior(h, level=0):
             px = round(a + (x - a) * i / 16)
             pz = round(b + (z - b) * i / 16)
             if (px, pz) == (x, z):
+                break
+            if h.role == "courtyard" and i < 10 and (px, y, pz) in h.blocks:
+                blocked = True
                 break
             if (px, y + 1, pz) in h.blocks or (px, y + 1, pz) in h.original or (px, pz) not in room:
                 blocked = True
@@ -142,6 +178,15 @@ def caption(h):
 
 
 def original_roof(h, names):
+    if h.role == "courtyard":
+        return {
+            "pine_gallery": "深板岩瓦",
+            "terracotta_longhouse": "深色橡木屋面",
+            "stone_terrace": "铜瓦和砂岩露台",
+            "bamboo": "旧式坡瓦和深板岩台阶",
+            "terrace": "深色橡木和深板岩台阶",
+            "stream": "旧式坡瓦和深板岩台阶",
+        }[h.family]
     kinds = Counter(h.original[p].partition("[")[0] for p in sorted(h.before_roof))
     stairs = [kind for kind, _ in kinds.most_common() if kind.endswith("_stairs")]
     materials = stairs or [kinds.most_common(1)[0][0]]

@@ -88,7 +88,7 @@ def build(bundle, out, regions, *, whole=True):
     views = {}
     for region in regions:
         source = Survey(resources, bindings[region])
-        drafts, writes = design(source.city, source.read, models.wares(region))
+        drafts, writes = design(source.city, source.read, models.wares(region), resources)
         edits = {
             pos: (source.read(*pos), state if state != "minecraft:air" else None)
             for pos, state in writes.items()
@@ -110,6 +110,7 @@ def build(bundle, out, regions, *, whole=True):
             "branchHalls": len(compound.rooms),
             "branchStoreys": sum(len(room["levels"]) for room in compound.rooms),
             "replacedBranchRoofCells": len(compound.before_roof),
+            "replacedCourtyardRoofCells": sum(len(h.before_roof) for h in drafts if h.role == "courtyard"),
             "furnishingCells": sum(len(h.furnishings) for h in drafts),
             "replacedRoofStairs": sum("_stairs[" in h.original[p] for h in drafts for p in h.before_roof),
         }
