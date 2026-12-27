@@ -28,9 +28,9 @@ class Models(Baker):
         super().__init__(resources)
         self.catalog = json.loads(resources.read("data/yuanxian/architecture/catalog.json"))
         families = self.catalog["families"]
-        self.banks = {"yuanxian:"+b["id"]: b for family in ("wayside", "quarters")
+        self.banks = {"yuanxian:"+b["id"]: b for family in ("wayside", "quarters", "lord_manors")
                       for b in families[family]["banks"]}
-        self.levels = {k: [p["light_level"] for p in b["profiles"]] for k, b in self.banks.items()}
+        self.levels = {k: [p.get("light_level", 0) for p in b["profiles"]] for k, b in self.banks.items()}
         assets = CLIENT.parents[1] / "assets"
         entry = json.loads((assets / "indexes/17.json").read_text())["objects"]["minecraft/lang/zh_cn.json"]
         locale = assets / "objects" / entry["hash"][:2] / entry["hash"]
@@ -134,7 +134,7 @@ class Models(Baker):
         if kind in self.banks:
             bank = self.banks[kind]
             slot = int(props.get("shape", 0))
-            title = bank["cuts"][slot] if "cuts" in bank else bank["profiles"][slot]["name"]
+            title = bank["cuts"][slot] if "cuts" in bank else bank["profiles"][slot].get("name", title)
         # 统计见于实际模型面的贴图，不将同一格的不同面重复计数。
         textures = {key[0].rsplit("/", 1)[-1] for _, _, key, _, _ in faces}
         soil = sorted(textures & GROUND) if kind.startswith("yuanxian:") else []
@@ -143,9 +143,7 @@ class Models(Baker):
         self.states.append([text, title, soil])
         return index
 
-    def scene(self, blocks, roof=(), trees=(), *, extra=()):
-        records = array("h")
-        counts = Counter()
+    def placements(self, blocks):
         indices = {}
         for (x, y, z), state in sorted(blocks.items()):
             def near(side):
@@ -155,12 +153,15 @@ class Models(Baker):
             kind = state.partition("[")[0]
             if state not in indices or kind.endswith(("_wall", "_fence")):
                 indices[state] = self.register(state, near)
-            m = indices[state]
+            yield x, y, z, indices[state]
+
+    def scene(self, blocks, roof=(), trees=()):
+        records = array("h")
+        counts = Counter()
+        for x, y, z, m in self.placements(blocks):
             counts[m] += 1
             flags = int((x, y, z) in roof) | 2*int((x, y, z) in trees)
             records.extend((x, y, z, m, flags))
-        for row in extra:
-            records.extend(row)
         return pack(records.tobytes()), counts
 
     def audit(self, counts):

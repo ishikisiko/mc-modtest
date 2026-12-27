@@ -7,16 +7,17 @@ from pathlib import Path
 import shutil
 
 from tools.wilderness_landmarks.preview import Resources
+from tools.province_capitals.web_review.export import texture
 
 from . import chitao, library_bridge, shanlang, water_courts, workshop_courts, yantai
 from . import beiyuan, donghai, donghuang, lingyue, moyu, nanjiang, ximo
 from .craft import DIRT, GRASS
+from .city import whole_town
 from .island import island
 from .models import Models, original
 from .parcels import proposals
 from .plots import read_plot
 from .review import CUBE, Review
-from .streetscape import surrounding_scene
 
 
 HERE = Path(__file__).resolve().parent
@@ -67,7 +68,7 @@ def drawing(models, review, name, ident, new, *, plot=None):
                 idea=new.idea, views=new.views, stops=stops, after=after, design=audit)
 
 
-def study(resources, version):
+def study(resources, version, out):
     models = Models(resources)
     review = Review(models)
     houses = []
@@ -87,6 +88,7 @@ def study(resources, version):
         raise ValueError("与选房目录不一致")
     terrain, _ = models.scene(island())
     towns = proposals(resources)
+    cities = {}
     for plan in towns:
         region = plan["id"]
         plot = read_plot(resources, plan)
@@ -94,12 +96,17 @@ def study(resources, version):
         plot.finish(draft)
         ward = drawing(models, review, plan["city"], region, draft, plot=plot)
         ward["before"], _ = models.scene(plot.original | plot.approach)
-        ward["surroundings"] = surrounding_scene(models, plot)
         ward["homes"] = sum("_bed[" in state and "part=foot" in state for state in draft.blocks.values())
         plan["roof"] = sorted({(x, z) for x, _, z in draft.roof})
         plan["ward"] = ward
+        cities[region] = whole_town(resources, plan, plot, draft, out)
         print(plan["name"], "民居", ward["homes"], "标注站位", len(ward["stops"]),
-              "预留", len(plot.reserved), flush=True)
+              "预留", len(plot.reserved), "整城切片", cities[region]["tiles"], flush=True)
+    for block, name in (("manor_town_forged_iron", "iron"), ("manor_town_chestnut_frame", "plank")):
+        texture("yuanxian:"+block, resources, resources.vanilla, 64).save(out/f"current-{name}.png")
+    catalog = dict(version=version, cities=cities)
+    (out / "cities.js").write_text("const CAPITALS = "+json.dumps(catalog, ensure_ascii=False)+";\n",
+                                   encoding="utf-8")
     return dict(version=version, houses=houses, island=terrain, towns=towns, **models.encode())
 
 
@@ -109,12 +116,15 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     version = check_pack(args.bundle)
-    data = study(Resources(args.bundle, None), version)
     args.out.mkdir(exist_ok=True, parents=True)
+    data = study(Resources(args.bundle, None), version, args.out)
     script = "const STUDY = " + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";\n"
     (args.out / "model.js").write_text(script, encoding="utf-8")
-    for name in ("index.html", "view.js", "layout.css"):
+    for name in ("index.html", "view.js", "layout.css", "city.html", "city.js", "city.css", "sun.js"):
         shutil.copyfile(HERE / name, args.out / name)
+    capitals = HERE.parent / "province_capitals"
+    shutil.copyfile(capitals / "web_review/viewer.js", args.out / "viewer.js")
+    shutil.copyfile(capitals / "gate_study/doors.js", args.out / "doors.js")
     for name in ("three.min.js", "OrbitControls.js"):
         shutil.copyfile(HERE.parent / "web" / name, args.out / name)
 

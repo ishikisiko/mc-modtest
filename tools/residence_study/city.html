@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>七座州城里的宅地改稿</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="city.css">
+</head>
+<body>
+  <header>
+    <div class="brand">洞天与州城</div>
+    <nav id="tabs" aria-label="图纸类别">
+      <a href="index.html#water_courts">住宅改稿</a>
+      <a href="index.html#island/water_courts">洞天浮岛</a>
+      <a aria-current="page" href="city.html">整座州城</a>
+      <a id="section">街坊剖切</a>
+      <a id="plan">宅地分区</a>
+    </nav>
+    <span id="edition"></span>
+  </header>
+  <main>
+    <div id="towns">
+      <nav id="regions" aria-label="选择州城"></nav>
+      <div id="compare" aria-label="切换宅地">
+        <button data-side="after">街坊新稿</button><button data-side="before">现版宅地</button>
+      </div>
+    </div>
+    <section id="viewport" aria-label="州城三维模型">
+      <canvas data-study tabindex="0"></canvas>
+      <img id="still" alt="">
+      <div id="caption"><h1></h1><span id="size"></span></div>
+      <div id="markers">
+        <button id="plot">原宅地范围</button>
+        <button id="reserve">玩家留地</button>
+        <button id="expand">全屏</button>
+      </div>
+      <canvas id="lines" aria-hidden="true"></canvas>
+      <button id="locate" hidden>原宅地</button>
+      <div id="status" role="status"></div>
+    </section>
+    <div id="shots">
+      <nav id="primary" aria-label="查看范围"></nav>
+      <nav id="sites" aria-label="城内地标"></nav>
+    </div>
+    <div id="guide">
+      <nav id="closeups" aria-label="街坊内的机位"></nav>
+      <span id="hint">拖动旋转，右键平移，滚轮缩放，WASD 移动。</span>
+      <div id="links"><a id="external" target="_blank" rel="noopener">三维漫游 ↗</a></div>
+    </div>
+    <p id="description"><span id="summary"></span> <span id="share"></span></p>
+  </main>
+  <script src="three.min.js"></script>
+  <script src="OrbitControls.js"></script>
+  <script src="cities.js"></script>
+  <script src="viewer.js"></script>
+  <script src="doors.js"></script>
+  <script src="sun.js"></script>
+  <script src="city.js"></script>
+</body>
+</html>

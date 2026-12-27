@@ -88,14 +88,14 @@ function resize(draw=true) {
   else drawScene();
 }
 
-function wholeCityOffset() {
+function wholeCityOffset(direction) {
   // 从八个角点求透视投影的上下界和左右界，给近处的城墙也留出边距。
   const bounds=model.userData.bounds;
   const size=bounds.getSize(new THREE.Vector3());
   const center=bounds.getCenter(new THREE.Vector3());
   const sideView=(size.z>size.x)===(camera.aspect>1);
   canvas.classList.toggle('side-view',sideView && camera.aspect>1);
-  const front=(sideView?new THREE.Vector3(1.14,1.38,.55):new THREE.Vector3(.6,1.18,1.14)).normalize();
+  const front=new THREE.Vector3(...(direction || (sideView?[1.14,1.38,.55]:[.6,1.18,1.14]))).normalize();
   const right=new THREE.Vector3().crossVectors(camera.up,front).normalize();
   const up=new THREE.Vector3().crossVectors(front,right);
   const points=[];
@@ -128,7 +128,7 @@ function viewpoint(city,site) {
       const slope=Math.tan(camera.fov*Math.PI/360)*1.15/camera.aspect;
       camera.fov=Math.min(110,Math.atan(slope)*360/Math.PI);
     }
-  }else offset=wholeCityOffset();
+  }else offset=wholeCityOffset(city.front);
   controls.maxDistance=Math.max(2800,offset.length()*1.4);
   camera.far=controls.maxDistance+Math.hypot(...city.size);
   camera.updateProjectionMatrix();

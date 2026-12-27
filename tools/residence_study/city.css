@@ -1,0 +1,84 @@
+:root { --sky: #cbd8d4 }
+body { padding: 0 clamp(18px, 2.6vw, 46px) 16px; max-width: 2220px }
+header { height: 63px }
+.brand { width: clamp(191px, 16vw, 258px) }
+#tabs a {
+  display: flex; align-items: center; color: var(--muted); font-size: 16px;
+  text-decoration: none; border-bottom: 3px solid transparent; padding: 3px 1px 0;
+}
+#tabs a[aria-current], #tabs a:hover { color: var(--green); font-weight: 600; border-color: var(--green) }
+main { display: block }
+#towns, #shots, #guide, #markers, #compare, nav { display: flex; align-items: center }
+#towns, #shots, #guide { justify-content: space-between; gap: 8px }
+#towns { padding: 10px 0 }
+#regions { gap: .45vw }
+#regions button { padding: 6px clamp(14px, 1.6vw, 32px); font-size: 16px }
+#compare, #markers { padding: 3px; font-size: 14px; border-radius: 6px; background: #e3eae3 }
+#compare button, #markers button { padding: 5px 14px }
+#viewport {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 7px;
+  height: clamp(446px, calc(100vh - 270px), 1260px); background: var(--sky);
+}
+#viewport:fullscreen { width: 100vw; height: 100vh; border-radius: 0 }
+#viewport canvas, #still { position: absolute; inset: 0; width: 100%; height: 100% }
+#viewport canvas[data-study] { cursor: grab; outline: none }
+#viewport canvas[data-study]:active { cursor: grabbing }
+#still { object-fit: contain; background: var(--sky) }
+#lines, #caption { pointer-events: none }
+#caption, #markers, #status, #locate {
+  position: absolute; background: #fffef7ed; box-shadow: 0 1px 6px #03232325;
+  border-radius: 5px;
+}
+#caption { left: 16px; top: 16px; padding: 9px 15px }
+h1 { font-size: 22px }
+#size { font-size: 13px; color: #3f5c51 }
+#markers { right: 16px; top: 16px }
+#markers button { padding: 5px 11px }
+#plot[aria-pressed=true] { background: #875924 }
+#status { padding: 6px 16px; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 14px }
+#status:empty { display: none }
+#locate {
+  font-size: 14px; padding: 4px 13px; background: #68421c; color: #fff;
+  transform: translate(-50%, -100%); font-weight: 600;
+}
+#locate:after {
+  content: ""; display: block; position: absolute; top: 100%; left: calc(50% - 6px);
+  border: 6px solid transparent; border-top-color: #68421c;
+}
+#locate:hover { background: #875924 }
+#shots, #guide { flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line) }
+#shots nav, #guide nav { gap: 4px; flex-wrap: wrap }
+#shots button, #guide button { font-size: 14px; padding: 5px clamp(9px, .9vw, 17px) }
+#hint { color: var(--muted); font-size: 13px }
+#description { padding-top: 9px; font-size: 14px; color: #3c5349 }
+#share { white-space: nowrap }
+#links { display: none }
+
+/* 对话中的嵌入页仍用同一个查看器，七座城及所有机位都可切换。 */
+html:has(body.embedded) { color-scheme: light dark }
+body.embedded { padding: 0; min-width: 0; background: transparent; font-size: 13px }
+.embedded header, .embedded #hint { display: none }
+.embedded #towns { padding: 0 0 8px }
+.embedded #regions { gap: 2px }
+.embedded #viewport { height: auto; aspect-ratio: 8 / 5 }
+.embedded #viewport:fullscreen { height: 100vh; aspect-ratio: auto }
+.embedded #regions button { padding: 6px 12px; font-size: 14px }
+.embedded #compare button, .embedded #markers button { padding: 4px 9px; font-size: 13px }
+.embedded #caption { top: 10px; left: 10px; padding: 5px 9px; display: flex; align-items: baseline; gap: 8px }
+.embedded h1 { font-size: 16px }
+.embedded #size { font-size: 11px }
+.embedded #markers { top: 10px; right: 10px }
+.embedded #shots, .embedded #guide { padding: 7px 0; gap: 4px }
+.embedded #shots nav { flex-basis: 100% }
+.embedded #shots button, .embedded #guide button { padding: 4px 10px; font-size: 13px }
+.embedded #description { padding: 8px 0 0; font-size: 13px; line-height: 1.65 }
+.embedded #links { display: flex; gap: 15px }
+.embedded #links a { color: var(--green); text-decoration: none; font-weight: 600 }
+.embedded #links a:hover { text-decoration: underline }
+@media (prefers-color-scheme:dark) {
+  .embedded { --ink: #ebf2ed; --green: #95d6be; --line: #42564e; --muted: #bac6bf }
+  .embedded #description { color: #c9d4cf }
+  .embedded #viewport, .embedded #compare { color: #233832 }
+  .embedded button[aria-pressed=true] { background: #276d60 }
+  .embedded button:hover { color: #233832; background: #cfdfd7 }
+}

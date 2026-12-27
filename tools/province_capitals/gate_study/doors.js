@@ -1,8 +1,8 @@
 'use strict';
 const doorMaterials={};
 
-async function prepareDoors(){
-  for(const id of ['study-iron','study-plank','current-iron','current-plank']){
+async function prepareDoors(ids=['study-iron','study-plank','current-iron','current-plank']){
+  for(const id of ids){
     const map=await new THREE.TextureLoader().loadAsync(id+'.png');
     map.magFilter=THREE.NearestFilter;
     doorMaterials[id]=new THREE.MeshLambertMaterial({map});

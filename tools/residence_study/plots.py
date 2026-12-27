@@ -11,7 +11,7 @@ from tools.buildgen.nbtread import read_gzipped_nbt, state_string
 from tools.province_capitals.blueprint_plan.road_surfaces import settings
 from tools.province_capitals.game.compile import canonical, identity, sha
 
-from .craft import DIRT, GRASS, rect
+from .craft import DIRT, GRASS
 from .parcels import cells, lane_cells
 
 
@@ -23,8 +23,8 @@ class Plot:
     reserved: set
     lane: set
     paving: str
-    city: dict
-    surroundings: dict
+    parcel: dict
+    binding: dict
 
     def finish(self, ward):
         for x, z in self.lane:
@@ -90,20 +90,12 @@ def read_plot(resources, plan):
         approach.update((x+i*abs(dz), z+i*abs(dx)) for i in (-1, 0, 1))
         x, z = x+dx, z+dz
 
-    # 地块外实取一圈街景。只截取地表及其可见侧面，避免给每个柱位都填满整座山。
-    # 南疆北侧三间坊屋的屋脊在界外约二十格。东侧则在竹坡处收图，避开下一院的檐角。
-    north, east = (24, 10) if plan["id"] == "nanjiang" else (13, 13)
-    area = set(rect(-13, -north, width+east-1, depth+12))
-    elevations = {(x, z): int(heights[z+top, x+left])-floor for x, z in area}
-    bottom = min(-2, min(elevations.values())-1)
+    # 单独查看街坊时只带上入口垫脚处。其余建筑及地形由整城导出器一次读全。
+    area = lot | approach
     blocks = {}
     for x, z in area:
-        h = elevations[x, z]
-        neighbours = ((x+1,z), (x-1,z), (x,z+1), (x,z-1))
-        low = min(h-1, *(elevations.get(p, bottom) for p in neighbours))
-        if (x, z) in lot or (x, z) in approach:
-            low = min(low, -2)
-        for y in range(low, h+1):
+        h = int(heights[z+top, x+left])-floor
+        for y in range(-2, h+1):
             material = "subsurface_block" if h-y <= ground["subsurface_depth"] else "fill_block"
             if y == h:
                 material = "top_block"
@@ -118,7 +110,7 @@ def read_plot(resources, plan):
         for block in tile["blocks"]:
             u, v, w = block["pos"]
             x, y, z = row["x"]+u-left, v-floor, row["z"]+w-top
-            if (x, z) not in area or y < bottom:
+            if (x, z) not in area or y < -2:
                 continue
             state = palette[block["state"]]
             if state == "minecraft:air":
@@ -130,7 +122,6 @@ def read_plot(resources, plan):
         raise ValueError(("原街口无法落脚", plan["id"], entry))
     original = {p: s for p, s in blocks.items() if (p[0], p[2]) in lot and p[1] >= -2}
     apron = {p: s for p, s in blocks.items() if (p[0], p[2]) in approach and -2 <= p[1] < ey}
-    surroundings = {p: s for p, s in blocks.items() if p not in original and p not in apron}
     paving = settings()["profiles"][plan["id"]]["main"]
     return Plot(original, apron, entry, cells(plan["reserve"]), lane_cells(plan["path"]) & lot,
-                paving, city, surroundings)
+                paving, plot, binding)
