@@ -25,5 +25,5 @@ public record HousingPlot(String id,String name,EstateBounds bounds,int floor,Bl
         for(var p:new BlockPos[]{steward,entry})if(p.getX()<0||p.getX()>=width||p.getZ()<0||p.getZ()>=depth||p.getY()<1||p.getY()>=height-2||bounds.overlaps(p.getX()+.5,p.getZ()+.5,.3))throw new IllegalArgumentException("户籍执事和路口须在公共街面");
         return new HousingPlot(id,name,bounds,floor,steward,entry);
     }
-    private static BlockPos point(JsonObject root,String key){var a=root.getAsJsonArray(key);if(a.size()!=3)throw new IllegalArgumentException("宅地坐标错误");return new BlockPos(a.get(0).getAsInt(),a.get(1).getAsInt(),a.get(2).getAsInt());}
+    private static BlockPos point(JsonObject root,String key){var a=root.getAsJsonArray(key);if(a.size()!=3)throw new IllegalArgumentException("街坊坐标错误");return new BlockPos(a.get(0).getAsInt(),a.get(1).getAsInt(),a.get(2).getAsInt());}
 }

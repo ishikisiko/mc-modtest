@@ -93,7 +93,7 @@ public final class DongtianTravel {
         for (var trip : List.copyOf(PENDING.values())) {
             var p = trip.player;
             try {
-                if (server.getPlayerList().getPlayer(p.getUUID()) != p || !TalismanTravel.usable(p)
+                if (server.getPlayerList().getPlayer(p.getUUID()) != p || p.hasDisconnected() || !TalismanTravel.usable(p)
                         || p.serverLevel() != trip.from || p.serverLevel().getGameTime() > trip.deadline
                         || (trip.entering() ? p.getItemInHand(trip.hand) != trip.stack
                             || !trip.stack.is(TalismanContent.DONGTIAN.get()) : !atLanding(p, trip.island))) {

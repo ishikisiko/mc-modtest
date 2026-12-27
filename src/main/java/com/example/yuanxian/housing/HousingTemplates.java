@@ -6,6 +6,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,7 +19,7 @@ public final class HousingTemplates {
     public record Column(int x,int z,int bottom,int top){}
     public record Cell(BlockPos pos,BlockState state){}
     public record Template(Info info,Map<BlockPos,BlockState> blocks,List<List<Cell>> units,List<Column> columns){}
-    private static final Map<String,Template> CACHE=new HashMap<>();
+    private static final Map<String,Template> CACHE=new ConcurrentHashMap<>();
     private static final class Holder {static final List<Info> ALL=readCatalog();}
     public static List<Info> all(){return Holder.ALL;}
     public static List<Info> players(){return all().stream().filter(i->i.role().equals("player")).toList();}
