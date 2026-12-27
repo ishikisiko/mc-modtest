@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.246.0
+
+- 加入洞天和归府符。每名玩家在共享虚空中各有一座浮岛。右键使用归府符，抵达后才消耗。空手右键石坪可以免费返回出发地。
+- 重做六套洞天住宅。玩家可以在石坪选房、调整朝向和位置，也能留空自建。草地、泥土、沙砾和池水使用原版方块，门窗、梁柱和屋瓦改用共用营造构件。
+- 七座州城的旧宅地改成街坊，新增 15 户民居和各地的公共设施。每城仍有 1,152 格连片留地，在户籍执事处可单独登记定居城。中州庄园保持原样。
+- 西漠新增枣红树皮的望泉枣。树苗可以种在沙子和红沙上，临水一侧能结枣，木料可以做门窗、楼梯、台阶和围栏。
+- 住宅界面和建造请求改用网络协议 134。
+
 ## 0.245.1
 
 - 修正斧、钺和锄在第一、第三人称及左右手中的刃口朝向。长枪的双手握点向枪尾移动，持枪和出招时使用相同的握位。

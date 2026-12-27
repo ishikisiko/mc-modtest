@@ -171,7 +171,7 @@ above and link the relevant contract. Update only affected documentation.
 
 四组遗迹传承：[游剑妖、照影妖、吞火蟾、守碑石灵与秘籍、器物、原生遗迹](../features/legacy-encounters.md)。
 
-御剑、符箓与渡劫：[耗灵飞行与青霄飞剑](../features/flying-sword-demo.md)、[制符资质、拓符阵及回城／闪回符](../features/talismans.md)、[正式金丹雷劫](../features/tribulation.md)。飞剑入口亦见 KB27，资质见 KB50，金丹突破见 KB30。
+御剑、符箓与渡劫：[耗灵飞行与青霄飞剑](../features/flying-sword-demo.md)、[制符资质、拓符阵、归府符、回城符与闪回符](../features/talismans.md)、[正式金丹雷劫](../features/tribulation.md)。飞剑入口亦见 KB27，资质见 KB50，金丹突破见 KB30。
 
 委托秘境：[六张地图的空间、作者输入与预览](../features/quest-realms-maps.md)、[五关战斗与一关纯解谜的完整玩法设计](../features/quest-realms-gameplay.md)、[保留的书院复玩方案与纯战斗候选](../features/quest-realms-candidates.md)、[山寨清剿与兽巢讨伐的完整关卡模型](../features/combat-quest-models.md)。两张纯战斗图从0.131.0起接入[江湖榜远征、地区境界、光照与有限刷怪](../features/combat-quest-runtime.md)，其余六图尚未接入。[0.131.0原生检查记录](../testing/2026-11-14-combat-quest-runtime.md)记录固定源与失败修复。既有主世界战斗遗迹见KB53。
 
@@ -221,11 +221,11 @@ above and link the relevant contract. Update only affected documentation.
 
 NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代理与独立上下文 Astra max 各规划三套；六套均已在正式城镇中使用。
 
-玩家可选房屋的[六套较大住宅设计](../../tools/complex_houses/README.md)：主代理和独立 Astra max 各三套，六套均可由宅地执事建造。[七城住宅与玩家宅田](../features/housing-integration.md)。
+[洞天住宅和七城街坊](../features/housing-integration.md)：归府符、共用虚空浮岛、石坪选房与回程、施工存档、城内留地和定居登记。
 
-[洞天住宅与州城留地设计稿](../design/residences-20261227.md)：[六套住宅和浮岛](https://assets.ishiki333hhh.win/previews/residences-20261227/)、[七座州城与原宅地](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#lingyue/city)。在整城里切换新旧街坊、标出留地；[留地近景](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#beiyuan/ground)可切换七城查看铺面，街坊剖切可逐格查看建材。尚未接入游戏。
+[洞天住宅与州城留地设计稿](../design/residences-20261227.md)：[六套住宅和浮岛](https://assets.ishiki333hhh.win/previews/residences-20261227/)、[七座州城与原宅地](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#lingyue/city)。在整城里切换新旧街坊、标出留地；[留地近景](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#beiyuan/ground)可切换七城查看铺面，街坊剖切可逐格查看建材。
 
-[泉驿城的望泉枣](../design/residences-20261227.md#泉驿城的望泉枣)：[沙地试种预览](https://assets.ishiki333hhh.win/previews/sand-tree-20261228/#bark/sand)可切换三种树皮，与原版金合欢同机位对照。生长和挂果规则仍是设计稿。
+[泉驿城的望泉枣](../design/residences-20261227.md#泉驿城的望泉枣)：[沙地试种预览](https://assets.ishiki333hhh.win/previews/sand-tree-20261228/#bark/rust)可切换三种树皮。游戏采用枣红皮，在沙子或红沙上生长，靠近露天水面的一侧挂果。
 
 州城兽潮：[试演、守军、战损与繁荣说明](../features/beast-tide.md)。
 
