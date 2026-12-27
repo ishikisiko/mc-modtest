@@ -61,6 +61,7 @@ class House:
         self.idea = idea
         self.views = []
         self.blocks = {}
+        self.assemblies = []
         self.roof = set()
         self.trees = set()
         self.stops = {}
@@ -75,6 +76,14 @@ class House:
 
     def join(self, x, y, z, material, form, turn=0):
         self.set(x, y, z, Piece(material, form, turn).state())
+
+    def finish_soil(self):
+        # 草坪上加了室内地板、实心台基或种下竹子时，底层使用泥土。
+        covers = {mc(name) for name in ("spruce_planks", "dark_oak_planks", "stone_bricks", "bricks",
+                                        "tuff_bricks", "deepslate_bricks", "bamboo", "composter", "barrel")}
+        for (x, y, z), state in self.blocks.items():
+            if state == GRASS and self.blocks.get((x, y+1, z), "").partition("[")[0] in covers:
+                self.blocks[x, y, z] = DIRT
 
     def frame(self, frame, *, cover=False):
         for p, piece in frame.pieces.items():
@@ -256,6 +265,7 @@ class House:
             self.cover(x, 5, z+1, 4, 2)
         else:
             site.place((x-2, 0, z), "gate", "stone")
+        self.assemblies.extend(site.assemblies)
         for p, block in site.blocks.items():
             self.set(*p, block.replace("open=false", "open=true"))
         for i in range(3, radius+1):

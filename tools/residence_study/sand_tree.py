@@ -16,10 +16,9 @@ from .parcels import proposals
 from .plots import read_plot
 from .review import Review
 from .sand_tree_art import BARK, SandTreeModels
+from .ximo import STABLE, WELL
 
 
-WELL = (39, 11)
-STABLE = (25, 53)
 SAND = (ximo.SAND, mc("red_sand"))
 RADIUS = 10
 WATER_HEIGHT = 4

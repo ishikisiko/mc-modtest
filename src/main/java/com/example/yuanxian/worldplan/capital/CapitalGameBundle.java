@@ -140,7 +140,7 @@ public final class CapitalGameBundle {
         var housing=new ArrayList<com.example.yuanxian.housing.HousingPlot>();
         if(root.has("player_housing"))for(var value:root.getAsJsonArray("player_housing"))
             housing.add(com.example.yuanxian.housing.HousingPlot.read(value.getAsJsonObject(),width,height,depth));
-        if(housing.size()>1)throw new IllegalArgumentException("每城只安排一块宅田");
+        if(housing.size()>1)throw new IllegalArgumentException("每城只安排一块街坊留地");
         housingPlots=List.copyOf(housing);
         var households=new ArrayList<Household>();
         if(root.has("npc_households"))for(var e:root.getAsJsonArray("npc_households")){
@@ -148,7 +148,7 @@ public final class CapitalGameBundle {
             if(!placeIds.contains(home)||!placeIds.contains(work))throw new IllegalArgumentException("院宅生活点不存在");
             households.add(new Household(home,work));
         }
-        if(households.size()>8||households.stream().map(Household::home).distinct().count()!=households.size())throw new IllegalArgumentException("院宅住户位置重复或过多");
+        if(households.size()>9||households.stream().map(Household::home).distinct().count()!=households.size())throw new IllegalArgumentException("院宅住户位置重复或过多");
         npcHouseholds=List.copyOf(households);
     }
 

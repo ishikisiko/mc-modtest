@@ -7,7 +7,7 @@ import base64
 import hashlib
 import json
 
-from tools.architecture_kit.catalogue import FACINGS, variant_state
+from tools.architecture_kit.catalogue import FACINGS
 from tools.lord_manors.surfaces import FACES, default_uv
 from tools.wilderness_landmarks.preview import Baker, CLIENT, DIRECTIONS, ORDER, atlas, pack
 
@@ -42,14 +42,8 @@ class Models(Baker):
 
     def wares(self, region):
         """从本城已收录的街市陈设中按用途取样，不固定分包的页号和形制编号。"""
-        items = {}
-        for bank in self.catalog["families"]["quarters"]["banks"]:
-            if bank["region"] != region:
-                continue
-            for index, profile in enumerate(bank["profiles"]):
-                state = variant_state(bank["id"], "south", index, len(bank["profiles"]))
-                items.setdefault(profile["name"], state)
-        return items
+        from .streets import wares
+        return wares(b for b in self.catalog["families"]["quarters"]["banks"] if b["region"] == region)
 
     def texture(self, asset, tint=None):
         if asset.endswith(("cherry_leaves", "azalea_leaves", "flowering_azalea_leaves")):

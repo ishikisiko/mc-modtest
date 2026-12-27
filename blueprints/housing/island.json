@@ -1,0 +1,9 @@
+{
+  "height": 96,
+  "spacing": 1024,
+  "per_row": 64,
+  "landing": [27, 1, 37, 9],
+  "arrival": [31, 0, 4],
+  "house_z": 14,
+  "blocks_per_tick": 8192
+}

@@ -1,4 +1,4 @@
-"""虚空中的起始浮岛样稿。中间 64×72 的平地给住宅和玩家手建使用。"""
+"""虚空中的起始浮岛。预览省去看不到的内部岩层，游戏为整座岛写入实心山体。"""
 
 from math import atan2, cos, floor, sin
 
@@ -36,7 +36,7 @@ def column(x, z):
     return bottom, height
 
 
-def island():
+def island(*, solid=False):
     terrain = {}
     rock = mc("stone")
     grey = mc("andesite")
@@ -49,7 +49,7 @@ def island():
         lower = max(lo, *(t[0] for t in neighbours))
         seam = floor(1.6*sin(x*.23) + 1.9*cos(z*.16))
         for y in range(lo, high):
-            if lower < y < upper:
+            if not solid and lower < y < upper:
                 continue
             stone = base if y < seam-12 else grey if -7 <= y-seam <= -5 else rock
             if y == high-1:

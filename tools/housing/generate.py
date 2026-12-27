@@ -18,18 +18,24 @@ def canonical(value):return (json.dumps(value,ensure_ascii=False,separators=(','
 
 def build_houses():
     from tools.house_choices.model import BUILDERS as npc
-    from tools.complex_houses.model import BUILDERS as player
+    from tools.residence_study.homes import PLANS, residence
     sys.path.insert(0,str(ROOT/'tools'))
     from buildgen.groups import get_group
     group=get_group('housing_residences')
     if group.layout_strategy!='authored_housing_templates':raise ValueError('住宅生成族配置错误')
     catalog=json.loads((ROOT/'blueprints/housing/catalog.json').read_text())
-    designs={s:astra_designs(s)for s in ('astra_player','astra_npc')}
+    designs=astra_designs('astra_npc')
     details={};houses=[]
     for info in catalog['houses']:
-        source=info['source'];i=info['index']
-        home=astra_house(designs[source][i],details)if source in designs else native_house((player if source=='native_player' else npc)[i])
+        if info['role'] == 'player':
+            home = residence(info)
+        elif info['source'] == 'astra_npc':
+            home = astra_house(designs[info['index']], details)
+        else:
+            home = native_house(npc[info['index']])
         houses.append({**info,**home,'group_id':group.group_id})
+    if {h['id'] for h in houses if h['role']=='player'} != set(PLANS):
+        raise ValueError('洞天选房目录与图纸不一致')
     # 内门预留区覆盖之前生成的局部形状时，未使用的形状不进入正式资源。
     used=sorted({b[1]for h in houses for b in h['blocks'].values() if isinstance(b,tuple)})
     shapes=list(details);remap={old:i for i,old in enumerate(used)}
@@ -89,6 +95,11 @@ def registration(classes):
     return ('\n'.join(lines)+'\n').encode()
 
 
+def terrain():
+    from tools.residence_study.homes import island_plan
+    return canonical(island_plan(json.loads((ROOT/'blueprints/housing/island.json').read_bytes())))
+
+
 def geometry(folder):
     houses, shapes = build_houses()
     folder.mkdir(parents=True, exist_ok=True)
@@ -98,6 +109,7 @@ def geometry(folder):
     # 施工和预览都要保留建造顺序。坐标是元组，显式保存为有序行而非 JSON 键。
     records = [{**home, 'blocks': [[*p, state] for p, state in home['blocks'].items()]} for home in houses]
     (folder / 'houses.json').write_bytes(canonical(records))
+    (folder / 'island.json').write_bytes(terrain())
 
 
 def read_geometry(folder):
@@ -144,6 +156,7 @@ def outputs(source=None, *, include_java=True):
         value=construction(h);raw=canonical(value);path=data/f'housing/houses/{h["id"]}.json';result[path]=raw
         catalog.append({k:value[k]for k in ('id','name','role','description','size','entry')}|{'resource':f'yuanxian:housing/houses/{h["id"]}.json','sha256':hashlib.sha256(raw).hexdigest()})
     put(data/'housing/catalog.json',{'format':1,'houses':catalog})
+    result[data/'housing/island.json'] = (source/'island.json').read_bytes() if source else terrain()
     from tools.housing.preview import images
     for key,png in images(houses,shapes).items():
         result[assets/f'textures/gui/housing/{key}.png']=png

@@ -5,6 +5,8 @@ import re
 
 from PIL import Image, ImageDraw
 
+from tools.architecture_kit.catalogue import from_state
+from tools.architecture_kit.materials import PALETTE
 from tools.housing.materialize import MATERIALS
 from tools.preview_structure import BLOCK_COLORS_PATH, load_block_colors, resolve_color
 
@@ -14,6 +16,11 @@ DETAIL = re.compile(r"yuanxian:housing_details_(\d+)\[variant=(\d+),facing=north
 
 
 def boxes(state, shapes):
+    piece = from_state(state)
+    if piece is not None:
+        for *bounds, role in piece.oriented:
+            yield bounds, tuple(bytes.fromhex(PALETTE[role][0][1:]))
+        return
     detail = DETAIL.fullmatch(state)
     if detail:
         group, index = map(int, detail.groups())
@@ -51,7 +58,7 @@ def image(home, shapes, colors):
         for (a, b, c, d, e, f), material in boxes(state, shapes):
             x0, y0, z0 = x + a / 16, y + b / 16, z + c / 16
             x1, y1, z1 = x + d / 16, y + e / 16, z + f / 16
-            color = resolve_color(material, colors)
+            color = material if isinstance(material, tuple) else resolve_color(material, colors)
             if color == (180, 80, 200):
                 color = (135, 130, 111)
             tone = .96 + ((x * 23 + y * 5 + z * 13) % 5) * .018

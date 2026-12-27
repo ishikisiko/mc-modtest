@@ -9,7 +9,7 @@ from . import beiyuan, donghuang_market, gate_fittings, lingyue_market, streetsc
 from lord_manors import town_materials
 from .terrain import base,load_inputs,market_field,place_cliff,DESIGN,SOURCE,ROOT,WORLD_RULES
 from .lots import populate
-from . import access, approaches, streets
+from . import access, approaches, streets, wards
 from .defences import draw
 from .checks import MARKET_CATALOG, fixture_checks
 from .landmarks import LIGHTS, SCULPTURES, emit as emit_landmarks, stamp_armillary, verify_placed
@@ -22,6 +22,10 @@ STREET_APPEARANCE = 'tools/npcgen/street.py'
 def identity(region, cfg, *, geometry_only=False):
     files=[SOURCE,MARKET_CATALOG,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
     files.extend(quarters.sources())
+    files.extend(ROOT / 'tools/residence_study' / (name+'.py') for name in
+                 ('craft','parcels','plots','reserves','streets','ward',region))
+    if region == 'ximo':
+        files.append(wards.TREE)
     files.extend((access.RULES, ROOT/'tools/worldplan/decoration.py'))
     files.append(ROOT/'tools/npcgen/street_roles.py')
     if not geometry_only:
@@ -71,6 +75,7 @@ def export(out,region,destination=None,*,geometry_only=False):
     if region=='beiyuan':beiyuan.dress(w,cfg,data,dst)
     verify_placed(w, region)
     approaches.connect(w)
+    wards.install(w, dst)
     fixture_checks(w)
     c['source']={'generator':str(Path(__file__).relative_to(ROOT)),'donor':c['source'],'inputs':inputs}
     c['renovation_inputs']=inputs;c['coverage']['life_places']=len(c['life']['places'])

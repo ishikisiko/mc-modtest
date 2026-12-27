@@ -9,35 +9,17 @@ import shutil
 from tools.wilderness_landmarks.preview import Resources
 from tools.province_capitals.web_review.export import texture
 
-from . import chitao, library_bridge, shanlang, water_courts, workshop_courts, yantai
-from . import beiyuan, donghai, donghuang, lingyue, moyu, nanjiang, ximo
-from .craft import DIRT, GRASS
+from .homes import PLANS
+from .streets import WARDS
 from .city import whole_town
 from .island import island
 from .models import Models, original
 from .parcels import proposals
 from .plots import read_plot
-from .review import CUBE, Review
+from .review import Review
 
 
 HERE = Path(__file__).resolve().parent
-PLANS = {
-    "water_courts": water_courts.build,
-    "library_bridge": library_bridge.build,
-    "workshop_courts": workshop_courts.build,
-    "shanlang": shanlang.build,
-    "chitao": chitao.build,
-    "yantai": yantai.build,
-}
-WARDS = {
-    "donghuang": donghuang.build,
-    "lingyue": lingyue.build,
-    "beiyuan": beiyuan.build,
-    "donghai": donghai.build,
-    "ximo": ximo.build,
-    "nanjiang": nanjiang.build,
-    "moyu": moyu.build,
-}
 
 
 def check_pack(folder):
@@ -52,12 +34,7 @@ def check_pack(folder):
 
 
 def drawing(models, review, name, ident, new, *, plot=None):
-    # 铺在整块台基和室内地板下面的是底土，避免草面被埋在房子里。
-    for (x, y, z), state in new.blocks.items():
-        if state == GRASS:
-            cover = new.blocks.get((x, y+1, z))
-            if cover and review.boxes(cover) == [CUBE]:
-                new.blocks[x, y, z] = DIRT
+    new.finish_soil()
     stops = review.check(new, plot=plot)
     blocks = new.blocks if plot is None else new.blocks | plot.approach
     after, counts = models.scene(blocks, new.roof, new.trees)

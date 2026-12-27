@@ -32,7 +32,10 @@ CENTRAL = ['blueprints/province_capitals/central/**', 'web/yunshan-city/src/**',
            'web/yunshan-city/package*.json', 'tools/province_capitals/central/**',
            'tools/province_capitals/blueprint_plan/central.py',
            'tools/province_capitals/schema.py', 'tools/province_capitals/vegetation.py']
-HOUSING = ['blueprints/housing/**', 'tools/house_choices/**', 'tools/complex_houses/**',
+RESIDENCES = ['tools/residence_study/craft.py', 'tools/wilderness_landmarks/geometry.py',
+              'tools/house_choices/model.py', 'tools/reference_courtyard/assembly_scene.py',
+              'tools/reference_courtyard/assemblies.json', 'tools/reference_courtyard/window_layout.py']
+HOUSING = ['blueprints/housing/**', 'tools/house_choices/**',
            'tools/reference_courtyard/**', *json.loads((ROOT / 'blueprints/housing/generator_inputs.json').read_text())]
 REGIONS = ('beiyuan', 'donghai', 'donghuang', 'lingyue', 'moyu', 'nanjiang', 'ximo', 'zhongzhou')
 REGIONAL = [region for region in REGIONS if region != 'zhongzhou']
@@ -107,7 +110,7 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
             JOBS[owner]['scipy'] = packages.version('scipy')
         except packages.PackageNotFoundError:
             JOBS[owner]['scipy'] = 'missing'
-    if owner in ('lord_manors', 'capital_facilities', 'capital_world') or owner.startswith('city_'):
+    if owner in ('lord_manors', 'capital_facilities', 'capital_world', 'housing_geometry') or owner.startswith('city_'):
         # native_trees.engine_versions 仅核对游戏和加载器的版本；模组发版不改变树形。
         properties = (ROOT / 'gradle.properties').read_text().splitlines()
         JOBS[owner]['engine'] = [s for s in properties if s.startswith(('minecraft_version=', 'neo_version='))]
@@ -154,13 +157,17 @@ job('generateTechniqueGrowth', 'technique_growth', 'tools/gen_technique_growth.p
     ['tools/technique_growth/sample.json', LANG], tracked=True)
 HOUSING_CODE = ['tools/housing/generate.py', 'tools/housing/materialize.py']
 job('yxHousingGeometry', 'housing_geometry', '-m tools.housing.generate --geometry build/generated/housing_geometry',
-    [*MODSET, *HOUSING], package=False, node=True)
+    [*MODSET, *HOUSING, *MANOR, *RESIDENCES, CAPITAL+'quarters/**', BLUEPRINT+'quarters/trees.json',
+     *['tools/residence_study/'+name+'.py' for name in (
+         'homes', 'island', 'water_courts', 'library_bridge', 'workshop_courts', 'shanlang', 'chitao', 'yantai')]],
+    package=False, node=True)
 job('yxHousingJava', 'housing_java', '-m tools.housing.generate --registration build/generated/housing_geometry/groups.json',
     HOUSING_CODE, package=False, upstream={'housing_geometry': ['groups.json']})
 job('generateHousingAssets', 'housing', '-m tools.housing.generate --resources build/generated/housing_geometry',
     [*HOUSING_CODE, *MODSET, *LANGUAGE, 'tools/housing/textures.json', 'tools/housing/preview.py',
-     'tools/reference_courtyard/materials.py', 'tools/block_relief.py', 'tools/preview_structure.py', 'tools/block_colors.json'],
-    tracked=True, upstream={'housing_geometry': ['houses.json', 'shapes.json']})
+     'tools/reference_courtyard/materials.py', 'tools/block_relief.py', 'tools/preview_structure.py', 'tools/block_colors.json',
+     'tools/architecture_kit/**', 'tools/lord_manors/geometry.py'],
+    tracked=True, upstream={'housing_geometry': ['houses.json', 'shapes.json', 'island.json']})
 job('generateBeastMaterials', 'beast_materials', '-m tools.beast_materials.generate',
     [*LANGUAGE, 'tools/beast_materials/catalogue.json', 'tools/beast_materials/generate.py'], tracked=True)
 job('generateKitchenAssets', 'kitchen', '-m tools.kitchen.generate',
@@ -337,7 +344,10 @@ job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
     [*CITY_CODE, *WORLD, *MODSET, *MANOR, 'tools/language_assets.py', 'blueprints/qianji/**', 'tools/qianji/**',
      'tools/tianheng/**', 'blueprints/tianheng/**', 'tools/foliage.py', FONT], package=False, node=True, exclude=DUNGEON_LOOT)
 DONGHUANG_HOUSES = BLUEPRINT + 'regional/v2/cities/donghuang.json'
-CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**', 'config/roads/prototype.json',
+WARD_CODE = ['tools/residence_study/'+name+'.py' for name in
+             ('parcels', 'plots', 'reserves', 'streets', 'ward', *REGIONAL)]
+CITY_TOOLS = [*CITY_CODE, *MODSET, *RESIDENCES, *WARD_CODE, DATA+'orchard/wangquan.json',
+              CAPITAL+'quarters/**', BLUEPRINT+'quarters/**', 'config/roads/prototype.json',
               'tools/tianheng/components.py', 'tools/tianheng/runtime.py', 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',
               'tools/road_port_sources.py', *READER,
               'tools/npcgen/__init__.py', 'tools/npcgen/street_roles.py', AUTHOR + 'streets.json',

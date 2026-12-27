@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HousingTest {
     @BeforeAll static void bootstrap(){
+        com.example.yuanxian.wilderness.landmark.LandmarkBlockTest.registerForTests();
         if(LoadingModList.get()==null)LoadingModList.of(List.of(),List.of(),List.of(),List.of(),Map.of());
         SharedConstants.tryDetectVersion();Bootstrap.bootStrap();var registry=(MappedRegistry<Block>)BuiltInRegistries.BLOCK;
         synchronized(registry){registry.unfreeze();try{
@@ -66,6 +67,11 @@ class HousingTest {
         assertEquals(12,HousingTemplates.all().size());assertEquals(6,HousingTemplates.players().size());
         for(var info:HousingTemplates.all()){
             var template=HousingTemplates.get(info.id());assertTrue(template.blocks().size()>5000,info.id());
+            if (info.role().equals("player")) {
+                assertTrue(template.blocks().values().stream().noneMatch(s -> s.getBlock() instanceof HousingDetailBlock));
+                assertTrue(template.blocks().values().stream().anyMatch(s -> BuiltInRegistries.BLOCK.getKey(s.getBlock())
+                        .getPath().startsWith("building_")));
+            }
             Set<BlockPos> positions=new HashSet<>();
             for(var unit:template.units())for(var cell:unit)assertTrue(positions.add(cell.pos()),info.id()+cell.pos());
             assertTrue(positions.containsAll(template.blocks().keySet()));

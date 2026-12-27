@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class LandmarkBlockTest {
-    @Test void everyCutRotatesWhileItsItemKeepsOnlyTheCut() throws Exception {
+public class LandmarkBlockTest {
+    public static void registerForTests() {
         if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
@@ -42,6 +42,7 @@ class LandmarkBlockTest {
                 for (int i = 0; i < groups.size(); i++) {
                     var bank = LandmarkContent.BANKS.get(i);
                     var id = ResourceLocation.fromNamespaceAndPath("yuanxian", bank.id());
+                    if (blocks.containsKey(id) && items.containsKey(id)) continue;
                     boolean wet = groups.get(i).getAsJsonObject().get("waterlogged").getAsBoolean();
                     var sounds = Collections.nCopies(bank.profiles().size(), SoundType.STONE);
                     var properties = BlockBehaviour.Properties.of().lightLevel(s -> bank.lights().get(ShapeGroup.shape(s)));
@@ -56,6 +57,13 @@ class LandmarkBlockTest {
                 items.freeze();
             }
         }
+    }
+
+    @Test void everyCutRotatesWhileItsItemKeepsOnlyTheCut() throws Exception {
+        registerForTests();
+        var blocks = BuiltInRegistries.BLOCK;
+        var items = BuiltInRegistries.ITEM;
+        var groups = LandmarkContent.catalog().getAsJsonArray("banks");
         for (int i = 0; i < groups.size(); i++) {
             var bank = LandmarkContent.BANKS.get(i);
             var row = groups.get(i).getAsJsonObject();

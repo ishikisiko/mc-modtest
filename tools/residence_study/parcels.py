@@ -75,16 +75,25 @@ def verify(width, depth, reserve, uses, path):
         raise ValueError("预留地没有接巷")
 
 
+def local_plan(region, plot):
+    name, idea, reserve, uses, lane = SKETCHES[region]
+    x, z, right, back = plot["bounds"]
+    width, depth = right-x, back-z
+    a, entrance_y, b = plot["entry"]
+    path = [(a-x, b-z), *lane]
+    verify(width, depth, reserve, uses, path)
+    return dict(id=region, name=name, idea=idea, size=[width, depth], origin=[x,z],
+                step=entrance_y-plot["floor_y"], reserve=reserve, uses=uses, path=path)
+
+
 def proposals(resources):
     towns = []
-    for region, (name, idea, reserve, uses, lane) in SKETCHES.items():
+    for region in SKETCHES:
         city = json.loads(resources.read(f"data/yuanxian/capitals/v4/capital_{region}/city.json"))
         plot, = city["player_housing"]
+        plan = local_plan(region, plot)
         x, z, right, back = plot["bounds"]
-        width, depth = right-x, back-z
-        a, entrance_y, b = plot["entry"]
-        path = [(a-x, b-z), *lane]
-        verify(width, depth, reserve, uses, path)
+        width, depth = plan["size"]
         outlines = []
         for item in city["buildings"]:
             i, _, j = item["bounds"]["min"]
@@ -96,8 +105,5 @@ def proposals(resources):
             pts = [(i-x, j-z) for i, _, j in item["points"]]
             if any(-19 <= u <= width+19 and -19 <= v <= depth+19 for u, v in pts):
                 roads.append([item.get("width", 2), pts])
-        towns.append(dict(id=region, name=name, city=city["display_name"], idea=idea,
-                          size=[width, depth], origin=[x,z],
-                          step=entrance_y-plot["floor_y"],
-                          reserve=reserve, uses=uses, path=path, buildings=outlines, roads=roads))
+        towns.append(dict(plan, city=city["display_name"], buildings=outlines, roads=roads))
     return towns

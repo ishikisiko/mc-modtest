@@ -8,6 +8,8 @@ from .ward import Ward
 WALL = mc("smooth_sandstone")
 STONE = mc("cut_sandstone")
 SAND = mc("sand")
+WELL = (39, 11)
+STABLE = (25, 53)
 
 
 def shade(h, x, y, z, span, depth, cloth):
@@ -70,7 +72,18 @@ def terraces(h):
                     "屋顶茶席": (8, 6, 9), "晒毡台": (20, 6, 13)})
 
 
-def well(h):
+def date_tree(h, root, form, side=None):
+    x, z = root
+    for dx, y, dz, index in form["cells"]:
+        h.set(x+dx, y, z+dz, form["palette"][index])
+        h.trees.add((x+dx, y, z+dz))
+    if side:
+        for dx, y, dz in form["fruit"][side]:
+            h.set(x+dx, y, z+dz, "yuanxian:wangquan_cluster[age=2]")
+            h.trees.add((x+dx, y, z+dz))
+
+
+def well(h, dates):
     h.pave((36, 2, 68, 21), STONE)
     h.pave((44, 5, 62, 18), WALL)
     h.pave((48, 19, 54, 24), WALL)
@@ -91,13 +104,17 @@ def well(h):
     shade(h, 61, 0, 11, 4, 6, "canvas")
     for z in (8, 11, 14):
         h.tea(61, 0, z, 1)
-    h.pave((37, 4, 42, 18), GRASS)
-    h.garden([(40, 7, "ximo_2"), (39, 15, "ximo_1")],
-             [(38, 5), (39, 6), (41, 16), (42, 17)])
+    if dates:
+        h.pave((37, 4, 42, 18), SAND)
+        date_tree(h, WELL, dates[0], "east")
+    else:
+        h.pave((37, 4, 42, 18), GRASS)
+        h.garden([(40, 7, "ximo_2"), (39, 15, "ximo_1")],
+                 [(38, 5), (39, 6), (41, 16), (42, 17)])
     h.stops.update({"汲水口": (53, 0, 13), "井旁凉棚": (59, 0, 12)})
 
 
-def stable(h):
+def stable(h, dates):
     h.pave((3, 28, 29, 58), STONE)
     h.pave((4, 30, 24, 56), SAND)
     h.porch(10, 0, 43, 13, 6, turn=1, height=6)
@@ -121,20 +138,24 @@ def stable(h):
     h.barrels(22, 0, 33, 5, height=2)
     for a, b in rect(22, 35, 26, 36):
         h.join(a, 0, b, "felt", "blanket")
-    h.pave((21, 49, 29, 57), GRASS)
-    h.tree(25, 53, "ximo_4")
+    if dates:
+        h.pave((21, 49, 29, 57), SAND)
+        date_tree(h, STABLE, dates[1])
+    else:
+        h.pave((21, 49, 29, 57), GRASS)
+        h.tree(25, 53, "ximo_4")
     h.stops.update({"驼棚": (12, 0, 44), "备鞍处": (27, 0, 35), "留地旁": (35, 0, 44)})
 
 
-def build(plan, wares):
+def build(plan, wares, *, dates=None):
     h = Ward(plan, Style("rain_tile", "cedar", footing=STONE),
              "沿西泉密巷进来，驼棚和货包棚之间留了卸货道。向北转到汲水院，横巷另一头的两户人家共用一条上屋顶的石梯。",
              surface=SAND)
     h.pave((29, 9, 35, 60), STONE)
     h.pave((4, 22, 65, 25), STONE)
     terraces(h)
-    well(h)
-    stable(h)
+    well(h, dates)
+    stable(h, dates)
     for x in (57, 58, 59):
         h.set(x, 0, 16, wares["酒坛"])
     h.set(28, 0, 35, wares["陶 · 陈列"])
