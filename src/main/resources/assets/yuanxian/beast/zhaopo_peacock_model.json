@@ -51,14 +51,14 @@
     {
       "name": "wing_l",
       "parent": "body",
-      "pivot": [-18.88, -6.72, -5.44],
+      "pivot": [-15.9536, -6.97, -5.44],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "span_l",
       "parent": "body",
-      "pivot": [-17.216, -8.848, -7.6],
+      "pivot": [-14.7541, -8.848, -7.6],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
@@ -80,14 +80,14 @@
     {
       "name": "wing_r",
       "parent": "body",
-      "pivot": [18.88, -6.72, -5.44],
+      "pivot": [15.9536, -6.97, -5.44],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "span_r",
       "parent": "body",
-      "pivot": [17.216, -8.848, -7.6],
+      "pivot": [14.7541, -8.848, -7.6],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },

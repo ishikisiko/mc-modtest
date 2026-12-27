@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.244.2
+
+- 照魄孔雀的胸腹更窄，腹线向尾部抬起。额头和白颊向喙根收拢，喙尖略向下弯。冠羽、尾屏和战斗判定保持原样。
+
 ## 0.244.1
 
 - 韩伏山的铁山靠会穿过拳场木桩，陆停舟的飞剑会穿过剑坞桅杆。木桩和桅杆保留原貌，交手时不会折断。
