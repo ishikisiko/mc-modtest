@@ -1,5 +1,8 @@
 package com.example.yuanxian.npc;
 
+import com.example.yuanxian.housing.CityResidency;
+import com.example.yuanxian.tide.BeastTideRuntime;
+
 import com.example.yuanxian.entity.npc.NpcCombatRuntime;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.portrait.PortraitAssign;
@@ -77,7 +80,10 @@ public final class NpcDialogue {
             send(p, npc, tournament.get().lines(), tournament.get().options());
             return;
         }
-        if(com.example.yuanxian.housing.HousingRuntime.open(p,npc))return;
+        if (CityResidency.registrar(npc).isPresent()) {
+            send(p, npc, List.of(), NpcDialogueOptions.home());
+            return;
+        }
         var estate = com.example.yuanxian.estate.EstateRuntime.interact(p,npc,"estate_home");
         if (estate.isPresent()) { send(p,npc,estate.get().lines(),estate.get().options()); return; }
         var sim = npc.isLedgerAvatar() ? WorldSimRuntime.sim().orElse(null) : null;
@@ -129,6 +135,14 @@ public final class NpcDialogue {
         if (consumed == null) {
             if (npc.getUUID().equals(old.identity().entity()))
                 send(p, npc, List.of("眼下情形有些变化，道友想问什么？"), NpcDialogueOptions.home());
+            return;
+        }
+        if (option.equals("settle_here")) {
+            CityResidency.registrar(npc).ifPresent(site -> {
+                BeastTideRuntime.settle(p, site.city().cityId());
+                send(p, npc, List.of("已为你登记在" + site.city().bundle().displayName + "定居。"),
+                        List.of(new Option("close", "告辞")));
+            });
             return;
         }
         if (option.equals(SectTournamentRuntime.SIGN_UP) || option.equals(SectTournamentRuntime.NEXT_BOUT)) {
@@ -232,7 +246,13 @@ public final class NpcDialogue {
     }
 
     private static void send(ServerPlayer p, NpcEntity npc, List<String> lines, List<Option> options) {
-        if (options.equals(NpcDialogueOptions.home())) {
+        var registrar = CityResidency.registrar(npc);
+        if (registrar.isPresent() && options.equals(NpcDialogueOptions.home())) {
+            var site = registrar.get();
+            lines = List.of("你可以在" + site.city().bundle().displayName + "登记定居。兽潮来袭时，这里就是你的定居城。",
+                    "街坊留地在 " + site.origin().toShortString() + "，可自由使用。用归府符回洞天，在石坪上选住宅。");
+            options = List.of(new Option("settle_here", "在本城定居"), new Option("close", "告辞"));
+        } else if (options.equals(NpcDialogueOptions.home())) {
             var estate = com.example.yuanxian.estate.EstateRuntime.interact(p,npc,"estate_home");
             if (estate.isPresent()) { lines=estate.get().lines(); options=estate.get().options(); }
         }
@@ -253,7 +273,8 @@ public final class NpcDialogue {
                 : PortraitAssign.of(person, sim.day(), WorldSimRuntime.daysPerYear());
         String name = person == null ? npc.hasCustomName() ? npc.getCustomName().getString() : "无名散修" : person.name();
         String role = person == null || person.sectId() < 0 ? "散修" : person.sectName() + " · " + NpcDialogueText.of(WorldSimText.rank(person.rank()));
-        if (com.example.yuanxian.estate.EstateRuntime.steward(npc).isPresent()) role="庄园管家";
+        if (registrar.isPresent()) role = registrar.get().city().bundle().displayName;
+        else if (com.example.yuanxian.estate.EstateRuntime.steward(npc).isPresent()) role="庄园管家";
         if (sim != null) {
             var life = sim.life(npc.ledgerPersonId());
             if (life.isPresent()) role = NpcProfessionText.role(life.get().role()) + " · " + role;

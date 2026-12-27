@@ -102,6 +102,7 @@ SEALS = {
     'ward': ('jade', ('..####..', '.######.', '.##..##.', '.#.++.#.', '.#....#.', '..#..#..', '...##...', '...++...')),
     'home': ('earth', ('...##...', '..####..', '.##..##.', '########', '..#..#..', '..#++#..', '.##++##.', '########')),
     'recall': ('plum', ('..####..', '.##..##.', '.#....#.', '....###.', '...###..', '.#.##...', '#####...', '.###....')),
+    'dongtian': ('jade', ('...##...', '..####..', '.######.', '..#++#..', '########', '.######.', '..##+#..', '...##...')),
     'mine': ('earth', ('..###..+', '...####.', '....+##.', '...++.##', '..++...#', '.++....#', '++......', '+.......')),
     'blade': ('slate', ('......##', '.....###', '....##+.', '...##+..', '.###....', '..###...', '.##..#..', '##......')),
     'flame': ('ember', ('....#...', '...##...', '.#.###..', '.#####..', '###++##.', '.##+###.', '..####..', '...##...')),
@@ -210,7 +211,7 @@ def outputs():
     for language in ('zh_cn','en_us'):
         langpath=ASSETS/f'lang/{language}.json'; lang=json.loads((ROOT/langpath).read_text())
         for name, label in rule['names'].items():
-            if name == 'talisman_mine' and language != 'zh_cn':
+            if name in ('talisman_mine', 'talisman_dongtian') and language != 'zh_cn':
                 continue
             lang[('block' if name=='talisman_desk' else 'item')+'.yuanxian.'+name]=label
         lang.update({f'item.yuanxian.{item}': name for item,name in variant_names.items()})

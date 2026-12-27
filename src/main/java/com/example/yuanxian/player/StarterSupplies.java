@@ -77,6 +77,7 @@ public final class StarterSupplies {
         player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.CULTIVATION_HANDBOOK.get()));
         gear.forEach(player.getInventory()::placeItemBackInInventory);
         player.getInventory().placeItemBackInInventory(new ItemStack(Items.COOKED_BEEF, COOKED_BEEF_COUNT.get()));
+        player.getInventory().placeItemBackInInventory(new ItemStack(TalismanContent.DONGTIAN.get()));
         int torches = TORCH_COUNT.get();
         if (torches > 0) player.getInventory().placeItemBackInInventory(new ItemStack(Items.TORCH, torches));
     }

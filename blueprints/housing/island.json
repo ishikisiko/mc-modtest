@@ -5,5 +5,7 @@
   "landing": [27, 1, 37, 9],
   "arrival": [31, 0, 4],
   "house_z": 14,
+  "load_timeout_ticks": 1200,
+  "rescue_y": -32,
   "blocks_per_tick": 8192
 }

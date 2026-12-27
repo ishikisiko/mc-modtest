@@ -1,27 +1,24 @@
 package com.example.yuanxian.housing;
 
 import com.example.yuanxian.courtyard.*;
+import com.example.yuanxian.talisman.TravelPoint;
 import java.util.*;
-import net.minecraft.SharedConstants;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.neoforged.fml.loading.LoadingModList;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HousingTest {
     @BeforeAll static void bootstrap(){
         com.example.yuanxian.wilderness.landmark.LandmarkBlockTest.registerForTests();
-        if(LoadingModList.get()==null)LoadingModList.of(List.of(),List.of(),List.of(),List.of(),Map.of());
-        SharedConstants.tryDetectVersion();Bootstrap.bootStrap();var registry=(MappedRegistry<Block>)BuiltInRegistries.BLOCK;
+        var registry=(MappedRegistry<Block>)BuiltInRegistries.BLOCK;
         synchronized(registry){registry.unfreeze();try{
             for(var f:CourtyardCatalog.all()){
                 var id=ResourceLocation.fromNamespaceAndPath("yuanxian",f.id());
@@ -78,15 +75,44 @@ class HousingTest {
             assertTrue(template.blocks().values().stream().anyMatch(state->state.getBlock() instanceof net.minecraft.world.level.block.BedBlock),info.id());
         }
     }
-    @Test void allPlayerHousesFitBothParcelOrientationsAtFourRotations(){
-        for(var h:HousingTemplates.players())for(int turn=0;turn<4;turn++){
-            assertTrue(HousingRuntime.fits(h,turn,0,0,64,72),h.id());assertTrue(HousingRuntime.fits(h,turn,0,0,72,64),h.id());
-            assertFalse(HousingRuntime.fits(h,turn,72,0,64,72));assertFalse(HousingRuntime.fits(h,turn,-1,0,64,72));
-            assertFalse(HousingRuntime.fits(h,turn,Integer.MAX_VALUE,0,64,72));
-            assertFalse(HousingRuntime.fits(h,turn,0,Integer.MAX_VALUE,64,72));
+    @Test void allSixHousesFitAtFourRotationsWithoutOverwritingTheLanding() {
+        var plan = IslandPlan.get();
+        assertEquals(new BlockPos(0, 96, 0), plan.origin(0));
+        assertEquals(new BlockPos(1024, 96, 0), plan.origin(1));
+        assertEquals(new BlockPos(0, 96, 1024), plan.origin(plan.perRow()));
+        assertTrue(plan.landing().contains(plan.arrival().getX(), plan.arrival().getZ()));
+        for (var h : HousingTemplates.players()) for (int turn = 0; turn < 4; turn++) {
+            int w = turn % 2 == 0 ? h.width() : h.depth();
+            int d = turn % 2 == 0 ? h.depth() : h.width();
+            assertTrue(plan.fits(h, turn, (plan.width() - w) / 2, plan.houseZ()), h.id());
+            assertTrue(plan.fits(h, turn, plan.width() - w, plan.depth() - d), h.id());
+            assertFalse(plan.fits(h, turn, 0, plan.landing().maxZ() - 1));
+            assertFalse(plan.fits(h, turn, -1, plan.houseZ()));
+            assertFalse(plan.fits(h, turn, Integer.MAX_VALUE, plan.houseZ()));
+            assertFalse(plan.fits(h, turn, 0, Integer.MAX_VALUE));
         }
-        assertFalse(HousingRuntime.fits(HousingTemplates.players().getFirst(),4,0,0,64,72));
+        assertFalse(plan.fits(HousingTemplates.players().getFirst(), 4, 0, 14));
     }
+
+    @Test void theIslandHasNoHollowRockOrUnexpectedObstructionsOnTheBuildingPlane() {
+        var plan = IslandPlan.get();
+        var columns = new HashMap<Long, Integer>();
+        int floor = 0;
+        for (var run : plan.runs()) {
+            long column = BlockPos.asLong(run.x(), 0, run.z());
+            var last = columns.put(column, run.to());
+            if (last != null && run.from() < 0) assertEquals(last, run.from());
+            if (run.x() >= 0 && run.x() < plan.width() && run.z() >= plan.landing().maxZ() && run.z() < plan.depth()) {
+                assertTrue(run.to() <= 0);
+                if (run.to() == 0) {
+                    assertTrue(run.state().is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK));
+                    floor++;
+                }
+            }
+        }
+        assertEquals(plan.width() * (plan.depth() - plan.landing().maxZ()), floor);
+    }
+
     @Test void coordinateRotationPreservesEachWholeTemplateAndFourTurns(){
         for(var info:HousingTemplates.all()){
             var positions=HousingTemplates.get(info.id()).blocks().keySet();
@@ -98,15 +124,40 @@ class HousingTest {
             }
         }
     }
-    @Test void unfinishedTitlePersistsOwnerTemplateAndCursorTogether(){
-        var data=new HousingSavedData();var owner=UUID.randomUUID();var t=new HousingSavedData.Title(owner,"测试玩家");
-        t.house="shanlang";t.turn=3;t.offsetX=6;t.offsetZ=11;t.cursor=704;t.status="building";data.titles.put("capital_lingyue/plot",t);
-        long edited=new BlockPos(12,30,45).asLong();data.edits.put("capital_lingyue/plot",new HashSet<>(Set.of(edited)));
-        var raw=data.save(new CompoundTag(),null);var result=HousingSavedData.load(raw,null).titles.get("capital_lingyue/plot");
-        assertEquals(owner,result.owner);assertEquals("shanlang",result.house);assertEquals(704,result.cursor);assertEquals(3,result.turn);
-        assertEquals(6,result.offsetX);assertEquals(11,result.offsetZ);assertEquals("building",result.status);
-        assertTrue(HousingSavedData.load(raw,null).edits.get("capital_lingyue/plot").contains(edited));
+    @Test void islandsKeepSeparateReturnPointsAndPaidConstructionAcrossRestart() {
+        var data = new HousingSavedData();
+        var owner = UUID.randomUUID();
+        var friend = UUID.randomUUID();
+        var island = data.reserve(owner);
+        assertSame(island, data.reserve(owner));
+        island.terrainCursor = IslandPlan.get().runs().size();
+        island.outside = new TravelPoint(ResourceLocation.parse("minecraft:overworld"), -12.25, 74.5, 31.7, 55, 23);
+        island.build = new HousingSavedData.Build("shanlang", 3, 6, 11);
+        island.build.cursor = 704;
+        long edited = new BlockPos(12, 95, 45).asLong();
+        island.edits.add(edited);
+        data.reserve(friend).terrainCursor = 235;
+        assertThrows(IllegalStateException.class, () -> data.skipOccupied(owner));
+        var raw = data.save(new CompoundTag(), null);
+        var loaded = HousingSavedData.load(raw, null);
+        var result = loaded.reserve(owner);
+        assertEquals(island.origin(), result.origin());
+        assertEquals(island.outside, result.outside);
+        assertEquals("shanlang", result.build.house);
+        assertEquals(704, result.build.cursor);
+        assertEquals(3, result.build.turn);
+        assertEquals(6, result.build.offsetX);
+        assertEquals(11, result.build.offsetZ);
+        assertEquals("building", result.build.status);
+        assertTrue(result.edits.contains(edited));
+        assertNull(loaded.reserve(friend).outside);
+        assertEquals(235, loaded.reserve(friend).terrainCursor);
+        assertNotEquals(result.origin(), loaded.reserve(friend).origin());
+        assertEquals(2, loaded.reserve(UUID.randomUUID()).index);
+        raw.getList("islands", 10).getCompound(1).putInt("index", result.index);
+        assertThrows(IllegalArgumentException.class, () -> HousingSavedData.load(raw, null));
     }
+
     @Test void innerDoorOpenShapeKeepsTwoAndThreeBlockPassagesClear(){
         var family=CourtyardCatalog.get("courtyard_double_door");
         for(int vi=1;vi<3;vi++){

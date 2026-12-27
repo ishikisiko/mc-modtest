@@ -2,7 +2,7 @@ package com.example.yuanxian.tide;
 
 import com.example.yuanxian.estate.EstateRuntime;
 import com.example.yuanxian.citygate.WinchEntity;
-import com.example.yuanxian.housing.HousingRuntime;
+import com.example.yuanxian.housing.CityResidency;
 import com.example.yuanxian.worldplan.capital.CapitalCity;
 import com.example.yuanxian.worldplan.runtime.CapitalGamePlacement;
 import java.util.ArrayList;
@@ -129,7 +129,7 @@ final class TideFront {
     private static boolean protectedLand(ServerLevel level, BlockPos pos) {
         for (var estate : EstateRuntime.sites(level))
             if (estate.bounds().overlaps(pos.getX() + .5, pos.getZ() + .5, .5)) return true;
-        for (var site : HousingRuntime.sites(level)) {
+        for (var site : CityResidency.sites(level)) {
             BlockPos origin = site.origin();
             int x = pos.getX() - origin.getX(), z = pos.getZ() - origin.getZ();
             if (x >= 0 && z >= 0 && x < site.plot().width() && z < site.plot().depth()) return true;

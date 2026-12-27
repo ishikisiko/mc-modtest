@@ -38,6 +38,8 @@ public final class TalismanContent {
     // 开局物资单独注册，不进入制符案与拓符阵的符式列表。
     public static final Supplier<CavernTalismanItem> MINE = ITEMS.registerItem("talisman_mine",
             p -> new CavernTalismanItem(p.stacksTo(1)));
+    public static final Supplier<DongtianTalismanItem> DONGTIAN = ITEMS.registerItem("talisman_dongtian",
+            DongtianTalismanItem::new);
     public record Variant(TalismanForm form, int realm) {
         public String itemId() {
             String base = "talisman_" + form.id();
@@ -114,6 +116,7 @@ public final class TalismanContent {
         output.accept(DESK_ITEM.get()); output.accept(PAPER.get()); output.accept(INK.get());
         FORMULAS.forEach(form -> output.accept(form.get()));
         output.accept(MINE.get());
+        output.accept(DONGTIAN.get());
         com.example.yuanxian.talisman.array.TalismanArrayContent.creative(output);
     }
 }

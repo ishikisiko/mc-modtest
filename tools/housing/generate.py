@@ -64,6 +64,14 @@ def construction(home):
         if p not in owners:units.append([list(p)])
     units.extend(a['parts'] for a in home['assemblies'])
     units.extend(beds)
+    if home['role'] == 'player':
+        # 先合拢池壁、承重层和整件门，再放含水柱脚，最后写水源和跌水。
+        def fluid_stage(unit):
+            states = [blocks[tuple(p)] for p in unit]
+            if any(state.split('[', 1)[0] == 'minecraft:water' for state in states):
+                return 2
+            return int(any('waterlogged=true' in state for state in states))
+        units.sort(key=fluid_stage)
     palette=sorted(set(blocks.values()));indices={s:i for i,s in enumerate(palette)}
     columns={}
     for x,y,z in blocks:columns[x,z]=max(columns.get((x,z),0),y+1)

@@ -44,7 +44,8 @@ public final class ModPayloads {
     // 协议126为买卖界面增加店主信息、限购状态和货单刷新。
     // 伤害飘字单独发给出手者，公共命中表现包仍不携带伤害数值。
     // 协议133要求双方采用同一版场地构件目录和照魄孔雀的单部位实体布局。
-    public static final String PROTOCOL_VERSION = "133";
+    // 协议134将住宅报价改为洞天石坪布局，请求只含离岛或建造意图。
+    public static final String PROTOCOL_VERSION = "134";
 
     private ModPayloads() {
     }

@@ -30,7 +30,7 @@ public final class HousingTemplates {
             case 3->new BlockPos(pos.getZ(),pos.getY(),width-1-pos.getX());default->throw new IllegalArgumentException("无效朝向");};
     }
     public static Rotation rotation(int turn){return switch(turn){case 0->Rotation.NONE;case 1->Rotation.CLOCKWISE_90;case 2->Rotation.CLOCKWISE_180;case 3->Rotation.COUNTERCLOCKWISE_90;default->throw new IllegalArgumentException("无效朝向");};}
-    private static byte[] read(String resource,int limit){
+    static byte[] read(String resource,int limit){
         if(!resource.matches("yuanxian:housing/[a-z0-9_/]+\\.json"))throw new IllegalArgumentException("住宅资源路径无效");
         try(var stream=BuiltinResources.open("data/"+resource.replace(':','/'))){
             byte[] bytes=stream.readNBytes(limit+1);if(bytes.length>limit)throw new IOException("住宅资源过大");return bytes;
@@ -50,16 +50,20 @@ public final class HousingTemplates {
         if(result.size()!=12||result.stream().map(Info::id).distinct().count()!=12||result.stream().filter(i->i.role().equals("player")).count()!=6)throw new IllegalArgumentException("住宅角色目录不完整");
         return List.copyOf(result);
     }
-    private static Template load(Info info){
-        byte[] raw=read(info.resource(),8*1024*1024);
-        try{if(!HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw)).equals(info.hash()))throw new IllegalArgumentException("住宅模板摘要不符");}
-        catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
-        var root=JsonParser.parseString(new String(raw,StandardCharsets.UTF_8)).getAsJsonObject();
+    static List<BlockState> palette(JsonObject root) {
         List<BlockState> palette=new ArrayList<>();
         for(var entry:root.getAsJsonArray("palette")){
             try{palette.add(BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(),entry.getAsString(),false).blockState());}
             catch(Exception e){throw new IllegalArgumentException("住宅包含未注册方块："+entry,e);}
         }
+        return palette;
+    }
+    private static Template load(Info info){
+        byte[] raw=read(info.resource(),8*1024*1024);
+        try{if(!HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw)).equals(info.hash()))throw new IllegalArgumentException("住宅模板摘要不符");}
+        catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
+        var root=JsonParser.parseString(new String(raw,StandardCharsets.UTF_8)).getAsJsonObject();
+        List<BlockState> palette=palette(root);
         Map<BlockPos,BlockState> blocks=new HashMap<>();
         for(var entry:root.getAsJsonArray("blocks")){
             var a=entry.getAsJsonArray();var p=new BlockPos(a.get(0).getAsInt(),a.get(1).getAsInt(),a.get(2).getAsInt());
@@ -88,6 +92,6 @@ public final class HousingTemplates {
         if(!touched.equals(blocks.keySet()))throw new IllegalArgumentException("住宅施工单元不完整");
         return new Template(info,Map.copyOf(blocks),List.copyOf(units),List.copyOf(columns));
     }
-    private static BlockPos point(JsonArray a){if(a.size()!=3)throw new IllegalArgumentException("住宅坐标格式错误");return new BlockPos(a.get(0).getAsInt(),a.get(1).getAsInt(),a.get(2).getAsInt());}
+    static BlockPos point(JsonArray a){if(a.size()!=3)throw new IllegalArgumentException("住宅坐标格式错误");return new BlockPos(a.get(0).getAsInt(),a.get(1).getAsInt(),a.get(2).getAsInt());}
     private HousingTemplates(){}
 }

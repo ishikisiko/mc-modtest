@@ -52,7 +52,7 @@ public final class TalismanTravel {
     public static List<WaystoneEntry> activated(ServerPlayer p) {
         return waystones == null ? List.of() : List.copyOf(waystones.activated(p));
     }
-    static boolean usable(ServerPlayer p) {
+    public static boolean usable(ServerPlayer p) {
         return p.getServer() != null && p.getServer().isSameThread() && p.isAlive() && !p.isRemoved()
                 && !p.isSpectator() && !p.isPassenger() && !p.isVehicle() && !p.isSleeping();
     }
