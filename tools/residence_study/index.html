@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>洞天住宅与州城留地</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<header>
+  <div class="brand">洞天住宅</div>
+  <nav id="tabs" aria-label="图纸类别">
+    <button data-tab="home">住宅改稿</button>
+    <button data-tab="island">洞天浮岛</button>
+    <button data-tab="town">州城留地</button>
+  </nav>
+  <span id="edition"></span>
+</header>
+<main>
+  <nav id="list" aria-label="选择图纸"></nav>
+  <section id="model">
+    <div class="intro">
+      <div><h1 id="title"></h1><span id="size"></span></div>
+      <p id="idea"></p>
+    </div>
+    <div id="stage">
+      <div id="world"></div>
+      <img id="poster" hidden alt="">
+      <div id="loading">正在读取方块模型…</div>
+      <div class="float left" id="editions">
+        <button id="after">新稿</button><button id="before">现版</button>
+      </div>
+      <div class="float right" id="cuts">
+        <button id="roof">去屋顶</button><button id="lower">水平剖切</button>
+        <button id="reset" title="回到全貌">复位</button>
+      </div>
+      <label class="float" id="slicer" hidden>
+        <span id="height"></span><input id="level" aria-label="剖切高度" type="range" min="-2" max="22" value="4">
+      </label>
+      <div id="picked" hidden>
+        <button id="clear" aria-label="关闭方块信息">×</button>
+        <strong id="block"></strong><span id="type"></span>
+        <code id="state"></code>
+      </div>
+    </div>
+    <div class="under">
+      <nav id="views" aria-label="取景位置"></nav>
+      <span id="help">拖动旋转，右键平移，滚轮缩放。WASD 移动，点方块查用料。</span>
+    </div>
+    <div id="notes"></div>
+  </section>
+  <section id="parcel" hidden>
+    <div class="intro">
+      <div><h1 id="city"></h1><span>宅地分区草图</span></div>
+      <p id="ideaCity"></p>
+    </div>
+    <div class="paper">
+      <canvas id="map" width="1360" height="1360"></canvas>
+      <div class="reading">
+        <h2>原宅地的去向</h2>
+        <div class="measure" id="lot"></div>
+        <div class="line"><span></span></div>
+        <dl>
+          <dt class="private">为玩家留地</dt><dd id="limit"></dd>
+          <dt class="public">民居、公共设施和巷道</dt><dd id="public"></dd>
+        </dl>
+        <p>玩家留地的用途以后再定。图上只划地界，巷道从预留区外经过。</p>
+        <button id="street" hidden>查看东荒立体试排</button>
+        <div class="legend">
+          <span class="road">现有道路</span><span class="branch">拟接巷道</span>
+          <span class="building">周边原建筑</span><span class="point">原入口</span>
+        </div>
+        <p id="location"></p>
+      </div>
+    </div>
+    <p class="city-note">图中保留各城现有地块的长宽、朝向和临街入口。中州庄园不在这次重划范围内。</p>
+  </section>
+</main>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="model.js"></script>
+<script src="view.js"></script>
+</body>
+</html>

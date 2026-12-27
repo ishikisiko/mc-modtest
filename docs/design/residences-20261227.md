@@ -1,0 +1,53 @@
+# 洞天住宅和七城留地
+
+玩家经常换州，建好的居所、仓储和工坊需要有一个能反复回去的地方。这份[三维设计稿](https://assets.ishiki333hhh.win/previews/residences-20261227/)用 0.245.1 的六张施工单作对照。正式游戏仍按[现有宅田规则](../features/housing-integration.md)运行。
+
+## 住在哪里，怎样回来
+
+几位朋友在同一片虚空中各有一座浮岛。岛上可以自己造房，也能选择整套住宅。[浮岛预览](https://assets.ishiki333hhh.win/previews/residences-20261227/#island/water_courts)可以切换空岛与建成后的样子。样稿中央有 64×72 格平地，前沿留石坪，住宅入口接到石坪。房子以外的平地留给玩家扩建。
+
+玩家在野外用符箓回洞天。这张符暂称「归府符」，建议成功入岛才消耗一张。传送前，服务器检查玩家手里的符和岛上的落点；传送失败时保留符箓和上一次的回程位置。从石坪离岛时可以直接回到出发地，无须再用一张符。服务器单独记录每个人的来处，不占用[闪回符的标记](../features/talismans.md#传送符)。若回程位置被堵，玩家留在岛上，回程位置也保留。城镇、宗门和石碑附近是否另设免费入口，留到讨论进出方式时再定。
+
+进出洞天不改变玩家登记的[兽潮定居城](../features/beast-tide.md)。以后调整宅地执事时，要一并核对现在由领地登记触发的定居流程。玩家离岛后工坊是否继续运转、宠物能否同行、在哪里重生、已建工坊怎样搬上岛，这些细节还有待讨论。
+
+## 六套住宅的走法与用料
+
+| 住宅 | 主要改动 | 适合查看的地方 |
+|---|---|---|
+| [双院水廊宅](https://assets.ishiki333hhh.win/previews/residences-20261227/#water_courts) | 木廊从西岸伸向池心，短桥正对月洞门，竹院后方是带腰檐的二层起居楼。 | [站在茶亭里](https://assets.ishiki333hhh.win/previews/residences-20261227/#water_courts/inside)看月洞门和后楼，沿岸另有通往厨房的近路。 |
+| [叠台书楼宅](https://assets.ishiki333hhh.win/previews/residences-20261227/#library_bridge) | 三段宽阶经樱树石台、晒书台通往藏书楼，高廊接卧房。 | [坐在窗下的书案前](https://assets.ishiki333hhh.win/previews/residences-20261227/#library_bridge/inside)能看到樱树，晒书台下还摆了茶桌。 |
+| [曲院作坊宅](https://assets.ishiki333hhh.win/previews/residences-20261227/#workshop_courts) | 作坊前留出 15×9 格卸货场，炉上抬脊开气窗，料库旁的长廊转进后宅。 | [从卸货场看作坊气窗](https://assets.ishiki333hhh.win/previews/residences-20261227/#workshop_courts/inside)，上账房小阁看吊料盘，再沿回廊去临水书房。 |
+| [杉廊双院宅](https://assets.ishiki333hhh.win/previews/residences-20261227/#shanlang) | 五开间低廊串起菜畦和浅池。廊下有茶炉、坐凳和读书的位置。 | [从西院厨房进廊](https://assets.ishiki333hhh.win/previews/residences-20261227/#shanlang/inside)，再到东院的临池木台。 |
+| [赤陶桥院楼](https://assets.ishiki333hhh.win/previews/residences-20261227/#chitao) | 书房通往桥心茶厅。桥东接折梯，桥下两道拱门留出到池边的路。 | [从前院看桥心茶厅](https://assets.ishiki333hhh.win/previews/residences-20261227/#chitao/inside)，穿过桥下的双拱门到池岸。 |
+| [岩台水庭居](https://assets.ishiki333hhh.win/previews/residences-20261227/#yantai) | 岩台上是主屋和挑出山脊的茶亭，两级跌水流入前池。 | [走过池边栈道](https://assets.ishiki333hhh.win/previews/residences-20261227/#yantai/inside)，沿瀑旁石阶上茶亭，或从厨房后面回到主屋。 |
+
+原版草方块、泥土、沙砾、种植土、树木和水都按实际方块放置。花池边和池内土各占自己的格子，沙砾下有整块支撑。梁柱、隔扇、筒瓦、栏杆与家具按用途选[七府营造的共用做法](../features/runtime-resource-packing.md#建筑构件目录)，水下木桩选可含水的柱脚。木格双开门和月洞门保留整件结构。
+
+### 为什么原来的地面会显示「院宅建筑细部」
+
+旧图用半格砖石托住半格沙砾，花池也曾在石边上加一层薄土。[住宅生成器](../../tools/housing/materialize.py)把同一格里的这些几何合成一个住宅细部方块。按 0.245.1 施工单逐格查实际模型的面贴图，得到下表。点击房名可以直接定位一格。
+
+| 现版住宅 | 含沙砾贴图的细部 | 含泥土贴图的细部 |
+|---|---:|---:|
+| [杉廊双院宅](https://assets.ishiki333hhh.win/previews/residences-20261227/#shanlang/before/ground) | 184 | 78 |
+| [赤陶桥院楼](https://assets.ishiki333hhh.win/previews/residences-20261227/#chitao/before/ground) | 534 | 90 |
+| [岩台水庭居](https://assets.ishiki333hhh.win/previews/residences-20261227/#yantai/before/ground) | 414 | 66 |
+
+另外三套原来的沙砾和六套原来的草方块都使用原版方块。旧花池有些绿植用的是树叶贴图做的细部。六张新稿不使用旧住宅细部。可以在预览下方选沙砾、泥土或草方块，再切换现版与新稿，查看各自的方块名称和状态。遇到地表下的泥土，预览会自动剖开到那一层。
+
+## 州城如何分地
+
+[七城分区图](https://assets.ishiki333hhh.win/previews/residences-20261227/#town/donghuang)按分包里的原始地界、入口、道路和周边建筑绘制。每处给玩家留一片连续的 1,152 格空地，约为原面积的四分之一，具体用途以后再定。其余 3,456 格包含民居、公共设施和巷道。中州庄园保持原样。
+
+[东荒立体试排](https://assets.ishiki333hhh.win/previews/residences-20261227/#street/donghuang)从府门前的原路口接入，北边两户人家隔巷相望。靠折街市厅的一面安排赶集的摊棚，仓屋外留出装卸位置。沿街向南走无需穿过玩家留地。立体图只包含原地块，周边街巷见分区图。其余六城根据相邻街道安排茶廊、粮棚、补网棚、饮水院、晒药场和分药院，具体房屋尚未落位。
+
+## 复看图纸
+
+[独立预览源码](../../tools/residence_study/)只向指定输出目录写网页。用包含核心包及 world、blocks、art 的分包目录和对应的客户端资源缓存重建。预览图册由网页同一相机输出，需要本机已有的 Playwright 和 Chromium。如果使用非默认安装路径，可通过 `PLAYWRIGHT_CORE` 指向模块目录，`CHROMIUM_EXECUTABLE` 指向浏览器可执行文件。
+
+```bash
+python3 -m tools.residence_study.build --bundle reports/yx-push/current/bundle --out reports/residence-study/site
+node tools/residence_study/posters.cjs reports/residence-study/site
+```
+
+构建时回读方块状态和贴图，检查占地、池岸、沙砾支撑和预留区边界。按半格采样，用开启的院门检查从入口到标注站位的通路。网页里的床按原占地简化绘制，树木使用原版生成记录，光影和水流为离线展示。图纸尚未接入住宅施工、州城生成或维度传送。

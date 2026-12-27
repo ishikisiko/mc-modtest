@@ -223,6 +223,8 @@ NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代�
 
 玩家可选房屋的[六套较大住宅设计](../../tools/complex_houses/README.md)：主代理和独立 Astra max 各三套，六套均可由宅地执事建造。[七城住宅与玩家宅田](../features/housing-integration.md)。
 
+[洞天住宅与州城留地设计稿](../design/residences-20261227.md)：[六套新旧住宅对照、浮岛和七城分区图](https://assets.ishiki333hhh.win/previews/residences-20261227/)，可逐格查看地面和营造用料。尚未接入游戏。
+
 州城兽潮：[试演、守军、战损与繁荣说明](../features/beast-tide.md)。
 
 八州奇观：[清单与通天之阶设计](../features/world-wonders.md)，网页三维预览和施工数据由 `tools/wonders` 生成，通天之阶 0.235.0 接入中州野外。
