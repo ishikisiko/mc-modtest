@@ -223,6 +223,8 @@ NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代�
 
 [洞天住宅和七城街坊](../features/housing-integration.md)：归府符、共用虚空浮岛、石坪选房与回程、施工存档、城内留地和定居登记。
 
+[七州旧屋的外观和室内改造](../design/seven-city-houses-20261228.md)：在 0.246.0 原址上重做 180 处屋顶、墙面和陈设。[逐栋看新旧两版](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/)或[放回街区看](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/town.html#donghuang/inn/after/near)。当前为设计稿。
+
 [洞天住宅与州城留地设计稿](../design/residences-20261227.md)：[六套住宅和浮岛](https://assets.ishiki333hhh.win/previews/residences-20261227/)、[七座州城与原宅地](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#lingyue/city)。在整城里切换新旧街坊、标出留地；[留地近景](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#beiyuan/ground)可切换七城查看铺面，街坊剖切可逐格查看建材。
 
 [泉驿城的望泉枣](../design/residences-20261227.md#泉驿城的望泉枣)：[沙地试种预览](https://assets.ishiki333hhh.win/previews/sand-tree-20261228/#bark/rust)可切换三种树皮。游戏采用枣红皮，在沙子或红沙上生长，靠近露天水面的一侧挂果。

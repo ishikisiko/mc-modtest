@@ -1,0 +1,191 @@
+"""单栋预览的资源和机位。屋内视点在新旧两版都能站人的位置，镜头避开实墙。"""
+
+from collections import Counter
+from math import hypot
+
+from tools.architecture_kit.catalogue import STOCK
+from tools.equipment.mesh import read_obj
+from tools.residence_study.models import Models
+from tools.wilderness_landmarks.preview import rotate
+
+from .briefs import household
+from .roofs import boundary, footprint
+from .sites import ROLES
+
+
+class HouseModels(Models):
+    def specs(self, block, state):
+        if block.endswith("_fence_gate"):
+            state = {"in_wall": "false", **state}
+        return super().specs(block, state)
+
+    def bake(self, desc, spec, tint):
+        if desc.get("loader") != "neoforge:obj":
+            return super().bake(desc, spec, tint)
+        path = "assets/" + desc["model"].replace(":", "/", 1)
+        faces = read_obj(self.res.read(path), self.res.read(path.removesuffix(".obj") + ".mtl"))
+        result = []
+        for face in faces:
+            points = [rotate([k / 16 for k in p], "y", -spec.get("y", 0)) for p in face["points"]]
+            uv = list(face["uv"])
+            if len(points) == 3:
+                points.append(points[-1])
+                uv.append(uv[-1])
+            result.append((points, uv, self.texture(face["texture"]), -1, False))
+        return result
+
+
+def interior(h, level=0):
+    if h.role == "stable":
+        return [[5.5, 1.62, 9.5], [13.5, 1.48, 5.5]]
+    y = level * h.storey
+    if h.plan.get("roof"):
+        floor = footprint(h, level)
+        room = floor - boundary(floor)
+    else:
+        room = {(x, z) for (x, k, z) in h.blocks if k == -1}
+
+    def free(u, v):
+        return (
+            (u, v) in room
+            and (u, y - 1, v) in h.blocks
+            and all((u, k, v) not in b for k in (y, y + 1) for b in (h.blocks, h.original))
+        )
+
+    options = sorted(p for p in room if free(*p))
+    objects = {(x, z) for x, k, z in h.furnishings if k == y and (x, z) in room}
+    # 住户的主要陈设优先入镜。暖亭要看得到炉火，雪楼则各拍自己的值守用具。
+    focus = set()
+    if h.role == "house":
+        samples = {h.ware(household(h).display, q) for q in range(4)}
+        focus = {(x, z) for x, z in objects if h.blocks.get((x, y + 1, z)) in samples}
+    elif h.role == "waystone":
+        focus = {(x, z) for x, z in objects if h.blocks[x, y, z].startswith("yuanxian:building_stove[")}
+    elif h.role == "tower":
+        focus = {(x, z) for x, z in objects if (x, y + 1, z) in h.furnishings}
+    if not options or not objects:
+        raise ValueError(("没有室内取景点", h.name, level))
+    scored = []
+    for a, b in options:
+        margin = sum(free(a + i, b + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
+        for x, z in sorted(objects):
+            distance = hypot(x - a, z - b)
+            if not 2 <= distance <= 8.5:
+                continue
+            diagonal = min(abs(x - a), abs(z - b)) / distance
+            score = margin * 0.65 + diagonal * 2 - abs(distance - 5.8) * 0.6
+            if (x, z) in focus:
+                score += 3
+            # 避开近处侧边的高柜。斜看一组桌椅时，两侧也应留出视野。
+            for sign in (-1, 1):
+                px = round(a + ((x - a) * 1.35 + sign * (z - b)) / distance)
+                pz = round(b + ((z - b) * 1.35 - sign * (x - a)) / distance)
+                if (px, y + 1, pz) in h.blocks:
+                    score -= 2
+            scored.append((-score, a, b, x, z))
+    for _, a, b, x, z in sorted(scored):
+        blocked = False
+        for i in range(1, 16):
+            px = round(a + (x - a) * i / 16)
+            pz = round(b + (z - b) * i / 16)
+            if (px, pz) == (x, z):
+                break
+            if (px, y + 1, pz) in h.blocks or (px, y + 1, pz) in h.original or (px, pz) not in room:
+                blocked = True
+                break
+        if not blocked:
+            return [[a + 0.5, y + 1.62, b + 0.5], [x + 0.5, y + 0.99, z + 0.5]]
+    a, b = options[0]
+    x, z = max(sorted(objects), key=lambda p: hypot(p[0] - a, p[1] - b))
+    return [[a + 0.5, y + 1.62, b + 0.5], [x + 0.5, y + 0.82, z + 0.5]]
+
+
+def caption(h):
+    if h.details:
+        return "".join(h.details)
+    if h.role == "house":
+        family = {
+            "shop_house": "前铺靠街，后屋留作起居。",
+            "lane_house": "床边保留走道，小件家具尽量靠墙。",
+            "row_pair": "两户共用一道屋脊，隔墙上的过门保持畅通。",
+            "l_court": "两翼的屋脊在转角相接，内院的门廊朝向巷口。",
+            "u_court": "长短两厢围着前院，中间留出进正屋的通道。",
+            "stilt_longhouse": "沿长边出檐，楼下待客，卧房在上层。",
+            "terrace_house": "两排屋面顺着高台错开，屋内从侧厅通往卧房。",
+        }[h.family]
+        return family + household(h).note
+    text = {
+        "inn": "客堂里摆下成组的桌椅。楼上保留客房隔墙，沿过道逐间布置床榻和矮柜。",
+        "warehouse": "货柜之间留出搬运货物的过道，账桌靠边摆放。",
+        "apothecary": "药柜沿墙排列，分药案和候诊席之间留出通向酿造台的路。",
+        "guide": "书柜靠后，讲台前留出问路的位置，旁边设一张歇脚凳。",
+        "market": "柱间留出敞口，长柜按当地货物分组陈列，柜与柜之间可以穿行。",
+        "smith": "保留原来的炉台、水池和打铁位置，在另一侧增设试装案和成品柜。",
+    }[h.role]
+    if h.region == "ximo":
+        return "砂岩平顶沿边收口，台上加了遮阳的瓦棚。" + text
+    if h.role == "smith":
+        return "正脊上加开两面通风的气楼。" + text
+    return text
+
+
+def original_roof(h, names):
+    kinds = Counter(h.original[p].partition("[")[0] for p in sorted(h.before_roof))
+    stairs = [kind for kind, _ in kinds.most_common() if kind.endswith("_stairs")]
+    materials = stairs or [kinds.most_common(1)[0][0]]
+    return "、".join(names["block." + kind.replace(":", ".")] for kind in materials)
+
+
+def check_stacks(models, h, counts):
+    """实际模型可能没有占满一格，用上下两件陈设的顶点高度核查接缝。"""
+    indices = {models.states[index][0]: index for index in counts}
+    heights = {}
+    for x, y, z in h.furnishings:
+        below = (x, y - 1, z)
+        if below not in h.furnishings:
+            continue
+        upper = h.blocks[x, y, z]
+        lower = h.blocks[below]
+        for state in (upper, lower):
+            if state not in heights:
+                faces = models.palette[indices[state]][0]
+                values = [p[1] for points, *_ in faces for p in points]
+                heights[state] = min(values), max(values)
+        if 1 + heights[upper][0] - heights[lower][1] > 1e-6:
+            raise ValueError(("柜面与摆件之间有空隙", h.region, h.key, (x, y, z), lower, upper))
+
+
+def sheet(models, h):
+    def scene(blocks, roof):
+        # 关匾从街坊跨格页表读取，整城视图显示它；独立模型只取本栋的实体。
+        blocks = {p: s for p, s in blocks.items() if not s.startswith("yuanxian:capital_street_")}
+        return models.scene(blocks, roof)
+
+    before, _ = scene(h.original, h.before_roof)
+    after, counts = scene(h.blocks, h.roof)
+    check_stacks(models, h, counts)
+    heights = [max(p[1] for p in blocks) for blocks in (h.original, h.blocks)]
+    entry = getattr(h, "front", (h.entry[0], h.entry[2]))
+    return {
+        "id": h.key,
+        "name": h.name,
+        "region": h.region,
+        "role": h.role,
+        "category": ROLES[h.role],
+        "size": [h.w, h.d],
+        "position": h.plan["position"],
+        "turn": h.turn,
+        "entry": entry,
+        "face": getattr(h, "face", 0),
+        "heights": heights,
+        "levels": h.levels,
+        "floor": h.storey,
+        "before": before,
+        "after": after,
+        "notes": caption(h),
+        "material": STOCK[h.style.tile].name,
+        "originalMaterial": original_roof(h, models.names),
+        "rooms": [interior(h, i) for i in range(h.levels)],
+        "furniture": len(h.furnishings),
+        "changes": sum(1 for _ in h.changes()),
+    }

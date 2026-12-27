@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>七州旧屋改造</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+  <header>
+    <h1>七州旧屋改造</h1>
+    <nav id="regions" aria-label="切换州城"></nav>
+    <a id="street" href="town.html">在城里看 ↗</a>
+  </header>
+  <main>
+    <aside>
+      <div id="selection"><strong id="city"></strong><span id="total"></span></div>
+      <div class="filters">
+        <select id="type" aria-label="按用途筛选"><option value="">全部用途</option></select>
+        <input type="search" id="search" aria-label="搜索建筑" placeholder="查找建筑">
+      </div>
+      <div id="list" aria-label="建筑清单"></div>
+      <div class="arrows">
+        <button id="previous">← 上一处</button>
+        <button id="next">下一处 →</button>
+      </div>
+    </aside>
+    <section>
+      <div id="stage">
+        <canvas id="model"></canvas>
+        <img id="still" hidden alt="">
+        <div class="tools">
+          <div class="switch" id="version">
+            <button data-value="before" id="origin">原样</button>
+            <button data-value="after">新稿</button>
+          </div>
+          <div class="switch" id="views">
+            <button data-value="outside">全貌</button>
+            <button data-value="front">正面</button>
+            <button data-value="floor">一层</button>
+            <button data-value="upstairs">二层</button>
+            <button data-value="inside">屋内</button>
+            <button data-value="guest">楼上近景</button>
+          </div>
+        </div>
+        <span id="status">正在读取建筑图纸…</span>
+        <div id="inspect" hidden>
+          <strong id="block"></strong><span id="coords"></span>
+          <button id="unpick" aria-label="取消选中">×</button>
+        </div>
+        <div id="bottom">
+          <span id="hint">拖动旋转，右键平移，滚轮缩放。点选方块可查用料。</span>
+          <label id="cut">剖切 <input type="range" min="0" max="16" id="height" aria-label="保留高度"><output id="level"></output></label>
+        </div>
+      </div>
+      <div class="about">
+        <div class="description"><h2 id="name"></h2><p id="notes"></p></div>
+        <div id="facts"></div>
+      </div>
+    </section>
+  </main>
+  <script src="three.min.js"></script>
+  <script src="OrbitControls.js"></script>
+  <script src="models.js"></script>
+  <script src="scene.js"></script>
+  <script src="book.js"></script>
+</body>
+</html>
