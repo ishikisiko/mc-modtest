@@ -36,6 +36,9 @@ def exempt(w):
     for y,plane in enumerate(mask):
         plane[w.ground >= y] = True
     c = w.city
+    # 值房的墙、檐、屋脊要到街区施工时才落位，种树时先留出这间屋的空间。
+    for x, y, z, _ in w.guardhouses:
+        mask[y:y+7,z-3:z+4,x-4:x+5] = True
     for target in (c['player_housing'][0],c['qianji'],c['tianheng']):
         x,z,X,Z = target['bounds']
         mask[:,z:Z,x:X] = True

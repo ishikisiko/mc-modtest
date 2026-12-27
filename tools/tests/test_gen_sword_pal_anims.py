@@ -1009,8 +1009,8 @@ class WorldTrailTest(unittest.TestCase):
     """The port of CombatWorldTrails / HitboxGenerators."""
 
     def test_tip_radius_comes_from_the_weapon(self) -> None:
-        # 0.705 + (blade tip 32 - grip -2) px * 0.9 / 16 (CombatWorldTrails.trailSize).
-        self.assertAlmostEqual(0.705 + 34 * 0.9 / 16, gen.trail_tip_radius(SPEAR), places=6)
+        # 0.705 + (blade tip 32 - grip -3) px * 0.9 / 16 (CombatWorldTrails.trailSize).
+        self.assertAlmostEqual(0.705 + 35 * 0.9 / 16, gen.trail_tip_radius(SPEAR), places=6)
         self.assertAlmostEqual(0.705 + 0.995, gen.trail_tip_radius(gen.BASIC_SWORD), places=2)  # the 1.7 jian
 
     def test_sample_times_spread_each_tick(self) -> None:

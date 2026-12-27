@@ -8,13 +8,13 @@
   "gui_light": "side",
   "textures": {"particle": "yuanxian:item/lingxiao_spear", "spear": "yuanxian:item/lingxiao_spear_model"},
   "display": {
-    "thirdperson_righthand": {"rotation": [-10.81, 180.0, 0.0], "translation": [0.0, 6.84, 0.312], "scale": [0.9, 0.9, 0.9]},
-    "thirdperson_lefthand": {"rotation": [-10.81, 180.0, 0.0], "translation": [0.0, 6.84, 0.312], "scale": [0.9, 0.9, 0.9]},
-    "firstperson_righthand": {"rotation": [18.11, 6.46, 18.97], "translation": [-0.324, 2.133, 0.767], "scale": [0.45, 0.45, 0.45]},
-    "firstperson_lefthand": {"rotation": [18.11, 6.46, 18.97], "translation": [-0.324, 2.133, 0.767], "scale": [0.45, 0.45, 0.45]},
+    "thirdperson_righthand": {"rotation": [-10.81, 180.0, 0.0], "translation": [0.0, 7.724, 0.143], "scale": [0.9, 0.9, 0.9]},
+    "thirdperson_lefthand": {"rotation": [-10.81, 180.0, 0.0], "translation": [0.0, 7.724, 0.143], "scale": [0.9, 0.9, 0.9]},
+    "firstperson_righthand": {"rotation": [18.11, 6.46, 18.97], "translation": [-0.469, 2.532, 0.915], "scale": [0.45, 0.45, 0.45]},
+    "firstperson_lefthand": {"rotation": [18.11, 6.46, 18.97], "translation": [-0.469, 2.532, 0.915], "scale": [0.45, 0.45, 0.45]},
     "ground": {"rotation": [90.0, 45.81, -90.0], "translation": [0.0, 2.0, 0.0], "scale": [0.34, 0.34, 0.34]},
     "head": {"rotation": [-90.0, -134.19, -90.0], "translation": [0.0, 13.0, 7.0], "scale": [0.5, 0.5, 0.5]},
     "fixed": {"rotation": [-90.0, -134.19, -90.0], "translation": [0.0, 0.0, 0.0], "scale": [0.45, 0.45, 0.45]},
-    "gui": {"rotation": [-57.64052532854069, -51.00092688344242, -67.39953537600312], "translation": [-0.001484334222647075, -0.000948456191853323, 0.05110146954001566], "scale": [0.3581227408601118, 0.3581227408601118, 0.3581227408601118]}
+    "gui": {"rotation": [-57.64052532854069, -51.00092688344242, -67.39953537600312], "translation": [-0.001484334222647075, -0.000948456191853323, 0.052425643560183185], "scale": [0.3581227408601118, 0.3581227408601118, 0.3581227408601118]}
   }
 }

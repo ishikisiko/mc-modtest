@@ -87,6 +87,16 @@ class SharedForgingModelsTest(unittest.TestCase):
      hot=resolved(base/f'models/block/workshop/{key}_{stage}_hot.json')
      self.assertEqual(cold[0],hot[0])
   self.assertEqual(24,len(shared))
+ def test_working_edge_faces_away_from_the_player_in_either_hand(self):
+  for rid,kind in self.c.kinds.items():
+   if kind not in ('axe','hoe'):continue
+   head=[p for face in self.c.heads[rid] for p in face['points']]
+   edge=max(head,key=lambda p:abs(p[2]-8))
+   for mode,pose in self.c.displays[rid].items():
+    if not mode.endswith('hand'):continue
+    # 同一高度的刃口应比柄轴更靠前。左右手对 X 的镜像不影响深度。
+    shaft=geometry.display_point(pose,(8,edge[1],8))
+    self.assertLess(geometry.display_point(pose,edge)[2],shaft[2],(rid,mode))
  def test_bench_and_trough_meshes_fit_the_same_authored_volume(self):
   for rid in self.c.sources:
    for stage in range(6):

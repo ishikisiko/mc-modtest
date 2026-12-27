@@ -74,8 +74,8 @@ All paths under `src/main/resources` unless they start with `tools/`.
 
 Third person (generated, PAL):
 
-- The item rides `right_item` at the rear grip (`grip_center`, `y = -2`). A key
-  with `larm=ON_SHAFT` (`off_hand_grip_center`, `y = 11`) or
+- The item rides `right_item` at the rear grip (`grip_center`, `y = -3`). A key
+  with `larm=ON_SHAFT` (`off_hand_grip_center`, `y = 10`) or
   `OnShaft(at=y)` solves the rigid left arm so the left fist lands on the
   shaft there, or at the nearest reachable shaft point inside the handle and
   clear of the right fist. An explicit `larm=(yaw, elevation)` is a release.

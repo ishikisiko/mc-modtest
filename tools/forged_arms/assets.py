@@ -45,14 +45,19 @@ def shapes():
     return accepted_models()|existing_models()
 
 
+def spear_grip(guard, bottom):
+    # 从枪尾量到枪箍，握在这段的后半部；枪头长短不影响握位。
+    return (8, bottom + guard * .45, 8)
+
+
 @lru_cache(maxsize=None)
 def shaped(rid):
     spec = next(entry for entry in specs() if entry["id"] == rid)
     model = shapes()[spec["shape"]]
     family = spec["family"]
     offset = -16 if family == "spear" else 0
-    grip = (8, model.grip_y + offset, 8)
-    # 原放样提供各把剑枪的长度、偏锋和握点。实物和工件都用同一套新截面。
+    grip = spear_grip(spec["guard"], offset) if family == "spear" else (8, model.grip_y, 8)
+    # 原放样提供各把剑枪的长度和偏锋。实物和工件都用同一套新截面。
     original = mesh.map_points(model.faces, lambda p: (p[0]+8, p[1]+offset, p[2]+8))
     anchors = geometry(spec, original, grip, offset)
     faces, texture = classic(
@@ -112,7 +117,10 @@ def geometry(spec, faces, grip, offset):
        'head_base':[8,head_y,8],'head_tip':head_tip,
        'edge_axis':[0,0,1],'flat_axis':[1,0,0],'overall_y':[low[1],high[1]]}
     if spec['family']=='spear':
-        g.update(off_hand_grip_center=[8,min(guard_y-1.4,grip[1]+12),8],
+        # 与共用的凌霄枪双手动作保持相同手距，并给前手留出一整个拳宽。
+        from tools import gen_lingxiao_spear_model as spear
+        front = min(guard_y - spear.BARE_SHAFT_HALF, grip[1] + spear.HAND_SPAN)
+        g.update(off_hand_grip_center=[8,front,8],
                  trail={'base':[8,guard_y,8],'tip':g['head_tip']})
     return g
 

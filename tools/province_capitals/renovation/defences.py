@@ -49,6 +49,7 @@ def draw(world,cfg,data,region,plots):
     entries=[];passages=[];cores=[]
     world.gate_panels=[]
     world.gate_approaches=[]
+    world.guardhouses=[]
     for gid,px,pz,facing,grade in cfg['gates']:
         g=models[gid];cx,cz=round(px*sc),round(pz*sc);floor=grade+lift
         sign=1 if facing=='south' else -1
@@ -94,14 +95,15 @@ def draw(world,cfg,data,region,plots):
                 world.set(u,floor+high+1,b,materials['cut'])
             u,_,b=point(side*(width+1),0,plane)
             world.blocks[min(int(world.ground[b,u])+1,floor+1):floor+high+1,b,u]=world.code(materials['cut'])
-        # 内侧值房及可操作的绞盘前地坪。
+        # 先放值房的条石台基，街区施工时按当地的柱网和瓦作起屋。北门的开间朝北。
         if not detailed:
             hut={'donghuang-south':(4,-18),'donghuang-north':(-6,-27),'lingyue':(10,-13),'beiyuan':(-11,-15)}[gid]
-            u,_,b=point(hut[0],0,hut[1]);v=int(world.ground[b,u])
-            world.box(u,v,b,7,1,5,STONE)
-            for end in (-1,1):world.box(u+end*3,v+1,b,1,3,5,FRAME)
-            world.box(u,v+1,b-2,7,3,1,'yuanxian:manor_town_warm_plaster')
-            for j in range(3):world.box(u,v+4+j,b,9-j*2,1,7-j*2,materials['tile'])
+            u,_,b=point(hut[0],0,hut[1])
+            if sign < 0:
+                b-=1
+            v=max(int(world.ground[b,u]), int(world.ground[b+2*sign,u]))
+            world.box(u+.5,v,b+.5,7,1,5,STONE)
+            world.guardhouses.append((u,v+1,b,0 if sign>0 else 2))
         u,v,b=core
         for i in range(3):
             world.set(u,v-3,b-sign*i,PAVE);world.ground[b-sign*i,u]=v-3

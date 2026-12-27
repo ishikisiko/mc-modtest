@@ -83,8 +83,9 @@ BUTT_CAP_Y = (BUTT_Y, -13.4)            # butt cap 枪鐏
 HANDLE_Y = (BUTT_CAP_Y[1], 16.0)        # bare shaft between the butt cap and the socket
 COLLAR_Y = (HANDLE_Y[1], 23.4)         # socket collars, star ornament, blade root
 HEAD_BASE_Y = COLLAR_Y[1]
-GRIP_CENTER_Y = -2.0                  # main (rear, right) hand
-OFF_HAND_GRIP_Y = 11.0                # leading (left) hand
+GRIP_CENTER_Y = -3.0                  # main (rear, right) hand
+HAND_SPAN = 13.0                      # shared by spears using this two-handed rig
+OFF_HAND_GRIP_Y = GRIP_CENTER_Y + HAND_SPAN
 TRAIL_Y = (HANDLE_Y[1], TIP_Y)        # trail span: front of the shaft (socket) plus the head
 SHAFT_HALF = 0.5                      # 1 px shaft: 0.9 px in the 4 px fist
 SHAFT_Y = (-13.6, 18.4)               # the element runs into the butt cap and the socket
@@ -104,7 +105,7 @@ HAND_ZONES = (  # name, y range of the hand centre, half extent along the axis b
 # collar falls inside the leading hand's zone, so it is a flush gold band painted on the shaft
 # (MID_BAND_Y) instead of geometry.
 SHAFT_COLLARS = (("butt_collar_1", -11.7, -10.5), ("butt_collar_2", -8.7, -7.5),
-                 ("butt_collar_3", -6.1, -4.9))
+                 ("butt_collar_3", -7.1, -5.9))
 MID_BAND_Y = (4.2, 5.4)
 COLLAR_HALF, COLLAR_INLAY_HALF, COLLAR_INLAY_WIDTH, COLLAR_INLAY_HEIGHT = 0.8, 0.85, 0.3, 0.28
 HEAD_COLLARS = (("head_collar_1", 16.0, 17.1, 0.9), ("head_collar_2", 18.2, 19.1, 0.84))

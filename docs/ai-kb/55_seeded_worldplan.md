@@ -193,6 +193,8 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 ### 城门、墙身与角楼（0.204.0）
 
+从 0.245.1 起，东荒南北两门、灵岳和北原的值房由城防施工器定位台基，[街区施工器](../../tools/province_capitals/quarters/architecture.py)按各州的营造用料搭建值房。种树时为屋身和挑檐留出空间，北门的开间朝北。
+
 [城防施工器](../../tools/province_capitals/renovation/defences.py)统一处理七城的绞盘、门槽、门街及官道端点。东荒南关保留木廊，北关双亭和北原雪楼见[北关施工器](../../tools/province_capitals/renovation/northern_gate.py)，灵岳双楼见[石阶南关](../../tools/province_capitals/renovation/lingyue_gate.py)。三城四关的[横匾和挑灯](../../tools/province_capitals/renovation/gate_fittings.py)按朝向写入街坊网格，切片时检查匾面和两边灯芯。
 
 北原及另外四城的墙身、基脚、压顶和台沿用料由[各城配置](../../blueprints/province_capitals/renovation/cities.json)指定。[砌体处理](../../tools/province_capitals/renovation/masonry.py)在搬入设施前按墙线选墙列，水门保留原有船道。细木作里的门台石面和七府营造的实体城砖共用[城砖纹理](../../tools/lord_manors/town_materials.py)。中州的三座门楼与敌楼由[中州建筑模板](../../tools/province_capitals/central/game_models.py)生成，[城墙施工器](../../tools/province_capitals/central/game_world.py)把墙端接到门台侧面。

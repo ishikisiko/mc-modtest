@@ -181,3 +181,19 @@ def bench(p, extent, ends=True):
     if ends:
         for u in (-extent - 1, extent + 1):
             p.put(u, 0, 0, k.panel(p.q))
+
+
+def guardhouse(p):
+    """城门内的敞口值房。两盏灯贴边柱，案几和长凳靠后，门前留出通道。"""
+    k = p.k
+    p.level(-3, -2, 3, 2, k.st)
+    p.fill(-2, -1, -1, 2, -1, 1, k.floor)
+    highwall(p, 3, 2, 3, front="open", span=6)
+    for side in (-1, 1):
+        p.put(side * 3, 3, 3, k.support(p.q), 2)
+        p.light(side * 2, 2, 2, "白")
+    roof(p, 4, 3, 4, hip=1)
+    bench(p.local(-1, 0, -1), 1, ends=False)
+    for u in (1, 2):
+        p.put(u, 0, -1, k.counter(p.q))
+    p.put(2, 1, -1, k.goods(p.q, "书"))

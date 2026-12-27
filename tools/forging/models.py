@@ -57,7 +57,7 @@ class Catalogue:
    self.heads[rid]=self.tools.faces(rid,4)
    self.kinds[rid]=spec['kind']
    self.names[rid]=name
-   self.displays[rid]=mesh.item_display(self.sources[rid],grip=spec['grip'],root=self.root)
+   self.displays[rid]=mesh.item_display(self.sources[rid],grip=spec['grip'],root=self.root,tool_kind=spec['kind'])
  def _weapons(self):
   from tools import gen_qingfeng_sword_model as q,gen_lingxiao_spear_model as s
   for rid,gen in [('qingfeng_sword',q),('lingxiao_spear',s)]:

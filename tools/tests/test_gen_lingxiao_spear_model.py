@@ -108,7 +108,7 @@ class LingxiaoSpearModelTest(unittest.TestCase):
         self.assertEqual({"half_width": 1.9, "half_thickness": 0.35, "ridge_half_thickness": 0.35,
                           "taper_start_y": 25.6}, gen.geometry_contract()["head"])
         third = gen._json_display(gen.build_display())["thirdperson_righthand"]
-        self.assertEqual({"rotation": [-10.81, 180.0, 0.0], "translation": [0.0, 6.84, 0.312],
+        self.assertEqual({"rotation": [-10.81, 180.0, 0.0], "translation": [0.0, 7.724, 0.143],
                           "scale": [0.9, 0.9, 0.9]}, third)
 
     def test_left_hand_entries_draw_the_mirror_image_of_the_right_hand(self) -> None:
@@ -146,8 +146,8 @@ class LingxiaoSpearModelTest(unittest.TestCase):
 
     def test_hands_have_bare_shaft(self) -> None:
         # Rule: a 4.4 px fist box on the axis, for every leading-hand position y 0..13.5 and around
-        # the rear hand at y -2 (+-2.4), contains nothing but the shaft.
-        self.assertEqual(((-2.0, -2.0), 2.4), gen.HAND_ZONES[0][1:])
+        # the rear hand at y -3 (+-2.4), contains nothing but the shaft.
+        self.assertEqual(((-3.0, -3.0), 2.4), gen.HAND_ZONES[0][1:])
         self.assertEqual(((0.0, 13.5), 2.2), gen.HAND_ZONES[1][1:])
         self.assertEqual(2.2, gen.FIST_HALF)
         self.assertEqual([], gen.bare_shaft_errors(gen.build_elements()))
@@ -214,8 +214,8 @@ class LingxiaoSpearModelTest(unittest.TestCase):
         self.assertEqual("model_pixels", geometry["units"])
         self.assertEqual({"length": "+y", "flat_normal": "x", "edge": "z", "center_x": 8.0, "center_z": 8.0},
                          geometry["axes"])
-        self.assertEqual([8.0, -2.0, 8.0], geometry["grip_center"])
-        self.assertEqual([8.0, 11.0, 8.0], geometry["off_hand_grip_center"])
+        self.assertEqual([8.0, -3.0, 8.0], geometry["grip_center"])
+        self.assertEqual([8.0, 10.0, 8.0], geometry["off_hand_grip_center"])
         # WeaponGeometry.parse: butt <= handle <= collar <= head base < tip, grips on the handle.
         self.assertLessEqual(geometry["butt"]["y"][1], geometry["handle"]["y"][0])
         for key in ("grip_center", "off_hand_grip_center"):
@@ -269,7 +269,7 @@ class LingxiaoSpearModelTest(unittest.TestCase):
             "format": 2, "units": "model_pixels", "generator": "tools/gen_lingxiao_spear_model.py",
             "model": "yuanxian:item/lingxiao_spear_3d",
             "axes": {"length": "+y", "flat_normal": "x", "edge": "z", "center_x": 8.0, "center_z": 8.0},
-            "grip_center": [8.0, -2.0, 8.0], "off_hand_grip_center": [8.0, 11.0, 8.0],
+            "grip_center": [8.0, -3.0, 8.0], "off_hand_grip_center": [8.0, 10.0, 8.0],
             "handle": {"y": [-13.4, 16.0], "half_width": 0.5, "half_thickness": 0.5},
             "collar": {"y": [16.0, 23.4], "half_width": 2.35, "half_thickness": 0.68},
             "butt": {"y": [-16.0, -13.4], "half_width": 1.0, "half_thickness": 1.0},

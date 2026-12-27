@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.245.1
+
+- 修正斧、钺和锄在第一、第三人称及左右手中的刃口朝向。长枪的双手握点向枪尾移动，持枪和出招时使用相同的握位。
+- 东荒南北两门、灵岳和北原城门内的值房改用当地街屋的瓦顶、木柱和格窗。檐下挂灯，屋内靠墙设置长凳和案几。
+
 ## 0.245.0
 
 - 重做剑、枪、拳套和镐斧铲锄的手持模型。剑脊、刃口、木柄和金属套筒分别定厚，拳套保留腕口和露掌结构。太初伴生灵剑的五种形态分别配色和放样。

@@ -11,6 +11,7 @@ from province_capitals.game.compile import decode_streets, encode_streets, resou
 from tools.tianheng.runtime import Tiles
 
 from . import components, counters, smithy, trees
+from .architecture import guardhouse
 from .district import AIR, District
 from .extras import decorate
 from .hall import build_hall
@@ -101,6 +102,8 @@ def install(world, field, out, cells, original):
             return AIR
 
     w = District(world.city, world.ground, world.h, lookup, original, field, cells.keys())
+    for site in world.guardhouses:
+        guardhouse(w.frame(*site))
     # 过溪石拱桥有独立的拱顶和两道半砖引坡，不在它的桥面上叠铺木踏板。
     for pos in getattr(world,"decks",{}):
         world.treads.pop(pos,None)

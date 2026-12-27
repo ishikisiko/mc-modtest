@@ -47,8 +47,8 @@ def models(root):
                 shift = 0
             else:
                 blade = design.spear[0] - design.spear[1] + .63
-                grip = (8, (blade - .63) * .56 - 16, 8)
                 shift = -16
+                grip = armed.spear_grip(blade - .6, shift)
             hint = {"id": rid, "family": kind, "guard": blade - .6}
             faces, image = suite_weapon(suite, kind, design, grip[1], blade + shift, ref)
             geo = armed.geometry(hint, faces, grip, shift)
@@ -67,7 +67,7 @@ def models(root):
             grip = (8, design.tools[-1] * .28, 8)
             faces, image = tool(suite, kind, grip[1], ref, design)
             heads = [f for f in faces if f["metal"]]
-            display = mesh.item_display(faces, grip=grip, root=root)
+            display = mesh.item_display(faces, grip=grip, root=root, tool_kind=kind)
         assert heads, rid
         models[rid] = spec, faces, heads, display, geo
         images[ASSETS + "textures/" + TEXTURE + rid + ".png"] = image
