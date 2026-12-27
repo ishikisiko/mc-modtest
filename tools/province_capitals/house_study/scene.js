@@ -22,7 +22,7 @@ class ModelView {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = T.PCFSoftShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
-    this.camera = new T.PerspectiveCamera(33,1,.05,600);
+    this.camera = new T.PerspectiveCamera(33,1,.05,1200);
     this.controls = new T.OrbitControls(this.camera,canvas);
     this.controls.screenSpacePanning = true;
     this.controls.minDistance = .25;
@@ -150,13 +150,21 @@ class ModelView {
     this.clear();
     this.house = house;
     const T = THREE, groups = new Map(), filled = new Set();
-    const key = (x,y,z) => x+(y+32)*128+z*16384;
+    // 围院的实心高台有数万格。按当前剖切高度保留可见外壳，避免反复绘制台基内部。
+    const width = house.size[0]+2;
+    const plane = width*(house.size[1]+2);
+    const key = (x,y,z) => x+z*width+y*plane;
+    const neighbours = [1,-1,width,-width,plane,-plane];
+    for (const [x,y,z,id] of rows) {
+      if (y<=limit && BOOK.full[id]===1) filled.add(key(x,y,z));
+    }
     for (const row of rows) {
       const [x,y,z,id] = row;
       if (y>limit) continue;
+      const k = key(x,y,z);
+      if (filled.has(k) && neighbours.every(d=>filled.has(k+d))) continue;
       if (!groups.has(id)) groups.set(id,[]);
       groups.get(id).push(row);
-      if (BOOK.full[id]===1) filled.add(key(x,y,z));
     }
     for (const mesh of [...this.building.children]) {
       this.building.remove(mesh);
@@ -176,7 +184,7 @@ class ModelView {
         batch.forEach(([x,y,z],i) => {
           mesh.setMatrixAt(i,m.makeTranslation(x,y,z));
           const top = key(x,y+1,z);
-          const shade = [1,-1,16384,-16384].filter(d => filled.has(top+d)).length;
+          const shade = [1,-1,width,-width].filter(d => filled.has(top+d)).length;
           const brightness = 1-shade*.074;
           const lamp = BOOK.glow[id]/15;
           mesh.setColorAt(i,tint.setRGB(brightness+lamp*.8,brightness+lamp*.43,brightness+lamp*.12));
@@ -203,13 +211,14 @@ class ModelView {
   look(house,mode,rows,limit) {
     const T = THREE, [w,d] = house.size;
     const eye = this.camera.position, center = this.controls.target;
-    if (mode==="inside" || mode==="guest") {
-      const [from,to] = house.rooms[mode==="inside"?0:1];
+    this.controls.maxDistance = Math.max(160,Math.max(w,d)*6);
+    if (rooms.includes(mode)) {
+      const [from,to] = house.rooms[rooms.indexOf(mode)];
       eye.fromArray(from);
       center.fromArray(to);
       this.camera.fov = 73;
     } else {
-      const plan = mode==="floor" || mode==="upstairs";
+      const plan = floors.includes(mode);
       this.camera.fov = plan ? 27 : 32;
       const [x,z] = turnPoint(mode==="front"?0:.64,1,house.face);
       const forward = new T.Vector3(x,plan?2.85:mode==="front"?.17:.67,z).normalize();

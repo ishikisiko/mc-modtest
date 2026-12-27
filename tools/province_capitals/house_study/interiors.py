@@ -64,9 +64,10 @@ def room_cells(h, level):
 
 
 class Floor:
-    def __init__(self, h, floor, level):
+    def __init__(self, h, floor, y, height):
         self.h = h
-        self.y = y = level * h.storey
+        self.y = y
+        self.height = height
         self.floor = floor
         self.inner = floor - boundary(floor)
         blocked = set()
@@ -81,7 +82,7 @@ class Floor:
                 doors.add((x, z))
             if tile.partition("[")[0].endswith(ACCESS):
                 fixed.add((x, z))
-            if any("_stairs[" in h.blocks.get((x, k, z), "") for k in range(max(0, y - 1), y + h.height)):
+            if any("_stairs[" in h.blocks.get((x, k, z), "") for k in range(max(0, y - 1), y + height)):
                 stairs.add((x, z))
             below = h.blocks.get((x, y - 1, z), "")
             if (
@@ -93,6 +94,7 @@ class Floor:
                 blocked.add((x, z))
 
         walk = floor - blocked
+        self.stairs = stairs
         self.paths = list(groups(walk))
         self.neighbours = []
         for p in fixed | stairs:
@@ -230,7 +232,7 @@ class Floor:
         if not space:
             return
         x0, z0, x1, z1 = limits(space)
-        y = self.y + self.h.height - 1
+        y = self.y + self.height - 1
         for x, z in sorted(space, key=lambda p: ((2 * p[0] - x0 - x1) ** 2 + (2 * p[1] - z0 - z1) ** 2, p)):
             if (x, z) not in self.inner or (x, z) in self.reserved or (x, z) in self.placed:
                 continue
@@ -386,7 +388,7 @@ def public_room(f, room, n):
 
 def furnish(h, floors):
     for level, floor in enumerate(floors):
-        f = Floor(h, floor, level)
+        f = Floor(h, floor, level * h.storey, h.height)
         if h.role == "inn" and level:
             guest_rooms(f)
         else:

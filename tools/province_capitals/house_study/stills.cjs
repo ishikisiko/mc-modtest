@@ -42,7 +42,24 @@ async function open() {
   });
 }
 
-async function capture(browser, region) {
+const file = (region,id,side,mode) => path.join(target,[region,id,side,mode].join("-")+".jpg");
+
+function needed(region, id, views, source, prefix="") {
+  const slot = prefix+region+"/"+id;
+  const filename = (side,mode) => file(region,id,side,mode);
+  const complete = history[slot]===source &&
+    views.every(view=>["after","before"].every(side=>fs.existsSync(filename(side,view))));
+  return complete ? null : {id,views,slot,filename};
+}
+
+async function capture(browser, region, buildings) {
+  const remaining = buildings.map(({id,levels})=>{
+    const views = ["outside","floor","inside"];
+    if (levels>1) views.push("upstairs","guest");
+    if (levels>2) views.push("third","loft");
+    return needed(region,id,views,key);
+  }).filter(Boolean);
+  if (!remaining.length) return;
   const page = await browser.newPage({viewport:{width:1560,height:956}});
   const errors = [];
   page.on("pageerror",e=>errors.push(e.message));
@@ -51,16 +68,8 @@ async function capture(browser, region) {
   if (!await page.evaluate(()=>Boolean(painter))) throw Error("需要 WebGL 才能出图");
   await page.addStyleTag({content:
     "#stage{flex:none;width:1160px;height:724px}.tools,#bottom,#inspect,#status{display:none!important}"});
-  const items = await page.evaluate(()=>{
-    painter.resize();
-    return city.buildings.map(b=>[b.id,b.levels]);
-  });
-  for (const [id,levels] of items) {
-    const views = ["outside","floor","inside"];
-    if (levels>1) views.push("upstairs","guest");
-    const filename = (side,mode) => path.join(target,[region,id,side,mode].join("-")+".jpg");
-    const slot = region+"/"+id;
-    if (history[slot]===key && views.every(mode=>["after","before"].every(side=>fs.existsSync(filename(side,mode))))) continue;
+  await page.evaluate(()=>painter.resize());
+  for (const {id,views,slot,filename} of remaining) {
     for (const mode of views) {
       for (const side of ["after","before"]) {
         const file = filename(side,mode);
@@ -93,10 +102,13 @@ async function capture(browser, region) {
   await page.close();
 }
 
-async function streets(browser, region) {
+async function streets(browser, region, buildings) {
   const assets = fs.readdirSync(root).filter(name=>name.startsWith(region)).sort();
   const source = fingerprint([...assets,"town.html","town.js","towns.js","viewer.js","doors.js",
     "current-iron.png","current-plank.png"]);
+  const remaining = [needed(region,"city",["whole","top"],source,"town/"),
+    ...buildings.map(({id})=>needed(region,id,["near"],source,"town/"))].filter(Boolean);
+  if (!remaining.length) return;
   const page = await browser.newPage({viewport:{width:1320,height:886}});
   const errors = [];
   page.on("pageerror",e=>errors.push(e.message));
@@ -105,15 +117,10 @@ async function streets(browser, region) {
   }));
   await page.goto(pathToFileURL(path.join(root,"town.html")).href+"#"+region);
   await page.waitForFunction(()=>window.ready || statusText.textContent.includes("失败"),null,{timeout:90000});
-  const ids = await page.evaluate(()=>{
+  await page.evaluate(()=>{
     if (stills || !window.ready) throw new Error(statusText.textContent || "整城出图需要 WebGL");
-    return city.buildings.map(b=>b.id);
   });
-  for (const id of ["city",...ids]) {
-    const slot = "town/"+region+"/"+id;
-    const views = id==="city" ? ["whole","top"] : ["near"];
-    const filename = (side,mode) => path.join(target,[region,id,side,mode].join("-")+".jpg");
-    if (history[slot]===source && views.every(v=>["after","before"].every(s=>fs.existsSync(filename(s,v))))) continue;
+  for (const {id,views,slot,filename} of remaining) {
     for (const mode of views) {
       for (const side of ["after","before"]) {
         const jpg = await page.evaluate(([id,mode,side])=>{
@@ -136,11 +143,13 @@ async function streets(browser, region) {
 async function run() {
   const browser = await open();
   try {
-    const book = fs.readFileSync(path.join(root,"review.json"),"utf8");
-    const selected = regions.length ? regions : Object.keys(JSON.parse(book));
-    for (const id of selected) await capture(browser,id);
-    if (fs.existsSync(path.join(root,"towns.js"))) {
-      for (const id of selected) await streets(browser,id);
+    const text = fs.readFileSync(path.join(root,"models.js"),"utf8").trim();
+    const book = JSON.parse(text.slice("const BOOK = ".length,-1));
+    const selected = regions.length ? regions : Object.keys(book.cities);
+    for (const id of selected) {
+      const buildings = book.cities[id].buildings;
+      await capture(browser,id,buildings);
+      if (book.towns) await streets(browser,id,buildings);
     }
   } finally {
     await browser.close();

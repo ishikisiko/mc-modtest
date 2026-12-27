@@ -35,12 +35,10 @@ function target() {
   const [w,d] = site.size;
   const wide = shot==="street";
   const height = Math.max(...site.heights);
-  const angle = (site.turn+site.face)*Math.PI/2;
-  const u = wide ? -.47 : .34;
-  const dir = new THREE.Vector3(u*Math.cos(angle)-Math.sin(angle),wide?1.75:1.17,
-    Math.cos(angle)+u*Math.sin(angle)).normalize();
+  const dir = new THREE.Vector3(...site[shot]).normalize();
   const span = Math.max(d,w/camera.aspect,height*1.1);
-  const distance = wide ? 128 : Math.max(29,span*2.12+8);
+  const near = Math.max(29,span*2.12+8);
+  const distance = wide ? Math.max(128,near*1.45) : near;
   return {point:[x+.5,y+height*.35,z+.5],offset:dir.multiplyScalar(distance).toArray(),fov:45};
 }
 

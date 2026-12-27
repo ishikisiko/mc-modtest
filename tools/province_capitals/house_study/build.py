@@ -13,7 +13,9 @@ from tools.residence_study.city import CityFittings
 from tools.wilderness_landmarks.preview import Resources
 
 from . import TOOLS
+from .branches import halls
 from .review import Survey, design
+from .sights import town_sites
 from .sites import REGIONS
 from .views import HouseModels, sheet
 
@@ -91,8 +93,12 @@ def build(bundle, out, regions, *, whole=True):
             pos: (source.read(*pos), state if state != "minecraft:air" else None)
             for pos, state in writes.items()
         }
-        targets = source.routes(writes)
+        targets = source.routes(writes, drafts)
         rows = [sheet(models, h) for h in drafts]
+        # 分阁的庭院和各楼层取自同一张施工图；统计占地和方块时只计整院。
+        (compound,) = (h for h in drafts if h.key == "qianji")
+        for hall in halls(compound):
+            rows.append({**sheet(models, hall), "partOf": compound.key})
         cities[region] = {"name": source.city["display_name"], "size": source.city["size"], "buildings": rows}
         review[region] = {
             "version": version,
@@ -101,16 +107,16 @@ def build(bundle, out, regions, *, whole=True):
             "routes": targets,
             "edits": len(edits),
             "byRole": Counter(h.role for h in drafts),
+            "branchHalls": len(compound.rooms),
+            "branchStoreys": sum(len(room["levels"]) for room in compound.rooms),
+            "replacedBranchRoofCells": len(compound.before_roof),
             "furnishingCells": sum(len(h.furnishings) for h in drafts),
             "replacedRoofStairs": sum("_stairs[" in h.original[p] for h in drafts for p in h.before_roof),
         }
-        print(region, len(rows), "处，改动", len(edits), "格，通路目标", targets, flush=True)
+        print(region, len(rows), "个视图，改动", len(edits), "格，通路目标", targets, flush=True)
         if whole:
             info = town(resources, source, edits, out)
-            info["buildings"] = [
-                {k: row[k] for k in ("id", "name", "role", "turn", "face", "position", "size", "heights")}
-                for row in rows
-            ]
+            info["buildings"] = town_sites(rows, source, edits)
             views[region] = info
         del source
     save(out, "models.js", {"version": version, "cities": cities, "towns": whole, **models.encode()}, "BOOK")

@@ -1,7 +1,9 @@
 "use strict";
 
 const byId = id => document.getElementById(id);
-const groups = ["inn","house","apothecary","smith","market","warehouse","guide","stable","waystone","gate","tower"];
+const groups = ["inn","house","apothecary","smith","market","warehouse","guide","qianji","stable","waystone","gate","tower"];
+const floors = ["floor","upstairs","third"];
+const rooms = ["inside","guest","loft"];
 let painter, region, city, house, edition, view, level, rows, revision = 0;
 let sequence = [];
 
@@ -35,8 +37,8 @@ function updateList() {
     items.push(p);
   }
   byId("list").replaceChildren(...items);
-  byId("total").textContent = sequence.length===city.buildings.length ? sequence.length+" 处" :
-    sequence.length+" / "+city.buildings.length+" 处";
+  byId("total").textContent = sequence.length===city.buildings.length ? sequence.length+" 项" :
+    sequence.length+" / "+city.buildings.length+" 项";
   for (const id of ["previous","next"]) byId(id).disabled = sequence.length<2;
 }
 
@@ -72,7 +74,10 @@ function selection(block, coords) {
 function updateHeader() {
   document.title = house.name + " · 七州旧屋改造";
   byId("name").textContent = house.name;
-  byId("notes").textContent = edition==="before" ? "改造方案："+house.notes : house.notes;
+  const floor = Math.max(floors.indexOf(view),rooms.indexOf(view));
+  const use = house.uses[floor];
+  const notes = use ? use[0]+"。"+use[1] : house.notes;
+  byId("notes").textContent = edition==="before" ? "改造方案："+notes : notes;
   const site = document.createElement("small");
   site.textContent = "城内坐标  " + house.position.join("，");
   const material = edition==="before" ? house.originalMaterial : house.material;
@@ -81,8 +86,11 @@ function updateHeader() {
   byId("street").hidden = BOOK.towns===false;
   byId("street").href = "town.html#"+[region,house.id,edition,"near"].join("/");
   for (const b of byId("views").children) {
-    const second = ["upstairs","guest"].includes(b.dataset.value);
-    b.hidden = (second && house.levels<2) || (!painter && b.dataset.value==="front");
+    const value = b.dataset.value;
+    b.hidden = Math.max(floors.indexOf(value),rooms.indexOf(value))>=house.levels ||
+      (!painter && value==="front");
+    if (value==="guest") b.textContent=house.levels===3?"二层近景":"楼上近景";
+    if (value==="inside") b.textContent=house.id==="qianji"?"院门近景":house.levels===3?"一层近景":"屋内";
     pressed(b,b.dataset.value===view);
   }
   for (const b of byId("version").children) pressed(b,b.dataset.value===edition);
@@ -102,12 +110,13 @@ async function show(b,mode="outside",side="after",keep=false) {
     updateList();
     byId("list").querySelector("[aria-pressed=true]")?.scrollIntoView({block:"nearest"});
   }
-  if (house.levels<2 && mode==="upstairs") mode="floor";
-  if (house.levels<2 && mode==="guest") mode="inside";
+  for (const choices of [floors,rooms]) {
+    if (choices.indexOf(mode)>=house.levels) mode=choices[house.levels-1];
+  }
   if (!painter && mode==="front") mode="outside";
   edition=side;
   view=mode;
-  if (!keep) level = mode==="floor" ? 1 : mode==="upstairs" ? house.floor+1 : Math.max(...house.heights);
+  if (!keep) level = floors.includes(mode) ? house.floors[floors.indexOf(mode)]+1 : Math.max(...house.heights);
   updateHeader();
   if (painter) {
     // 两版共用取景范围。从原样打开时也能容下改高的屋脊和出檐。
@@ -117,7 +126,7 @@ async function show(b,mode="outside",side="after",keep=false) {
     ]);
     if (step!==revision) return;
     rows=data;
-    painter.build(house,rows,level,["inside","guest"].includes(view));
+    painter.build(house,rows,level,rooms.includes(view));
     if (!keep) painter.look(house,view,rows.concat(other),level);
   } else {
     const poster=byId("still");
@@ -179,7 +188,7 @@ async function init() {
     if (!window.ready) return;
     level=Number(byId("height").value);
     updateHeader();
-    painter.build(house,rows,level,["inside","guest"].includes(view));
+    painter.build(house,rows,level,rooms.includes(view));
   };
   byId("unpick").onclick = () => painter.clear();
   for (const b of byId("version").children) b.onclick = () => show(house,view,b.dataset.value,true);

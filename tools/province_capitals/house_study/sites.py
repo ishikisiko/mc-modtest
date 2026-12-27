@@ -27,6 +27,7 @@ ROLES = {
     "waystone": "传送亭",
     "gate": "门楼",
     "tower": "角楼",
+    "qianji": "千机阁",
 }
 AIR = "minecraft:air"
 
@@ -158,7 +159,7 @@ STYLES = {
 class Draft:
     """原格与图纸均用正面朝南的局部坐标。只把发生变化的格子转回城内。"""
 
-    def __init__(self, city, building, read, wares):
+    def __init__(self, city, building, read, wares, *, ceiling=None):
         self.region = city["region_id"]
         self.city_center = city["size"][0] // 2, city["size"][2] // 2
         self.style = STYLES[self.region]
@@ -178,7 +179,9 @@ class Draft:
         self.height = rule["wall_height"]
         self.levels = building.get("stories", 1)
         self.original = {}
-        top = building["bounds"]["max"][1] - building["position"][1] if "bounds" in building else 14
+        top = ceiling
+        if top is None:
+            top = building["bounds"]["max"][1] - building["position"][1] if "bounds" in building else 14
         for x in range(self.w):
             for z in range(self.d):
                 a, y, b = self.world((x, 0, z))

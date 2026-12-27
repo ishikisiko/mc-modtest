@@ -16,6 +16,7 @@ from tools.province_capitals.renovation.checks import (
 )
 from tools.province_capitals.web_review.export import checked
 
+from .branches import design_branch
 from .briefs import household
 from .courts import court
 from .facades import exterior
@@ -85,12 +86,14 @@ def design(city, read, wares):
             court(h)
             if h.region == "ximo":
                 sun_court(h)
+        drawings.append(h)
+    drawings.append(design_branch(city, read, wares))
+    for h in drawings:
         inspect(h)
         for pos, state in h.changes():
             if pos in writes:
                 raise ValueError(("地块重叠", h.region, h.key, pos))
             writes[pos] = state
-        drawings.append(h)
     return drawings, writes
 
 
@@ -141,7 +144,7 @@ class Survey:
         if value:
             return self.states[value]
 
-    def routes(self, writes):
+    def routes(self, writes, drafts):
         for (x, y, z), state in writes.items():
             if (x, y, z) in self.entities:
                 raise ValueError(("占用方块实体", x, y, z))
@@ -154,8 +157,15 @@ class Survey:
             if place["block"] and (self.read(*place["block_pos"]) or "").partition("[")[0] != place["block"]:
                 raise ValueError(("岗位方块变动", place["id"]))
         walk, feet = walking_space(self)
+        # 新增的桌柜、坐凳与货物不能充当踏步。分阁原有的家具也沿用院内通达检查的规则。
+        for h in drafts:
+            for p, state in h.blocks.items():
+                if p in h.furnishings or (h.role == "qianji" and state.startswith("yuanxian:building_")):
+                    x, y, z = h.world(p)
+                    walk[y, z, x] = False
         visited = reachable(self, walk, feet, walking=False)
         targets = all_targets(self.city)
+        targets += [(p["id"], p["position"]) for p in self.city["qianji"]["targets"]]
         targets += [(s["name"], s["position"]) for s in self.city["market"]]
         targets += [(a["building_id"], p) for a in self.city["access_paths"] for p in a["points"]]
         missing = [(key, x, y, z) for key, (x, y, z) in targets if not visited[y - 1, z, x]]

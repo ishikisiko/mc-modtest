@@ -3,7 +3,7 @@
 from collections import Counter
 from math import hypot
 
-from tools.architecture_kit.catalogue import STOCK
+from tools.architecture_kit.catalogue import FACINGS, STOCK
 from tools.equipment.mesh import read_obj
 from tools.residence_study.models import Models
 from tools.wilderness_landmarks.preview import rotate
@@ -14,6 +14,13 @@ from .sites import ROLES
 
 
 class HouseModels(Models):
+    def sign(self, block, state):
+        if not block.endswith("_wall_sign"):
+            return super().sign(block, state)
+        wood = block.split(":")[1].removesuffix("_wall_sign")
+        key = self.texture("minecraft:block/" + wood + "_planks")
+        return self.box((0.03, 0.25, 0.89), (0.97, 0.75, 1), key, -90 * FACINGS.index(state["facing"]))
+
     def specs(self, block, state):
         if block.endswith("_fence_gate"):
             state = {"in_wall": "false", **state}
@@ -38,7 +45,10 @@ class HouseModels(Models):
 def interior(h, level=0):
     if h.role == "stable":
         return [[5.5, 1.62, 9.5], [13.5, 1.48, 5.5]]
-    y = level * h.storey
+    if h.key == "qianji":
+        x, _ = h.front
+        return [[x + 0.5, 1.62, 5.5], [x - 3.5, 1.1, 2.5]]
+    y = h.floors[level] if h.role == "qianji" else level * h.storey
     if h.plan.get("roof"):
         floor = footprint(h, level)
         room = floor - boundary(floor)
@@ -59,6 +69,8 @@ def interior(h, level=0):
     if h.role == "house":
         samples = {h.ware(household(h).display, q) for q in range(4)}
         focus = {(x, z) for x, z in objects if h.blocks.get((x, y + 1, z)) in samples}
+    elif h.role == "qianji":
+        focus = {(x, z) for x, z in objects if (x, y + 1, z) in h.furnishings}
     elif h.role == "waystone":
         focus = {(x, z) for x, z in objects if h.blocks[x, y, z].startswith("yuanxian:building_stove[")}
     elif h.role == "tower":
@@ -166,6 +178,7 @@ def sheet(models, h):
     check_stacks(models, h, counts)
     heights = [max(p[1] for p in blocks) for blocks in (h.original, h.blocks)]
     entry = getattr(h, "front", (h.entry[0], h.entry[2]))
+    levels = getattr(h, "floors", [n * h.storey for n in range(h.levels)])
     return {
         "id": h.key,
         "name": h.name,
@@ -179,7 +192,8 @@ def sheet(models, h):
         "face": getattr(h, "face", 0),
         "heights": heights,
         "levels": h.levels,
-        "floor": h.storey,
+        "floors": levels,
+        "uses": getattr(h, "uses", []),
         "before": before,
         "after": after,
         "notes": caption(h),
