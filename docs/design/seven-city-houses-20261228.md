@@ -38,7 +38,9 @@
 
 ## 逐栋布置和核对
 
-[民居](../../tools/province_capitals/house_study/briefs.py)按门牌或台地编号分配书案、裁衣桌和分药柜等家具。[院宅](../../tools/province_capitals/house_study/homesteads.py)在原有起居空间里补放陈设，例如东荒松廊小院放驿站账册，北原同型小院在炉旁放冬毯。同一房型也按各自的门洞、床铺、楼梯和岗位留路。摆一组桌椅前会检查余下的室内空地能否继续连通。家具只作陈设，原有的岗位、柜台和交易内容不变。
+[民居](../../tools/province_capitals/house_study/briefs.py)按门牌或台地编号分配书案、裁衣桌和分药柜等家具。[院宅](../../tools/province_capitals/house_study/homesteads.py)在原有起居空间里补放陈设，例如东荒松廊小院放驿站账册，北原同型小院在炉旁放冬毯。北原西市有三户都叫「巷宅1」，在清单里分别标为[茶座](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/herb_n_01/inside/after)、[饴糖](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/wall_upper_01/inside/after)和[裁衣](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/west_ms_01/inside/after)。
+
+同一房型也按各自的门洞、床铺、楼梯和岗位留路。摆一组桌椅前会检查余下的室内空地能否继续连通。家具只作陈设，原有的岗位、柜台和交易内容不变。
 
 [离线检查记录](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/review.json)按州保留输入摘要和检查结果。七城共回读 6,100 个切片，旧屋和亭楼共拆去 31,653 格铺在屋面上的原版楼梯，保留上下楼和进院用的台阶。分阁重做了 32,325 格旧屋面和压顶，住户院宅重做了 32,315 格旧瓦、披檐和相接的墙头。
 

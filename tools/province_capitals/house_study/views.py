@@ -8,7 +8,7 @@ from tools.equipment.mesh import read_obj
 from tools.residence_study.models import Models
 from tools.wilderness_landmarks.preview import rotate
 
-from .briefs import household
+from .briefs import NORTH, household
 from .homesteads import ROOMS
 from .roofs import boundary, footprint, rect
 from .sites import ROLES
@@ -148,6 +148,21 @@ def interior(h, level=0):
     return [[a + 0.5, y + 1.62, b + 0.5], [x + 0.5, y + 0.82, z + 0.5]]
 
 
+def display_name(h):
+    # 北原西市有三处巷宅 1 和三处巷宅 2。保留原门牌，用屋内陈设区分同名住户。
+    if h.region != "beiyuan" or h.name not in ("西市暖院坊·巷宅1", "西市暖院坊·巷宅2"):
+        return h.name
+    hints = {
+        "tea": "茶座",
+        "sweets": "饴糖",
+        "cloth": "裁衣",
+        "book": "书案",
+        "winter": "炭炉",
+        "tea_ware": "白瓷",
+    }
+    return f"{h.name}（{hints[NORTH[h.key]]}）"
+
+
 def caption(h):
     if h.details:
         return "".join(h.details)
@@ -226,7 +241,7 @@ def sheet(models, h):
     levels = getattr(h, "floors", [n * h.storey for n in range(h.levels)])
     return {
         "id": h.key,
-        "name": h.name,
+        "name": display_name(h),
         "region": h.region,
         "role": h.role,
         "category": ROLES[h.role],
