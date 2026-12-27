@@ -1,11 +1,29 @@
 """四类工具保留贯通的木榫。锄头沿锄板法线收薄，留足横向的工作面。"""
 from __future__ import annotations
 
+from tools import gen_lingxiao_spear_model as spear
+from tools.equipment import mesh
+from tools.gen_qingfeng_sword_model import FIST_CENTER_ITEM, OLD_HANDLE_CENTER
+
 from .forms import grip_section, item_point, painted, read, tint
 
 FORMS = {"axe": "moonaxe", "pickaxe": "pick", "shovel": "spade", "hoe": "hoe"}
 SOCKETS = {"贯柄方孔": 1.41, "斧眼": 1.46, "金箍": 1.44, "穿杆铜套": 1.44}
 SOFT = {"握柄", "柄尾", "符纸与绳结"}
+
+
+def tool_display(faces, kind, grip, root):
+    display = mesh.item_display(faces, grip=grip, root=root)
+    if kind in ("axe", "hoe"):
+        # 斧刃和锄板在模型的 -Z 侧。只在手中绕柄轴转半圈，重新按原掌心定位。
+        scales = mesh.display_config(root)["tool"]
+        first = spear.derive("firstperson_righthand", grip, scales["first_scale"],
+                             anchor_old=OLD_HANDLE_CENTER, roll=True)
+        third = spear.derive("thirdperson_righthand", grip, scales["third_scale"],
+                             anchor_target=FIST_CENTER_ITEM, roll=True)
+        display.update(firstperson_righthand=first, firstperson_lefthand=spear.left_hand(first),
+                       thirdperson_righthand=third, thirdperson_lefthand=spear.left_hand(third))
+    return display
 
 
 def socket(piece, x, z):

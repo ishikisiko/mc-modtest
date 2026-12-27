@@ -84,7 +84,7 @@ def gui_transform(faces,rotation=None,extent=None):
  scale=min(4,extent/max(hi[0]-lo[0],hi[1]-lo[1],.01))
  return {'rotation':list(rotation),'translation':[-(lo[i]+hi[i])*.5*scale for i in range(3)],'scale':[scale]*3}
 
-def item_display(faces,armor=False,grip=None,root=None,slot=None,gui_rotation=None,*,tool_kind=None):
+def item_display(faces,armor=False,grip=None,root=None,slot=None,gui_rotation=None):
  config=display_config(root);settings=config['object'];rotation,extent=gui_profile(armor,root)
  gui=gui_transform(faces,rotation if gui_rotation is None else gui_rotation,extent)
  # 缩放 GUI 的取景平移和线性尺寸，保持同一中心；其他显示上下文不使用槽位倍率。
@@ -96,11 +96,9 @@ def item_display(faces,armor=False,grip=None,root=None,slot=None,gui_rotation=No
   return {'rotation':rotation,'translation':[-offset[0],y-offset[1],-offset[2]],'scale':[scale]*3}
  size=max(hi[i]-lo[i] for i in range(3));fixed=centered(settings['fixed_rotation'],min(settings['fixed_scale'],settings['fixed_extent']/size));ground=centered(settings['ground_rotation'],min(settings['ground_scale'],settings['ground_extent']/size),settings['ground_lift'])
  if grip:
-  from tools import gen_qingfeng_sword_model as q, gen_lingxiao_spear_model as s
-  # 斧刃和锄板在模型的 -Z 侧。只在手中绕柄轴转半圈，重新按原掌心定位。
-  roll=tool_kind in ('axe','hoe')
-  third=s.derive('thirdperson_righthand',grip,anchor_target=q.FIST_CENTER_ITEM,scale=config['tool']['third_scale'],roll=roll)
-  first=s.derive('firstperson_righthand',grip,anchor_old=q.OLD_HANDLE_CENTER,scale=config['tool']['first_scale'],roll=roll)
+  from tools import gen_qingfeng_sword_model as q
+  third=q.derive('thirdperson_righthand',grip,anchor_target=q.FIST_CENTER_ITEM,scale=config['tool']['third_scale'])
+  first=q.derive('firstperson_righthand',grip,anchor_old=q.OLD_HANDLE_CENTER,scale=config['tool']['first_scale'])
   left=q.mirror
  else:
   third=centered(settings['third_rotation'],min(settings['third_scale'],settings['third_extent']/size));first=centered(settings['first_rotation'],min(settings['first_scale'],settings['first_extent']/size))

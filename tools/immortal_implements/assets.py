@@ -5,7 +5,7 @@ from tools.equipment import mesh
 from tools.forged_arms import assets as armed
 from tools.gen_xuantie_gauntlet_model import build_display, geometry_contract
 from tools.held_gear.gloves import gauntlet
-from tools.held_gear.tools import tool
+from tools.held_gear.tools import tool, tool_display
 from tools.held_gear.weapons import suite_weapon
 from . import content
 from .designs import DESIGNS
@@ -67,7 +67,7 @@ def models(root):
             grip = (8, design.tools[-1] * .28, 8)
             faces, image = tool(suite, kind, grip[1], ref, design)
             heads = [f for f in faces if f["metal"]]
-            display = mesh.item_display(faces, grip=grip, root=root, tool_kind=kind)
+            display = tool_display(faces, kind, grip, root)
         assert heads, rid
         models[rid] = spec, faces, heads, display, geo
         images[ASSETS + "textures/" + TEXTURE + rid + ".png"] = image

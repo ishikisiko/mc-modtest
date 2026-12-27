@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from tools.equipment import mesh
 from tools.forging.tool_models import ToolModels
+from tools.held_gear.tools import tool_display
 from tools.equipment.geometry import encode_png
 ROOT=Path(__file__).resolve().parents[2]
 PREFIX='yuanxian:equipment/forging/'
@@ -57,7 +58,7 @@ class Catalogue:
    self.heads[rid]=self.tools.faces(rid,4)
    self.kinds[rid]=spec['kind']
    self.names[rid]=name
-   self.displays[rid]=mesh.item_display(self.sources[rid],grip=spec['grip'],root=self.root,tool_kind=spec['kind'])
+   self.displays[rid]=tool_display(self.sources[rid],spec['kind'],spec['grip'],self.root)
  def _weapons(self):
   from tools import gen_qingfeng_sword_model as q,gen_lingxiao_spear_model as s
   for rid,gen in [('qingfeng_sword',q),('lingxiao_spear',s)]:
