@@ -113,12 +113,16 @@ class Review:
             if not (0 <= x < home.width and 0 <= z < home.depth and -2 <= y < 64):
                 raise ValueError(("越界", (x,y,z), state))
             street = plot is not None and (
-                state == plot.paving or state.partition("[")[0] in self.models.banks
+                state == plot.paving or state == home.reserve_floor.get((x, y, z))
+                or state.partition("[")[0] in self.models.banks
             )
             if not street and not state.startswith(("minecraft:", "yuanxian:courtyard_")) and not from_state(state):
                 raise ValueError(("未采用通用建材", state))
-            if state == "minecraft:gravel" and CUBE not in self.boxes(home.blocks[x, y-1, z]):
-                raise ValueError(("沙砾没有完整支撑", x,y,z))
+            # 西漠在 -2 层已经是原城的沙土地基，地基以下由整城地形提供。
+            if state in ("minecraft:gravel", "minecraft:sand") and y > -2:
+                below = home.blocks.get((x, y-1, z))
+                if not below or CUBE not in self.boxes(below):
+                    raise ValueError(("沙或沙砾没有完整支撑", x,y,z))
             if state.partition("[")[0] == "minecraft:water":
                 below = (x, y-1, z)
                 if below not in home.blocks:

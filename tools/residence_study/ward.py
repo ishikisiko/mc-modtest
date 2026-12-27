@@ -2,8 +2,8 @@
 
 from tools.architecture_kit import Frame
 
-from .craft import EAST, GRASS, SOUTH, STONE, WEST, House, mc, rect
-from .parcels import cells
+from .craft import EAST, GRASS, SOUTH, STONE, WEST, House, mc
+from .reserves import reserve_floor
 
 
 class Ward(House):
@@ -11,8 +11,9 @@ class Ward(House):
         width, depth = plan["size"]
         super().__init__({"size": [width, 0, depth]}, style, plan["path"][0][0], idea)
         if surface != GRASS:
-            for x, z in set(rect(0, 0, width-1, depth-1)) - cells(plan["reserve"]):
-                self.blocks[x, -1, z] = surface
+            self.pave((0, 0, width-1, depth-1), surface)
+        self.reserve_floor, self.reserve_note = reserve_floor(plan)
+        self.blocks.update(self.reserve_floor)
 
     def plinth(self, bounds, height, stone=STONE, *, start=0):
         for y in range(start, height):

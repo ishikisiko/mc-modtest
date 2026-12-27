@@ -86,7 +86,8 @@ def whole_town(resources, plan, plot, draft, out):
     if [left, top] != list(plan["origin"]) or [right-left, back-top] != list(plan["size"]):
         raise ValueError(("宅地坐标与整城不符", plan["id"]))
     city.update(name=plan["city"], region=plan["name"], origin=[left, shapes.parcel["floor_y"], top],
-                lot=plan["size"], reserve=plan["reserve"], views=draft.views, idea=draft.idea)
+                lot=plan["size"], reserve=plan["reserve"], reserveNote=draft.reserve_note,
+                views=draft.views, idea=draft.idea)
     for side, blocks in (("after", draft.blocks), ("before", plot.original)):
         city[side] = shapes.ward(blocks, out, plan["id"]+"-"+side)
     return city

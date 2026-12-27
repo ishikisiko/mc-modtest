@@ -77,7 +77,10 @@ function sunlight(plots) {
         void main() {
           surfaceColor();
           float lit = min(sun(cityMap,cityPos,cityStep), sun(lotMap,lotPos,lotStep));
-          vec3 light = mix(vec3(.70,.77,.88),vec3(1.14,1.105,1.05),lit);
+          // 雪面在日照下仍保留原贴图的浅蓝纹理。
+          float white = min(gl_FragColor.r,min(gl_FragColor.g,gl_FragColor.b));
+          vec3 daylight = mix(vec3(1.14,1.105,1.05),vec3(1.),smoothstep(.83,.96,white));
+          vec3 light = mix(vec3(.70,.77,.88),daylight,lit);
           vec3 color = gl_FragColor.rgb*light;
           float mist = smoothstep(110.,500.,distance(cameraPosition,worldPos)) *
                        (1.-smoothstep(85.,300.,cameraPosition.y));

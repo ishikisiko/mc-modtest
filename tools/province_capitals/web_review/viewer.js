@@ -234,19 +234,23 @@ uniform sampler2D atlas;
 #ifdef FITTINGS
   uniform sampler2D colors;
   uniform float cols;
+  varying vec2 tileCenter;
 #endif
 varying vec2 tileUV;
 varying float shade;
 void main(){
-  vec4 color=texture2D(atlas,tileUV);
   #ifdef FITTINGS
+    // 多重采样时边缘像素的中心可能落到相邻图块。以顶点所属的图块限制采样范围。
+    vec2 delta=clamp((tileUV-tileCenter)*cols,vec2(-.498),vec2(.498));
+    vec4 color=texture2D(atlas,tileCenter+delta/cols);
     // 远处换成贴图的平均色，瓦垄和木纹不会闪成噪点。
-    vec4 average=texture2D(colors,tileUV);
+    vec4 average=texture2D(colors,tileCenter);
     float footprint=max(length(dFdx(tileUV)),length(dFdy(tileUV)))*cols;
     float far=smoothstep(.06,.6,footprint);
     if(mix(color.a,average.a,far)<.45)discard;
     color.rgb=mix(color.a<.45?average.rgb:color.rgb,average.rgb,far);
   #else
+    vec4 color=texture2D(atlas,tileUV);
     if(color.a<.45)discard;
   #endif
   gl_FragColor=vec4(color.rgb*shade,1.);
@@ -263,10 +267,17 @@ function buildDetails(vertices, atlas, uniforms = {}, defines = {}) {
   const material = new THREE.ShaderMaterial({
     vertexShader: `
       attribute float light;
+      #ifdef FITTINGS
+        uniform float cols;
+        varying vec2 tileCenter;
+      #endif
       varying vec2 tileUV;
       varying float shade;
       void main(){
         tileUV=uv;
+        #ifdef FITTINGS
+          tileCenter=(floor(uv*cols)+.5)/cols;
+        #endif
         shade=light;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,

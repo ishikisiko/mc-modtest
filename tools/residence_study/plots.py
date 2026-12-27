@@ -45,8 +45,14 @@ class Plot:
                 raise ValueError(("改稿占用原有铺面", point, state))
             else:
                 ward.blocks[point] = state
+        # 一格不漏地核对地表。留地和主巷可以用同一种街石，按坐标检查归属。
+        if self.reserved & self.lane:
+            raise ValueError("主巷穿过留地")
+        for x, z in self.reserved:
+            if ward.blocks.get((x, -1, z)) != ward.reserve_floor[x, -1, z]:
+                raise ValueError(("留地铺面被改写", x, z))
         for (x, y, z), state in ward.blocks.items():
-            if (x, z) in self.reserved and (y >= 0 or y == -1 and state != GRASS):
+            if (x, z) in self.reserved and y >= 0:
                 raise ValueError(("建筑、道路或树冠进入留地", x, y, z, state))
             if (x, z) in self.lane and y in (0, 1) and not state.partition("[")[0].endswith("_stairs"):
                 raise ValueError(("主巷缺少净空", x, y, z, state))

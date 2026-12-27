@@ -98,6 +98,8 @@ def study(resources, version, out):
         ward["before"], _ = models.scene(plot.original | plot.approach)
         ward["homes"] = sum("_bed[" in state and "part=foot" in state for state in draft.blocks.values())
         plan["roof"] = sorted({(x, z) for x, _, z in draft.roof})
+        plan["floorMap"] = models.floor_map(draft.reserve_floor)
+        plan["reserveNote"] = draft.reserve_note
         plan["ward"] = ward
         cities[region] = whole_town(resources, plan, plot, draft, out)
         print(plan["name"], "民居", ward["homes"], "标注站位", len(ward["stops"]),

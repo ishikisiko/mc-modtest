@@ -37,11 +37,8 @@ const cloud = new T.HemisphereLight(0xfffcf5, 0xc4ced9, .6);
 const ray = new T.Raycaster();
 const drawing = () => tab==="street" ? town.ward : house;
 const isCity = mode => mode==="street" || mode==="town";
-const reserved = new T.Mesh(new T.PlaneGeometry(1,1), new T.MeshBasicMaterial({
-  color:0x27cfaf, transparent:true, opacity:.36, depthWrite:false
-}));
-reserved.add(new T.LineSegments(new T.EdgesGeometry(reserved.geometry),
-  new T.LineBasicMaterial({color:0xfffada})));
+const reserved = new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(1,1)),
+  new T.LineBasicMaterial({color:0x04c9ac}));
 reserved.rotation.x=-Math.PI/2;
 reserved.visible=false;
 
@@ -379,7 +376,10 @@ function showNote() {
   if (tab==="street") {
     const [,,w,d]=town.reserve;
     lead.textContent="玩家留地 "+w+" × "+d+" 格";
-    p.append("这片地占原宅地的四分之一，具体用途以后再定。巷道和屋檐都在地界外。");
+    p.append(edition==="after" ? town.reserveNote : "新稿保留原宅地的四分之一，巷道和屋檐都在留地外。");
+    el.append(button("留地近景",()=>{
+      location.href="city.html#"+town.id+"/ground"+(edition==="before" ? "/before" : "");
+    }));
     el.append(button("查看分区图",()=>show("town",town)));
     if (!renderer) el.append(button("放回整城", openWard));
     addStillView(el,"街坊近景");
@@ -674,6 +674,7 @@ function drawPlan(plan) {
   $("ideaCity").textContent=plan.idea;
   $("lot").textContent=w+" × "+d+" 格，共 "+(w*d).toLocaleString("zh-CN")+" 格";
   $("limit").textContent=a+" × "+b+" 格，共 "+(a*b).toLocaleString("zh-CN")+" 格（25%）";
+  $("surface").textContent=plan.reserveNote;
   $("public").textContent=(w*d-a*b).toLocaleString("zh-CN")+" 格（75%）";
   $("location").textContent="预留区西北角在城内坐标 X "+(plan.origin[0]+u)+"、Z "+(plan.origin[1]+v)+"。";
   const map=$("map"), g=map.getContext("2d");
@@ -719,15 +720,14 @@ function drawPlan(plan) {
     g.fillRect(centerX-span/2,centerZ-2.25,span,4.5);
     label(name,centerX,centerZ,"#654724",2.4);
   }
-  box(u,v,a,b,"#4c796a","#31594d",.26);
-  g.strokeStyle="#91b3a0";
-  g.lineWidth=.12;
-  for (let i=4;i<a;i+=4) g.strokeRect(u+i,v,.01,b);
-  for (let j=4;j<b;j+=4) g.strokeRect(u,v+j,a,.01);
-  g.fillStyle="#4c796a";
-  g.fillRect(u+1,v+b/2-5,a-2,10);
-  label("玩家留地",u+a/2,v+b/2-1.75,"#fff9e8",3.1);
-  label(a+" × "+b+" 格",u+a/2,v+b/2+2.4,"#ecf6e5",2.35);
+  for (const [color, cells] of Object.entries(plan.floorMap)) {
+    g.fillStyle=color;
+    for (const [x,z] of cells) g.fillRect(x,z,1.04,1.04);
+  }
+  box(u,v,a,b,"transparent","#31594d",.4);
+  g.fillStyle="#244f43e8";
+  g.fillRect(u+a/2-7,v+b/2-2.5,14,5);
+  label("玩家留地",u+a/2,v+b/2,"#fff9e8",2.7);
   g.lineCap="square";
   road(plan.path,3,"#e1c497");
   g.setLineDash([.9,1.6]);

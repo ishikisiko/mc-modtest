@@ -2,8 +2,8 @@
 
 from tools.architecture_kit import Frame
 
-from .craft import EAST, FLAG, GRASS, GRAVEL, NORTH, SOUTH, STONE, WEST, House, Style, mc, rect
-from .parcels import cells
+from .craft import EAST, FLAG, GRASS, GRAVEL, NORTH, SOUTH, STONE, WEST, Style, mc, rect
+from .ward import Ward
 
 
 def houses(h):
@@ -104,11 +104,10 @@ def unloading(h):
 
 
 def build(plan, wares):
-    w, d = plan["size"]
     x, _ = plan["path"][0]
-    h = House({"size": [w,0,d]}, Style("blue_tile", "pine"), x,
-              "从北边原来的路口下石阶，巷子一侧是两户人家，另一侧是给玩家留的草地。往南走到集场，东边是卸货坪和仓屋。")
-    h.pave((0, 0, w-1, d-1), GRAVEL)
+    h = Ward(plan, Style("blue_tile", "pine"),
+             "从北边的路口下石阶，巷子一侧是两户人家，另一侧是给玩家留的石坪。往南走到集场，东边是卸货坪和仓屋。",
+             surface=GRAVEL)
     h.pave((0, 6, 26, 39), GRASS)
     h.pave((2, 1, 24, 5), GRASS)
     h.pave((2, 40, 23, 45), GRASS)
@@ -131,14 +130,6 @@ def build(plan, wares):
     h.set(19, 1, 65, wares["陶 · 陈列"])
     h.set(32, 1, 65, wares["稻谷竹篓"])
     h.set(45, 0, 63, wares["竹器竹篓"])
-    # 最后核对预留区，包括檐角、树冠和路肩，不能伸进入户一侧的净地。
-    reserve = cells(plan["reserve"])
-    if any((a,b) in reserve and y >= 0 for a,y,b in h.blocks):
-        raise ValueError("公共建筑越过玩家留地")
-    for i, j in reserve:
-        if h.blocks[i,-1,j] != GRAVEL:
-            raise ValueError(("街道占用预留地", i, j))
-        h.blocks[i,-1,j] = GRASS
     h.stops["留地临巷口"] = (31,0,22)
     h.views = [
         ("站在原入口", (32.5, 2.65, -.5), (29.5, 2, 17)),

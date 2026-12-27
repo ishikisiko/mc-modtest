@@ -118,8 +118,9 @@ async function captureCity(id, captured) {
         return {side,bounds};
       },key);
       if (bounds.lot) {
-        if (bounds.lot.length !== 4 || bounds.lot.some(([x,y])=>x<0||x>size[0]||y<0||y>size[1])) {
-          throw new Error(id+" 的宅地超出画面："+key);
+        const target = key==="ground" ? bounds.reserve : bounds.lot;
+        if (target.length !== 4 || target.some(([x,y])=>x<0||x>size[0]||y<0||y>size[1])) {
+          throw new Error(id+" 的地界超出画面："+key);
         }
       }
       const label = key==="ward" ? "nearby" : key;

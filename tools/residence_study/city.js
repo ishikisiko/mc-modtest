@@ -5,7 +5,7 @@ const byId = id => document.getElementById(id);
 const cities = CAPITALS.cities;
 const sides = ["after", "before"];
 const openings = new Map();
-const shots = {city: "整城", top: "全城俯视", road: "相邻街区", ward: "原宅地", entry: "街口"};
+const shots = {city: "整城", top: "全城俯视", road: "相邻街区", ward: "原宅地", ground: "留地近景", entry: "街口"};
 // 让宅地朝向观察者，长谷城沿谷口横向展开。
 const fronts = {
   donghuang: [1.1,1.2,.24], lingyue: [-1,.85,.48], beiyuan: [.45,.82,1],
@@ -40,7 +40,8 @@ function selectButtons() {
   byId("plan").href = "index.html#town/" + region;
   document.querySelector("#tabs [aria-current]").href = "#" + region + "/city";
   const [,, w, d] = town.reserve;
-  byId("summary").textContent = side === "after" ? town.idea : "当前分包中的宅地，保留原来的入口与铺面。";
+  const overview = shot === "ground" ? town.reserveNote : town.idea;
+  byId("summary").textContent = side === "after" ? overview : "当前分包中的宅地，保留原来的入口与铺面。";
   byId("share").textContent = "新稿为玩家留出 " + w + " × " + d + " 格，占原宅地的四分之一。";
   history.replaceState(null, "", "#" + [region, shot, side === "before" ? "before" : ""].filter(Boolean).join("/"));
   byId("external").href = "city.html" + location.hash;
@@ -109,7 +110,7 @@ function mark() {
       }
     }
   }
-  if (enabled(byId("reserve"))) perimeter(cornersOnScreen("reserve"), "#91ffdc", "#11bf914f");
+  if (enabled(byId("reserve"))) perimeter(cornersOnScreen("reserve"), "#91ffdc", "transparent");
 }
 
 function place(key) {
@@ -132,13 +133,17 @@ function place(key) {
     const distance = Math.max(232,(range+153)/Math.min(1.6,camera.aspect)/.69);
     return {point:[center[0]+dx*.4, y+4, center[2]+dz*.4], offset:dir.setLength(distance).toArray(), fov:43};
   }
-  if (key === "ward") {
+  if (key === "ward" || key === "ground") {
     const direction = {
       donghuang: [.44,1.25,-1], lingyue: [-.65,1.04,1], beiyuan: [-.7,1.08,-1],
       donghai: [.67,1.08,1], ximo: [.64,1.05,1], nanjiang: [-.55,1.06,1], moyu: [.65,1.16,-1]
     }[region];
-    const offset = new THREE.Vector3(...direction).setLength(156);
-    return {point:[x+w/2, y+3, z+d/2], offset:offset.toArray(), fov:39};
+    const offset = new THREE.Vector3(...direction);
+    if (key === "ground") {
+      const [u,v,a,b] = town.reserve;
+      return {point:[x+u+a/2, y, z+v+b/2], offset:offset.setLength(74).toArray(), fov:39};
+    }
+    return {point:[x+w/2, y+3, z+d/2], offset:offset.setLength(156).toArray(), fov:39};
   }
   const sight = town.sights.find(s => s.key === key);
   if (sight) return sight;
@@ -310,7 +315,8 @@ async function startCity() {
     const b = byId(name);
     b.onclick = () => {
       const show = !enabled(b);
-      if (show && !["city","top","road","ward"].includes(shot)) look("ward");
+      const close = name === "reserve" && shot === "ground";
+      if (show && !close && !["city","top","road","ward"].includes(shot)) look("ward");
       pressed(b, show);
       mark();
     };

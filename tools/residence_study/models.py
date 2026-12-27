@@ -9,7 +9,7 @@ import json
 
 from tools.architecture_kit.catalogue import FACINGS, variant_state
 from tools.lord_manors.surfaces import FACES, default_uv
-from tools.wilderness_landmarks.preview import Baker, CLIENT, DIRECTIONS, atlas, pack
+from tools.wilderness_landmarks.preview import Baker, CLIENT, DIRECTIONS, ORDER, atlas, pack
 
 GROUND = {"gravel", "dirt", "grass_block_top", "grass_block_side", "dirt_path_top", "farmland"}
 DETAIL = "yuanxian:housing_details_"
@@ -163,6 +163,24 @@ class Models(Baker):
             flags = int((x, y, z) in roof) | 2*int((x, y, z) in trees)
             records.extend((x, y, z, m, flags))
         return pack(records.tobytes()), counts
+
+    def floor_map(self, blocks):
+        """分区图用实际顶面贴图的平均色，逐种检查脚下是一整格的实面。"""
+        colors = {}
+        groups = {}
+        full_top = {(0, 1, 0), (0, 1, 1), (1, 1, 0), (1, 1, 1)}
+        for x, _, z, index in self.placements(blocks):
+            if index not in colors:
+                faces, _ = self.palette[index]
+                tiles = [tile for points, _, tile, side, clear in faces
+                         if side == ORDER.index("up") and not clear
+                         and {tuple(round(v, 6) for v in p) for p in points} == full_top]
+                if len(tiles) != 1:
+                    raise ValueError(("玩家留地需要平整的顶面", self.states[index][0]))
+                rgb = self.textures[tiles[0]].resize((1, 1)).getpixel((0, 0))[:3]
+                colors[index] = "#" + bytes(rgb).hex()
+            groups.setdefault(colors[index], []).append((x, z))
+        return groups
 
     def audit(self, counts):
         by_kind = Counter()

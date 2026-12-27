@@ -223,7 +223,7 @@ NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代�
 
 玩家可选房屋的[六套较大住宅设计](../../tools/complex_houses/README.md)：主代理和独立 Astra max 各三套，六套均可由宅地执事建造。[七城住宅与玩家宅田](../features/housing-integration.md)。
 
-[洞天住宅与州城留地设计稿](../design/residences-20261227.md)：[六套住宅和浮岛](https://assets.ishiki333hhh.win/previews/residences-20261227/)、[七座州城与原宅地](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#lingyue/city)。在整城里切换新旧街坊、标出留地；打开街坊剖切可逐格查看建材。尚未接入游戏。
+[洞天住宅与州城留地设计稿](../design/residences-20261227.md)：[六套住宅和浮岛](https://assets.ishiki333hhh.win/previews/residences-20261227/)、[七座州城与原宅地](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#lingyue/city)。在整城里切换新旧街坊、标出留地；[留地近景](https://assets.ishiki333hhh.win/previews/residences-20261227/city.html#beiyuan/ground)可切换七城查看铺面，街坊剖切可逐格查看建材。尚未接入游戏。
 
 州城兽潮：[试演、守军、战损与繁荣说明](../features/beast-tide.md)。
 
