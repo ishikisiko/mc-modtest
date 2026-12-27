@@ -26,10 +26,10 @@
   "collar": {
     "y": [
       10.1028,
-      10.7028
+      10.702800000000002
     ],
-    "half_width": 3.7895000000000003,
-    "half_thickness": 1.2100241999999999
+    "half_width": 4.361000000000001,
+    "half_thickness": 0.7705249999999997
   },
   "butt": {
     "y": [
@@ -40,14 +40,14 @@
     "half_thickness": 0.85
   },
   "head": {
-    "half_width": 3.7895000000000003,
-    "half_thickness": 1.2100241999999999,
-    "ridge_half_thickness": 1.2100241999999999,
+    "half_width": 1.8152500000000003,
+    "half_thickness": 0.25,
+    "ridge_half_thickness": 0.25,
     "taper_start_y": 29.498616
   },
   "head_base": [
     8,
-    10.7028,
+    10.702800000000002,
     8
   ],
   "head_tip": [

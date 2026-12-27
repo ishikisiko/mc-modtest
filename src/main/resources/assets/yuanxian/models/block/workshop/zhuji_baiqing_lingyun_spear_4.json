@@ -7,6 +7,6 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:item/forged_arms/baiqing/wood"
+    "particle": "yuanxian:item/forged_arms/zhuji_baiqing_lingyun_spear"
   }
 }

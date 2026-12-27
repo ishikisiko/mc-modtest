@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""由三款确认的 GLB 导出双手拳套及日魄乌金动效。"""
+"""从手持原型导出双手拳套及日魄乌金动效。"""
 
 from __future__ import annotations
 
@@ -24,11 +24,10 @@ except ImportError:  # run as a script: tools/ itself is on sys.path
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/yuanxian"
-SOURCES = ROOT / "equipment/weapons/gauntlets"
 BASE = "xuantie_gauntlet"
 JINWU = "jindan_jinwu_gauntlet"
 ITEMS = (BASE, "zhuji_baiqing_lingyun_gauntlet", JINWU)
-BROW = dict(zip(ITEMS, ("手背至拳峰的折甲", "折脊护手", "宽拳面折边")))
+BROW = "宽拳面折边"
 _r = qf._r
 
 CX = CZ = GRIP_Y = 8.0
@@ -93,8 +92,14 @@ def _json_display(display: dict) -> dict:
 
 
 @cache
+def icon_source(item: str):
+    return gauntlet_mesh.read_source(ROOT / "equipment/weapons/gauntlets" / f"{item}.glb")
+
+
+@cache
 def source_mesh(item: str = BASE) -> tuple[list[dict], bytes]:
-    return gauntlet_mesh.read_source(SOURCES / f"{item}.glb")
+    from tools.held_gear.gloves import worn_meshes
+    return worn_meshes(item)
 
 
 @cache
@@ -165,7 +170,7 @@ def geometry_contract(item: str = BASE) -> dict:
 
 
 def render_icon(meshes: list[dict], texture: bytes) -> bytes:
-    # Same fitted geometry and albedo as the held item, rasterised at a pixel grid.
+    # 背包图标保留原来的构图，手上的几何另由 Blockbench 原型生成。
     from PIL import Image
     import numpy as np
     from tools.combat_preview.item_model import Camera, Quad, render
@@ -211,7 +216,7 @@ def outputs() -> dict[Path, bytes]:
             obj_path.with_suffix(".json"): model_geometry.render_model_json(build_model_3d(item)).encode(),
             ASSETS / f"models/item/{item}.json": model_geometry.render_model_json(build_model(item)).encode(),
             ASSETS / f"textures/item/{item}_model.png": texture,
-            ASSETS / f"textures/item/{item}.png": render_icon(meshes, texture),
+            ASSETS / f"textures/item/{item}.png": render_icon(*icon_source(item)),
             ASSETS / f"combat/{item}_geometry.json": model_geometry.render_model_json(geometry_contract(item)).encode(),
         })
     return result
@@ -230,7 +235,7 @@ def self_check() -> list[str]:
         if math.dist(along, (0, 0, -1)) > 1e-6:
             errors.append(f"{item} points away from the fist")
         meshes, _ = source_mesh(item)
-        brow = [point for mesh in meshes if mesh["part"] == BROW[item] for point in mesh["vertices"]]
+        brow = [point for mesh in meshes if mesh["part"] == BROW for point in mesh["vertices"]]
         if not brow or not 4.6 <= max(p[1] for p in brow) <= 6:
             errors.append(f"{item} has a misplaced knuckle plate")
     return errors

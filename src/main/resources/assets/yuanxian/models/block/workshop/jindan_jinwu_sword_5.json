@@ -7,6 +7,6 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:item/forged_arms/jinwu/bronze"
+    "particle": "yuanxian:item/forged_arms/jindan_jinwu_sword"
   }
 }

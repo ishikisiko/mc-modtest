@@ -60,12 +60,21 @@ class SharedForgingModelsTest(unittest.TestCase):
    return obj,tuple(f['texture'] for f in faces)
   for rid,(spec,_,_,key) in self.c.tools.models.items():
    head=self.c.stage(rid,4);finished=self.c.stage(rid,5)
-   self.assertFalse(any('wood' in f['texture'] for f in head))
-   self.assertTrue(any('wood' in f['texture'] for f in finished))
+   self.assertTrue(all(f['slot']=='metal' for f in head))
+   self.assertTrue(any(f['part']=='贯通方柄' for f in finished[len(head):]))
    self.assertEqual(head,finished[:len(head)])
-   lo,hi=mesh.bounds(head);self.assertAlmostEqual(hi[0]-lo[0],spec['head_depth'])
-   self.assertGreater(hi[0],lo[0])
-   self.assertLessEqual(hi[0]-lo[0],1.03)
+   blade={'pickaxe':'整锻镐翼','axe':'斧颊','shovel':'方肩铲叶','hoe':'翻土板'}[spec['kind']]
+   working=[p for face in head if face['part']==blade for p in face['points']]
+   self.assertTrue(working)
+   # 锄板横向展开，按每个折点的上下间距检查；其余三类工具读刃身厚度，排除榫眼。
+   if spec['kind']=='hoe':
+    sections={}
+    for x,y,z in working:sections.setdefault(z,[]).append(y)
+    thickness=max(max(ys)-min(ys) for ys in sections.values())
+   else:
+    thickness=max(p[0] for p in working)-min(p[0] for p in working)
+   self.assertGreater(thickness,0)
+   self.assertLessEqual(thickness,spec['head_depth'])
    self.assertNotEqual(self.c.stage(rid,0)[0]['points'],head[0]['points'])
    self.assertGreater(len(finished),len(head))
    item=[resolved(base/f'models/item/workpiece_{rid}_{s}.json') for s in ('rough','shaped','quenched','tempered','ground')]
@@ -102,11 +111,22 @@ class SharedForgingModelsTest(unittest.TestCase):
    hot=self.c.stage(rid,5,True)
    self.assertEqual({f['part'] for f in hot if f['texture'].endswith('/hot')},iron)
    self.assertTrue(soft<={f['part'] for f in hot if f['texture']=='yuanxian:equipment/xuantie_armor'})
- def test_approved_weapon_geometry_textures_and_non_gui_transforms_are_unchanged(self):
+ def test_weapon_mesh_is_shared_with_bench_and_keeps_its_grip_and_tip(self):
   from tools import gen_qingfeng_sword_model as q,gen_lingxiao_spear_model as s
-  for gen,expected in [(q,'dbffa13a45ef43148e4db66262528b29b5e068a90d03a1c39d0e4f06e85193ee'),(s,'4e4b8d5c50128390768e5b10010f5d5141b501c60b2e74f83923291efa0cd2bd')]:
-   model=gen.build_model_3d();model['display'].pop('gui')
-   self.assertEqual(expected,hashlib.sha256(json.dumps(model,sort_keys=True).encode()).hexdigest())
+  for rid,gen in (('qingfeng_sword',q),('lingxiao_spear',s)):
+   model=gen.build_model_3d()
+   self.assertEqual('neoforge:obj',model['loader'])
+   expected=gen._json_display(gen.build_display())
+   for mode,pose in expected.items():
+    self.assertEqual(pose,model['display'][mode])
+   files=gen.outputs()
+   faces=mesh.read_obj(files[gen.MODEL_3D_PATH.with_suffix('.obj')],files[gen.MODEL_3D_PATH.with_suffix('.mtl')])
+   self.assertEqual(len(faces),len(self.c.sources[rid]))
+   for a,b in zip(faces,self.c.sources[rid]):
+    self.assertEqual(a['texture'],b['texture'])
+    for pa,pb in zip(a['points'],b['points']):
+     self.assertLess(math.dist(pa,pb),1e-6)
+   self.assertAlmostEqual(mesh.bounds(faces)[1][1],gen.geometry_contract()['head_tip'][1],places=6)
  def test_moxing_worn_armor_and_atlas_match_redesign_baseline(self):
   for filename,expected in [('equipment/xuantie_armor.json','726f4cb8f2456559e765aaaf9b471e4d3d9becee93b6ae3fb3c7b6623e1d39f8'),('textures/equipment/xuantie_armor.png','6ccdff0748041d1ee626d0533f40968f6fd35cd327f4f979673b88b80ba59d91')]:
    self.assertEqual(expected,hashlib.sha256((ROOT/'src/main/resources/assets/yuanxian'/filename).read_bytes()).hexdigest())

@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse,json,math,shutil,hashlib,base64
 from pathlib import Path
-from tools.gen_legacy_encounters import ROOT,RES,catalogue,item_model
+from tools.gen_legacy_encounters import ROOT,RES,catalogue
 from tools.beastgen.preview import Beast
 from tools.beastgen.build import Built
 from tools.combat_preview import item_model as items
@@ -49,15 +49,20 @@ def build_assets():
         for image in (ROOT/'reports/four-legacies/visuals').glob(name+'*.png'):shutil.copy2(image,OUT/'images'/image.name)
     assets=items.Assets([RES],None)
     for row in catalogue()['items']:
-        name=row['id'];obj=item_model(row);resolved=items.resolve_model(assets,obj,'yuanxian:item/'+name);quads=[]
+        name=row['id']
+        obj=json.loads((RES/f'assets/yuanxian/models/item/{name}.json').read_bytes())
+        material=RES/'assets/yuanxian'/obj['model'].split(':')[1]
+        sprite=next(line.split()[1] for line in material.with_suffix('.mtl').read_text().splitlines() if line.startswith("map_Kd "))
+        texture=RES/'assets/yuanxian/textures'/(sprite.split(':')[1]+'.png')
+        resolved=items.resolve_model(assets,obj,'yuanxian:item/'+name);quads=[]
         for i,element in enumerate(resolved.elements):
             for q in items.element_quads(assets,resolved,element,i):
                 points=q.pos.copy()/16;points[:,0]-=.5;points[:,2]-=.5;quads.append((points,q.uv))
         if resolved.errors:raise ValueError(resolved.errors)
         pos,uv=vertices(quads)
-        doc={'name':row['name'],'positions':pos,'uv':uv,'clips':{},'texture':URL+'/models/'+name+'.png','height':max(pos[1::3]),'deployed_scale':catalogue()['visual']['parameters']['ruler_model_scale'] if name=='zhenyue_ruler' else 1,'pixels':pixel_data(RES/f'assets/yuanxian/textures/item/{name}.png')}
+        doc={'name':row['name'],'positions':pos,'uv':uv,'clips':{},'texture':URL+'/models/'+name+'.png','height':max(pos[1::3]),'deployed_scale':catalogue()['visual']['parameters']['ruler_model_scale'] if name=='zhenyue_ruler' else 1,'pixels':pixel_data(texture)}
         (OUT/'models'/f'{name}.json').write_text(json.dumps(doc,separators=(',',':'),ensure_ascii=False))
-        shutil.copy2(RES/f'assets/yuanxian/textures/item/{name}.png',OUT/'models'/f'{name}.png')
+        shutil.copy2(texture,OUT/'models'/f'{name}.png')
     # A classic same-domain asset script also works inside a sandboxed T3 frame without CORS.
     bundle={p.stem:json.loads(p.read_text()) for p in sorted((OUT/'models').glob('*.json'))}
     (OUT/'models.js').write_text('window.LEGACY_MODELS='+json.dumps(bundle,separators=(',',':'),ensure_ascii=False)+';\n')

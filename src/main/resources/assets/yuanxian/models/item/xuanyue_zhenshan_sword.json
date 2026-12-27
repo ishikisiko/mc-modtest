@@ -7,7 +7,7 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:item/forged_arms/xuanyue/socket"
+    "particle": "yuanxian:item/forged_arms/xuanyue_zhenshan_sword"
   },
   "display": {
     "gui": {
@@ -17,14 +17,14 @@
         -67.39953537600312
       ],
       "translation": [
-        -2.304009693493971,
-        -3.0366049171802505,
-        -0.12533054693263576
+        -2.1026971120151616,
+        -2.89727961527533,
+        -0.028133717595105707
       ],
       "scale": [
-        0.5827728452220571,
-        0.5827728452220571,
-        0.5827728452220571
+        0.6039863705267717,
+        0.6039863705267717,
+        0.6039863705267717
       ]
     },
     "ground": {

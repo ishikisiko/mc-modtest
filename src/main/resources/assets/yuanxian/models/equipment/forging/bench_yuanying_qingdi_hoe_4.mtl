@@ -2,16 +2,4 @@ newmtl m0
 Kd 1 1 1
 Ka 0 0 0
 d 1
-map_Kd yuanxian:item/immortal_implements/yuanying_qingdi/metal
-
-newmtl m1
-Kd 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:item/immortal_implements/yuanying_qingdi/edge
-
-newmtl m2
-Kd 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:item/immortal_implements/yuanying_qingdi/dark
+map_Kd yuanxian:item/immortal_implements/yuanying_qingdi_hoe

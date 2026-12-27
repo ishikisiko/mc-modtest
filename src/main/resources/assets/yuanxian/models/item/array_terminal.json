@@ -1,6 +1,166 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "loader": "neoforge:obj",
+    "model": "yuanxian:models/item/array_terminal_model.obj",
+    "automatic_culling": false,
+    "shade_quads": true,
+    "flip_v": false,
+    "emissive_ambient": false,
+    "gui_light": "side",
+    "textures": {
+      "particle": "yuanxian:item/array_terminal_model"
+    },
+    "display": {
+      "gui": {
+        "rotation": [
+          -57.64052532854069,
+          -51.00092688344242,
+          -67.39953537600312
+        ],
+        "translation": [
+          0.40145618258224386,
+          -1.1746857560202528,
+          -0.058479901636906605
+        ],
+        "scale": [
+          0.8159913085501059,
+          0.8159913085501059,
+          0.8159913085501059
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          -0.0,
+          1.6426626188669142,
+          -0.1062547435153353
+        ],
+        "scale": [
+          0.3571588017322202,
+          0.3571588017322202,
+          0.3571588017322202
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          -2.1145236375295234e-17,
+          -0.5806732443412645,
+          0.17266395821241987
+        ],
+        "scale": [
+          0.5803830528148578,
+          0.5803830528148578,
+          0.5803830528148578
+        ]
+      },
+      "head": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          -2.1145236375295234e-17,
+          -0.5806732443412645,
+          0.17266395821241987
+        ],
+        "scale": [
+          0.5803830528148578,
+          0.5803830528148578,
+          0.5803830528148578
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          -10.81,
+          180.0,
+          0.0
+        ],
+        "translation": [
+          0.0,
+          0.122,
+          1.595
+        ],
+        "scale": [
+          0.72,
+          0.72,
+          0.72
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          -10.81,
+          180.0,
+          0.0
+        ],
+        "translation": [
+          0.0,
+          0.122,
+          1.595
+        ],
+        "scale": [
+          0.72,
+          0.72,
+          0.72
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          19.19,
+          180.0,
+          0.0
+        ],
+        "translation": [
+          1.13,
+          -0.019,
+          -0.071
+        ],
+        "scale": [
+          0.65,
+          0.65,
+          0.65
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          19.19,
+          180.0,
+          0.0
+        ],
+        "translation": [
+          1.13,
+          -0.019,
+          -0.071
+        ],
+        "scale": [
+          0.65,
+          0.65,
+          0.65
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "gui_light": "front",
+      "textures": {
+        "layer0": "yuanxian:item/array_terminal"
+      }
+    }
+  },
   "textures": {
-    "layer0": "yuanxian:item/array_terminal"
+    "particle": "yuanxian:item/array_terminal"
   }
 }

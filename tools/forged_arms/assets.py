@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from io import BytesIO
 import json
 from pathlib import Path
 
@@ -10,7 +9,8 @@ from tools.equipment import mesh
 from tools.gen_qingfeng_sword_model import FIST_CENTER_ITEM, OLD_HANDLE_CENTER, derive, mirror
 from tools.language_assets import load_language, language_text
 from . import flow
-from .geometry import PALETTES, TEXTURES, accepted_models, make_texture
+from .geometry import PALETTES, TEXTURES, accepted_models
+from tools.held_gear.weapons import classic
 from .older_swords import existing_models
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -19,6 +19,10 @@ ASSETS='assets/yuanxian/'
 DATA='data/yuanxian/'
 
 def retired_paths(root=ROOT):
+    textures = root / 'src/main/resources/assets/yuanxian/textures' / TEXTURES
+    for family, palette in PALETTES.items():
+        for material in palette:
+            yield textures / family / (material + ".png")
     base = root / 'src/main/resources/data/yuanxian'
     for ingot in ('zhuji_baiqing_lingyun_ingot', 'jindan_jinwu_ingot'):
         yield base / f'recipe/{ingot}_alloy.json'
@@ -41,14 +45,27 @@ def shapes():
     return accepted_models()|existing_models()
 
 
+@lru_cache(maxsize=None)
+def shaped(rid):
+    spec = next(entry for entry in specs() if entry["id"] == rid)
+    model = shapes()[spec["shape"]]
+    family = spec["family"]
+    offset = -16 if family == "spear" else 0
+    grip = (8, model.grip_y + offset, 8)
+    # 原放样提供各把剑枪的长度、偏锋和握点。实物和工件都用同一套新截面。
+    original = mesh.map_points(model.faces, lambda p: (p[0]+8, p[1]+offset, p[2]+8))
+    anchors = geometry(spec, original, grip, offset)
+    faces, texture = classic(
+        rid.removesuffix("_" + family), family, f"yuanxian:{TEXTURES}/{rid}",
+        bottom=anchors["overall_y"][0], grip=grip[1], guard=anchors["head_base"][1],
+        tip=anchors["head_tip"][1], point=anchors["head_tip"][2]-8,
+        width=anchors["head"]["half_width"] * .91,
+    )
+    return faces, grip, offset, texture
+
+
 def source(spec):
-    model=shapes()[spec['shape']]
-    offset=-16 if spec['family']=='spear' else 0
-    f=mesh.map_points(model.faces,lambda p:(p[0]+8,p[1]+offset,p[2]+8))
-    for part in f:
-        part['metal'] = (min(p[1] for p in part['points'])>=spec['guard']+offset-.05
-                         and not part['part'].startswith(('缠','握','柄','枪尾','压缠')))
-    return f,(8,model.grip_y+offset,8),offset
+    return shaped(spec["id"])[:3]
 
 
 def display(spec, faces, grip, root=ROOT):
@@ -70,18 +87,13 @@ def display(spec, faces, grip, root=ROOT):
 
 
 def textures():
-    result={}
-    for family,palette in PALETTES.items():
-        for key,(color,style) in palette.items():
-            out=BytesIO()
-            make_texture(color,style).save(out,'PNG')
-            result[ASSETS+f'textures/{TEXTURES}/{family}/{key}.png']=out.getvalue()
-    return result
+    return {ASSETS + f'textures/{TEXTURES}/{spec["id"]}.png': shaped(spec["id"])[3]
+            for spec in specs()}
 
 
 def geometry(spec, faces, grip, offset):
-    section=[f for f in faces if f['part'] in {'刃身','一体刃身与浮雕截面','刃身封口'}]
-    low,high=mesh.bounds(faces)
+    section=[f for f in faces if f.get('blade') or f['part'] in {'刃身','一体刃身与浮雕截面','刃身封口'}]
+    low,high=mesh.bounds([f for f in faces if f.get("group") != "结绳"])
     blade_low,blade_high=mesh.bounds(section)
     head_y=blade_low[1]
     peak = {tuple(p) for part in section for p in part['points'] if abs(p[1]-blade_high[1])<1.e-6}
@@ -126,7 +138,7 @@ def emit_models(root):
             target=ASSETS+f'textures/{TEXTURES}/jinwu/flow_{family}.png'
             result[target]=png
             result[target+'.mcmeta']=encoded(meta)
-        files,model=mesh.obj_assets(draw,'yuanxian:item/'+rid+'_forged',display(spec,faces,grip,root))
+        files,model=mesh.obj_assets(draw,'yuanxian:item/'+rid+'_forged',display(spec,faces,grip,root),compact=True)
         if spec.get('glow'):
             mtl=ASSETS+f'models/item/{rid}_forged.mtl'
             blocks=files[mtl].decode().split('\n\n')

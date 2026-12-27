@@ -7,7 +7,7 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:equipment/forging/tools/jinwu/shovel_head"
+    "particle": "yuanxian:equipment/forging/tools/jinwu/shovel_head_wood"
   },
   "mtl_override": "yuanxian:models/equipment/forging/tool_materials/jindan_jinwu_shovel_ground.mtl"
 }

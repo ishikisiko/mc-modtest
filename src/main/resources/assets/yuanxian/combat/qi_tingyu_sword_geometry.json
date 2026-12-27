@@ -17,7 +17,7 @@
   ],
   "handle": {
     "y": [
-      0.7780296,
+      0.85,
       6.308600000000001
     ],
     "half_width": 0.76,
@@ -28,21 +28,21 @@
       6.308600000000001,
       6.908600000000001
     ],
-    "half_width": 3.0316000000000005,
-    "half_thickness": 1.11937936
+    "half_width": 2.9699999999999993,
+    "half_thickness": 0.7705249999999997
   },
   "butt": {
     "y": [
-      -0.07197039999999999,
-      0.7780296
+      0.0,
+      0.85
     ],
     "half_width": 0.85,
     "half_thickness": 0.85
   },
   "head": {
-    "half_width": 2.1827520000000002,
-    "half_thickness": 1.11937936,
-    "ridge_half_thickness": 1.11937936,
+    "half_width": 1.4522,
+    "half_thickness": 0.25,
+    "ridge_half_thickness": 0.25,
     "taper_start_y": 19.147892000000002
   },
   "head_base": [
@@ -66,7 +66,7 @@
     0
   ],
   "overall_y": [
-    -0.07197039999999999,
+    0.0,
     22.6
   ]
 }

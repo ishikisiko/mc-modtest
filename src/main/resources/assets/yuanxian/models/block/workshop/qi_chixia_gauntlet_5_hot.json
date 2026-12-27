@@ -7,7 +7,7 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:equipment/forging/hot"
+    "particle": "yuanxian:item/immortal_implements/qi_chixia_gauntlet"
   },
   "render_type": "minecraft:cutout"
 }

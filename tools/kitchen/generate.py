@@ -140,6 +140,8 @@ def export_model(shape, key):
     textures = {elem[6]: f"{NAMESPACE}:block/kitchen/{elem[6]}" for elem in shape["boxes"]}
     textures["particle"] = textures[shape["boxes"][0][6]]
     elements = []
+    # 菜刀横放在 XZ 平面。以刀身中面为基准，整排共用同一高度，保留铜钉、刃线和吊孔。
+    heights = shape.get("height_levels")
     for box in shape["boxes"]:
         x, y, z, x1, y1, z1, material = box
         origin = [(x - cx) * scale + 8, y * scale, (cz - z1) * scale + 8]
@@ -151,6 +153,9 @@ def export_model(shape, key):
             face: {"uv": [0, 0, min(16, a), min(16, b)], "texture": "#" + material}
             for face, (a, b), show in zip(FACES, sizes, enabled) if show
         }
+        if heights is not None:
+            origin[1] = heights[y] * scale
+            end[1] = heights[y1] * scale
         if faces:
             elements.append({"from": [round(v, 4) for v in origin], "to": [round(v, 4) for v in end], "faces": faces})
     model = {"parent": "minecraft:block/block", "textures": textures, "elements": elements}

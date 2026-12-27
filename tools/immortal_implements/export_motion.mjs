@@ -84,7 +84,7 @@ function readAsset(ref,suffix=""){
   return readFileSync(resolve(base,"assets",namespace,path+suffix),"utf8");
 }
 
-function anchor(id,headStart){
+function anchor(id,kind,headStart){
   let model=JSON.parse(readAsset("yuanxian:models/item/"+id,".json"));
   if(model.loader==="neoforge:separate_transforms"){
     const [namespace,path]=model.base.parent.split(":");
@@ -102,9 +102,11 @@ function anchor(id,headStart){
   const [low,tip]=bounds(vertices,1);
   const cut=low+(tip-low)*headStart;
   const edge=vertices.filter(p=>p[1]>=cut);
-  const [,face]=bounds(edge,0);
+  // 拳套掌心沿 +X，纹章在手背的 -X 面。
+  const [back,front]=bounds(edge,0);
+  const face=kind==="gauntlet" ? back-.04 : front+.04;
   const [near,far]=bounds(edge,2);
-  return [face+.04,cut+(tip-cut)*.32,(near+far)/2].map(value=>Number(value.toFixed(4)));
+  return [face,cut+(tip-cut)*.32,(near+far)/2].map(value=>Number(value.toFixed(4)));
 }
 
 for(const [set] of entries){
@@ -128,7 +130,7 @@ for(const [set] of entries){
     }
     write("assets/yuanxian/implement_fx/"+id+".rfx",gzipSync(Buffer.concat(tracks),{level:8}));
     const [headStart,scale]=ATTACHMENT[kind];
-    rows.push({item:"yuanxian:"+id,kind,ticks,anchor:anchor(id,headStart),scale});
+    rows.push({item:"yuanxian:"+id,kind,ticks,anchor:anchor(id,kind,headStart),scale});
   }
 }
 if(rows.length!==63)throw Error("Expected nine materials with all seven forms");

@@ -118,9 +118,11 @@ def main():
     check = parser.parse_args().check
     language = ASSETS / "lang/zh_cn.json"
     current = load_language(language.read_text(encoding="utf-8"))
-    model = {"parent": "minecraft:item/generated", "textures": {"layer0": "yuanxian:item/array_terminal"}}
+    from tools.held_gear.relics import accessory
+    held, model = accessory("array_terminal", "yuanxian:item/array_terminal")
     meta = {"gui": {"scaling": {"type": "nine_slice", "width": 32, "height": 32, "border": 10}}}
     outputs = {
+        **{name.removeprefix("assets/yuanxian/"): data for name, data in held.items()},
         "lang/zh_cn.json": language_text(current, current | LANG).encode("utf-8"),
         "models/item/array_terminal.json": (json.dumps(model, indent=2) + "\n").encode(),
         "textures/item/array_terminal.png": png(icon()),

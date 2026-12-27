@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 from .materials import mix, rgb
-from tools.gen_xuantie_gauntlet_model import source_mesh
+from tools.gen_xuantie_gauntlet_model import icon_source
 
 IRON = "xuantie_gauntlet"
 JADE = "zhuji_baiqing_lingyun_gauntlet"
@@ -54,7 +54,7 @@ WINGS = {
 
 @lru_cache(maxsize=3)
 def template(item):
-    primitives, png = source_mesh(item)
+    primitives, png = icon_source(item)
     atlas = Image.open(BytesIO(png)).convert("RGB")
     assert atlas.size == (320, 240), item
     return primitives, atlas

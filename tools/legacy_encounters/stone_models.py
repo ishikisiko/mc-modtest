@@ -231,6 +231,9 @@ def ruler_surface():
         # Both coordinates must reverse so inscriptions read upright from outside.
         f.uv = [(1-u, 1-v) for u,v in f.uv]
     s.pack(12, 512)
+    # 保留篆刻原稿的 UV，尺身从两侧向中面收薄，握柄仍留出虎口。
+    for face in s.faces:
+        face.points = [(x * (.69 if y < root else .34), y, z) for x, y, z in face.points]
     return s
 
 
@@ -252,4 +255,16 @@ def ruler_outputs():
         faces.append({'part':face.panel,'points':points,'uv':uv,'texture':'yuanxian:item/zhenyue_ruler'})
     files,_=obj_assets(faces,'yuanxian:item/zhenyue_ruler')
     texture, _ = atlas(s)
-    return {**{RES/path:data for path,data in files.items()},RES / 'assets/yuanxian/textures/item/zhenyue_ruler.png':encode_png(texture)}
+    # 每个矩形面单独降采样，边框不混入邻接铭文。
+    from PIL import Image
+    from io import BytesIO
+    image = Image.open(BytesIO(encode_png(texture))).convert("RGBA")
+    for panel in s.panels.values():
+        x, y, w, h = panel.rect
+        tile = image.crop((x, y, x+w, y+h))
+        small = tile.resize((max(1, w//4), max(1, h//4)), Image.Resampling.BOX)
+        image.paste(small.resize((w, h), Image.Resampling.NEAREST), (x, y))
+    out = BytesIO()
+    image.save(out, "PNG")
+    return {**{RES/path:data for path,data in files.items()},
+            RES / 'assets/yuanxian/textures/item/zhenyue_ruler.png':out.getvalue()}

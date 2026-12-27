@@ -161,8 +161,14 @@ def outputs(resources, labels):
     for key, (title, pixels) in icons.items():
         labels["item.yuanxian." + key] = title
         textures[resources / f"assets/yuanxian/textures/item/{key}.png"] = pixels
-        docs[f"assets/yuanxian/models/item/{key}.json"] = {
-            "parent": "minecraft:item/generated", "textures": {"layer0": "yuanxian:item/" + key}}
+        icon = "yuanxian:item/" + key
+        if key in ("soul_eye_fan", "corpse_bell", "daynight_lamp"):
+            from tools.held_gear.relics import accessory
+            files, model = accessory(key, icon)
+            textures.update({resources / path: data for path, data in files.items()})
+        else:
+            model = {"parent": "minecraft:item/generated", "textures": {"layer0": icon}}
+        docs[f"assets/yuanxian/models/item/{key}.json"] = model
     recipes = {
         "corpse_bell": ("yuanxian:cracked_corpse_bell", "yuanxian:chitong_ingot", "yuanxian:low_grade_spirit_stone"),
         "soul_eye_fan": ("yuanxian:soul_eye_plume", "minecraft:bamboo", "yuanxian:xuantie_ingot")

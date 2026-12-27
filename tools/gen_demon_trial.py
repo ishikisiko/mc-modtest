@@ -2,8 +2,11 @@
 """Generate the portable trial's code-native faceted pearl, core and item resources."""
 import argparse
 import json
+import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 ASSETS=ROOT/'src/main/resources/assets/yuanxian'
 DATA=ROOT/'src/main/resources/data/yuanxian'
 MESSAGES={
@@ -66,7 +69,10 @@ def outputs():
     def emit(p,v):files[p]=(json.dumps(v,ensure_ascii=False,indent=2)+'\n').encode()
     for lit in (False,True):emit(ASSETS/f'models/block/demon_trial_core_{str(lit).lower()}.json',pearl(lit,True))
     emit(ASSETS/'blockstates/demon_trial_core.json',{'variants':{f'facing={face},lit={str(lit).lower()}':{'model':f'yuanxian:block/demon_trial_core_{str(lit).lower()}','y':turn} for face,turn in [('north',0),('east',90),('south',180),('west',270)] for lit in (False,True)}})
-    model=pearl();model['display']={
+    from tools.held_gear.relics import accessory
+    assets, model = accessory("demon_lure_pearl")
+    files.update({ROOT/"src/main/resources"/name: raw for name, raw in assets.items()})
+    model['display']={
         'gui':{'rotation':[20,-25,0],'translation':[0,0,0],'scale':[.85,.85,.85]},
         'ground':{'rotation':[0,0,0],'translation':[0,2,0],'scale':[.35,.35,.35]},
         'fixed':{'rotation':[0,0,0],'translation':[0,0,0],'scale':[.7,.7,.7]},

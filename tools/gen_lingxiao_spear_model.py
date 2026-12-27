@@ -4,7 +4,7 @@
 
 输出：专用立体模型及材质、separate_transforms 入口和几何合同。
 背包与工坊现在复用立体本体，GUI 取景来自 equipment/display.json。
-旧二维图标只作为粒子和资源兼容入口保留；既有手持变换与模型结构不变。
+粒子沿用二维图标。手持 OBJ 由原握点和尖端定位，工坊读取相同的面。
 
 
 Model frame (fixed by openspec/changes/add-lingxiao-spear/design.md): the spear runs along +Y
@@ -824,19 +824,18 @@ def _json_display(display: dict) -> dict:
                 "scale": [_r(c) for c in v["scale"]]} for k, v in display.items()}
 
 
+def held_model():
+    from tools.held_gear.weapons import dedicated
+    return dedicated("lingxiao", "spear", geometry_contract(), TEXTURE_ID,
+                     _json_display(build_display()), ICON_TEXTURE_ID)
+
+
 def build_model_3d() -> dict:
-    return {
-        "credit": "Yuanxian original procedural spear (tools/gen_lingxiao_spear_model.py)",
-        "texture_size": [TEXTURE_SIZE, TEXTURE_SIZE],
-        "textures": {"spear": TEXTURE_ID, "particle": ICON_TEXTURE_ID},
-        "elements": build_elements(),
-        "display": _json_display(build_display()) | {"gui": gui_display()},
-    }
+    return held_model()[2]
 
 
 def gui_display() -> dict:
-    from tools.equipment.mesh import elements_mesh, gui_transform
-    return gui_transform(elements_mesh({"elements":build_elements(),"textures":{"spear":TEXTURE_ID}}))
+    return build_model_3d()["display"]["gui"]
 
 
 def build_model() -> dict:
@@ -875,12 +874,13 @@ def geometry_contract() -> dict:
 
 
 def outputs() -> dict[Path, bytes]:
-    texture = render_texture()
+    _, geometry, model, texture = held_model()
     return {
-        MODEL_3D_PATH: model_geometry.render_model_json(build_model_3d()).encode(),
+        **{ROOT / "src/main/resources" / file: data for file, data in geometry.items()},
+        MODEL_3D_PATH: model_geometry.render_model_json(model).encode(),
         MODEL_PATH: model_geometry.render_model_json(build_model()).encode(),
         GEOMETRY_PATH: model_geometry.render_model_json(geometry_contract()).encode(),
-        TEXTURE_PATH: model_geometry.encode_png(texture),
+        TEXTURE_PATH: texture,
         ICON_PATH: model_geometry.encode_png(render_icon()),
     }
 

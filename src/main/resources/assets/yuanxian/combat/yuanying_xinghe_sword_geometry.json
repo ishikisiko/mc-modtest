@@ -28,8 +28,8 @@
       9.449700000000002,
       10.049700000000001
     ],
-    "half_width": 3.1311999999999998,
-    "half_thickness": 1.1312915199999996
+    "half_width": 4.449999999999999,
+    "half_thickness": 0.7705249999999997
   },
   "butt": {
     "y": [
@@ -40,9 +40,9 @@
     "half_thickness": 0.85
   },
   "head": {
-    "half_width": 3.1311999999999998,
-    "half_thickness": 1.1312915199999996,
-    "ridge_half_thickness": 1.1312915199999996,
+    "half_width": 1.4111000000000007,
+    "half_thickness": 0.25,
+    "ridge_half_thickness": 0.25,
     "taper_start_y": 27.716934000000002
   },
   "head_base": [

@@ -26,7 +26,7 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/axe_head"
+      "resource": "yuanxian:equipment/forging/tools/baiqing/axe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -38,15 +38,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/axe_wood"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/baiqing/hoe_formed"
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/hoe_head"
+      "resource": "yuanxian:equipment/forging/tools/baiqing/hoe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -58,31 +54,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/hoe_wood"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/metal_edge"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/metal_edge_formed"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/metal_edge_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/metal_edge_tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/baiqing/pickaxe_formed"
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/pickaxe_head"
+      "resource": "yuanxian:equipment/forging/tools/baiqing/pickaxe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -94,10 +70,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/pickaxe_wood"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/baiqing/rough"
     },
     {
@@ -106,7 +78,7 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/shovel_head"
+      "resource": "yuanxian:equipment/forging/tools/baiqing/shovel_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -118,19 +90,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/shovel_wood"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/wood_edge"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/iron/axe_formed"
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/axe_head"
+      "resource": "yuanxian:equipment/forging/tools/iron/axe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -142,15 +106,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/axe_wood"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/iron/hoe_formed"
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/hoe_head"
+      "resource": "yuanxian:equipment/forging/tools/iron/hoe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -162,31 +122,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/hoe_wood"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/metal_edge"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/metal_edge_formed"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/metal_edge_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/metal_edge_tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/iron/pickaxe_formed"
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/pickaxe_head"
+      "resource": "yuanxian:equipment/forging/tools/iron/pickaxe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -198,10 +138,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/pickaxe_wood"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/iron/rough"
     },
     {
@@ -210,7 +146,7 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/shovel_head"
+      "resource": "yuanxian:equipment/forging/tools/iron/shovel_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -222,19 +158,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/shovel_wood"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/wood_edge"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/axe_formed"
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/axe_head"
+      "resource": "yuanxian:equipment/forging/tools/jinwu/axe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -246,15 +174,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/axe_wood"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/hoe_formed"
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/hoe_head"
+      "resource": "yuanxian:equipment/forging/tools/jinwu/hoe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -266,31 +190,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/hoe_wood"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/metal_edge"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/metal_edge_formed"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/metal_edge_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/metal_edge_tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/pickaxe_formed"
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/pickaxe_head"
+      "resource": "yuanxian:equipment/forging/tools/jinwu/pickaxe_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -302,10 +206,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/pickaxe_wood"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/rough"
     },
     {
@@ -314,7 +214,7 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/shovel_head"
+      "resource": "yuanxian:equipment/forging/tools/jinwu/shovel_head_wood"
     },
     {
       "type": "minecraft:single",
@@ -323,14 +223,6 @@
     {
       "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/shovel_tempered"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/shovel_wood"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/wood_edge"
     },
     {
       "type": "minecraft:single",

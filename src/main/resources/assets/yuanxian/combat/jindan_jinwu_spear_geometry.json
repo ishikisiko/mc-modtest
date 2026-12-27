@@ -28,21 +28,21 @@
       14.0,
       19.1
     ],
-    "half_width": 3.5600000000000005,
-    "half_thickness": 1.0150000000000006
+    "half_width": 3.4874000000000005,
+    "half_thickness": 0.6976
   },
   "butt": {
     "y": [
-      -16,
+      -16.0,
       -14.5
     ],
     "half_width": 0.85,
     "half_thickness": 0.85
   },
   "head": {
-    "half_width": 1.6799999999999997,
-    "half_thickness": 0.7599999999999998,
-    "ridge_half_thickness": 0.7599999999999998,
+    "half_width": 1.5288,
+    "half_thickness": 0.25,
+    "ridge_half_thickness": 0.25,
     "taper_start_y": 29.162
   },
   "head_base": [
@@ -66,7 +66,7 @@
     0
   ],
   "overall_y": [
-    -16,
+    -16.0,
     32.0
   ],
   "off_hand_grip_center": [

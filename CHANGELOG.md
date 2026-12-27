@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.245.0
+
+- 重做剑、枪、拳套和镐斧铲锄的手持模型。剑脊、刃口、木柄和金属套筒分别定厚，拳套保留腕口和露掌结构。太初伴生灵剑的五种形态分别配色和放样。
+- 两把飞剑、四把锻锤、法器和专用工具同步调整。照魄翎扇、役尸铃和昼夜烛灯保留背包图标，拿在手里会显示立体模型。
+- 锻造工件、鼎外炼灵展示和兵器动效的附着位置随模型更新。原有装备属性、配方和战斗动作不变。
+
 ## 0.244.2
 
 - 照魄孔雀的胸腹更窄，腹线向尾部抬起。额头和白颊向喙根收拢，喙尖略向下弯。冠羽、尾屏和战斗判定保持原样。

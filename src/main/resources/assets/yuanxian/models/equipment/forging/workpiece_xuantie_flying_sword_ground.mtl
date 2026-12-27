@@ -2,4 +2,4 @@ newmtl m0
 Kd 1 1 1
 Ka 0 0 0
 d 1
-map_Kd yuanxian:item/flying_sword_palette
+map_Kd yuanxian:item/rideable_flying_sword_model

@@ -12,8 +12,8 @@ PROFILES = {
     "sword": (8.50,27.80,7.17,.59,2.72,2.35),
     "spear": (37.00,46.75,36.76,1.06,2.85,1.62),
 }
-CORE = {"日轮中央斜切面", "日轮芯", "退火线", "枪颈日芯斜面", "枪颈日芯"}
-RING = {"日轮内沿", "日轮压低一层的内缘"}
+CORE = {"玉心", "星位", "摄魂眼玉"}
+RING = {"镶玉", "副星", "摄魂眼"}
 
 
 def clamp(value):
@@ -34,13 +34,12 @@ def overlays(faces, family, ref, offset):
     result=[]
     for face in faces:
         part=face['part']
-        mat=face['texture'].rsplit('/',1)[-1]
         p=np.array(face['points'])
         ys=p[:,1]-offset
-        if part=="一体刃身与浮雕截面" and mat in ("rim","bronze"):
+        if face.get("blade"):
             if ys.max()<lo or ys.min()>hi:
                 continue
-            column=(.24 if mat=="bronze" else .08)
+            column = .24 if np.ptp(p[:, 0]) < .07 else .08
             phase=np.clip(1-(ys-lo)/(hi-lo),.008,.992)
         elif part in RING:
             column=.63
@@ -48,9 +47,9 @@ def overlays(faces, family, ref, offset):
             if angle.max()-angle.min()>math.pi:
                 angle=np.where(angle<0,angle+math.tau,angle)
             phase=np.clip((angle+math.pi)/math.tau,.008,.992)
-        elif part in CORE and mat in ('sun','sun_light','sun_dark','ember'):
+        elif part in CORE:
             column=.90
-            phase=np.array([uv[1] for uv in face['uv']])
+            phase = np.clip((ys.max()-ys) / max(np.ptp(ys), .001), .008, .992)
         else:
             continue
         normal=np.cross(p[1]-p[0],p[2]-p[0])

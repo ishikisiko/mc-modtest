@@ -7,6 +7,6 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:equipment/forging/hot"
+    "particle": "yuanxian:item/rideable_flying_sword_model"
   }
 }

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """飞剑专属模型/材质/配方生成器；--check 不写资源，--preview 输出离线自查图。"""
 from pathlib import Path
-import argparse, json, struct, zlib
+import argparse, json, struct, sys, zlib
 ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0,str(ROOT))
 RES=ROOT/'src/main/resources'
 XUANTIE_NAME='玄铁飞剑'
 RETIRED_RECIPE=RES/'data/yuanxian/recipe/rideable_flying_sword.json'
@@ -38,10 +40,34 @@ def model(azure, *, blade_only=False):
                        'thirdperson_righthand':{'rotation':[0,-90,15],'translation':[0,0,0],'scale':[.55,.55,.55]},
                        'firstperson_righthand':{'rotation':[0,-90,25],'translation':[0,0,0],'scale':[.55,.55,.55]}}}
 
+def flying_mesh(azure):
+    from tools.equipment import mesh
+    from tools.held_gear.forms import tint
+    from tools.held_gear.weapons import weapon
+
+    # 保持骑乘坐标：剑尖朝 +Y，踏面法线沿 Z。玉翼仍在脚下原来的位置。
+    name = 'azure_cloud_flying_sword' if azure else 'rideable_flying_sword'
+    reference = model(azure)
+    bare = model(azure, blade_only=True)['elements']
+    tip = max(piece['to'][1] for piece in bare)
+    faces, texture = weapon('star' if azure else 'moon', 'yuanxian:item/'+name+'_model',
+                            bottom=-12, grip=-5, guard=0, tip=tip, width=2.84,
+                            spread=1.41, flat=.76, colors=tint('azure_cloud' if azure else 'xuantie'))
+    faces = mesh.map_points(faces, lambda p: (p[2], p[1], 16-p[0]))
+    if azure:
+        wings = [e for e in reference['elements'] if 7 <= e['from'][1] <= 14]
+        faces.extend(mesh.elements_mesh(dict(reference, elements=wings)))
+    assets, doc = mesh.obj_assets(faces, 'yuanxian:item/'+name, reference['display'], compact=True)
+    assets['assets/yuanxian/textures/item/'+name+'_model.png'] = texture
+    return faces, assets, doc
+
+
 def outputs():
     result={RES/'assets/yuanxian/flying_sword/visuals.json':(ROOT/'tools/flying_sword/visuals.json').read_bytes()}
     for name,azure in [('rideable_flying_sword',False),('azure_cloud_flying_sword',True)]:
-        result[RES/f'assets/yuanxian/models/item/{name}.json']=(json.dumps(model(azure),indent=2)+'\n').encode()
+        _, assets, doc = flying_mesh(azure)
+        result.update({RES/path: data for path, data in assets.items()})
+        result[RES/f'assets/yuanxian/models/item/{name}.json']=(json.dumps(doc,indent=2)+'\n').encode()
     recipe={'type':'minecraft:crafting_shaped','category':'equipment','pattern':[' D ','DID',' D '],
             'key':{'D':{'item':'minecraft:diamond'},'I':{'item':'yuanxian:rideable_flying_sword'}},
             'result':{'id':'yuanxian:azure_cloud_flying_sword','count':1}}
@@ -72,7 +98,7 @@ def preview(out):
         sheet.paste(image,(i*550,75));draw.text((i*550+15,25),title,font=font,fill='#253c41')
     draw.text((30,600),'离线几何自查；游戏站位、声音、手感与多人表现待真实输入验收',font=font,fill='#465c60')
     sheet.save(out/'comparison.png')
-    (out/'review.md').write_text('御剑离线自查：旧版是平面占位图；基础剑改为厚刃，青霄增加剑脊、金纹、护手、柄与尾饰、足部侧翼。32px 色板已换算为 0–16 UV；金纹呈金色、握柄为深蓝，承托收为薄玉小翼。使用既有 combat_preview 软件光栅器检查生成后实际模型。剑尖沿本地 +Y，经飞行渲染旋转到世界前向。此图证明几何组成，不证明游戏站位、光照、手感。玩家外观仍 not_verified。\n')
+    (out/'review.md').write_text('御剑离线自查：旧版是平面占位图；基础剑换用薄刃，青霄增加剑脊、金纹、护手、柄与尾饰、足部侧翼。32px 色板已换算为 0–16 UV；金纹呈金色、握柄为深蓝，承托收为薄玉小翼。使用既有 combat_preview 软件光栅器检查生成后实际模型。剑尖沿本地 +Y，经飞行渲染旋转到世界前向。此图证明几何组成，不证明游戏站位、光照、手感。玩家外观仍 not_verified。\n')
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');p.add_argument('--preview',type=Path);a=p.parse_args()

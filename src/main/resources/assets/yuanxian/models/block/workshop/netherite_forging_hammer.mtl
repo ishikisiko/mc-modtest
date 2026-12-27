@@ -14,13 +14,13 @@ newmtl m2
 Kd 1 1 1
 Ka 0 0 0
 d 1
-map_Kd yuanxian:block/workshop/finish/black
+map_Kd yuanxian:block/workshop/finish/brass
 
 newmtl m3
 Kd 1 1 1
 Ka 0 0 0
 d 1
-map_Kd yuanxian:block/workshop/finish/brass
+map_Kd yuanxian:block/workshop/finish/black
 
 newmtl m4
 Kd 1 1 1

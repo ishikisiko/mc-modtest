@@ -1,6 +1,7 @@
 """Export the workshop preview cuboids and pixel textures for the vanilla renderer."""
 from pathlib import Path
 import json
+import sys
 from PIL import Image, ImageDraw
 
 root = Path(__file__).resolve().parents[2]
@@ -69,8 +70,16 @@ texture(Path("entity/workshop_golem.png"), (64, 64), grain)
 texture(Path("block/golem_socket.png"), (16, 16), socket)
 texture(Path("item/golem_wand.png"), (16, 16), wand)
 texture(Path("item/dormant_golem.png"), (16, 16), dormant)
-for item in ("golem_wand", "dormant_golem"):
-    write(f"models/item/{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"yuanxian:item/{item}"}})
+if str(root) not in sys.path:
+    sys.path.insert(0, str(root))
+from tools.held_gear.relics import accessory
+files, tool = accessory("golem_wand", "yuanxian:item/golem_wand")
+for name, data in files.items():
+    path = root/"src/main/resources"/name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+write("models/item/golem_wand.json", tool)
+write("models/item/dormant_golem.json", {"parent":"minecraft:item/generated", "textures":{"layer0":"yuanxian:item/dormant_golem"}})
 write("models/item/golem_socket.json", {"parent": "yuanxian:block/golem_socket"})
 rotations = {"north": 0, "east": 90, "south": 180, "west": 270}
 write("blockstates/golem_socket.json", {"variants": {

@@ -61,9 +61,9 @@ class Catalogue:
  def _weapons(self):
   from tools import gen_qingfeng_sword_model as q,gen_lingxiao_spear_model as s
   for rid,gen in [('qingfeng_sword',q),('lingxiao_spear',s)]:
-   definition=self.config['weapons'][rid];model=gen.build_model_3d();faces=mesh.elements_mesh(model)
-   selected=set(definition['head_parts']);found={f['part'] for f in faces};assert selected<=found,(rid,selected-found)
-   for f in faces:f['metal']=f['part'] in selected
+   definition=self.config['weapons'][rid]
+   faces,_,model,texture=gen.held_model()
+   self.material_outputs[f'assets/yuanxian/textures/item/{rid}_model.png']=texture
    self.sources[rid]=faces;self.heads[rid]=[f for f in faces if f['metal']];self.kinds[rid]=definition['kind'];self.names[rid]='青锋剑' if rid=='qingfeng_sword' else '凌霄枪';self.displays[rid]=model['display']
  def _series(self):
   from tools.forged_arms import assets
@@ -75,14 +75,12 @@ class Catalogue:
    assert self.heads[rid],rid
   self.material_outputs.update(assets.textures())
  def _flying_sword(self):
-  from tools.gen_flying_swords import model, XUANTIE_NAME
+  from tools.gen_flying_swords import flying_mesh, XUANTIE_NAME
   rid='xuantie_flying_sword'
-  finished=model(False)
-  self.sources[rid]=mesh.elements_mesh(finished)
-  self.heads[rid]=mesh.elements_mesh(model(False, blade_only=True))
-  blade_faces={tuple(map(tuple, face['points'])) for face in self.heads[rid]}
-  for face in self.sources[rid]:
-   face['metal']=tuple(map(tuple, face['points'])) in blade_faces
+  faces,assets,finished=flying_mesh(False)
+  self.material_outputs.update({k:v for k,v in assets.items() if k.endswith('.png')})
+  self.sources[rid]=faces
+  self.heads[rid]=[face for face in faces if face['metal']]
   self.kinds[rid]='flying_sword'
   self.names[rid]=XUANTIE_NAME
   self.displays[rid]=finished['display']
@@ -148,7 +146,7 @@ class Catalogue:
    if rid in self.tools.models:
     assets,model=self.tools.export(faces,rid,stage,bench,hot,display)
    else:
-    assets,model=mesh.obj_assets(faces,ref,display,compact=rid in self.immortal)
+    assets,model=mesh.obj_assets(faces,ref,display,compact=not self.armor(rid))
    if rid in self.immortal:model['render_type']='minecraft:cutout'
    for name,data in assets.items():
     if out.setdefault(base/name,data)!=data:raise ValueError(f'Conflicting OBJ assets: {name}')

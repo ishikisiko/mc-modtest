@@ -7,7 +7,7 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:item/immortal_implements/zhuji_wuyao_yeque/wood"
+    "particle": "yuanxian:item/immortal_implements/zhuji_wuyao_yeque_spear"
   },
   "display": {
     "gui": {
@@ -17,14 +17,14 @@
         -67.39953537600312
       ],
       "translation": [
-        0.3013783968938194,
-        0.503783544470414,
-        0.07630251543654112
+        0.3133000486075595,
+        0.4350435252581842,
+        0.03614340053761228
       ],
       "scale": [
-        0.3753979284038468,
-        0.3753979284038468,
-        0.3753979284038468
+        0.38043128401236925,
+        0.38043128401236925,
+        0.38043128401236925
       ]
     },
     "ground": {

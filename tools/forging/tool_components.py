@@ -49,7 +49,18 @@ def material_image(color,kind,seed):
                 tone=[1,5,7] if coarse>.52 else [2,-2,-5]
                 gr+=8 if ((x-y)%29==1 and x%12<8) else 0
             image.putpixel((x,y),tuple(int(max(0,min(255,c+gr+v))) for c,v in zip(color,tone))+(255,))
-    return image
+    # 金属亮边和木纹按离散色块铺开，握在手中仍能分辨。
+    block = image.resize((8, 8), Image.Resampling.BOX)
+    for y in range(8):
+        for x in range(8):
+            level = -13 if x == 7 or y == 7 else 16 if x == 0 else 0
+            if kind in ("wood", "leather", "bamboo"):
+                level += (9, -12, 1, -6)[(x + (y if kind == "leather" else 0)) % 4]
+            elif (x-y) in (1, 2):
+                level += 15
+            base = block.getpixel((x, y))
+            block.putpixel((x, y), tuple(max(0, min(255, v + level)) for v in base[:3]) + (255,))
+    return block
 
 def textures():
     used = {face['texture'].rsplit('/',1)[1] for faces in all_profiles().values() for face in faces}
@@ -125,11 +136,16 @@ HAMMERS={
 
 def new_hammer(key):
     shape,fill,working,shaft,ferrule,ring=HAMMERS[key]
-    result=bar('锤头', 'x',shape,fill,working)
+    head = [(u,h,d*.74,min(c,.16)) for u,h,d,c in shape]
+    result=bar('锤头', 'x',head,fill,working)
+    # 横销穿过锤眼，销钉与锤面分开取色。
+    result+=loft('横销','z',[(z,8,7.6,.43,.41,.15) for z in (6.96,9.04)], [ring])
+    result+=loft('销心','z',[(z,8,7.6,.21,.21,.06) for z in (6.90,9.10)], [working[0]])
     handle=[(-1,.35,.35,.105),(-.72,.53,.52,.13),(-.31,.53,.52,.13),(.15,.47,.46,.13),
             (4.21,.47,.43,.12),(4.57,.43,.41,.14),(5.64,.45,.42,.14),(5.88,.51,.48,.13),(7.6,.48,.46,.13)]
+    handle=[(u,h*.94,d*.94,.075) for u,h,d,c in handle]
     result+=bar('锤柄','y',handle,[ferrule,ring,'leather','leather','leather',shaft,ring,ferrule])
-    result+=bar('楔帽','y',[(9.14,.31,.29,.08),(9.32,.33,.31,.10),(9.39,.28,.26,.08)],
+    result+=bar('楔帽','y',[(8.7,.31,.29,.08),(9.08,.33,.31,.10),(9.20,.28,.26,.08)],
                 [ferrule,'face'])
     return result
 
@@ -152,6 +168,8 @@ def new_handle(key):
         bands = (4.3,8.2,11.2) if key=='bamboo' else (2.3,10.7)
         for i,y in enumerate(bands):
             faces+=bar('柄节'+str(i),'y',[(y,.82,.80,.21),(y+.29,.87,.83,.21),(y+.46,.83,.79,.19)],[grip,grip])
+    for face in faces:
+        face["points"] = [(8+(x-8)*.79, y, 8+(z-8)*.79) for x,y,z in face["points"]]
     return faces
 
 def all_profiles():

@@ -7,7 +7,7 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:item/immortal_implements/fist/qi_moqing/0"
+    "particle": "yuanxian:item/immortal_implements/qi_moqing_gauntlet"
   },
   "render_type": "minecraft:cutout"
 }

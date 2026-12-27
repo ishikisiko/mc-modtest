@@ -52,36 +52,6 @@ def texture(palette, kind='stone'):
         pixels.append(row)
     return encode_png(pixels)
 
-def item_model(item):
-    """每件器物有完整连续的主体；体块相交只用于原版 JSON 的轮廓构造。"""
-    kind=item['kind'];elements=[]
-    def box(lo,hi,uv=(0,0,16,16),rotation=None):
-        e={'from':lo,'to':hi,'faces':{face:{'uv':list(uv),'texture':'#all'} for face in ['up','down','north','south','east','west']}}
-        if rotation:e['rotation']=rotation
-        elements.append(e)
-    if kind=='sword':
-        s=item['shape'];hw=s['head_half_width'];ht=s['head_half_thickness']
-        # Same grip frame and continuous blade extent as the existing dedicated sword rig.
-        box([7.2,0,7.2],[8.8,1.4,8.8]);box([7.55,1.4,7.5],[8.45,7.4,8.5],(0,0,4,16))
-        box([8-s['guard_half_thickness'],7.4,8-s['guard_half_width']],[8+s['guard_half_thickness'],8.6,8+s['guard_half_width']],(8,0,16,4))
-        box([8-ht,s['blade_root_y'],8-hw],[8+ht,s['taper_start_y'],8+hw])
-        box([8-ht,s['taper_start_y'],8-hw*.5],[8+ht,s['tip_y'],8+hw*.5])
-        from tools.gen_qingfeng_sword_model import build_display
-        display=build_display()
-    elif kind=='ruler':
-        from tools.legacy_encounters.stone_models import ruler_model
-        return ruler_model(item)
-    elif kind=='mirror':
-        box([7,0,7],[9,8,9],(8,0,16,4))
-        box([6.9,8,3.5],[9.1,18,12.5],(8,0,16,16))
-        box([6.9,9,2.5],[9.1,17,13.5],(8,0,16,16))
-        box([6.8,9,4],[9.2,17,12],(3,3,13,13))
-        display={'gui':{'rotation':[20,45,0],'translation':[0,-2,0],'scale':[.8,.8,.8]},'firstperson_righthand':{'rotation':[0,-90,15],'translation':[1,1,0],'scale':[.7,.7,.7]},'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,1,0],'scale':[.65,.65,.65]}}
-    else:
-        box([4,1,4],[12,9,12]);box([5,9,5],[11,11,11]);box([5,11,5],[11,16,11]);box([6,16,6],[10,18,10],(8,0,16,4))
-        display={'gui':{'rotation':[20,35,0],'translation':[0,-1,0],'scale':[.9,.9,.9]},'firstperson_righthand':{'rotation':[0,-90,15],'translation':[1,1,0],'scale':[.7,.7,.7]},'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,2,0],'scale':[.6,.6,.6]}}
-    return {'gui_light':'side','textures':{'all':'yuanxian:item/'+item['id'],'particle':'yuanxian:item/'+item['id']},'elements':elements,'display':display}
-
 def small_icon(kind,palette):
     from PIL import Image,ImageDraw
     image=Image.new('RGBA',(32,32));d=ImageDraw.Draw(image)
@@ -183,10 +153,18 @@ def outputs():
         phase['move']=json.loads((RES/'data/yuanxian/combat/style/basic_sword.json').read_text())['moves'][0]['id']
         runtime.append({'id':rid,'school':'yuanxian:legacy','family':'legacy','slot':-1,'qi_cost':a['qi_cost'],'cooldown_ticks':a['cooldown_ticks'],'guard_reduction':0,'guard_arc_degrees':120,'counter_multiplier':1,'requires_ground':False,'interrupt_on_damage':False,'fx_lifetime_ticks':10,'cast_pitch':1,'color':{'sword':[.65,.85,.76],'shadow':[.35,.6,.8],'fire':[1,.42,.15],'ruler':[.65,.7,.45]}[a['mode']],'particle_count':12,'phases':[phase]})
     emit('data/yuanxian/combat/legacy_arts.json',{'schema':1,'arts':runtime})
+    from tools.held_gear.relics import accessory
+    from tools.legacy_encounters.stone_models import ruler_model
     for item in c['items']:
         if item['id']=='guiyan_sword': continue  # 枪剑生成器负责模型与炼器。
-        emit(f'assets/yuanxian/models/item/{item["id"]}.json',item_model(item))
-        raw(f'assets/yuanxian/textures/item/{item["id"]}.png',texture(item['palette'],item['kind']))
+        if item['kind'] == 'ruler':
+            model = ruler_model(item)
+        else:
+            assets, model = accessory(item["id"])
+            out.update({RES/path: data for path, data in assets.items()})
+            model["textures"]["particle"] = "yuanxian:item/" + item["id"]
+            raw(f'assets/yuanxian/textures/item/{item["id"]}.png',texture(item['palette'],item['kind']))
+        emit(f'assets/yuanxian/models/item/{item["id"]}.json',model)
     from tools.legacy_encounters.stone_models import ruler_outputs
     out.update(ruler_outputs())
     combat=json.loads((RES/'data/yuanxian/combat/index.json').read_text())

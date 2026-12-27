@@ -7,7 +7,7 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:item/immortal_implements/huashen_dari/wood"
+    "particle": "yuanxian:item/immortal_implements/huashen_dari_spear"
   },
   "display": {
     "gui": {
@@ -17,14 +17,14 @@
         -67.39953537600312
       ],
       "translation": [
-        -0.7681754221935916,
-        -1.131653083281489,
-        -0.0647332010182943
+        -0.8405474378886859,
+        -1.2014143133754127,
+        -0.11783430326966185
       ],
       "scale": [
-        0.29331940694089004,
-        0.29331940694089004,
-        0.29331940694089004
+        0.2966981149100583,
+        0.2966981149100583,
+        0.2966981149100583
       ]
     },
     "ground": {

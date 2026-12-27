@@ -1,6 +1,166 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "loader": "neoforge:obj",
+    "model": "yuanxian:models/item/fire_capture_bottle_model.obj",
+    "automatic_culling": false,
+    "shade_quads": true,
+    "flip_v": false,
+    "emissive_ambient": false,
+    "gui_light": "side",
+    "textures": {
+      "particle": "yuanxian:item/fire_capture_bottle_model"
+    },
+    "display": {
+      "gui": {
+        "rotation": [
+          -57.64052532854069,
+          -51.00092688344242,
+          -67.39953537600312
+        ],
+        "translation": [
+          0.4232203731117617,
+          -0.1024188377489159,
+          0.1473066463179281
+        ],
+        "scale": [
+          1.1023459463696144,
+          1.1023459463696144,
+          1.1023459463696144
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          -0.0,
+          1.5555555555555556,
+          -0.0
+        ],
+        "scale": [
+          0.5925925925925926,
+          0.5925925925925926,
+          0.5925925925925926
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          -0.0,
+          -0.7222222222222222,
+          -0.0
+        ],
+        "scale": [
+          0.9629629629629629,
+          0.9629629629629629,
+          0.9629629629629629
+        ]
+      },
+      "head": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          -0.0,
+          -0.7222222222222222,
+          -0.0
+        ],
+        "scale": [
+          0.9629629629629629,
+          0.9629629629629629,
+          0.9629629629629629
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          -10.81,
+          180.0,
+          0.0
+        ],
+        "translation": [
+          0.0,
+          -2.212,
+          2.041
+        ],
+        "scale": [
+          0.72,
+          0.72,
+          0.72
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          -10.81,
+          180.0,
+          0.0
+        ],
+        "translation": [
+          0.0,
+          -2.212,
+          2.041
+        ],
+        "scale": [
+          0.72,
+          0.72,
+          0.72
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          19.19,
+          180.0,
+          0.0
+        ],
+        "translation": [
+          1.13,
+          -2.045,
+          -0.776
+        ],
+        "scale": [
+          0.65,
+          0.65,
+          0.65
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          19.19,
+          180.0,
+          0.0
+        ],
+        "translation": [
+          1.13,
+          -2.045,
+          -0.776
+        ],
+        "scale": [
+          0.65,
+          0.65,
+          0.65
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "gui_light": "front",
+      "textures": {
+        "layer0": "minecraft:item/glass_bottle"
+      }
+    }
+  },
   "textures": {
-    "layer0": "minecraft:item/glass_bottle"
+    "particle": "minecraft:item/glass_bottle"
   }
 }

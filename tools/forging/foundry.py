@@ -75,7 +75,10 @@ def outputs(root=ROOT):
     for f in cfg['fires']:
         id=f['id']+'_fire_seed';out[base/f'assets/yuanxian/textures/item/{id}.png']=flame(f['color'])
         add(f'assets/yuanxian/models/item/{id}.json',{'parent':'minecraft:item/generated','textures':{'layer0':'yuanxian:item/'+id}})
-    add('assets/yuanxian/models/item/fire_capture_bottle.json',{'parent':'minecraft:item/generated','textures':{'layer0':'minecraft:item/glass_bottle'}})
+    from tools.held_gear.relics import accessory
+    files, bottle = accessory("fire_capture_bottle", "minecraft:item/glass_bottle")
+    out.update({base/path: data for path, data in files.items()})
+    add('assets/yuanxian/models/item/fire_capture_bottle.json', bottle)
     shaped('fire_capture_bottle',[' A ','GBG',' G '],{'A':'minecraft:amethyst_shard','G':'minecraft:glass','B':'minecraft:glass_bottle'})
     for kind,color in [('earth_fire_vent','#d47335'),('cold_fire_vent','#80abb4')]:
         out[base/f'assets/yuanxian/textures/block/{kind}.png']=texture(color,'brick')

@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.equipment import mesh
+from tools.held_gear.weapons import weapon
 SOURCE = ROOT / "equipment/weapons/companion_sword_meshes.zip"
 RESOURCE = ROOT / "src/main/resources"
 ITEM = "primordial_companion_sword"
@@ -23,33 +24,30 @@ GRIP = [8, 2.33, 8]
 FORMS = ("qi_refining", "foundation", "golden_core", "nascent_soul", "spirit_transformation")
 
 
-def authored_faces(archive: ZipFile, form: str) -> tuple[list[dict], bytes]:
-    faces = mesh.read_obj(archive.read(f"{form}/{form}.obj"), archive.read(f"{form}/{form}.mtl"))
-    materials = list(dict.fromkeys(face["texture"] for face in faces))
-    atlas = Image.new("RGBA", (256, 512))
-    tile = {}
-    for index, material in enumerate(materials):
-        texture = Image.open(io.BytesIO(archive.read(f"{form}/{material}"))).convert("RGBA")
-        if texture.size != (32, 64) or index >= 16:
-            raise ValueError(f"Invalid sword texture {form}/{material}")
-        u, v = (index % 4) * 64 + 16, (index // 4) * 128 + 32
-        # Repeat the source pixels into the gutter for UVs on the edge and lower mip levels.
-        for i in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                atlas.paste(texture, (u + i * 32, v + j * 64))
-        tile[material] = (u, v)
-    faces = mesh.map_points(faces, lambda point: (point[0] + 8, point[1], point[2] + 8))
-    for face in faces:
-        u, v = tile[face["texture"]]
-        face["uv"] = [[(u + 0.5 + a * 31) / atlas.width, (v + 0.5 + (1 - b) * 63) / atlas.height]
-                      for a, b in face["uv"]]
-        face["texture"] = f"yuanxian:item/{ITEM}/{form}"
-        if len(face["points"]) == 3:
-            face["points"].append(face["points"][-1])
-            face["uv"].append(face["uv"][-1])
-    output = io.BytesIO()
-    atlas.save(output, format="PNG", optimize=True)
-    return faces, output.getvalue()
+# 五次显形从短剑向展翼长剑过渡。取自原五种剑的钢、刃、暗槽、金工、玉、木和缠柄色。
+PROFILES = (
+    ("moon", .62, -.45, 1.02), ("tide", .74, -.18, 1.16),
+    ("star", .80, -.38, 1.32), ("tide", 1.06, .43, 1.42), ("star", 1.12, .58, 1.53),
+)
+MATERIALS = ("damask", "edge", "channel", "gold", "jade", "guard", "grip")
+
+
+def form_data(archive, form, index, name):
+    original = mesh.read_obj(archive.read(f"{form}/{form}.obj"), archive.read(f"{form}/{form}.mtl"))
+    original = mesh.map_points(original, lambda p: (p[0]+8, p[1], p[2]+8))
+    contract = geometry(original, name)
+    colors = []
+    for material in MATERIALS:
+        data = archive.read(f"{form}/textures/{material}_albedo.png")
+        with Image.open(io.BytesIO(data)) as image:
+            rgb = image.convert("RGB").resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+            colors.append(bytes(rgb).hex())
+    profile, spread, sweep, width = PROFILES[index]
+    peak = contract["head_tip"]
+    faces, texture = weapon(profile, f"yuanxian:item/{ITEM}/{form}", bottom=0, grip=GRIP[1],
+                            guard=contract["head_base"][1], tip=peak[1], point=peak[2]-8,
+                            width=width, spread=spread, sweep=sweep, colors=tuple(colors))
+    return faces, texture, contract
 
 
 def geometry(faces: list[dict], model: str) -> dict:
@@ -80,10 +78,10 @@ def outputs() -> dict[str, bytes]:
     result = {}
     with ZipFile(SOURCE) as archive:
         for index, form in enumerate(FORMS):
-            faces, texture = authored_faces(archive, form)
             name = ITEM if index == 0 else f"{ITEM}_{form}"
+            faces, texture, contract = form_data(archive, form, index, name)
             display = mesh.item_display(faces, grip=GRIP, root=ROOT)
-            obj, model = mesh.obj_assets(faces, f"yuanxian:item/{name}", display)
+            obj, model = mesh.obj_assets(faces, f"yuanxian:item/{name}", display, compact=True)
             if index == 0:
                 model["overrides"] = [
                     {"predicate": {"yuanxian:companion_form": stage / 4}, "model": f"yuanxian:item/{ITEM}_{other}"}
@@ -91,7 +89,7 @@ def outputs() -> dict[str, bytes]:
                 ]
             result.update(obj)
             result[f"{assets}/models/item/{name}.json"] = encoded(model)
-            result[f"{assets}/combat/{name}_geometry.json"] = encoded(geometry(faces, name))
+            result[f"{assets}/combat/{name}_geometry.json"] = encoded(contract)
             result[f"{assets}/textures/item/{ITEM}/{form}.png"] = texture
     return result
 

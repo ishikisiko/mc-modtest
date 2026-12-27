@@ -1367,13 +1367,16 @@ def validate_qingfeng_model(root: Path, model: dict, findings: list[Finding]) ->
         else:
             display = model_3d.get("display", {}) if isinstance(model_3d, dict) else {}
             if (not isinstance(model_3d, dict) or "parent" in model_3d
-                    or not model_3d.get("elements")
+                    or model_3d.get("loader") != "neoforge:obj"
+                    or model_3d.get("model") != "yuanxian:models/item/qingfeng_sword_3d.obj"
+                    or not model_3d_path.with_suffix(".obj").is_file()
+                    or not model_3d_path.with_suffix(".mtl").is_file()
                     or model_3d.get("textures", {}).get("sword") != "yuanxian:item/qingfeng_sword_model"
                     or not all(context in display for context in (
                         "thirdperson_righthand", "thirdperson_lefthand",
                         "firstperson_righthand", "firstperson_lefthand"))
                     or "gui" not in display):
-                findings.append(Finding("QINGFENG_MODEL_3D", "elements, own display, texture qingfeng_sword_model"))
+                findings.append(Finding("QINGFENG_MODEL_3D", "OBJ, own display, texture qingfeng_sword_model"))
     texture_path = root / QINGFENG_MODEL_TEXTURE
     if require_file(texture_path, root, "QINGFENG_MODEL_TEXTURE", findings):
         data = texture_path.read_bytes()

@@ -7,7 +7,7 @@
   "emissive_ambient": false,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:item/forged_arms/chilian/socket"
+    "particle": "yuanxian:item/forged_arms/chilian_lihuo_sword"
   },
   "display": {
     "gui": {
@@ -17,14 +17,14 @@
         -67.39953537600312
       ],
       "translation": [
-        -1.6879891802492655,
-        -2.4969042114102975,
-        0.051670425925020594
+        -1.723314047116863,
+        -2.4941749023709323,
+        0.07826136057637449
       ],
       "scale": [
-        0.6621297877669172,
-        0.6621297877669172,
-        0.6621297877669172
+        0.6597572729290101,
+        0.6597572729290101,
+        0.6597572729290101
       ]
     },
     "ground": {

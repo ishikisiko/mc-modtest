@@ -7,7 +7,7 @@
   "emissive_ambient": true,
   "gui_light": "side",
   "textures": {
-    "particle": "yuanxian:item/forged_arms/jinwu/bronze"
+    "particle": "yuanxian:item/forged_arms/jindan_jinwu_spear"
   },
   "display": {
     "gui": {
@@ -17,14 +17,14 @@
         -67.39953537600312
       ],
       "translation": [
-        0.07494723875016315,
-        0.04157112695567967,
-        -0.0660612198474985
+        0.0037379164433166377,
+        0.002612172096287909,
+        -0.006703346239698101
       ],
       "scale": [
-        0.35681290748259226,
-        0.35681290748259226,
-        0.35681290748259226
+        0.35830492868281205,
+        0.35830492868281205,
+        0.35830492868281205
       ]
     },
     "ground": {
