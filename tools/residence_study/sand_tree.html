@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>望泉枣 · 泉驿城试种</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing:border-box }
+:root { --ink:#203931; --soft:#5c6d63; --accent:#903d22; --line:#d9d8cd }
+body { margin:0; background:#f7f5ef; color:var(--ink); font:15px/1.55 "Noto Sans CJK SC","Microsoft YaHei",sans-serif }
+main { width:min(94%,1650px); margin:auto; padding:14px 0 }
+header, aside, nav { display:flex; align-items:center; gap:16px }
+h1 { margin:0; font:700 34px/1.25 "Noto Serif CJK SC","Songti SC",serif; letter-spacing:.08em }
+header { min-height:52px }
+header span, #help { color:var(--soft); font-size:14px }
+button, a { appearance:none; font:inherit; cursor:pointer; border:0; background:none; color:inherit; padding:0; text-decoration:none }
+button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+button:hover, a:hover { color:var(--accent) }
+#help, #external { margin-left:auto }
+nav { border-bottom:1px solid var(--line); gap:clamp(18px,3vw,56px); margin-bottom:16px }
+nav button { border-bottom:3px solid transparent; padding:10px 1px 9px; color:var(--soft) }
+nav button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); font-weight:650 }
+#study { display:grid; grid-template-columns:1fr clamp(210px,19%,320px); height:clamp(420px,calc(100vh - 212px),960px); gap:18px }
+#stage { position:relative; overflow:hidden; border-radius:8px; background:#e8dfc9; isolation:isolate }
+#stage:fullscreen { height:100%; border-radius:0 }
+canvas, #poster { width:100%; height:100%; position:absolute; inset:0; outline:0; object-fit:contain }
+#status { position:absolute; bottom:12px; left:14px; background:#1a2826d9; border-radius:5px; color:white; font-size:13px; padding:5px 12px; pointer-events:none }
+#status:empty { display:none }
+#skins { display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); gap:14px }
+#skins button { position:relative; overflow:hidden; border-radius:6px; background:#544433; color:white; font-weight:600 }
+#skins button[aria-pressed=true] { outline:solid 2px var(--accent); outline-offset:2px }
+#skins img { width:100%; height:100%; object-fit:cover; object-position:50% 58%; display:block; transform:scale(1.55); transform-origin:50% 60% }
+#skins span { position:absolute; inset:0; display:flex; align-items:flex-end; padding:0 14px 11px; background:linear-gradient(transparent 45%,#142220cf); text-shadow:0 1px 3px #191614 }
+#skins button:hover span { background:linear-gradient(transparent 60%,#162422cc) }
+aside { min-height:64px; justify-content:space-between }
+#note { margin:0 }
+#action { flex-shrink:0; padding:6px 14px; font-weight:550; border:1px solid var(--accent); color:var(--accent); border-radius:5px }
+#action:hover { background:var(--accent); color:white }
+body.embedded { background:transparent; font-size:14px }
+html:has(.embedded) { color-scheme:light dark }
+.embedded main { width:100%; padding:0 4px }
+.embedded header { min-height:36px; gap:12px }
+.embedded h1 { font-size:26px }
+.embedded #full, .embedded #help { display:none }
+.embedded nav { gap:0; justify-content:space-between; margin-bottom:12px }
+.embedded #study { height:auto; display:block }
+.embedded #stage { aspect-ratio:1.6 }
+.embedded #skins { grid-template-rows:118px; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0 0 }
+.embedded #skins img { transform:scale(2.15) }
+.embedded #skins span { padding:0 12px 8px }
+.embedded aside { min-height:56px; gap:8px }
+.embedded #action { padding:5px 10px }
+@media (prefers-color-scheme:dark) {
+  body.embedded { --ink:#e4ece8; --soft:#b8c6bf; --accent:#f3b489; --line:#444d48 }
+  .embedded #action:hover { color:#182723 }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>望泉枣</h1>
+    <span>西漠 · 泉驿城试种</span>
+    <span id="help"></span>
+    <a id="external" target="_blank" rel="noopener" hidden>打开三维预览 ↗</a>
+    <button id="full">全屏</button>
+  </header>
+  <nav aria-label="观察位置"></nav>
+  <div id="study">
+    <section id="stage" aria-label="望泉枣的试种位置">
+      <canvas data-study tabindex="0" aria-label="三维泉驿城"></canvas>
+      <img id="poster" alt="">
+      <div id="status" role="status"></div>
+    </section>
+    <div id="skins" role="group" aria-label="选择树皮"></div>
+  </div>
+  <aside>
+    <p id="note" aria-live="polite"></p>
+    <button id="action" hidden></button>
+  </aside>
+</main>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="trial.js"></script>
+<script src="viewer.js"></script>
+<script src="doors.js"></script>
+<script src="sun.js"></script>
+<script src="sand_tree.js"></script>
+</body>
+</html>

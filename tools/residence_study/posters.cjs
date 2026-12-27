@@ -78,6 +78,62 @@ async function capture(requested) {
   }
 }
 
+async function waitForScene(page) {
+  await page.waitForFunction(() => {
+    if (pendingFrame) return false;
+    const gl = renderer.getContext();
+    if (!live || gl.isContextLost()) throw new Error("三维绘制中断");
+    return !drawFence || gl.clientWaitSync(drawFence,0,0)!==gl.TIMEOUT_EXPIRED;
+  }, null, {timeout:60000});
+}
+
+async function captureTree(requested, captured) {
+  const browser = await openBrowser();
+  try {
+    const page = await browser.newPage({viewport:{width:1728,height:1080}});
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    page.on("console", m => { if (m.type()==="error") errors.push(m.text()); });
+    // 首次出图时按钮还没有缩略图，取景只看 WebGL 画布。
+    await page.route("**/*.jpg", route => route.fulfill({path:join(out,"current-iron.png")}));
+    await page.goto(pathToFileURL(join(out,"index.html")).href);
+    await page.waitForFunction(() => window.ready, null, {timeout:60000});
+    if (!await page.evaluate(() => live)) throw new Error("未载入望泉枣三维模型："+errors.join("\n"));
+    await page.addStyleTag({content:
+      "body{overflow:hidden} header,nav,aside,#skins,#stage>:not(canvas){display:none!important}" +
+      "#stage{position:fixed;inset:0;width:100%;height:100%;border-radius:0}"
+    });
+    await page.waitForFunction(() => canvas.width===innerWidth && canvas.height===innerHeight);
+    const shots = await page.evaluate(() => {
+      const list = [];
+      for (const [key,site] of Object.entries(views)) {
+        for (const alt of site.alternate ? [false,true] : [false]) {
+          const {visibleBark} = frame(key,alt);
+          for (const bark of visibleBark ? skins : [skins[0]]) {
+            list.push({key,alt,bark,filename:frame(key,alt,bark).filename});
+          }
+        }
+      }
+      return list;
+    });
+    for (const shot of shots) {
+      const {key,filename} = shot;
+      if (captured.has(filename) || (requested.length && !requested.includes(key))) continue;
+      await page.evaluate(({key,alt,bark}) => {
+        skin = bark;
+        show(key,alt);
+      },shot);
+      await waitForScene(page);
+      await page.screenshot({type:"jpeg",quality:95,path:join(out,filename),timeout:60000});
+      if (errors.length) throw new Error(errors.join("\n"));
+      captured.add(filename);
+      console.log(filename);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 async function captureCity(id, captured) {
   const browser = await openBrowser();
   const size = [1728,1080];
@@ -126,12 +182,7 @@ async function captureCity(id, captured) {
       const label = key==="ward" ? "nearby" : key;
       for (const version of [side,side==="after" ? "before" : "after"]) {
         await page.evaluate(which=>compare(which),version);
-        await page.waitForFunction(() => {
-          if (pendingFrame) return false;
-          const gl = renderer.getContext();
-          if (!live || gl.isContextLost()) throw new Error(region+" 三维绘制中断");
-          return !drawFence || gl.clientWaitSync(drawFence,0,0)!==gl.TIMEOUT_EXPIRED;
-        }, null, {timeout:60000});
+        await waitForScene(page);
         const name = id+(version==="before" ? "-old-" : "-")+label;
         await page.screenshot({type:"jpeg",quality:93,path:join(out,name+".jpg"),timeout:60000});
         if (errors.length) throw new Error(errors.join("\n"));
@@ -148,6 +199,7 @@ async function captureCity(id, captured) {
 }
 
 async function main() {
+  if (ids[0] === "sand-tree") return withBrowserRetry(captureTree, ids.slice(1), new Set());
   let pending = ids;
   do {
     const {rest, city} = await withBrowserRetry(capture, pending);
