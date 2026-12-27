@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "yuanxian:block/wangquan_log_top",
+    "side": "yuanxian:block/wangquan_log"
+  }
+}

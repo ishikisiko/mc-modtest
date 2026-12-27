@@ -7665,5 +7665,19 @@
   "item.yuanxian.cracked_corpse_bell": "裂口役尸铃",
   "item.yuanxian.soul_eye_plume": "照魄尾翎",
   "item.yuanxian.corpse_bell": "役尸铃",
-  "item.yuanxian.soul_eye_fan": "照魄翎扇"
+  "item.yuanxian.soul_eye_fan": "照魄翎扇",
+  "block.yuanxian.wangquan_log": "望泉枣原木",
+  "block.yuanxian.stripped_wangquan_log": "去皮望泉枣原木",
+  "block.yuanxian.wangquan_planks": "望泉枣木板",
+  "block.yuanxian.wangquan_stairs": "望泉枣木楼梯",
+  "block.yuanxian.wangquan_slab": "望泉枣木台阶",
+  "block.yuanxian.wangquan_door": "望泉枣木门",
+  "block.yuanxian.wangquan_lattice": "望泉枣木格窗",
+  "block.yuanxian.wangquan_fence": "望泉枣木栅栏",
+  "block.yuanxian.wangquan_fence_gate": "望泉枣木栅栏门",
+  "block.yuanxian.wangquan_sapling": "望泉枣树苗",
+  "block.yuanxian.wangquan_leaves": "望泉枣树叶",
+  "block.yuanxian.wangquan_cluster": "望泉枣串",
+  "item.yuanxian.wangquan_date": "望泉枣",
+  "tooltip.yuanxian.wangquan_sapling": "可种在沙子或红沙上，临水的一侧会挂枣。"
 }

@@ -1,0 +1,382 @@
+{
+  "variants": {
+    "distance=1,tip=0": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_0",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_0",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_0",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_0",
+        "y": 270
+      }
+    ],
+    "distance=1,tip=1": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_1",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_1",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_1",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_1",
+        "y": 270
+      }
+    ],
+    "distance=1,tip=2": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_2",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_2",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_2",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_0_2",
+        "y": 270
+      }
+    ],
+    "distance=2,tip=0": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_0",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_0",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_0",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_0",
+        "y": 270
+      }
+    ],
+    "distance=2,tip=1": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_1",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_1",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_1",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_1",
+        "y": 270
+      }
+    ],
+    "distance=2,tip=2": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_2",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_2",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_2",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_1_2",
+        "y": 270
+      }
+    ],
+    "distance=3,tip=0": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 270
+      }
+    ],
+    "distance=4,tip=0": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 270
+      }
+    ],
+    "distance=5,tip=0": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 270
+      }
+    ],
+    "distance=6,tip=0": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 270
+      }
+    ],
+    "distance=7,tip=0": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_0",
+        "y": 270
+      }
+    ],
+    "distance=3,tip=1": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 270
+      }
+    ],
+    "distance=4,tip=1": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 270
+      }
+    ],
+    "distance=5,tip=1": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 270
+      }
+    ],
+    "distance=6,tip=1": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 270
+      }
+    ],
+    "distance=7,tip=1": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_1",
+        "y": 270
+      }
+    ],
+    "distance=3,tip=2": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 270
+      }
+    ],
+    "distance=4,tip=2": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 270
+      }
+    ],
+    "distance=5,tip=2": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 270
+      }
+    ],
+    "distance=6,tip=2": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 270
+      }
+    ],
+    "distance=7,tip=2": [
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 0
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 90
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 180
+      },
+      {
+        "model": "yuanxian:block/wangquan_leaves_2_2",
+        "y": 270
+      }
+    ]
+  }
+}

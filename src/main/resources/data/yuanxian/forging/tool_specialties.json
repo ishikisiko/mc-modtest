@@ -16,6 +16,7 @@
     {"log": "minecraft:mangrove_log", "plant": "minecraft:mangrove_propagule"},
     {"log": "minecraft:crimson_stem", "plant": "minecraft:crimson_fungus"},
     {"log": "minecraft:warped_stem", "plant": "minecraft:warped_fungus"},
-    {"log": "yuanxian:ningyuan_log", "plant": "yuanxian:ningyuan_sapling"}
+    {"log": "yuanxian:ningyuan_log", "plant": "yuanxian:ningyuan_sapling"},
+    {"log": "yuanxian:wangquan_log", "plant": "yuanxian:wangquan_sapling"}
   ]
 }

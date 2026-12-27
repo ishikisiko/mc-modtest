@@ -172,6 +172,21 @@ def bunch():
         yield cuboid((x-1, top-6, z-1), (x+1, top-5, z+1), skin+"_end")
 
 
+def leaf_tip(x, y, z, below):
+    if (x*11 + y*7 + z*13) % 4 == 1 or below and not below.startswith("study:bunch"):
+        return 0
+    return 6 if y <= 5 else 12
+
+
+def leaf_elements(leaf, length):
+    yield cuboid((0, 0, 0), (16, 16, 16), leaf)
+    if length:
+        for angle, depth in ((-45, length), (45, length*2//3)):
+            yield {"from": [0, -depth, 8], "to": [16, 2, 8],
+                   "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": angle},
+                   "faces": {"south": {"texture": "study:tips", "uv": [0, 0, 16, 16]}}}
+
+
 class SandTreeModels(Models):
     def __init__(self, resources):
         super().__init__(resources)
@@ -187,10 +202,7 @@ class SandTreeModels(Models):
         for (x, y, z), state in blocks.items():
             if state.startswith("study:wangquan_leaves"):
                 turn = (x*11 + y*7 + z*13) % 4
-                below = blocks.get((x, y-1, z), "")
-                tip = 0
-                if turn != 1 and (not below or below.startswith("study:bunch")):
-                    tip = 6 if y <= 5 else 12
+                tip = leaf_tip(x, y, z, blocks.get((x, y-1, z), ""))
                 styled[x, y, z] = state[:-1]+f",turn={turn},tip={tip}]"
         return super().placements(styled)
 
@@ -221,10 +233,5 @@ class SandTreeModels(Models):
             elements = [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]
         else:
             leaf, raw = asset.removeprefix("study:").split("_")
-            elements = [cuboid((0, 0, 0), (16, 16, 16), leaf)]
-            if raw != "0":
-                for angle, length in ((-45, int(raw)), (45, int(raw)*2//3)):
-                    elements.append({"from": [0, -length, 8], "to": [16, 2, 8],
-                                     "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": angle},
-                                     "faces": {"south": {"texture": "study:tips", "uv": [0, 0, 16, 16]}}})
+            elements = list(leaf_elements(leaf, int(raw)))
         return {"textures": {}, "elements": elements}

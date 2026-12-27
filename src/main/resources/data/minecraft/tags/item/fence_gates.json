@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "yuanxian:ningyuan_fence_gate"
+    "yuanxian:ningyuan_fence_gate",
+    "yuanxian:wangquan_fence_gate"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_top_left_open",
+  "textures": {
+    "bottom": "yuanxian:block/wangquan_door_bottom",
+    "top": "yuanxian:block/wangquan_door_top"
+  },
+  "render_type": "minecraft:cutout"
+}

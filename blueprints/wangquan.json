@@ -1,0 +1,15 @@
+{
+  "bark": "rust",
+  "worldgen": {
+    "biomes": ["minecraft:desert", "minecraft:badlands", "minecraft:wooded_badlands", "minecraft:eroded_badlands", "yuanxian:red_gravel_windcuts"],
+    "rarity": 12
+  },
+  "fruit": {
+    "set_roll": 5,
+    "ripen_roll": 3,
+    "harvest": 3,
+    "nutrition": 3,
+    "saturation": 0.4
+  },
+  "sapling_chance": 0.05
+}

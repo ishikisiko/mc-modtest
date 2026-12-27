@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "yuanxian:wangquan_planks"
+    }
+  },
+  "result": {
+    "id": "yuanxian:wangquan_slab",
+    "count": 6
+  }
+}

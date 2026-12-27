@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "yuanxian:block/wangquan_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "yuanxian:block/wangquan_log"
+    },
+    "axis=z": {
+      "model": "yuanxian:block/wangquan_log_horizontal",
+      "x": 90
+    }
+  }
+}

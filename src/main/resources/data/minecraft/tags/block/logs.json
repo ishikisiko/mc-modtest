@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#yuanxian:ningyuan_logs"
+    "#yuanxian:ningyuan_logs",
+    "#yuanxian:wangquan_logs"
   ]
 }

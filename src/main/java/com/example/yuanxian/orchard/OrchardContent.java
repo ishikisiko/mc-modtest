@@ -96,11 +96,27 @@ public final class OrchardContent {
     public static final DeferredBlock<IronBarsBlock> LATTICE=block("ningyuan_lattice",()->new IronBarsBlock(wood().noOcclusion()));
     public static final DeferredBlock<SlabBlock> BORDER=block("jade_tree_pool_border",()->new SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(2.5F,6).sound(SoundType.STONE).requiresCorrectToolForDrops()));
     public static final DeferredBlock<NingyuanLanternBlock> LANTERN=block("ningyuan_fruit_lantern",()->new NingyuanLanternBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(2).sound(SoundType.LANTERN).noOcclusion().lightLevel(s->OrchardRules.get().lanternLight()).pushReaction(PushReaction.DESTROY)));
+    static final DeferredBlock<RotatedPillarBlock> DATE_STRIPPED = block("stripped_wangquan_log", () -> new RotatedPillarBlock(wood()));
+    static final DeferredBlock<WangquanBlocks.Log> DATE_LOG = block("wangquan_log", () -> new WangquanBlocks.Log(wood().randomTicks()));
+    static final DeferredBlock<Block> DATE_PLANKS = block("wangquan_planks", () -> new Block(wood()));
+    static final DeferredBlock<WangquanBlocks.Sapling> DATE_SAPLING = block("wangquan_sapling", () -> new WangquanBlocks.Sapling(sapling()));
+    static final DeferredBlock<WangquanBlocks.Leaves> DATE_LEAVES = block("wangquan_leaves", () -> new WangquanBlocks.Leaves(leaves()));
+    static final DeferredBlock<WangquanBlocks.Cluster> DATE_CLUSTER = BLOCKS.register("wangquan_cluster",
+            () -> new WangquanBlocks.Cluster(sapling().sound(SoundType.CROP).noOcclusion()));
+    static final DeferredItem<Item> DATE = ITEMS.registerItem("wangquan_date", p -> new Item(p.food(WangquanTree.food())));
     static {
         FEATURES.register("ningyuan_tree",NingyuanTreeFeature::new);
+        FEATURES.register("wangquan_tree", WangquanTree::new);
+        block("wangquan_stairs", () -> new StairBlock(DATE_PLANKS.get().defaultBlockState(), wood()));
+        block("wangquan_slab", () -> new SlabBlock(wood()));
+        block("wangquan_fence", () -> new FenceBlock(wood()));
+        block("wangquan_fence_gate", () -> new FenceGateBlock(WoodType.ACACIA, wood()));
+        block("wangquan_door", () -> new DoorBlock(BlockSetType.ACACIA, wood().noOcclusion()));
+        block("wangquan_lattice", () -> new IronBarsBlock(wood().noOcclusion()));
+        DISPLAY.add(DATE);
         DISPLAY.addAll(EMBRYOS);
         DISPLAY.addAll(List.of(SIGN_ITEM,HANGING_SIGN_ITEM,BOAT,CHEST_BOAT,FERTILIZER));
-        TABS.register("ningyuan_orchard",()->CreativeModeTab.builder().title(Component.literal("凝元灵木"))
+        TABS.register("ningyuan_orchard",()->CreativeModeTab.builder().title(Component.literal("果树与木材"))
                 .icon(()->new ItemStack(SAPLING.get())).displayItems((parameters,output)->{
                     DISPLAY.forEach(item->output.accept(item.get()));
                     com.example.yuanxian.item.ModItems.NINGYUAN_FRUITS.forEach(fruit -> output.accept(fruit.get()));
@@ -124,7 +140,7 @@ public final class OrchardContent {
                 if(b==BORDER.get() || b==LANTERN.get() || b==POTTED.get()) continue;
                 boolean foliage=b instanceof LeavesBlock || b==BLOSSOM.get();
                 fire.setFlammable(b,foliage?30:5,foliage?60:20);
-                if (b instanceof NingyuanSaplingBlock || b instanceof LeavesBlock)
+                if (b instanceof SaplingBlock || b instanceof LeavesBlock)
                     ComposterBlock.COMPOSTABLES.put(b,.3F);
             }
         });

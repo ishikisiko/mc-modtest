@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "yuanxian:block/wangquan_slab"
+    },
+    "type=double": {
+      "model": "yuanxian:block/wangquan_planks"
+    },
+    "type=top": {
+      "model": "yuanxian:block/wangquan_slab_top"
+    }
+  }
+}

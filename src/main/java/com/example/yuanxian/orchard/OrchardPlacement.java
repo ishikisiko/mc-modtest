@@ -60,6 +60,10 @@ final class OrchardPlacement {
     private BlockPos at(Cell c) { return origin.offset(c.x(), c.y(), c.z()); }
 
     private boolean accessible(BlockPos pos) {
+        return accessible(level, pos);
+    }
+
+    static boolean accessible(WorldGenLevel level, BlockPos pos) {
         return !level.isOutsideBuildHeight(pos) && level.hasChunkAt(pos) && level.ensureCanWrite(pos)
                 && !WorldPlanVegetationPlacement.reserved(level, pos)
                 && (!(level instanceof ServerLevel server)
@@ -169,6 +173,10 @@ final class OrchardPlacement {
     }
 
     private boolean commit() {
+        return commit(level, original, changes);
+    }
+
+    static boolean commit(WorldGenLevel level, Map<BlockPos, BlockState> original, Map<BlockPos, BlockState> changes) {
         // Delay neighbour shape updates until all supports exist. Otherwise removing an old leaf
         // would harvest its fruit as a drop just before that cycle is transferred to the new tree.
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;

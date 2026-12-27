@@ -21,6 +21,8 @@ final class OrchardItems {
         PlantBlockItem(Block block,Properties properties) { super(block,properties); }
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
             super.appendHoverText(stack,context,lines,flag);
+            if (getBlock() instanceof WangquanBlocks.Sapling)
+                lines.add(Component.translatable("tooltip.yuanxian.wangquan_sapling").withStyle(ChatFormatting.GRAY));
             String hint=getBlock() instanceof NingyuanSaplingBlock?"sapling":getBlock() instanceof NingyuanFruitBlock?"fruit_cluster":null;
             if(hint!=null) lines.add(Component.translatable("tooltip.yuanxian.ningyuan_"+hint).withStyle(ChatFormatting.GRAY));
         }

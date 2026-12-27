@@ -22,6 +22,7 @@ WELL = (39, 11)
 STABLE = (25, 53)
 SAND = (ximo.SAND, mc("red_sand"))
 RADIUS = 10
+WATER_HEIGHT = 4
 
 
 def grown_tree(turn):
@@ -87,7 +88,7 @@ def waterside(blocks, root):
     for a, y, b in blocks:
         tops[a, b] = max(tops.get((a, b), y), y)
     water = {(a, y, b) for (a, b), y in tops.items()
-             if abs(y+1) <= 4 and blocks[a, y, b] == WATER}
+             if abs(y+1) <= WATER_HEIGHT and blocks[a, y, b] == WATER}
     candidates = set()
     for a, y, b in water:
         pool = {(i, y, j) for i, j in rect(a, b, a+1, b+1)}
@@ -108,6 +109,10 @@ def fruit(blocks, tree, root):
     side = waterside(blocks, root)
     if not side:
         return {}
+    return fruit_positions(blocks, tree, root, side)
+
+
+def fruit_positions(blocks, tree, root, side):
     dx, dz = side
     x, z = root
     # 沿临水的树冠外缘，在三处枝叶下挂果。摘完后可以换边，无须挪动原木。

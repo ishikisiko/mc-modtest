@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "yuanxian:block/wangquan_planks",
+    "side": "yuanxian:block/wangquan_planks",
+    "top": "yuanxian:block/wangquan_planks"
+  }
+}

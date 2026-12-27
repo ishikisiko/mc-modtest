@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "tag": "yuanxian:wangquan_logs"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:wangquan_planks",
+    "count": 4
+  }
+}
