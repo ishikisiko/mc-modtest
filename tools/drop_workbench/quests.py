@@ -177,6 +177,20 @@ class Pages:
             item_name = self.name(item_id)
             label = title or (f'{item_name} ×{count}' if count > 1 else item_name)
             return dict(icon=self.icon(item_id, label=False), title=label, desc='做出或拿到背包后自动点亮')
+        if task['type'] == 'kill':
+            ns, path = split(task['entity'])
+            entity_name = self.names.get(f'entity.{ns}.{path}', task['entity'])
+            count = int(task.get('value', 1))
+            label = title or (f'击败{entity_name} ×{count}' if count > 1 else f'击败{entity_name}')
+            return dict(icon=self.icon(icon, label=False), title=label, desc='击杀目标后自动点亮')
+        if task['type'] == 'biome':
+            ns, path = split(task['biome'])
+            biome_name = self.names.get(f'biome.{ns}.{path}', task['biome'])
+            label = title or f'踏入{biome_name}'
+            return dict(icon=self.icon(icon, label=False), title=label, desc='踏入对应区域后自动点亮')
+        if task['type'] == 'structure':
+            label = title or task['structure']
+            return dict(icon=self.icon(icon, label=False), title=label, desc='进入对应结构后自动点亮')
         if task['type'] != 'advancement':
             raise ValueError('网页还不认识这种任务项：' + task['type'])
         path = task['advancement'].split(':')[-1]
