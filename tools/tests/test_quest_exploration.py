@@ -115,7 +115,7 @@ class QuestExplorationTest(unittest.TestCase):
                 open_targets.add(target)
         self.assertEqual(open_targets, quest_ids)
 
-    def test_workbench_pages_parses_all_six_chapters(self):
+    def test_workbench_pages_parses_all_chapters(self):
         zh = quest_exploration.load_sources()['zh']
 
         class NamesWithVanillaFallback(dict):
@@ -131,7 +131,7 @@ class QuestExplorationTest(unittest.TestCase):
 
         pages = quests.Pages(quest_exploration.ROOT, None, NamesWithVanillaFallback(zh))
         book = pages.book()
-        self.assertEqual(len(book['chapters']), 6)
+        self.assertEqual(len(book['chapters']), 7)
         sixth = book['chapters'][5]
         self.assertEqual(sixth['name'], '首领与探索图鉴')
         self.assertEqual(len(sixth['quests']), len(quest_exploration.NODE_ORDER))

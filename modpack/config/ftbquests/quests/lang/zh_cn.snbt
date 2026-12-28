@@ -2734,4 +2734,190 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
+	chapter.5958070000000000.title: "杂项"
+	chapter.5958070000000000.chapter_subtitle: [
+		"零碎的小提示，点图标看详细。都是选看，不影响主线。"
+	]
+	image.5958070300000001.title: "&e洞天"
+	image.5958070300000002.title: "&7来去"
+	image.5958070300000003.title: "归府符"
+	image.5958070300000004.title: "&7开局送一张"
+	quest.5958070100000001.title: "归府符"
+	quest.5958070100000001.quest_subtitle: "手持右键，回自己的洞天"
+	quest.5958070100000001.quest_desc: [
+		"开局背包里有一张。用完自己做：一张素符纸加一份朱砂灵墨，放进背包合成格就行。"
+		"站在安全的地面上右键，拿着别换手，&e到了才扣一张&r。骑着坐骑或泡在水里用不了。"
+		"它不能放进快捷轮盘，要拿在手里用。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/world_and_sects.md\",\"tooltip\":\"打开「洞天住宅」\"}"
+	]
+	task.5958070200000002.title: "踏上自己的浮岛"
+	image.5958070300000005.title: "第一次归府"
+	image.5958070300000006.title: "&7每人一座浮岛"
+	quest.5958070100000002.title: "第一次归府"
+	quest.5958070100000002.quest_subtitle: "岛是你自己的，以后每次都回这里"
+	quest.5958070100000002.quest_desc: [
+		"第一次用归府符时会生成你的浮岛，中间有一块 64×72 格的平地。以后每次归府都回到这一座。"
+		"岛上没有房子。可以在石坪挑一套现成的，也可以自己盖。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/world_and_sects.md\",\"tooltip\":\"打开「洞天住宅」\"}"
+	]
+	task.5958070200000003.title: "看明白了"
+	image.5958070300000007.title: "回到原地"
+	image.5958070300000008.title: "&7空手右键石坪"
+	quest.5958070100000003.title: "回到原地"
+	quest.5958070100000003.quest_subtitle: "回程不花东西"
+	quest.5958070100000003.quest_desc: [
+		"四盏灯中间的石坪就是出口。空手右键，点「返回来处」，会回到你用符时站的地方，&e不花符也不花灵石&r。"
+		"下矿时背包满了，可以回岛放好东西再接着挖，来回一趟只用一张归府符。"
+		"右键没反应的话，看看主手是不是空的，有没有按着潜行。"
+	]
+	task.5958070200000004.title: "看明白了"
+	image.5958070300000009.title: "闪回符回岛"
+	image.595807030000000A.title: "&7标记能打在岛上"
+	quest.5958070100000004.title: "闪回符回岛"
+	quest.5958070100000004.quest_subtitle: "石坪不记闪回符的来处"
+	quest.5958070100000004.quest_desc: [
+		"站在岛上，手持闪回符按 Shift＋右键打标记，以后在外面右键闪回符也能回来。标记只有一个，打新的会盖掉旧的。"
+		"石坪只记归府符出发的地方。用闪回符回岛后，石坪上的按钮通常是「回主世界」，会&e送你去出生点&r，回不到刚才的位置。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/talismans.md\",\"tooltip\":\"打开「符箓」\"}"
+	]
+	task.5958070200000005.title: "看明白了"
+	image.595807030000000B.title: "掉下去没事"
+	image.595807030000000C.title: "&7会送回石坪"
+	quest.5958070100000005.title: "掉下去没事"
+	quest.5958070100000005.quest_subtitle: "石坪别堆东西"
+	quest.5958070100000005.quest_desc: [
+		"掉进虚空会被送回自己的石坪，不扣血，东西也不掉。"
+		"石坪要留空。上面没地方站时，归府符进不来，掉下去的人也会改送到主世界出生点。"
+	]
+	image.595807030000000D.title: "&7盖房"
+	task.5958070200000006.title: "看明白了"
+	image.595807030000000E.title: "六套住宅"
+	image.595807030000000F.title: "&7每座岛只能选一次"
+	quest.5958070100000006.title: "六套住宅"
+	quest.5958070100000006.quest_subtitle: "在石坪的选房页挑"
+	quest.5958070100000006.quest_desc: [
+		"空手右键石坪打开选房页，挑一套，转好朝向，挪好位置，再点「确认建造」。橙色标出的是正门。默认不收灵石。"
+		"&e每座岛只能选建一次&r，盖完不能换。盖好以后随便拆改。"
+		"最大的一套占 56×52 格，平地一共 64×72 格。想留田的话，先想好房子放哪。杉廊双院宅自带一小块菜畦。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/world_and_sects.md\",\"tooltip\":\"打开「洞天住宅」\"}"
+	]
+	task.5958070200000007.title: "看明白了"
+	image.5958070300000010.title: "自己盖也行"
+	image.5958070300000011.title: "&7关掉选房页就能动手"
+	quest.5958070100000007.title: "自己盖也行"
+	quest.5958070100000007.quest_subtitle: "以后还能再选"
+	quest.5958070100000007.quest_desc: [
+		"不想要现成的，关掉选房页直接盖。"
+		"以后改主意了，只要还剩一块放得下的空地，照样可以回石坪选一套。"
+	]
+	task.5958070200000008.title: "看明白了"
+	image.5958070300000012.title: "动工前清场"
+	image.5958070300000013.title: "&7有东西就开不了工"
+	quest.5958070100000008.title: "动工前清场"
+	quest.5958070100000008.quest_subtitle: "方块、动物、掉落物都算"
+	quest.5958070100000008.quest_desc: [
+		"施工范围里的方块、动物和掉在地上的东西都要清掉，人也站到范围外面。"
+		"漏了一样就不会动工，&e也不会扣灵石&r。清好再点一次就行。"
+	]
+	task.5958070200000009.title: "看明白了"
+	image.5958070300000014.title: "盖到一半停了"
+	image.5958070300000015.title: "&7接着盖，不再收费"
+	quest.5958070100000009.title: "盖到一半停了"
+	quest.5958070100000009.quest_subtitle: "回石坪点「继续施工」"
+	quest.5958070100000009.quest_desc: [
+		"盖的时候被东西挡住，聊天栏会写出是哪一格。清掉它，回石坪点「继续施工」，会从停下的地方接着盖，不再收钱。"
+		"中途退出游戏也没关系，下次进来会自己接着盖。"
+	]
+	image.5958070300000016.title: "&7岛上过日子"
+	task.595807020000000A.title: "看明白了"
+	image.5958070300000017.title: "夜里不刷怪"
+	image.5958070300000018.title: "&7黑着灯也没事"
+	quest.595807010000000A.title: "夜里不刷怪"
+	quest.595807010000000A.quest_subtitle: "打坐、研读的好地方"
+	quest.595807010000000A.quest_desc: [
+		"洞天里不会自己刷怪，不用插满火把。"
+		"天黑了没处去，可以回岛上打坐或者研读秘籍。"
+	]
+	task.595807020000000B.title: "看明白了"
+	image.5958070300000019.title: "水要自己带"
+	image.595807030000001A.title: "&7岛上不下雨"
+	quest.595807010000000B.title: "水要自己带"
+	quest.595807010000000B.quest_subtitle: "带两桶就够"
+	quest.595807010000000B.quest_desc: [
+		"浮岛上没有水，也从来不下雨。带两桶水，在 2×2 的坑里对角各倒一桶，就是取不完的水。"
+		"六套现成的住宅都带水池。"
+	]
+	task.595807020000000C.title: "看明白了"
+	image.595807030000001B.title: "挖不到矿"
+	image.595807030000001C.title: "&7往下全是石头"
+	quest.595807010000000C.title: "挖不到矿"
+	quest.595807010000000C.quest_subtitle: "缺料还得去外面找"
+	quest.595807010000000C.quest_desc: [
+		"浮岛里面是石头、凝灰岩和安山岩，没有矿，也没有沙子。"
+		"岛边有云杉、橡树和一棵樱花，可以砍。"
+	]
+	task.595807020000000D.title: "看明白了"
+	image.595807030000001D.title: "牲口带不过来"
+	image.595807030000001E.title: "&7带鸡蛋和鱼桶"
+	quest.595807010000000D.title: "牲口带不过来"
+	quest.595807010000000D.quest_subtitle: "归府符只送你一个人"
+	quest.595807010000000D.quest_desc: [
+		"坐骑要先下来，宠物和拴着的牲口都会留在外面。洞天里也不会自己长出动物。"
+		"想养鸡就带鸡蛋上去扔，鱼和美西螈可以装桶里带。"
+	]
+	task.595807020000000E.title: "看明白了"
+	image.595807030000001F.title: "人走了就停"
+	image.5958070300000020.title: "&7作物和炉子都不动"
+	quest.595807010000000E.title: "人走了就停"
+	quest.595807010000000E.quest_subtitle: "岛上要有人"
+	quest.595807010000000E.quest_desc: [
+		"岛上没人时，作物不长，炉子也不烧。朋友待在自己的岛上不算。"
+		"要等很久的活，趁你在岛上打坐或研读时一起开。"
+	]
+	task.595807020000000F.title: "看明白了"
+	image.5958070300000021.title: "地火用不了"
+	image.5958070300000022.title: "&7换别的火种"
+	quest.595807010000000F.title: "地火用不了"
+	quest.595807010000000F.quest_subtitle: "地脉灵火离不开泉眼"
+	quest.595807010000000F.quest_desc: [
+		"地脉灵火只能在原来的泉眼附近用，带到岛上不起作用。"
+		"兽火、雷火、玄阴寒焰和三昧真火没有这个限制。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	task.5958070200000010.title: "看明白了"
+	image.5958070300000023.title: "货能传上岛"
+	image.5958070300000024.title: "&7用空间法阵"
+	quest.5958070100000010.title: "货能传上岛"
+	quest.5958070100000010.quest_subtitle: "两头都要有人"
+	quest.5958070100000010.quest_desc: [
+		"空间法阵能把主世界的货送到岛上，也能反着送。"
+		"两头都要有人在附近，货才会走。一个人玩时，你在岛上，外面那座就停着；和朋友联机可以一人守一头。"
+		"[\"要准备的构件见\",{\"text\":\"空间法阵\",\"color\":\"yellow\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000006\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/space_array.md\",\"tooltip\":\"打开「空间法阵阵台」\"}"
+	]
+	image.5958070300000025.title: "&7和朋友"
+	task.5958070200000011.title: "看明白了"
+	image.5958070300000026.title: "去朋友的岛"
+	image.5958070300000027.title: "&7相隔 1024 格"
+	quest.5958070100000011.title: "去朋友的岛"
+	quest.5958070100000011.quest_subtitle: "归府符只回自己的岛"
+	quest.5958070100000011.quest_desc: [
+		"大家的浮岛都在同一片虚空里，按第一次进来的先后往东排，相邻两座隔 1024 格。会飞的可以直接飞过去。"
+		"让朋友走到离自己石坪远一点的地方输入 &e/yuanxian housing&r，就能看到那座岛的坐标。"
+		"路上掉下去，会回到你自己的石坪。"
+	]
+	task.5958070200000012.title: "看明白了"
+	image.5958070300000028.title: "岛上不设防"
+	image.5958070300000029.title: "&7来的人都能动"
+	quest.5958070100000012.title: "岛上不设防"
+	quest.5958070100000012.quest_subtitle: "贵重东西收好"
+	quest.5958070100000012.quest_desc: [
+		"洞天没有领地保护，来串门的人能拆方块，也能开箱子。"
+	]
 }

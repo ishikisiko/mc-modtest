@@ -194,6 +194,8 @@ class Pages:
         if task['type'] == 'structure':
             label = title or task['structure']
             return dict(icon=self.icon(icon, label=False), title=label, desc='进入对应结构后自动点亮')
+        if task['type'] == 'dimension':
+            return dict(icon=self.icon(icon, label=False), title=title or task['dimension'], desc='进入这处空间后自动点亮')
         if task['type'] != 'advancement':
             raise ValueError('网页还不认识这种任务项：' + task['type'])
         path = task['advancement'].split(':')[-1]
