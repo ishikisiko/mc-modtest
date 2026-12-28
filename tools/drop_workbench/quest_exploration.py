@@ -332,7 +332,7 @@ def generate():
             'desc': [
                 f'&e地点&r：{ground_place("yan_dengzhen")}（放大舆图勾选「首领」或「奇观」）。',
                 link_line('所属奇观：', page_link('通天之阶', qids['site_heaven_stair']), '。'),
-                f'&e邀战&r：需达到化神境。{grounds["yan_dengzhen"]["hint"]}开战后双击跳跃御空，空中按闪身破空，踩上离身石阶可借力刷新闪身。',
+                f'&e邀战&r：化神后学会《御空诀》。{grounds["yan_dengzhen"]["hint"]}腾空后再按住跳跃御空，落在悬空石阶上可恢复余量。',
                 f'&e招式与应对&r：{sky_moves("yan_dengzhen", ("chase", "rain", "cleave", "level", "fall"))}。击破飞出的石阶可降低其肉身防御；顶部出现「破绽」提示时肉身防御减半。',
                 f'&e首胜奖励&r：{item_name(zh, grounds["yan_dengzhen"]["reward"])}（右击踏空而起，获得 {sec(nascent_art["stepDuration"])} 秒缓降）。',
                 '',
@@ -348,7 +348,7 @@ def generate():
             'tasks': [{'type': 'item', 'item': grounds['zhu_jiuyin']['reward']}],
             'desc': [
                 f'&e地点&r：{ground_place("zhu_jiuyin")}（放大舆图勾选「首领」看星标）。',
-                f'&e邀战&r：{grounds["zhu_jiuyin"]["hint"]}开战后双击跳跃御空，踩上龙背或冰峰顶端可借力刷新闪身。',
+                f'&e邀战&r：先学会《御空诀》。{grounds["zhu_jiuyin"]["hint"]}御空诀大成后，接近龙背或冰峰时按跳跃可以借力。',
                 f'&e招式与应对&r：{sky_moves("zhu_jiuyin", ("see", "shut", "winter", "summer", "coil"))}。打灭角上八盏灯可降低其攻击力；收招露出「破绽」时肉身防御减半。',
                 f'&e首胜奖励&r：{item_name(zh, grounds["zhu_jiuyin"]["reward"])}（右击获得 {sec(nascent_art["lampDuration"])} 秒夜视，并高亮 {nascent_art["lampRadius"]} 格内敌人轮廓）。',
                 '',
@@ -524,7 +524,7 @@ def generate():
             'desc': [
                 '&e位置&r：新建修仙大陆的中州野外唯一生成，占地约 253×569 格、峰顶高出山脚 190 格，有官道接至镇口；在「天下」舆图开启「奇观」图层即可看到标记。',
                 '&e结构&r：190 级石阶分九段，设九处平台（碑亭、歇脚廊、登云关、问心台、断桥、钟台、悬阁、雷松台、问天观），其中五座为圆圈战台。山体范围内不自然刷怪。',
-                link_line('峰顶以外有悬空断阶与峰外双阙，化神后可邀战：', page_link('晏登真', qids['boss_yan_dengzhen']), '。'),
+                link_line('峰顶以外有悬空断阶与峰外双阙，化神后学会《御空诀》可邀战：', page_link('晏登真', qids['boss_yan_dengzhen']), '。'),
                 '',
                 guide_exploration,
             ],

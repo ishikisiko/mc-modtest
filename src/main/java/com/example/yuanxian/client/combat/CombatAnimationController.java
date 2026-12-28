@@ -77,6 +77,7 @@ public final class CombatAnimationController {
                 LAYER_ID,
                 LAYER_PRIORITY,
                 CombatAnimationController::createController);
+        ClientAirMovement.registerAnimation();
         factoryRegistered = true;
         LOGGER.info("PAL_SMOKE factory_registered layer={} priority={}", LAYER_ID, LAYER_PRIORITY);
     }
@@ -91,6 +92,13 @@ public final class CombatAnimationController {
         controller.addModifierBefore(state);
         LOGGER.debug("Created sword-combat PAL layer for client player {}", player.getUUID());
         return controller;
+    }
+
+    static boolean playingMove(AbstractClientPlayer player) {
+        var controller = controller(player).orElse(null);
+        if (controller == null) return false;
+        var phase = state(player, controller).lifecycle.phase();
+        return phase == Lifecycle.Phase.MOVE || phase == Lifecycle.Phase.STOPPING;
     }
 
     /** Play only the accepted charge's preparation, then hold its authored left-side pose. */
@@ -119,7 +127,15 @@ public final class CombatAnimationController {
 
     static boolean play(AbstractClientPlayer player, ResourceLocation animationId, float elapsedTicks,
                         float actionSpeed, boolean freeMovement) {
+        return play(player, animationId, elapsedTicks, actionSpeed, freeMovement, false);
+    }
+
+    static boolean play(AbstractClientPlayer player, ResourceLocation animationId, float elapsedTicks,
+                        float actionSpeed, boolean freeMovement, boolean airborne) {
         FirstPersonWeaponAnimator.play(player,animationId,elapsedTicks,actionSpeed);
+        boolean spear = airborne && animationId.equals(id("yiqiang_pingguan"));
+        boolean palm = airborne && animationId.equals(id("tayun_zhuiyue"));
+        var clip = spear || palm ? id("air_" + animationId.getPath()) : animationId;
         Optional<PlayerAnimationController> controller = controller(player);
         float elapsed = Math.max(0.0F, elapsedTicks);
         boolean accepted = false;
@@ -128,6 +144,7 @@ public final class CombatAnimationController {
             LayerState state = state(player, animationController);
             state.actionSpeed=actionSpeed;
             state.freeMovement = freeMovement;
+            state.airSpear = spear;
             Lifecycle.Phase phase = state.lifecycle.phase();
             Optional<CombatStyles.MoveRef> moveRef = CombatStyles.bundled().move(animationId);
             boolean move = moveRef.isPresent();
@@ -149,9 +166,9 @@ public final class CombatAnimationController {
             if (fadeTicks > 0) {
                 animationController.replaceAnimationWithFade(
                         AbstractFadeModifier.standardFadeIn(fadeTicks, EasingType.EASE_OUT_SINE),
-                        animationId);
+                        clip);
             }
-            accepted = animationController.triggerAnimation(animationId, elapsed);
+            accepted = animationController.triggerAnimation(clip, elapsed);
             state.refusedTransition = null;
             if (accepted) {
                 state.currentAnimation = animationId;
@@ -523,6 +540,7 @@ public final class CombatAnimationController {
         private ResourceLocation currentAnimation;
         private float actionSpeed=1;
         private boolean freeMovement;
+        private boolean airSpear;
         /** The ready idle of the style last played, which a finished move continues into. */
         private ResourceLocation readyIdle;
         /** The animation of the last transition, when it was refused; its retries log at debug. */
@@ -600,6 +618,13 @@ public final class CombatAnimationController {
 
         @Override
         public PlayerAnimBone get3DTransform(PlayerAnimBone bone) {
+            if (airSpear && lifecycle.phase() == Lifecycle.Phase.MOVE) {
+                PlayerAnimBone animated = super.get3DTransform(bone);
+                float pitch = ClientRealmArtFx.spearPitch(player);
+                if (bone.getName().equals("body")) animated.rotX += pitch;
+                if (bone.getName().equals("head")) animated.rotX -= pitch * .72f;
+                return animated;
+            }
             LocomotionBlend.Part part = locomotionWeight > 0.0F && !lifecycle.frozen()
                     ? LocomotionBlend.part(bone.getName())
                     : null;

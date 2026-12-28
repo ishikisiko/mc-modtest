@@ -12,6 +12,24 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CombatTargetingTest {
+    @Test void airAimPivotsAtChestAndPlacesTheDamagingBandOnTheTarget() {
+        var feet = new Vec3(2, 30, -5);
+        var down = RealmArtGeometry.Plane.aimed(feet, 61, 90);
+        assertEquals(0, down.world(new Vec3(0, 1.05, 15)).distanceTo(feet.add(0, 1.05 - 15, 0)), 1e-8);
+        var target = new Vec3(12, 8, 7);
+        var growth = new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(4, 0, 10000, 10000);
+        for (String name : java.util.List.of("qinglian_tuori", "fuyue_hutai", "jincheng_zhujia",
+                "canghai_guixu", "baimu_chengchun", "dimai_helong", "jiuyao_zhuitian")) {
+            var art = RealmArtTimeline.find(ResourceLocation.parse("yuanxian:" + name)).orElseThrow();
+            var strike = art.strikes().getFirst();
+            var area = art.phases().get(strike.phase()).area();
+            var focus = AirArtAim.focus(name, strike, area, growth);
+            var placed = RealmArtGeometry.Plane.placed(target, focus, 35);
+            var part = strike.parts().isEmpty() ? area : strike.parts().getFirst();
+            assertTrue(growth.footprint(part).contains(placed.local(target), 0), name);
+        }
+    }
+
     @Test
     void aPitchedAttackUsesTheSameSpaceInBothDirections() {
         var plane = new RealmArtGeometry.Plane(new Vec3(15, 2, -4), 65, -37);

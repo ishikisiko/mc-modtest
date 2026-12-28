@@ -398,7 +398,7 @@ class TechniqueDirectoryTest(unittest.TestCase):
             with self.subTest(id=id):
                 stats = dict(self.technique(id)['effect']['stats'])
                 self.assertEqual('0 点', stats['地面闪避耗灵'])
-                self.assertEqual(f'{cost} 点（每次腾空一次）', stats['空中闪避耗灵'])
+                self.assertEqual(f'{cost} 点（学会凌虚步后按飞行余量闪身）', stats['空中闪避耗灵'])
                 self.assertIn('地面与空中共享冷却', stats)
                 self.assertNotIn('基础耗灵', stats)
 

@@ -22,7 +22,7 @@ RESOURCES = ROOT / "src/main/resources"
 DATA = Path("data/yuanxian")
 ASSETS = Path("assets/yuanxian")
 WEAPONS = {"sword", "spear", "fist"}
-LEFT_FIRST = {"yijing_fenliu", "luopan_yin", "hetu_cangfeng", "tayun_zhuiyue"}
+LEFT_FIRST = {"yijing_fenliu", "luopan_yin", "hetu_cangfeng", "tayun_zhuiyue", "dimai_helong"}
 TWO_TRACKS = {"shuangchao_jiaohui", "liangyue_jiaguan"}
 CONTACT = {"jieshi_huan": "projectile", "wanmu_tongxian": "air_net", "fuyue_hengdu": "moving_wall"}
 MOBILE = {"sidestep", "shoulder", "retreat", "lunge", "leap", "slam", "gateRun", "sailJump", "waterRide", "orbitStep"}
@@ -120,6 +120,45 @@ def animation(art, poses):
             if position is not None:
                 channels[name].setdefault("position", {})[ts] = [round(n, 2) for n in position]
     return {"animation_length": (len(poses)-1)/20, "bones": channels}
+
+
+def airborne_animation(art, poses):
+    """在地面原动作上派生空中姿势。枪的俯仰由运行时按本次施放轴线叠加。"""
+    landing = art["id"] == "tayun_zhuiyue"
+    contact = strikes(art)[0]["tick"]
+    if landing:
+        def palm(tick):
+            if tick < contact - 5:
+                return poses[min(tick, 18)]
+            if tick < contact:
+                a, b = 18, 36
+                amount = ((tick - contact + 5) / 5) ** 2
+            else:
+                sample = min(36 + (tick - contact) * .875, len(poses) - 1)
+                a, b = math.floor(sample), math.ceil(sample)
+                amount = sample - a
+            return [x + (y - x) * amount for x, y in zip(poses[a], poses[b])]
+
+        poses = [palm(tick) for tick in range(len(poses))]
+    clip = animation(art, poses)
+    bones = clip["bones"]
+    for tick in range(len(poses)):
+        time = str(tick / 20)
+        if landing:
+            weight = max(0, min(1, (tick - 8) / 6, (contact + 2 - tick) / 5))
+            bones["body"]["rotation"][time][0] = round(42 * weight, 2)
+            bones["head"]["rotation"][time][0] -= round(30 * weight, 2)
+            continue
+        # PAL 右手握杆的 Y 轴经 Z、Y、X 旋转后与水平面的夹角为零。
+        # 先保持枪杆水平，整个人再绕胸口转向锁定目标。
+        weight = max(0, min(1, tick / 5, (44 - tick) / 8))
+        x, y, z = map(math.radians, bones["right_arm"]["rotation"][time])
+        grip = math.degrees(math.atan2(math.sin(z) * math.sin(y), math.cos(z)) - x)
+        bones.setdefault("right_item", {}).setdefault("rotation", {})[time] = [round(grip * weight, 2), 0, 0]
+        arm = bones["left_arm"]["rotation"][time]
+        arm[0] = round(arm[0] + (-62 - arm[0]) * weight * .85, 2)
+        arm[1] = round(arm[1] + (34 - arm[1]) * weight * .85, 2)
+    return clip
 
 
 def metadata(art, route, poses, color, shape_parts):
@@ -231,9 +270,13 @@ def main():
         identifier, route = art["id"], art["route"]
         records.append(metadata(art, routes[route], poses[identifier], colors[route][0], baked["areas"][identifier]))
     write(args.out, DATA / "combat/realm_art_timelines.json", {"schema": 1, "arts": records})
+    clips = {art["id"]: animation(art, poses[art["id"]]) for art in data["arts"]}
+    for art in data["arts"]:
+        if art["id"] in {"tayun_zhuiyue", "yiqiang_pingguan"}:
+            clips["air_" + art["id"]] = airborne_animation(art, poses[art["id"]])
     write(args.out, ASSETS / "player_animations/realm_arts.json", {
         "format_version": "1.8.0",
-        "animations": {art["id"]: animation(art, poses[art["id"]]) for art in data["arts"]},
+        "animations": clips,
     })
     write(args.out, ASSETS / "realm_art_poses.json", poses)
 

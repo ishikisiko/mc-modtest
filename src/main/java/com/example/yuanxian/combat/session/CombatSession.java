@@ -35,6 +35,8 @@ public final class CombatSession {
     private ResourceLocation weaponId;
     private ResourceLocation worldId;
     private float facingYaw;
+    private net.minecraft.world.entity.Entity swordTarget;
+    private boolean airborne;
     private float attackPitch;
     private CombatStopReason lastStopReason = CombatStopReason.COMPLETED;
     private HandContinuation handContinuation;
@@ -86,6 +88,7 @@ public final class CombatSession {
         private java.util.Map<Integer, Double> poiseByTarget;
         private boolean dragonStep;
         private boolean usedDodge;
+        private boolean airSneak;
         private double handPoise;
 
         /** 掐诀不属于某门绝技的施放，单独带上这一段的削韧。 */
@@ -112,6 +115,8 @@ public final class CombatSession {
         public boolean braced() { return dragonStep; }
         public boolean usedDodge() { return usedDodge; }
         void dodge() { usedDodge = true; }
+        public boolean airSneak() { return airSneak; }
+        void recordAirSneak(boolean held) { airSneak |= held; }
 
         /** 多段、投影和飞行物沿用同一份逐目标上限，游龙身只放大这次施放。 */
         public double claimPoise(int target, double points, double limit) {
@@ -373,6 +378,12 @@ public final class CombatSession {
     }
 
     public float attackPitch() { return attackPitch; }
+    public net.minecraft.world.entity.Entity swordTarget() { return swordTarget; }
+    public boolean airborne() { return airborne; }
+    void basicAim(boolean air, net.minecraft.world.entity.Entity target) {
+        airborne = air;
+        swordTarget = target;
+    }
     void attackPitch(float pitch) { attackPitch = pitch; }
 
     void facingYaw(float yaw) { facingYaw = yaw; }
@@ -453,6 +464,8 @@ public final class CombatSession {
         weaponId = currentWeaponId;
         worldId = currentWorldId;
         facingYaw = serverFacingYaw;
+        swordTarget = null;
+        airborne = false;
         attackPitch = 0;
         revision = revision == Long.MAX_VALUE ? 1L : revision + 1L;
         lastStopReason = CombatStopReason.COMPLETED;
@@ -467,6 +480,8 @@ public final class CombatSession {
 
     private void clearAction() {
         currentMoveIndex = -1;
+        swordTarget = null;
+        airborne = false;
         npcBufferedTarget = null;
         externalMove = null;
         paidArt = false;

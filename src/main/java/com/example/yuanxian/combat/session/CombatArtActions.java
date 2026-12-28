@@ -51,6 +51,7 @@ public final class CombatArtActions {
         final CombatSession.HeartContact heartContact;
         final boolean paidArt;
         final boolean sneakingAtStart;
+        final boolean airborne;
         final TechniqueCombatGrowth growth;
         boolean variantUsed;
         Entity terminalVictim, terminalTip;
@@ -89,12 +90,22 @@ public final class CombatArtActions {
             this.art=art;this.held=player.getMainHandItem();this.slot=CombatCaster.slot(player);
             this.dimension=player.level().dimension().location();this.session=session;
             this.paidArt=spiritSpent>0;
-            this.sneakingAtStart=player.isShiftKeyDown();
+            this.sneakingAtStart=AirMovement.sneaking(player);
+            this.airborne=AirMovement.airborne(player);
+            heartContact.recordAirSneak(airborne && sneakingAtStart);
             this.growth=TechniqueCombatGrowth.of(player, art.id());
         }
     }
     private static long clock(LivingEntity player) { return CombatCaster.level(player).getServer().overworld().getGameTime(); }
     public static boolean has(LivingEntity player) { return ENTRIES.containsKey(player.getUUID()); }
+    public static Object castIdentity(LivingEntity player) {
+        var entry = ENTRIES.get(player.getUUID());
+        return entry == null || entry.hand != null ? null : entry.heartContact;
+    }
+    public static boolean airborne(LivingEntity player) {
+        var entry = ENTRIES.get(player.getUUID());
+        return entry != null && entry.airborne;
+    }
 
     static void resumeAfterDodge(LivingEntity actor) {
         Entry e = ENTRIES.get(actor.getUUID());
@@ -102,7 +113,7 @@ public final class CombatArtActions {
         if (e != null && e.elementalCast != null) e.elementalCast.resume(actor);
     }
 
-    static boolean traveling(LivingEntity actor) {
+    public static boolean traveling(LivingEntity actor) {
         Entry e = ENTRIES.get(actor.getUUID());
         return e != null && (e.travel != null && e.travel.moving() || e.realmCast != null && e.realmCast.moving());
     }
@@ -163,6 +174,7 @@ public final class CombatArtActions {
         var e = new Entry(player,art,session,0,step);
         e.handStep = direction;
         e.releaseAim = player.getLookAngle();
+        e.phaseAim = e.releaseAim;
         e.elementalCast = ElementalActions.beginHand(player,session,step,e.growth);
         e.lockAnchor = e.elementalCast.anchor;
         ENTRIES.put(player.getUUID(),e);
@@ -186,7 +198,7 @@ public final class CombatArtActions {
             refuse(player,"unlearned",Component.translatable(art.translationKey()));return Optional.empty();
         }
         if (!CombatCaster.inventoryFree(player)) return Optional.empty();
-        if (art.requiresGround() && !player.onGround()) {
+        if (!footingAllows(player, art)) {
             refuse(player,"ground",Component.empty());return Optional.empty();
         }
         var legacyPlan=art.family().equals("legacy") && player instanceof ServerPlayer user ?LegacyRuntime.prepare(user,art.id()):Optional.<LegacyRuntime.Plan>empty();
@@ -242,14 +254,14 @@ public final class CombatArtActions {
                 && !art.family().equals("legacy")) {
             double aimRange = 0;
             for (int phase = 0; phase < art.phases().size(); phase++) {
-                if (CombatTargetingRules.phase(art.id(), phase).has(CombatTargetingRules.Mode.AIM))
+                if (e.airborne || CombatTargetingRules.phase(art.id(), phase).has(CombatTargetingRules.Mode.AIM))
                     aimRange = Math.max(aimRange, e.growth.reach(art.phases().get(phase).reach()) + 2);
             }
             if (aimRange > 0) {
                 e.releaseTarget = CombatTargetLock.preferred(player, session, aimRange);
                 if (e.releaseTarget == null && !CombatTargetLock.hasSelection(player)) {
                     e.releaseTarget = CombatTargetLock.candidates(player, player.getEyePosition(), e.releaseAim,
-                            aimRange, CombatTargetingRules.tuning(0).halfAngle())
+                            aimRange, e.airborne ? AirMovementRules.get().aim().halfAngle() : CombatTargetingRules.tuning(0).halfAngle())
                             .stream().filter(candidate -> CombatHitResolver.legalTarget(player, candidate, session))
                             .findFirst().orElse(null);
                 }
@@ -306,7 +318,7 @@ public final class CombatArtActions {
         if (!targeting.has(CombatTargetingRules.Mode.INHERIT)
                 && targeting.geometry() != CombatTargetingRules.Geometry.INHERIT) {
             e.phaseAim = e.releaseAim;
-            if (targeting.has(CombatTargetingRules.Mode.AIM) && e.releaseTarget != null) {
+            if ((e.airborne || targeting.has(CombatTargetingRules.Mode.AIM)) && e.releaseTarget != null) {
                 var phase = e.growth.phase(e.art.phases().get(e.phase));
                 if (CombatTargetLock.visible(player, CombatTargets.owner(e.releaseTarget), phase.reach() + 2)) {
                     e.phaseAim = CombatTargetLock.point(e.releaseTarget)
@@ -317,16 +329,18 @@ public final class CombatArtActions {
         boolean usesAim = targeting.tilted() || targeting.has(CombatTargetingRules.Mode.AIM)
                 || targeting.has(CombatTargetingRules.Mode.INHERIT)
                 || targeting.geometry() == CombatTargetingRules.Geometry.INHERIT;
-        e.releaseYaw = usesAim ? CombatAim.yaw(e.phaseAim, facing) : facing;
-        e.releasePitch = switch (targeting.geometry()) {
+        e.releaseYaw = usesAim || e.airborne ? CombatAim.yaw(e.phaseAim, facing) : facing;
+        e.releasePitch = e.airborne ? CombatAim.pitch(e.phaseAim) : switch (targeting.geometry()) {
             case TILT, MELEE, INHERIT -> Math.clamp(CombatAim.pitch(e.phaseAim), -45, 45);
             default -> 0;
         };
         if (direction != null) facing = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
+        if (e.airborne && e.releaseTarget != null) facing = e.releaseYaw;
         e.terminalVictim = e.terminalTip = null;
         e.terminalPoint = null;
         var start=e.session.startExternal(move,CombatCaster.level(player).getGameTime(),
                 BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()),e.dimension,facing,e.paidArt,e.heartContact);
+        if (e.airborne) e.session.attackPitch(e.releasePitch);
         if (e.earlyCast != null) e.earlyCast.revision = e.session.revision();
         if (e.ascendantCast != null) e.ascendantCast.revision = e.session.revision();
         send(player,e,CombatArtStatePayload.START,e.lockAnchor==null?player.position():e.lockAnchor);
@@ -417,6 +431,14 @@ public final class CombatArtActions {
         int age=session.actionTick(CombatCaster.level(player).getGameTime());
         ArtDefinition.Phase phase=e.growth.phase(e.art.phases().get(e.phase));
         Vec3 origin=step.map(s -> s.originAt(age)).orElseGet(player::position);
+        if (e.airborne && phase.shape().equals("ring")) {
+            Vec3 from = player.getEyePosition();
+            var spot = GoldenCoreGeometry.clip(player, from, from.add(e.releaseAim.scale(phase.reach())));
+            if (CombatTargetLock.visible(player, e.releaseTarget, phase.reach())) origin = e.releaseTarget.position();
+            else if (spot != null && spot.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) origin = spot.getLocation();
+            else origin = from.add(e.releaseAim.scale(phase.reach()));
+            e.releasePitch = 0;
+        }
         if (ArtMath.guarding(e.phase,age,session.currentMove().activeStartTick(),e.art.guardReduction()) && age%2==0)
             send(player,e,CombatArtStatePayload.WARD,origin);
         if (!session.currentMove().isActiveTick(age)) return;
@@ -545,7 +567,12 @@ public final class CombatArtActions {
         if(e.masteryAwarded)return;e.masteryAwarded=true;
         com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(player,e.art.id());
     }
-    static boolean handAttack(LivingEntity actor) {
+    public static boolean footingAllows(LivingEntity actor, ArtDefinition art) {
+        return !art.requiresGround() || actor.onGround()
+                || !art.id().getPath().equals("rudi_dun") && AirMovement.airborne(actor);
+    }
+
+    public static boolean handAttack(LivingEntity actor) {
         Entry entry = ENTRIES.get(actor.getUUID());
         return entry != null && entry.hand != null;
     }
@@ -719,7 +746,9 @@ public final class CombatArtActions {
         boolean aimedWeapon = e.realmCast == null && e.art.lock().isEmpty() && !e.art.family().equals("legacy");
         float yaw=e.art.elemental().map(spell->ElementalActions.facingYaw(spell,e.elementalCast,e.session.facingYaw()))
                 .orElse(aimedWeapon ? e.releaseYaw : e.session.facingYaw());
-        float pitch = aimedWeapon && e.art.elemental().isEmpty() ? e.releasePitch : 0;
+        float pitch = aimedWeapon && e.art.elemental().isEmpty() ? e.releasePitch
+                : e.airborne && e.elementalCast != null && e.elementalCast.spell.shape().equals("cone")
+                ? CombatAim.pitch(e.elementalCast.direction) : 0;
         // Elemental books have exactly one normal phase (0). Positive numbers describe a hand step.
         int phase = e.hand == null ? e.phase : e.hand.phase();
         int remaining = e.hand == null ? COOLDOWNS.remaining(player.getUUID(),e.art.id().toString(),clock(player)) : 0;

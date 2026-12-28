@@ -360,8 +360,16 @@ for(const art of catalogue.arts) {
   })
   areas[art.id]=context.hitAreas(art)
   if (posesOnly) continue
-  const blocks=[Buffer.from([0x59,0x58,0x52,0x32,art.events.length])]
-  for(const [index,e] of art.events.entries()) {
+  // 各颗落星、地桩和根团有独立终点。保留原事件下标和每一击的时刻。
+  const tracks=art.events.flatMap((event,index)=>{
+    if ((art.id==='jiuyao_zhuitian' && event.fx==='meteor') ||
+        (art.id==='dingjun_sanzhuang' && event.fx==='stakes') ||
+        (art.id==='baimu_chengchun' && event.fx==='rootCrown'))
+      return Object.values(areas[art.id][index]).map(([part],only)=>[index,{...event,only,part}])
+    return [[index,event]]
+  })
+  const blocks=[Buffer.from([0x59,0x58,0x52,0x32,tracks.length])]
+  for(const [index,e] of tracks) {
     const samples=Math.max(6,Math.min(42,Math.ceil(e.d*12)+1))
     blocks.push(Buffer.from([samples]))
     for(let j=0;j<samples;j++) {

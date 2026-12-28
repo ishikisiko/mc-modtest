@@ -66,8 +66,17 @@ class RealmArtTimelinesTest {
             try (var source = getClass().getResourceAsStream(f);
                  var in = new DataInputStream(new GZIPInputStream(Objects.requireNonNull(source, f)))) {
                 assertEquals(0x59585232, in.readInt());
-                assertEquals(art.phases().size(), in.readUnsignedByte(), f);
-                for (var phase : art.phases()) {
+                var tracks = art.tracks();
+                assertEquals(tracks.size(), in.readUnsignedByte(), f);
+                int extra = switch (art.id().getPath()) {
+                    case "jiuyao_zhuitian" -> 8;
+                    case "dingjun_sanzhuang" -> 2;
+                    case "baimu_chengchun" -> 5;
+                    default -> 0;
+                };
+                assertEquals(art.phases().size() + extra, tracks.size());
+                for (var track : tracks) {
+                    var phase = art.phases().get(track.phase());
                     int frames = in.readUnsignedByte(), nonEmpty = 0;
                     assertTrue(frames >= 6 && frames <= 42, f);
                     for (int j = 0; j < frames; j++) {
@@ -78,7 +87,7 @@ class RealmArtTimelinesTest {
                         in.skipNBytes(length);
                     }
                     assertTrue(nonEmpty >= 3, f + " " + phase.effect());
-                    events++;
+                    if (track.wave() <= 0) events++;
                 }
                 assertEquals(-1, in.read(), f);
             }
@@ -106,6 +115,8 @@ class RealmArtTimelinesTest {
         assertFalse(first.contains(inGap, 0));
         assertFalse(next.contains(inGap, 0));
         var fault = timeline("dimai_helong").strikes().getFirst();
+        assertEquals(0, fault.phase());
+        assertEquals(1, timeline("dimai_helong").strikes().getLast().phase());
         assertEquals(2, fault.parts().size());
         var start = fault.parts().get(0);
         var end = fault.parts().get(1);

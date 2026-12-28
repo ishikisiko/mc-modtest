@@ -26,7 +26,9 @@ public final class ElementalActions {
             new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(0, 0, 10000, 10000);
     public static final class Cast {
         public Vec3 eye;
-        public final Vec3 anchor, direction;
+        public Vec3 anchor, direction;
+        private boolean airborne;
+        private Vec3 look;
         public boolean flying() { return shot != null && !shot.finished(); }
         public void resume(LivingEntity caster) {
             if (shot == null && pulse == 0) eye = caster.getEyePosition();
@@ -74,8 +76,11 @@ public final class ElementalActions {
     private static Cast beginGrown(LivingEntity p, CombatSession session, ElementalSpell spell, boolean paid,
                                    boolean fullPowerAtStart, TechniqueCombatGrowth growth, ElementalCombos.Step hand) {
         Vec3 eye=p.getEyePosition(),look=p.getLookAngle();
+        boolean air = AirMovement.airborne(p);
         boolean fixed = p instanceof com.example.yuanxian.entity.npc.NpcEntity npc && npc.tactics().fixedAirAim();
-        Entity target=fixed || spell.shape().equals("self")?null:CombatCaster.level(p).getEntities(p,p.getBoundingBox().inflate(spell.range()),
+        double reach = spell.shape().equals("cone") ? spell.footprintRadius() : spell.range();
+        Entity target=fixed || spell.shape().equals("self")?null:air ? CombatTargetLock.airTarget(p, reach)
+                : CombatCaster.level(p).getEntities(p,p.getBoundingBox().inflate(spell.range()),
                 e->CombatHitResolver.legalTarget(p,e,session)).stream()
                 .filter(e->LockedSwordTargets.within(p,e,spell.range())&&LockedSwordTargets.visible(p,e)
                         && e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look)>=Math.cos(Math.toRadians(spell.arc()/2)))
@@ -91,7 +96,7 @@ public final class ElementalActions {
         if(hit.getType()==HitResult.Type.BLOCK)endpoint=hit.getLocation();
         boolean surface = hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == net.minecraft.core.Direction.UP;
         boolean area = spell.shape().equals("field") || spell.shape().equals("burst");
-        Vec3 anchor=spell.casterCentered()?p.position():target==null || area && surface ? endpoint:target.position();
+        Vec3 anchor=spell.casterCentered()?p.position():target==null || !air && area && surface ? endpoint:target.position();
         Vec3 direction=target==null?look:target.getBoundingBox().getCenter().subtract(eye).normalize();
         int charges=spell.consumes()?ElementalEffects.consume(p,spell.element()):0;
         double base=ElementalEffects.base(p,spell.element())
@@ -100,8 +105,10 @@ public final class ElementalActions {
                 p, "", spell.element(), hand == null, paid);
         if (hand == null) LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} t={} result=cast element={} role={} charges={} base={}",
                 CombatCaster.name(p),CombatCaster.level(p).getGameTime(),spell.element().id(),spell.role(),charges,base);
-        var cast = new Cast(spell,hand,eye,anchor,direction,target,charges,base,directBonus,p.isShiftKeyDown(),fullPowerAtStart);
+        var cast = new Cast(spell,hand,eye,anchor,direction,target,charges,base,directBonus,AirMovement.sneaking(p),fullPowerAtStart);
         cast.growth = growth;
+        cast.airborne = air;
+        cast.look = look;
         return cast;
     }
     public static Vec3 origin(LivingEntity player,ElementalSpell spell,Cast cast) {
@@ -114,6 +121,21 @@ public final class ElementalActions {
     }
     public static boolean resolve(LivingEntity p,CombatSession session,ArtDefinition art,Cast cast,int age) {
         var spell=cast.spell;
+        if (cast.airborne && cast.pulse == 0 && cast.shot == null && age <= spell.windup()) {
+            cast.eye = p.getEyePosition();
+            double range = spell.shape().equals("cone") ? spell.footprintRadius() : spell.range();
+            if (CombatTargetLock.visible(p, cast.target, range)) {
+                cast.direction = CombatTargetLock.point(cast.target).subtract(cast.eye).normalize();
+                if (!spell.casterCentered()) cast.anchor = cast.target.position();
+            } else {
+                cast.direction = cast.look;
+                if (!spell.casterCentered()) {
+                    var hit = p.level().clip(new ClipContext(cast.eye, cast.eye.add(cast.look.scale(range)),
+                            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+                    cast.anchor = hit.getLocation();
+                }
+            }
+        }
         if(!spell.due(age,cast.pulse))return false;
         var rule = CombatTargetingRules.phase(art.id(), 0);
         List<Entity> contacts;
@@ -205,6 +227,7 @@ public final class ElementalActions {
         var rays = new ArrayList<CombatWaveResolver.Contact>();
         int count = cast.hand.rays();
         Vec3 side = cast.direction.cross(new Vec3(0,1,0)).normalize();
+        if (side.lengthSqr() < .01) side = Vec3.directionFromRotation(0, caster.getYRot() + 90);
         double spacing = ElementalRules.number("needle_spacing", .05, 2);
         double width = cast.growth.width(ElementalRules.number("aim_width",.05,2)) * .6 * cast.hand.width();
         var size = new Vec3(width,width,width);
@@ -230,7 +253,8 @@ public final class ElementalActions {
                 && LockedSwordTargets.within(p,cast.target,spell.range())&&LockedSwordTargets.visible(p,cast.target)
                 ?List.of(cast.target):List.of();
         if(spell.shape().equals("field")||spell.shape().equals("burst")) {
-            if(p.position().distanceToSqr(cast.anchor)>spell.range()*spell.range())return List.of();
+            if(p.position().distanceToSqr(cast.anchor)>spell.range()*spell.range()
+                    && (!cast.airborne || cast.eye.distanceToSqr(cast.anchor) > spell.range()*spell.range()+1e-5))return List.of();
             CombatDodgeService.areaShadows(p, cast.anchor, spell.radius());
             return LockedSwordTargets.inArray(p,session,cast.anchor,spell.radius(),spell.targets());
         }

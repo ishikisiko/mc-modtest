@@ -83,6 +83,7 @@ final class EvilCultivatorTechniques {
         core.ifPresent(entry -> learned.add(new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), false, 1)));
         addOffense(npc, tier, style, catalogue, learned);
         var defense = eligible.stream().filter(entry -> entry.definition().category() == TechniqueCategory.MOVEMENT
+                && NpcSkillRuntime.executable(entry.id(), entry.definition())
                 && entry.definition().previous().isEmpty()).toList();
         for (boolean guard : List.of(false, true)) {
             best(defense.stream().filter(entry -> entry.definition().effects().flatMap(e -> e.guard()).isPresent() == guard)

@@ -59,7 +59,7 @@ final class RealmArtMeshes {
 
     private static Mesh read(RealmArtTimeline art) throws IOException {
         String path = "/assets/yuanxian/realm_art_fx/" + art.id().getPath() + ".rfx";
-        return read(path, art.phases().size());
+        return read(path, art.tracks().size());
     }
 
     static List<Frame> implement(ResourceLocation id) throws IOException {

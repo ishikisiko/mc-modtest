@@ -13,7 +13,7 @@ CATEGORIES = {
     'core': ('心法', '攻、防守、灵力与修炼三个栏位各可装备一门心法。'),
     'active': ('武技', '带有五行属性的剑诀仍归入剑类，施放时需要持剑。'),
     'elemental': ('五行', '学会本系常用技后，在修炼战斗模式下空手或手持照水镜、赤玉葫芦，按住左键掐诀。按 H 打开「技能」切换系别。'),
-    'movement': ('身法', '在 H → 技能里各选一门闪身和护身。按左 Alt 闪身，按住 F 护身。'),
+    'movement': ('身法', '在 H → 技能里各选一门闪身和护身。空中身法学成后自动生效。'),
     'legacy': ('遗迹绝技', '四处遗迹各有一门传承绝技，施展条件见招式详情。'),
 }
 ELEMENTAL_KINDS = {
@@ -170,9 +170,26 @@ def movement_stats(effects, rules):
         ('无敌时间', seconds(effects['invulnerable_ticks'])),
         ('完美闪避时限', seconds(rules['perfectTicks'])),
         ('地面闪避耗灵', '0 点'),
-        ('空中闪避耗灵', f"{effects['qi_cost']} 点（每次腾空一次）"),
+        ('空中闪避耗灵', f"{effects['qi_cost']} 点（学会凌虚步后按飞行余量闪身）"),
         ('地面与空中共享冷却', seconds(effects['cooldown_ticks'])),
     ]
+
+
+def air_stats(name, rules):
+    step = rules['step']
+    if name == 'takong_bu':
+        return [
+            ('踏空次数', ' / '.join(map(str, step['count']))),
+            ('每次踏空基础耗灵', f"{step['qi']} 点"),
+            ('大成后普攻可悬停', seconds(step['suspendTicks'])),
+        ]
+    wing = rules['skyFlight' if name == 'yukong_jue' else 'floatFlight']
+    rows = [('飞行余量', 'seconds', '秒'), ('平飞速度', 'speed', '格/秒'),
+            ('疾飞速度', 'sprint', '格/秒'), ('空中闪身', 'dash', '格')]
+    if any(wing['pursuit']):
+        rows.append(('追击距离', 'pursuit', '格'))
+    return [(label, ' / '.join(f'{v:g}' if v else '—' for v in wing[key]) + ' ' + unit)
+            for label, key, unit in rows]
 
 
 def guard_stats(guard, rules, name):
@@ -218,7 +235,8 @@ def wave_stats(wave, cost):
 def weapon_stats(art, cost):
     stats = [('基础耗灵', f'{cost} 点'), ('冷却', seconds(art['cooldown_ticks']))]
     if art['requires_ground']:
-        stats.append(('施放姿态', '站在地面'))
+        stance = '站在地面' if art['id'] == 'yuanxian:rudi_dun' else '站在地面，或学会踏空步后在空中施放'
+        stats.append(('施放姿态', stance))
     if art['guard_reduction']:
         stats.extend([
             ('格挡减伤', percent(art['guard_reduction'] * 100)),
@@ -470,6 +488,9 @@ def weapon_phase_summary(phase, move):
 
 
 def active_effect(id, effects, arts, waves, legacy, combat_rules, moves, labels, weapon_name):
+    if id in ('yuanxian:yuqi_xingbing', 'yuanxian:yuqi_tongxuan'):
+        return {'name': '普攻功法', 'note': labels[f"combat.yuanxian.art.{id.split(':')[1]}.description"],
+                'stats': [('生效条件', '学成后自动生效')]}
     active = effects.get('active')
     if not active:
         return {'name': '效果待配置', 'stats': []}
@@ -687,6 +708,7 @@ def build(root: Path):
     growth = read_json(data / 'cultivation/technique_growth.json')
     combat = data / 'combat'
     defense = read_json(combat / 'defense.json')
+    air = read_json(combat / 'air_movement.json')
     # 与 ArtDefinition 的注册顺序一致。五境招式由时间轴提供，旧的三份表只覆盖其中一半。
     timelines = {'yuanxian:' + art['id']: art for art in realm_arts(root, verbose=False)['arts']}
     elemental = read_json(root / 'tools/elemental_arts/arts.json')
@@ -752,7 +774,11 @@ def build(root: Path):
                 effect = {'name': '心法效果', 'stats': legacy_core_stats(definition, core, world_rules, elements)}
         elif category == 'movement':
             name = id.split(':')[1]
-            if 'guard' in effects:
+            if name in ('takong_bu', 'lingxu_bu', 'yukong_jue'):
+                stats = air_stats(name, air)
+                title = '空中身法'
+                entry['source'] = '中州天衡殿 · 拍卖厅' if name == 'yukong_jue' else sources[(realm, grade)]
+            elif 'guard' in effects:
                 stats = guard_stats(effects['guard'], defense, name)
                 title = '护身'
             else:

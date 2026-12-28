@@ -81,6 +81,8 @@ final class ClientRealmArtFx {
         final RealmArtMeshes.Mesh mesh;
         final Transform initial;
         final Transform[] phases;
+        final List<RealmArtTimeline.FxTrack> tracks;
+        final Map<Integer, Transform> parts = new java.util.HashMap<>();
         final boolean followsCaster;
         final TechniqueCombatGrowth growth;
         int sounded;
@@ -93,6 +95,7 @@ final class ClientRealmArtFx {
             revision = payload.revision();
             started = ClientCombatClock.ticks() - ClientCombatClock.elapsedSinceServer(payload.serverTick());
             mesh = RealmArtMeshes.get(art);
+            tracks = art.tracks();
             initial = new Transform(payload.origin(), payload.yaw(), payload.pitch(), true);
             phases = new Transform[art.phases().size()];
             java.util.Arrays.fill(phases, initial);
@@ -101,6 +104,14 @@ final class ClientRealmArtFx {
     }
 
     private ClientRealmArtFx() {}
+
+    static float spearPitch(Entity player) {
+        var cast = CASTS.get(player.getId());
+        if (cast == null || cast.caster != player || !cast.art.id().getPath().equals("yiqiang_pingguan")) return 0;
+        double tick = ClientCombatClock.ticks() - cast.started;
+        float weight = (float) Math.clamp(Math.min(tick / 5, (44 - tick) / 8), 0, 1);
+        return cast.phases[0].pitch() * Mth.DEG_TO_RAD * weight;
+    }
 
     static void pause(int id) {
         var cast = CASTS.get(id);
@@ -130,6 +141,8 @@ final class ClientRealmArtFx {
             CASTS.remove(caster.getId());
         } else if (payload.kind() == CombatArtStatePayload.PHASE_FRAME && payload.phase() < cast.phases.length) {
             cast.phases[payload.phase()] = new Transform(payload.origin(), payload.yaw(), payload.pitch(), payload.age() != 0);
+        } else if (payload.kind() == CombatArtStatePayload.PART_FRAME && art.splitFx(payload.phase())) {
+            cast.parts.put(payload.age(), new Transform(payload.origin(), payload.yaw(), payload.pitch(), true));
         } else if (payload.kind() == CombatArtStatePayload.HIT) {
             if (IMPACTS.size() >= MAX_IMPACTS) IMPACTS.removeFirst();
             double now = ClientCombatClock.ticks();
@@ -197,11 +210,18 @@ final class ClientRealmArtFx {
             double ticks = now - cast.started;
             if (ticks < 0 || ticks > cast.art.length()) continue;
             for (int i = 0; i < cast.mesh.phases().size(); i++) {
-                var phase = cast.art.phases().get(i);
-                double progress = phase.progress(ticks);
-                if (progress < 0 || progress > 1 || !cast.phases[i].visible()) continue;
-                var tx = transform(cast, i, partial);
-                var center = world(tx, phase.area().center());
+                var track = cast.tracks.get(i);
+                var phase = cast.art.phases().get(track.phase());
+                double progress = cast.art.visualProgress(phase, ticks);
+                if (progress < 0 || progress > 1 || !cast.phases[track.phase()].visible()) continue;
+                var tx = transform(cast, track.phase(), partial);
+                if (track.wave() >= 0) tx = cast.parts.getOrDefault(track.wave(), tx);
+                if (cast.art.id().getPath().equals("tayun_zhuiyue") && phase.effect().equals("hand")) {
+                    double offset = com.example.yuanxian.combat.runtime.AirMovementRules.get().aim().palmOffset();
+                    tx = new Transform(tx.at().add(Vec3.directionFromRotation(0, tx.yaw()).scale(offset)),
+                            tx.yaw(), tx.pitch(), tx.visible());
+                }
+                var center = world(tx, track.area().center());
                 double dist = center.distanceTo(camera);
                 if (dist > 100 + phase.area().radius()) continue;
                 var frames = cast.mesh.phases().get(i);
@@ -209,7 +229,7 @@ final class ClientRealmArtFx {
                 int lo = (int) sample;
                 var from = frames.get(lo);
                 var to = frames.get(Math.min(lo + 1, frames.size() - 1));
-                var original = phase.area();
+                var original = track.area();
                 var grown = cast.growth.footprint(original);
                 draws.add(new Draw(tx, from, to, sample - lo, 1, dist, original, grown));
             }

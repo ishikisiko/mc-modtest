@@ -243,6 +243,11 @@ public final class TechniqueTiles {
 
     static void effects(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d,
                                 TechniqueProgress progress, ResourceLocation realmId) {
+        if (com.example.yuanxian.combat.runtime.AirMovementRules.isManual(id)) {
+            lines.add(Component.translatable("combat.yuanxian.art." + id.getPath() + ".description"));
+            lines.add(Component.literal("学会后自动生效，不占用闪身和护身栏。"));
+            return;
+        }
         if (com.example.yuanxian.cultivation.fate.FateReworkRules.HEART_ID.equals(id)) {
             heartDetails(lines, c, d, com.example.yuanxian.cultivation.fate.SacredHeart.defenseAt(realmId));
         } else {

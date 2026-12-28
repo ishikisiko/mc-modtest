@@ -116,6 +116,36 @@ public record RealmArtTimeline(ResourceLocation id, ResourceLocation template, S
         };
     }
     public boolean ride() { return !movement.isEmpty(); }
+    public boolean splitFx(int phase) {
+        if (phase < 0 || phase >= phases.size()) return false;
+        return switch (id.getPath()) {
+            case "jiuyao_zhuitian" -> phases.get(phase).effect().equals("meteor");
+            case "dingjun_sanzhuang" -> phases.get(phase).effect().equals("stakes");
+            case "baimu_chengchun" -> phases.get(phase).effect().equals("rootCrown");
+            default -> false;
+        };
+    }
+    /** 每个独立落点单列一条轨迹，不拆判定阶段和每敌命中上限。 */
+    public record FxTrack(int phase, int wave, Footprint area) {}
+    public List<FxTrack> tracks() {
+        var result = new ArrayList<FxTrack>();
+        for (int i = 0; i < phases.size(); i++) {
+            if (splitFx(i)) {
+                for (var strike : strikes) if (strike.phase() == i)
+                    result.add(new FxTrack(i, strike.wave(), strike.parts().getFirst()));
+            } else result.add(new FxTrack(i, -1, phases.get(i).area()));
+        }
+        return List.copyOf(result);
+    }
+
+    public double visualProgress(Phase phase, double tick) {
+        if (!id.getPath().equals("tayun_zhuiyue") || !phase.effect().equals("hand")) return phase.progress(tick);
+        // 巨掌模型在动作轨迹的 5/7 处触地；压掌和余波分别映射到实际落掌帧前后。
+        double impact = firstStrike();
+        double contact = 5.0 / 7.0;
+        return tick <= impact ? contact * (tick - phase.startTick()) / (impact - phase.startTick())
+                : contact + (1 - contact) * (tick - impact) / (phase.endTick() - impact);
+    }
     public double range() {
         return phases.stream().map(Phase::area).mapToDouble(s -> s.center().horizontalDistance() + s.radius()).max().orElse(1);
     }

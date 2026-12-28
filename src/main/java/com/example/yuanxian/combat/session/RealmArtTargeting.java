@@ -3,6 +3,8 @@ package com.example.yuanxian.combat.session;
 import com.example.yuanxian.combat.art.RealmArtTimeline;
 import com.example.yuanxian.combat.art.RealmArtTimeline.Strike;
 import com.example.yuanxian.combat.runtime.CombatAim;
+import com.example.yuanxian.combat.runtime.AirMovement;
+import com.example.yuanxian.combat.runtime.AirMovementRules;
 import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.combat.runtime.CombatTargetLock;
 import com.example.yuanxian.combat.runtime.CombatTargetingRules;
@@ -35,6 +37,11 @@ final class RealmArtTargeting {
     private final double range;
     private final CombatTargetingRules.Tuning tuning;
     private final Entity primary;
+    private final TechniqueCombatGrowth growth;
+    private final boolean missedLock;
+    private final List<Entity> initialCandidates;
+    final AirArtAim air;
+    private final Map<Integer, Integer> assigned = new HashMap<>();
     private final double baseYaw;
     private Entity lastHit;
     private final Map<SplitGroup, List<Entity>> splitGroups = new HashMap<>();
@@ -44,19 +51,28 @@ final class RealmArtTargeting {
     RealmArtTargeting(LivingEntity caster, RealmArtTimeline art, TechniqueCombatGrowth growth) {
         this.caster = caster;
         this.art = art;
+        this.growth = growth;
         eye = caster.getEyePosition();
         look = caster.getLookAngle();
         baseYaw = caster.getYRot();
         range = Math.min(112, growth.reach(art.range()));
         tuning = CombatTargetingRules.tuning(art.realm() + growth.steps());
-        boolean selects = false;
-        for (int i = 0; i < art.phases().size(); i++) selects |= rule(i).findsEnemy();
+        boolean above = AirMovement.airborne(caster) && !art.id().getPath().equals("wanmu_tongxian")
+                && !art.id().getPath().equals("hetu_cangfeng");
+        boolean selects = above, split = false;
+        for (int i = 0; i < art.phases().size(); i++) {
+            selects |= rule(i).findsEnemy();
+            split |= rule(i).has(SPLIT);
+        }
         Entity manual = selects ? CombatTargetLock.selected(caster) : null;
-        primary = CombatTargetLock.visible(caster, manual, range) ? manual : selects && !CombatTargetLock.hasSelection(caster)
-                ? candidates().stream().findFirst().orElse(null) : null;
         var hit = selects ? GoldenCoreGeometry.clip(caster, eye, eye.add(look.scale(range))) : null;
         manualGround = hit != null && hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP
                 ? hit.getLocation() : null;
+        air = above ? new AirArtAim((net.minecraft.server.level.ServerPlayer) caster, art, growth, look,
+                hit != null && hit.getType() == HitResult.Type.BLOCK ? hit.getLocation() : null, manualGround, range) : null;
+        missedLock = CombatTargetLock.hasSelection(caster) && !CombatTargetLock.visible(caster, manual, range);
+        initialCandidates = selects && (manual == null || above && split) ? candidates() : List.of();
+        primary = CombatTargetLock.visible(caster, manual, range) ? manual : initialCandidates.stream().findFirst().orElse(null);
     }
 
     CombatTargetingRules.Phase rule(int phase) { return CombatTargetingRules.phase(art.id(), phase); }
@@ -65,12 +81,13 @@ final class RealmArtTargeting {
     void contact(Entity target) { if (lastHit == null) lastHit = CombatTargets.owner(target); }
     CombatTargetingRules.Tuning tuning() { return tuning; }
     double range() { return range; }
+    Entity visiblePrimary() { return CombatTargetLock.visible(caster, primary, range) ? primary : null; }
 
     boolean due(Strike strike, int age) {
         if (strikes.containsKey(strike)) return false;
         int contact = strike.tick() < 0 ? art.phases().get(strike.phase()).startTick() : strike.tick();
         int lead = art.realm() >= 2 ? CombatTargetingRules.telegraphTicks() : 2;
-        if (art.id().getPath().equals("jiuyao_zhuitian") && strike.phase() == 1) {
+        if (air == null && art.id().getPath().equals("jiuyao_zhuitian") && strike.phase() == 1) {
             int first = strike.wave() / 3 * 3;
             contact = art.strikes().stream().filter(row -> row.phase() == 1 && row.wave() == first)
                     .mapToInt(Strike::tick).findFirst().orElse(contact);
@@ -79,10 +96,18 @@ final class RealmArtTargeting {
     }
 
     Frame prepare(Strike strike, int phaseIndex, RealmArtGeometry.Plane base) {
+        var entry = locate(strike, phaseIndex, base);
+        if (strike != null) strikes.put(strike, entry);
+        if (air == null || !art.splitFx(phaseIndex)) phases.put(phaseIndex, entry);
+        else if (phaseIndex == 0) phases.putIfAbsent(phaseIndex, entry);
+        return entry;
+    }
+
+    Frame locate(Strike strike, int phaseIndex, RealmArtGeometry.Plane base) {
         var rule = rule(phaseIndex);
         var phase = art.phases().get(phaseIndex);
         Frame earlier = preceding(phaseIndex);
-        Entity enemy = rule.has(REAIM) && lastHit != null ? lastHit : primary;
+        Entity enemy = air == null && rule.has(REAIM) && lastHit != null ? lastHit : primary;
         if (rule.has(SPLIT)) {
             List<Entity> distinct = splitCandidates(strike, phaseIndex, base);
             int wave = strike == null ? 0 : splitIndex(strike);
@@ -90,13 +115,21 @@ final class RealmArtTargeting {
         }
         if (!CombatTargetLock.visible(caster, enemy, range)) enemy = null;
         Vec3 at = enemy == null ? null : CombatTargetLock.point(enemy);
-        if (rule.has(ALLY)) {
+        if (rule.has(ALLY) && (air == null || enemy == null)) {
             at = CombatCaster.level(caster).getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range),
                     e -> e != caster && e.isAlive() && com.example.yuanxian.combat.runtime.CombatActors.allied(caster, e)
                             && CombatTargetLock.clear(caster, caster.getEyePosition(), CombatTargetLock.point(e))).stream()
-                    .filter(e -> CombatTargetLock.point(e).subtract(eye).normalize().dot(look) > .55)
+                    .filter(e -> CombatTargetLock.point(e).subtract(eye).normalize().dot(look) > (air == null ? .55
+                            : Math.cos(Math.toRadians(AirMovementRules.get().aim().halfAngle()))))
                     .min(java.util.Comparator.<LivingEntity>comparingDouble(e -> e.getHealth() / e.getMaxHealth())
                             .thenComparingDouble(caster::distanceToSqr)).map(Entity::position).orElse(null);
+        }
+        if (air != null) {
+            if (art.splitFx(phaseIndex) && enemy == null) {
+                var field = earlier == null ? phases.get(phaseIndex) : earlier;
+                if (field != null) return field;
+            }
+            return air.prepare(strike, phaseIndex, base, enemy, at, earlier);
         }
         if (rule.has(PLACE) && rule.geometry() == CombatTargetingRules.Geometry.GROUND && manualGround != null) at = manualGround;
         if ((rule.geometry() == CombatTargetingRules.Geometry.GROUND || rule.has(ALLY)) && at != null) {
@@ -116,7 +149,8 @@ final class RealmArtTargeting {
                 || rule.has(TRACK) && (phase.area().form() == RealmArtTimeline.Form.DISC
                                        || phase.area().form() == RealmArtTimeline.Form.RING);
         if (placed && at != null) {
-            Vec3 center = base.world(phase.area().center());
+            Vec3 center = base.world(art.id().getPath().equals("dimai_helong")
+                    ? AirArtAim.focus("dimai_helong", strike, phase.area(), growth) : phase.area().center());
             Vec3 delta = at.subtract(center);
             boolean useHeight = rule.geometry() == CombatTargetingRules.Geometry.SPACE;
             offset = useHeight || rule.geometry() == CombatTargetingRules.Geometry.GROUND || rule.has(ALLY)
@@ -142,10 +176,7 @@ final class RealmArtTargeting {
             offset = shift.offset();
             yaw = shift.yaw();
         }
-        var entry = new Frame(offset, yaw, pitch, enemy, at);
-        if (strike != null) strikes.put(strike, entry);
-        phases.put(phaseIndex, entry);
-        return entry;
+        return new Frame(offset, yaw, pitch, enemy, at);
     }
 
     List<Entity> splitCandidates(Strike strike, int phase, RealmArtGeometry.Plane base) {
@@ -160,13 +191,19 @@ final class RealmArtTargeting {
         var arenaPlane = arena == null ? base : arena.apply(base);
         var bounds = art.phases().getFirst().area();
         boolean groundEnemies = art.id().getPath().equals("dingjun_sanzhuang");
-        var result = new java.util.ArrayList<>(candidates());
+        var result = new java.util.ArrayList<>(air == null ? candidates() : initialCandidates);
+        result.removeIf(enemy -> !CombatTargetLock.visible(caster, enemy, range));
         result.remove(primary);
         if (CombatTargetLock.visible(caster, primary, range)) result.addFirst(primary);
-        return result.stream()
+        var available = result.stream()
                 .filter(enemy -> !groundEnemies || GoldenCoreGeometry.isGrounded(enemy))
                 .filter(enemy -> !stars || bounds.contains(arenaPlane.local(CombatTargetLock.point(enemy)), 0))
+                .filter(enemy -> !stars || air == null || assigned.getOrDefault(enemy.getId(), 0) < art.perEnemy())
                 .toList();
+        if (!stars || air == null) return available;
+        var group = available.stream().limit(3).toList();
+        for (var enemy : group) assigned.merge(enemy.getId(), 1, Integer::sum);
+        return group;
     }
 
     private int splitIndex(Strike strike) {
@@ -206,7 +243,9 @@ final class RealmArtTargeting {
     }
 
     private List<Entity> candidates() {
-        return CombatTargetLock.candidates(caster, eye, look, range, tuning.halfAngle());
+        if (missedLock) return List.of();
+        return CombatTargetLock.candidates(caster, eye, look, range,
+                air == null ? tuning.halfAngle() : AirMovementRules.get().aim().halfAngle());
     }
 
     private Vec3 ground(Vec3 at) {

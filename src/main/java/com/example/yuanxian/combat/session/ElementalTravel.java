@@ -8,6 +8,9 @@ import com.example.yuanxian.combat.foundation.ControlRules;
 import com.example.yuanxian.combat.foundation.ControlService;
 import com.example.yuanxian.combat.foundation.HealingRuntime;
 import com.example.yuanxian.combat.runtime.CombatCaster;
+import com.example.yuanxian.combat.runtime.AirMovement;
+import com.example.yuanxian.combat.runtime.AirStride;
+import com.example.yuanxian.combat.runtime.CombatTargetLock;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.combat.runtime.CombatStepService;
 import com.example.yuanxian.combat.runtime.CombatTargets;
@@ -41,6 +44,7 @@ final class ElementalTravel {
     private final Vec3 direction;
     private final WoodExit exit;
     private final double distance;
+    private final boolean airborne;
     private boolean traveling;
     private boolean finished;
     private boolean awarded;
@@ -53,6 +57,7 @@ final class ElementalTravel {
         this.spell = spell;
         this.direction = direction;
         this.distance = distance;
+        airborne = AirMovement.airborne(caster);
         this.exit = exit;
     }
 
@@ -71,9 +76,12 @@ final class ElementalTravel {
         }
         if (spell.element() == DamageType.EARTH && !soil(caster,caster.position()))
             return refuse(caster,"escape_soil");
+        boolean air = AirMovement.airborne(caster);
         Vec3 direction = Vec3.directionFromRotation(0,caster.getYRot());
+        if (air) direction = CombatTargetLock.airDirection(caster, CombatTargetLock.point(caster), spell.range());
         if (spell.element() == DamageType.FIRE) direction = direction.scale(-1);
-        double distance = spell.element() == DamageType.FIRE
+        double distance = air ? AirStride.safeDistance((ServerPlayer) caster, direction, spell.range())
+                : spell.element() == DamageType.FIRE
                 ? CombatStepService.supportedGroundDistance(caster,direction,spell.range(),SUPPORT)
                 : spell.range();
         if (distance < .1) return refuse(caster,"escape_blocked");
@@ -84,7 +92,7 @@ final class ElementalTravel {
         }
         var travel = new ElementalTravel(caster,art,spell,direction,distance,null);
         // Check the actual first step, including headroom for the jump and soil under the path.
-        if (travel.nextStep(0,caster.getY()).horizontalDistanceSqr() == 0)
+        if (travel.nextStep(0,caster.getY()).lengthSqr() == 0)
             return refuse(caster,"escape_blocked");
         return travel;
     }
@@ -157,6 +165,7 @@ final class ElementalTravel {
 
     private Vec3 nextStep(int step, double launchY) {
         double requested = distance / spell.pulses();
+        if (airborne) return direction.scale(AirStride.safeDistance((ServerPlayer) caster, direction, requested));
         if (spell.element() == DamageType.FIRE) {
             double progress = (step+1.0)/spell.pulses();
             double height = ElementalRules.number("fire_leap_height",0,4) * 4 * progress * (1-progress);
@@ -181,7 +190,7 @@ final class ElementalTravel {
 
     private boolean move(int step) {
         Vec3 delta = nextStep(step,departure.y);
-        if (delta.horizontalDistanceSqr() == 0) return false;
+        if (delta.lengthSqr() == 0) return false;
         if (caster instanceof NpcEntity npc && !Footwork.inBounds(npc, caster.position().add(delta))) return false;
         Vec3 before = caster.position();
         caster.setDeltaMovement(Vec3.ZERO);
@@ -189,7 +198,8 @@ final class ElementalTravel {
         if (caster instanceof ServerPlayer player && player.position().distanceToSqr(before)>1e-6)
             player.connection.teleport(player.getX(),player.getY(),player.getZ(),player.getYRot(),player.getXRot());
         Vec3 expected = direction.scale(distance / spell.pulses());
-        return caster.position().subtract(before).subtract(expected).horizontalDistanceSqr() < 1e-5;
+        var error = caster.position().subtract(before).subtract(expected);
+        return (airborne ? error.lengthSqr() : error.horizontalDistanceSqr()) < 1e-5;
     }
 
     private void trail(Vec3 from, Vec3 to) {

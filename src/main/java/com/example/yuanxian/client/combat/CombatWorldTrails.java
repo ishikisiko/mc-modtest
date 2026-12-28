@@ -80,6 +80,11 @@ public final class CombatWorldTrails {
 
     static void start(Entity attacker, AttackMoveDefinition move, float elapsedTicks, float facingYaw,
                       float speed, float pitch, float projection) {
+        start(attacker, move, elapsedTicks, facingYaw, speed, pitch, projection, -1, false);
+    }
+
+    static void start(Entity attacker, AttackMoveDefinition move, float elapsedTicks, float facingYaw,
+                      float speed, float pitch, float projection, int target, boolean airborne) {
         ItemStack held = attacker instanceof LivingEntity living ? living.getMainHandItem() : ItemStack.EMPTY;
         ResourceLocation heldItem = held.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(held.getItem());
         ACTIONS.put(attacker.getId(), new Action(
@@ -88,7 +93,7 @@ public final class CombatWorldTrails {
                 ClientCombatClock.ticks()-Math.max(0.0F,elapsedTicks)/speed,
                 facingYaw, speed, pitch, projection,
                 CombatStyles.bundled().move(move.id()).map(ref -> BasicCombat.detachedSword(ref.style())).orElse(false),
-                new ArrayList<>()));
+                target, airborne, new ArrayList<>()));
     }
 
     /**
@@ -117,7 +122,8 @@ public final class CombatWorldTrails {
 
     static void pause(int id) {
         ACTIONS.computeIfPresent(id, (key, action) -> new Action(action.move(), action.weaponItem(),
-                action.startTick() + 1, action.facingYaw(), action.speed(), action.pitch(), action.projection(), action.detachedSword(), action.stops()));
+                action.startTick() + 1, action.facingYaw(), action.speed(), action.pitch(), action.projection(),
+                action.detachedSword(), action.target(), action.airborne(), action.stops()));
     }
 
     static void stop(int entityId) {
@@ -192,8 +198,14 @@ public final class CombatWorldTrails {
         var action = draw.action();
         var move = action.move();
         Vec3 feet = draw.wielder().getPosition(partialTick);
-        var sample = BasicCombatGeometry.scale(blade(move.hitbox().samples(), draw.tick()), action.projection());
-        var strike = CombatGeometry.transform(sample, feet, action.facingYaw(), action.pitch());
+        var lock = action.target() < 0 ? null : draw.wielder().level().getEntity(action.target());
+        var direction = new BasicCombatGeometry.SwordAim(action.facingYaw(), action.pitch(), action.projection());
+        if (lock != null && lock.isAlive() && draw.wielder().distanceTo(lock) <= move.range() * action.projection()) {
+            Vec3 target = lock.getBoundingBox().getCenter().add(lock.getPosition(partialTick).subtract(lock.position()));
+            direction = BasicCombatGeometry.swordAim(move, feet, target, action.facingYaw(), action.airborne(), action.projection());
+        }
+        var sample = BasicCombatGeometry.scale(blade(move.hitbox().samples(), draw.tick()), direction.scale());
+        var strike = CombatGeometry.transform(sample, feet, direction.yaw(), direction.pitch());
         var hand = feet.add(0, 1.22, 0);
         double outbound = Math.clamp(draw.tick() - move.activeStartTick() + 1, 0, 1);
         double returning = Math.clamp((move.totalTicks() - 2 - draw.tick())
@@ -235,7 +247,7 @@ public final class CombatWorldTrails {
                 return;
             }
             CombatGeometry.WorldSample world = worldBlade(
-                    samples, Math.min(tick, last), STREAK_OVERSHOOT, size, origin, action.facingYaw());
+                    samples, Math.min(tick, last), STREAK_OVERSHOOT, size, origin, action.facingYaw(), action.pitch());
             CombatRenderTypes.streak(
                     consumer,
                     relative(world.start(), cameraPosition),
@@ -262,7 +274,7 @@ public final class CombatWorldTrails {
             float age = (tick - sampleTick) / TRAIL_TICKS;
             float alpha = WeaponTrailShape.alpha(age, fade);
             CombatGeometry.WorldSample world = worldBlade(
-                    samples, sampleTick, 1.0, size, origin, action.facingYaw());
+                    samples, sampleTick, 1.0, size, origin, action.facingYaw(), action.pitch());
             Vector3f[] blade = {relative(world.start(), cameraPosition), relative(world.end(), cameraPosition)};
             if (previous != null) {
                 CombatRenderTypes.trailSegment(
@@ -287,7 +299,12 @@ public final class CombatWorldTrails {
             TrailSize size,
             Vec3 origin,
             float facingYaw) {
-        return CombatGeometry.transform(drawnBlade(blade(samples, tick), tipScale, size), origin, facingYaw);
+        return worldBlade(samples, tick, tipScale, size, origin, facingYaw, 0);
+    }
+
+    private static CombatGeometry.WorldSample worldBlade(List<HitboxSample> samples, float tick,
+            double tipScale, TrailSize size, Vec3 origin, float facingYaw, float pitch) {
+        return CombatGeometry.transform(drawnBlade(blade(samples, tick), tipScale, size), origin, facingYaw, pitch);
     }
 
     /**
@@ -464,6 +481,8 @@ public final class CombatWorldTrails {
             float pitch,
             float projection,
             boolean detachedSword,
+            int target,
+            boolean airborne,
             List<double[]> stops) {
         float tick(double now) { return (float) ((now - startTick - lostTicks(now)) * speed); }
 

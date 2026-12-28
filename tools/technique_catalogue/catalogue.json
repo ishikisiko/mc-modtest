@@ -1,6 +1,9 @@
 {
   "schema": 1,
   "techniques": [
+    {"id": "takong_bu", "zh": "踏空步", "category": "movement", "grade": 3, "element": "none", "learning": {"realm": "yuanxian:golden_core"}, "description": "腾空后再按跳跃踏空。按住潜行出普攻可俯冲劈下。"},
+    {"id": "lingxu_bu", "zh": "凌虚步", "category": "movement", "grade": 3, "element": "none", "previous": "takong_bu", "learning": {"realm": "yuanxian:nascent_soul"}, "description": "腾空后再按住跳跃起飞，可悬停、疾飞和空中闪身。落地站稳后恢复余量。"},
+    {"id": "yukong_jue", "zh": "御空诀", "category": "movement", "grade": 4, "element": "none", "previous": "lingxu_bu", "learning": {"realm": "yuanxian:spirit_transformation"}, "description": "疾飞近敌时普攻可掠过斩击。小成后可向锁定目标追击，大成后可在落脚时借力。"},
     {"id": "yuqi_xingbing", "zh": "御气行兵诀", "category": "active", "grade": 3, "element": "none", "learning": {"realm": "yuanxian:golden_core"}, "description": "学成后，兵器普攻附带真元外放，五行掐诀提升为金丹连诀。适用于各流派，普攻不耗灵力。"},
     {"id": "yuqi_tongxuan", "zh": "御器通玄诀", "category": "active", "grade": 4, "element": "none", "previous": "yuqi_xingbing", "learning": {"realm": "yuanxian:nascent_soul"}, "description": "学成后，兵器普攻换为御剑、枪罡或法相三式，五行掐诀提升为法印。晋入化神后进一步扩大外放范围，普攻不耗灵力。"},
     {"id": "jianqi_jue", "zh": "剑气诀", "category": "active", "grade": 1, "element": "none", "school": "sword", "previous": null, "effects": {"active": {"skill": "yuanxian:jianqi_jue", "qi_cost": 8, "slots": 1}}},

@@ -283,12 +283,15 @@ function ridge(p,e,v) {
 function stakes(p,e,v) {
   const q=smooth(v.u*5), posts=[]
   for(let i=0;i<3;i++) {
+    if(e.only!==undefined && e.only!==i) continue
     const f=.12+i*.38
-    const tip=position(e,e.a*f,0,e.h*q),heel=position(e,e.a*f,0,.1)
+    const at=e.part?[e.part.x,0,e.part.z]:position(e,e.a*f)
+    const tip=add(at,[0,e.h*q,0]),heel=add(at,[0,.1,0])
     swordModel(p,tip,heel,e.b*.28,angle(e.turn)+.13,v,true)
-    posts.push(add(heel,[0,e.h*.11,0]))
+    posts[i]=add(heel,[0,e.h*.11,0])
   }
   for(let i=0;i<3;i++) {
+    if(!posts[i]) continue
     const h=posts[i], q=smooth(v.u*2.4-i*.19)
     const tip=add(h,[0,e.h*(1-.91*q),e.b*q*.54])
     swordModel(p,tip,h,e.b*.24,PI/2,v,true)
@@ -578,9 +581,10 @@ function leafKites(p,e,v) {
   }
 }
 function rootCrown(p,e,v) {
-  const count=v.large<=1?4:6
+  const count=e.part?6:v.large<=1?4:6
   for(let i=0;i<count;i++) {
-    const c=ringPoint(e,i*TAU/count,e.a*(.43+.18*noise(i*17)))
+    if(e.only!==undefined && e.only!==i) continue
+    const c=e.part?[e.part.x,0,e.part.z]:ringPoint(e,i*TAU/count,e.a*(.43+.18*noise(i*17)))
     const q=smooth(v.u*3.65-i/count*.97),h=e.h*q*(.66+.34*noise(i*9)),w=e.a*.22
     if (h<.09) continue
     block(p,add(c,[0,h*.24,0]),[w*.61,h*.46,w*.53],[106,106,49],v,{turn:i*.6})

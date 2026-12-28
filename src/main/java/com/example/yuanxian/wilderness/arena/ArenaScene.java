@@ -1,6 +1,7 @@
 package com.example.yuanxian.wilderness.arena;
 
-import com.example.yuanxian.combat.runtime.SkyBattleAir;
+import com.example.yuanxian.combat.runtime.AirMovement;
+import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.BeastGeometry;
 import com.example.yuanxian.entity.beast.FinalBossEntity;
@@ -79,23 +80,24 @@ final class ArenaScene {
         level.playSound(null,pos,SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.BLOCKS,1.8f,.48f+.12f*n);
     }
 
-    /** 峰顶上方放不下登天坠。只有已取得本场御空能力的邀战者才随石阶离开山峰。 */
+    /** 峰顶上方放不下登天坠。送到下方石阶，不借用创造飞行，也不补满玩家的余量。 */
     static void launch(ServerLevel level, Site site, FinalBossEntity boss, List<ServerPlayer> players) {
         var air = site.block(site.form().airEntry());
         int offset = 0;
         for (var player : players) {
             if (!site.home().closerThan(player.blockPosition(), 8)) continue;
-            if (!SkyBattleAir.offer(player, boss)) {
+            if (!CombatCaster.active(player) || !AirMovement.learnedSky(player)) {
                 ArenaRuntime.tell(player, "切换到修仙战斗模式后，可御空追到双阙下方。");
                 continue;
             }
-            Vec3 at = Vec3.atBottomCenterOf(air.above(offset));
-            offset += 2;
-            if (!level.hasChunkAt(BlockPos.containing(at))
+            var landing = air.offset(new BlockPos(offset % 3 - 1, 0, offset / 3 - 1).rotate(site.turn()));
+            offset++;
+            Vec3 at = Vec3.atBottomCenterOf(landing);
+            if (!level.hasChunkAt(landing) || !level.getBlockState(landing.below()).isFaceSturdy(
+                    level, landing.below(), net.minecraft.core.Direction.UP)
                     || !level.noCollision(player, player.getBoundingBox().move(at.subtract(player.position())))) continue;
-            player.getAbilities().flying = true;
-            player.onUpdateAbilities();
             move(player, at, boss.position());
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("hud.yuanxian.sky_boss.air"), true);
         }
     }
 

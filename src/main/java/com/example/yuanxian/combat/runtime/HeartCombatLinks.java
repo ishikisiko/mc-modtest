@@ -101,7 +101,7 @@ public final class HeartCombatLinks {
 
     private static Effect prepareSpirit(LivingEntity actor, Entity target, String family, DamageType element,
                                         CombatSession session, HeartLinkRules rules, CombatSession.HeartContact contact, Effect attack) {
-        if (!actor.isShiftKeyDown() || !session.paidArt() || CombatCaster.power(actor) >= CombatCaster.capacity(actor)) return null;
+        if (!session.paidArt() || !sneaking(actor, session) || CombatCaster.power(actor) >= CombatCaster.capacity(actor)) return null;
         ResourceLocation spiritHeart = HeartTechniques.equippedId(actor, Slot.SPIRIT);
         var spirit = spiritHeart == null ? null : rules.spirit().get(spiritHeart);
         if (spirit == null || !spirit.route().matches(family, element)
@@ -148,7 +148,7 @@ public final class HeartCombatLinks {
                     || targetHas(defense.state(), actor, enemy)
                     || !CombatTraitStates.grant(actor, enemy, CombatTraitStates.Kind.FIST_UNBALANCE)) return false;
         } else {
-            if (!actor.isShiftKeyDown() || !guardPayment(actor, heart, shieldSource, defense)) return false;
+            if (!AirMovement.sneaking(actor) || !guardPayment(actor, heart, shieldSource, defense)) return false;
         }
         cooldowns.start(owner, DEFENSE, now, rules.defenseCooldown());
         return true;
@@ -170,11 +170,16 @@ public final class HeartCombatLinks {
     private static boolean triggered(HeartLinkRules.Trigger trigger, LivingEntity actor, Entity target, CombatSession session) {
         return switch (trigger) {
             case PAID -> session.paidArt();
-            case BASIC -> !session.isExternal() && actor.onGround();
+            case BASIC -> !session.isExternal();
             case BASIC_TIP -> !session.isExternal() && CombatDisciplines.spearTip(actor, target);
-            case SNEAK_PAID -> session.paidArt() && actor.isShiftKeyDown();
-            case SNEAK_CLOSE -> !session.isExternal() && actor.isShiftKeyDown() && closeSpear(actor, target);
+            case SNEAK_PAID -> session.paidArt() && sneaking(actor, session);
+            case SNEAK_CLOSE -> !session.isExternal() && (AirMovement.plunging(actor)
+                    || sneaking(actor, session) && closeSpear(actor, target));
         };
+    }
+
+    private static boolean sneaking(LivingEntity actor, CombatSession session) {
+        return AirMovement.sneaking(actor) || session.heartContact() != null && session.heartContact().airSneak();
     }
 
     private static boolean closeSpear(LivingEntity actor, Entity target) {

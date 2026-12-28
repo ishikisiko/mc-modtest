@@ -112,10 +112,20 @@ public final class CombatStepService {
 
     /** 普攻终结段只响应主动输入，保留纵向速度，以角色的真实位置结算命中。 */
     public static void basicFinisher(LivingEntity actor, StepDefinition step, float yaw, boolean retreat) {
-        if (!actor.onGround() || com.example.yuanxian.combat.foundation.ControlService.isRooted(actor)
+        if (com.example.yuanxian.combat.foundation.ControlService.isRooted(actor)
                 || com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(actor)) return;
         double radians = Math.toRadians(yaw);
         Vec3 heading = new Vec3(-Math.sin(radians), 0, Math.cos(radians)).scale(retreat ? -1 : 1);
+        if (!actor.onGround()) {
+            if (actor instanceof ServerPlayer player && AirMovement.airborne(player) && !AirMovement.castingBlocked(player)) {
+                double safe = AirStride.safeDistance(player, heading, step.maximumDistance());
+                if (safe > 0) {
+                    var end = player.position().add(heading.scale(safe));
+                    player.connection.teleport(end.x, end.y, end.z, player.getYRot(), player.getXRot());
+                }
+            }
+            return;
+        }
         double distance = supportedGroundDistance(actor, heading, step.maximumDistance(), step.supportDepth());
         if (distance <= 0) return;
         if (actor instanceof NpcEntity npc) {

@@ -296,7 +296,8 @@ public class TechniqueManualItem extends Item {
         TechniqueDefinition definition = catalog.technique(techniqueId).orElseThrow();
         if (definition.category() == TechniqueCategory.MOVEMENT) {
             boolean guard = definition.effects().flatMap(e -> e.guard()).isPresent();
-            tooltip.add(Component.literal(guard ? "护身 · " : "闪身 · ").append(Component.translatable(
+            boolean air = com.example.yuanxian.combat.runtime.AirMovementRules.isManual(techniqueId);
+            tooltip.add(Component.literal(air ? "空中身法 · " : guard ? "护身 · " : "闪身 · ").append(Component.translatable(
                     "combat." + techniqueId.getNamespace() + ".art." + techniqueId.getPath() + ".description"))
                     .withStyle(ChatFormatting.AQUA));
             definition.previous().flatMap(catalog::technique).ifPresent(previous ->

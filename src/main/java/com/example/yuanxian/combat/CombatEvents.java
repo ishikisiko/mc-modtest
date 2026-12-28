@@ -3,7 +3,7 @@ package com.example.yuanxian.combat;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
-import com.example.yuanxian.combat.runtime.SkyBattleAir;
+import com.example.yuanxian.combat.runtime.AirMovement;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
 import com.example.yuanxian.combat.runtime.CombatGuardService;
 import com.example.yuanxian.combat.runtime.CombatTargetLock;
@@ -49,6 +49,7 @@ public final class CombatEvents {
         NeoForge.EVENT_BUS.addListener(CombatEvents::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onLivingDamage);
+        NeoForge.EVENT_BUS.addListener(AirMovement::onFall);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onEntityMount);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onServerTick);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onServerStopping);
@@ -118,7 +119,7 @@ public final class CombatEvents {
 
     private static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            SkyBattleAir.leave(player);
+            AirMovement.leave(player);
             CombatSessionManager.interrupt(player, CombatStopReason.DIMENSION_CHANGED, false);
             CombatSessionManager.removeRuntime(player.getUUID(), true);
             CombatDodgeService.clear(player.getUUID());
@@ -129,7 +130,7 @@ public final class CombatEvents {
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            SkyBattleAir.leave(player);
+            AirMovement.leave(player);
             CombatSessionManager.interrupt(player, CombatStopReason.LOGOUT, false);
             CombatSessionManager.removeRuntime(player.getUUID(), true);
             CombatDodgeService.clear(player.getUUID());
@@ -143,15 +144,17 @@ public final class CombatEvents {
         double poiseScale = CombatGuardService.settle(event.getEntity());
         if (event.getNewDamage() <= 0) return;
         CombatSessionManager.confirmGuard(event.getEntity(), event.getSource());
-        if (com.example.yuanxian.combat.runtime.CombatImpact.direct(event.getEntity(), event.getSource()))
+        if (com.example.yuanxian.combat.runtime.CombatImpact.direct(event.getEntity(), event.getSource())) {
             CombatDodgeService.hurt(event.getEntity());
+            AirMovement.hurt(event.getEntity());
+        }
         CombatReactionService.damaged(event.getEntity(), event.getSource(), poiseScale);
     }
 
     private static void onLivingDeath(LivingDeathEvent event) {
         CombatReactionService.clear(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player) {
-            SkyBattleAir.leave(player);
+            AirMovement.leave(player);
             CombatSessionManager.interrupt(player, CombatStopReason.DEATH, false);
             CombatSessionManager.removeRuntime(player.getUUID(), true);
             CombatDodgeService.clear(player.getUUID());
@@ -172,12 +175,12 @@ public final class CombatEvents {
         CombatSessionManager.tick(event.getServer());
         CombatReactionService.tick();
         CombatTargetLock.tick(event.getServer());
-        SkyBattleAir.tick(event.getServer());
+        AirMovement.tick(event.getServer());
         com.example.yuanxian.combat.runtime.CombatHotbarService.tick(event.getServer());
     }
 
     private static void onServerStopping(ServerStoppingEvent event) {
-        SkyBattleAir.stop(event.getServer());
+        AirMovement.stop();
         com.example.yuanxian.entity.npc.NpcCombatRuntime.flush();
         CombatSessionManager.clearAll(event.getServer(), CombatStopReason.SERVER_STOPPING);
         CombatReactionService.clearAll();

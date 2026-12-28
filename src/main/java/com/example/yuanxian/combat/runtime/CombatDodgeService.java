@@ -140,7 +140,8 @@ public final class CombatDodgeService {
     public static boolean handleIntent(LivingEntity actor, DodgeDirection direction, ResourceLocation requested) {
         long now = actor.level().getGameTime();
         if (!(actor instanceof ServerPlayer || actor instanceof NpcEntity && FateService.state(actor).confirmed())) return false;
-        boolean sky = SkyBattleAir.airborne(actor);
+        boolean sky = AirMovement.usesReserve(actor);
+        if (AirMovement.busy(actor) || sky && !AirMovement.canDash(actor)) return reject(actor, now, Rejection.AIRBORNE);
         boolean grounded = !sky && WindStepRuntime.grounded(actor);
         var precondition = preconditionFailure(actor.isAlive() && !actor.isRemoved(),
                 PhoenixRuntime.active(actor)
@@ -158,7 +159,7 @@ public final class CombatDodgeService {
         var timing = CombatSessionManager.dodgeTiming(actor);
         boolean rescue = rescueReady(actor, id) && (!WindStepRuntime.cooldownReady(actor) || CombatReactionService.isStunned(actor));
         if (!rescue && CombatReactionService.isStaggered(actor)) return reject(actor, now, Rejection.STATE);
-        if (!rescue && !WindStepRuntime.cooldownReady(actor) && (grounded || !WindStepRuntime.airChargeAvailable(actor)))
+        if (!rescue && !WindStepRuntime.cooldownReady(actor) && (grounded || sky || !WindStepRuntime.airChargeAvailable(actor)))
             return reject(actor, now, Rejection.COOLDOWN);
         if (timing == DodgeTiming.WAIT_FOR_STRIKE) {
             PENDING.putIfAbsent(actor.getUUID(), new Pending(CombatSessionManager.currentRevision(actor.getUUID()), id, direction));
@@ -171,7 +172,7 @@ public final class CombatDodgeService {
         if (CombatCaster.power(actor) < rescueCost + (grounded ? 0 : movement.qiCost()))
             return reject(actor, now, Rejection.NO_POWER);
         float yaw = Mth.wrapDegrees(direction.worldYaw(actor.getYRot()));
-        var step = sky ? SkyBattleAir.plan((ServerPlayer) actor, direction) : null;
+        var step = sky ? AirMovement.plan((ServerPlayer) actor, direction) : null;
         Vec3 forward = sky ? step.direction() : forward(yaw);
         double requestedDistance = timing == DodgeTiming.PAUSE ? rules.combatDistance() : movement.dashDistance();
         if (grounded && timing != DodgeTiming.PAUSE && actor instanceof ServerPlayer player)
@@ -194,7 +195,8 @@ public final class CombatDodgeService {
                     () -> {
                         CombatSessionManager.startDodge(actor, timing);
                         if (rescue) CombatReactionService.cleanse(actor);
-                        teleportAirborne(actor, origin.add(forward.scale(distance)));
+                        if (sky) AirMovement.startDash((ServerPlayer) actor, step);
+                        else teleportAirborne(actor, origin.add(forward.scale(distance)));
                     });
             if (failure.isPresent()) return reject(actor, now, failure.get());
         } else {
@@ -215,7 +217,6 @@ public final class CombatDodgeService {
         int protection = movement.invulnerableTicks();
         int duration = durationTicks(protection);
         int cooldown = rescue ? 0 : movement.cooldownTicks();
-        if (sky) cooldown = SkyBattleAir.cooldown(cooldown);
         WindStepRuntime.onSuccessfulDodge(actor, !grounded, cooldown);
         if (rescue) {
             HURT_AT.remove(actor.getUUID());
@@ -332,7 +333,7 @@ public final class CombatDodgeService {
         if (now < state.invulnerableUntil) {
             event.setCanceled(true);
             if (state.phase) return;
-            if (state.airborne) WindStepRuntime.avoidedInAir(actor);
+            if (state.airborne) avoidedInAir(actor);
             if (state.perfectWindow(now)) perfect(actor, attacker, state);
             AscendantFields.dodged(actor, source, event.getAmount());
             ArmorSetCombat.dodged(actor, source);
@@ -357,9 +358,14 @@ public final class CombatDodgeService {
                     || !(level.getEntity(entry.getKey()) instanceof LivingEntity actor) || actor == attacker
                     || !contact.test(actor, state.shadow) || !CombatImpact.enemy(actor, attacker)
                     || !LockedSwordTargets.clear(attacker, origin, state.shadow.getCenter())) continue;
-            if (state.airborne) WindStepRuntime.avoidedInAir(actor);
+            if (state.airborne) avoidedInAir(actor);
             perfect(actor, attacker, state);
         }
+    }
+
+    private static void avoidedInAir(LivingEntity actor) {
+        WindStepRuntime.avoidedInAir(actor);
+        if (actor instanceof ServerPlayer player) AirMovement.contact(player);
     }
 
     public static void areaShadows(LivingEntity attacker, Vec3 center, double radius) {

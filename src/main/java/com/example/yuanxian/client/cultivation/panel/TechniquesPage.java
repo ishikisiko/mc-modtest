@@ -186,6 +186,7 @@ public final class TechniquesPage extends PanelPage {
         action.active = learned && (equippable && !equipped || cast);
         action.setMessage(Component.literal(!learned ? "未选择"
                 : equippable ? equipped ? "已装备" : "装备心法"
+                : com.example.yuanxian.combat.runtime.AirMovementRules.isManual(selected) ? "自动生效"
                 : definition != null && definition.category() == TechniqueCategory.MOVEMENT ? "装备身法"
                 : cast ? "分配按键" : "无需施放"));
         growthButton.active = learned && com.example.yuanxian.cultivation.growth.TechniqueGrowth.definition(TechniqueGrowthRules.bundled(), selected, ignored -> definition).isPresent();

@@ -28,6 +28,7 @@ public final class TechniqueRefinement {
         var art = lookup.apply(id);
         var progress = profile.learnedTechniques().get(id);
         if (art == null || progress == null || progress.revision() == Long.MAX_VALUE
+                || com.example.yuanxian.combat.runtime.AirMovementRules.isManual(id)
                 || (art.category() != TechniqueCategory.ACTIVE && art.category() != TechniqueCategory.MOVEMENT))
             return Optional.empty();
         var spec = TechniqueGrowth.definition(TechniqueGrowthRules.bundled(), id, lookup).orElse(null);

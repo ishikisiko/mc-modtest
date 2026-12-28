@@ -15,6 +15,7 @@ import com.example.yuanxian.combat.network.CombatAttackStartPayload;
 import com.example.yuanxian.combat.network.CombatAttackStopPayload;
 import com.example.yuanxian.combat.runtime.BasicCombatGeometry;
 import com.example.yuanxian.combat.runtime.CombatAim;
+import com.example.yuanxian.combat.runtime.AirMovement;
 import com.example.yuanxian.combat.runtime.CombatTargetLock;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.combat.runtime.CombatCaster;
@@ -82,6 +83,7 @@ public final class CombatSessionManager {
     }
 
     public static boolean handleAttackIntent(ServerPlayer player, FinisherStep step) {
+        if (AirMovement.busy(player)) return false;
         if (CombatGuardService.blocksAttack(player) || CombatReactionService.isStunned(player)) return false;
         if (com.example.yuanxian.legacy.LegacyRuntime.weaponAway(player)) return false;
         if (CombatArtActions.bufferHand(player, step)) return true;
@@ -90,7 +92,7 @@ public final class CombatSessionManager {
             return false;
         }
         // No attack inside a dodge's invulnerable window; once it closes, dodge-into-attack is fine.
-        if (CombatDodgeService.isDodging(player)) {
+        if (CombatDodgeService.isDodging(player) && !AirMovement.pursuing(player)) {
             sendRejection(player);
             return false;
         }
@@ -122,6 +124,13 @@ public final class CombatSessionManager {
             sendRejection(player);
             return false;
         }
+        var current = SESSIONS.get(player.getUUID());
+        if ((current == null || !current.hasActiveAction()) && AirMovement.attack(player, style.get())) {
+            LAST_INTENT_TICKS.put(player.getUUID(), tick);
+            resetBasicCombo(player);
+            return true;
+        }
+        if (CombatDodgeService.isDodging(player)) return false;
         return acceptBasic(player, style.get(), tick, tier, step);
     }
 
@@ -228,6 +237,7 @@ public final class CombatSessionManager {
     }
 
     private static boolean startArt(LivingEntity player, ArtDefinition art, boolean hand, FinisherStep step) {
+        if (player instanceof ServerPlayer user && AirMovement.castingBlocked(user)) return false;
         if (CombatGuardService.blocksAttack(player)) return false;
         boolean unrestricted=art.elementType().isPresent()||art.family().equals("legacy");
         if ((player instanceof ServerPlayer user && com.example.yuanxian.legacy.LegacyRuntime.weaponAway(user))&&!art.family().equals("legacy"))return false;
@@ -270,6 +280,7 @@ public final class CombatSessionManager {
 
     public static boolean handleChargeIntent(LivingEntity player) { return handleChargeIntent(player,null); }
     public static boolean handleChargeIntent(LivingEntity player,net.minecraft.resources.ResourceLocation technique) {
+        if (player instanceof ServerPlayer user && AirMovement.castingBlocked(user)) return false;
         if (CombatGuardService.blocksAttack(player)) return false;
         if(player instanceof NpcEntity npc && CombatReactionService.isStaggered(npc))return false;
         if((player instanceof ServerPlayer user && com.example.yuanxian.legacy.LegacyRuntime.weaponAway(user)))return false;
@@ -492,6 +503,18 @@ public final class CombatSessionManager {
         boolean retreat = shape.retreat();
         boolean handHeld = shape.held();
         var core = shape.core();
+        if (session.swordTarget() != null) {
+            var target = session.swordTarget();
+            double scale = projectionScale(session, move);
+            if (CombatTargetLock.visible(actor, CombatTargets.owner(target), move.range() * scale)
+                    && !target.isRemoved() && target.level() == actor.level()) {
+                var aim = BasicCombatGeometry.swordAim(move, actor.position(), CombatTargetLock.point(target),
+                        session.facingYaw(), session.airborne(), scale);
+                session.facingYaw(aim.yaw());
+                session.attackPitch(aim.pitch());
+                core = BasicCombatGeometry.scale(move.hitbox(), aim.scale());
+            }
+        }
         int targets = retreat && handHeld ? Math.max(move.maximumTargets(), 2) : move.maximumTargets();
         var direct = CombatHitResolver.resolve(actor, session, core, frame, sweep, targets, !retreat);
         List<CombatHitResolver.TargetContact> hits = new ArrayList<>();
@@ -797,11 +820,22 @@ public final class CombatSessionManager {
             var weapon = BasicCombat.weapon(session.style());
             double reach = weapon == null ? move.range() : weapon.reach(move, session.currentMoveIndex(), session.basicTier());
             var locked = CombatTargetLock.preferred(player, session, reach);
+            boolean airborne = AirMovement.airborne(player);
+            session.heartContact().recordAirSneak(airborne && AirMovement.sneaking(player));
+            boolean detached = BasicCombat.detachedSword(session.style()) && player instanceof ServerPlayer;
+            if ((airborne || detached && move.id().getPath().equals("immortal_sword_03_fall"))
+                    && locked == null && !CombatTargetLock.hasSelection(player)) {
+                locked = CombatTargetLock.candidates(player, player.getEyePosition(), player.getLookAngle(), reach,
+                        com.example.yuanxian.combat.runtime.AirMovementRules.get().aim().halfAngle())
+                        .stream().filter(target -> CombatHitResolver.legalTarget(player, target, session)).findFirst().orElse(null);
+            }
+            session.basicAim(airborne, detached ? locked : null);
             var direction = locked == null ? player.getLookAngle()
                     : CombatTargetLock.point(locked).subtract(player.position().add(0, 1.05, 0));
             float yaw = CombatAim.yaw(direction, start.facingYaw());
             session.facingYaw(yaw);
-            session.attackPitch(BasicCombatGeometry.pitch(session.style(), move, direction, locked != null));
+            session.attackPitch(airborne ? CombatAim.pitch(direction)
+                    : BasicCombatGeometry.pitch(session.style(), move, direction, locked != null));
             start = new CombatSession.StartEvent(move, start.startTick(), start.revision(),
                     start.weaponId(), start.worldId(), yaw, start.speed());
         }
@@ -839,10 +873,15 @@ public final class CombatSessionManager {
 
     public static boolean hudBusy(ServerPlayer player) {
         var session=SESSIONS.get(player.getUUID());
-        return CombatGuardService.blocksAttack(player) || CombatReactionService.isStunned(player)
+        return AirMovement.busy(player) || CombatGuardService.blocksAttack(player) || CombatReactionService.isStunned(player)
                 || CombatSkillActions.has(player) || CombatArtActions.has(player)
                 || (session!=null && session.hasActiveAction())
                 || player.serverLevel().getGameTime()<BLOCKED_UNTIL_TICKS.getOrDefault(player.getUUID(),Long.MIN_VALUE);
+    }
+
+    public static boolean basicAttack(ServerPlayer player) {
+        var session = SESSIONS.get(player.getUUID());
+        return session != null && session.hasActiveAction() && (!session.isExternal() || CombatArtActions.handAttack(player));
     }
 
     public static Object masteryContact(LivingEntity attacker) {
@@ -954,7 +993,9 @@ public final class CombatSessionManager {
                         start.move().id(),
                         start.startTick(),
                         start.revision(),
-                        start.facingYaw(), start.speed(), pitch, projection, freeMovement));
+                        start.facingYaw(), start.speed(), pitch, projection, freeMovement,
+                        basic && session.swordTarget() != null ? session.swordTarget().getId() : -1,
+                        basic ? session.airborne() : CombatArtActions.airborne(player)));
     }
 
     private static void broadcastStop(

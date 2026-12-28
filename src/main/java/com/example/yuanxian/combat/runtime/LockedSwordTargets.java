@@ -20,6 +20,9 @@ public final class LockedSwordTargets {
         Entity locked = CombatTargetLock.preferred(player, session, range);
         if (CombatTargetLock.hasSelection(player)) return Optional.ofNullable(locked);
         Vec3 eye=player.getEyePosition(),look=player.getLookAngle();
+        if (AirMovement.airborne(player))
+            return CombatTargetLock.candidates(player, eye, look, range, AirMovementRules.get().aim().halfAngle()).stream()
+                    .filter(e -> CombatHitResolver.legalTarget(player, e, session)).findFirst();
         return CombatCaster.level(player).getEntities(player,player.getBoundingBox().inflate(range),
                 e -> CombatHitResolver.legalTarget(player,e,session)).stream()
                 .filter(e -> within(player,e,range) && lock.inCone(direction(eye,e).dot(look)) && visible(player,e))

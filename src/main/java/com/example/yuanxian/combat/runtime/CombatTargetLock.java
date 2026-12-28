@@ -77,6 +77,23 @@ public final class CombatTargetLock {
         return lock != null && lock.shown() && visible(caster, lock.target(), CombatTargetingRules.range()) ? lock.target() : null;
     }
 
+    /** 手动锁定失效时只取准心方向，不能再从其他敌人中挑选。 */
+    public static Entity airTarget(LivingEntity caster, double range) {
+        if (hasSelection(caster)) {
+            var target = selected(caster);
+            return visible(caster, target, range) ? target : null;
+        }
+        return candidates(caster, caster.getEyePosition(), caster.getLookAngle(), range,
+                AirMovementRules.get().aim().halfAngle()).stream().findFirst().orElse(null);
+    }
+
+    public static Vec3 airDirection(LivingEntity caster, Vec3 origin, double range) {
+        var target = airTarget(caster, range);
+        if (target == null) return caster.getLookAngle();
+        var delta = point(target).subtract(origin);
+        return delta.lengthSqr() < 1e-8 ? caster.getLookAngle() : delta.normalize();
+    }
+
     public static Entity preferred(LivingEntity caster, CombatSession session, double range) {
         Entity target = selected(caster);
         if (!visible(caster, target, range)) return null;

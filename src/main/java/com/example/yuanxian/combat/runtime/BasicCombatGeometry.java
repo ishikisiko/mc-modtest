@@ -20,6 +20,24 @@ public final class BasicCombatGeometry {
     /** Exact same geometry for planning, damage and the projected trail. */
     public record Shape(HitboxDefinition core, HitboxDefinition outer, boolean retreat, boolean held) {}
 
+    public record SwordAim(float yaw, float pitch, double scale) {}
+
+    /** 每刻从持剑者胸口重算离手剑的轴线。归锋落刃以内圈与外圈之间的剑尖位置对正目标。 */
+    public static SwordAim swordAim(AttackMoveDefinition move, Vec3 feet, Vec3 target, float facing,
+                                    boolean airborne, double projection) {
+        Vec3 delta = target.subtract(feet.add(0, 1.05, 0));
+        float yaw = CombatAim.yaw(delta, facing);
+        float limit = airborne ? 90 : 45;
+        float pitch = Math.clamp(CombatAim.pitch(delta), -limit, limit);
+        double scale = projection;
+        if (move.id().getPath().equals("immortal_sword_03_fall")) {
+            var samples = move.hitbox().samples();
+            double middle = (samples.getFirst().endZ() + samples.getLast().endZ()) * .5;
+            scale = Math.clamp(delta.length() / middle, .1, projection);
+        }
+        return new SwordAim(yaw, pitch, scale);
+    }
+
     public static Shape shape(CombatStyleDefinition style, BasicCombat.Tier tier, int index, FinisherStep step) {
         var move = style.move(index);
         var weapon = BasicCombat.weapon(style);

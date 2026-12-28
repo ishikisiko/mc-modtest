@@ -98,9 +98,10 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 try:
-    from tools import combat_data
+    from tools import combat_data, air_movement_poses
 except ImportError:  # run as a script: tools/ itself is on sys.path
     import combat_data
+    import air_movement_poses
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "src/main/resources/assets/yuanxian/player_animations/sword_combat.json"
@@ -2562,6 +2563,13 @@ def main(argv: list[str] | None = None) -> int:
             table.output.write_text(text, encoding="utf-8")
             print(f"wrote {relative}")
     if status == 0:
+        air_path = BASIC_SWORD.output.parent / "air_movement.json"
+        air = render({"format_version": FORMAT_VERSION, "animations": air_movement_poses.ANIMATIONS})
+        if args.check and (not air_path.exists() or air_path.read_text(encoding="utf-8") != air):
+            print(f"DRIFT {_shown(air_path)} differs from the generator output", file=sys.stderr)
+            return 1
+        if not args.check and not args.report:
+            air_path.write_text(air, encoding="utf-8")
         view_path = BASIC_SWORD.output.parent.parent / "basic_combat_poses.json"
         curves = projected_view_curves(styles)
         if args.check and (not view_path.exists() or view_path.read_text(encoding="utf-8") != curves):

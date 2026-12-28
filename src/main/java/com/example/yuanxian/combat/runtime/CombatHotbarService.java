@@ -74,7 +74,7 @@ public final class CombatHotbarService {
             }
             case ART -> {
                 var a=ArtDefinition.find(id).orElseThrow();int remaining=CombatArtActions.cooldownRemaining(p,a);
-                return slot(technique,state(CombatArtActions.authorized(p,a),remaining,busy || (a.requiresGround() && !p.onGround())),
+                return slot(technique,state(CombatArtActions.authorized(p,a),remaining,busy || !CombatArtActions.footingAllows(p,a)),
                         power>=CombatArtActions.cost(p,a),remaining,a.cooldownTicks(),0);
             }
             case WAVE -> {
@@ -87,17 +87,18 @@ public final class CombatHotbarService {
             case MOVEMENT -> {
                 var choice=CombatDodgeService.currentChoice(p,id);if(choice.isEmpty())return locked(technique);
                 var move=com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(p,id).dodge(choice.get().movement());
-                boolean sky = SkyBattleAir.airborne(p);
+                boolean sky = AirMovement.usesReserve(p);
                 boolean ground = !sky && WindStepRuntime.grounded(p);
                 int remaining=bounded(CombatDodgeService.cooldownRemaining(p));
                 boolean rescue=CombatDodgeService.rescueReady(p,id) && (remaining>0 || CombatReactionService.isStunned(p));
-                if (rescue || !ground && WindStepRuntime.airChargeAvailable(p)) remaining=0;
+                if (rescue || !ground && !sky && WindStepRuntime.airChargeAvailable(p)) remaining=0;
                 boolean unavailable=blocked || ControlService.isRooted(p) || CombatDodgeService.isDodging(p)
+                        || AirMovement.busy(p) || sky && !AirMovement.canDash(p)
                         || !rescue && CombatReactionService.isStunned(p)
                         || !ground && !sky && com.example.yuanxian.cultivation.fate.FateService.state(p).windStep().airSpent();
                 int cost=(ground ? 0 : move.qiCost()) + (rescue ? DefenseRules.get().specials().get(id.getPath()).cost() : 0);
                 return slot(technique,state(true,remaining,unavailable),power>=cost,
-                        remaining,sky ? SkyBattleAir.cooldown(move.cooldownTicks()) : move.cooldownTicks(),specialProgress(p,id));
+                        remaining,move.cooldownTicks(),specialProgress(p,id));
             }
             case GUARD -> {
                 var choice = CombatGuardService.currentChoice(p).orElse(null);

@@ -119,12 +119,14 @@ final class TechniqueStage {
             }
         };
         int budget = 36000;
-        for (int i = 0; i < art.phases().size() && budget > 0; i++) {
-            var phase = art.phases().get(i);
-            double progress = phase.progress(tick);
+        var tracks = art.tracks();
+        for (int i = 0; i < tracks.size() && budget > 0; i++) {
+            var phase = art.phases().get(tracks.get(i).phase());
+            double progress = art.visualProgress(phase, tick);
             if (progress < 0 || progress > 1) continue;
+            var area = tracks.get(i).area();
             budget -= ClientRealmArtFx.renderLocalMotion(transformed, mesh.phases().get(i), progress, EYE,
-                    RIGHT, UP, 1, budget, solid, phase.area(), growth.footprint(phase.area()));
+                    RIGHT, UP, 1, budget, solid, area, growth.footprint(area));
         }
         g.bufferSource().endBatch(layer);
     }

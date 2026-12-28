@@ -138,7 +138,8 @@ public final class ClientAdvancedArts {
         }
         var caster=mc.level.getEntity(p.entityId());if(caster==null)return;
         var timeline = art.realmTimeline();
-        if (p.kind() == CombatArtStatePayload.HIT || p.kind() == CombatArtStatePayload.PHASE_FRAME) {
+        if (p.kind() == CombatArtStatePayload.HIT || p.kind() == CombatArtStatePayload.PHASE_FRAME
+                || p.kind() == CombatArtStatePayload.PART_FRAME) {
             timeline.ifPresent(spec -> {
                 if (p.phase() < spec.phases().size()) ClientRealmArtFx.receive(caster, spec, p);
             });
@@ -247,6 +248,7 @@ public final class ClientAdvancedArts {
     }
     private static void hud(GuiGraphics g, DeltaTracker delta) {
         CombatHotbarHud.render(g);
+        ClientAirMovement.hud(g);
         QuickUseHud.bar(g, delta.getGameTimeDeltaPartialTick(true));
     }
 }

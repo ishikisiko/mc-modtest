@@ -195,7 +195,7 @@ def data_outputs():
         "hud.yuanxian.sky_boss.open": "破绽",
         "hud.yuanxian.sky_boss.stones": "石阶 %s",
         "hud.yuanxian.sky_boss.lamps": "角灯 %s",
-        "hud.yuanxian.sky_boss.air": "双击跳跃御空，空中按闪身键破空",
+        "hud.yuanxian.sky_boss.air": "腾空后再按住跳跃御空，落在石阶上恢复余量。",
         "yuanxian.configuration.enemy_bars.damage_numbers": "伤害飘字",
         "yuanxian.configuration.enemy_bars.damage_numbers.tooltip": "显示自己命中敌人时实际扣掉的生命。"
     }

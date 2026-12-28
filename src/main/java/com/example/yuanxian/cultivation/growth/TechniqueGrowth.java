@@ -74,16 +74,18 @@ public final class TechniqueGrowth {
                     && mastered(source, profile.learnedTechniques().get(link.source()));
         }).sorted(Comparator.comparingInt(Transfer::studyBonusBp).reversed()
                 .thenComparing(t -> t.source().toString())).findFirst();
-        if (authored.isPresent() || spec.category() != TechniqueCategory.CORE) return authored;
+        boolean air = com.example.yuanxian.combat.runtime.AirMovementRules.isManual(target);
+        if (authored.isPresent() || spec.category() != TechniqueCategory.CORE && !air) return authored;
 
         var actual = lookup.apply(target);
         var training = TechniqueTrainingData.get();
         var previous = actual.previous().orElse(null);
         if (previous != null && spec.transfers().stream().noneMatch(link -> link.source().equals(previous))
                 && definition(rules, previous, lookup)
-                    .filter(t -> t.category() == TechniqueCategory.CORE)
+                    .filter(t -> t.category() == spec.category())
                     .filter(t -> mastered(t, profile.learnedTechniques().get(previous))).isPresent())
             return Optional.of(new Transfer(previous, training.sameLineage(), 0, spec.thresholds().get(1), false));
+        if (air) return Optional.empty();
         int realm = training.originalRealm(actual);
         return profile.learnedTechniques().entrySet().stream()
                 .filter(e -> !e.getKey().equals(previous))

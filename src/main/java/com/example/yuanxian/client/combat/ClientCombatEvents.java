@@ -64,6 +64,7 @@ public final class ClientCombatEvents {
                 ClientCombatEvents::receiveImpact);
         CombatDodgeReceiver.install(ClientCombatEvents::receiveDodgeStart);
         ClientDefense.install();
+        ClientAirMovement.install();
     }
 
     private ClientCombatEvents() {
@@ -82,6 +83,7 @@ public final class ClientCombatEvents {
     static void advanceCombatClock(ClientTickEvent.Post event) {
         ClientCombatClock.Reset reset = ClientCombatClock.endOfTick(Minecraft.getInstance());
         ClientDefense.tick(Minecraft.getInstance());
+        ClientAirMovement.tick(Minecraft.getInstance());
         if (reset != null && (ClientCombatState.localActionActive() || ClientCombatState.predictionPending())) {
             LOGGER.info("PAL_SMOKE client_time_jump from={} to={} local={}", reset.from(), reset.to(), reset.local());
         }
@@ -176,7 +178,7 @@ public final class ClientCombatEvents {
             return;
         }
         lastDodgeIntentTick = tick;
-        DodgeDirection direction = DodgeDirection.fromInput(player.input.forwardImpulse, player.input.leftImpulse);
+        DodgeDirection direction = ClientAirMovement.direction(player);
         PacketDistributor.sendToServer(new CombatDodgeIntentPayload(direction));
     }
 
@@ -200,6 +202,7 @@ public final class ClientCombatEvents {
     }
 
     private static SwordAttackIntentPayload attackIntent() {
+        ClientAirMovement.beforeAttack(Minecraft.getInstance().player);
         var options = Minecraft.getInstance().options;
         boolean forward = options.keyUp.isDown();
         boolean backward = options.keyDown.isDown();
@@ -234,12 +237,14 @@ public final class ClientCombatEvents {
     private static void attack(LocalPlayer player, CombatStyleDefinition style, long tick) {
         int interval = Math.max(CLIENT_INTENT_INTERVAL_TICKS, style.minimumIntentIntervalTicks());
         if (lastAttackIntentTick != Long.MIN_VALUE && tick - lastAttackIntentTick < interval
-                || ClientCombatState.localDodgeProtects(tick) || ClientCombatState.predictionPending()) return;
+                || ClientCombatState.localDodgeProtects(tick) && !ClientAirMovement.pursuing(player)
+                || ClientCombatState.predictionPending()) return;
         boolean chaining = ClientCombatState.localActionActive();
         if (chaining && (!style.equals(ClientCombatState.localStyle()) || !ClientCombatState.bufferClick(tick, style))) return;
         lastAttackIntentTick = tick;
         PacketDistributor.sendToServer(attackIntent());
-        if (chaining || ClientCultivationState.meditation().map(s -> s.state().active()).orElse(false)) return;
+        if (chaining || ClientAirMovement.awaitServer(player)
+                || ClientCultivationState.meditation().map(s -> s.state().active()).orElse(false)) return;
         player.swing(InteractionHand.MAIN_HAND, false);
         int predictedIndex = ClientCombatState.preparePrediction(tick, style);
         AttackMoveDefinition move = style.move(predictedIndex);
@@ -306,6 +311,7 @@ public final class ClientCombatEvents {
         CombatCameraFx.clear();
         CombatDodgeFx.clear();
         ClientDefense.clear();
+        ClientAirMovement.clear();
         lastAttackIntentTick = Long.MIN_VALUE;
         lastDodgeIntentTick = Long.MIN_VALUE;
         ClientCombatClock.forgetGameTime();
@@ -325,6 +331,7 @@ public final class ClientCombatEvents {
         // A new level: its entity ids are not the old ones (the server also clears the dodge).
         CombatDodgeFx.clear();
         ClientDefense.clear();
+        ClientAirMovement.clear();
         ClientCombatState.markLocalDodge(Long.MIN_VALUE);
         lastDodgeIntentTick = Long.MIN_VALUE;
     }
@@ -363,11 +370,12 @@ public final class ClientCombatEvents {
         // The server's start enters the local clock here, once.
         long elapsed = ClientCombatClock.elapsedSinceServer(payload.serverStartTick());
         float animationElapsed = elapsed*payload.speed() + ClientSwordQi.releaseAnimationOffset(payload.attackerEntityId(), payload.revision());
-        CombatAnimationController.play(player, payload.moveId(), animationElapsed, payload.speed(), payload.freeMovement());
+        CombatAnimationController.play(player, payload.moveId(), animationElapsed, payload.speed(), payload.freeMovement(),
+                payload.airborne());
         if(!ClientAdvancedArts.elementalAction(player.getId(),payload.revision())
                 && com.example.yuanxian.combat.art.RealmArtTimeline.find(payload.moveId()).isEmpty())
             CombatWorldTrails.start(player, started.get().move(), animationElapsed, payload.facingYaw(), payload.speed(),
-                    payload.pitch(), payload.projection());
+                    payload.pitch(), payload.projection(), payload.swordTarget(), payload.airborne());
         if (player == minecraft.player) {
             if (!localPredictionPending) {
                 player.swing(InteractionHand.MAIN_HAND, false);

@@ -622,7 +622,7 @@ public final class AscendantFields {
         return new Strip(across.start(), across.end(), f.cast.shape.height());
     }
 
-    static void swordHit(LivingEntity attacker, Entity target) {
+    public static void swordHit(LivingEntity attacker, Entity target) {
         Field f = find(attacker, Mechanic.SWORD_POINTS);
         if (f == null || f.released || f.points.size() >= f.cast.limits.count()) return;
         Vec3 at = target.position();

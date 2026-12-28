@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.248.0
+
+- 金丹、元婴、化神可依次研读《踏空步》《凌虚步》《御空诀》。熟练度影响踏步、飞行余量、速度和耗灵。空中可以疾飞、追击、俯冲和掠斩，韧性被打空时会坠落。
+- 学会踏空步后，可在空中朝锁定目标或准心放招。修正离手飞剑近距离落空、九曜坠天分头落星、地脉合拢先后次序和踏云坠岳掌印时机。潜行施放时停止下降，拳法和枪法心法可在空中触发。
+- 邀战晏登真和烛九阴需要学会《御空诀》。晏登真的战圈内升起可落脚的石阶。首领战不再临时赋予飞行能力。
+- 空中身法、离手飞剑目标和绝技分段演出使用网络协议 135。
+
 ## 0.247.0
 
 - 七州城里原来用楼梯铺屋顶的民居、客栈、铺面和亭楼，改用当地街坊的坡瓦、屋脊和墙窗构件。西漠保留砂岩平顶和露台，在台上增设凉棚和茶座。

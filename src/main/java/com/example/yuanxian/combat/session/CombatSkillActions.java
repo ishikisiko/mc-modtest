@@ -8,6 +8,8 @@ import com.example.yuanxian.combat.network.CombatSkillStatePayload;
 import com.example.yuanxian.combat.network.CombatSkillStatePayload.Phase;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.combat.runtime.CombatTargets;
+import com.example.yuanxian.combat.runtime.AirMovement;
+import com.example.yuanxian.combat.runtime.CombatTargetLock;
 import com.example.yuanxian.combat.runtime.CombatFeedbackService;
 import com.example.yuanxian.combat.runtime.CombatHitResolver;
 import com.example.yuanxian.combat.runtime.CombatWaveResolver;
@@ -47,10 +49,16 @@ public final class CombatSkillActions {
     private static final ArtCooldowns COOLDOWNS = new ArtCooldowns();
     private CombatSkillActions() {}
     public record Choice(ResourceLocation technique, int grade, CombatSkillDefinition skill, int baseCost) {}
-    private record Entry(CombatSkillSession state, ItemStack held, int slot, ResourceLocation dimension) {}
+    private record Entry(CombatSkillSession state, ItemStack held, int slot, ResourceLocation dimension,
+                         net.minecraft.world.entity.Entity airTarget, boolean airSneak) {}
     private record Flight(CombatSkillSession state, CombatSession hits, CombatDamageService.WaveWeapon weapon) {}
 
-    static boolean has(LivingEntity player) { return ENTRIES.containsKey(player.getUUID()); }
+    public static boolean has(LivingEntity player) { return ENTRIES.containsKey(player.getUUID()); }
+
+    public static Object castIdentity(LivingEntity player) {
+        var entry = ENTRIES.get(player.getUUID());
+        return entry == null ? null : entry.state();
+    }
 
     static boolean charging(LivingEntity player) {
         Entry e = ENTRIES.get(player.getUUID()); return e != null && e.state().charging();
@@ -127,8 +135,10 @@ public final class CombatSkillActions {
         if (!COOLDOWNS.ready(player.getUUID(), c.technique().toString(), now)) return reject(player, "COOLDOWN");
         CombatSkillSession state = new CombatSkillSession(c.skill(), c.technique(), c.baseCost(), now, session.nextRevision(),
                 com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(player, c.technique()));
+        boolean air = AirMovement.airborne(player);
         ENTRIES.put(player.getUUID(), new Entry(state, player.getMainHandItem(), CombatCaster.slot(player),
-                player.level().dimension().location()));
+                player.level().dimension().location(), air ? CombatTargetLock.airTarget(player, state.skill().range(255)) : null,
+                air && AirMovement.sneaking(player)));
         player.setSprinting(false);
         CombatSessionManager.setCommitment(player, c.skill().movementMultiplier() - 1);
         send(player, state, Phase.CHARGING, player.position().add(0, c.skill().launchHeight(), 0), player.getLookAngle());
@@ -163,7 +173,13 @@ public final class CombatSkillActions {
             CombatSessionManager.clearCommitment(player);
             return Optional.empty();
         }
-        state.release(now, player.position().add(0, state.skill().launchHeight(), 0), player.getLookAngle(),
+        var origin = player.position().add(0, state.skill().launchHeight(), 0);
+        Vec3 direction = player.getLookAngle();
+        if (CombatTargetLock.visible(player, e.airTarget(), state.skill().range(state.levelAt(now)))) {
+            Vec3 toward = CombatTargetLock.point(e.airTarget()).subtract(origin);
+            if (toward.lengthSqr() > 1e-8) direction = toward.normalize();
+        }
+        state.release(now, origin, direction,
                 cost, FateService.effect(player, "skill_refund_fraction"));
         int cooldown = state.skill().cooldownTicks(state.chargeLevel());
         COOLDOWNS.start(player.getUUID(), state.technique().toString(), now, cooldown);
@@ -174,6 +190,7 @@ public final class CombatSkillActions {
                         com.example.yuanxian.combat.runtime.CombatDisciplines.consume(player, "sword") * state.growthDamageMultiplier(), 0), now,
                 net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()),
                 e.dimension(), player.getYRot(), cost > 0, new CombatSession.HeartContact(state.technique(), cost));
+        session.heartContact().recordAirSneak(e.airSneak() || AirMovement.airborne(player) && AirMovement.sneaking(player));
         if (state.braced()) session.heartContact().brace();
         if (state.usedDodge()) session.heartContact().dodge();
         FLIGHTS.put(player.getUUID(), new Flight(state, session.waveLedger(), CombatDamageService.WaveWeapon.capture(player)));

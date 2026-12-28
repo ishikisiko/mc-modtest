@@ -258,6 +258,10 @@ public final class ArenaRuntime {
             tell(player,site.kind()==Landform.LAKE ? "冰下传来一声长吟。踏入化神后才能唤醒烛九阴。" : "踏入化神后才能接下峰外的邀战。");
             return;
         }
+        if (site.form().sky() && !com.example.yuanxian.combat.runtime.AirMovement.learnedSky(player)) {
+            tell(player,"邀战前需先学会《御空诀》。");
+            return;
+        }
         if (r.phase==Phase.RESTORE) {
             tell(player,"场地正在复原，稍后可再次邀战。");
             return;
@@ -468,8 +472,10 @@ public final class ArenaRuntime {
         boss.setInvulnerable(false);
         boss.setNoAi(false);
         boss.setTarget(target);
-        if (site.kind()==Landform.PEAK && boss instanceof FinalBossEntity sky)
+        if (site.kind()==Landform.PEAK && boss instanceof FinalBossEntity sky) {
+            ArenaScene.apply(level, layout, site, r, at -> true);
             ArenaScene.launch(level,site,sky,players);
+        }
         if (boss instanceof PeiShoudengEntity pei && !pei.begin()) {
             tell(target,"朱棺旁的空地被挡住了。清出位置后再放棺。");
             ArenaCombat.end(level,site,r,false);

@@ -12,6 +12,12 @@ public final class CombatPayloads {
     }
 
     public static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(AirInput.TYPE, AirInput.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player)
+                context.enqueueWork(() -> com.example.yuanxian.combat.runtime.AirMovement.input(player, payload.flags()));
+        });
+        registrar.playToClient(AirState.TYPE, AirState.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> AirState.receive(payload)));
         registrar.playToServer(DefenseInput.TYPE, DefenseInput.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) context.enqueueWork(() -> payload.handle(player));
         });

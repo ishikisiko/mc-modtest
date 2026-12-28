@@ -3,7 +3,6 @@ package com.example.yuanxian.entity.beast;
 import com.example.yuanxian.boss.BossBarPresentation;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
 import com.example.yuanxian.combat.runtime.CombatImpact;
-import com.example.yuanxian.combat.runtime.SkyBattleAir;
 import com.example.yuanxian.stats.MonsterGrowthRules;
 import com.example.yuanxian.stats.RealmStats;
 import com.example.yuanxian.stats.runtime.ModStatsAttributes;
@@ -360,7 +359,6 @@ public abstract class FinalBossEntity extends MultipartBossEntity {
         if (isAlive() && player.isAlive() && player.level() == level() && distanceToSqr(player) <= Mth.square(RULES.viewerRange())
                 && com.example.yuanxian.wilderness.arena.ArenaRuntime.opponent(this,player)) {
             bar.addPlayer(player);
-            SkyBattleAir.offer(player, this);
         } else bar.removePlayer(player);
     }
 

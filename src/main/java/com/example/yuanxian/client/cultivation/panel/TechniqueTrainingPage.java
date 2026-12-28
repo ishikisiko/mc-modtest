@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.cultivation.panel;
 
 import com.example.yuanxian.combat.runtime.DefenseRules;
+import com.example.yuanxian.combat.runtime.AirMovementRules;
 import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
 import com.example.yuanxian.client.cultivation.ClientCultivationIntentSender;
@@ -218,6 +219,8 @@ public final class TechniqueTrainingPage extends PanelPage {
         int line = y + 48;
         if (definition.category() == TechniqueCategory.CORE) {
             heartDetails(g, c, definition, detailX, line, room, current.stage(), next.stage());
+        } else if (AirMovementRules.isManual(selected)) {
+            airDetails(g, c, detailX, line, room, current.stage(), next.stage());
         } else if (selected.getPath().equals("buhuai_shen")) {
             var rules = DefenseRules.get();
             draw(g, c, "每击最多损失最大生命的 " + Math.round(rules.bodyDamageLimit() * 100) + "%",
@@ -270,6 +273,32 @@ public final class TechniqueTrainingPage extends PanelPage {
             CultivationInkTheme.bar(g, detailX, y + viewport - 35, room, 1 - m.refinementRemaining() / (double) m.refinementDuration(), InkPanelTheme.JADE);
         }
         return viewport;
+    }
+
+    private void airDetails(GuiGraphics g, PanelContext c, int x, int y, int room, int stage, int next) {
+        var a = new AirMovementRules.Skill(selected, stage, stage);
+        var b = new AirMovementRules.Skill(selected, next, next);
+        List<String> lines = new ArrayList<>();
+        if (!a.flies()) {
+            lines.add("每次腾空 " + change(a.steps(), b.steps()) + " 步");
+            if (b.softLanding()) lines.add(a.softLanding() ? "踏空后免摔伤" : "下一阶踏空后免摔伤");
+            if (b.suspend() > 0) lines.add("出招悬停 " + change(a.suspend() / 20., b.suspend() / 20.) + " 秒");
+        } else {
+            lines.add("余量 " + change(a.capacity() / 20., b.capacity() / 20.) + " 秒");
+            lines.add("平飞 " + change(a.speed(false), b.speed(false)) + " 格/秒");
+            lines.add("疾飞 " + change(a.speed(true), b.speed(true)) + " 格/秒");
+            lines.add("闪身 " + change(a.dash(), b.dash()) + " 格");
+            if (b.pursuit() > 0) lines.add("追击 " + change(a.pursuit(), b.pursuit()) + " 格");
+            if (b.rebounds() > 0) lines.add("借力 " + change(a.rebounds(), b.rebounds()) + " 次");
+            if (!a.sky() && b.lastDash()) lines.add(a.lastDash() ? "缓降时可再闪一次" : "下一阶缓降时可再闪一次");
+        }
+        lines.add("耗灵 " + change(a.costBp(false) / 100., b.costBp(false) / 100.) + "%");
+        for (int i = 0; i < lines.size(); i++)
+            draw(g, c, lines.get(i), x, y + 12 * i, room, CultivationInkTheme.INK);
+    }
+
+    private static String change(double current, double next) {
+        return format(current) + (current == next ? "" : " → " + format(next));
     }
 
     @Override public void renderOverlay(GuiGraphics g, PanelContext c, int mouseX, int mouseY) {

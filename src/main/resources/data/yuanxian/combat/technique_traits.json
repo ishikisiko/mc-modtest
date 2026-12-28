@@ -162,7 +162,7 @@
           "bei_chen_guan_yue_jing",
           "jiu_xiao_guan_hong_jue"
         ],
-        "description": "潜行用普通枪招伤到枪锋距离以内的敌人时，消耗一层已有枪势强化近身击。"
+        "description": "潜行用普通枪招伤到枪锋距离以内的敌人，或持枪俯冲劈中敌人时，消耗一层已有枪势强化这一击。"
       },
       {
         "route": "fist",
@@ -176,7 +176,7 @@
           "zhen_yue_fu_long_jing",
           "da_huang_han_shan_lu"
         ],
-        "description": "站在地面用普通拳招实际伤到敌人时，给它留下自己的拳法失衡。"
+        "description": "用普通拳招实际伤到敌人时，给它留下自己的拳法失衡。"
       },
       {
         "route": "fist",

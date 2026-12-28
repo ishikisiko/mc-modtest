@@ -87,7 +87,8 @@ public final class SpiritualPowerRuntime {
         QiRules currentRules = rules();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.isAlive() || player.isSpectator()) continue;
-            if (player.getVehicle() instanceof com.example.yuanxian.entity.RideableFlyingSwordEntity) {
+            if (player.getVehicle() instanceof com.example.yuanxian.entity.RideableFlyingSwordEntity
+                    || com.example.yuanxian.combat.runtime.AirMovement.flying(player)) {
                 spent(player); // Pause natural recovery only. Medicine keeps its existing service path.
                 continue;
             }

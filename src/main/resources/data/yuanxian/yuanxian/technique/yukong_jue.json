@@ -1,0 +1,17 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.yukong_jue",
+  "category": "movement",
+  "grade": 4,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:spirit_transformation"
+  },
+  "lineage": {
+    "previous": "yuanxian:lingxu_bu"
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  }
+}

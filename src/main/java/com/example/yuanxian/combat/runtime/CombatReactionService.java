@@ -102,6 +102,7 @@ public final class CombatReactionService {
                 target.getId(), attacker.getId(), (float) (r.poise.lost() / base), falls ? held : 0,
                 spent ? rules.graceTicks() + (falls ? 0 : held) : 0, slowMove));
         if (!falls) return false;
+        AirMovement.knockDown(target);
         r.brokenBy = source;
         r.stunUntil = Math.max(r.stunUntil, begin + stun);
         if (stunSlows(target.getClass())) {

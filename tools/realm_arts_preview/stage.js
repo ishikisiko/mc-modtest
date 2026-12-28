@@ -616,6 +616,7 @@ class Stage {
     else if (e.fx==='nova' || e.fx==='shock') rupture(p,e,theme)
     else if (e.fx==='sigil') sigil(p,e,theme)
     else throw new Error('缺少特效绘制 '+ e.fx)
+    if (e.only!==undefined) return
     const count=e.mode==='mark' ? 15 : 21+this.art.realmIndex*9
     for (let i=0;i<count;i++) {
       const basePoint=sample(e,i,index*8.5), drift=(u*(.6+noise(i*3.7))+noise(i*.7))%1
@@ -1040,6 +1041,7 @@ function fires(p,e,v) {
   if(e.fx==='meteor'||e.fx==='comet') {
     const count=e.form==='line' ? 3 : 9
     for(let i=0;i<count;i++) {
+      if(e.only!==undefined && e.only!==i) continue
       const ground=e.form==='line'?position(e,e.a*smooth(u*1.62),i===0?0:(i-1.5)*e.b*.4):sample(e,i,29)
       const marker=v.strikeTimes?.[i]
       const f=e.form==='line' ? u : marker===undefined?clamp(u*1.7-i*.077):clamp((u-marker+.51)/.51)

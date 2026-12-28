@@ -52,6 +52,8 @@ public final class ArtHitResolver {
             // Trace to an actual point inside the target, not an inflated envelope in front of a wall.
             Vec3 surface = new Vec3(Math.max(box.minX,Math.min(box.maxX,contact.x)),
                     Math.max(box.minY,Math.min(box.maxY,pitch == 0 ? origin.y : contact.y)),Math.max(box.minZ,Math.min(box.maxZ,contact.z)));
+            if (phase.shape().equals("ring") && !feet.equals(player.position())
+                    && !CombatTargetLock.clear(player, player.getEyePosition(), surface)) return null;
             BlockHitResult hit = player.level().clip(new ClipContext(origin,surface,
                     ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
             if (hit.getType()==HitResult.Type.BLOCK && hit.getLocation().distanceToSqr(origin)+.0001 < surface.distanceToSqr(origin)) return null;

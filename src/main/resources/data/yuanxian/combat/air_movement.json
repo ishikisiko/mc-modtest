@@ -1,0 +1,58 @@
+{
+  "step": {
+    "count": [1, 1, 2, 2, 3],
+    "softLandingStage": 1,
+    "suspendStage": 3,
+    "suspendTicks": 40,
+    "forward": 0.64,
+    "up": 0.685,
+    "qi": 4
+  },
+  "floatFlight": {
+    "seconds": [4, 4, 5, 5, 6],
+    "speed": [8, 8.5, 9, 9.5, 10],
+    "sprint": [14, 15, 16, 17, 18],
+    "dash": [3.5, 5, 5, 6, 6],
+    "pursuit": [0, 0, 0, 0, 0],
+    "rebounds": [0, 0, 0, 0, 0],
+    "lastDashStage": 4,
+    "response": 0.22
+  },
+  "skyFlight": {
+    "seconds": [7, 8, 8, 9, 10],
+    "speed": [14, 15, 16, 17, 18],
+    "sprint": [24, 26, 28, 30, 32],
+    "dash": [16, 16, 16, 16, 16],
+    "pursuit": [0, 0, 24, 24, 32],
+    "rebounds": [0, 0, 0, 2, 2],
+    "lastDashStage": 0,
+    "response": 0.34
+  },
+  "flight": {
+    "holdTicks": 5, "doubleTapTicks": 7, "minStartTicks": 20,
+    "qiPerSecond": 2, "sprintQiPerSecond": 5,
+    "vertical": 0.62, "sprintVertical": 0.8, "castVertical": 0.16,
+    "basicSpeed": 0.89, "castSpeed": 0.25, "sprintDrain": 1.5,
+    "landTicks": 10, "recover": 2, "reboundTicks": 40, "reboundLift": 0.56,
+    "reboundWindow": 5, "descent": 0.3, "driftSpeed": 0.2, "driftResponse": 0.16
+  },
+  "dodge": {
+    "costTicks": 20, "farCostTicks": 40, "farThreshold": 16, "longThreshold": 24,
+    "lastDistance": 6, "standoff": 2.4, "minChase": 3.2,
+    "shortGlide": [0.4, 0.3, 0.2, 0.1],
+    "longGlide": [0.28, 0.25, 0.19, 0.14, 0.09, 0.05]
+  },
+  "strike": {
+    "hurtTicks": 20, "knockTicks": 14,
+    "passReach": 10, "passOffset": 0.95, "passBeyond": 3, "passHeight": 0.7,
+    "passGlide": [0.27, 0.25, 0.22, 0.16, 0.1],
+    "passRecovery": 5, "passPower": 1,
+    "plungeHeight": 2.2, "plungeSpeed": 1.7, "plungeWindup": 4,
+    "plungeRecovery": 7, "plungeRadius": [3, 3.5, 4], "plungePower": 1.4,
+    "plungeSeek": 8, "contact": 1.7
+  },
+  "aim": {
+    "halfAngle": 12, "landingDepth": 32, "landingSpeed": 1.75,
+    "spearStop": 2.6, "palmOffset": 3.4
+  }
+}

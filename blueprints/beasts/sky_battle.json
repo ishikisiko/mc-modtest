@@ -14,13 +14,6 @@
     "viewerRange": 112,
     "maxFlightStep": 10,
     "experience": 100,
-    "air": {
-      "dash": 20,
-      "pursuit": 46,
-      "standoff": 2.4,
-      "cooldown": 16,
-      "landingTicks": 160
-    },
     "stones": {
       "ringRadius": 21,
       "ringScale": 9.5,

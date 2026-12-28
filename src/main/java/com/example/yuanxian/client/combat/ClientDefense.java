@@ -214,6 +214,7 @@ public final class ClientDefense {
     }
 
     public static void apply(PlayerModel<?> model, AbstractClientPlayer actor, float partial) {
+        if (ClientAirMovement.ownDodge(actor)) return;
         boolean attacking = actor == Minecraft.getInstance().player ? ClientCombatState.localActionActive()
                 || ClientSwordQi.chargingLocal() : CombatAnimationController.isActive(actor);
         var pose = pose(actor, partial, attacking);

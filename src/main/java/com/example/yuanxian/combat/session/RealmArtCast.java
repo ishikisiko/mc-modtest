@@ -112,7 +112,7 @@ final class RealmArtCast {
         stillPosition = start.origin();
         targeting = new RealmArtTargeting(caster, spec, growth);
         elementalBase = art.elementType().map(element -> RealmArtCombat.base(caster, element, paid)).orElse(0.0);
-        mirroredStep = named("cuobu_zhan") && caster.isShiftKeyDown();
+        mirroredStep = named("cuobu_zhan") && com.example.yuanxian.combat.runtime.AirMovement.sneaking(caster);
         groundedAtStart = caster.onGround();
         if (spec.strikes().stream().anyMatch(s -> s.condition() == RealmArtTimeline.Peak.CHARGING)) {
             for (var actor : CombatCaster.level(caster).getEntities(caster, caster.getBoundingBox().inflate(15),
@@ -139,6 +139,7 @@ final class RealmArtCast {
     boolean hasDamage() { return anyDamage; }
 
     boolean moving() {
+        if (targeting.air != null && targeting.air.path != null) return targeting.air.path.moving();
         return spec.ride() && currentFrame > 0 && currentFrame < spec.movement().size()
                 && moveSample(currentFrame).distanceToSqr(moveSample(currentFrame - 1)) >= 1e-6;
     }
@@ -151,7 +152,7 @@ final class RealmArtCast {
 
     /** 只移动尚未发力的起点。已落地的阵法、反射点与发出的招式保留原坐标。 */
     void resumeAfterDodge() {
-        if (currentFrame >= spec.firstStrike() || reflection != null) return;
+        if (targeting.air != null || currentFrame >= spec.firstStrike() || reflection != null) return;
         start = new RealmArtGeometry.Plane(caster.position(), start.yaw());
         stillPosition = start.origin();
         displacedPhases.clear();
@@ -159,7 +160,11 @@ final class RealmArtCast {
 
     boolean resolve(int frame) {
         currentFrame = frame;
-        if (spec.ride() && frame > 0 && frame < spec.movement().size()) locomotion(frame);
+        if (targeting.air != null && targeting.air.path != null) {
+            var path = targeting.air.path;
+            path.advance(frame, targeting.visiblePrimary(), moveSample(frame).subtract(moveSample(frame - 1)));
+            movedIntoWall = path.stopped();
+        } else if (spec.ride() && frame > 0 && frame < spec.movement().size()) locomotion(frame);
         phasePositions(frame);
         prepareTargeting(frame);
         advanceFlights();
@@ -234,6 +239,7 @@ final class RealmArtCast {
     }
 
     private RealmArtGeometry.Plane basePlane(Phase phase) {
+        if (targeting.air != null && reflection == null) return start;
         if (displacedPhases.containsKey(phase)) return displacedPhases.get(phase);
         if (named("rishi_jianlun")) return new RealmArtGeometry.Plane(caster.position(), start.yaw());
         if (reflection != null && spec.phases().indexOf(phase) == 1) return reflection.returning();
@@ -253,12 +259,19 @@ final class RealmArtCast {
     private Reflection planReflection() {
         Phase first = spec.phases().getFirst();
         var out = new RealmArtGeometry.Plane(start.origin(), start.yaw(), Math.clamp(caster.getXRot(), -80, 80));
+        if (targeting.air != null) {
+            Entity enemy = targeting.visiblePrimary();
+            var direction = enemy == null ? caster.getLookAngle() : CombatTargetLock.point(enemy).subtract(caster.getEyePosition());
+            out = RealmArtGeometry.Plane.aimed(start.origin(), CombatAim.yaw(direction, caster.getYRot()), CombatAim.pitch(direction));
+        }
         Vec3 from = out.world(first.area().start().add(0, .85, 0));
         Vec3 to = out.world(first.area().at(first.area().a(), 0).add(0, .85, 0));
         var wall = GoldenCoreGeometry.clip(caster, from, to);
         if (wall == null || wall.getType() != HitResult.Type.BLOCK) return null;
         Vec3 normal = Vec3.atLowerCornerOf(wall.getDirection().getNormal());
-        Vec3 reflected = GoldenCoreGeometry.reflectedDirection(to.subtract(from).normalize(), normal);
+        Vec3 incoming = to.subtract(from).normalize();
+        Vec3 reflected = targeting.air == null ? GoldenCoreGeometry.reflectedDirection(incoming, normal)
+                : incoming.subtract(normal.scale(2 * incoming.dot(normal))).normalize();
         Phase second = spec.phases().get(1);
         double yaw = Math.toDegrees(Math.atan2(-reflected.x, reflected.z)) + second.area().turn();
         double pitch = CombatAim.pitch(reflected);
@@ -404,8 +417,9 @@ final class RealmArtCast {
                 && CombatTargetLock.visible(caster, aim.enemy(), targeting.range())) {
             var main = aim.enemy();
             var part = area.contact(main);
-            boolean bounded = named("xuanzhong_duanliu") || named("tiandeng_huajiao") || named("jiuyuan_daohai");
-            if ((part != null || !bounded) && CombatHitResolver.legalTarget(caster, main, session)) {
+            boolean bounded = targeting.air != null || named("xuanzhong_duanliu") || named("tiandeng_huajiao") || named("jiuyuan_daohai");
+            if ((part != null || !bounded) && CombatHitResolver.legalTarget(caster, main, session)
+                    && (targeting.air == null || reachable(main, phase, area, part))) {
                 results.removeIf(contact -> CombatTargets.hitId(contact.target()) == CombatTargets.hitId(main));
                 results.add(new Contact(main, part == null ? area.parts().getFirst() : part,
                         GoldenCoreGeometry.point(main), true, -1));
@@ -461,6 +475,8 @@ final class RealmArtCast {
             }
             return RealmArtGeometry.clear(caster, anchored.world(part.center()).add(0, .8, 0), point);
         }
+        if (targeting.air != null && !phase.effect().equals("returnMirror") && !(named("zhelang_shu") && reflection != null)
+                && !RealmArtGeometry.clear(caster, caster.getEyePosition(), point)) return false;
         if (phase.effect().equals("sunSweep")) {
             double progress = Math.clamp(phase.progress(currentFrame), 0, 1);
             return RealmArtGeometry.clear(caster, anchored.world(footprint.at(footprint.a() * (.18 + .65 * progress),
@@ -626,6 +642,7 @@ final class RealmArtCast {
     }
 
     void phasePositions(int frame) {
+        if (targeting.air != null) return;
         for (int i = 0; i < spec.phases().size(); i++) {
             var phase = spec.phases().get(i);
             if (phase.startTick() != frame || !spec.ride() || named("rishi_jianlun")) continue;
@@ -642,26 +659,63 @@ final class RealmArtCast {
             var phase = spec.phases().get(i);
             var rule = targeting.rule(i);
             final int index = i;
-            if ((!rule.findsEnemy() && !rule.tilted() && !rule.has(INHERIT) && !rule.has(ALLY))
+            if ((targeting.air == null && !rule.findsEnemy() && !rule.tilted() && !rule.has(INHERIT) && !rule.has(ALLY))
                     || phase.startTick() > frame || targeting.phase(i) != null
                     || spec.strikes().stream().anyMatch(strike -> strike.phase() == index)) continue;
             var aim = targeting.prepare(null, i, basePlane(phase));
             phaseCue(i, aim.apply(basePlane(phase)));
         }
         for (var strike : spec.strikes()) {
-            if (!targeting.due(strike, frame)) continue;
             int i = strike.phase();
             var phase = spec.phases().get(i);
             var rule = targeting.rule(i);
-            if (!rule.findsEnemy() && !rule.tilted() && !rule.has(INHERIT)) continue;
+            if (targeting.air == null && !rule.findsEnemy() && !rule.tilted() && !rule.has(INHERIT)) continue;
             var basic = basePlane(phase);
+            if (!targeting.due(strike, frame)) {
+                if (targeting.air != null) followBeforeStrike(frame, strike, phase, basic);
+                continue;
+            }
             var aim = targeting.prepare(strike, i, basic);
             var actual = aim.apply(basic);
-            if (warnedPhases.add(i) && !(reflection != null && i <= 1)) phaseCue(i, actual);
+            if (targeting.air != null && spec.splitFx(i)) partCue(strike, actual);
+            else if ((warnedPhases.add(i) || targeting.air != null) && reflection == null) phaseCue(i, actual);
             if (rule.has(SPLIT) || rule.has(REAIM) || rule.has(LOCK)) {
                 warnStrike(strike, phase, actual, aim);
             }
         }
+    }
+
+    /** 未出手时只更新演出，不提前写入本段的命中快照。只有被墙截停的位移会修正已公告的起点。 */
+    private void followBeforeStrike(int frame, Strike strike, Phase phase, RealmArtGeometry.Plane basic) {
+        int index = strike.phase();
+        var path = targeting.air.path;
+        if (path != null && !path.stationary() && frame <= strike.tick()
+                && (path.moving() || path.stopped()) && (path.slam() || named("yiqiang_pingguan")
+                || named("pocheng_yiqiang") || named("cuobu_zhan") || named("tiejian_kao") || named("rishi_jianlun"))) {
+            if (targeting.get(strike) != null) {
+                var aim = targeting.prepare(strike, index, basic);
+                phaseCue(index, aim.apply(basic));
+                if (path.slam()) phaseCue(0, aim.apply(basic));
+                return;
+            }
+        }
+        boolean thrust = index == 0 && named("yiqiang_pingguan");
+        if (targeting.get(strike) != null || frame < phase.startTick() && !thrust || frame > phase.endTick()
+                || reflection != null || frame % 2 != 0 && frame != phase.startTick()) return;
+        if (spec.splitFx(index)) {
+            if (!named("jiuyao_zhuitian") || frame >= strike.tick() - 24)
+                partCue(strike, targeting.locate(strike, index, basic).apply(basic));
+        } else if (!warnedPhases.contains(index)) {
+            var first = spec.strikes().stream().filter(s -> s.phase() == index).findFirst().orElseThrow();
+            if (first == strike) phaseCue(index, targeting.locate(strike, index, basic).apply(basic));
+        }
+    }
+
+    private void partCue(Strike strike, RealmArtGeometry.Plane transform) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new CombatArtStatePayload(
+                caster.getId(), art.id(), CombatArtStatePayload.PART_FRAME, strike.phase(), strike.wave(), session.revision(),
+                CombatCaster.level(caster).getGameTime(), transform.origin(), (float) transform.yaw(), 0,
+                growth.stage(), growth.steps(), (float) transform.pitch()));
     }
 
     private void warnStrike(Strike strike, Phase phase, RealmArtGeometry.Plane plane, RealmArtTargeting.Frame frame) {

@@ -255,6 +255,17 @@ def write(out, compiled, indices):
             for step in range(11):
                 for z in range(148, 153):
                     swaps.append([44 + step, 218 + round(step * .7), z, 0, state("limestone")])
+            # 峰下战圈留出可站稳的石阶，随邀战升起，结束后由原有场地账簿撤回。
+            x, y, z = spec["air_entry"]
+            bx, by, bz = spec["start"]
+            for cx, top, cz in ((x, y - 1, z), (bx - 16, by - 3, bz), (bx + 16, by - 4, bz),
+                                (bx + 2, by - 7, bz + 17), (bx, by - 16, bz)):
+                for dx in range(-3, 4):
+                    for dz in range(-2, 3):
+                        if abs(dx) + abs(dz) < 5:
+                            swaps.append([cx + dx, top, cz + dz, 0, state("limestone")])
+                        if abs(dx) + abs(dz) <= 2:
+                            swaps.append([cx + dx, top - 1, cz + dz, 0, state("limestone")])
         columns = []
         for (x, z), (height, distance) in sorted(drawing.surface.items()):
             # 连续同材质高度段：[底面, 终点（不含）, 方块索引]。没有区段的列只做接坡。

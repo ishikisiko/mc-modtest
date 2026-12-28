@@ -79,7 +79,7 @@ def layout(catalogue, rows, definitions):
         slot = slots.index(row['heart']['slot']) if 'heart' in row else 0
         definition = definitions[row['id']]
         return (group_order.index(row['group']), slot, route.index(row['route']) if route else 0,
-                'guard' in definition['effects'], 'lineage' in definition, row['id'])
+                'guard' in definition.get('effects', {}), 'lineage' in definition, row['id'])
 
     # 炼气的两种品阶并排，下面左侧放筑基，右侧放金丹至化神。后面三境的八条路线逐列对齐。
     next_y = [0.0, 0.0]

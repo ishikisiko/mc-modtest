@@ -119,7 +119,13 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        assertEquals("134", ModPayloads.PROTOCOL_VERSION);
+        assertEquals("135", ModPayloads.PROTOCOL_VERSION);
+        assertRoundTrip(new AirInput((byte) 0x51), AirInput.STREAM_CODEC);
+        assertThrows(IllegalArgumentException.class, () -> new AirInput((byte) 0x80));
+        assertRoundTrip(new CombatAttackStartPayload(7, MOVE, 44, 5, 30, 1, 90, 1, true, 42, true),
+                CombatAttackStartPayload.STREAM_CODEC);
+        assertRoundTrip(new AirState(7, AirState.Pose.SKY_FLY, 2, 1, 137, 200, false, true,
+                new Vec3(1.25, -.25, .5)), AirState.STREAM_CODEC);
         assertRoundTrip(new DamageNumber(7, new Vec3(2, 70, -4), 12.5F, true, true, false), DamageNumber.STREAM_CODEC);
         assertThrows(IllegalArgumentException.class, () -> new DamageNumber(7, Vec3.ZERO, Float.NaN, false, false, false));
     }

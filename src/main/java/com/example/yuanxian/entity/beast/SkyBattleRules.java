@@ -14,10 +14,9 @@ import net.minecraft.world.phys.Vec3;
 /** 同一份时序驱动飞行、预警、分段伤害与收招破绽。路径坐标以锁定目标脚下为原点。 */
 public record SkyBattleRules(String realm, int stage, double healthScale, double attackScale, double defenseScale,
                              double phaseThreshold, double phaseBonus, double openingDefense, float partHealth,
-                             double stoneDefense, double lampAttack, int viewerRange, double maxFlightStep, int experience, Air air,
+                             double stoneDefense, double lampAttack, int viewerRange, double maxFlightStep, int experience,
                              Stones stones, Dragon dragon, List<List<Double>> lamps, List<List<Double>> spine,
                              Map<String, Action> actions) {
-    public record Air(double dash, double pursuit, double standoff, int cooldown, int landingTicks) {}
     public record Stones(double ringRadius, double ringScale, double stairScale, double dropScale,
                          double dropHeight, int stairCount, double bladeArc, double tilt, int returnTicks, double coverRadius) {}
     public record Dragon(int eyeLag, double flameTurn, double breathSpeed, int iceLifetime, double spawnRise, double peakBase,
@@ -63,7 +62,6 @@ public record SkyBattleRules(String realm, int stage, double healthScale, double
                 || spine.stream().anyMatch(p -> p.size() != 4 || p.get(3) <= 0)
                 || !(0 < phaseThreshold && phaseThreshold < 1 && partHealth > 0 && viewerRange > 0 && maxFlightStep > 0
                 && openingDefense > 0 && openingDefense <= 1 && lampAttack >= 0 && 8 * lampAttack < 1)
-                || !(air.dash > 0 && air.pursuit >= air.dash && air.pursuit <= 64 && air.cooldown > 0)
                 || dragon.eyeLag < 1 || dragon.eyeLag > 40)
             throw new IllegalArgumentException("首领数值、身段或身法规格无效");
     }

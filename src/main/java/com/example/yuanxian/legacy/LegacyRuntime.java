@@ -114,23 +114,31 @@ public final class LegacyRuntime {
         if(STATES.size()>=rules().ticks("max_active_players")&&!STATES.containsKey(p.getUUID()))return refused(p,"blocked");
         if(art.mode().equals("fire")&&(p.isShiftKeyDown()||own.size()>=rules().ticks("max_fire_seeds")))return refused(p,"blocked");
         Vec3 origin=p.position(),destination;
+        boolean airborne = AirMovement.airborne(p);
         switch(art.mode()) {
             case "shadow" -> {
                 if(com.example.yuanxian.combat.foundation.ControlService.isRooted(p))return refused(p,"blocked");
-                Vec3 dir=p.getLookAngle().multiply(1,0,1).normalize();
-                double distance=CombatStepService.safeDistance(p,dir,reach,.35);
+                Vec3 dir=airborne ? CombatTargetLock.airDirection(p, CombatTargetLock.point(p), reach)
+                        : p.getLookAngle().multiply(1,0,1).normalize();
+                double distance=airborne ? AirStride.safeDistance(p,dir,reach) : CombatStepService.safeDistance(p,dir,reach,.35);
                 if(distance<1)return refused(p,"blocked");
                 destination=origin.add(dir.scale(distance));
             }
             case "sword" -> {
                 Vec3 start=p.getEyePosition().add(0,-.25,0);
-                destination=clipped(p,start,start.add(p.getLookAngle().scale(reach)));
+                var direction = airborne ? CombatTargetLock.airDirection(p, start, reach) : p.getLookAngle();
+                destination=clipped(p,start,start.add(direction.scale(reach)));
                 if(destination.distanceToSqr(start)<1)return refused(p,"blocked");
             }
             default -> {
-                var hit=p.level().clip(new ClipContext(p.getEyePosition(),p.getEyePosition().add(p.getLookAngle().scale(reach)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
+                var enemy = airborne ? CombatTargetLock.airTarget(p, reach) : null;
+                Vec3 from = enemy == null ? p.getEyePosition() : enemy.position().add(0, .35, 0);
+                Vec3 to = enemy == null ? from.add(p.getLookAngle().scale(reach)) : from.add(0, -reach, 0);
+                var hit=p.level().clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
                 if(hit.getType()!=HitResult.Type.BLOCK||hit.getDirection()!=net.minecraft.core.Direction.UP)return refused(p,"blocked");
                 destination=hit.getLocation().add(0,.05,0);
+                if (enemy != null && (p.position().distanceToSqr(destination) > reach * reach
+                        || !CombatTargetLock.clear(p, p.getEyePosition(), destination))) return refused(p,"blocked");
                 if(!p.serverLevel().hasChunkAt(BlockPos.containing(destination))||!p.level().getWorldBorder().isWithinBounds(BlockPos.containing(destination)))return refused(p,"blocked");
                 if(art.mode().equals("ruler")) {
                     AABB bounds=LegacyEffects.rulerBounds(destination);
@@ -227,7 +235,8 @@ public final class LegacyRuntime {
             if(!p.serverLevel().hasChunksAt(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))||!p.level().noCollision(p,box))return false;
         }
         AABB feet=p.getBoundingBox().move(delta).move(0,-.35,0);
-        return !p.level().noCollision(p,feet)&&p.level().getFluidState(BlockPos.containing(at)).isEmpty();
+        return (AirMovement.airborne(p) || !p.level().noCollision(p,feet))
+                && p.level().getFluidState(BlockPos.containing(at)).isEmpty();
     }
     /** Residual effects are advanced by CombatSessionManager, never a second player attack scheduler. */
     public static void tick(MinecraftServer server) {

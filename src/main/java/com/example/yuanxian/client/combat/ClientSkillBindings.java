@@ -108,8 +108,8 @@ public final class ClientSkillBindings {
                 var selected=resolve(slot);if(selected.isEmpty())continue;
                 var kind=kind(selected.get());if(kind==SkillBindingRules.Kind.NONE)continue;
                 if(!cultivationInput && kind!=SkillBindingRules.Kind.UTILITY)continue;
-                PacketDistributor.sendToServer(new BoundSkillIntentPayload(slot,
-                        DodgeDirection.fromInput(mc.player.input.forwardImpulse,mc.player.input.leftImpulse)));
+                ClientAirMovement.beforeAttack(mc.player);
+                PacketDistributor.sendToServer(new BoundSkillIntentPayload(slot, ClientAirMovement.direction(mc.player)));
                 if(kind==SkillBindingRules.Kind.WAVE)waveKey=slot;
                 if(kind==SkillBindingRules.Kind.ART)ClientAdvancedArts.boundSkillPending();
             }

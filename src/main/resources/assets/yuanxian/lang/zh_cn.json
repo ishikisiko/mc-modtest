@@ -2569,7 +2569,7 @@
   "cultivation.technique.yuanxian.huifeng_yujian_jue": "回锋御剑诀",
   "combat.yuanxian.art.huifeng_yujian_jue.description": "掷出手中已接入剑式的近战剑，再按技能键召回。召回时剑沿你当前的位置返回，换位会改变剑路。",
   "cultivation.technique.yuanxian.fenying_bu": "分影步",
-  "combat.yuanxian.art.fenying_bu.description": "留下残影并沿视线水平闪身，再次按键回到残影；落点必须有支撑且不穿越障碍。",
+  "combat.yuanxian.art.fenying_bu.description": "留下残影并向前闪身，再次按键回到残影。地面施放需要落脚处，学会踏空步后可在空中朝目标闪身，沿途遇障碍会停下。",
   "cultivation.technique.yuanxian.fuhuo_jue": "伏火诀",
   "combat.yuanxian.art.fuhuo_jue.description": "在所指地面留下火种，最多三枚；潜行时按技能键引爆自己的火种，爆炸不破坏地形。",
   "cultivation.technique.yuanxian.zhenyue_jue": "镇岳诀",
@@ -7043,7 +7043,7 @@
   "hud.yuanxian.sky_boss.open": "破绽",
   "hud.yuanxian.sky_boss.stones": "石阶 %s",
   "hud.yuanxian.sky_boss.lamps": "角灯 %s",
-  "hud.yuanxian.sky_boss.air": "双击跳跃御空，空中按闪身键破空",
+  "hud.yuanxian.sky_boss.air": "腾空后再按住跳跃御空，落在石阶上恢复余量。",
   "yuanxian.configuration.enemy_bars.damage_numbers": "伤害飘字",
   "yuanxian.configuration.enemy_bars.damage_numbers.tooltip": "显示自己命中敌人时实际扣掉的生命。",
   "entity.yuanxian.yan_dengzhen": "晏登真",
@@ -7676,5 +7676,11 @@
   "block.yuanxian.wangquan_cluster": "望泉枣串",
   "item.yuanxian.wangquan_date": "望泉枣",
   "tooltip.yuanxian.wangquan_sapling": "可种在沙子或红沙上，临水的一侧会挂枣。",
-  "item.yuanxian.talisman_dongtian": "归府符"
+  "item.yuanxian.talisman_dongtian": "归府符",
+  "cultivation.technique.yuanxian.takong_bu": "踏空步",
+  "combat.yuanxian.art.takong_bu.description": "腾空后再按跳跃踏空。按住潜行出普攻可俯冲劈下。",
+  "cultivation.technique.yuanxian.lingxu_bu": "凌虚步",
+  "combat.yuanxian.art.lingxu_bu.description": "腾空后再按住跳跃起飞，可悬停、疾飞和空中闪身。落地站稳后恢复余量。",
+  "cultivation.technique.yuanxian.yukong_jue": "御空诀",
+  "combat.yuanxian.art.yukong_jue.description": "疾飞近敌时普攻可掠过斩击。小成后可向锁定目标追击，大成后可在落脚时借力。"
 }

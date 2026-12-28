@@ -127,7 +127,8 @@ public final class NpcSkillRuntime {
         if (FateAbilityDefinition.find(id).isPresent()) return true;
         if (technique == null) return false;
         return switch (technique.category()) {
-            case CORE, BODY, MOVEMENT -> true;
+            case CORE, BODY -> true;
+            case MOVEMENT -> !com.example.yuanxian.combat.runtime.AirMovementRules.isManual(id);
             case ACTIVE -> technique.effects().flatMap(TechniqueEffects::active).filter(a ->
                     ArtDefinition.find(a.skill()).filter(art -> !art.family().equals("legacy")).isPresent()
                             || CombatStyles.bundled().skill(a.skill()).isPresent()).isPresent();

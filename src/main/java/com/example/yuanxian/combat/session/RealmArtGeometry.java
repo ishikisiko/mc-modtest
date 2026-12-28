@@ -20,6 +20,17 @@ final class RealmArtGeometry {
     record Plane(Vec3 origin, double yaw, double pitch) {
         Plane(Vec3 origin, double yaw) { this(origin, yaw, 0); }
 
+        /** 绕胸口俯仰，避免正下方出招时整条判定向身后平移。 */
+        static Plane aimed(Vec3 feet, double yaw, double pitch) {
+            var rotation = new Plane(Vec3.ZERO, yaw, pitch);
+            Vec3 chest = new Vec3(0, 1.05, 0);
+            return new Plane(feet.add(chest).subtract(rotation.world(chest)), yaw, pitch);
+        }
+
+        static Plane placed(Vec3 point, Vec3 local, double yaw) {
+            return new Plane(point.subtract(new Plane(Vec3.ZERO, yaw).world(local)), yaw);
+        }
+
         Vec3 world(Vec3 local) {
             Vec3 tilted = CombatAim.tilt(local, pitch);
             double radians = Math.toRadians(yaw);

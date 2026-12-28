@@ -96,6 +96,7 @@ public final class TechniqueGrowthRuntime {
         var slots = com.example.yuanxian.cultivation.data.HeartMethod.Slot.ATTACK;
         if (healthDamage && attacker instanceof ServerPlayer player && !awards.attack) {
             awards.attack = true;
+            com.example.yuanxian.combat.runtime.AirMovement.contact(player);
             award(player, CultivationService.getProfile(player).equippedHeart(slots).orElse(null));
         }
         if (target instanceof ServerPlayer player && target.isAlive() && awards.defenders.add(player.getUUID()))
