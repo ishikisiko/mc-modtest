@@ -78,7 +78,8 @@ public final class CraftCues {
     /** Vanilla has already translated to the container origin. Read the actual synced shapeless recipe. */
     static void crafting(ContainerScreenEvent.Render.Foreground event) {
         var step = ClientFirstCrafts.hint().step();
-        if (!step.crafting()) return;
+        // 两根木棍合木柄，不用逐格指。右上角仍会提示去工作台。
+        if (!step.crafting() || step == CraftHint.Step.HANDLE) return;
         var screen = event.getContainerScreen();
         if (!(screen instanceof CraftingScreen) && !(screen instanceof InventoryScreen)) return;
         var mc = Minecraft.getInstance();

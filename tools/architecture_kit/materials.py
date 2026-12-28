@@ -52,7 +52,7 @@ PALETTE = {
     "pave_light": ("#a9a79a", "brick"), "pave_edge": ("#858c80", "stone"),
     "pine_tips": ("#697e58", "leaf"),
     "frost_stone": ("#676f76", "rubble"), "ash_sill": ("#a2acaa", "brick"),
-    "tower_pine": ("#71534a", "plank"), "winter_plaster": ("#bab8a6", "stone"),
+    "tower_pine": ("#66412c", "plank"), "winter_plaster": ("#bab8a6", "stone"),
     "winter_tile": ("#4d6475", "tile"), "winter_tile_rim": ("#728a99", "tile"),
     "dune_stone": ("#b88a61", "strata"), "wind_sill": ("#d1b387", "brick"),
     "clay_course": ("#ad6a54", "brick"), "fired_clay": ("#85524a", "brick"),

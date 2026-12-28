@@ -32,71 +32,6 @@ DYES = {
 }
 
 
-def wood(c, dark=False, planks=False, seed=1):
-    rng, y, x, g = setup(913 + seed)
-    # 年轮在木疤处绕开，纵向劈丝和断续反光。
-    grain = np.mod(x + np.rint(np.clip(3 - np.abs(x - 11) * 0.32 - np.abs(y - 13) * 0.54, 0, 2.5)).astype(int), 32)
-    g += np.array(
-        [
-            -19,
-            -6,
-            12,
-            6,
-            3,
-            0,
-            -7,
-            4,
-            2,
-            13,
-            4,
-            -8,
-            -1,
-            -3,
-            7,
-            -4,
-            -9,
-            -1,
-            11,
-            2,
-            8,
-            0,
-            -7,
-            2,
-            5,
-            8,
-            2,
-            -9,
-            -5,
-            2,
-            15,
-            -12,
-        ]
-    )[grain]
-    g += rng.integers(-7, 7, (6, 32))[(y + (x * 3) % 7) // 7, x]
-    for i in range(68):
-        u, v = rng.integers(0, 32, 2)
-        g[v : v + rng.integers(2, 11), u] += rng.choice([-13, -9, 7, 14])
-    for i in (0, 15, 31) if planks else ():
-        g[:, i] -= 21
-        if i < 31:
-            g[:, i + 1] += 17
-    if planks:
-        g[:, 16:] += 6
-        for u, v in [(4, 4), (27, 27), (12, 26), (19, 4)]:
-            g[v : v + 2, u : u + 2] = -34
-            g[v + 2, u : u + 2] = 19
-    a = ramp(c, g * 0.8 if dark else g)
-    return a
-
-
-def endgrain(c):
-    rng, y, x, g = setup(1)
-    f = np.fmax(abs(x - 16), abs(y - 14))
-    g += np.array([-13, -5, 15, 5, -3])[f % 5]
-    g[(x < 1) | (x > 30) | (y < 1) | (y > 30)] -= 18
-    return ramp(c, g)
-
-
 def render_stone(c, kind, seed):
     rng, y, x, g = setup(433 + seed)
     g += rng.integers(-5, 6, (8, 8))[y // 4, x // 4]
@@ -215,25 +150,29 @@ def palette(r, target):
             target[name + "x"] = target[name].transpose(Image.Transpose.TRANSPOSE)
         return name
 
+    def timber(code, tone, kind="wood", rot=True):
+        # 梁柱、窗格和楼板与通用建材同一种木纹，各州只换颜色。
+        return add(code, block_relief.pixels(kind, tone, base + code), rot)
+
     out = [
         add("tile", tile(t), True),
-        add("frame", wood(f), True),
-        add("honey", wood(l, planks=True), True),
+        timber("frame", f),
+        timber("honey", l, "planks"),
         add("wall", render_stone(g, "wall", 2)),
         add("stone", render_stone(s, "brick", 3)),
         add("block", block_relief.pixels("block", h, base + "block")),
-        add("paint", wood(red, True), True),
+        timber("paint", red),
     ]
-    add("end", endgrain(f))
+    timber("end", f, "end", False)
     add("fascia", decor(edge, "frame", gold))
     add("roll", tile(t, "roll"), True)
     add("edge", tile(t, "side"))
     add("ridge", tile(t, "ridge"))
-    add("gold", wood(gold, True), True)
+    timber("gold", gold)
     add("painted", decor(red, "frame", gold))
-    add("bronze", wood(edge, True), True)
+    timber("bronze", edge)
     add("engrave", decor(f, "dragons", gold))
-    add("lattice", wood(f, True), True)
+    timber("lattice", f)
     add("light", decor("ffd68b", "lamp", "ba732a"))
     add("red_lamp", decor("e04725", "lamp", "ffad44"))
     add("silk", render_stone("f2d89e", "wall", 17))
