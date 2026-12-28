@@ -1,341 +1,256 @@
 {
+	chapter_group.5958100000000001.title: "主线"
+	chapter_group.5958100000000002.title: "功法与工坊"
+	chapter_group.5958100000000003.title: "图鉴"
+	chapter_group.5958100000000004.title: "杂项"
 	file.0000000000000001.title: "源仙任务书"
-	chapter.5958010000000000.title: "凡人到化神"
+	chapter.5958010000000000.title: "东荒 · 炼气"
 	chapter.5958010000000000.chapter_subtitle: [
-		"从觉醒灵根到化神后期。方框是选做。"
+		"下矿、置炉、开工坊，做出赤霞护道镐，再筑基出东荒。"
 	]
-	image.5958010300000001.title: "觉醒灵根"
-	image.5958010300000002.title: "确认天命"
-	image.5958010300000003.title: "&e踏入炼气"
-	image.5958010300000004.title: "炼气三层"
-	image.5958010300000005.title: "下品灵石"
-	image.5958010300000006.title: "置办丹炉"
-	image.5958010300000007.title: "炼开脉丹"
-	image.5958010300000008.title: "炼气四层"
-	image.5958010300000009.title: "炼气七层"
-	image.595801030000000A.title: "炼气九层"
-	image.595801030000000B.title: "筑基丹"
-	image.595801030000000C.title: "&e筑基"
-	image.595801030000000D.title: "玄铁镐"
-	image.595801030000000E.title: "镇步符"
-	image.595801030000000F.title: "回灵丹"
-	image.5958010300000010.title: "入门招式"
-	image.5958010300000011.title: "拜入宗门"
-	image.5958010300000012.title: "拓基丹"
-	image.5958010300000013.title: "筑基中期"
-	image.5958010300000014.title: "筑基后期"
-	image.5958010300000015.title: "凝金丹"
-	image.5958010300000016.title: "&e金丹"
-	image.5958010300000017.title: "淬金丹"
-	image.5958010300000018.title: "金丹中期"
-	image.5958010300000019.title: "金丹后期"
-	image.595801030000001A.title: "凝婴丹"
-	image.595801030000001B.title: "&e元婴"
-	image.595801030000001C.title: "育婴丹"
-	image.595801030000001D.title: "元婴中期"
-	image.595801030000001E.title: "元婴后期"
-	image.595801030000001F.title: "化神丹"
-	image.5958010300000020.title: "&e化神"
-	image.5958010300000021.title: "炼神丹"
-	image.5958010300000022.title: "化神中期"
-	image.5958010300000023.title: "化神后期"
-	quest.5958010100000001.title: "觉醒灵根"
-	quest.5958010100000001.quest_subtitle: "「修炼」页"
-	quest.5958010100000001.quest_desc: [
-		"[\"\",\"按 \",{\"keybind\":\"key.yuanxian.open_cultivation_profile\",\"color\":\"gold\"},\" 到「修炼」页点「觉醒灵根」，自动学会《基础吐纳诀》。\"]"
-		"灵根只抽一次，测灵碑不会重抽。"
+	image.5958010300000041.title: "&e觉醒灵根"
+	quest.5958010100000041.title: "觉醒灵根"
+	quest.5958010100000041.quest_subtitle: "灵根和天命一次办好"
+	quest.5958010100000041.quest_desc: [
+		"[\"\",\"按 \",{\"keybind\":\"key.yuanxian.open_cultivation_profile\",\"color\":\"gold\"},\" 打开修仙面板，在「修炼」页点「觉醒灵根」，自动学会《基础吐纳诀》。灵根只抽一次，测灵碑不会重抽。\"]"
+		"再到「先天」页确认天命。六项里最多选三项，空选也行，确认后不能改。确认完才有炼丹和炼器资质，开炉前先办。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/initiation.md\",\"tooltip\":\"打开「入门仪式」\"}"
 	]
-	quest.5958010100000002.title: "确认天命"
-	quest.5958010100000002.quest_subtitle: "「先天」页"
-	quest.5958010100000002.quest_desc: [
-		"六项里最多选三项，空选也行，确认后不能改。"
-		"确认完才会生成炼丹和炼器资质，开炉前先办。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/fates_and_skills.md\",\"tooltip\":\"打开「天命、资质与技能分配」\"}"
-	]
-	quest.5958010100000003.title: "踏入炼气"
-	quest.5958010100000003.quest_subtitle: "打坐"
-	quest.5958010100000003.quest_desc: [
-		"[\"\",\"站稳按 \",{\"keybind\":\"key.yuanxian.start_normal_meditation\",\"color\":\"gold\"},\" 打坐，按 \",{\"keybind\":\"key.yuanxian.stop_meditation\",\"color\":\"gold\"},\" 收功。走动、受伤、挥手都会打断。\"]"
-		"修为和稳定度都满会自动升层。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.5958010100000004.title: "炼气三层"
-	quest.5958010100000004.quest_subtitle: "自动突破"
-	quest.5958010100000004.quest_desc: [
-		"[\"\",\"普通打坐约五分钟到三层圆满。有灵石可按 \",{\"keybind\":\"key.yuanxian.start_spirit_meditation\",\"color\":\"gold\"},\" 提速（每批 50 修为）。\"]"
-		"三层圆满后自动收功，再往上要服开脉丹。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.5958010100000005.title: "第一颗灵石"
-	quest.5958010100000005.quest_subtitle: "先备 18 颗"
-	quest.5958010100000005.quest_desc: [
-		"用铁镐或玄铁镐挖灵石矿，高山 Y>80 最密，平地往 Y<56 找。"
-		"开脉丹丹方 1 颗 + 炉火 3 颗 + 药铺买七份药材 14 颗，共 18 颗。"
+	image.5958010300000042.title: "第一颗灵石"
+	quest.5958010100000042.title: "第一颗灵石"
+	quest.5958010100000042.quest_subtitle: "高山上最多"
+	quest.5958010100000042.quest_desc: [
+		"用铁镐或玄铁镐挖灵石矿。80 格以上的高山最密，平地往 56 格以下找。"
+		"先攒 18 颗。开脉丹的丹方 1 颗，炉火 3 颗，去药铺买药材 14 颗。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/spirit_stones.md\",\"tooltip\":\"打开「灵石、灵石袋与兑换」\"}"
 	]
-	quest.5958010100000006.title: "置办丹炉"
-	quest.5958010100000006.quest_subtitle: "工作台合成"
-	quest.5958010100000006.quest_desc: [
-		"铜锭 6 + 铁锭 1 + 熔炉 1 合成青铜丹炉（具体摆法翻下方指南）。"
-		"铜锭不够可找城里铁匠买。丹炉烧下品灵石。"
+	image.5958010300000043.title: "下大矿洞"
+	quest.5958010100000043.title: "下大矿洞"
+	quest.5958010100000043.quest_subtitle: "用入矿符直达"
+	quest.5958010100000043.quest_desc: [
+		"拿着开局送的入矿符按右键，落地前别换手，会直接到东荒大矿洞。这张符只管去程，沿巷道走到头有木梯上地面。"
+		"三层矿道里有煤、铁、铜。玄铁要铁镐以上，在 Y -56 到 -8 找。粗矿进熔炉或高炉烧成锭。"
+		"背包里没有入矿符，就去城郊矿场，往下也是三层矿道。天然洞里没有灯，火把带够。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/first_steps.md\",\"tooltip\":\"打开「开局与入门任务」\"}"
+	]
+	image.5958010300000044.title: "炼气三层"
+	quest.5958010100000044.title: "炼气三层"
+	quest.5958010100000044.quest_subtitle: "打坐就能到"
+	quest.5958010100000044.quest_desc: [
+		"[\"\",\"站稳按 \",{\"keybind\":\"key.yuanxian.start_normal_meditation\",\"color\":\"gold\"},\" 打坐，按 \",{\"keybind\":\"key.yuanxian.stop_meditation\",\"color\":\"gold\"},\" 收功。走动、受伤、挥手都会打断。修为和稳定度都满会自动升层。\"]"
+		"[\"\",\"大约五分钟到三层圆满，然后自动收功。手上有灵石的话，按 \",{\"keybind\":\"key.yuanxian.start_spirit_meditation\",\"color\":\"gold\"},\" 更快。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.5958010300000045.title: "青铜丹炉"
+	quest.5958010100000045.title: "青铜丹炉"
+	quest.5958010100000045.quest_subtitle: "工作台就能做"
+	quest.5958010100000045.quest_desc: [
+		"铜锭 6、铁锭 1、熔炉 1，在工作台合成。铜不够可以找城里铁匠买。丹炉烧下品灵石。"
+		"顺手能炼回灵丹：聚灵叶、凝露花、下品灵石各 1，一炉两颗，丹方再多用一张纸。下品每颗卖药铺 6 灵石。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
 	]
-	quest.5958010100000007.title: "炼开脉丹"
-	quest.5958010100000007.quest_subtitle: "一炉两颗"
-	quest.5958010100000007.quest_desc: [
-		"丹方：纸、聚灵叶、赤阳根、凝露花、下品灵石各 1，手持右键学习。"
-		"开炉：聚灵叶 2、赤阳根 1、凝露花 1、下品灵石 3。"
-		"药材在城里药铺买（城镇地图标「药」），资质低时多备一炉防炼废。"
+	image.5958010300000046.title: "开脉丹"
+	quest.5958010100000046.title: "开脉丹"
+	quest.5958010100000046.quest_subtitle: "炼气要用两颗"
+	quest.5958010100000046.quest_desc: [
+		"丹方用纸、聚灵叶、赤阳根、凝露花、下品灵石各 1，拿在手里右键学会。"
+		"开炉用聚灵叶 2、赤阳根 1、凝露花 1、下品灵石 3，一炉两颗，正好够整个炼气期。"
+		"药材在城里药铺买，城镇地图上标「药」。资质低时多备一炉，防着炼废。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
 	]
-	quest.5958010100000008.title: "炼气四层"
-	quest.5958010100000008.quest_subtitle: "第一道瓶颈"
-	quest.5958010100000008.quest_desc: [
-		"三层圆满后，拿开脉丹长按右键服下，站定 10 秒。"
-		"被打断会白费一颗并掉 5 稳定度，先找安全处。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.5958010100000009.title: "炼气七层"
-	quest.5958010100000009.quest_subtitle: "第二颗开脉丹"
-	quest.5958010100000009.quest_desc: [
-		"四到六层自动突破。六升七再服一颗开脉丹，站定 12 秒。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.595801010000000A.title: "炼气九层"
-	quest.595801010000000A.quest_subtitle: "准备筑基"
-	quest.595801010000000A.quest_desc: [
-		"七到九层自动突破。圆满后选服筑基丹或渡雷劫筑基。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.595801010000000B.title: "备好筑基丹"
-	quest.595801010000000B.quest_subtitle: "买或炼都算"
-	quest.595801010000000B.quest_desc: [
-		"&e买&r：江湖声望 80 在药铺买，或在宗门总舵琳琅阁换。"
-		"&e炼&r：一境下品凝元果（森林/平原白花树摘）、聚灵叶、清心莲各 1 + 下品灵石 8；需炼丹资质 120（读资质书补齐）。"
-		"走渡劫路不用备丹，筑基后自动点亮。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/foundation_pills.md\",\"tooltip\":\"打开「筑基与补全根基」\"}"
-	]
-	quest.595801010000000C.title: "筑基"
-	quest.595801010000000C.quest_subtitle: "服丹或渡劫"
-	quest.595801010000000C.quest_desc: [
-		"&e服丹&r：九层圆满后长按右键服筑基丹，站定 20 秒（下/中/上极品成功率 40%/75%/92%）。"
-		"[\"\",{\"text\":\"渡劫\",\"color\":\"yellow\"},\"：露天按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\" 选「天道筑基」，扛 6 道劫雷，根基属性更高。\"]"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/tribulation.md\",\"tooltip\":\"打开「筑基、金丹与化神雷劫」\"}"
-	]
-	quest.595801010000000D.title: "第一把玄铁镐"
-	quest.595801010000000D.quest_subtitle: "学炼器"
-	quest.595801010000000D.quest_desc: [
-		"锻造台 + 下品灵石 1 做炼器鼎，用 3 枚玄铁锭起坯并做成玄铁镐。"
-		"在「行迹 → 入门任务」追踪会有工位提示，做完去那领奖。"
+	image.5958010300000047.title: "玄铁镐"
+	quest.5958010100000047.title: "玄铁镐"
+	quest.5958010100000047.quest_subtitle: "学会用炼器鼎"
+	quest.5958010100000047.quest_desc: [
+		"锻造台 1、下品灵石 1，合成炼器鼎。放进 3 枚玄铁锭选玄铁镐，点「自动制作」最省事，想练手就只起坯，自己锻打。"
+		"后面的机器和各种锭都在这座鼎的「炉方」里做。"
+		"[\"\",\"按 \",{\"keybind\":\"key.yuanxian.open_cultivation_profile\",\"color\":\"gold\"},\" 在「行迹 → 入门任务」追踪它，工位会提示下一步，做完还能再领一份奖励。\"]"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
 	]
-	quest.595801010000000E.title: "第一张镇步符"
-	quest.595801010000000E.quest_subtitle: "学制符"
-	quest.595801010000000E.quest_desc: [
-		"朱纹制符案：铜 3、红石 2、纸 1、木板 2。再备素符纸和朱砂灵墨。"
-		"符册选「通用 → 镇步符」，按住左键画完。在「行迹 → 入门任务」追踪并领奖。"
+	image.5958010300000048.title: "头两台机器"
+	quest.5958010100000048.title: "锻轧机和筛磨机"
+	quest.5958010100000048.quest_subtitle: "工坊的头两台机器"
+	quest.5958010100000048.quest_desc: [
+		"都在炼器鼎「炉方 → 构件」里做。锻轧机用铁锭 4、铜锭 2、活塞 2、石砖 2、木板 2、红石 1。筛磨机用铁锭 6、铜锭 2、圆石 4、石砖 2、红石 1。"
+		"锻轧机把金属压成条，筛磨机把玉和磁石磨成粉。机器烧下品灵石，挨着放会自己传料。"
+		"[\"\",\"不想搭产线，可以去铁匠铺找\",{\"text\":\"工坊委托\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000002\"}},\"按件代工。机器怎么摆见\",{\"text\":\"工坊基础四机\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000008\"}},\"。\"]"
 		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/talismans.md\",\"tooltip\":\"打开「制符案、拓符阵与符箓」\"}"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
 	]
-	quest.595801010000000F.title: "第一炉回灵丹"
-	quest.595801010000000F.quest_subtitle: "炼丹换灵石"
-	quest.595801010000000F.quest_desc: [
-		"聚灵叶、凝露花、下品灵石各 1 开炉，一炉两颗（丹方再加 1 张纸）。"
-		"下品每颗卖药铺 6 灵石，缺钱时可多炼。在「行迹 → 入门任务」领奖。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
-	]
-	quest.5958010100000010.title: "第一门招式"
-	quest.5958010100000010.quest_subtitle: "琳琅阁买入门书"
-	quest.5958010100000010.quest_desc: [
-		"城镇地图找「衡」（东荒天衡殿），院内琳琅阁天天有入门书，20 灵石一本。"
-		"[\"\",\"拿到后手持右键研读，到「技能」页绑键，按 \",{\"keybind\":\"key.yuanxian.toggle_combat_mode\",\"color\":\"gold\"},\" 切战斗模式施放。全路线看\",{\"text\":\"功法从哪来\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958020100000001\"}},\"。\"]"
+	image.5958010300000049.title: "入门绝技"
+	quest.5958010100000049.title: "入门绝技"
+	quest.5958010100000049.quest_subtitle: "去琳琅阁挑一本"
+	quest.5958010100000049.quest_desc: [
+		"进炼气后，去东荒天衡殿的琳琅阁，城镇地图上标「衡」。入门书天天有货，20 灵石一本。"
+		"[\"\",\"拿在手里右键研读，到「技能」页绑键，按 \",{\"keybind\":\"key.yuanxian.toggle_combat_mode\",\"color\":\"gold\"},\" 切到战斗模式施放。每个流派选哪本，看\",{\"text\":\"功法从哪来\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958020100000001\"}},\"。\"]"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/getting_techniques.md\",\"tooltip\":\"打开「怎样得到功法」\"}"
 	]
-	quest.5958010100000011.title: "拜入宗门"
-	quest.5958010100000011.quest_subtitle: "找守山执事"
-	quest.5958010100000011.quest_desc: [
-		"「天下」舆图点青色山门追踪，到门口找守山执事申请。小宗觉醒就能进，大派要筑基或金丹。"
-		"入门后经架可免费借《剑气诀》《锻体诀》等六本黄阶。"
+	image.595801030000004A.title: "炼气四层"
+	quest.595801010000004A.title: "炼气四层"
+	quest.595801010000004A.quest_subtitle: "服第一颗开脉丹"
+	quest.595801010000004A.quest_desc: [
+		"三层圆满后，拿开脉丹长按右键服下，站定 10 秒。"
+		"中途被打断会白费一颗，还掉 5 点稳定度，先找个安全的地方。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.595801030000004B.title: "赭溪兽道"
+	quest.595801010000004B.title: "赭溪兽道"
+	quest.595801010000004B.quest_subtitle: "锡石、青纹玉和泥甲"
+	quest.595801010000004B.quest_desc: [
+		"东荒通常有两片赭溪兽道，地面是砂土、砂砾和陶瓦，溪沟一条接一条。"
+		"锡石在浅层，石镐就能挖。青纹玉要铁镐，在地表往下 8 到 40 格。粗锡烧成锭，青纹玉直接用。"
+		"溪边的赭背獠猪掉赭背泥甲，留一块，在工坊里炼青铜锭能省铜。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595801030000004C.title: "萃炼釜"
+	quest.595801010000004C.title: "青铜锭和萃炼釜"
+	quest.595801010000004C.quest_subtitle: "第三台机器"
+	quest.595801010000004C.quest_desc: [
+		"炼器鼎「炉方」里选青铜锭，铜锭 3、锡锭 1，一炉四枚。"
+		"拿 1 枚青铜锭，加铁锭 4、铜锭 2、石砖 2、红石 1、炼药锅 1，做萃炼釜。药膏和药露都靠它熬。"
+		"[\"\",\"剩下的青铜锭可以打一套\",{\"text\":\"青铜听雨\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958050100000001\"}},\"，也可以留着炼别的。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595801030000004D.title: "浸镀槽"
+	quest.595801010000004D.title: "墨钢锭和浸镀槽"
+	quest.595801010000004D.quest_subtitle: "第四台机器"
+	quest.595801010000004D.quest_desc: [
+		"锻轧机压三样东西。铁锭 3、木炭 2 压渗碳条，铜锭 3、锡锭 1 压锡铜带，渗碳条 3、锡铜带 1、淬锋砂 1 压夹钢条。淬锋砂在河边浅水里，用铲挖。"
+		"青纹玉进筛磨机磨成青玉粉。夹钢条 4、青玉粉 2 入鼎，出四枚墨钢锭。"
+		"[\"\",\"墨钢锭 1、铁锭 4、铜锭 6、石砖 2、红石 1，做浸镀槽。多的夹钢条装进工坊，\",{\"text\":\"供电提到 64W\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000009\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595801030000004E.title: "赤纹板"
+	quest.595801010000004E.title: "赤纹板"
+	quest.595801010000004E.quest_subtitle: "赤铜、夹钢条、血精膏"
+	quest.595801010000004E.quest_desc: [
+		"铜锭进浸镀槽，镀成赤铜锭。血朱果 2、炼气妖兽骨 1、水桶 1 进萃炼釜，熬成血精膏。"
+		"赤铜锭 2、夹钢条 2、朱砂灵墨 1、血精膏 1 进浸镀槽，出四块赤纹板。"
+		"灵墨用红石、墨囊、下品灵石各 1 合成。多出来的能在朱纹制符案上画一张镇步符，符册选「通用 → 镇步符」。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/talismans.md\",\"tooltip\":\"打开「制符案、拓符阵与符箓」\"}"
+	]
+	image.595801030000004F.title: "&e赤霞护道镐"
+	quest.595801010000004F.title: "赤霞护道镐"
+	quest.595801010000004F.quest_subtitle: "能挖钻石级的矿"
+	quest.595801010000004F.quest_desc: [
+		"赤纹板 4、赤甲片 2、赤阳根 1 入鼎，出四枚赤霞铜锭。赤甲片打赤甲蜥，它们在恶地、热带草原和裸岩山峰。"
+		"1 枚锭加一本书做器谱，研读后用剩下的 3 枚打镐。"
+		"下一章的黑曜石和寒铁、第三章的潮晶和雷砂都要这一级的镐。手上有钻石镐也能顶。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.5958010300000050.title: "凝元果"
+	quest.5958010100000050.title: "凝元果"
+	quest.5958010100000050.quest_subtitle: "找开白花的树"
+	quest.5958010100000050.quest_desc: [
+		"森林、草甸和平原里开白花的是一境凝元果树，青绿色的圆果熟了右键摘。"
+		"带一把剪刀，右键树干下部能取一枚胚芽，配聚灵叶和骨粉种回家。往后的破境丹要更高境的果子，这棵树可以一路嫁接上去。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
+	]
+	image.5958010300000051.title: "炼气九层"
+	quest.5958010100000051.title: "炼气九层"
+	quest.5958010100000051.quest_subtitle: "再服一颗开脉丹"
+	quest.5958010100000051.quest_desc: [
+		"四到六层会自动突破。六层圆满再服一颗开脉丹，站定 12 秒，后面一路打坐到九层。"
+		"九层圆满就停下，选一条路筑基。准备渡雷劫的话，不用备筑基丹。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.5958010300000052.title: "&7四方聚灵阵"
+	quest.5958010100000052.title: "四方聚灵阵"
+	quest.5958010100000052.quest_subtitle: "选做 · 打坐多得两成半"
+	quest.5958010100000052.quest_desc: [
+		"阵心用石砖 4、铜锭 4、下品灵石 1。阵枢要四座，每座用石砖 4、铜锭 2、紫水晶碎片 1。"
+		"[\"\",\"阵心放中间，四座阵枢离它 3 格，放在东南西北，再往阵心放灵石。\",{\"text\":\"摆法\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000018\"}}]"
+		"筑基以后修为上限涨得快，早点搭起来划算。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.5958010300000053.title: "筑基丹"
+	quest.5958010100000053.title: "筑基丹"
+	quest.5958010100000053.quest_subtitle: "买或炼都行"
+	quest.5958010100000053.quest_desc: [
+		"&e买&r：江湖声望 80 在药铺买，或者在宗门总舵琳琅阁换。"
+		"&e炼&r：一境下品凝元果、聚灵叶、清心莲各 1，下品灵石 8，要 120 点炼丹资质，不够就读资质书。"
+		"走渡劫那条路不用备丹，筑基后这里会自动点亮。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/foundation_pills.md\",\"tooltip\":\"打开「筑基与补全根基」\"}"
+	]
+	task.5958010200000054.title: "走进断戈营垒"
+	image.5958010300000054.title: "&7断戈营垒"
+	quest.5958010100000054.title: "断戈营垒"
+	quest.5958010100000054.quest_subtitle: "选做 · 炼气一至三层"
+	quest.5958010100000054.quest_desc: [
+		"平原、草甸和裸岩山峰里的旧营垒，沿路有三段守卫战，打完才开宝匣。"
+		"[\"\",\"宝匣里有《剑气诀》，练剑的可以省 20 灵石。守卫怎么打见\",{\"text\":\"断戈营垒\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000016\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ruins_and_bosses.md\",\"tooltip\":\"打开「遗迹与雷角山君」\"}"
+	]
+	task.5958010200000055.title: "走进伏妖残殿"
+	image.5958010300000055.title: "&7伏妖残殿"
+	quest.5958010100000055.title: "伏妖残殿"
+	quest.5958010100000055.quest_subtitle: "选做 · 炼气四至六层"
+	quest.5958010100000055.quest_desc: [
+		"在森林和针叶林里，半座殿陷在地下。右击封印宝匣，会来三波妖狼。"
+		"[\"\",\"打完宝匣里有《流云步》，学会以后能闪身。\",{\"text\":\"打法\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000017\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ruins_and_bosses.md\",\"tooltip\":\"打开「遗迹与雷角山君」\"}"
+	]
+	task.5958010200000056.title: "找到剑痕碑"
+	image.5958010300000056.title: "&7剑痕碑"
+	quest.5958010100000056.title: "剑痕碑"
+	quest.5958010100000056.quest_subtitle: "选做 · 炼气四层起"
+	quest.5958010100000056.quest_desc: [
+		"触动石碑，会醒来一只游剑妖。它侧移突刺以后有一段收招，这时候打。"
+		"[\"\",\"打完拿纸拓下碑文，带回制符案誊成《回锋御剑诀》，费 3 张素符纸和 1 份灵墨。\",{\"text\":\"另外三处传承\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000008\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/legacy_encounters.md\",\"tooltip\":\"打开「遗迹传承」\"}"
+	]
+	image.5958010300000057.title: "&7伏莲兽"
+	quest.5958010100000057.title: "伏莲兽"
+	quest.5958010100000057.quest_subtitle: "选做 · 炼气九层"
+	quest.5958010100000057.quest_desc: [
+		"东荒野外有一座石莲山，走上山中间的战台它就醒。全世界只打这一次，叫上朋友一起去。"
+		"[\"\",\"先拍掉它侧面的岩甲，露出来的侧腹挨打更疼。\",{\"text\":\"石莲山在哪\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000012\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.5958010300000058.title: "&7拜入宗门"
+	quest.5958010100000058.title: "拜入宗门"
+	quest.5958010100000058.quest_subtitle: "选做 · 找守山执事"
+	quest.5958010100000058.quest_desc: [
+		"在「天下」舆图点一座青色山门，追踪过去，到门口找守山执事申请。小宗觉醒就收，大派要筑基或金丹。"
+		"入门后经架能免费借《剑气诀》《锻体诀》等六本黄阶。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/world_and_sects.md\",\"tooltip\":\"打开「舆图、宗门与居民交易」\"}"
 	]
-	quest.5958010100000012.title: "备好拓基丹"
-	quest.5958010100000012.quest_subtitle: "买或炼都算"
-	quest.5958010100000012.quest_desc: [
-		"筑基升中期、升后期各服一颗，哪种品质都行。"
-		"&e买&r：城里药铺（城镇地图标「药」）卖下品，每七天补一批。"
-		"&e炼&r：一境下品凝元果 1、血朱果 2、清心莲 2 + 下品灵石 10，一炉两颗；需炼丹资质 50。"
-		"丹方：书、一境下品凝元果、血朱果、清心莲、下品灵石各 1，手持右键学习。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
-	]
-	quest.5958010100000013.title: "筑基中期"
-	quest.5958010100000013.quest_subtitle: "服拓基丹"
-	quest.5958010100000013.quest_desc: [
-		"修为和稳定度都满后，手持拓基丹长按右键服下，站定 10 秒。被打断会白费一颗。"
-		"筑基起灵石修炼每批收 4 颗以上下品灵石，先搭聚灵阵能多得修为。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.5958010100000014.title: "筑基后期"
-	quest.5958010100000014.quest_subtitle: "再服一颗拓基丹"
-	quest.5958010100000014.quest_desc: [
-		"中期圆满后再服一颗，站定 12 秒。"
-		"后期圆满后要渡金丹雷劫，先备好凝金丹。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.5958010100000015.title: "备好凝金丹"
-	quest.5958010100000015.quest_subtitle: "引劫时扣一颗"
-	quest.5958010100000015.quest_desc: [
-		"下、中、上品金丹雷劫都要一颗，丹药品质不影响结果。失败了重来要再备一颗。"
-		"&e买&r：城里药铺（城镇地图标「药」）卖下品，每七天补一批。"
-		"&e炼&r：二境上品凝元果 1、赤阳根 2、聚灵叶 2 + 下品灵石 32；需炼丹资质 175。"
-		"丹方：书、二境上品凝元果、赤阳根、聚灵叶、下品灵石各 1。上品果要先给花芽施培元肥。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
-	]
-	quest.5958010100000016.title: "金丹"
-	quest.5958010100000016.quest_subtitle: "渡金丹雷劫"
-	quest.5958010100000016.quest_desc: [
-		"[\"\",\"筑基后期圆满后到露天平地按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\"，选下、中、上品雷劫，分别扛 6、9、12 道。\"]"
-		"品级越高，金丹属性越高。飞行、骑乘或离开 12 格劫场超过 5 秒都算失败。"
+	image.5958010300000059.title: "&e筑基"
+	quest.5958010100000059.title: "筑基"
+	quest.5958010100000059.quest_subtitle: "服丹或渡劫"
+	quest.5958010100000059.quest_desc: [
+		"&e服丹&r：九层圆满后长按右键服筑基丹，站定 20 秒。下、中、上品的成功率是 40%、75%、92%。"
+		"[\"\",{\"text\":\"渡劫\",\"color\":\"yellow\"},\"：到露天平地按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\" 选「天道筑基」，扛 6 道劫雷，根基属性更高。\"]"
+		"[\"\",\"筑基后能御剑。领走这里的飞剑器谱，下一章去\",{\"text\":\"灵岳和北原\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958080100000001\"}},\"。\"]"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/tribulation.md\",\"tooltip\":\"打开「筑基、金丹与化神雷劫」\"}"
 	]
-	quest.5958010100000017.title: "备好淬金丹"
-	quest.5958010100000017.quest_subtitle: "买或炼都算"
-	quest.5958010100000017.quest_desc: [
-		"金丹升中期、升后期各服一颗，哪种品质都行。"
-		"&e买&r：城里药铺（城镇地图标「药」）卖下品，每七天补一批。"
-		"&e炼&r：二境下品凝元果 1、赤炉藤 1、赤阳根 3 + 下品灵石 24，一炉两颗；需炼丹资质 120。"
-		"丹方：书、二境下品凝元果、赤炉藤、赤阳根、下品灵石各 1，手持右键学习。"
-		"赤炉藤在下界绯红菌林采。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
-	]
-	quest.5958010100000018.title: "金丹中期"
-	quest.5958010100000018.quest_subtitle: "服淬金丹"
-	quest.5958010100000018.quest_desc: [
-		"修为和稳定度都满后，手持淬金丹长按右键服下，站定 15 秒。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.5958010100000019.title: "金丹后期"
-	quest.5958010100000019.quest_subtitle: "再服一颗淬金丹"
-	quest.5958010100000019.quest_desc: [
-		"中期圆满后再服一颗，站定 18 秒。"
-		"后期圆满后就能结婴，有三条路可选。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.595801010000001A.title: "备好凝婴丹"
-	quest.595801010000001A.quest_subtitle: "下品结婴才用"
-	quest.595801010000001A.quest_desc: [
-		"走中品、上品不用备丹，结婴后自动点亮。"
-		"&e买&r：城里药铺（城镇地图标「药」）卖下品，每七天补一批。"
-		"&e炼&r：三境上品凝元果 1、聚灵叶 2、清心莲 2 + 下品灵石 64；需炼丹资质 210。"
-		"丹方：书、三境上品凝元果、聚灵叶、清心莲、下品灵石各 1。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
-	]
-	quest.595801010000001B.title: "元婴"
-	quest.595801010000001B.quest_subtitle: "三条路选一条"
-	quest.595801010000001B.quest_desc: [
-		"金丹后期圆满后，先找一块安全的平地。"
-		"&e下品&r：手持凝婴丹长按右键服下，静坐到元婴成形。"
-		"&e中品&r：装备主修心法，主手拿金丹境以上、不凡以上的妖丹，在「内视」页点「中品 · 炼手中妖丹」，扣半槽灵力。"
-		"[\"\",{\"text\":\"上品\",\"color\":\"yellow\"},\"：在「内视」页点「上品 · 引心魔」，90 秒内亲手斩灭心魔，再站稳按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\" 碎丹。\"]"
-		"静坐时被打断会掉稳定度，上品失败还掉四分之一修为。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.595801010000001C.title: "备好育婴丹"
-	quest.595801010000001C.quest_subtitle: "买或炼都算"
-	quest.595801010000001C.quest_desc: [
-		"元婴升中期、升后期各服一颗，哪种品质都行。"
-		"&e买&r：城里药铺（城镇地图标「药」）卖下品，每七天补一批。"
-		"&e炼&r：三境下品凝元果 1、星露草 1、清心莲 3 + 下品灵石 40，一炉两颗；需炼丹资质 200。"
-		"丹方：书、三境下品凝元果、星露草、清心莲、下品灵石各 1，手持右键学习。"
-		"星露草在末地外岛采。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
-	]
-	quest.595801010000001D.title: "元婴中期"
-	quest.595801010000001D.quest_subtitle: "服育婴丹"
-	quest.595801010000001D.quest_desc: [
-		"修为和稳定度都满后，手持育婴丹长按右键服下，站定 26 秒。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.595801010000001E.title: "元婴后期"
-	quest.595801010000001E.quest_subtitle: "再服一颗育婴丹"
-	quest.595801010000001E.quest_desc: [
-		"中期圆满后再服一颗，站定 32 秒。"
-		"化神引劫要有完整的元婴。元婴护境用掉了，先在「内视」页重凝。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.595801010000001F.title: "备好化神丹"
-	quest.595801010000001F.quest_subtitle: "引劫时扣一颗"
-	quest.595801010000001F.quest_desc: [
-		"三条化神路线都要一颗，丹药品质不影响结果。失败了重来要再备一颗。"
-		"&e买&r：城里药铺（城镇地图标「药」）卖下品，每七天补一批。"
-		"&e炼&r：三境上品凝元果 2、云芝 3、清心莲 3 + 下品灵石 64；需炼丹资质 220。"
-		"丹方：书、三境上品凝元果、云芝、清心莲、下品灵石各 1。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
-	]
-	quest.5958010100000020.title: "化神"
-	quest.5958010100000020.quest_subtitle: "渡化神雷劫"
-	quest.5958010100000020.quest_desc: [
-		"元婴后期圆满后带着完整元婴到露天平地，在「内视」页选路线。"
-		"[\"\",\"共六道雷，扛下一道得一份劫力，按提示挡雷的那道不算。六道过后至少要有四份，再按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\" 静坐合神。\"]"
-		"&e下品&r由元婴分担伤害，&e中品&r在第三道雷后散婴，&e上品&r一开始就散尽元婴，全靠肉身扛。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/tribulation.md\",\"tooltip\":\"打开「筑基、金丹与化神雷劫」\"}"
-	]
-	quest.5958010100000021.title: "备好炼神丹"
-	quest.5958010100000021.quest_subtitle: "买或炼都算"
-	quest.5958010100000021.quest_desc: [
-		"化神升中期、升后期各服一颗，哪种品质都行。"
-		"&e买&r：城里药铺（城镇地图标「药」）卖下品，每七天补一批。"
-		"&e炼&r：星露草 2、云芝 4、凝露花 4 + 下品灵石 64，一炉两颗；需炼丹资质 300。"
-		"丹方：书、星露草、云芝、凝露花、下品灵石各 1，手持右键学习。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
-	]
-	quest.5958010100000022.title: "化神中期"
-	quest.5958010100000022.quest_subtitle: "服炼神丹"
-	quest.5958010100000022.quest_desc: [
-		"修为和稳定度都满后，手持炼神丹长按右键服下，站定 45 秒。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
-	quest.5958010100000023.title: "化神后期"
-	quest.5958010100000023.quest_subtitle: "再服一颗炼神丹"
-	quest.5958010100000023.quest_desc: [
-		"中期圆满后再服一颗，站定 54 秒。"
-		"这是目前最高的境界。"
-		""
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
-	]
+	image.5958010300000099.title: "&7出门看看"
+	image.595801030000009A.title: "&7备料开工"
+	image.595801030000009B.title: "&7圆的修行，菱形去处，六角打架，齿轮造机器，方的备材料。灰字选做。"
 	chapter.5958020000000000.title: "功法从哪来"
 	chapter.5958020000000000.chapter_subtitle: [
 		"左半入门第一本，右半进阶来源。"
@@ -2929,4 +2844,770 @@
 	quest.5958070100000012.quest_desc: [
 		"洞天没有领地保护，来串门的人能拆方块，也能开箱子。"
 	]
+	chapter.5958080000000000.title: "灵岳北原 · 筑基"
+	chapter.5958080000000000.chapter_subtitle: [
+		"御剑去灵岳和北原采玉打螺，再下界取火料，扩出凝火鼎，结成金丹。"
+	]
+	image.5958080300000001.title: "&e玄铁飞剑"
+	quest.5958080100000001.title: "玄铁飞剑"
+	quest.5958080100000001.quest_subtitle: "筑基后能飞"
+	quest.5958080100000001.quest_desc: [
+		"器谱是上一章送的，右键研读。丢了去药铺再买，12 灵石。在炼器鼎选玄铁飞剑，用 4 枚玄铁锭。"
+		"手持飞剑右键起飞，双手切空再右键收剑。飞着一直扣灵力，用完会缓降，落地才能再飞。"
+		"去别的州不用一路飞。在舆图上点那边的州城，可以直接传送，到了再御剑。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/flying_swords.md\",\"tooltip\":\"打开「御剑飞行」\"}"
+	]
+	image.5958080300000002.title: "悬根云谷"
+	quest.5958080100000002.title: "悬根云谷"
+	quest.5958080100000002.quest_subtitle: "灵岳，青纹玉"
+	quest.5958080100000002.quest_desc: [
+		"灵岳的高山深谷，地上是青苔和安山岩，两边崖壁很陡，御剑下去方便。"
+		"青纹玉在地表往下 8 到 40 格。这一章的玉络片、导火角座和搭建终端都要它，多挖一点。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/flying_swords.md\",\"tooltip\":\"打开「御剑飞行」\"}"
+	]
+	image.5958080300000003.title: "层瀑石海"
+	quest.5958080100000003.title: "层瀑石海"
+	quest.5958080100000003.quest_subtitle: "灵岳，螺壳和泉钙珠"
+	quest.5958080100000003.quest_desc: [
+		"浅色的石阶一级级往下淌水。水边的泉盏螺掉螺壳和泉钙珠，两样都是炼白青金锭的料。"
+		"这里浅层也有锡石，东荒带来的锡不够，可以在这补。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/finding_items.md\",\"tooltip\":\"打开「查询配方与材料来源」\"}"
+	]
+	image.5958080300000004.title: "风脊冻原"
+	quest.5958080100000004.title: "风脊冻原"
+	quest.5958080100000004.quest_subtitle: "北原，寒铁"
+	quest.5958080100000004.quest_desc: [
+		"北原的雪脊，有成群的风脊霜狼。寒铁矿嵌在浅蓝色的霜纹岩里，在地表往下 7 到 33 格。"
+		"寒铁要赤霞护道镐或者钻石镐才挖得动。烧两枚锭收好，下一章做霜纹板要用。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	task.5958080200000005.title: "找到石谷巢穴"
+	image.5958080300000005.title: "&7雷角山君"
+	quest.5958080100000005.title: "雷角山君"
+	quest.5958080100000005.quest_subtitle: "选做 · 筑基初期"
+	quest.5958080100000005.quest_desc: [
+		"巢穴在山地和草甸的石谷里，输入 &e/exploration guide tiger&r 能看位置线索。"
+		"[\"\",\"引它扑空撞上洞里的石柱，它会低头露角。这时打头能把角打断，落雷就弱了。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595806010000000A\"}}]"
+		"它自己不掉东西，任务这边给四张引雷符。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ruins_and_bosses.md\",\"tooltip\":\"打开「遗迹与雷角山君」\"}"
+	]
+	image.5958080300000006.title: "&7第一座古迹"
+	quest.5958080100000006.title: "第一座古迹"
+	quest.5958080100000006.quest_subtitle: "选做 · 用罗盘找"
+	quest.5958080100000006.quest_desc: [
+		"在野外右键搜寻罗盘，舆图会标出本州最近的一座古迹。做出赤霞护道镐时送过一只，桥头杂货铺也卖，30 灵石。"
+		"[\"\",{\"text\":\"塔院\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595806010000000E\"}},\"、\",{\"text\":\"古陵\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595806010000000F\"}},\"、\",{\"text\":\"山寨\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000010\"}},\"各有三只赤漆镇印匣，每只出一张同名残卷。三张叠在手里右键，合成一本地阶或天阶秘籍。\"]"
+		"敌人的境界跟着州走，先挑东荒、灵岳和北原的。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.5958080300000007.title: "&e韩伏山"
+	quest.5958080100000007.title: "韩伏山"
+	quest.5958080100000007.quest_subtitle: "筑基后期 · 拳修"
+	quest.5958080100000007.quest_desc: [
+		"他在风脊冻原的伏山拳场。放大舆图勾上「首领」，跟着星标走。右击铜钟或撞木邀他比武，点到为止，输了可以再来。"
+		"[\"\",\"铁山靠直着冲，往旁边让开。三叠崩拳躲过第一拳，还要防后面的肘扫。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000001\"}}]"
+		"首胜给伏山拳谱，研读加 10 点拳掌资质。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.5958080300000008.title: "筑基中期"
+	quest.5958080100000008.title: "筑基中期"
+	quest.5958080100000008.quest_subtitle: "服拓基丹"
+	quest.5958080100000008.quest_desc: [
+		"升中期、升后期各服一颗拓基丹。城里药铺卖下品，每七天补一批，哪种品质都行。"
+		"自己炼：一境下品凝元果 1、血朱果 2、清心莲 2、下品灵石 10，一炉两颗，要 50 点炼丹资质。丹方用一本书加这三味药和灵石各 1。"
+		"修为和稳定度都满后，手持丹药长按右键，站定 10 秒。被打断会白费一颗。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
+	]
+	image.5958080300000009.title: "筑基后期"
+	quest.5958080100000009.title: "筑基后期"
+	quest.5958080100000009.quest_subtitle: "再服一颗拓基丹"
+	quest.5958080100000009.quest_desc: [
+		"中期圆满后再服一颗，站定 12 秒。后期圆满就能渡金丹雷劫。"
+		"[\"\",\"筑基起灵石修炼每批收 4 颗以上。从下界带回石英，可以把聚灵阵\",{\"text\":\"升成中品阵\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000018\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.595808030000000A.title: "白青金锭"
+	quest.595808010000000A.title: "白青金锭"
+	quest.595808010000000A.quest_subtitle: "螺壳配赤铜"
+	quest.595808010000000A.quest_desc: [
+		"赤铜锭 3、锡铜带 1、泉钙珠 1 进浸镀槽，出四块白青板。白青板 4、泉盏螺壳 2 入鼎，出四枚锭。"
+		"没找到泉盏螺，也可以用玄铁锭 3、银锭 1、青纹玉 1 直接入鼎。"
+		"[\"\",\"先留 3 枚，刻阵台用 1 枚，凝火匣用 2 枚。再炼的可以打\",{\"text\":\"白青凌云\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958050100000004\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595808030000000B.title: "刻阵台"
+	quest.595808010000000B.title: "刻阵台"
+	quest.595808010000000B.quest_subtitle: "第五台机器"
+	quest.595808010000000B.quest_desc: [
+		"炼器鼎「构件」里做：白青金锭 1、银丝 4、青金石 2、铁锭 4、铜锭 2、石砖 2、红石 1。银矿常挨着铜矿，1 枚银锭拉 4 根银丝。"
+		"第一件活是玉络片：白青板 2、金锭 2、银丝 2、青玉粉 2、朱砂灵墨 1，出四片。"
+		"[\"\",\"怎么接进工坊见\",{\"text\":\"刻阵台\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595803010000000A\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595808030000000C.title: "镇磁骨"
+	quest.595808010000000C.title: "镇磁骨"
+	quest.595808010000000C.quest_subtitle: "工坊提到 128W"
+	quest.595808010000000C.quest_desc: [
+		"磁石长在铁矿旁边，磨成磁粉。玄铁锭 4、血精膏 4 入鼎，炼成血灵锭。"
+		"玉络片 1、血灵锭 1、玄铁锭 2、磁粉 2 进锻轧机，出四根镇磁骨。"
+		"装进工坊，供电从 64W 提到 128W。打镐另要四根，多压一批。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595808030000000D.title: "&e乌曜夜阙镐"
+	quest.595808010000000D.title: "乌曜夜阙镐"
+	quest.595808010000000D.quest_subtitle: "能挖陨星铁和木珀"
+	quest.595808010000000D.quest_desc: [
+		"镇磁骨 4、黑曜石 1、筑基妖兽骨 1 入鼎，出四枚乌曜金锭。1 枚加一本书做器谱，3 枚打镐。"
+		"陨星铁和木珀钻石镐挖不动，要这一级。下一章扩镇星鼎、第四章进南疆都用得上。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	task.595808020000000E.title: "走进下界"
+	image.595808030000000E.title: "进下界"
+	quest.595808010000000E.title: "进下界"
+	quest.595808010000000E.quest_subtitle: "先拿石英和黑石"
+	quest.595808010000000E.quest_desc: [
+		"黑曜石搭门，打火石点着。穿一件金甲，普通猪灵就不会先动手，猪灵蛮兵不认这个。"
+		"进去先记下传送门坐标，再挖石英和黑石，凝火鼎和回焰丹炉都要。"
+		"筑基以后血多了，掉进岩浆照样会死，抗火药水留着找要塞时喝。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	task.595808020000000F.title: "走进绯红森林"
+	image.595808030000000F.title: "绯红菌林"
+	quest.595808010000000F.title: "绯红菌林"
+	quest.595808010000000F.quest_subtitle: "赤炉藤"
+	quest.595808010000000F.quest_desc: [
+		"红色的真菌林里长着赤炉藤。凝火匣、回焰药胆和淬金丹都要，多采几株，配对应的灵土能在家里种。"
+		"顺路挖两块岩浆块。疣猪兽低头冲过来时往旁边躲。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/spirit_farming.md\",\"tooltip\":\"打开「灵土与六味药材」\"}"
+	]
+	task.5958080200000010.title: "找到下界要塞"
+	image.5958080300000010.title: "下界要塞"
+	quest.5958080100000010.title: "下界要塞"
+	quest.5958080100000010.quest_subtitle: "烈焰棒和恶魂之泪"
+	quest.5958080100000010.quest_desc: [
+		"烈焰人一次吐三发火球，躲在拐角后面，等它吐完再上。凋灵骷髅进不了两格高的地方。"
+		"恶魂之泪容易掉进岩浆，把恶魂引到实地上空再打，火球可以打回去。"
+		"两样东西都是给培元肥备的，剩下的烈焰粉留着做末影之眼。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.5958080300000011.title: "&e凝火鼎"
+	quest.5958080100000011.title: "凝火鼎"
+	quest.5958080100000011.quest_subtitle: "金丹期的锭都靠它"
+	quest.5958080100000011.quest_desc: [
+		"先搭玄枢鼎。普通鼎里做阵枢，用玄铁锭 1、铁锭 3、铜锭 2、红石 2、石砖 1，再拿搭建终端右键它，照阵图铺成 5×5。"
+		"在玄枢鼎里做两种构件。导火角座用玄铁锭 2、青纹玉 2、黑石 4、石英 2。凝火匣用赤铜锭 4、白青金锭 2、黑石 2、岩浆块 2、赤炉藤 2。"
+		"[\"\",\"外圈铺 24 块玄铁阵基，用终端升到 7×7。\",{\"text\":\"摆法\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595803010000000F\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.5958080300000012.title: "培元肥"
+	quest.5958080100000012.title: "培元肥"
+	quest.5958080100000012.quest_subtitle: "让果树结上品果"
+	quest.5958080100000012.quest_desc: [
+		"工作台里放中品灵石 2、恶魂之泪 1、烈焰粉 1、骨粉 1，合一份。输入 &e/灵石&r 可以把下品换成中品。"
+		"有药渣和血精膏的话，一颗恶魂之泪能合两份：中品灵石 3、恶魂之泪 1、烈焰粉 2、药渣 2、血精膏 1。"
+		"只对花芽有用，施一份管这一轮。已经长大的果子施了没效果。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
+	]
+	image.5958080300000013.title: "二境凝元果"
+	quest.5958080100000013.title: "二境凝元果"
+	quest.5958080100000013.quest_subtitle: "开金花的树"
+	quest.5958080100000013.quest_desc: [
+		"二境树开金花，有荆背獾守着。先打獾，再拿剪刀右键树干下部取胚芽。妖兽越强的州越容易遇到。"
+		"拿胚芽右键家里那棵一境树的树干，能直接嫁接成二境，省去育苗。"
+		"花芽上施一份培元肥，等朱红色的棱果成熟。没施肥的是黄葫芦，留着炼淬金丹。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
+	]
+	image.5958080300000014.title: "&7回焰丹炉"
+	quest.5958080100000014.title: "回焰丹炉"
+	quest.5958080100000014.quest_subtitle: "选做 · 两只药胆轮着炼"
+	quest.5958080100000014.quest_desc: [
+		"[\"\",\"青铜炉壁 4、青铜丹炉 1 做炉心，用终端搭成 7×7 的\",{\"text\":\"丹炉阵\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000012\"}},\"。\"]"
+		"[\"\",\"在玄枢鼎里做回焰药胆和弯管，把丹炉阵\",{\"text\":\"升到 11×11\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000013\"}},\"，凝金丹、淬金丹能一炉接一炉地炼。\"]"
+		"只炼一两颗的话，青铜丹炉就够。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy_array.md\",\"tooltip\":\"打开「丹炉阵与扩建」\"}"
+	]
+	image.5958080300000015.title: "凝金丹"
+	quest.5958080100000015.title: "凝金丹"
+	quest.5958080100000015.quest_subtitle: "引劫时扣一颗"
+	quest.5958080100000015.quest_desc: [
+		"&e买&r：城里药铺卖下品，每七天补一批。丹药品质不影响结丹。"
+		"&e炼&r：二境上品凝元果 1、赤阳根 2、聚灵叶 2、下品灵石 32，要 175 点炼丹资质。丹方用一本书加这三味药和灵石各 1。"
+		"雷劫失败，下次要重新备一颗。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
+	]
+	image.5958080300000016.title: "&e金丹"
+	quest.5958080100000016.title: "金丹"
+	quest.5958080100000016.quest_subtitle: "渡金丹雷劫"
+	quest.5958080100000016.quest_desc: [
+		"[\"\",\"筑基后期圆满后，到露天平地按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\"，选下、中、上品雷劫，分别扛 6、9、12 道。品级越高，金丹属性越高。\"]"
+		"飞行、骑乘，或者离开 12 格劫场超过 5 秒，都算失败。"
+		"[\"\",\"下一章先开炉\",{\"text\":\"炼日魄乌金\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958090100000001\"}},\"，再去东海、西漠和末地。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/tribulation.md\",\"tooltip\":\"打开「筑基、金丹与化神雷劫」\"}"
+	]
+	image.5958080300000096.title: "&7灵岳、北原"
+	image.5958080300000097.title: "&7下界"
+	chapter.5958090000000000.title: "东海西漠 · 金丹"
+	chapter.5958090000000000.chapter_subtitle: [
+		"东海采潮晶，西漠挖雷砂，末地外岛采星露草，把鼎扩成镇星鼎，结成元婴。"
+	]
+	image.5958090300000001.title: "&e日魄乌金"
+	quest.5958090100000001.title: "日魄乌金锭"
+	quest.5958090100000001.quest_subtitle: "凝火鼎的第一炉"
+	quest.5958090100000001.quest_desc: [
+		"凝火鼎里直接炼：玄铁锭 3、金锭 1、岩浆块 1，出四枚。"
+		"渗碳条、赤纹板、玄铁锭、金锭、赤炉藤各 1 进锻轧机，出四片日轮片。后面几样都要它，多压几批。"
+		"打到盐喙结晶以后，日轮片 4、结晶 1 也能炼一炉日魄乌金，不费玄铁。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.5958090300000002.title: "礁冠海床"
+	quest.5958090100000002.title: "礁冠海床"
+	quest.5958090100000002.quest_subtitle: "东海，潮晶"
+	quest.5958090100000002.quest_desc: [
+		"东海的珊瑚海底。结丹时送的水肺药水在这里喝，路线先在水面上看好。"
+		"潮晶长在水底，要钻石级的镐。只敲晶簇，留着下面的晶座和上方两格水，过一阵还会长。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.5958090300000003.title: "三汊潮滩"
+	quest.5958090100000003.title: "三汊潮滩"
+	quest.5958090100000003.quest_subtitle: "东海，盐囊和蓄力节"
+	quest.5958090100000003.quest_desc: [
+		"三条潮沟汇到湾口。泥甲潮蟹掉盐囊，潮沟锤虾偶尔掉蓄力节，十只里大约三四个。"
+		"盐囊炼霜华月髓锭，蓄力节炼紫霄雷髓锭，各留一个。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/finding_items.md\",\"tooltip\":\"打开「查询配方与材料来源」\"}"
+	]
+	image.5958090300000004.title: "&e陆停舟"
+	quest.5958090100000004.title: "陆停舟"
+	quest.5958090100000004.quest_subtitle: "金丹中期 · 剑修"
+	quest.5958090100000004.quest_desc: [
+		"他在东海的沉舟剑坞，放大舆图勾上「首领」找星标。右击船头的剑邀他比剑，点到为止。"
+		"[\"\",\"留锋斩先突进再回斩，让开剑路，等回斩过去再贴身。悬星剑连飞三剑，要连着躲。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000003\"}}]"
+		"首胜给听潮剑札，研读加 10 点剑术资质。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.5958090300000005.title: "&7回潮螭"
+	quest.5958090100000005.title: "回潮螭"
+	quest.5958090100000005.quest_subtitle: "选做 · 金丹中期"
+	quest.5958090100000005.quest_desc: [
+		"在三汊潮滩的湾口，走近就会惊动它。涨满潮时退上高岸，退潮时它的鳃侧露出来，打那里。"
+		"[\"\",\"峡口有一座旧水闸，触动它能提前退潮。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595806010000000B\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.5958090300000006.title: "金丹中期"
+	quest.5958090100000006.title: "金丹中期"
+	quest.5958090100000006.quest_subtitle: "服淬金丹"
+	quest.5958090100000006.quest_desc: [
+		"升中期、升后期各服一颗淬金丹。城里药铺卖下品，每七天补一批，哪种品质都行。"
+		"自己炼：二境下品凝元果 1、赤炉藤 1、赤阳根 3、下品灵石 24，一炉两颗，要 120 点炼丹资质。丹方用一本书加这三味药和灵石各 1。"
+		"修为和稳定度都满后长按右键服下，站定 15 秒。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
+	]
+	image.5958090300000007.title: "金丹后期"
+	quest.5958090100000007.title: "金丹后期"
+	quest.5958090100000007.quest_subtitle: "再服一颗淬金丹"
+	quest.5958090100000007.quest_desc: [
+		"中期圆满后再服一颗，站定 18 秒。后期圆满就能结婴，有三条路可选。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.5958090300000008.title: "盐镜荒盆"
+	quest.5958090100000008.title: "盐镜荒盆"
+	quest.5958090100000008.quest_subtitle: "西漠，盐喙结晶"
+	quest.5958090100000008.quest_desc: [
+		"西漠的白色盆地，地上是白陶瓦和方解石，有几汪浅水。"
+		"盐喙走禽白天出来，打了掉盐喙结晶。盐壳盲蜥不掉这个。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/finding_items.md\",\"tooltip\":\"打开「查询配方与材料来源」\"}"
+	]
+	image.5958090300000009.title: "&e温见素"
+	quest.5958090100000009.title: "温见素"
+	quest.5958090100000009.quest_subtitle: "金丹初期 · 丹修"
+	quest.5958090100000009.quest_desc: [
+		"她在盐镜荒盆的丹砂别院。右击药桌，会先分你一枚归元丹再开打；潜行右击把两枚都留给她，赢了多得一份心得。"
+		"[\"\",\"火莲散从莲心往外开六瓣，盯着莲心找空隙。她血剩 65% 和 30% 时会服丹回血。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000002\"}}]"
+		"首胜给丹砂炼丹心得，研读加 10 点炼丹资质，后面自己炼凝婴丹用得上。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.595809030000000A.title: "赤砾风槽"
+	quest.595809010000000A.title: "赤砾风槽"
+	quest.595809010000000A.quest_subtitle: "西漠，雷砂"
+	quest.595809010000000A.quest_desc: [
+		"红土宽谷，风蚀的沟很深。雷砂矿就在地表往下 2 到 9 格，要钻石级的镐。"
+		"把矿脉挖露出来，用引雷符劈一下，雷砂矿会变成雷晶矿，乌曜夜阙镐能挖。雷晶可以炼紫霄雷髓锭，没有就用紫水晶碎片。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595809030000000B.title: "&7背碑石猿"
+	quest.595809010000000B.title: "背碑石猿"
+	quest.595809010000000B.quest_subtitle: "选做 · 金丹中期"
+	quest.595809010000000B.quest_desc: [
+		"在赤砾风槽的宽谷里。它会抡起背上的关碑砸人，碑落地以后背上露出一个窝，绕过去打。"
+		"[\"\",\"落下的关碑能当桥，踩着它过沟。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595806010000000C\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.595809030000000C.title: "凝晶塔"
+	quest.595809010000000C.title: "凝晶塔"
+	quest.595809010000000C.quest_subtitle: "第六台机器"
+	quest.595809010000000C.quest_desc: [
+		"凝火鼎「构件」里做：日魄乌金锭 1、铁锭 4、铜锭 8、玻璃 4、石砖 2、红石 1。塔高 3 格，头顶留空。"
+		"[\"\",\"它要喝冷淬液。潮晶 1 或海晶碎片 2，加水桶 1 进萃炼釜，出一份。用过的回温液放回塔里能还原。\",{\"text\":\"摆法\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595803010000000C\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595809030000000D.title: "霜纹板"
+	quest.595809010000000D.title: "霜纹板"
+	quest.595809010000000D.quest_subtitle: "用上北原的寒铁"
+	quest.595809010000000D.quest_desc: [
+		"日轮片 2、寒铁锭 2、冷淬液 1 进凝晶塔，出四块。上一章留的两枚寒铁锭正好用掉。"
+		"没有寒铁，换成玄铁锭 2、冷淬液 2。"
+		"[\"\",\"霜纹板 4、寒翎 1、潮蟹盐囊 1 入鼎是霜华月髓锭，能打\",{\"text\":\"太阴霜华\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958050100000008\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595809030000000E.title: "叠雷芯"
+	quest.595809010000000E.title: "叠雷芯"
+	quest.595809010000000E.quest_subtitle: "工坊提到 256W"
+	quest.595809010000000E.quest_desc: [
+		"雷砂 2、磁粉 1、银丝 2 进刻阵台，出两片雷砂极片。"
+		"日轮片 2、霜纹板 2、雷砂极片 1、炼气引雷符 1 再进刻阵台，出四枚叠雷芯。"
+		"装进工坊，供电从 128W 提到 256W。打镐另要四枚。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.595809030000000F.title: "&e紫霄雷宸镐"
+	quest.595809010000000F.title: "紫霄雷宸镐"
+	quest.595809010000000F.quest_subtitle: "能挖庚金矿母"
+	quest.595809010000000F.quest_desc: [
+		"叠雷芯 4、锤虾蓄力节 1、雷晶 1 入鼎，出四枚紫霄雷髓锭，雷晶可以换成紫水晶碎片 2。1 枚做器谱，3 枚打镐。"
+		"庚金矿母和木珀树心只有这一级往上的镐挖得动。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	task.5958090200000010.title: "走进末地"
+	image.5958090300000010.title: "&e末影龙"
+	quest.5958090100000010.title: "末影龙"
+	quest.5958090100000010.quest_subtitle: "金丹初期"
+	quest.5958090100000010.quest_desc: [
+		"末影珍珠加烈焰粉做末影之眼，找到要塞，把传送门填满。进去就回不了头，方块和丹药带够。"
+		"先拆柱子顶上的水晶，再打龙。骑在剑上不能出招，飞上去拆水晶，落地再打。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.5958090300000011.title: "末地外岛"
+	quest.5958090100000011.title: "末地外岛"
+	quest.5958090100000011.quest_subtitle: "星露草和紫颂果"
+	quest.5958090100000011.quest_desc: [
+		"龙死以后岛边出现折跃门，往里扔一颗末影珍珠就到外岛。先记住回程的门在哪。"
+		"星露草长在外岛地上，紫颂果从紫颂树上打。星露草往后还有育婴丹和星露液要用，配好灵土可以在家里种。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/spirit_farming.md\",\"tooltip\":\"打开「灵土与六味药材」\"}"
+	]
+	image.5958090300000012.title: "陨星铁"
+	quest.5958090100000012.title: "摸进紫晶沉沟"
+	quest.5958090100000012.quest_subtitle: "魔域，陨星铁"
+	quest.5958090100000012.quest_desc: [
+		"魔域的妖兽是元婴境，挖完就走。传送到魔域州城，御剑找凝灰岩和紫水晶的深沟，往 Y -18 以下挖。"
+		"陨星铁要乌曜夜阙镐或日魄乌金镐，粗陨铁只能进高炉。整座镇星鼎要 18 枚锭。"
+		"打不过就花钱，魔域州城的铁匠铺卖粗陨铁。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.5958090300000013.title: "&e镇星鼎"
+	quest.5958090100000013.title: "镇星鼎"
+	quest.5958090100000013.quest_subtitle: "元婴和化神的锭都靠它"
+	quest.5958090100000013.quest_desc: [
+		"构件在凝火鼎里做。镇星柱用陨星铁锭 3、玄铁锭 2、金丹套装锭 1、末地石 2、末影珍珠 1，一炉五节，要四炉。"
+		"悬衡梁用陨星铁锭 2、赤铜锭 2、青纹玉 1、紫颂果 2、星露草 1，一炉七节，要三炉。"
+		"[\"\",\"外圈铺 32 块玄铁阵基，用终端升到 9×9。\",{\"text\":\"摆法\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000010\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.5958090300000014.title: "&7凝露丹炉"
+	quest.5958090100000014.title: "凝露丹炉"
+	quest.5958090100000014.quest_subtitle: "选做 · 一炉分四品"
+	quest.5958090100000014.quest_desc: [
+		"凝露柱用陨星铁锭 4、末地石 6、紫颂果 2。分丹盘用金丹套装锭 2、青纹玉 2、星露草 2。都在凝火鼎里做。"
+		"[\"\",\"装上以后丹炉阵升到 15×15，能炼凝婴丹和化神丹，成丹按品级分开取。\",{\"text\":\"摆法\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000014\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy_array.md\",\"tooltip\":\"打开「丹炉阵与扩建」\"}"
+	]
+	task.5958090200000015.title: "拿到《踏空步》"
+	image.5958090300000015.title: "&7踏空步"
+	quest.5958090100000015.title: "踏空步"
+	quest.5958090100000015.quest_subtitle: "选做 · 金丹身法"
+	quest.5958090100000015.quest_desc: [
+		"东海或西漠天衡殿的琳琅阁有卖，没货就等下一天，或者走寻访订购。"
+		"跳起来再点一下跳跃，能在空中踏一步，练熟了落地不摔。下一章的《凌虚步》要先会这本。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/movement.md\",\"tooltip\":\"打开「闪身、护身与韧性」\"}"
+	]
+	image.5958090300000016.title: "凝婴丹"
+	quest.5958090100000016.title: "凝婴丹"
+	quest.5958090100000016.quest_subtitle: "下品结婴才用"
+	quest.5958090100000016.quest_desc: [
+		"走中品、上品两条路不用备丹，结婴后这里自动点亮。"
+		"&e买&r：城里药铺卖下品，每七天补一批。"
+		"&e炼&r：三境上品凝元果 1、聚灵叶 2、清心莲 2、下品灵石 64，要 210 点炼丹资质。丹方用一本书加这三味药和灵石各 1。"
+		"三境树的树冠垂着紫色花穗，松烟双尾狐守着。胚芽能嫁接到家里的二境树上，炼化神丹也要这种果子。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
+	]
+	image.5958090300000017.title: "&e元婴"
+	quest.5958090100000017.title: "元婴"
+	quest.5958090100000017.quest_subtitle: "三条路选一条"
+	quest.5958090100000017.quest_desc: [
+		"&e下品&r：长按右键服下凝婴丹，静坐到元婴成形。"
+		"&e中品&r：装好主修心法，主手拿金丹境以上、不凡以上的妖丹，在「内视」页点「中品 · 炼手中妖丹」，扣半槽灵力。"
+		"[\"\",{\"text\":\"上品\",\"color\":\"yellow\"},\"：在「内视」页点「上品 · 引心魔」，90 秒内亲手斩掉心魔，再站稳按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\" 碎丹。\"]"
+		"[\"\",\"都先找一块安全的平地。下一章去\",{\"text\":\"南疆和魔域\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"59580A0100000001\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.5958090300000097.title: "&7东海"
+	image.5958090300000098.title: "&7西漠"
+	image.5958090300000099.title: "&7末地"
+	chapter.59580A0000000000.title: "南疆魔域 · 元婴"
+	chapter.59580A0000000000.chapter_subtitle: [
+		"南疆挖木珀，魔域取陨铁和妖丹，把工坊推到 512W，凑齐化神丹。"
+	]
+	image.59580A0300000001.title: "&e板根雨林"
+	quest.59580A0100000001.title: "板根雨林"
+	quest.59580A0100000001.quest_subtitle: "南疆，镰背树脂"
+	quest.59580A0100000001.quest_desc: [
+		"传送到南疆州城，再御剑进雨林。树根一道道立着，像墙一样，打板根螳时别被它逼进死角。"
+		"它掉镰背树脂，两份能顶一块木珀熬胶。这边的敌人是元婴境，刚结婴先在林子边上打。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.59580A0300000002.title: "木珀"
+	quest.59580A0100000002.title: "木珀"
+	quest.59580A0100000002.quest_subtitle: "顺着硅化木挖"
+	quest.59580A0100000002.quest_desc: [
+		"硅化木埋在地表往下 10 到 34 格，板根雨林和浮毯苇沼都有。看到石化的木纹，顺着往里挖。"
+		"木珀要乌曜夜阙镐这一级，树心的虫珀要紫霄雷宸镐。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580A0300000003.title: "木脉束"
+	quest.59580A0100000003.title: "木脉束"
+	quest.59580A0100000003.quest_subtitle: "工坊里熬胶"
+	quest.59580A0100000003.quest_desc: [
+		"木珀 1、凝元原木 1、水桶 1 进萃炼釜，出四份木珀胶和一份珀油。珀油别倒，第五章的重曜骨要。"
+		"锡铜带 2、铜锭 2、木珀胶 2 进浸镀槽，出四束木脉束。"
+		"[\"\",\"木脉束 4、三境上品凝元果 1 入镇星鼎是神木长生锭，能打\",{\"text\":\"青帝长生\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595805010000000A\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580A0300000004.title: "浮毯苇沼"
+	quest.59580A0100000004.title: "浮毯苇沼"
+	quest.59580A0100000004.quest_subtitle: "南疆，水上走"
+	quest.59580A0100000004.quest_desc: [
+		"泥滩和苇草浮在水面上，踩空就掉进水里。这里的敌人是苇沼咬鳖。"
+		"照魄孔雀的落翎洲就在这一片。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.59580A0300000005.title: "&e照魄孔雀"
+	quest.59580A0100000005.title: "照魄孔雀"
+	quest.59580A0100000005.quest_subtitle: "元婴中期 · 2200 血"
+	quest.59580A0100000005.quest_desc: [
+		"放大舆图勾上「首领」找落翎洲。右击栈道尽头的金翎，它就出来。"
+		"[\"\",\"它记你三次脚印，羽雨落在最后一处，看到记号就走开。展翼时往侧面闪，收翎那一下打本体，能把它打落。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000004\"}}]"
+		"尾翎配竹子和玄铁锭，能做一把挡飞行攻击的翎扇。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.59580A0300000006.title: "元婴中期"
+	quest.59580A0100000006.title: "元婴中期"
+	quest.59580A0100000006.quest_subtitle: "服育婴丹"
+	quest.59580A0100000006.quest_desc: [
+		"升中期、升后期各服一颗育婴丹。城里药铺卖下品，每七天补一批，哪种品质都行。"
+		"自己炼：三境下品凝元果 1、星露草 1、清心莲 3、下品灵石 40，一炉两颗，要 200 点炼丹资质。丹方用一本书加这三味药和灵石各 1。"
+		"修为和稳定度都满后长按右键服下，站定 26 秒。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
+	]
+	image.59580A0300000007.title: "元婴后期"
+	quest.59580A0100000007.title: "元婴后期"
+	quest.59580A0100000007.quest_subtitle: "再服一颗育婴丹"
+	quest.59580A0100000007.quest_desc: [
+		"中期圆满后再服一颗，站定 32 秒。"
+		"化神引劫要有完整的元婴。元婴护境用掉了，先在「内视」页重凝。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.59580A0300000008.title: "灰脊熔沟"
+	quest.59580A0100000008.title: "灰脊熔沟"
+	quest.59580A0100000008.quest_subtitle: "魔域，火和傀儡"
+	quest.59580A0100000008.quest_desc: [
+		"黑石和玄武岩的沟，底下淌着熔岩。结婴时送的抗火药水在这里喝。"
+		"熔沟灰傀偶尔掉蓄热腔，十只里大约三四个。留一个，第五章炼归墟日珀锭要用。余火甲虫的凝火芯也能顶。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.59580A0300000009.title: "紫晶沉沟"
+	quest.59580A0100000009.title: "紫晶沉沟"
+	quest.59580A0100000009.quest_subtitle: "魔域，晶棘碎片"
+	quest.59580A0100000009.quest_desc: [
+		"上一章是来偷矿的，这回可以动手了。晶棘啸兽常掉晶棘碎片，偶尔掉完整啸棘，啸棘也收一根。"
+		"陨星铁再挖一些，星晶丝一次要 3 枚锭。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/finding_items.md\",\"tooltip\":\"打开「查询配方与材料来源」\"}"
+	]
+	image.59580A030000000A.title: "星露液"
+	quest.59580A010000000A.title: "星露液"
+	quest.59580A010000000A.quest_subtitle: "用元婴妖丹熬"
+	quest.59580A010000000A.quest_desc: [
+		"元婴妖丹 1、星露草 2、水桶 1 进萃炼釜，出四份。"
+		"南疆和魔域的妖兽都可能掉元婴妖丹，哪一行、哪一档都能用，拿最普通的就行。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/finding_items.md\",\"tooltip\":\"打开「查询配方与材料来源」\"}"
+	]
+	image.59580A030000000B.title: "星晶丝"
+	quest.59580A010000000B.title: "星晶丝"
+	quest.59580A010000000B.quest_subtitle: "四样料汇到一处"
+	quest.59580A010000000B.quest_desc: [
+		"陨星铁锭 3、木脉束 1、星露液 1、青金石 2、冷淬液 1 进凝晶塔，出四卷。"
+		"[\"\",\"星晶丝 4、银丝 2 入镇星鼎是凝星夜河锭，能打\",{\"text\":\"星河天衣\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595805010000000B\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580A030000000C.title: "&e九曜光栅"
+	quest.59580A010000000C.title: "九曜光栅"
+	quest.59580A010000000C.quest_subtitle: "工坊提到 512W"
+	quest.59580A010000000C.quest_desc: [
+		"星晶丝 2、玉络片 2、木珀胶 1、星露液 1、潮晶 1 进刻阵台，出四块。潮晶可以换成海晶碎片 2。"
+		"装进工坊，供电从 256W 提到 512W，这是工坊最高一档。"
+		"南疆、魔域、东海、末地的东西都用上了，缺哪样就回去补一趟。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580A030000000D.title: "&7九曜涵光锭"
+	quest.59580A010000000D.title: "九曜涵光锭"
+	quest.59580A010000000D.quest_subtitle: "选做 · 元婴最好的锭"
+	quest.59580A010000000D.quest_desc: [
+		"光栅 4、晶棘碎片 2、荧石粉 1、玻璃 2 入镇星鼎，出四枚。光栅要另外再刻一批。"
+		"[\"\",\"打一套\",{\"text\":\"九色琉光\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595805010000000C\"}},\"，四件要 24 枚，四张器谱再要 4 枚，一共七炉。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580A030000000E.title: "&e裴守灯"
+	quest.59580A010000000E.title: "裴守灯"
+	quest.59580A010000000E.quest_subtitle: "元婴后期 · 1200 血"
+	quest.59580A010000000E.quest_desc: [
+		"他在紫晶沉沟的悬棺渡。右击渡桥尽头的绞盘放下朱棺，他带一具持钺尸王一起打。"
+		"[\"\",\"第二声铃响后尸王会直冲过来，趁这时打裴守灯，能断开系命索，两个一起失衡。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000005\"}}]"
+		"破了肉身还没完，他的元婴会离体，打散它才算赢。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	task.59580A020000000F.title: "拿到《凌虚步》"
+	image.59580A030000000F.title: "&7凌虚步"
+	quest.59580A010000000F.title: "凌虚步"
+	quest.59580A010000000F.quest_subtitle: "选做 · 元婴身法，能飞"
+	quest.59580A010000000F.quest_desc: [
+		"南疆或魔域天衡殿的琳琅阁有卖，要先学会《踏空步》。"
+		"腾空后按住跳跃起飞，松手悬停。能在空中出招，这点比飞剑强，可惜一次只能飞几秒。"
+		"化神首领要在天上打，早点练熟。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/movement.md\",\"tooltip\":\"打开「闪身、护身与韧性」\"}"
+	]
+	image.59580A0300000010.title: "化神丹"
+	quest.59580A0100000010.title: "化神丹"
+	quest.59580A0100000010.quest_subtitle: "引劫时扣一颗"
+	quest.59580A0100000010.quest_desc: [
+		"&e买&r：城里药铺卖下品，每七天补一批。丹药品质不影响化神。"
+		"&e炼&r：三境上品凝元果 2、云芝 3、清心莲 3、下品灵石 64，要 220 点炼丹资质。丹方用一本书加这三味药和灵石各 1。"
+		"雷劫失败，下次要重新备一颗。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"
+	]
+	image.59580A0300000011.title: "&e化神"
+	quest.59580A0100000011.title: "化神"
+	quest.59580A0100000011.quest_subtitle: "渡化神雷劫"
+	quest.59580A0100000011.quest_desc: [
+		"后期圆满后带着完整元婴到露天平地，在「内视」页选路线。共六道雷，扛下一道得一份劫力，按提示挡雷的那道不算，最后至少要四份。"
+		"&e下品&r由元婴分担伤害，&e中品&r在第三道雷后散婴，&e上品&r一开始就散尽元婴，全靠肉身。"
+		"[\"\",\"六道过后按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\" 静坐合神。下一章去\",{\"text\":\"中州\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"59580B0100000001\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/tribulation.md\",\"tooltip\":\"打开「筑基、金丹与化神雷劫」\"}"
+	]
+	image.59580A0300000091.title: "&7南疆"
+	image.59580A0300000092.title: "&7魔域"
+	chapter.59580B0000000000.title: "中州 · 化神"
+	chapter.59580B0000000000.chapter_subtitle: [
+		"工坊炼出最后三种锭，登上通天之阶，和晏登真、烛九阴在天上打。"
+	]
+	image.59580B0300000001.title: "&e曲水石洲"
+	quest.59580B0100000001.title: "曲水石洲"
+	quest.59580B0100000001.quest_subtitle: "中州，渡卫转榫"
+	quest.59580B0100000001.quest_desc: [
+		"传送到中州州城，再御剑去找河滩和石洲。旧渡石卫守在河汊边。"
+		"它偶尔掉渡卫转榫，十只里大约三四个，炼玄极沉曜锭要一个。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.59580B0300000002.title: "云松台原"
+	quest.59580B0100000002.title: "云松台原"
+	quest.59580B0100000002.quest_subtitle: "中州，陨星铁"
+	quest.59580B0100000002.quest_desc: [
+		"松树高台，底下的深板岩里有陨星铁，在 Y -56 到 -18。重曜骨一次要 3 枚锭，比回魔域挖近。"
+		"松烟双尾狐在这里出没。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580B0300000003.title: "重曜骨"
+	quest.59580B0100000003.title: "重曜骨"
+	quest.59580B0100000003.quest_subtitle: "庚金配陨铁"
+	quest.59580B0100000003.quest_desc: [
+		"大片玄铁矿里偶尔有金纹，跟着挖能找到庚金砂，在 Y -56 到 -24。庚金砂 16、磁粉 2 进筛磨机，出四粒庚金粒。"
+		"镇磁骨 1、陨星铁锭 3、庚金粒 1、珀油 1 入镇星鼎，出四根。"
+		"[\"\",\"找到庚金矿母别砸，搭一座\",{\"text\":\"采掘站\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595803010000001B\"}},\"能一直采。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580B0300000004.title: "玄极沉曜锭"
+	quest.59580B0100000004.title: "玄极沉曜锭"
+	quest.59580B0100000004.quest_subtitle: "重曜骨配转榫"
+	quest.59580B0100000004.quest_desc: [
+		"重曜骨 4、青玉粉 2、渡卫转榫 1 入镇星鼎，出四枚。"
+		"没打到转榫，用玄铁锭 2、陨星铁锭 2、黑曜石 1 也能炼。"
+		"[\"\",\"能打\",{\"text\":\"玄极天尊\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595805010000000D\"}},\"，守得住，还能护着队友。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580B0300000005.title: "日珀芯"
+	quest.59580B0100000005.title: "日珀芯"
+	quest.59580B0100000005.quest_subtitle: "五章的料叠一起"
+	quest.59580B0100000005.quest_desc: [
+		"重曜骨 1、叠雷芯 1、日轮片 2、雷砂极片 1、炼气引雷符 1、珀油 1 进刻阵台，出四枚。"
+		"珀油是熬木珀胶时剩的，不够就再熬一锅。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580B0300000006.title: "归墟日珀锭"
+	quest.59580B0100000006.title: "归墟日珀锭"
+	quest.59580B0100000006.quest_subtitle: "还差一块下界合金碎片"
+	quest.59580B0100000006.quest_desc: [
+		"远古残骸在下界 Y 15 上下，烧一下就是碎片。"
+		"[\"\",\"日珀芯 4、下界合金碎片 1、灰傀蓄热腔或凝火芯 1 入镇星鼎，出四枚。能打\",{\"text\":\"大日归墟\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595805010000000E\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	task.59580B0200000007.title: "找到末地城"
+	image.59580B0300000007.title: "末地城"
+	quest.59580B0100000007.title: "末地城"
+	quest.59580B0100000007.quest_subtitle: "潜影壳"
+	quest.59580B0100000007.quest_desc: [
+		"在末地外岛往远处飞，看到紫色高塔就是。潜影贝的弹会跟着人，中了会往上飘，贴着墙打。"
+		"空相环一次用一个壳，一套太虚无相要做好几批，多打几个。船上还有一副鞘翅。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.59580B0300000008.title: "&e空相环"
+	quest.59580B0100000008.title: "空相环"
+	quest.59580B0100000008.quest_subtitle: "六样料各一份"
+	quest.59580B0100000008.quest_desc: [
+		"日珀芯、重曜骨、九曜光栅、星晶丝、冷淬液、潜影壳各 1，入镇星鼎，出四枚。"
+		"[\"\",\"这是工坊最长的一条线，六台机器都会用到。缺中间件可以去铁匠铺\",{\"text\":\"下委托\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000002\"}},\"。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580B0300000009.title: "&e无相凝虚锭"
+	quest.59580B0100000009.title: "无相凝虚锭"
+	quest.59580B0100000009.quest_subtitle: "工坊最后一炉"
+	quest.59580B0100000009.quest_desc: [
+		"空相环 4、完整啸棘 1 入镇星鼎，出四枚。啸棘去魔域紫晶沉沟打晶棘啸兽，十只里大约三四个。"
+		"[\"\",\"能打\",{\"text\":\"太虚无相\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"595805010000000F\"}},\"。四件加四张器谱要 28 枚，正好七炉，剑、枪、拳套另算。\"]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
+	]
+	image.59580B030000000A.title: "化神中期"
+	quest.59580B010000000A.title: "化神中期"
+	quest.59580B010000000A.quest_subtitle: "服炼神丹"
+	quest.59580B010000000A.quest_desc: [
+		"升中期、升后期各服一颗炼神丹。城里药铺卖下品，每七天补一批，哪种品质都行。"
+		"自己炼：星露草 2、云芝 4、凝露花 4、下品灵石 64，一炉两颗，要 300 点炼丹资质。丹方用一本书加这三味药和灵石各 1。"
+		"修为和稳定度都满后长按右键服下，站定 45 秒。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
+	]
+	image.59580B030000000B.title: "&e化神后期"
+	quest.59580B010000000B.title: "化神后期"
+	quest.59580B010000000B.quest_subtitle: "目前最高的境界"
+	quest.59580B010000000B.quest_desc: [
+		"中期圆满后再服一颗，站定 54 秒。境界到这里就到顶了，剩下两场架要打。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
+	]
+	image.59580B030000000C.title: "&e通天之阶"
+	quest.59580B010000000C.title: "通天之阶"
+	quest.59580B010000000C.quest_subtitle: "中州唯一的奇观"
+	quest.59580B010000000C.quest_desc: [
+		"舆图上打开「奇观」就能看到，山脚有官道接过去。"
+		"[\"\",\"石阶分九段，中间有九处平台，山上不刷怪，可以慢慢走。一百九十级走到顶，断阶对面就是晏登真的地方。\",{\"text\":\"山上有什么\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000011\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	task.59580B020000000D.title: "拿到《御空诀》"
+	image.59580B030000000D.title: "&7御空诀"
+	quest.59580B010000000D.title: "御空诀"
+	quest.59580B010000000D.quest_subtitle: "选做 · 化神身法"
+	quest.59580B010000000D.quest_desc: [
+		"在中州天衡殿的拍卖厅等它上架，要先学会《凌虚步》。带够灵石再去，看不到就过几天再来。"
+		"比凌虚步飞得久，也飞得快，锁定敌人还能一下追过去。"
+		"最后两位首领要会了这本才肯打。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/movement.md\",\"tooltip\":\"打开「闪身、护身与韧性」\"}"
+	]
+	image.59580B030000000E.title: "&e晏登真"
+	quest.59580B010000000E.title: "晏登真"
+	quest.59580B010000000E.quest_subtitle: "化神后期 · 通天峰"
+	quest.59580B010000000E.quest_desc: [
+		"学会《御空诀》后，在通天峰断阶尽头右击石阶邀战。这一场在天上打，落在悬空的石阶上能恢复余量。"
+		"[\"\",\"他把石阶打飞出来时，击破石阶能削他的防御。头顶出现「破绽」时，肉身防御只剩一半，绝技留到这会儿放。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000006\"}}]"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/movement.md\",\"tooltip\":\"打开「闪身、护身与韧性」\"}"
+	]
+	image.59580B030000000F.title: "&e烛九阴"
+	quest.59580B010000000F.title: "烛九阴"
+	quest.59580B010000000F.quest_subtitle: "化神后期 · 昼夜冰渊"
+	quest.59580B010000000F.quest_desc: [
+		"在北原镜冰洼地的昼夜冰渊，舆图勾上「首领」能找到。学会《御空诀》后，右击祭坛中央的铜盘唤醒它。"
+		"[\"\",\"先打灭它角上的八盏灯，它的攻击会一盏盏弱下去。《御空诀》练到大成，靠近龙背或冰峰点跳跃能借力。\",{\"text\":\"招式\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000007\"}}]"
+		"两位都打过，主线就走完了。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/movement.md\",\"tooltip\":\"打开「闪身、护身与韧性」\"}"
+	]
+	image.59580B030000008F.title: "&7登天"
+	image.59580B0300000090.title: "&7收官的几炉"
 }

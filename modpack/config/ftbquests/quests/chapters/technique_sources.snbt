@@ -3,7 +3,7 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: "circle"
 	filename: "technique_sources"
-	group: ""
+	group: "5958100000000002"
 	icon: {
 		id: "yuanxian:manual_core_xuan"
 	}

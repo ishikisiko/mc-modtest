@@ -1,0 +1,1299 @@
+{
+	autofocus_id: "5958080100000001"
+	default_hide_dependency_lines: false
+	default_quest_shape: "circle"
+	filename: "journey_foundation"
+	group: "5958100000000001"
+	icon: {
+		id: "yuanxian:rideable_flying_sword"
+	}
+	id: "5958080000000000"
+	images: [
+		{
+			click_action: "open_quest:5958080100000001"
+			height: 0.375d
+			id: "5958080300000001"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 0d
+			y: 0.875d
+		}
+		{
+			click_action: "open_quest:5958080100000002"
+			height: 0.375d
+			id: "5958080300000002"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.64d
+			y: -1.61d
+		}
+		{
+			click_action: "open_quest:5958080100000003"
+			height: 0.375d
+			id: "5958080300000003"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 7.28d
+			y: -1.61d
+		}
+		{
+			click_action: "open_quest:5958080100000004"
+			height: 0.375d
+			id: "5958080300000004"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.56d
+			y: -1.61d
+		}
+		{
+			click_action: "open_quest:5958080100000005"
+			height: 0.375d
+			id: "5958080300000005"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 3.64d
+			y: -3.91d
+		}
+		{
+			click_action: "open_quest:5958080100000006"
+			height: 0.375d
+			id: "5958080300000006"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 8.32d
+			y: -3.91d
+		}
+		{
+			click_action: "open_quest:5958080100000007"
+			height: 0.375d
+			id: "5958080300000007"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 19.76d
+			y: -3.035d
+		}
+		{
+			click_action: "open_quest:5958080100000008"
+			height: 0.375d
+			id: "5958080300000008"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 11.7d
+			y: 0.69d
+		}
+		{
+			click_action: "open_quest:5958080100000009"
+			height: 0.375d
+			id: "5958080300000009"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 19.76d
+			y: 0.69d
+		}
+		{
+			click_action: "open_quest:595808010000000A"
+			height: 0.375d
+			id: "595808030000000A"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 10.4d
+			y: 2.99d
+		}
+		{
+			click_action: "open_quest:595808010000000B"
+			height: 0.375d
+			id: "595808030000000B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 14.04d
+			y: 2.99d
+		}
+		{
+			click_action: "open_quest:595808010000000C"
+			height: 0.375d
+			id: "595808030000000C"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 17.68d
+			y: 2.99d
+		}
+		{
+			click_action: "open_quest:595808010000000D"
+			height: 0.375d
+			id: "595808030000000D"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 21.84d
+			y: 3.175d
+		}
+		{
+			click_action: "open_quest:595808010000000E"
+			height: 0.375d
+			id: "595808030000000E"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 3.64d
+			y: 5.29d
+		}
+		{
+			click_action: "open_quest:595808010000000F"
+			height: 0.375d
+			id: "595808030000000F"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 7.54d
+			y: 5.29d
+		}
+		{
+			click_action: "open_quest:5958080100000010"
+			height: 0.375d
+			id: "5958080300000010"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 7.54d
+			y: 7.59d
+		}
+		{
+			click_action: "open_quest:5958080100000011"
+			height: 0.375d
+			id: "5958080300000011"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 13d
+			y: 5.475d
+		}
+		{
+			click_action: "open_quest:5958080100000012"
+			height: 0.375d
+			id: "5958080300000012"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 12.22d
+			y: 7.59d
+		}
+		{
+			click_action: "open_quest:5958080100000013"
+			height: 0.375d
+			id: "5958080300000013"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 16.64d
+			y: 7.59d
+		}
+		{
+			click_action: "open_quest:5958080100000014"
+			height: 0.375d
+			id: "5958080300000014"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 17.16d
+			y: 5.29d
+		}
+		{
+			click_action: "open_quest:5958080100000015"
+			height: 0.375d
+			id: "5958080300000015"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 21.84d
+			y: 5.98d
+		}
+		{
+			click_action: "open_quest:5958080100000016"
+			height: 0.375d
+			id: "5958080300000016"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 0.95d
+			x: 27.04d
+			y: 1.06d
+		}
+		{
+			height: 0.36d
+			id: "5958080300000096"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2d
+			x: -0.52d
+			y: -3.22d
+		}
+		{
+			height: 0.36d
+			id: "5958080300000097"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 0.92d
+			x: -0.52d
+			y: 5.52d
+		}
+	]
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"5958010100000059"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:rideable_flying_sword"
+			}
+			id: "5958080100000001"
+			rewards: [
+				{
+					count: 6
+					id: "5958080400000001"
+					item: {
+						count: 1
+						id: "yuanxian:pill_huiling"
+					}
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			size: 1.5d
+			tasks: [
+				{
+					id: "5958080200000001"
+					item: {
+						count: 1
+						id: "yuanxian:rideable_flying_sword"
+					}
+					type: "item"
+				}
+			]
+			x: 0d
+			y: 0d
+		}
+		{
+			dep_control_pts: {
+				5958080100000001: [
+					2.2486d
+					0.4286d
+					2.2486d
+					-1.8714d
+				]
+			}
+			dependencies: [
+				"5958080100000001"
+				"5958010100000059"
+			]
+			dependency_requirement: "one_completed"
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:green_vein_jade"
+			}
+			id: "5958080100000002"
+			rewards: [
+				{
+					id: "5958080400000002"
+					item: {
+						count: 1
+						id: "minecraft:potion"
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:long_slow_falling"
+							}
+						}
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [
+				{
+					id: "5958080200000002"
+					biome: "yuanxian:root_cloud_gorge"
+					type: "biome"
+				}
+				{
+					id: "5958080200000102"
+					count: 4
+					item: {
+						count: 1
+						id: "yuanxian:green_vein_jade"
+					}
+					type: "item"
+				}
+			]
+			x: 3.64d
+			y: -2.3d
+		}
+		{
+			dependencies: [
+				"5958080100000002"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:springcup_shell"
+			}
+			id: "5958080100000003"
+			rewards: [
+				{
+					count: 2
+					id: "5958080400000003"
+					item: {
+						count: 1
+						id: "minecraft:gold_ingot"
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [
+				{
+					id: "5958080200000003"
+					biome: "yuanxian:cascade_steps"
+					type: "biome"
+				}
+				{
+					id: "5958080200000103"
+					count: 2
+					item: {
+						count: 1
+						id: "yuanxian:springcup_shell"
+					}
+					type: "item"
+				}
+				{
+					id: "5958080200000203"
+					item: {
+						count: 1
+						id: "yuanxian:spring_calcium_bead"
+					}
+					type: "item"
+				}
+			]
+			x: 7.28d
+			y: -2.3d
+		}
+		{
+			dependencies: [
+				"5958080100000003"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:cold_iron_ingot"
+			}
+			id: "5958080100000004"
+			rewards: [
+				{
+					id: "5958080400000004"
+					item: {
+						count: 1
+						id: "yuanxian:talisman_dongtian"
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [
+				{
+					id: "5958080200000004"
+					biome: "yuanxian:wind_frost_steppe"
+					type: "biome"
+				}
+				{
+					id: "5958080200000104"
+					count: 2
+					item: {
+						count: 1
+						id: "yuanxian:cold_iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 14.56d
+			y: -2.3d
+		}
+		{
+			dep_control_pts: {
+				5958080100000001: [
+					2.2486d
+					0.4286d
+					2.2486d
+					-4.1714d
+				]
+			}
+			dependencies: [
+				"5958080100000001"
+				"5958010100000059"
+			]
+			dependency_requirement: "one_completed"
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:thunder_tiger_spawn_egg"
+			}
+			id: "5958080100000005"
+			optional: true
+			rewards: [
+				{
+					count: 4
+					id: "5958080400000005"
+					item: {
+						count: 1
+						id: "yuanxian:talisman_lightning"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "5958080200000005"
+					structure: "yuanxian:thunder_tiger_lair"
+					type: "structure"
+				}
+				{
+					id: "5958080200000105"
+					entity: "yuanxian:thunder_tiger"
+					type: "kill"
+					value: 1
+				}
+			]
+			x: 3.64d
+			y: -4.6d
+		}
+		{
+			dependencies: [
+				"5958080100000005"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:ruin_compass"
+			}
+			id: "5958080100000006"
+			optional: true
+			rewards: [
+				{
+					id: "5958080400000006"
+					item: {
+						count: 1
+						id: "yuanxian:ruin_compass"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "5958080200000006"
+					count: 3
+					item: {
+						count: 1
+						id: "yuanxian:technique_fragment"
+					}
+					type: "item"
+				}
+			]
+			x: 8.32d
+			y: -4.6d
+		}
+		{
+			dep_control_pts: {
+				5958080100000004: [
+					17.8029d
+					-1.6571d
+					17.8029d
+					-3.2671d
+				]
+			}
+			dependencies: [
+				"5958080100000004"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:fushan_fist_notes"
+			}
+			id: "5958080100000007"
+			rewards: [
+				{
+					count: 2
+					id: "5958080400000007"
+					item: {
+						count: 1
+						id: "yuanxian:pill_ningshen"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{
+					id: "5958080200000007"
+					item: {
+						count: 1
+						id: "yuanxian:fushan_fist_notes"
+					}
+					type: "item"
+				}
+			]
+			x: 19.76d
+			y: -3.91d
+		}
+		{
+			dependencies: [
+				"5958080100000001"
+				"5958010100000059"
+			]
+			dependency_requirement: "one_completed"
+			disable_toast: true
+			icon: {
+				count: 1
+				id: "yuanxian:pill_stage_foundation"
+			}
+			id: "5958080100000008"
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958080200000008"
+					advancement: "yuanxian:journey/stage_pill_foundation"
+					criterion: ""
+					disable_toast: true
+					type: "advancement"
+				}
+				{
+					id: "5958080200000108"
+					advancement: "yuanxian:journey/foundation_middle"
+					criterion: ""
+					disable_toast: true
+					type: "advancement"
+				}
+			]
+			x: 11.7d
+			y: 0d
+		}
+		{
+			dependencies: [
+				"5958080100000008"
+			]
+			disable_toast: true
+			icon: {
+				count: 1
+				id: "yuanxian:ningyuan_fruit_high_2"
+			}
+			id: "5958080100000009"
+			shape: "circle"
+			tasks: [
+				{
+					id: "5958080200000009"
+					advancement: "yuanxian:journey/foundation_late"
+					criterion: ""
+					disable_toast: true
+					type: "advancement"
+				}
+			]
+			x: 19.76d
+			y: 0d
+		}
+		{
+			dep_control_pts: {
+				5958080100000003: [
+					9.2686d
+					-1.8714d
+					9.2686d
+					2.7286d
+				]
+			}
+			dependencies: [
+				"5958080100000003"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:zhuji_baiqing_lingyun_ingot"
+			}
+			id: "595808010000000A"
+			rewards: [
+				{
+					count: 4
+					id: "595808040000000A"
+					item: {
+						count: 1
+						id: "minecraft:lapis_lazuli"
+					}
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			tasks: [
+				{
+					id: "595808020000000A"
+					count: 3
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_baiqing_lingyun_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 10.4d
+			y: 2.3d
+		}
+		{
+			dependencies: [
+				"595808010000000A"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:etching_table"
+			}
+			id: "595808010000000B"
+			rewards: [
+				{
+					count: 4
+					id: "595808040000000B"
+					item: {
+						count: 1
+						id: "yuanxian:spiritual_ink"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					id: "595808020000000B"
+					item: {
+						count: 1
+						id: "yuanxian:etching_table"
+					}
+					type: "item"
+				}
+				{
+					id: "595808020000010B"
+					count: 4
+					item: {
+						count: 1
+						id: "yuanxian:jade_circuit"
+					}
+					type: "item"
+				}
+			]
+			x: 14.04d
+			y: 2.3d
+		}
+		{
+			dependencies: [
+				"595808010000000B"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:magnetic_spine"
+			}
+			id: "595808010000000C"
+			shape: "rsquare"
+			tasks: [
+				{
+					id: "595808020000000C"
+					count: 4
+					item: {
+						count: 1
+						id: "yuanxian:magnetic_spine"
+					}
+					type: "item"
+				}
+			]
+			x: 17.68d
+			y: 2.3d
+		}
+		{
+			dependencies: [
+				"595808010000000C"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:zhuji_wuyao_yeque_pickaxe"
+			}
+			id: "595808010000000D"
+			rewards: [
+				{
+					count: 4
+					id: "595808040000000D"
+					item: {
+						count: 1
+						id: "yuanxian:pill_yangyuan"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "595808020000000D"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_wuyao_yeque_pickaxe"
+					}
+					type: "item"
+				}
+			]
+			x: 21.84d
+			y: 2.3d
+		}
+		{
+			dep_control_pts: {
+				5958080100000001: [
+					2.2486d
+					0.4286d
+					2.2486d
+					5.0286d
+				]
+			}
+			dependencies: [
+				"5958080100000001"
+				"5958010100000059"
+			]
+			dependency_requirement: "one_completed"
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "minecraft:obsidian"
+			}
+			id: "595808010000000E"
+			rewards: [
+				{
+					count: 2
+					id: "595808040000000E"
+					item: {
+						count: 1
+						id: "minecraft:potion"
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:long_fire_resistance"
+							}
+						}
+					}
+					type: "item"
+				}
+			]
+			shape: "diamond"
+			tasks: [
+				{
+					id: "595808020000000E"
+					dimension: "minecraft:the_nether"
+					type: "dimension"
+				}
+				{
+					id: "595808020000010E"
+					count: 8
+					item: {
+						count: 1
+						id: "minecraft:quartz"
+					}
+					type: "item"
+				}
+				{
+					id: "595808020000020E"
+					count: 8
+					item: {
+						count: 1
+						id: "minecraft:blackstone"
+					}
+					type: "item"
+				}
+			]
+			x: 3.64d
+			y: 4.6d
+		}
+		{
+			dependencies: [
+				"595808010000000E"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:red_furnace_vine"
+			}
+			id: "595808010000000F"
+			shape: "diamond"
+			tasks: [
+				{
+					id: "595808020000000F"
+					biome: "minecraft:crimson_forest"
+					type: "biome"
+				}
+				{
+					id: "595808020000010F"
+					count: 4
+					item: {
+						count: 1
+						id: "yuanxian:red_furnace_vine"
+					}
+					type: "item"
+				}
+				{
+					id: "595808020000020F"
+					count: 2
+					item: {
+						count: 1
+						id: "minecraft:magma_block"
+					}
+					type: "item"
+				}
+			]
+			x: 7.54d
+			y: 4.6d
+		}
+		{
+			dep_control_pts: {
+				595808010000000E: [
+					6.0186d
+					5.0286d
+					6.0186d
+					7.3286d
+				]
+			}
+			dependencies: [
+				"595808010000000E"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "minecraft:blaze_rod"
+			}
+			id: "5958080100000010"
+			rewards: [
+				{
+					id: "5958080400000010"
+					item: {
+						count: 1
+						id: "yuanxian:pill_ningshen"
+					}
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "5958080200000010"
+					structure: "minecraft:fortress"
+					type: "structure"
+				}
+				{
+					id: "5958080200000110"
+					count: 2
+					item: {
+						count: 1
+						id: "minecraft:blaze_rod"
+					}
+					type: "item"
+				}
+				{
+					id: "5958080200000210"
+					item: {
+						count: 1
+						id: "minecraft:ghast_tear"
+					}
+					type: "item"
+				}
+			]
+			x: 7.54d
+			y: 6.9d
+		}
+		{
+			dep_control_pts: {
+				595808010000000A: [
+					12.3429d
+					2.9429d
+					12.3429d
+					5.2429d
+				]
+			}
+			dependencies: [
+				"595808010000000A"
+				"595808010000000F"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:forging_array_fire_box"
+			}
+			id: "5958080100000011"
+			rewards: [
+				{
+					count: 4
+					id: "5958080400000011"
+					item: {
+						count: 1
+						id: "yuanxian:xuantie_ingot"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "5958080200000011"
+					item: {
+						count: 1
+						id: "yuanxian:forging_array_controller"
+					}
+					type: "item"
+				}
+				{
+					id: "5958080200000111"
+					count: 4
+					item: {
+						count: 1
+						id: "yuanxian:forging_array_fire_seat"
+					}
+					type: "item"
+				}
+				{
+					id: "5958080200000211"
+					count: 4
+					item: {
+						count: 1
+						id: "yuanxian:forging_array_fire_box"
+					}
+					type: "item"
+				}
+			]
+			x: 13d
+			y: 4.6d
+		}
+		{
+			dependencies: [
+				"5958080100000010"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:ningyuan_fertilizer"
+			}
+			id: "5958080100000012"
+			rewards: [
+				{
+					count: 16
+					id: "5958080400000012"
+					item: {
+						count: 1
+						id: "minecraft:bone_meal"
+					}
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			tasks: [
+				{
+					id: "5958080200000012"
+					item: {
+						count: 1
+						id: "yuanxian:ningyuan_fertilizer"
+					}
+					type: "item"
+				}
+			]
+			x: 12.22d
+			y: 6.9d
+		}
+		{
+			dependencies: [
+				"5958080100000012"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:ningyuan_fruit_high_2"
+			}
+			id: "5958080100000013"
+			shape: "diamond"
+			tasks: [
+				{
+					id: "5958080200000013"
+					item: {
+						count: 1
+						id: "yuanxian:ningyuan_embryo_2"
+					}
+					type: "item"
+				}
+				{
+					id: "5958080200000113"
+					item: {
+						count: 1
+						id: "yuanxian:ningyuan_fruit_high_2"
+					}
+					type: "item"
+				}
+			]
+			x: 16.64d
+			y: 6.9d
+		}
+		{
+			dependencies: [
+				"5958080100000011"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:alchemy_array_retort"
+			}
+			id: "5958080100000014"
+			optional: true
+			rewards: [
+				{
+					count: 4
+					id: "5958080400000014"
+					item: {
+						count: 1
+						id: "yuanxian:pill_huiling"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					id: "5958080200000014"
+					item: {
+						count: 1
+						id: "yuanxian:alchemy_array_controller"
+					}
+					type: "item"
+				}
+				{
+					id: "5958080200000114"
+					count: 2
+					item: {
+						count: 1
+						id: "yuanxian:alchemy_array_retort"
+					}
+					type: "item"
+				}
+				{
+					id: "5958080200000214"
+					count: 2
+					item: {
+						count: 1
+						id: "yuanxian:alchemy_array_return_pipe"
+					}
+					type: "item"
+				}
+			]
+			x: 17.16d
+			y: 4.6d
+		}
+		{
+			dep_control_pts: {
+				5958080100000013: [
+					19.6686d
+					7.3286d
+					19.6686d
+					5.7186d
+				]
+			}
+			dependencies: [
+				"5958080100000013"
+				"5958010100000059"
+			]
+			dependency_requirement: "one_completed"
+			disable_toast: true
+			icon: {
+				count: 1
+				id: "yuanxian:pill_ningjin"
+			}
+			id: "5958080100000015"
+			shape: "rsquare"
+			tasks: [
+				{
+					id: "5958080200000015"
+					advancement: "yuanxian:journey/golden_core_pill"
+					criterion: ""
+					disable_toast: true
+					type: "advancement"
+				}
+			]
+			x: 21.84d
+			y: 5.29d
+		}
+		{
+			dep_control_pts: {
+				5958080100000015: [
+					25.2971d
+					6.1471d
+					25.2971d
+					0.8571d
+				]
+			}
+			dependencies: [
+				"5958080100000009"
+				"5958080100000015"
+			]
+			disable_toast: true
+			icon: {
+				count: 1
+				id: "yuanxian:pill_ningjin"
+			}
+			id: "5958080100000016"
+			rewards: [
+				{
+					count: 2
+					id: "5958080400000016"
+					item: {
+						count: 1
+						id: "minecraft:potion"
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:long_water_breathing"
+							}
+						}
+					}
+					type: "item"
+				}
+				{
+					count: 6
+					id: "5958080400000116"
+					item: {
+						count: 1
+						id: "yuanxian:pill_huiling"
+					}
+					type: "item"
+				}
+			]
+			shape: "circle"
+			size: 2d
+			tasks: [
+				{
+					id: "5958080200000016"
+					advancement: "yuanxian:journey/golden_core"
+					criterion: ""
+					disable_toast: true
+					type: "advancement"
+				}
+			]
+			x: 27.04d
+			y: 0d
+		}
+	]
+}

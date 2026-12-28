@@ -3,7 +3,7 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: "circle"
 	filename: "set_atlas"
-	group: ""
+	group: "5958100000000003"
 	icon: {
 		id: "yuanxian:jindan_jinwu_chestplate"
 	}

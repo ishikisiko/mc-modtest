@@ -3,7 +3,7 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: "rsquare"
 	filename: "misc_tips"
-	group: ""
+	group: "5958100000000004"
 	icon: {
 		id: "yuanxian:talisman_dongtian"
 	}

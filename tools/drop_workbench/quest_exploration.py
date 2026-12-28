@@ -1,4 +1,4 @@
-"""从首领配置、古迹规则与遗迹数据生成 FTB 任务书第六章「首领与探索图鉴」及本章中文条目。"""
+"""从首领配置、古迹规则与遗迹数据生成 FTB 任务书「首领与探索图鉴」及本章中文条目。"""
 from __future__ import annotations
 
 import argparse
@@ -838,7 +838,7 @@ def generate():
         default_hide_dependency_lines=False,
         default_quest_shape='rsquare',
         filename=CHAPTER.stem,
-        group='',
+        group='5958100000000003',
         icon=dict(id='yuanxian:ruin_compass'),
         id=CHAPTER_ID,
         images=images,

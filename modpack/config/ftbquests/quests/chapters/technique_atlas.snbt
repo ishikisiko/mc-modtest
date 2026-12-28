@@ -2,7 +2,7 @@
 	autofocus_id: "595804010000006E"
 	default_quest_shape: "circle"
 	filename: "technique_atlas"
-	group: ""
+	group: "5958100000000003"
 	icon: {
 		id: "yuanxian:scripture_shelf"
 	}

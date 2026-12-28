@@ -158,7 +158,7 @@ def generate():
     # 打开章节时聚焦左上区域第二排的中间，让入门功法和组名同时可见。
     # 章名和节点共用 FTB 的悬停入口。章名用经架，避免悬停章名时误播某一门功法。
     chapter = dict(autofocus_id=quests[COLUMNS + COLUMNS // 2]['id'], default_quest_shape='circle',
-                   filename=CHAPTER.stem, group='', icon={'id': 'yuanxian:scripture_shelf'}, id=CHAPTER_ID,
+                   filename=CHAPTER.stem, group='5958100000000003', icon={'id': 'yuanxian:scripture_shelf'}, id=CHAPTER_ID,
                    images=images, order_index=3, quest_links=[], quests=quests)
     return {CHAPTER: snbt(chapter) + '\n', LANG: merge_chinese(LANG.read_text(), text)}
 

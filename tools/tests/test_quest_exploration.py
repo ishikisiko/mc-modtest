@@ -131,8 +131,7 @@ class QuestExplorationTest(unittest.TestCase):
 
         pages = quests.Pages(quest_exploration.ROOT, None, NamesWithVanillaFallback(zh))
         book = pages.book()
-        self.assertEqual(len(book['chapters']), 7)
-        sixth = book['chapters'][5]
+        sixth = next(c for c in book['chapters'] if c['name'] == '首领与探索图鉴')
         self.assertEqual(sixth['name'], '首领与探索图鉴')
         self.assertEqual(len(sixth['quests']), len(quest_exploration.NODE_ORDER))
         for q in sixth['quests']:

@@ -125,14 +125,16 @@ class Pages:
     def book(self):
         folder = self.root / QUESTS
         texts = snbt((folder / 'lang/zh_cn.snbt').read_text())
+        groups = [group['id'] for group in snbt((folder / 'chapter_groups.snbt').read_text())['chapter_groups']]
         chapters = []
         for file in sorted((folder / 'chapters').glob('*.snbt')):
             data = snbt(file.read_text())
-            chapters.append((data.get('order_index', 0), file.name, data))
-        chapters = [chapter for _, _, chapter in sorted(chapters, key=lambda entry: entry[:2])]
+            chapters.append((groups.index(data['group']), data['order_index'], file.name, data))
+        chapters = [chapter for *_, chapter in sorted(chapters, key=lambda entry: entry[:3])]
         self.quests = {quest['id'] for chapter in chapters for quest in chapter['quests']}
         return dict(title=texts['file.0000000000000001.title'],
-                    chapters=[self.chapter(chapter, texts) for chapter in chapters])
+                    groups=[texts[f'chapter_group.{group}.title'] for group in groups],
+                    chapters=[self.chapter(chapter, texts) | dict(group=groups.index(chapter['group'])) for chapter in chapters])
 
     def chapter(self, chapter, texts):
         """图上写字用的是 FTB 的章节图片：点了能打开任务的是节点名，其余是说明。"""
@@ -150,9 +152,7 @@ class Pages:
                 labels[quest] = self.colored(text)
             else:
                 captions.append(dict(x=image['x'], y=image['y'], text=self.colored(text)))
-        # 第一章是一条主线，其余各章是树和图鉴。
-        tree = bool(labels) and chapter['order_index'] > 0
-        return dict(name=texts[key + '.title'], subtitle=texts[key + '.chapter_subtitle'][0], tree=tree,
+        return dict(name=texts[key + '.title'], subtitle=texts[key + '.chapter_subtitle'][0], tree=bool(labels),
                     captions=captions, quests=[self.quest(q, texts, labels) for q in chapter['quests']])
 
     def quest(self, quest, texts, labels):
@@ -163,10 +163,22 @@ class Pages:
             id=short(quest['id']), x=quest['x'], y=quest['y'], shape=quest.get('shape', 'circle'),
             size=quest.get('size', 1), opt=bool(quest.get('optional')),
             deps=[short(dep) for dep in quest.get('dependencies', [])], curves=curves,
+            any=quest.get('dependency_requirement') == 'one_completed',
             title=texts[key + '.title'], sub=texts[key + '.quest_subtitle'], label=labels.get(quest['id'], texts[key + '.title']),
             body=''.join(self.quest_line(line) for line in texts[key + '.quest_desc'] if line),
             icon=self.icon(quest['icon']['id'], label=False), big=self.icon(quest['icon']['id'], 56, False),
-            goals=[self.goal(task, texts, quest['icon']['id']) for task in quest['tasks']])
+            goals=[self.goal(task, texts, quest['icon']['id']) for task in quest['tasks']],
+            gifts=[self.gift(reward) for reward in quest.get('rewards', [])])
+
+    def gift(self, reward):
+        """任务奖励，只有物品一种。药水按药效写名字。"""
+        if reward['type'] != 'item':
+            raise ValueError('网页还不认识这种奖励：' + reward['type'])
+        item, count = reward['item'], int(reward.get('count', 1))
+        name = self.name(item['id'])
+        if potion := item.get('components', {}).get('minecraft:potion_contents'):
+            name = self.names['item.minecraft.potion.effect.' + potion['potion'].split(':')[1].removeprefix('long_')]
+        return self.icon(item['id'], 24, False) + html.escape(name) + (f' ×{count}' if count > 1 else '')
 
     def goal(self, task, texts, icon):
         """任务项。隐藏进度没有名字，用任务书里写的标题。"""
@@ -178,7 +190,7 @@ class Pages:
             count = int(task.get('count', 1))
             item_name = self.name(item_id)
             label = title or (f'{item_name} ×{count}' if count > 1 else item_name)
-            desc = '选做，拿到背包后自动点亮' if task.get('optional_task') else '做出或拿到背包后自动点亮'
+            desc = '可选，拿到背包后自动点亮' if task.get('optional_task') else '做出或拿到背包后自动点亮'
             return dict(icon=self.icon(item_id, label=False), title=label, desc=desc)
         if task['type'] == 'kill':
             ns, path = split(task['entity'])
@@ -208,7 +220,7 @@ class Pages:
             return dict(icon=self.icon(icon, label=False), title=title, desc='达成后自动点亮')
         display = data['display']
         return dict(icon=self.icon(display['icon']['id'], label=False), title=self.names[display['title']['translate']],
-                    desc=self.names[display['description']['translate']])
+                    desc=('可选，' if task.get('optional_task') else '') + self.names[display['description']['translate']])
 
     def quest_line(self, line):
         if line.startswith('{') and 'image_id' in line:
@@ -405,6 +417,7 @@ def draw_scene(job):
 def lettering(root, text, path):
     """章节名使用游戏里的毛笔字体。整套字体近 6 MB，网页只放写好的字。"""
     font = ImageFont.truetype(root / 'src/main/resources/assets/yuanxian/font/brush.ttf', 132)
+    text = text.replace(' · ', ' ')  # 毛笔字体里没有间隔号
     left, top, right, bottom = font.getbbox(text)
     image = Image.new('RGBA', (right-left+8, bottom-top+8))
     ImageDraw.Draw(image).text((4-left, 4-top), text, font=font, fill='#ece5d3')
@@ -443,8 +456,9 @@ def build(root, out, cache):
         data = json.dumps(dict(chapters=book['chapters'], nav=nav), ensure_ascii=False).replace('</', '<\\/')
         page = (root / 'web/drop-workbench/quests.html').read_text()
         for mark, text in {'DATA': data, 'ROWS': str(rows), 'BOOK': html.escape(book['title']),
-                           'CHAPTERS': ''.join(f'<h2><a href="#"><img src="chapter{i}.png" alt="{html.escape(c["name"])}"></a></h2>'
-                                               for i, c in enumerate(book['chapters'])),
+                           'CHAPTERS': ''.join(f'<div><span>{html.escape(name)}</span>' + ''.join(
+                               f'<h2><a href="#"><img src="chapter{i}.png" alt="{html.escape(c["name"])}"></a></h2>'
+                               for i, c in enumerate(book['chapters']) if c['group'] == g) + '</div>' for g, name in enumerate(book['groups'])),
                            'VERSION': html.escape(version)}.items():
             page = page.replace(f'/*{mark}*/', text)
         # 图片地址带内容摘要，更新后浏览器不会继续显示旧图。

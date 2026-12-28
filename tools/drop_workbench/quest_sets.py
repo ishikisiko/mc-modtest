@@ -306,7 +306,7 @@ def generate():
         default_hide_dependency_lines=False,
         default_quest_shape='circle',
         filename=CHAPTER.stem,
-        group='',
+        group='5958100000000003',
         icon=dict(id='yuanxian:jindan_jinwu_chestplate'),
         id=CHAPTER_ID,
         images=images,
