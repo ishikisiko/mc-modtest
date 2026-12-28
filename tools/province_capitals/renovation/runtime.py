@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from .volume import Volume
 from province_capitals.quarters import runtime as quarters
@@ -11,17 +12,20 @@ from .terrain import base,load_inputs,market_field,place_cliff,DESIGN,SOURCE,ROO
 from .lots import populate
 from . import access, approaches, streets, wards
 from .defences import draw
-from .checks import MARKET_CATALOG, fixture_checks
+from .checks import MARKET_CATALOG, fixture_checks, prepare_stands
 from .landmarks import LIGHTS, SCULPTURES, emit as emit_landmarks, stamp_armillary, verify_placed
 from .street_details import emit_index
 from province_capitals.game.compile import life_inputs,write
+from tools.runtime_resources.read import DirectoryResources
 
 STREET_APPEARANCE = 'tools/npcgen/street.py'
 
 
 def identity(region, cfg, *, geometry_only=False):
     files=[SOURCE,MARKET_CATALOG,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
+    from .houses import construction
     files.extend(quarters.sources())
+    files.extend(construction.sources(region))
     files.extend(ROOT / 'tools/residence_study' / (name+'.py') for name in
                  ('craft','parcels','plots','reserves','streets','ward',region))
     if region == 'ximo':
@@ -34,8 +38,7 @@ def identity(region, cfg, *, geometry_only=False):
     if 'rock_relief' in cfg:
         files.append(WORLD_RULES)
     if region == 'donghuang':
-        from province_capitals.regional.v2.common import CITY_INPUT
-        files.extend((Path(__file__).parent/'region_rules/donghuang.py', CITY_INPUT/'donghuang.json'))
+        files.append(Path(__file__).parent/'region_rules/donghuang.py')
     if cfg.get('masonry'):
         files.extend((ROOT/town_materials.SOURCE, ROOT/'tools/lord_manors/town_materials.py'))
     if cfg.get('streetscape'):
@@ -44,7 +47,8 @@ def identity(region, cfg, *, geometry_only=False):
         files.extend((market_field(region),gate_fittings.FONT))
     return {str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files}
 
-def export(out,region,destination=None,*,geometry_only=False):
+def export(out,region,destination=None,*,geometry_only=False,housing=None):
+    from .houses import construction
     dst=destination or out
     rel=Path('data/yuanxian/capitals/v4/capital_'+region+'/city.json');c=json.loads((out/rel).read_text())
     cfg=json.loads(SOURCE.read_text())[region]
@@ -75,8 +79,14 @@ def export(out,region,destination=None,*,geometry_only=False):
     if region=='beiyuan':beiyuan.dress(w,cfg,data,dst)
     verify_placed(w, region)
     approaches.connect(w)
-    wards.install(w, dst)
-    fixture_checks(w)
+    items = wards.install(w, dst)
+    prepare_stands(w)
+    # 旧清单的 size 仍是搬迁前的城界。图纸与导出的切片都使用本城最终尺寸。
+    c["size"] = [w.w, w.h, w.d]
+    if housing is None:
+        housing = DirectoryResources(os.environ.get("YUANXIAN_HOUSING_RESOURCES", ROOT / "build/generated/housing/resources"))
+    blocked_steps = construction.install(w, items, housing)
+    fixture_checks(w, blocked_steps)
     c['source']={'generator':str(Path(__file__).relative_to(ROOT)),'donor':c['source'],'inputs':inputs}
     c['renovation_inputs']=inputs;c['coverage']['life_places']=len(c['life']['places'])
     life_inputs(c,*cfg['size'],192)

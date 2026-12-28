@@ -86,7 +86,8 @@ def install(world, out):
     plot = plot_at(world, parcel, plan)
     banks = json.loads((out/DIRECTORY/f"{region}.json").read_bytes())["banks"]
     options = {"dates": json.loads(TREE.read_bytes())["forms"]} if region == "ximo" else {}
-    ward = WARDS[region](plan, wares(banks), **options)
+    items = wares(banks)
+    ward = WARDS[region](plan, items, **options)
     plot.finish(ward)
     ward.finish_soil()
     count = households(city, ward, plot)
@@ -109,3 +110,4 @@ def install(world, out):
     street[z:z+depth, x:x+width] = -1
     parcel.update(name="街坊留地", ward_bounds=parcel["bounds"], bounds=[x,z,x+width,z+depth])
     city["housing_landscape"]["ward"] = dict(households=count, uses=plan["uses"], reserve=ward.reserve_note)
+    return items

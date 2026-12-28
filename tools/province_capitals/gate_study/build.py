@@ -199,7 +199,7 @@ def main():
                 draw_study(world,*args,designs)
                 install(world,cells)
             with patch.object(defences,'DESIGN',tmp), patch.object(runtime,'draw',draw_candidate):
-                runtime.export(args.donors,region,tmp/'candidate')
+                runtime.export(args.donors,region,tmp/'candidate',housing=release)
             after=json.loads(candidate.read(path))
             definition=dict(city_id=after['city_id'],region_id=region,resource_version='v4')
             new_binding,_=inspect_city(tmp/'candidate',definition,frozen['life_places_limit'],accepted_versions={'v4'})

@@ -1,7 +1,6 @@
 """在整座州城的原址上修整分阁。保留现成的书柜、工位、铜星盘、勘图窗和相连的水廊。"""
 
 import json
-from copy import copy
 
 from tools.architecture_kit import Piece
 from tools.architecture_kit.catalogue import from_state
@@ -353,66 +352,3 @@ def design_branch(city, read, wares):
     skin(h, spec)
     arrange(h, spec)
     return h
-
-
-def hall_view(h, room):
-    """单楼机位从同一座完整围院中裁出；整城写入仍以围院为单位，只落一次。"""
-    x, z, w, d = room["box"]
-    a, b = x - 2, z - 3
-    base = room["floor_y"] - 1
-    sub = copy(h)
-    sub.key = "qianji_" + room["id"]
-    sub.name = room["name"]
-    sub.w, sub.d = w + 4, d + 5
-    sub.ctr = sub.w // 2, sub.d // 2
-    sub.levels = len(room["levels"])
-    sub.front = x + w // 2 - a, z - b
-    sub.entry = sub.front[0], 0, sub.front[1]
-    sub.plan = annex(
-        sub.key,
-        sub.name,
-        h.role,
-        h.world((a + sub.ctr[0], base, b + sub.ctr[1])),
-        (sub.w, sub.d),
-        h.plan["facing"],
-        stories=sub.levels,
-        roof=room["roof"],
-    )
-    sub.plan["volumes"] = [
-        {"bounds_cells": (u - a, v - b, r - a, s - b), "stories": n}
-        for n, ((u, v, r, s), _, _, _) in enumerate(levels(room), 1)
-    ]
-    sub.floors = [y - base for _, y, _, _ in levels(room)]
-    sub.uses = [
-        (use, USE[k][2]) for (_, _, _, use), k in zip(levels(room), ROOMS[h.region][room["id"]], strict=True)
-    ]
-    sub.details = ["，".join(f"{'一二三'[i]}层用于{use}" for i, (use, _) in enumerate(sub.uses)) + "。"]
-    # 高台的墙脚在相邻楼的屋檐下。单楼图只取自己的台基，整院图完整显示接缝。
-    neighbours = set()
-    for other in h.rooms:
-        if other is room:
-            continue
-        u, v, du, dv = other["box"]
-        neighbours.update(rect(u - 2, v - 2, u + du + 1, v + dv + 1))
-
-    def includes(i, j, k):
-        if (i, k) in neighbours or j < base - 1:
-            return False
-        if j == base - 1:
-            return x - 1 <= i <= x + w and z - 1 <= k <= z + d
-        return a <= i < a + sub.w and b <= k < b + sub.d
-
-    def crop(cells):
-        return {(i - a, j - base, k - b): v for (i, j, k), v in cells.items() if includes(i, j, k)}
-
-    sub.original = crop(h.original)
-    sub.blocks = crop(h.blocks)
-    for name in ("roof", "before_roof", "furnishings", "stands", "fixtures"):
-        local = {(i - a, j - base, k - b) for i, j, k in getattr(h, name) if includes(i, j, k)}
-        setattr(sub, name, local)
-    return sub
-
-
-def halls(h):
-    for room in h.rooms:
-        yield hall_view(h, room)

@@ -28,6 +28,7 @@ def flight(h, x, y, z, *, west=False):
             raise ValueError(("楼梯没有落在露台边沿", h.key, landing))
         del h.blocks[landing]
         h.roof.remove(landing)
+        h.stands.add(landing)
 
 
 def shade(h, x, y, z, radius, depth):
@@ -113,6 +114,7 @@ def sun_court(h):
             h.set((17, y, 16), "minecraft:ladder[facing=west,waterlogged=false]")
         del h.blocks[18, 5, 16]
         h.roof.remove((18, 5, 16))
+        h.stands.add((18, 5, 16))
         shade(h, 5, 5, 15, 2, 3)
         for x, z in rect(4, 14, 6, 16):
             h.set((x, 5, z), h.ware("卷毯"), decor=True)

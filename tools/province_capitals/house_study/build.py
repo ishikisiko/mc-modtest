@@ -12,12 +12,12 @@ from tools.residence_study.build import check_pack
 from tools.residence_study.city import CityFittings
 from tools.wilderness_landmarks.preview import Resources
 
+from ..renovation.houses.construction import design
+from ..renovation.houses.sites import REGIONS
 from . import TOOLS
-from .branches import halls
-from .review import Survey, design
+from .review import Survey
 from .sights import town_sites
-from .sites import REGIONS
-from .views import HouseModels, sheet
+from .views import HouseModels, halls, sheet
 
 HERE = Path(__file__).resolve().parent
 

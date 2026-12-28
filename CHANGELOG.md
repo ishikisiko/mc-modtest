@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.247.0
+
+- 七州城里原来用楼梯铺屋顶的民居、客栈、铺面和亭楼，改用当地街坊的坡瓦、屋脊和墙窗构件。西漠保留砂岩平顶和露台，在台上增设凉棚和茶座。
+- 住户院宅和七座千机阁也按原址改建。屋内按用途布置桌椅、书架、炉具和货柜，保留床位、门洞、楼梯和功能工位。
+
 ## 0.246.0
 
 - 加入洞天和归府符。每名玩家在共享虚空中各有一座浮岛。右键使用归府符，抵达后才消耗。空手右键石坪可以免费返回出发地。

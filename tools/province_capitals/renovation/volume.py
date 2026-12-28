@@ -68,6 +68,20 @@ class Volume:
         if state not in self.ids:self.ids[state]=len(self.states);self.states.append(state)
         return self.ids[state]
 
+    def block_name(self, x, y, z):
+        code = self.blocks[y, z, x]
+        if code:
+            return self.states[code].partition("[")[0]
+        if y <= self.ground[z, x] and (x % 16, y, z % 16) not in self.cuts.get((x // 16, z // 16), ()):
+            return "minecraft:stone"
+        return AIR
+
+    def has_floor(self, x, y, z):
+        return self.block_name(x, y - 1, z) not in (AIR, "minecraft:water", "minecraft:lava")
+
+    def is_clear(self, x, y, z):
+        return self.block_name(x, y, z) == AIR and self.block_name(x, y + 1, z) == AIR
+
     def set(self,x,y,z,state):
         if 0<=x<self.w and 0<=y<self.h and 0<=z<self.d:
             self.blocks[y,z,x]=self.code(state)

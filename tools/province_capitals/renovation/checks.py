@@ -29,15 +29,10 @@ def check_trade_cells(w, shops):
             raise ValueError(('柜台与摊主岗位不符', shop['name']))
 
 
-def fixture_checks(w):
-    c=w.city
-    def state(x,y,z):
-        i=w.blocks[y,z,x]
-        return w.states[i].split('[')[0] if i else 'minecraft:stone' if y<=w.ground[z,x] and (x%16,y,z%16) not in w.cuts.get((x//16,z//16),()) else 'minecraft:air'
-    def floor(x,y,z):
-        return state(x,y-1,z) not in ('minecraft:air','minecraft:water','minecraft:lava')
-    def clear(x,y,z):
-        return all(state(x,y+i,z)=='minecraft:air' for i in (0,1))
+def prepare_stands(w):
+    """先整平入口、确定生活点，保证摆放家具后不再清空房内方块或移动岗位。"""
+    c = w.city
+    state, floor, clear = w.block_name, w.has_floor, w.is_clear
     def landing(p):
         x,y,z=p
         w.ground[z,x]=min(w.ground[z,x],y-1)
@@ -60,6 +55,14 @@ def fixture_checks(w):
                 if not near:raise ValueError(('生活岗位无站位',row))
                 row['pos']=near[0]
                 if not block:row['block_pos']=near[0]
+
+
+def fixture_checks(w, blocked_steps):
+    c = w.city
+    state, floor, clear = w.block_name, w.has_floor, w.is_clear
+    for row in c['life']['places']:
+        if row.get('block') and state(*row['block_pos']) != row['block']:
+            raise ValueError(('功能方块丢失', row))
     shops = [s for s in c.get('market', []) if 'counter' in s]
     if hasattr(w, 'trade_cells'):
         check_trade_cells(w, shops)
@@ -150,7 +153,7 @@ def fixture_checks(w):
             if visited[z,x]:raise ValueError(('街市未被城墙围住',shop['name']))
             if 'counter' not in shop and shop['id'] != 'stable' and not clear(*shop['position']):
                 raise ValueError(('陈设摊前的通道被占用', shop['name']))
-        check_walkways(w)
+        check_walkways(w, blocked_steps)
     c['status']['renovation_checks']={'closed_perimeter':True,'functional_stands':len(c['life']['places']),'gates':len(c['city_gates']),'horses':len(w.horses)}
 
 
@@ -241,7 +244,7 @@ def check_flights(w):
                 raise ValueError(('梯段须在水平平台转向',row.get('id',row.get('building_id')),x,z))
 
 
-def walking_space(w):
+def walking_space(w, blocked_steps=()):
     """从落地后的方块、地下挖空和桥面计算落脚格与身体净空。"""
     names = [s.split('[')[0] for s in w.states]
     passable = np.array([name in ('minecraft:air','minecraft:short_grass','minecraft:fern','minecraft:light',
@@ -270,6 +273,9 @@ def walking_space(w):
         feet[y,z,x] = False
     # 起点和所有目标都使用脚底坐标；以实心地面、两格头部空间认定可站立。
     walk = floor[:-2] & feet[1:-1] & feet[2:]
+    for x, y, z in blocked_steps:
+        if 0 <= y < len(walk):
+            walk[y, z, x] = False
     return walk,feet
 
 
@@ -310,11 +316,11 @@ def street_heights(w, visited):
     return encode_streets(feet2)
 
 
-def check_walkways(w):
+def check_walkways(w, blocked_steps):
     """街道和接巷要求双向步行；屋内床铺、柜台等仍按原来的可达性检查。"""
     check_flights(w)
     city = w.city
-    walk,feet = walking_space(w)
+    walk,feet = walking_space(w, blocked_steps)
     visited = reachable(w,walk,feet,walking=True)
     for road in city['roads']+w.gate_approaches:
         check_road(w,road,feet,visited)
@@ -360,5 +366,6 @@ def all_targets(city):
     targets.extend((v['id'],v['position']) for v in city['entries']+city['waystones'])
     targets.extend((v['id'],v['steward']) for v in city['player_housing'])
     targets.extend((v['id'],v['outside']) for v in city['npc_housing'])
+    targets.extend((v['id'],v['position']) for v in city['qianji']['targets'])
     targets.extend((k,city['tianheng'][k]['reader']) for k in ('store','auction'))
     return targets

@@ -177,6 +177,8 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 0.208.0 起，[街区施工器](../../tools/province_capitals/quarters/runtime.py)在 V11 切片前重建七座外州城的街市及八州天衡殿。东荒一并重建问程亭、市厅与沿街民居。构件复用城主府的单格模型、碰撞、旋转和物品形制。天衡殿原有的交易设施和站位仍由原服务管理。中州只改殿院涉及的切片。
 
+0.247.0 起，七州的[房屋施工器](../../tools/province_capitals/renovation/houses/construction.py)沿用[确认的图纸](../design/seven-city-houses-20261228.md)，从本城街坊取用陈设，在入口和岗位落位后重做旧屋、院宅、亭楼与千机阁。西漠保留平顶和上人露台。正式施工与预览共用门窗、床位和方块实体的保护规则；整城步行检查覆盖千机阁各层，排除桌柜和坐凳作为踏步。中州沿用原来的施工流程。
+
 [细部施工器](../../tools/province_capitals/renovation/street_details.py)保留各地城门、住宅和桥栏等细部，按页号和区块内列号读取外露面与碰撞。东荒、灵岳、北原的独立街市稿提供铺位和人物落点；另四城在同名整城 JSON 的 `market_detail_layers` 里按左闭右开的行号区间指定要替换的 NPZ `details` 图层。重排原稿时同步区间，避免裁到隔壁住宅。街坊人物只在客户端附近显示，正式岗位仍绑定 WorldSim。
 
 [街市构件](../../src/main/java/com/example/yuanxian/market/QuarterBlock.java)在服务端用城内坐标、方块和形制确定所属店铺，柜身与柜面货品共用货单，见[物品配置](../../src/main/resources/data/yuanxian/market/catalog.json)的 `shops` 和 `street_offers`。在其他地点摆放同形制不会开店。[新增树位](../../blueprints/province_capitals/quarters/trees.json)由 `generateQuarterNativeTrees` 调用原版树种生成器采集，施工前保留原树占格。新树树冠碰到檐廊或根部占用通道时整株跳过。

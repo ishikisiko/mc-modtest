@@ -31,6 +31,7 @@ ROLES = {
     "qianji": "千机阁",
 }
 AIR = "minecraft:air"
+WAYSTATION_PLAN = ROOT / "blueprints/capital_waystones/sites.json"
 
 
 @cache
@@ -40,7 +41,7 @@ def city_rules(region):
 
 @cache
 def waystations():
-    plans = json.loads((ROOT / "blueprints/capital_waystones/sites.json").read_bytes())
+    plans = json.loads(WAYSTATION_PLAN.read_bytes())
     return {s["id"]: s for plan in plans["cities"] for s in plan["sites"] if s["kind"] == "pavilion"}
 
 

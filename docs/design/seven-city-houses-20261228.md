@@ -2,7 +2,7 @@
 
 [逐栋看新旧两版](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/)可以选州城、搜楼名或用途，切到「一层」「屋内」看家具。两层和三层的楼房可以分别剖开每一层，也能选该层的近景。点方块能查用料和城内坐标。打开[街区预览](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/town.html#donghuang/inn/after/near)后，切换「原样」「新稿」会同时更换这座城里全部改过的建筑。
 
-图纸取自 0.246.0 的七城结构切片。七州共改 216 处，其中 180 处是旧屋、亭楼和马厩，另有 29 处住户院宅和 7 座千机阁围院。清单把千机阁院内的 22 栋楼厅也单列出来，方便逐层看陈设，所以可以选择 238 项。中州、已经重修的街坊和露天阵台保持原样。
+0.247.0 已采用这套图纸。对照页的原样取自 0.246.0 的七城结构切片。七州共改 216 处，其中 180 处是旧屋、亭楼和马厩，另有 29 处住户院宅和 7 座千机阁围院。清单把千机阁院内的 22 栋楼厅也单列出来，方便逐层看陈设，所以可以选择 238 项。中州、已经重修的街坊和露天阵台保持原样。
 
 ## 七州的改造范围
 
@@ -38,7 +38,7 @@
 
 ## 逐栋布置和核对
 
-[民居](../../tools/province_capitals/house_study/briefs.py)按门牌或台地编号分配书案、裁衣桌和分药柜等家具。[院宅](../../tools/province_capitals/house_study/homesteads.py)在原有起居空间里补放陈设，例如东荒松廊小院放驿站账册，北原同型小院在炉旁放冬毯。北原西市有三户都叫「巷宅1」，在清单里分别标为[茶座](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/herb_n_01/inside/after)、[饴糖](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/wall_upper_01/inside/after)和[裁衣](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/west_ms_01/inside/after)。
+[民居](../../tools/province_capitals/renovation/houses/briefs.py)按门牌或台地编号分配书案、裁衣桌和分药柜等家具。[院宅](../../tools/province_capitals/renovation/houses/homesteads.py)在原有起居空间里补放陈设，例如东荒松廊小院放驿站账册，北原同型小院在炉旁放冬毯。北原西市有三户都叫「巷宅1」，在清单里分别标为[茶座](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/herb_n_01/inside/after)、[饴糖](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/wall_upper_01/inside/after)和[裁衣](https://assets.ishiki333hhh.win/previews/seven-city-houses-20261228/#beiyuan/west_ms_01/inside/after)。
 
 同一房型也按各自的门洞、床铺、楼梯和岗位留路。摆一组桌椅前会检查余下的室内空地能否继续连通。家具只作陈设，原有的岗位、柜台和交易内容不变。
 
@@ -46,7 +46,7 @@
 
 单栋图与街区图中的 308,195 个改动位置逐格吻合。新增和重排的陈设共占 6,792 格。传送亭在石碑周围预留 5×5 格落脚区。从陆门可到达 4,508 个不同的目标位置，包括建筑入口、岗位、摊位、接巷和千机阁各层。检查时不把新增桌柜和坐凳当作踏步。
 
-这些画面是用原版与源仙方块模型生成的离线预览。调整目前只保存在设计工具中，正式州城生成器尚未改动。
+[正式施工器](../../tools/province_capitals/renovation/runtime.py)先确定街坊、入口和岗位，再按[共用图纸](../../tools/province_capitals/renovation/houses/construction.py)布置房屋和家具。整城检查同时核对通路、门槽、石碑和工位，随后导出 V11 切片。对照页保留当时的离线模型和原始机位。
 
 ## 复现预览
 
