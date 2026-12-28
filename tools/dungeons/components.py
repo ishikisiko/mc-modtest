@@ -314,7 +314,7 @@ def export(out: Output, bank, roles, settings, write_language):
             )
             for parts in pieces
         ]
-        bind_materials(group, surfaces, 'dungeon')
+        bind_materials(group, surfaces, 'dungeon', [role for role, _, kind, _ in palette if finish(role, kind) in ('wood', 'planks')])
         banks.append(group)
     out.json(
         DATA / "dungeon/components/catalog.json",

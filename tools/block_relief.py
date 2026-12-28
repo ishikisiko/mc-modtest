@@ -105,30 +105,41 @@ def _ground(rng, kind):
     return d
 
 
+def _streaks(rng, d, columns, low, high, value, *, add=True):
+    """沿木纹画长短不一的细线。首尾绕回，上下两格接得上。"""
+    for x in columns:
+        rows = (rng.integers(16) + np.arange(rng.integers(low, high))) % 16
+        d[rows, x] = d[rows, x] + value if add else value
+
+
 def _timber(rng, kind):
+    """刨光的素面木料：宽窄色带打底，再加细长纹。截成窄条也不会出现成块的深浅。"""
     if kind == 'end':
         y, x = np.indices((16, 16))
         rings = np.maximum(abs(x - 7), abs(y - 8))
         return _grain(rng) * 3 + np.where(rings % 3 == 1, -14, 5)
     d = np.zeros((16, 16))
-    for x in range(0, 16, 4):
-        grain = rng.permutation([6, -3, 2, -5])
-        d[:, x:x + 4] = grain + rng.integers(-1, 2) * 4
-        for _ in range(3):
-            length = rng.integers(3, 7)
-            y = rng.integers(0, 17 - length)
-            u = x + rng.integers(1, 3)
-            d[y:y + length, u] -= 8
-        if kind == 'planks':
-            d[:, x] += 10
-            d[:, x + 3] = -26
     if kind == 'planks':
-        x, y = rng.integers(4) * 4, rng.integers(4, 12)
-        d[y, x:x + 3] = -21
-        d[y + 1, x:x + 3] += 9
-    else:
-        d[:, 0] += 10
-        d[:, -1] -= 14
+        # 两块宽板错开接头，板心只留淡纹。
+        for x, tone in ((0, -3), (8, 3)):
+            d[:, x:x + 8] = tone
+            for value in (5, -6):
+                _streaks(rng, d, x + 1 + rng.choice(6, 3, replace=False), 5, 10, value)
+            d[:, x], d[:, x + 7] = 13, -30
+            joint = (rng.integers(2, 7) + x) % 16
+            d[joint, x:x + 7] = -24
+            d[(joint + 1) % 16, x:x + 7] = 9
+        return d
+    x = tone = 0
+    while x < 16:
+        width = rng.integers(2, 5)
+        tone = rng.choice([v for v in (-4, 0, 4) if v != tone])
+        d[:, x:x + width] = tone
+        x += width
+    for value in (5, -6):
+        _streaks(rng, d, rng.choice(16, 6, replace=False), 7, 13, value)
+    first = rng.integers(16)
+    _streaks(rng, d, (first, (first + rng.integers(6, 11)) % 16), 7, 12, -12, add=False)
     return d
 
 

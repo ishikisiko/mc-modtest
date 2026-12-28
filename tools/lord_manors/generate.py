@@ -150,7 +150,7 @@ def model(profile, definitions, city):
     refs = {b[6]: 'yuanxian:block/lord_manors/' + definitions[b[6]]['id'] for b in profile}
     refs['particle'] = next(iter(refs.values()))
     layers = defaultdict(list)
-    for box, role, visible in exposed(profile, definitions):
+    for box, role, visible, _ in exposed(profile, definitions):
         faces = {}
         for side, (uv, cull) in visible.items():
             faces[side] = {'texture': '#' + role, 'uv': uv}
@@ -292,7 +292,8 @@ def construct_city(city,cfg,writer,names,display_rules,display):
             'translucent':{definitions[role]['id']:[b[:6] for b in profile if b[6]==role]
                            for role in sorted({b[6] for b in profile if not definitions[b[6]]['opaque']})}}
             for profile in bank['profiles']]
-        bind_materials(bank, definitions, 'lord_manors')
+        bind_materials(bank, definitions, 'lord_manors',
+                       [role for role, m in definitions.items() if finish(m) in ('wood', 'planks')])
     writer.json(DATA/f'lord_manors/{city}.json',manifest)
     print(json.dumps({k:manifest[k] for k in ('city','blocks','profiles','materials','banks','size')},ensure_ascii=False),flush=True)
     return materials,banks,manifest

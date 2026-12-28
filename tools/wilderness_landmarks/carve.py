@@ -130,7 +130,7 @@ def export(out, solids, language, names, write_language):
             occlusion=[b[:6] for b in p if b[6] not in GLASS] if any(b[6] in GLASS for b in p) else [],
             translucent={"wayside_" + role: [b[:6] for b in p if b[6] == role] for role in {b[6] for b in p} & GLASS},
             sound=footstep(p, materials), light_level=max(LIGHT.get(b[6], 0) for b in p)) for p in profiles]))
-        bind_materials(rows[-1], materials, "wayside")
+        bind_materials(rows[-1], materials, "wayside", [role for role, (_, style) in PALETTE.items() if style == "plank"])
         for role in rows[-1]["palette"].keys() & TUBES.keys():
             spec = rows[-1]["palette"][role]
             spec["sides"] = {face: spec["texture"]+"_side" for face in ("north", "west", "east", "south")}

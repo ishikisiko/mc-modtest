@@ -108,8 +108,16 @@ final class ComponentBaker {
             if ((base.mask() & (1 << i)) == 0) continue;
             var side = SIDES[i];
             var uv = finish.uv();
-            var region = uv == null ? new BlockFaceUV(defaultUv(b, side), 0)
-                    : new BlockFaceUV(new float[]{uv.u(), uv.v(), uv.u1(), uv.v1()}, uv.rotation());
+            BlockFaceUV region;
+            if (uv != null) {
+                region = new BlockFaceUV(new float[]{uv.u(), uv.v(), uv.u1(), uv.v1()}, uv.rotation());
+            } else {
+                var area = defaultUv(b, side);
+                // 与 tools/lord_manors/surfaces.py 的 turned_uv 一致。
+                region = finish.lengthwise()
+                        ? new BlockFaceUV(new float[]{area[1], 16-area[2], area[3], 16-area[0]}, 90)
+                        : new BlockFaceUV(area, 0);
+            }
             Direction cull = finish.layer() == Layer.SOLID && onBoundary(b, side) ? side : null;
             faces.put(side, new BlockElementFace(cull, -1, "#surface", region));
         }

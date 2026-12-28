@@ -8,7 +8,7 @@ import hashlib
 import json
 
 from tools.architecture_kit.catalogue import FACINGS
-from tools.lord_manors.surfaces import FACES, default_uv
+from tools.lord_manors.surfaces import FACES, default_uv, turned_uv
 from tools.wilderness_landmarks.preview import Baker, CLIENT, DIRECTIONS, ORDER, atlas, pack
 
 GROUND = {"gravel", "dirt", "grass_block_top", "grass_block_side", "dirt_path_top", "farmland"}
@@ -77,9 +77,11 @@ class Models(Baker):
             faces = {}
             for i, (side, axis, high, *_) in enumerate(FACES):
                 if mask & (1 << i):
-                    face = {"texture": book["textures"][tile],
-                            "uv": extra[:4] if extra else default_uv(bounds, side),
-                            "rotation": extra[4] if extra else 0}
+                    *uv, rotation = extra or [0]
+                    if not uv:
+                        uv = default_uv(bounds, side)
+                        uv = turned_uv(uv) if rotation else uv
+                    face = {"texture": book["textures"][tile], "uv": uv, "rotation": rotation}
                     if not clear and bounds[axis + 3*int(high)] == 16*int(high):
                         face["cullface"] = side
                     faces[side] = face

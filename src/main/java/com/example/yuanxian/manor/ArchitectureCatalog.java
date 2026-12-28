@@ -90,7 +90,8 @@ public final class ArchitectureCatalog {
     }
 
     public enum Layer { SOLID, CUTOUT, TRANSLUCENT }
-    public record Finish(ResourceLocation texture, Layer layer, int light, UV uv) {
+    /** uv 为空时按方块坐标取样；lengthwise 表示木纹转 90°，顺着构件长边。 */
+    public record Finish(ResourceLocation texture, Layer layer, int light, UV uv, boolean lengthwise) {
         public Finish {
             if (light < 0 || light > 15) throw new IllegalArgumentException("构件表面亮度无效");
         }
@@ -176,11 +177,12 @@ public final class ArchitectureCatalog {
     }
 
     private Finish finish(JsonArray row) {
-        if (row.size() != 3 && row.size() != 8) throw new IllegalArgumentException("构件材质字段错误");
+        boolean lengthwise = row.size() == 4 && number(row, 3) == 90;
+        if (row.size() != 3 && row.size() != 8 && !lengthwise) throw new IllegalArgumentException("构件材质字段错误");
         var layer = Layer.valueOf(row.get(1).getAsString().toUpperCase(java.util.Locale.ROOT));
-        UV uv = row.size() == 3 ? null : new UV(row.get(3).getAsFloat(), row.get(4).getAsFloat(),
+        UV uv = row.size() != 8 ? null : new UV(row.get(3).getAsFloat(), row.get(4).getAsFloat(),
                 row.get(5).getAsFloat(), row.get(6).getAsFloat(), number(row, 7));
-        return new Finish(textures.get(number(row, 0)), layer, number(row, 2), uv);
+        return new Finish(textures.get(number(row, 0)), layer, number(row, 2), uv, lengthwise);
     }
 
     private static int index(JsonElement value) { return value.getAsBigDecimal().intValueExact(); }

@@ -54,6 +54,8 @@ class CourtAssets:
                 sides = dict(up=spec['end'], down=spec['end']) if 'end' in spec else {}
                 bank['palette'][key] = dict(texture=spec['side'], sides=sides,
                                             layer=layer(dict(spec, role=key)), light=spec.get('face_light', 0))
+                if spec['side'].endswith(('_dark_timber', '_lattice_wood', '_lacquer')):
+                    bank['palette'][key]['grain'] = True
         slot = len(bank['profiles'])
         state = state_name(bank['id'], slot)
         bank['profiles'].append(physics(boxes, self.materials))

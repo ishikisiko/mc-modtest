@@ -7,7 +7,7 @@ from tools.architecture_kit.tile_finish import color, ramp, setup, tile
 
 # 瓦、栗木、浅杉、粉壁、条砖、地石、漆、枋心、罩金
 PALETTES = {
-    "donghuang": ("46515b", "623821", "a26a3c", "e6d5b1", "978777", "a4937f", "8f3023", "2f5751", "bc8541"),
+    "donghuang": ("46515b", "67442a", "a26a3c", "e6d5b1", "978777", "a4937f", "8f3023", "2f5751", "bc8541"),
     "lingyue": ("444f65", "504033", "907450", "e5e0cb", "949b9b", "9daba8", "2e5a5b", "396a61", "b39a5f"),
     "beiyuan": ("384856", "573624", "a26c40", "dcd2bd", "797d7e", "989c9e", "893022", "434754", "af7640"),
     "donghai": ("364e5b", "513928", "aa794b", "ebe2c9", "93a29c", "aab3a8", "345466", "326069", "c68c48"),

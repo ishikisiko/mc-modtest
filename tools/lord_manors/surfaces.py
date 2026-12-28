@@ -87,8 +87,20 @@ def default_uv(box, face):
     return [x, z, right, back]
 
 
+def lengthwise(box, face):
+    """横放木件的长边落在贴图横向时，木纹要转 90° 才顺着木料走。"""
+    size = [box[i+3]-box[i] for i in range(3)]
+    _, _, _, u, _, v, _ = face
+    return size[u] > size[v] and size[u] == max(size)
+
+
+def turned_uv(uv):
+    """default_uv 转 90° 后仍按方块坐标取样，相邻两格的木纹接得上。"""
+    return [uv[1], 16-uv[2], uv[3], 16-uv[0]]
+
+
 def exposed(profile, definitions):
-    """每个体块先发完整面，随后发裁过的余面；题匾和跨格浮雕沿用整幅纹理的坐标。"""
+    """每个体块先发完整面，随后发裁过的余面；题匾和跨格浮雕沿用整幅纹理的坐标。末项是裁面前的体块。"""
     for index, box in enumerate(profile):
         role = box[6]
         faces, patches = {}, []
@@ -109,9 +121,9 @@ def exposed(profile, definitions):
             for rect in rectangles:
                 part = list(box[:6])
                 part[u], part[v], part[u+3], part[v+3] = rect
-                patches.append((part, role, {face: (cropped_uv(box, surface, rect, uv), cull)}))
+                patches.append((part, role, {face: (cropped_uv(box, surface, rect, uv), cull)}, box[:6]))
         if faces:
-            yield box[:6], role, faces
+            yield box[:6], role, faces, box[:6]
         yield from patches
 
 
@@ -121,10 +133,12 @@ def layer(material):
     return 'cutout' if material['role'] in ('leaf', 'leaf_light', 'pine') else 'translucent'
 
 
-def bind_materials(bank, definitions, folder):
-    """只记录这组实际引用的表面。未注册为整块的题匾、舆图和装饰也会入表。"""
+def bind_materials(bank, definitions, folder, wooden=()):
+    """只记录这组实际引用的表面。未注册为整块的题匾、舆图和装饰也会入表。wooden 的木纹顺着构件长边。"""
     roles = {box[6] for profile in bank['profiles'] for box in profile['boxes']}
     bank['palette'] = {
         role: dict(texture=f"yuanxian:block/{folder}/{definitions[role]['id']}", layer=layer(definitions[role]))
         for role in sorted(roles) if role in definitions
     }
+    for role in bank['palette'].keys() & set(wooden):
+        bank['palette'][role]['grain'] = True

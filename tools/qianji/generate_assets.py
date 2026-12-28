@@ -116,7 +116,7 @@ def export(check=False):
         names['block.yuanxian.'+bank['id']]=bank['name']
         bank['profiles']=[dict(boxes=list(p),collision=[b[:6] for b in p if defs[b[6]]['collides']],occlusion=[b[:6] for b in p if defs[b[6]]['opaque']],
             translucent={defs[role]['id']:[b[:6] for b in p if b[6]==role] for role in sorted({b[6] for b in p if b[6]!=bookcases.ROLE and not defs[b[6]]['opaque']})},light_level=max(defs[b[6]]['light_level'] for b in p)) for p in rows]
-        bind_materials(bank, defs, 'qianji')
+        bind_materials(bank, defs, 'qianji', [role for role, (_, kind) in cfg['palette'].items() if finish(role, kind) in ('wood', 'planks')])
         banks.append(bank)
     access=d['access']
     targets=[dict(id=r['id']+'_'+str(i+1),position=l['target']) for r in access['rooms'] for i,l in enumerate(r['levels'])]+access.get('extra_targets',[])

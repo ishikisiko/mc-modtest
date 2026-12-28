@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from tools.lord_manors.surfaces import FACES, default_uv, exposed
+from tools.lord_manors.surfaces import FACES, default_uv, exposed, lengthwise
 
 
 SOURCES = {
@@ -22,6 +22,7 @@ SOURCES = {
 BOOKS = 'qianji/components/bookcases.json'
 OUTPUT = 'data/yuanxian/architecture/catalog.json'
 SIDES = {face[0]: 1 << i for i, face in enumerate(FACES)}
+PLANES = {face[0]: face for face in FACES}
 # 与运行期 ArchitectureCatalog.Volume 的单格上限一致。在合并目录时保留来源。
 MAX_VOLUME_BOXES = 128
 
@@ -88,15 +89,19 @@ class Catalog:
 
     def model(self, boxes, palette, lettering, particle):
         # 整面默认沿用方块坐标。只有跨格图案、裁过的底面和旋转的柜顶需要单独记 UV。
+        # 顺长边的木纹只多记一个 90，坐标由读取方换算。
         parts = []
-        for bounds, role, faces in exposed(boxes, palette):
+        for bounds, role, faces, timber in exposed(boxes, palette):
             spec = palette[role]
             masks = defaultdict(int)
             for side, (uv, _) in faces.items():
                 texture, uv, rotation = finish(spec, side, uv, lettering)
                 if particle is None:
                     particle = texture
-                custom = (*uv, rotation) if rotation or uv != default_uv(bounds, side) else ()
+                if rotation or uv != default_uv(bounds, side):
+                    custom = (*uv, rotation)
+                else:
+                    custom = (90,) if spec.get('grain') and lengthwise(timber, PLANES[side]) else ()
                 key = (self.texture(texture), spec['layer'], spec.get('light', 0), *custom)
                 skin = self.finishes.setdefault(key, len(self.finishes))
                 masks[skin] |= SIDES[side]
