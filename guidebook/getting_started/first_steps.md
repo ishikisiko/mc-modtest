@@ -8,7 +8,7 @@ navigation:
 
 # 开局与入门任务
 
-不知道先做什么，就看[从凡人到筑基](./route.md)。
+不知道先做什么，就看[从凡人到化神](./route.md)。
 
 首次进入世界时，手里会有一本《修行入门录》，右键翻开就是本指南。丢了也不要紧，按 <KeyBind id="key.yuanxian.open_cultivation_profile" /> 打开修仙面板，点左侧的「手册」同样能看。
 

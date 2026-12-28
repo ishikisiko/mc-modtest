@@ -25,6 +25,7 @@ REALMS = (
     ('yuanxian:spirit_transformation', '化神', '镇星鼎'),
 )
 RANK_LABELS = {1: 'Ⅰ', 2: 'Ⅱ', 3: 'Ⅲ'}
+WEAPONS = (('sword', '剑'), ('spear', '枪'), ('gauntlet', '拳套'))
 PICK_NAMES = {'iron': '铁', 'diamond': '钻石', 'netherite': '下界合金', 'poyue': '破岳'}
 FURNACE_NAMES = {'none': '普通鼎或玄枢鼎', 'condensed': '凝火鼎', 'stellar': '镇星鼎'}
 
@@ -161,7 +162,7 @@ def generate():
     text = {
         f'chapter.{CHAPTER_ID}.title': '套装图鉴',
         f'chapter.{CHAPTER_ID}.chapter_subtitle': [
-            '按境界从左到右、每境按材阶与定位从上到下排列。圆形为四件被动，六边形为四件主动技能。'
+            '按境界从左到右、每境按材阶与定位从上到下排列。圆形为四件被动，六边形为四件主动技能。集齐四件防具即完成，兵器选做。'
         ],
     }
 
@@ -191,6 +192,7 @@ def generate():
         x = (realm_index - 2) * COL_STEP
         add_image(x, -1.25, f'&e{realm_name} · {station_short}', 0.45)
 
+    armor_tasks = sum(len(entry['armor']) for entry in sets_by_id.values())
     task_seq = 0
     quest_ids = {}
     for index, tier in enumerate(tiers, 1):
@@ -219,6 +221,17 @@ def generate():
             tasks.append(dict(
                 id=f'{PREFIX}02{task_seq:08X}',
                 item=dict(count=1, id=part['id']),
+                type='item',
+            ))
+        # 兵器编号排在全部防具之后，防具任务项的编号不变，玩家已有的进度不会错位。
+        for offset, (kind, _) in enumerate(WEAPONS, 1):
+            weapon = f'yuanxian:{set_id}_{kind}'
+            if weapon not in innate or 'item.' + weapon.replace(':', '.') not in names:
+                raise ValueError(f'套装缺少对应兵器：{weapon}')
+            tasks.append(dict(
+                id=f'{PREFIX}02{armor_tasks + (index - 1) * len(WEAPONS) + offset:08X}',
+                item=dict(count=1, id=weapon),
+                optional_task=True,
                 type='item',
             ))
 
@@ -255,13 +268,13 @@ def generate():
         pick_name = PICK_NAMES[tier['pick']]
 
         weapon_traits = []
-        for kind, label in (('sword', '剑'), ('spear', '枪'), ('gauntlet', '拳套')):
+        for kind, label in WEAPONS:
             trait_names = '、'.join(row['name'] for row in innate[f'yuanxian:{set_id}_{kind}'])
             weapon_traits.append(f'{label}（{trait_names}）')
 
         recast_ingots = sorted({
             names['item.yuanxian.' + upgrades['weapons'][f'yuanxian:{set_id}_{k}'.split(':', 1)[1]]['ingot'].split(':', 1)[1]]
-            for k in ('sword', 'spear', 'gauntlet')
+            for k, _ in WEAPONS
             if 'ingot' in upgrades['weapons'].get(f'{set_id}_{k}', {})
         })
         recast_note = (

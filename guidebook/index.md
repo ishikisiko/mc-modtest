@@ -9,7 +9,7 @@ item_ids:
 
 # 修行入门录
 
-第一次玩，先看[从凡人到筑基](./getting_started/route.md)，照着九步做就能筑基。
+第一次玩，先看[从凡人到化神](./getting_started/route.md)，照着前九步做就能筑基，后面写到化神后期。
 
 卡住了可以直接找对应的页：
 

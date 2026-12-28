@@ -1,0 +1,44 @@
+{
+  "parent": "yuanxian:journey/nascent_late",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_huashen"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.spirit_transformation_pill.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.spirit_transformation_pill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "pill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "yuanxian:pill_huashen"
+          }
+        ]
+      }
+    },
+    "later": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:spirit_transformation",
+          "stage": "yuanxian:spirit_early"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pill",
+      "later"
+    ]
+  ]
+}

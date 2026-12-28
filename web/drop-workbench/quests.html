@@ -27,9 +27,9 @@ header nav a[aria-current]{color:var(--text);border-bottom-color:var(--gold)}
 .view.on{display:grid}
 #book{grid-template-columns:minmax(0,1fr) 500px}
 .map{position:relative;display:flex;flex-direction:column;min-width:0;padding:28px 32px 18px;overflow:auto}
-.map>div:first-child{display:flex;align-items:flex-end;gap:22px}
-.chapters{display:flex;align-items:flex-end;gap:30px}
-.chapters img{display:block;height:46px}
+.map>div:first-child{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px}
+.chapters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 26px;width:100%}
+.chapters img{display:block;height:36px}
 .chapters a{display:block;padding-bottom:6px;border-bottom:3px solid transparent;opacity:.5}
 .chapters a:hover{opacity:.8}
 .chapters a[aria-current]{opacity:1;border-bottom-color:var(--gold)}

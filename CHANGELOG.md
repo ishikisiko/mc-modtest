@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.248.1
+
+- 任务书主线从筑基接到化神后期，新增 18 个任务，筑基、金丹、元婴、化神的每个小境界都有一格，破境丹写明材料、资质和买处。节点下面直接写出名字。
+- 新增 15 条修行进度，对应筑基以后的小境界和破境丹。老角色登录时自动补上已经达到的部分。
+- 任务书「套装图鉴」每套加入同套的剑、枪、拳套。集齐四件防具即完成，三件兵器选做。
+- 指南的路线页写到化神后期，「打坐与冲关」补上金丹后期以后的修为、灵石和冲关数值，以及结婴三条路的做法。
+
 ## 0.248.0
 
 - 金丹、元婴、化神可依次研读《踏空步》《凌虚步》《御空诀》。熟练度影响踏步、飞行余量、速度和耗灵。空中可以疾飞、追击、俯冲和掠斩，韧性被打空时会坠落。

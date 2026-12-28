@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/stage_pill_spirit",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_stage_spirit"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.spirit_middle.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.spirit_middle.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:spirit_transformation",
+          "stage": "yuanxian:spirit_middle"
+        }
+      }
+    }
+  }
+}

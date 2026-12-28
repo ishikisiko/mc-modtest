@@ -27,6 +27,8 @@ class QuestSetsTest(unittest.TestCase):
         self.assertEqual(len(chapter['quests']), 15)
 
         quest_ids = {q['id'] for q in chapter['quests']}
+        task_ids = [task['id'] for quest in chapter['quests'] for task in quest['tasks']]
+        self.assertEqual(len(task_ids), len(set(task_ids)))
         self.assertIn(chapter['autofocus_id'], quest_ids)
 
         # 检查每个境界 3 套，列坐标按境界递增，行坐标按材阶 Ⅰ→Ⅱ→Ⅲ 递增。
@@ -39,8 +41,11 @@ class QuestSetsTest(unittest.TestCase):
             expected_shape = 'hexagon' if 'qi_cost' in entry['bonuses']['four'] else 'circle'
             self.assertEqual(quest['shape'], expected_shape)
 
-            task_items = [task['item']['id'] for task in quest['tasks']]
-            self.assertEqual(task_items, [part['id'] for part in entry['armor']])
+            # 四件防具决定完成与否，剑、枪、拳套只作选做。
+            required = [task['item']['id'] for task in quest['tasks'] if not task.get('optional_task')]
+            optional = [task['item']['id'] for task in quest['tasks'] if task.get('optional_task')]
+            self.assertEqual(required, [part['id'] for part in entry['armor']])
+            self.assertEqual(optional, [f'yuanxian:{tier["set"]}_{kind}' for kind in ('sword', 'spear', 'gauntlet')])
             self.assertTrue(all(task['type'] == 'item' for task in quest['tasks']))
 
             qid = quest['id']

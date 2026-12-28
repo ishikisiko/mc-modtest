@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/spirit_middle",
+  "display": {
+    "icon": {
+      "id": "yuanxian:high_grade_spirit_stone"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.spirit_late.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.spirit_late.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:spirit_transformation",
+          "stage": "yuanxian:spirit_late"
+        }
+      }
+    }
+  }
+}

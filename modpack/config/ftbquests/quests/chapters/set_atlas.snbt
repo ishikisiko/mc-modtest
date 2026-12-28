@@ -524,6 +524,33 @@
 					}
 					type: "item"
 				}
+				{
+					id: "595805020000003D"
+					item: {
+						count: 1
+						id: "yuanxian:qi_tingyu_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000003E"
+					item: {
+						count: 1
+						id: "yuanxian:qi_tingyu_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000003F"
+					item: {
+						count: 1
+						id: "yuanxian:qi_tingyu_gauntlet"
+					}
+					optional_task: true
+					type: "item"
+				}
 			]
 			x: -8.4d
 			y: 0d
@@ -567,6 +594,33 @@
 						count: 1
 						id: "yuanxian:qi_moqing_boots"
 					}
+					type: "item"
+				}
+				{
+					id: "5958050200000040"
+					item: {
+						count: 1
+						id: "yuanxian:qi_moqing_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000041"
+					item: {
+						count: 1
+						id: "yuanxian:qi_moqing_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000042"
+					item: {
+						count: 1
+						id: "yuanxian:qi_moqing_gauntlet"
+					}
+					optional_task: true
 					type: "item"
 				}
 			]
@@ -614,6 +668,33 @@
 					}
 					type: "item"
 				}
+				{
+					id: "5958050200000043"
+					item: {
+						count: 1
+						id: "yuanxian:qi_chixia_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000044"
+					item: {
+						count: 1
+						id: "yuanxian:qi_chixia_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000045"
+					item: {
+						count: 1
+						id: "yuanxian:qi_chixia_gauntlet"
+					}
+					optional_task: true
+					type: "item"
+				}
 			]
 			x: -8.4d
 			y: 5.6d
@@ -657,6 +738,33 @@
 						count: 1
 						id: "yuanxian:zhuji_baiqing_lingyun_boots"
 					}
+					type: "item"
+				}
+				{
+					id: "5958050200000046"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_baiqing_lingyun_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000047"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_baiqing_lingyun_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000048"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_baiqing_lingyun_gauntlet"
+					}
+					optional_task: true
 					type: "item"
 				}
 			]
@@ -704,6 +812,33 @@
 					}
 					type: "item"
 				}
+				{
+					id: "5958050200000049"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_yuheng_yizhuang_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000004A"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_yuheng_yizhuang_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000004B"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_yuheng_yizhuang_gauntlet"
+					}
+					optional_task: true
+					type: "item"
+				}
 			]
 			x: -4.2d
 			y: 2.8d
@@ -747,6 +882,33 @@
 						count: 1
 						id: "yuanxian:zhuji_wuyao_yeque_boots"
 					}
+					type: "item"
+				}
+				{
+					id: "595805020000004C"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_wuyao_yeque_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000004D"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_wuyao_yeque_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000004E"
+					item: {
+						count: 1
+						id: "yuanxian:zhuji_wuyao_yeque_gauntlet"
+					}
+					optional_task: true
 					type: "item"
 				}
 			]
@@ -794,6 +956,33 @@
 					}
 					type: "item"
 				}
+				{
+					id: "595805020000004F"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_jinwu_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000050"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_jinwu_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000051"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_jinwu_gauntlet"
+					}
+					optional_task: true
+					type: "item"
+				}
 			]
 			x: 0d
 			y: 0d
@@ -837,6 +1026,33 @@
 						count: 1
 						id: "yuanxian:jindan_taiyin_boots"
 					}
+					type: "item"
+				}
+				{
+					id: "5958050200000052"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_taiyin_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000053"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_taiyin_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000054"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_taiyin_gauntlet"
+					}
+					optional_task: true
 					type: "item"
 				}
 			]
@@ -884,6 +1100,33 @@
 					}
 					type: "item"
 				}
+				{
+					id: "5958050200000055"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_zixiao_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000056"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_zixiao_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000057"
+					item: {
+						count: 1
+						id: "yuanxian:jindan_zixiao_gauntlet"
+					}
+					optional_task: true
+					type: "item"
+				}
 			]
 			x: 0d
 			y: 5.6d
@@ -927,6 +1170,33 @@
 						count: 1
 						id: "yuanxian:yuanying_qingdi_boots"
 					}
+					type: "item"
+				}
+				{
+					id: "5958050200000058"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_qingdi_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000059"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_qingdi_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000005A"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_qingdi_gauntlet"
+					}
+					optional_task: true
 					type: "item"
 				}
 			]
@@ -974,6 +1244,33 @@
 					}
 					type: "item"
 				}
+				{
+					id: "595805020000005B"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_xinghe_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000005C"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_xinghe_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000005D"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_xinghe_gauntlet"
+					}
+					optional_task: true
+					type: "item"
+				}
 			]
 			x: 4.2d
 			y: 2.8d
@@ -1017,6 +1314,33 @@
 						count: 1
 						id: "yuanxian:yuanying_jiuse_boots"
 					}
+					type: "item"
+				}
+				{
+					id: "595805020000005E"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_jiuse_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "595805020000005F"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_jiuse_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000060"
+					item: {
+						count: 1
+						id: "yuanxian:yuanying_jiuse_gauntlet"
+					}
+					optional_task: true
 					type: "item"
 				}
 			]
@@ -1064,6 +1388,33 @@
 					}
 					type: "item"
 				}
+				{
+					id: "5958050200000061"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_xuanji_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000062"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_xuanji_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000063"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_xuanji_gauntlet"
+					}
+					optional_task: true
+					type: "item"
+				}
 			]
 			x: 8.4d
 			y: 0d
@@ -1109,6 +1460,33 @@
 					}
 					type: "item"
 				}
+				{
+					id: "5958050200000064"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_dari_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000065"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_dari_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000066"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_dari_gauntlet"
+					}
+					optional_task: true
+					type: "item"
+				}
 			]
 			x: 8.4d
 			y: 2.8d
@@ -1152,6 +1530,33 @@
 						count: 1
 						id: "yuanxian:huashen_taixu_boots"
 					}
+					type: "item"
+				}
+				{
+					id: "5958050200000067"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_taixu_sword"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000068"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_taixu_spear"
+					}
+					optional_task: true
+					type: "item"
+				}
+				{
+					id: "5958050200000069"
+					item: {
+						count: 1
+						id: "yuanxian:huashen_taixu_gauntlet"
+					}
+					optional_task: true
 					type: "item"
 				}
 			]

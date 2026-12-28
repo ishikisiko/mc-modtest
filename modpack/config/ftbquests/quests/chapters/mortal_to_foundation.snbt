@@ -8,6 +8,498 @@
 		id: "yuanxian:pill_zhuji"
 	}
 	id: "5958010000000000"
+	images: [
+		{
+			click_action: "open_quest:5958010100000001"
+			height: 0.375d
+			id: "5958010300000001"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 0.0d
+			y: 0.7857d
+		}
+		{
+			click_action: "open_quest:5958010100000002"
+			height: 0.375d
+			id: "5958010300000002"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 2.0d
+			y: 0.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000003"
+			height: 0.375d
+			id: "5958010300000003"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 4.0d
+			y: 0.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000004"
+			height: 0.375d
+			id: "5958010300000004"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6.0d
+			y: 0.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000005"
+			height: 0.375d
+			id: "5958010300000005"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 4.0d
+			y: 2.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000006"
+			height: 0.375d
+			id: "5958010300000006"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6.0d
+			y: 2.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000007"
+			height: 0.375d
+			id: "5958010300000007"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.0d
+			y: 2.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000008"
+			height: 0.375d
+			id: "5958010300000008"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 10.0d
+			y: 0.7857d
+		}
+		{
+			click_action: "open_quest:5958010100000009"
+			height: 0.375d
+			id: "5958010300000009"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.0d
+			y: 0.6786d
+		}
+		{
+			click_action: "open_quest:595801010000000A"
+			height: 0.375d
+			id: "595801030000000A"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.0d
+			y: 0.6786d
+		}
+		{
+			click_action: "open_quest:595801010000000B"
+			height: 0.375d
+			id: "595801030000000B"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 14.0d
+			y: 2.6786d
+		}
+		{
+			click_action: "open_quest:595801010000000C"
+			height: 0.375d
+			id: "595801030000000C"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 0.95d
+			x: 17.0d
+			y: 1.0d
+		}
+		{
+			click_action: "open_quest:595801010000000D"
+			height: 0.375d
+			id: "595801030000000D"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 2.0d
+			y: -2.6786d
+		}
+		{
+			click_action: "open_quest:595801010000000E"
+			height: 0.375d
+			id: "595801030000000E"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 4.0d
+			y: -2.6786d
+		}
+		{
+			click_action: "open_quest:595801010000000F"
+			height: 0.375d
+			id: "595801030000000F"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 8.0d
+			y: 4.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000010"
+			height: 0.375d
+			id: "5958010300000010"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6.0d
+			y: -2.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000011"
+			height: 0.375d
+			id: "5958010300000011"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 8.0d
+			y: -2.6786d
+		}
+		{
+			click_action: "open_quest:5958010100000012"
+			height: 0.375d
+			id: "5958010300000012"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 17.0d
+			y: 7.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000013"
+			height: 0.375d
+			id: "5958010300000013"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 15.0d
+			y: 7.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000014"
+			height: 0.375d
+			id: "5958010300000014"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.9d
+			y: 7.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000015"
+			height: 0.375d
+			id: "5958010300000015"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 10.9d
+			y: 7.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000016"
+			height: 0.375d
+			id: "5958010300000016"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 0.95d
+			x: 8.5d
+			y: 7.5d
+		}
+		{
+			click_action: "open_quest:5958010100000017"
+			height: 0.375d
+			id: "5958010300000017"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 6.1d
+			y: 7.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000018"
+			height: 0.375d
+			id: "5958010300000018"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 4.1d
+			y: 7.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000019"
+			height: 0.375d
+			id: "5958010300000019"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 2.0d
+			y: 7.1786d
+		}
+		{
+			click_action: "open_quest:595801010000001A"
+			height: 0.375d
+			id: "595801030000001A"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 0.0d
+			y: 7.1786d
+		}
+		{
+			click_action: "open_quest:595801010000001B"
+			height: 0.375d
+			id: "595801030000001B"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 0.95d
+			x: 0.0d
+			y: 11.5d
+		}
+		{
+			click_action: "open_quest:595801010000001C"
+			height: 0.375d
+			id: "595801030000001C"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 2.4d
+			y: 11.1786d
+		}
+		{
+			click_action: "open_quest:595801010000001D"
+			height: 0.375d
+			id: "595801030000001D"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 4.4d
+			y: 11.1786d
+		}
+		{
+			click_action: "open_quest:595801010000001E"
+			height: 0.375d
+			id: "595801030000001E"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 6.5d
+			y: 11.1786d
+		}
+		{
+			click_action: "open_quest:595801010000001F"
+			height: 0.375d
+			id: "595801030000001F"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 8.5d
+			y: 11.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000020"
+			height: 0.375d
+			id: "5958010300000020"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 0.95d
+			x: 10.7d
+			y: 11.5d
+		}
+		{
+			click_action: "open_quest:5958010100000021"
+			height: 0.375d
+			id: "5958010300000021"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.325d
+			x: 13.0d
+			y: 11.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000022"
+			height: 0.375d
+			id: "5958010300000022"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 14.9d
+			y: 11.1786d
+		}
+		{
+			click_action: "open_quest:5958010100000023"
+			height: 0.375d
+			id: "5958010300000023"
+			image: "#01000000"
+			rotation: 0.0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 17.0d
+			y: 11.2857d
+		}
+	]
 	order_index: 0
 	quest_links: [ ]
 	quests: [
@@ -348,6 +840,372 @@
 			}]
 			x: 8.0d
 			y: -2.0d
+		}
+		{
+			dep_control_pts: {
+				"595801010000000C": [
+					19.4286d
+					0.4286d
+					19.4286d
+					6.9286d
+				]
+			}
+			dependencies: [
+				"595801010000000C"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_foundation"
+			}
+			id: "5958010100000012"
+			tasks: [{
+				advancement: "yuanxian:journey/stage_pill_foundation"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000012"
+				type: "advancement"
+			}]
+			x: 17.0d
+			y: 6.5d
+		}
+		{
+			dependencies: [
+				"5958010100000012"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_foundation"
+			}
+			id: "5958010100000013"
+			tasks: [{
+				advancement: "yuanxian:journey/foundation_middle"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000013"
+				type: "advancement"
+			}]
+			x: 15.0d
+			y: 6.5d
+		}
+		{
+			dependencies: [
+				"5958010100000013"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:ningyuan_fruit_high_2"
+			}
+			id: "5958010100000014"
+			tasks: [{
+				advancement: "yuanxian:journey/foundation_late"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000014"
+				type: "advancement"
+			}]
+			x: 12.9d
+			y: 6.5d
+		}
+		{
+			dependencies: [
+				"5958010100000014"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_ningjin"
+			}
+			id: "5958010100000015"
+			tasks: [{
+				advancement: "yuanxian:journey/golden_core_pill"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000015"
+				type: "advancement"
+			}]
+			x: 10.9d
+			y: 6.5d
+		}
+		{
+			dependencies: [
+				"5958010100000015"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_ningjin"
+			}
+			id: "5958010100000016"
+			shape: "hexagon"
+			size: 1.75d
+			tasks: [{
+				advancement: "yuanxian:journey/golden_core"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000016"
+				type: "advancement"
+			}]
+			x: 8.5d
+			y: 6.5d
+		}
+		{
+			dependencies: [
+				"5958010100000016"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_golden"
+			}
+			id: "5958010100000017"
+			tasks: [{
+				advancement: "yuanxian:journey/stage_pill_golden"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000017"
+				type: "advancement"
+			}]
+			x: 6.1d
+			y: 6.5d
+		}
+		{
+			dependencies: [
+				"5958010100000017"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_golden"
+			}
+			id: "5958010100000018"
+			tasks: [{
+				advancement: "yuanxian:journey/golden_middle"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000018"
+				type: "advancement"
+			}]
+			x: 4.1d
+			y: 6.5d
+		}
+		{
+			dependencies: [
+				"5958010100000018"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:ningyuan_fruit_high_3"
+			}
+			id: "5958010100000019"
+			tasks: [{
+				advancement: "yuanxian:journey/golden_late"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000019"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: 6.5d
+		}
+		{
+			dependencies: [
+				"5958010100000019"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_ningying"
+			}
+			id: "595801010000001A"
+			tasks: [{
+				advancement: "yuanxian:journey/nascent_soul_pill"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000001A"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 6.5d
+		}
+		{
+			dep_control_pts: {
+				"595801010000001A": [
+					-1.25d
+					7.25d
+					-1.25d
+					11.25d
+				]
+			}
+			dependencies: [
+				"595801010000001A"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_ningying"
+			}
+			id: "595801010000001B"
+			shape: "hexagon"
+			size: 1.75d
+			tasks: [{
+				advancement: "yuanxian:journey/nascent_soul"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000001B"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 10.5d
+		}
+		{
+			dependencies: [
+				"595801010000001B"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_nascent"
+			}
+			id: "595801010000001C"
+			tasks: [{
+				advancement: "yuanxian:journey/stage_pill_nascent"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000001C"
+				type: "advancement"
+			}]
+			x: 2.4d
+			y: 10.5d
+		}
+		{
+			dependencies: [
+				"595801010000001C"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_nascent"
+			}
+			id: "595801010000001D"
+			tasks: [{
+				advancement: "yuanxian:journey/nascent_middle"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000001D"
+				type: "advancement"
+			}]
+			x: 4.4d
+			y: 10.5d
+		}
+		{
+			dependencies: [
+				"595801010000001D"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:five_color_golden_lotus"
+			}
+			id: "595801010000001E"
+			tasks: [{
+				advancement: "yuanxian:journey/nascent_late"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000001E"
+				type: "advancement"
+			}]
+			x: 6.5d
+			y: 10.5d
+		}
+		{
+			dependencies: [
+				"595801010000001E"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_huashen"
+			}
+			id: "595801010000001F"
+			tasks: [{
+				advancement: "yuanxian:journey/spirit_transformation_pill"
+				criterion: ""
+				disable_toast: true
+				id: "595801020000001F"
+				type: "advancement"
+			}]
+			x: 8.5d
+			y: 10.5d
+		}
+		{
+			dependencies: [
+				"595801010000001F"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_huashen"
+			}
+			id: "5958010100000020"
+			shape: "hexagon"
+			size: 1.75d
+			tasks: [{
+				advancement: "yuanxian:journey/spirit_transformation"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000020"
+				type: "advancement"
+			}]
+			x: 10.7d
+			y: 10.5d
+		}
+		{
+			dependencies: [
+				"5958010100000020"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_spirit"
+			}
+			id: "5958010100000021"
+			tasks: [{
+				advancement: "yuanxian:journey/stage_pill_spirit"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000021"
+				type: "advancement"
+			}]
+			x: 13.0d
+			y: 10.5d
+		}
+		{
+			dependencies: [
+				"5958010100000021"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:pill_stage_spirit"
+			}
+			id: "5958010100000022"
+			tasks: [{
+				advancement: "yuanxian:journey/spirit_middle"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000022"
+				type: "advancement"
+			}]
+			x: 14.9d
+			y: 10.5d
+		}
+		{
+			dependencies: [
+				"5958010100000022"
+			]
+			disable_toast: true
+			icon: {
+				id: "yuanxian:high_grade_spirit_stone"
+			}
+			id: "5958010100000023"
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [{
+				advancement: "yuanxian:journey/spirit_late"
+				criterion: ""
+				disable_toast: true
+				id: "5958010200000023"
+				type: "advancement"
+			}]
+			x: 17.0d
+			y: 10.5d
 		}
 	]
 }

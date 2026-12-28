@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/nascent_middle",
+  "display": {
+    "icon": {
+      "id": "yuanxian:five_color_golden_lotus"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.nascent_late.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.nascent_late.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:nascent_soul",
+          "stage": "yuanxian:nascent_late"
+        }
+      }
+    }
+  }
+}

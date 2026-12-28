@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/stage_pill_foundation",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_stage_foundation"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.foundation_middle.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.foundation_middle.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:foundation_establishment",
+          "stage": "yuanxian:foundation_middle"
+        }
+      }
+    }
+  }
+}

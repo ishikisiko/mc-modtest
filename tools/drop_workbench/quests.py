@@ -30,7 +30,7 @@ COLUMNS = 16
 KEYS = {'key.advancements': 'L', 'open_cultivation_profile': 'H', 'start_normal_meditation': ';',
         'start_spirit_meditation': "'", 'stop_meditation': '.', 'start_advancement': ',',
         'toggle_combat_mode': 'R', 'art_primary': 'Z', 'art_secondary': 'C', 'quick_wheel': 'B',
-        'dodge': '左 Alt', 'guard': 'F', 'beast_tide': 'F7', 'story_journal': 'O'}
+        'dodge': '左 Alt', 'guard': 'F', 'target_lock': 'G', 'beast_tide': 'F7', 'story_journal': 'O'}
 COLORS = {'7': 'soft', 'e': 'warm'}
 # FTB 的连线控制点按任务图标的左上角算，网页按中心画。单位是任务图的一格。
 HALF_ICON = 1.5 / 2 / 1.75
@@ -150,7 +150,9 @@ class Pages:
                 labels[quest] = self.colored(text)
             else:
                 captions.append(dict(x=image['x'], y=image['y'], text=self.colored(text)))
-        return dict(name=texts[key + '.title'], subtitle=texts[key + '.chapter_subtitle'][0], tree=bool(labels),
+        # 第一章是一条主线，其余各章是树和图鉴。
+        tree = bool(labels) and chapter['order_index'] > 0
+        return dict(name=texts[key + '.title'], subtitle=texts[key + '.chapter_subtitle'][0], tree=tree,
                     captions=captions, quests=[self.quest(q, texts, labels) for q in chapter['quests']])
 
     def quest(self, quest, texts, labels):
@@ -176,7 +178,8 @@ class Pages:
             count = int(task.get('count', 1))
             item_name = self.name(item_id)
             label = title or (f'{item_name} ×{count}' if count > 1 else item_name)
-            return dict(icon=self.icon(item_id, label=False), title=label, desc='做出或拿到背包后自动点亮')
+            desc = '选做，拿到背包后自动点亮' if task.get('optional_task') else '做出或拿到背包后自动点亮'
+            return dict(icon=self.icon(item_id, label=False), title=label, desc=desc)
         if task['type'] == 'kill':
             ns, path = split(task['entity'])
             entity_name = self.names.get(f'entity.{ns}.{path}', task['entity'])

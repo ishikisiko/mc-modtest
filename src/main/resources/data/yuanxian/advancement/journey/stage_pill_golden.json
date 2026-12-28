@@ -1,0 +1,44 @@
+{
+  "parent": "yuanxian:journey/golden_core",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_stage_golden"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.stage_pill_golden.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.stage_pill_golden.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "pill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "yuanxian:pill_stage_golden"
+          }
+        ]
+      }
+    },
+    "later": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:golden_core",
+          "stage": "yuanxian:golden_middle"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pill",
+      "later"
+    ]
+  ]
+}

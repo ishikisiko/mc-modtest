@@ -1,0 +1,28 @@
+{
+  "parent": "yuanxian:journey/stage_pill_nascent",
+  "display": {
+    "icon": {
+      "id": "yuanxian:pill_stage_nascent"
+    },
+    "title": {
+      "translate": "advancement.yuanxian.journey.nascent_middle.title"
+    },
+    "description": {
+      "translate": "advancement.yuanxian.journey.nascent_middle.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "reached": {
+          "realm": "yuanxian:nascent_soul",
+          "stage": "yuanxian:nascent_middle"
+        }
+      }
+    }
+  }
+}
