@@ -37,10 +37,14 @@ public final class CombatFeedbackService {
      * client plays it on its own predicted timeline.
      */
     public static void swing(LivingEntity attacker, AttackMoveDefinition move) {
+        swing(attacker, move, true);
+    }
+
+    static void swing(LivingEntity attacker, AttackMoveDefinition move, boolean predicted) {
         MoveFeedback feedback = move.feedback();
         SoundEvent sound = CombatSounds.resolve(feedback.swingSound());
         ((ServerLevel) attacker.level()).playSound(
-                attacker instanceof ServerPlayer player ? player : null,
+                predicted && attacker instanceof ServerPlayer player ? player : null,
                 attacker.getX(),
                 attacker.getY(),
                 attacker.getZ(),

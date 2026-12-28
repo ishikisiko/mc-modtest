@@ -38,6 +38,7 @@ final class AirStrike {
         session.acceptIntent(player.level().getGameTime(), BuiltInRegistries.ITEM.getKey(held.getItem()),
                 player.level().dimension().location(), player.getYRot());
         move = CombatDisciplines.scale(session.currentMove(), plunge ? RULES.plungePower() : RULES.passPower(), 0);
+        if (!plunge) CombatFeedbackService.swing(player, move, false);
     }
 
     boolean valid(ServerPlayer player) {
@@ -66,6 +67,7 @@ final class AirStrike {
     Vec3 dive(ServerPlayer player, boolean forward) {
         if (++age <= RULES.plungeWindup()) return player.getDeltaMovement().multiply(.5, 0, .5).add(0, .1, 0);
         if (dive != null) return dive;
+        CombatFeedbackService.swing(player, move, false);
         Vec3 drift = Vec3.directionFromRotation(0, player.getYRot()).scale(forward ? .4 : .12);
         var enemy = near(player, player.getLookAngle(), RULES.plungeSeek());
         if (enemy != null && enemy.getY() < player.getY() - 1.5) {

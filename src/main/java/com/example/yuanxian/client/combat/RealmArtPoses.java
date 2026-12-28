@@ -31,9 +31,13 @@ public final class RealmArtPoses {
         return at(curves, id, tick);
     }
 
-    static FirstPersonSwing.Pose basicGrip(String id, float tick, boolean spear, FirstPersonSwing.Pose neutral) {
+    static Pose basicPose(String id, float tick) {
         if (basicCurves == null) reload();
-        var pose = at(basicCurves, id, tick);
+        return at(basicCurves, id, tick);
+    }
+
+    static FirstPersonSwing.Pose basicGrip(String id, float tick, boolean spear, FirstPersonSwing.Pose neutral) {
+        var pose = basicPose(id, tick);
         return pose == null ? neutral : grip(pose, spear, neutral);
     }
 

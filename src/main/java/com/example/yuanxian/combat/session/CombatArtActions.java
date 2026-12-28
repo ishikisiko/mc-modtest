@@ -568,8 +568,9 @@ public final class CombatArtActions {
         com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(player,e.art.id());
     }
     public static boolean footingAllows(LivingEntity actor, ArtDefinition art) {
-        return !art.requiresGround() || actor.onGround()
-                || !art.id().getPath().equals("rudi_dun") && AirMovement.airborne(actor);
+        if (art.id().getPath().equals("rudi_dun") && actor instanceof ServerPlayer player)
+            return com.example.yuanxian.cultivation.fate.WindStepRuntime.grounded(player);
+        return !art.requiresGround() || actor.onGround() || AirMovement.airborne(actor);
     }
 
     public static boolean handAttack(LivingEntity actor) {

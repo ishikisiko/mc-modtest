@@ -103,7 +103,8 @@ public final class CombatGuardService {
     }
 
     private static boolean available(LivingEntity actor) {
-        return CombatCaster.active(actor) && !actor.isUsingItem() && !actor.isPassenger() && !actor.isSleeping()
+        return CombatCaster.active(actor) && !AirMovement.busy(actor)
+                && !actor.isUsingItem() && !actor.isPassenger() && !actor.isSleeping()
                 && !PhoenixRuntime.active(actor) && CombatCaster.inventoryFree(actor)
                 && !CombatReactionService.isStunned(actor)
                 && (!(actor instanceof ServerPlayer player) || !MeditationManager.status(player).state().active());

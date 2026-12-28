@@ -2507,6 +2507,33 @@ def _shown(path: Path) -> Path:
         return path
 
 
+def air_view_curve(clip):
+    """第一人称和功法演示沿用 PAL 的关键帧与缓动，不另写一份肢体动作。"""
+    tracks = {part: [(float(t) * 20, frame) for t, frame in bone["rotation"].items()]
+              for part, bone in clip["bones"].items() if "rotation" in bone}
+
+    def rotation(name, tick):
+        keys = tracks[name]
+        start, previous = keys[0]
+        if tick <= start:
+            return previous["vector"]
+        for end, frame in keys[1:]:
+            if tick <= end:
+                weight = ease(frame["easing"], (tick - start) / (end - start))
+                return [x + (y - x) * weight for x, y in zip(previous["vector"], frame["vector"])]
+            start, previous = end, frame
+        return previous["vector"]
+
+    frames = []
+    for tick in range(round(clip["animation_length"] * 20) + 1):
+        right, left = rotation("right_arm", tick), rotation("left_arm", tick)
+        body = rotation("body", tick)
+        channels = [right[0], left[0], -right[2], -left[2], body[0], 0,
+                    rotation("right_leg", tick)[0], rotation("left_leg", tick)[0], 0, 0, 0, -body[1]]
+        frames.append([round(value, 4) for value in channels])
+    return frames
+
+
 def projected_view_curves(styles):
     """逐刻导出同一套手势，第一人称仍用现有握点和手臂解算。"""
     curves = {}
@@ -2521,6 +2548,9 @@ def projected_view_curves(styles):
                             0, 0, 0, pose["body"][1]]
                 frames.append([round(value, 4) for value in channels])
             curves[move.animation_id] = frames
+    for name in ("air_step_right", "air_fall", "air_land", "float_rise", "float_hover", "float_move",
+                 "air_step_high", "sky_hover", "sky_fly", "sky_pass", "plunge_rise", "plunge_fall", "plunge_land"):
+        curves[name] = air_view_curve(air_movement_poses.ANIMATIONS[name])
     return json.dumps(curves, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 

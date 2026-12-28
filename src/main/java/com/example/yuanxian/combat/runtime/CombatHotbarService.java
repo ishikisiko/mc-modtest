@@ -74,13 +74,15 @@ public final class CombatHotbarService {
             }
             case ART -> {
                 var a=ArtDefinition.find(id).orElseThrow();int remaining=CombatArtActions.cooldownRemaining(p,a);
-                return slot(technique,state(CombatArtActions.authorized(p,a),remaining,busy || !CombatArtActions.footingAllows(p,a)),
+                return slot(technique,state(CombatArtActions.authorized(p,a),remaining,
+                                busy || AirMovement.castingBlocked(p) || !CombatArtActions.footingAllows(p,a)),
                         power>=CombatArtActions.cost(p,a),remaining,a.cooldownTicks(),0);
             }
             case WAVE -> {
                 var choice=CombatSkillActions.choice(p,id);if(choice.isEmpty())return locked(technique);
                 var view=CombatSkillActions.presentation(p,choice.get());
-                int state=view.charge()>=0?CHARGING:view.remaining()>0?RECOVERING:busy?BLOCKED:READY;
+                int state = view.charge() >= 0 ? CHARGING : view.remaining() > 0 ? RECOVERING
+                        : busy || AirMovement.castingBlocked(p) ? BLOCKED : READY;
                 return slot(technique,state,power>=com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(p,view.cost()),
                         view.remaining(),view.total(),Math.max(0,view.charge()));
             }
@@ -107,7 +109,7 @@ public final class CombatHotbarService {
                 int remaining = body && !CombatGuardService.held(p) ? DefenseRules.remaining(p,id) : 0;
                 var effect = DefenseRules.get().specials().get(id.getPath());
                 int cost = body ? CombatGuardService.held(p) ? 0 : effect.cost() : 1;
-                return slot(technique,state(true,remaining,blocked || CombatReactionService.isStunned(p)),
+                return slot(technique,state(true,remaining,blocked || AirMovement.busy(p) || CombatReactionService.isStunned(p)),
                         power >= cost,remaining,body ? effect.cooldown() : 0,specialProgress(p,id));
             }
             default -> {return locked(technique);}

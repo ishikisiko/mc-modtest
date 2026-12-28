@@ -324,6 +324,7 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
         FirstPersonSwing.Pose target = swing.neutral();
         if (frame.isEmpty() && probeFrame == null) {
             target = breathing(target, ClientCombatClock.now(partialTick));
+            target = ClientAirMovement.weaponPose(player, partialTick, target);
         }
         if (frame.isPresent()) {
             var drawn = frame.get();

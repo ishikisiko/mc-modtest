@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class RootedPlayerMovementMixin {
     @Shadow public ServerPlayer player;
     @Shadow private boolean clientIsFloating;
+    @Shadow private Vec3 awaitingPositionFromClient;
     @Unique private Vec3 yuanxian$motionTarget;
     @Unique private Vec3 yuanxian$floorShift;
 
@@ -60,7 +61,8 @@ public abstract class RootedPlayerMovementMixin {
         // 在服务器下发御空速度时允许悬停，保留原版速度、碰撞和坐标检查。
         boolean air = AirMovement.controlled(player);
         if (air) clientIsFloating = false;
-        if (!packet.hasPosition() || !air && !com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(player)) return;
+        if (!packet.hasPosition() || awaitingPositionFromClient != null
+                || !air && !com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(player)) return;
         var requested=new Vec3(packet.getX(player.getX()),packet.getY(player.getY()),packet.getZ(player.getZ()));
         if (requested.distanceToSqr(player.position()) > (air ? .04 : 1e-8))
             player.connection.teleport(player.getX(),player.getY(),player.getZ(),player.getYRot(),player.getXRot());

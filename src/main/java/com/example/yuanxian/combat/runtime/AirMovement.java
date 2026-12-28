@@ -11,6 +11,7 @@ import com.example.yuanxian.combat.session.CombatSkillActions;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.fate.PhoenixRuntime;
 import com.example.yuanxian.cultivation.fate.WindStepRuntime;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime;
 import com.example.yuanxian.cultivation.meditation.MeditationManager;
@@ -76,7 +77,8 @@ public final class AirMovement {
     }
 
     private static boolean allowed(ServerPlayer player) {
-        return CombatCaster.active(player) && !player.isSleeping() && !player.isPassenger() && !player.isFallFlying()
+        return CombatCaster.active(player) && player.getY() >= player.level().getMinBuildHeight()
+                && !player.isSleeping() && !player.isPassenger() && !player.isFallFlying()
                 && !player.getAbilities().flying && !player.isInWaterOrBubble() && !player.isInLava()
                 && !PhoenixRuntime.active(player) && !MeditationManager.active(player) && !TribulationManager.isActive(player);
     }
@@ -405,7 +407,7 @@ public final class AirMovement {
             double scale = speed / velocity.horizontalDistance();
             velocity = velocity.multiply(scale, 1, scale);
         }
-        if ((basic || art || CombatGuardService.blocksAttack(player)) && has(keys, DESCEND) || Math.abs(velocity.y) < .002)
+        if ((basic || art || CombatGuardService.held(player)) && has(keys, DESCEND) || Math.abs(velocity.y) < .002)
             velocity = velocity.multiply(1, 0, 1);
         if (velocity.horizontalDistanceSqr() < 1e-5) velocity = velocity.multiply(0, 1, 0);
         propel(velocity);
@@ -417,9 +419,12 @@ public final class AirMovement {
     private void propel(Vec3 motion) {
         var box = player.getBoundingBox().expandTowards(motion);
         var level = player.serverLevel();
-        drive = level.getWorldBorder().isWithinBounds(box) && box.minY >= level.getMinBuildHeight()
-                && box.maxY < level.getMaxBuildHeight() && level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
-                    BlockPos.containing(box.maxX, box.maxY, box.maxZ)) ? motion : Vec3.ZERO;
+        // 遇到边界或未加载的区块时只阻止继续向外飞，俯冲与缓降不能因此永远卡在半空。
+        boolean horizontal = level.getWorldBorder().isWithinBounds(box)
+                && level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
+                    BlockPos.containing(box.maxX, box.maxY, box.maxZ));
+        double vertical = box.maxY >= level.getMaxBuildHeight() ? Math.min(0, motion.y) : motion.y;
+        drive = new Vec3(horizontal ? motion.x : 0, vertical, horizontal ? motion.z : 0);
         if (driveOrigin == null) {
             java.util.Arrays.fill(recentMotion, player.getDeltaMovement());
         }
@@ -554,7 +559,7 @@ public final class AirMovement {
         var enemy = AirStrike.near(player, player.getLookAngle(), RULES.strike().passReach());
         if (enemy == null || enemy.position().subtract(player.position()).normalize().dot(air.velocity.normalize())
                 < (CombatTargetLock.hasSelection(player) ? .5 : .8) || !air.pass(style, enemy)) return false;
-        var move = com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(player, choice.id()).dodge(choice.movement());
+        var move = TechniqueCombatGrowth.of(player, choice.id()).dodge(choice.movement());
         WindStepRuntime.onSuccessfulDodge(player, true, move.cooldownTicks());
         air.reserve.spend(RULES.dodge().costTicks());
         return true;
@@ -604,13 +609,14 @@ public final class AirMovement {
                 || player.isUsingItem() || ControlService.isRooted(player)) return false;
         var choice = CombatDodgeService.currentChoice(player).orElse(null);
         if (choice == null) return false;
-        var growth = com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(player, choice.id());
+        var growth = TechniqueCombatGrowth.of(player, choice.id());
         return CombatCaster.power(player) >= growth.dodge(choice.movement()).qiCost();
     }
 
     private void sync() {
         if (drive == null) driveOrigin = null;
-        var snapshot = allowed(player) ? new AirState(player.getId(), pose, reserve.steps, reserve.rebounds,
+        int steps = reserve.skill.flies() && reserve.ticks <= 0 ? 0 : reserve.steps;
+        var snapshot = allowed(player) ? new AirState(player.getId(), pose, steps, reserve.rebounds,
                 (int) Math.round(reserve.ticks * 2), reserve.skill.capacity(), lastDashReady(), drive != null,
                 drive == null ? Vec3.ZERO : drive)
                 : new AirState(player.getId(), Pose.NONE, 0, 0, 0, 0, false, false, Vec3.ZERO);

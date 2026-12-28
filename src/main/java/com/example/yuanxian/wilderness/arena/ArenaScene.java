@@ -86,8 +86,12 @@ final class ArenaScene {
         int offset = 0;
         for (var player : players) {
             if (!site.home().closerThan(player.blockPosition(), 8)) continue;
-            if (!CombatCaster.active(player) || !AirMovement.learnedSky(player)) {
-                ArenaRuntime.tell(player, "切换到修仙战斗模式后，可御空追到双阙下方。");
+            if (!AirMovement.learnedSky(player)) {
+                ArenaRuntime.tell(player, "学会《御空诀》后才能随队进入峰下战圈。");
+                continue;
+            }
+            if (!CombatCaster.active(player)) {
+                ArenaRuntime.tell(player, "切换到修行战斗模式后，可御空追到双阙下方。");
                 continue;
             }
             var landing = air.offset(new BlockPos(offset % 3 - 1, 0, offset / 3 - 1).rotate(site.turn()));

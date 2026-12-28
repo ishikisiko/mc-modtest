@@ -39,6 +39,7 @@ final class ClientAirMovement {
     private static final Map<Integer, Frame> FRAMES = new HashMap<>();
     private static byte previous;
     private static long refresh;
+    private static long localPoseStart;
     private static DodgeDirection intent = DodgeDirection.NONE;
 
     private ClientAirMovement() {}
@@ -116,6 +117,23 @@ final class ClientAirMovement {
         };
     }
 
+    static FirstPersonSwing.Pose weaponPose(LocalPlayer player, float partialTick, FirstPersonSwing.Pose rest) {
+        var pose = pose(player);
+        if (pose != Pose.SKY_PASS && pose != Pose.PLUNGE_RISE && pose != Pose.PLUNGE_FALL && pose != Pose.PLUNGE_LAND)
+            return rest;
+        float tick = (float) (ClientCombatClock.now(partialTick) - localPoseStart);
+        boolean spear = com.example.yuanxian.combat.definition.CombatStyles.bundled().weapon(player.getMainHandItem())
+                .flatMap(item -> item.family()).filter("spear"::equals).isPresent();
+        var grip = RealmArtPoses.basicGrip(pose.name().toLowerCase(Locale.ROOT), tick, spear, rest);
+        float weight = switch (pose) {
+            case SKY_PASS -> Math.min(tick, (10 - tick) / 3);
+            case PLUNGE_RISE -> tick;
+            case PLUNGE_LAND -> (12 - tick) / 4;
+            default -> 1;
+        };
+        return FirstPersonSwing.Pose.interpolate(rest, grip, Math.clamp(weight, 0, 1));
+    }
+
     static boolean awaitServer(LocalPlayer player) {
         if (player.onGround()) return false;
         return ownDodge(player) || pose(player) == Pose.SKY_FLY || pose(player) == Pose.PLUNGE_FALL
@@ -129,6 +147,7 @@ final class ClientAirMovement {
         Pose prior = pose(player);
         FRAMES.put(state.entityId(), new Frame(player, state, ClientCombatClock.ticks()));
         if (state.pose() == prior) return;
+        if (player == mc.player) localPoseStart = ClientCombatClock.ticks();
         if (state.pose() == Pose.NONE) {
             stop(player);
             return;

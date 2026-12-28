@@ -8,6 +8,7 @@ import com.example.yuanxian.combat.definition.CombatSkillDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.combat.elemental.ElementalSpell;
+import com.example.yuanxian.combat.runtime.AirMovementRules;
 import com.example.yuanxian.cultivation.data.HeartMethod;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueEffects;
@@ -62,6 +63,7 @@ public final class TechniqueDemo {
         else if (art != null && art.lock().isPresent()) clip = locked(art.lock().get());
         else if (art != null) clip = weapon(art);
         else if (wave != null) clip = swordQi(growth.wave(wave, id));
+        else if (AirMovementRules.isManual(id)) clip = airMovement();
         else if (effects.movement().isPresent()) clip = dodge(growth.dodge(effects.movement().get()));
         else if (effects.guard().isPresent()) clip = guard(effects.guard().get().allAround());
         else clip = heart(heart);
@@ -236,6 +238,48 @@ public final class TechniqueDemo {
             stroke(g, new Vec3(0, .6, 0), to.add(0, .6, 0), .12, tint(color, .75));
             if (!retreat) g.pose().translate(0, 0, to.z);
             ribbons(g, mesh, color, .8);
+        });
+    }
+
+    private Clip airMovement() {
+        boolean step = id.equals(AirMovementRules.STEP);
+        boolean sky = id.equals(AirMovementRules.SKY);
+        double reach = step ? 6 : sky ? 12 : 7;
+        stage.area(reach, 1, 5.8);
+        stage.include(new Vec3(0, 5.8, 0));
+        return new Clip(step ? 34 : 52, (g, tick) -> {
+            String clip;
+            double start, height, progress;
+            float lean = 0;
+            if (step) {
+                progress = unit(tick / 22);
+                height = 3.3 * 4 * progress * (1 - progress);
+                start = tick < 12 ? 0 : tick < 22 ? 12 : 22;
+                clip = tick < 12 ? "air_step_right" : tick < 22 ? "air_fall" : "air_land";
+            } else {
+                progress = unit((tick - 22) / 20);
+                height = unit(tick / 9) * 2.6 + .12 * Math.sin(tick * .35);
+                if (tick < 12) {
+                    start = 0;
+                    clip = sky ? "air_step_high" : "float_rise";
+                } else if (tick < 22 || tick >= 42) {
+                    start = tick < 22 ? 12 : 42;
+                    clip = sky ? "sky_hover" : "float_hover";
+                } else {
+                    start = 22;
+                    clip = sky ? "sky_fly" : "float_move";
+                    lean = (float) (Math.sin(progress * Math.PI) * (sky ? 78 : 26));
+                }
+            }
+            actor.perform(RealmArtPoses.basicPose(clip, (float) (tick - start)));
+            var poses = g.pose();
+            poses.pushPose();
+            poses.translate(0, height + 1, reach * progress);
+            poses.mulPose(Axis.XP.rotationDegrees(lean));
+            poses.translate(0, -1, 0);
+            actor.draw(g, stage.actorScale(), -1, false);
+            poses.popPose();
+            if (tick < 10) ring(g, 0, .05, .42 + tick * .08, .035, tint(color, 1 - tick / 10));
         });
     }
 
