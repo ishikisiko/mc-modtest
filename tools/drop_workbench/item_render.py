@@ -93,11 +93,26 @@ def entity_box(origin, size, uv, *, upright=True):
             'faces': {side: {'texture': '#skin', 'uv': r} for side, r in faces.items()}}
 
 
+def bed_boxes():
+    """床头、床尾两块 16×16×6 的板横着放，板的正面朝上，长边的贴图要转 90 度。"""
+    rect = lambda *r: [value / 4 for value in r]
+    boxes = []
+    for z, v, end, end_uv in ((8, 0, 'south', (6, 6, 22, 0)), (-8, 22, 'north', (22, 28, 38, 22))):
+        faces = {'up': (6, v+22, 22, v+6), end: end_uv}
+        faces = {side: {'texture': '#skin', 'uv': rect(*uv)} for side, uv in faces.items()}
+        faces['west'] = {'texture': '#skin', 'uv': rect(0, v+6, 6, v+22), 'rotation': 270}
+        faces['east'] = {'texture': '#skin', 'uv': rect(22, v+6, 28, v+22), 'rotation': 90}
+        boxes.append({'from': [0, 3, z], 'to': [16, 9, z+16], 'faces': faces})
+    legs = (((0, 0, -8), 0), ((13, 0, -8), 12), ((0, 0, 21), 6), ((13, 0, 21), 18))
+    return boxes + [entity_box(origin, (3, 3, 3), (50, v)) for origin, v in legs]
+
+
 ENTITY_ITEMS = {
     'minecraft:chest': ('minecraft:entity/chest/normal', [30, 225, 0], .625,
                         [entity_box((1, 0, 1), (14, 10, 14), (0, 19), upright=False),
                          entity_box((1, 9, 1), (14, 5, 14), (0, 0), upright=False),
                          entity_box((7, 7, 0), (2, 4, 1), (0, 0), upright=False)]),
+    'minecraft:red_bed': ('minecraft:entity/bed/red', [30, 160, 0], .5325, bed_boxes()),
     'minecraft:shield': ('minecraft:entity/shield_base_nopattern', [15, 155, -5], .65,
                          [entity_box((2, -3, 7), (12, 22, 1), (0, 0))]),
 }

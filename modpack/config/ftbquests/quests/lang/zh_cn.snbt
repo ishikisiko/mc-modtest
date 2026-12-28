@@ -2842,9 +2842,18 @@
 		"洞天里不会自己刷怪，不用插满火把。"
 		"天黑了没处去，可以回岛上打坐或者研读秘籍。"
 	]
+	task.5958070200000013.title: "看明白了"
+	image.5958070300000019.title: "床能定重生点"
+	image.595807030000001A.title: "&7天不会变亮"
+	quest.5958070100000013.title: "床能定重生点"
+	quest.5958070100000013.quest_subtitle: "死了会在岛上醒来"
+	quest.5958070100000013.quest_desc: [
+		"右键岛上的床，重生点就定在这里，白天也行。夜里能睡，睡醒回满血，但&e天还是黑的&r。想跳过夜晚，回主世界去睡。"
+		"在外面死了会在岛上醒来。这时石坪通常只能送你去主世界出生点，回不到出事的地方。"
+	]
 	task.595807020000000B.title: "看明白了"
-	image.5958070300000019.title: "水要自己带"
-	image.595807030000001A.title: "&7岛上不下雨"
+	image.595807030000001B.title: "水要自己带"
+	image.595807030000001C.title: "&7岛上不下雨"
 	quest.595807010000000B.title: "水要自己带"
 	quest.595807010000000B.quest_subtitle: "带两桶就够"
 	quest.595807010000000B.quest_desc: [
@@ -2852,8 +2861,8 @@
 		"六套现成的住宅都带水池。"
 	]
 	task.595807020000000C.title: "看明白了"
-	image.595807030000001B.title: "挖不到矿"
-	image.595807030000001C.title: "&7往下全是石头"
+	image.595807030000001D.title: "挖不到矿"
+	image.595807030000001E.title: "&7往下全是石头"
 	quest.595807010000000C.title: "挖不到矿"
 	quest.595807010000000C.quest_subtitle: "缺料还得去外面找"
 	quest.595807010000000C.quest_desc: [
@@ -2861,8 +2870,8 @@
 		"岛边有云杉、橡树和一棵樱花，可以砍。"
 	]
 	task.595807020000000D.title: "看明白了"
-	image.595807030000001D.title: "牲口带不过来"
-	image.595807030000001E.title: "&7带鸡蛋和鱼桶"
+	image.595807030000001F.title: "牲口带不过来"
+	image.5958070300000020.title: "&7带鸡蛋和鱼桶"
 	quest.595807010000000D.title: "牲口带不过来"
 	quest.595807010000000D.quest_subtitle: "归府符只送你一个人"
 	quest.595807010000000D.quest_desc: [
@@ -2870,8 +2879,8 @@
 		"想养鸡就带鸡蛋上去扔，鱼和美西螈可以装桶里带。"
 	]
 	task.595807020000000E.title: "看明白了"
-	image.595807030000001F.title: "人走了就停"
-	image.5958070300000020.title: "&7作物和炉子都不动"
+	image.5958070300000021.title: "人走了就停"
+	image.5958070300000022.title: "&7作物和炉子都不动"
 	quest.595807010000000E.title: "人走了就停"
 	quest.595807010000000E.quest_subtitle: "岛上要有人"
 	quest.595807010000000E.quest_desc: [
@@ -2879,8 +2888,8 @@
 		"要等很久的活，趁你在岛上打坐或研读时一起开。"
 	]
 	task.595807020000000F.title: "看明白了"
-	image.5958070300000021.title: "地火用不了"
-	image.5958070300000022.title: "&7换别的火种"
+	image.5958070300000023.title: "地火用不了"
+	image.5958070300000024.title: "&7换别的火种"
 	quest.595807010000000F.title: "地火用不了"
 	quest.595807010000000F.quest_subtitle: "地脉灵火离不开泉眼"
 	quest.595807010000000F.quest_desc: [
@@ -2890,8 +2899,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
 	]
 	task.5958070200000010.title: "看明白了"
-	image.5958070300000023.title: "货能传上岛"
-	image.5958070300000024.title: "&7用空间法阵"
+	image.5958070300000025.title: "货能传上岛"
+	image.5958070300000026.title: "&7用空间法阵"
 	quest.5958070100000010.title: "货能传上岛"
 	quest.5958070100000010.quest_subtitle: "两头都要有人"
 	quest.5958070100000010.quest_desc: [
@@ -2901,10 +2910,10 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/space_array.md\",\"tooltip\":\"打开「空间法阵阵台」\"}"
 	]
-	image.5958070300000025.title: "&7和朋友"
+	image.5958070300000027.title: "&7和朋友"
 	task.5958070200000011.title: "看明白了"
-	image.5958070300000026.title: "去朋友的岛"
-	image.5958070300000027.title: "&7相隔 1024 格"
+	image.5958070300000028.title: "去朋友的岛"
+	image.5958070300000029.title: "&7相隔 1024 格"
 	quest.5958070100000011.title: "去朋友的岛"
 	quest.5958070100000011.quest_subtitle: "归府符只回自己的岛"
 	quest.5958070100000011.quest_desc: [
@@ -2913,8 +2922,8 @@
 		"路上掉下去，会回到你自己的石坪。"
 	]
 	task.5958070200000012.title: "看明白了"
-	image.5958070300000028.title: "岛上不设防"
-	image.5958070300000029.title: "&7来的人都能动"
+	image.595807030000002A.title: "岛上不设防"
+	image.595807030000002B.title: "&7来的人都能动"
 	quest.5958070100000012.title: "岛上不设防"
 	quest.5958070100000012.quest_subtitle: "贵重东西收好"
 	quest.5958070100000012.quest_desc: [

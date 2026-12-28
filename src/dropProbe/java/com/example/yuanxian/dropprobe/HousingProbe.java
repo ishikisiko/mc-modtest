@@ -55,7 +55,7 @@ final class HousingProbe {
         try {
             var server = source.getServer();
             var level = server.getLevel(DongtianTravel.LEVEL);
-            check(checks, "shared_void", level != null && level.dimensionType().bedWorks());
+            check(checks, "shared_void", level != null && level.dimensionType().bedWorks() && level.dimensionType().natural());
             switch (action) {
                 case "info" -> {
                     var sites = new JsonArray();

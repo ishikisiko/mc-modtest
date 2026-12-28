@@ -314,7 +314,7 @@
 			text_shadow: true
 			text_v_align: "middle"
 			width: 2.075d
-			x: -10.5d
+			x: -12.25d
 			y: 7.9d
 			click_action: "open_quest:595807010000000A"
 		}
@@ -328,7 +328,7 @@
 			text_shadow: true
 			text_v_align: "middle"
 			width: 2d
-			x: -10.5d
+			x: -12.25d
 			y: 8.32d
 		}
 		{
@@ -340,10 +340,10 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 2.075d
-			x: -7d
+			width: 2.45d
+			x: -8.75d
 			y: 7.9d
-			click_action: "open_quest:595807010000000B"
+			click_action: "open_quest:5958070100000013"
 		}
 		{
 			height: 0.3d
@@ -355,7 +355,7 @@
 			text_shadow: true
 			text_v_align: "middle"
 			width: 1.7d
-			x: -7d
+			x: -8.75d
 			y: 8.32d
 		}
 		{
@@ -367,10 +367,10 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 1.7d
-			x: -3.5d
+			width: 2.075d
+			x: -5.25d
 			y: 7.9d
-			click_action: "open_quest:595807010000000C"
+			click_action: "open_quest:595807010000000B"
 		}
 		{
 			height: 0.3d
@@ -381,8 +381,8 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 2d
-			x: -3.5d
+			width: 1.7d
+			x: -5.25d
 			y: 8.32d
 		}
 		{
@@ -394,10 +394,10 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 2.45d
-			x: 0d
+			width: 1.7d
+			x: -1.75d
 			y: 7.9d
-			click_action: "open_quest:595807010000000D"
+			click_action: "open_quest:595807010000000C"
 		}
 		{
 			height: 0.3d
@@ -409,7 +409,7 @@
 			text_shadow: true
 			text_v_align: "middle"
 			width: 2d
-			x: 0d
+			x: -1.75d
 			y: 8.32d
 		}
 		{
@@ -421,10 +421,10 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 2.075d
-			x: 3.5d
+			width: 2.45d
+			x: 1.75d
 			y: 7.9d
-			click_action: "open_quest:595807010000000E"
+			click_action: "open_quest:595807010000000D"
 		}
 		{
 			height: 0.3d
@@ -435,8 +435,8 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 2.6d
-			x: 3.5d
+			width: 2d
+			x: 1.75d
 			y: 8.32d
 		}
 		{
@@ -449,9 +449,9 @@
 			text_shadow: true
 			text_v_align: "middle"
 			width: 2.075d
-			x: 7d
+			x: 5.25d
 			y: 7.9d
-			click_action: "open_quest:595807010000000F"
+			click_action: "open_quest:595807010000000E"
 		}
 		{
 			height: 0.3d
@@ -462,8 +462,8 @@
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 1.7d
-			x: 7d
+			width: 2.6d
+			x: 5.25d
 			y: 8.32d
 		}
 		{
@@ -476,9 +476,9 @@
 			text_shadow: true
 			text_v_align: "middle"
 			width: 2.075d
-			x: 10.5d
+			x: 8.75d
 			y: 7.9d
-			click_action: "open_quest:5958070100000010"
+			click_action: "open_quest:595807010000000F"
 		}
 		{
 			height: 0.3d
@@ -490,12 +490,39 @@
 			text_shadow: true
 			text_v_align: "middle"
 			width: 1.7d
-			x: 10.5d
+			x: 8.75d
+			y: 8.32d
+		}
+		{
+			height: 0.375d
+			id: "5958070300000025"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 2.075d
+			x: 12.25d
+			y: 7.9d
+			click_action: "open_quest:5958070100000010"
+		}
+		{
+			height: 0.3d
+			id: "5958070300000026"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 12.25d
 			y: 8.32d
 		}
 		{
 			height: 0.36d
-			id: "5958070300000025"
+			id: "5958070300000027"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -508,7 +535,7 @@
 		}
 		{
 			height: 0.375d
-			id: "5958070300000026"
+			id: "5958070300000028"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -522,7 +549,7 @@
 		}
 		{
 			height: 0.3d
-			id: "5958070300000027"
+			id: "5958070300000029"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -535,7 +562,7 @@
 		}
 		{
 			height: 0.375d
-			id: "5958070300000028"
+			id: "595807030000002A"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -549,7 +576,7 @@
 		}
 		{
 			height: 0.3d
-			id: "5958070300000029"
+			id: "595807030000002B"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -736,7 +763,24 @@
 					type: "checkmark"
 				}
 			]
-			x: -10.5d
+			x: -12.25d
+			y: 7.2d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "minecraft:red_bed"
+			}
+			id: "5958070100000013"
+			optional: true
+			shape: "rsquare"
+			tasks: [
+				{
+					id: "5958070200000013"
+					type: "checkmark"
+				}
+			]
+			x: -8.75d
 			y: 7.2d
 		}
 		{
@@ -753,7 +797,7 @@
 					type: "checkmark"
 				}
 			]
-			x: -7d
+			x: -5.25d
 			y: 7.2d
 		}
 		{
@@ -770,7 +814,7 @@
 					type: "checkmark"
 				}
 			]
-			x: -3.5d
+			x: -1.75d
 			y: 7.2d
 		}
 		{
@@ -787,7 +831,7 @@
 					type: "checkmark"
 				}
 			]
-			x: 0d
+			x: 1.75d
 			y: 7.2d
 		}
 		{
@@ -804,7 +848,7 @@
 					type: "checkmark"
 				}
 			]
-			x: 3.5d
+			x: 5.25d
 			y: 7.2d
 		}
 		{
@@ -821,7 +865,7 @@
 					type: "checkmark"
 				}
 			]
-			x: 7d
+			x: 8.75d
 			y: 7.2d
 		}
 		{
@@ -838,7 +882,7 @@
 					type: "checkmark"
 				}
 			]
-			x: 10.5d
+			x: 12.25d
 			y: 7.2d
 		}
 		{

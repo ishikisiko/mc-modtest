@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.248.2
+
+- 修复洞天里的床右键没有反应。现在可以在岛上定重生点，夜里也能睡觉回满生命。岛上睡觉不会跳过夜晚。旧存档直接生效。
+- 任务书新增第七章「杂项」，写洞天的 19 条小提示。
+
 ## 0.248.1
 
 - 任务书主线从筑基接到化神后期，新增 18 个任务，筑基、金丹、元婴、化神的每个小境界都有一格，破境丹写明材料、资质和买处。节点下面直接写出名字。
