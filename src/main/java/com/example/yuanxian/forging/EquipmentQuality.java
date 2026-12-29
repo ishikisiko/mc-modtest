@@ -68,7 +68,7 @@ public final class EquipmentQuality {
         }
     }
 
-    static void weapon(ItemAttributeModifierEvent event, double bonus) {
+    private static void weapon(ItemAttributeModifierEvent event, double bonus) {
         var stack = event.getItemStack();
         var base = event.getDefaultModifiers().modifiers().stream()
                 .filter(e -> e.attribute().equals(Attributes.ATTACK_DAMAGE) && e.modifier().id().equals(Item.BASE_ATTACK_DAMAGE_ID))

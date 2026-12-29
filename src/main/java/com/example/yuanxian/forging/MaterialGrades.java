@@ -108,8 +108,8 @@ public final class MaterialGrades {
         var part = piece(stack);
         if (part == null) return null;
         Grade start = part.grade;
-        var recast = WeaponUpgrade.recastMetal(stack);
-        if (recast != null) start = Objects.requireNonNull(forIngot(recast.output().toString()));
+        var recast = WeaponUpgrade.recastIngot(stack);
+        if (recast != null) start = Objects.requireNonNull(forIngot(recast));
         int rank = stack.getOrDefault(ModDataComponents.MATERIAL_GRADE.get(), start.rank);
         return rank > start.rank && rank <= 3 ? RULES.tiers.get(start.realm * 3 + rank - 1) : start;
     }

@@ -60,6 +60,13 @@ class EquipmentInfusionTest {
                             continue;
                         }
                         var piece = MaterialGrades.piece(id.getPath());
+                        if (piece != null && piece.armor()) {
+                            var definition = com.example.yuanxian.equipment.immortal.ImmortalEquipmentCatalogue.armor()
+                                    .stream().filter(a -> a.id().equals(id)).findFirst().orElseThrow();
+                            Registry.register(items, id, new com.example.yuanxian.equipment.immortal.ImmortalArmorItem(
+                                    new Item.Properties(), definition, net.minecraft.world.item.ArmorMaterials.IRON));
+                            continue;
+                        }
                         if (piece != null && piece.weapon()) {
                             Registry.register(items, id, MaterialGrades.weapon(id.getPath(), Tiers.IRON, new Item.Properties()));
                             continue;

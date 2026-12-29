@@ -201,6 +201,27 @@ class ForgingCompletionTest {
             assertEquals(quality - 1, total);
         }
     }
+
+    @Test void upgradedArmorReplacesSavedDefenseInsteadOfStackingIt() {
+        var chest = WorkshopEquipment.complete(piece("qi_tingyu_chestplate", 2), 4);
+        assertTrue(QualityDisplay.supports(chest.getItem()));
+        var upgraded = MaterialGrades.advance(chest);
+        var defense = com.example.yuanxian.stats.runtime.ModStatsAttributes.BODY_DEFENSE;
+        var old = EquipmentQuality.storedAttributes(upgraded).withModifierAdded(defense,
+                new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        net.minecraft.resources.ResourceLocation.parse("yuanxian:armor.chestplate"), .45,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                net.minecraft.world.entity.EquipmentSlotGroup.CHEST);
+        upgraded.set(DataComponents.ATTRIBUTE_MODIFIERS, old);
+        for (int n = 0; n < 2; n++) {
+            var event = new ItemAttributeModifierEvent(upgraded, EquipmentQuality.storedAttributes(upgraded));
+            EquipmentQuality.attributes(event);
+            var slots = event.getModifiers().stream().filter(e -> e.attribute().equals(defense)).toList();
+            assertEquals(1, slots.size());
+            assertEquals(1.5, slots.getFirst().modifier().amount());
+            WorkshopEquipment.refresh(upgraded);
+        }
+    }
     @Test void temperingRepairAndRefreshPreserveUninfusedQuality(){
         var item=WorkshopEquipment.complete(piece("forged_pickaxe",2),3);
         item.setDamageValue(80);item.set(DataComponents.CUSTOM_NAME,Component.literal("长用旧镐"));

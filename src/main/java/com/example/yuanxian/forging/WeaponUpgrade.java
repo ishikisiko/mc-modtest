@@ -139,9 +139,14 @@ public final class WeaponUpgrade {
                 entry.trait, entry.before, entry.after);
     }
 
-    public static IngotRecipes.Recipe recastMetal(ItemStack stack) {
+    static String recastIngot(ItemStack stack) {
         var entry = recast(stack) ? entry(stack) : null;
-        return entry == null || entry.target == null ? null : IngotRecipes.metal(entry.ingot);
+        return entry == null || entry.target == null ? null : entry.ingot;
+    }
+
+    public static IngotRecipes.Recipe recastMetal(ItemStack stack) {
+        String ingot = recastIngot(stack);
+        return ingot == null ? null : IngotRecipes.metal(ingot);
     }
 
     public static int requiredExperience() { return Data.RULES.required_experience; }
