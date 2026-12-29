@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.250.1
+
+- 六门闪身的冷却改为原来的 2.5 倍：流云步、游龙身、惊鸿步、照影身、太虚身从 1.5 秒改为 3.75 秒，踏雪无痕从 1.2 秒改为 3 秒。空中闪身、《御空诀》的追击和掠过共用这个冷却，修士用闪身时也一样。
+- 流云步完美闪避后的冷却从 0.6 秒改为 1.5 秒。各门闪身特殊效果的间隔不变，惊鸿步补闪仍会清空冷却。
+
 ## 0.250.0
 
 标了「需新世界」的几项写在世界布局里，旧存档不会变。

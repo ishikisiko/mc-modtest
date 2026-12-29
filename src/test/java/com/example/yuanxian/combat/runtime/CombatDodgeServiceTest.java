@@ -18,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class CombatDodgeServiceTest {
-    private static final TechniqueEffects.Movement LIUYUN = new TechniqueEffects.Movement(3.5, 5, 6, 30);
-    private static final TechniqueEffects.Movement TAXUE = new TechniqueEffects.Movement(3.5, 7, 10, 24);
+    private static final TechniqueEffects.Movement LIUYUN = new TechniqueEffects.Movement(3.5, 5, 6, 75);
+    private static final TechniqueEffects.Movement TAXUE = new TechniqueEffects.Movement(3.5, 7, 10, 60);
 
     private final Map<ResourceLocation, TechniqueDefinition> registry = new HashMap<>();
 

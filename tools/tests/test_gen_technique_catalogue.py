@@ -171,7 +171,7 @@ class GenerationTest(Fixture):
 class RowEffectsTest(Fixture):
     """The optional per-row ``effects`` object laid over the rules.json default of the category."""
 
-    MOVEMENT = {"dash_distance": 3.5, "invulnerable_ticks": 5, "qi_cost": 6, "cooldown_ticks": 30}
+    MOVEMENT = {"dash_distance": 3.5, "invulnerable_ticks": 5, "qi_cost": 6, "cooldown_ticks": 75}
 
     def technique(self, tid: str) -> dict:
         return json.loads((self.root / generator.TECHNIQUE_REL / f"{tid}.json").read_text("utf-8"))
@@ -224,7 +224,7 @@ class RowEffectsTest(Fixture):
         taxue = self.technique("taxue_wuhen")
         self.assertEqual(taxue["lineage"], {"previous": "yuanxian:liuyun_bu"})
         self.assertEqual(taxue["effects"], {"movement": {"dash_distance": 3.5, "invulnerable_ticks": 7,
-                                                         "qi_cost": 10, "cooldown_ticks": 24}})
+                                                         "qi_cost": 10, "cooldown_ticks": 60}})
         self.assertEqual(list(taxue), ["translation_key", "category", "grade", "elements", "requirements",
                                        "lineage", "effects", "study"])
 

@@ -13,7 +13,7 @@
       "dash_distance": 3.5,
       "invulnerable_ticks": 5,
       "qi_cost": 6,
-      "cooldown_ticks": 30
+      "cooldown_ticks": 75
     }
   },
   "study": {

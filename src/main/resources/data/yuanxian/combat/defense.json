@@ -1,7 +1,7 @@
 {
   "perfectTicks": 4,
   "combatDistance": 1.5,
-  "quickCooldown": 12,
+  "quickCooldown": 30,
   "rescueTicks": 10,
   "echoTicks": 24,
   "echoHits": 2,

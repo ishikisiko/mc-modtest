@@ -2857,7 +2857,7 @@
   "combat.yuanxian.art.rudi_dun.description": "在泥土或岩石上遁入地下，向前潜行，期间避开伤害。破土时震退周围的敌人。",
   "cultivation.technique.yuanxian.raoshen_huohuan": "绕身火环",
   "combat.yuanxian.art.raoshen_huohuan.description": "火环随身移动，灼伤并推退靠近的敌人。每名敌人在同一次火环中只受一次灼伤。",
-  "combat.yuanxian.art.liuyun_bu.description": "完美闪避后可以立即出手，闪身冷却缩短至 0.6 秒。",
+  "combat.yuanxian.art.liuyun_bu.description": "完美闪避后可以立即出手，闪身冷却缩短至 1.5 秒。",
   "combat.yuanxian.art.taxue_wuhen.description": "闪身保护持续 0.35 秒，适合提前避开来袭。",
   "cultivation.technique.yuanxian.jiefeng_shi": "截锋式",
   "combat.yuanxian.art.jiefeng_shi.description": "持剑迎击。近身命中前 0.2 秒内按下，可接住上限内的伤害，削减对方韧性并获得一层剑意。",
