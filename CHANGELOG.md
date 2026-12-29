@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.248.4
+
+- JEI 按设备分开展示工坊配方。对着锻轧机等设备查用途，可以直接看这台设备的工序和副产物。
+- 五境十五套护甲统一使用套装名和部位名，例如「白青凌云·头盔」「白青凌云·胸甲」。器谱和各阶段器坯也沿用这套名称。
+
 ## 0.248.3
 
 - 木料重画。旧梁旧窗的碎红纹和墙沿、桌椅的宽条纹都换掉，改成同一种刨光素木：底色平净，只留细长的木纹。街坊、民居、城主府、宗门、古迹和街景一起换。

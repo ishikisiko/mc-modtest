@@ -16,6 +16,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[2]
 SLOTS = {"head": "helmet", "chest": "chestplate", "legs": "leggings", "feet": "boots"}
+SLOT_NAMES = {"head": "头盔", "chest": "胸甲", "legs": "护腿", "feet": "战靴"}
 ROLES = {"head": "head", "chest": "chest", "legs": "legs", "boots": "feet", "aura": "chest"}
 BONES = {
     "head": {"head"}, "chest": {"body", "left_arm", "right_arm"},
@@ -288,8 +289,7 @@ def outputs(root=ROOT):
                  "ingot": {"id": f"yuanxian:{design}_ingot", "name": spec["ingot"]["name"]},
                  "bonuses": balance["sets"][design]["bonuses"], "armor": []}
         for slot, suffix in SLOTS.items():
-            role = "boots" if slot == "feet" else slot
-            item = {"id": f"yuanxian:{design}_{suffix}", "slot": slot, "name": spec["parts"][role]["name"],
+            item = {"id": f"yuanxian:{design}_{suffix}", "slot": slot, "name": f"{spec['name']}·{SLOT_NAMES[slot]}",
                     "stats": balance["sets"][design]["parts"][slot]}
             entry["armor"].append(item)
             out.update({assets / path: data for path, data in armor_item_assets(spec, [m for m in armor if m["slot"] == slot], slot, root).items()})

@@ -2,16 +2,18 @@ package com.example.yuanxian.client.forging.jei;
 
 import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
+import com.example.yuanxian.client.forging.jei.WorkstationJeiCategory.Station;
 import com.example.yuanxian.enchanting.EnchantingRules;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.forging.FoundryRules;
 import com.example.yuanxian.forging.IngotRecipes;
 import com.example.yuanxian.forging.MaterialGrades;
-import com.example.yuanxian.industry.IndustryRules;
 import com.example.yuanxian.forging.WeaponUpgrade;
 import com.example.yuanxian.forging.WorkshopRules;
 import com.example.yuanxian.forging.array.DingCrafting;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
+import com.example.yuanxian.industry.IndustrialRecipe;
+import com.example.yuanxian.industry.IndustryRules;
 import com.example.yuanxian.kitchen.FoodTier;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.storagebag.StorageBagRules;
@@ -34,20 +36,36 @@ final class WorkstationJeiCatalog {
     private static final String ASSEMBLY = "yuanxian:assembly_table";
     private static final String DESK = "yuanxian:talisman_desk";
     private static final String PRESS = "yuanxian:talisman_array_core";
+    static final List<Station> STATIONS = stations();
 
     private WorkstationJeiCatalog() {}
 
-    static List<WorkstationJeiRecipe> recipes(WorkstationJeiCategory.Station station) {
-        return switch (station) {
-            case LINE -> line();
-            case FURNACE -> furnace();
-            case UPGRADE -> improvements();
-            case ALCHEMY -> alchemy();
-            case TALISMAN -> talismans();
-            case KITCHEN -> kitchen();
-            case STORAGE -> bags();
-            case ENCHANTING -> stones();
-        };
+    private static List<Station> stations() {
+        var stations = new ArrayList<Station>();
+        var processes = new LinkedHashMap<String, List<IndustrialRecipe>>();
+        for (var recipe : IndustryRules.recipes()) {
+            if (!recipe.equipment()) processes.computeIfAbsent(recipe.station(), key -> new ArrayList<>()).add(recipe);
+        }
+        processes.forEach((key, recipes) -> {
+            // 同一工序可能由不同炉体执行，工坊图纸仍可打开全部设备页。
+            var catalysts = new ArrayList<String>();
+            recipes.stream().map(recipe -> IndustryRules.stationBlock(key, recipe.realm()))
+                    .distinct().forEach(catalysts::add);
+            catalysts.add("yuanxian:workshop_blueprint");
+            stations.add(new Station("industry/" + key, IndustryRules.stationName(key), catalysts,
+                    () -> processesFor(recipes)));
+        });
+        stations.add(new Station("furnace_orders", "炉方", List.of(DING, ARRAY), WorkstationJeiCatalog::furnace));
+        stations.add(new Station("weapon_work", "器物改造", List.of(DING, ARRAY, ANVIL, ASSEMBLY),
+                WorkstationJeiCatalog::improvements));
+        stations.add(new Station("alchemy", "炼丹", List.of("yuanxian:alchemy_furnace", "yuanxian:alchemy_array_controller"),
+                WorkstationJeiCatalog::alchemy));
+        stations.add(new Station("talisman", "制符", List.of(DESK, PRESS), WorkstationJeiCatalog::talismans));
+        stations.add(new Station("kitchen", "灵膳", List.of("yuanxian:kitchen_stove", "yuanxian:kitchen_board", "yuanxian:kitchen_mill"),
+                WorkstationJeiCatalog::kitchen));
+        stations.add(new Station("storage_bags", "储物袋炼制", List.of(DING, ARRAY), WorkstationJeiCatalog::bags));
+        stations.add(new Station("array_stones", "炼制阵石", List.of(DING), WorkstationJeiCatalog::stones));
+        return List.copyOf(stations);
     }
 
     static Component realm(ResourceLocation id) {
@@ -78,12 +96,12 @@ final class WorkstationJeiCatalog {
         return costs;
     }
 
-    private static List<WorkstationJeiRecipe> line() {
+    private static List<WorkstationJeiRecipe> processesFor(List<IndustrialRecipe> recipes) {
         var entries = new ArrayList<WorkstationJeiRecipe>();
-        for (var recipe : IndustryRules.recipes()) {
-            if (recipe.equipment()) continue;
-            String station = IndustryRules.stationName(recipe.station());
-            if (!recipe.variant().isEmpty()) station += " · " + recipe.variant();
+        for (var recipe : recipes) {
+            var output = IndustryRules.stack(recipe.product(), recipe.count());
+            var operation = output.getHoverName().copy();
+            if (!recipe.variant().isEmpty()) operation.append(" · " + recipe.variant());
             var notes = new ArrayList<Component>();
             notes.add(text(recipe.seconds() + " 秒　" + recipe.watts() + " 工能/秒"));
             notes.add(text("境界 ").append(realm(ResourceLocation.parse(IndustryRules.config().classes().get(recipe.realm()))))
@@ -96,8 +114,7 @@ final class WorkstationJeiCatalog {
                 notes.add(text("每次自然落雷可代替一张引雷符"));
             var coProducts = recipe.outputs().entrySet().stream().filter(e -> !e.getKey().equals(recipe.product()))
                     .map(e -> IndustryRules.stack(e.getKey(),e.getValue())).toList();
-            entries.add(new WorkstationJeiRecipe(recipe.id(), text(station), recipe.inputs(),
-                    IndustryRules.stack(recipe.product(),recipe.count()),
+            entries.add(new WorkstationJeiRecipe(recipe.id(), operation, recipe.inputs(), output,
                     IndustryRules.stationBlock(recipe.station(),recipe.realm()), "", notes, List.of(), coProducts));
         }
         return List.copyOf(entries);

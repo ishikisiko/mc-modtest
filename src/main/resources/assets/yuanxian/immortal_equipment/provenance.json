@@ -44,7 +44,7 @@
     "tools/equipment/mesh.py": "7bf4e9a20a48249cf07f5b218b38199149e9fa511c8b9818a912bd3edccd9600",
     "tools/immortal_equipment/__init__.py": "97a9f6ce820eafb5bc3df7c5b08adc00037e74e5c29f9d4bae574ef06246d38c",
     "tools/immortal_equipment/__main__.py": "d7eb85c2fe9c0b3336a5b18a36fc219bfcdf54955f6916c2dc26faaefd8ecc6b",
-    "tools/immortal_equipment/exporter.py": "0257eb523961491176a4cd854fedbf9d5bb9bd3c4b6e184bc53f0a19d578405a",
+    "tools/immortal_equipment/exporter.py": "06138f323d1dee1828bf87e3a82c521721694b89a5aea0708548ede58f4244a9",
     "tools/immortal_equipment/extract.cjs": "16bc8c1b34d25bff96f8f414a0e16aed57178c079f822ba9b3990a02a8d3721a",
     "tools/immortal_equipment/test_exporter.py": "5f5cc5085039d4f7974801a607c953d04b587635e7deb6e6bb01ff9803a16bdd",
     "tools/web/three.min.js": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"

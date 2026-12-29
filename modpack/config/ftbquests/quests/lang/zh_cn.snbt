@@ -688,7 +688,7 @@
 	quest.5958030100000001.quest_subtitle: "炼气四层后按需做"
 	quest.5958030100000001.quest_desc: [
 		"炼气先碰管线、终端、一档炉阵和基础四机；筑基去下界拿石英、赤炉藤后铺齐产线；金丹扩到三档。"
-		"装了 JEI，对着核心查用途看「多方块搭建」，对着锭查配方看「炉方」和「工坊流水线」。"
+		"装了 JEI，对着核心查用途看「多方块搭建」，对着锭查配方看「炉方」。对着锻轧机等设备查用途，可以看它能加工哪些材料。"
 		"[\"\",\"不想自己搭，点下面的\",{\"text\":\"工坊委托\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958030100000002\"}},\"。\"]"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/logistics.md\",\"tooltip\":\"打开「传输管与物流接口」\"}"

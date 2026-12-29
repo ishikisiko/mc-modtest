@@ -2,6 +2,7 @@ package com.example.yuanxian.client.forging.jei;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -20,27 +21,19 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.crafting.Ingredient;
 
 final class WorkstationJeiCategory implements IRecipeCategory<WorkstationJeiRecipe> {
-    enum Station {
-        LINE("workshop_line", "工坊流水线", "rolling_mill", "ore_grinder", "extraction_kettle", "plating_bath",
-                "etching_table", "crystal_tower", "logistics_interface", "workshop_blueprint"),
-        FURNACE("furnace_orders", "炉方", "forging_table", "forging_array_controller"),
-        UPGRADE("weapon_work", "器物改造", "forging_table", "forging_array_controller", "forging_anvil", "assembly_table"),
-        ALCHEMY("alchemy", "炼丹", "alchemy_furnace", "alchemy_array_controller"),
-        TALISMAN("talisman", "制符", "talisman_desk", "talisman_array_core"),
-        KITCHEN("kitchen", "灵膳", "kitchen_stove", "kitchen_board", "kitchen_mill"),
-        STORAGE("storage_bags", "储物袋炼制", "forging_table", "forging_array_controller"),
-        ENCHANTING("array_stones", "炼制阵石", "forging_table");
-
+    static final class Station {
         final RecipeType<WorkstationJeiRecipe> type;
         final String id;
         final Component title;
         final List<String> catalysts;
+        final Supplier<List<WorkstationJeiRecipe>> recipes;
 
-        Station(String id, String title, String... catalysts) {
+        Station(String id, String title, List<String> catalysts, Supplier<List<WorkstationJeiRecipe>> recipes) {
             this.type = RecipeType.create("yuanxian", id, WorkstationJeiRecipe.class);
             this.id = id;
             this.title = Component.literal(title);
-            this.catalysts = Arrays.stream(catalysts).map(value -> "yuanxian:" + value).toList();
+            this.catalysts = List.copyOf(catalysts);
+            this.recipes = recipes;
         }
     }
 
