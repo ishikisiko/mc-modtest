@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -94,7 +96,7 @@ class ForgingCompletionTest {
             for (int quality = 1; quality <= 4; quality++) {
                 var result = WorkshopEquipment.complete(piece(recipe, 2), quality);
                 result.set(DataComponents.TOOL, tool);
-                float expected = quality == 1 ? 6.0F : 6.5F;
+                float expected = 6.0F + (quality - 1) * .5F;
                 assertEquals(expected, WorkshopTool.qualityMiningSpeed(result, effective, result.getDestroySpeed(effective)));
                 assertEquals(1.0F, WorkshopTool.qualityMiningSpeed(result, ineffective, result.getDestroySpeed(ineffective)));
                 var infused = EquipmentInfusion.prepare(result, "tough", 1);
@@ -109,7 +111,7 @@ class ForgingCompletionTest {
 
         var differentMaterial = WorkshopEquipment.complete(piece("forged_pickaxe", 2), 4);
         differentMaterial.set(DataComponents.TOOL, new Tool(List.of(Tool.Rule.minesAndDrops(List.of(Blocks.STONE), 9.0F)), 1.0F, 1));
-        assertEquals(9.5F, WorkshopTool.qualityMiningSpeed(differentMaterial, effective, differentMaterial.getDestroySpeed(effective)));
+        assertEquals(10.5F, WorkshopTool.qualityMiningSpeed(differentMaterial, effective, differentMaterial.getDestroySpeed(effective)));
         differentMaterial.remove(ModDataComponents.FORGE_MARK.get());
         assertEquals(9.0F, WorkshopTool.qualityMiningSpeed(differentMaterial, effective, differentMaterial.getDestroySpeed(effective)));
     }
@@ -123,21 +125,14 @@ class ForgingCompletionTest {
             assertTrue(ItemStack.matches(item,ItemStack.parse(registries,item.save(registries)).orElseThrow()));
         }
     }
-    @Test void advancedToolsUseTheMaterialBaseSpeedAndASeparateWorkpieceModelKey() throws Exception {
-        var speedByMaterial = new java.util.HashMap<String,Float>();
-        for (String file : List.of("tool_sets", "implement_tools")) {
-            var path = java.nio.file.Path.of("src/main/resources/data/yuanxian/forging", file + ".json");
-            var rows = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(path)).getAsJsonArray();
-            for (var row : rows) {
-                var fields = row.getAsJsonObject();
-                assertNull(speedByMaterial.put(fields.get("prefix").getAsString(), fields.get("base_speed").getAsFloat()));
-            }
-        }
+    @Test void advancedToolsUseTheMaterialBaseSpeedAndASeparateWorkpieceModelKey() {
+        var steps = List.of(.5F, .5F, 1F, 1.5F, 2F);
         var stone = Blocks.STONE.defaultBlockState();
         var materials = WorkshopToolSets.materials();
-        assertEquals(speedByMaterial.size(),materials.size());
+        assertEquals(MaterialGrades.all().size(),materials.size());
         for (var material : materials) {
-            float baseSpeed = speedByMaterial.get(material.prefix());
+            var grade = MaterialGrades.forIngot(material.tier().ingot().toString());
+            float baseSpeed = grade.mine();
             for (String kind : WorkshopRules.TOOL_KINDS) {
                 String recipe = material.prefix() + "_" + kind;
                 var craft = WorkshopRules.get().craft(recipe);
@@ -149,10 +144,61 @@ class ForgingCompletionTest {
                     assertNotNull(tool);
                     assertEquals(baseSpeed, tool.rules().stream().flatMap(r -> r.speed().stream()).findFirst().orElseThrow());
                     result.set(DataComponents.TOOL, new Tool(List.of(Tool.Rule.minesAndDrops(List.of(Blocks.STONE),baseSpeed)),1,1));
-                    assertEquals(baseSpeed + (quality == 1 ? 0 : .5F),
+                    assertEquals(baseSpeed + (quality - 1) * steps.get(grade.realm()),
                             WorkshopTool.qualityMiningSpeed(result, stone, result.getDestroySpeed(stone)));
                 }
             }
+        }
+    }
+
+    private static double attack(ItemStack stack) {
+        var event = new ItemAttributeModifierEvent(stack, EquipmentQuality.storedAttributes(stack));
+        EquipmentQuality.attributes(event);
+        return 1 + event.getModifiers().stream().filter(e -> e.attribute().equals(Attributes.ATTACK_DAMAGE))
+                .mapToDouble(e -> e.modifier().amount()).sum();
+    }
+
+    @Test void qualityIsReadFromTheMarkAndFollowsTheCurrentMetal() {
+        var sword = new ItemStack(BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.parse("yuanxian:zhuji_baiqing_lingyun_sword")));
+        assertEquals(8, attack(sword));
+        ForgingCompletion.stamp(sword, 4);
+        assertEquals(9.5, attack(sword));
+        var advanced = MaterialGrades.advance(sword);
+        assertEquals(10, attack(advanced));
+        advanced.set(ModDataComponents.TEMPER.get(), new TemperRecord(0, 0, 0, 0, 2));
+        var recast = WeaponUpgrade.apply(advanced, WeaponUpgrade.RECAST);
+        assertEquals(14, attack(recast));
+        WorkshopEquipment.refresh(recast);
+        assertEquals(14, attack(recast));
+        assertEquals(9.5, attack(sword));
+    }
+
+    @Test void qualityRaisesTheAttackCapAndSurvivesWashing() {
+        var sword = WorkshopEquipment.complete(piece("qi_moqing_sword", 2), 4);
+        assertEquals(8.5, attack(sword));
+        var sharp = EquipmentInfusion.prepare(sword, "sharp", 4).result();
+        assertEquals(11.5, attack(sharp));
+        var washed = ForgedEquipment.wash(sharp, false);
+        assertEquals(8.5, attack(washed));
+        int strikes = WorkshopEquipment.craft(sharp).orElseThrow().max_strikes();
+        sharp.set(ModDataComponents.TEMPER.get(), new TemperRecord(0, strikes, 0, 0, 1));
+        WorkshopEquipment.refresh(sharp);
+        assertEquals(12.75, attack(sharp), 1e-6);
+    }
+
+    @Test void eachArmorSlotAddsItsOwnQuality() {
+        for (int quality = 1; quality <= 4; quality++) {
+            double total = 0;
+            for (String slot : List.of("helmet", "chestplate", "leggings", "boots")) {
+                var armor = WorkshopEquipment.complete(piece("xuantie_" + slot, 2), quality);
+                var event = new ItemAttributeModifierEvent(armor, EquipmentQuality.storedAttributes(armor));
+                EquipmentQuality.attributes(event);
+                total += event.getModifiers().stream()
+                        .filter(e -> e.attribute().equals(com.example.yuanxian.stats.runtime.ModStatsAttributes.BODY_DEFENSE))
+                        .mapToDouble(e -> e.modifier().amount()).sum();
+            }
+            assertEquals(quality - 1, total);
         }
     }
     @Test void temperingRepairAndRefreshPreserveUninfusedQuality(){

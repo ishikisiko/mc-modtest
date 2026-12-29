@@ -484,9 +484,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             int base) {
         return base
                 + stack
-                        .getOrDefault(
-                                net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
-                                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY)
+                        .getAttributeModifiers()
                         .modifiers()
                         .stream()
                         .filter(

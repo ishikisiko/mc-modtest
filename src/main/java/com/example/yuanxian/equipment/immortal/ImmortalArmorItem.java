@@ -2,6 +2,7 @@ package com.example.yuanxian.equipment.immortal;
 
 import com.example.yuanxian.stats.runtime.ModStatsAttributes;
 import com.example.yuanxian.forging.MaterialGrades;
+import com.example.yuanxian.forging.ForgingQualityDisplay;
 import com.google.common.base.Suppliers;
 import java.util.List;
 import java.util.function.Supplier;
@@ -50,13 +51,19 @@ public final class ImmortalArmorItem extends ArmorItem {
                 .withModifierAdded(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(
                         ResourceLocation.withDefaultNamespace(path), getToughness(), AttributeModifier.Operation.ADD_VALUE), slot)
                 .withModifierAdded(ModStatsAttributes.BODY_DEFENSE, new AttributeModifier(
-                        ResourceLocation.fromNamespaceAndPath("yuanxian", path), MaterialGrades.forIngot(definition.ingotId().toString()).defense(definition.type().getName()),
+                        ResourceLocation.fromNamespaceAndPath("yuanxian", path), definition.stats().bodyDefense(),
                         AttributeModifier.Operation.ADD_VALUE), slot);
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return ForgingQualityDisplay.coloredName(super.getName(stack), stack);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
+        ForgingQualityDisplay.armorTooltip(stack, lines);
         MaterialGrades.tooltip(stack, lines);
         var rules = ArmorSetRules.get(set);
         lines.add(Component.literal(rules.name() + " · " + ArmorSetEquipment.realmName(rules.level())).withStyle(ChatFormatting.GOLD));

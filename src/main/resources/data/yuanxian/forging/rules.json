@@ -1,6 +1,27 @@
 {
   "version": 3,
-  "tool_mining_speed_bonus": 0.5,
+  "quality_steps": {
+    "yuanxian:qi_refining": {
+      "body_defense": 0.25,
+      "attack_and_mining": 0.5
+    },
+    "yuanxian:foundation_establishment": {
+      "body_defense": 0.25,
+      "attack_and_mining": 0.5
+    },
+    "yuanxian:golden_core": {
+      "body_defense": 0.25,
+      "attack_and_mining": 1
+    },
+    "yuanxian:nascent_soul": {
+      "body_defense": 0.5,
+      "attack_and_mining": 1.5
+    },
+    "yuanxian:spirit_transformation": {
+      "body_defense": 0.75,
+      "attack_and_mining": 2
+    }
+  },
   "recipes": [
     {
       "id": "qingfeng_sword",

@@ -141,6 +141,8 @@ def load_sources():
 
 def generate():
     catalogue, grades, ingots, industry, innate, upgrades, names = load_sources()
+    forging = json.loads((DATA / 'forging/rules.json').read_text(encoding='utf-8'))
+    forged = {recipe['output'] for recipe in forging['recipes']}
     sets_by_id = {row['id']: row for row in catalogue['sets']}
     if set(sets_by_id) != set(ROLES):
         raise ValueError(f'套装定位表与套装目录不符：{set(sets_by_id) ^ set(ROLES)}')
@@ -213,7 +215,9 @@ def generate():
         active = 'qi_cost' in four
         armor_total = sum(part['stats']['armor'] for part in entry['armor'])
         tough_total = sum(part['stats']['toughness'] for part in entry['armor'])
-        body_total = fmt(tier['body'])
+        steps = forging['quality_steps'][industry['classes'][realm_index]]
+        body_total = sum(part['stats']['body_defense'] for part in entry['armor'])
+        best_body = body_total + 3 * len(entry['armor']) * steps['body_defense']
 
         tasks = []
         for part in entry['armor']:
@@ -261,10 +265,15 @@ def generate():
         else:
             upgrade_note = '已是本境最高材阶。'
 
-        sword_atk = fmt(tier['sword'] + attack_offset['sword'])
-        spear_atk = fmt(tier['sword'] + attack_offset['spear'])
-        gauntlet_atk = fmt(tier['sword'] + attack_offset['gauntlet'])
-        mine_speed = fmt(tier['mine'])
+        gain = 3 * steps['attack_and_mining']
+        attacks = []
+        for kind, label in WEAPONS:
+            base = tier['sword'] + attack_offset[kind]
+            value = fmt(base)
+            if f'yuanxian:{set_id}_{kind}' in forged:
+                value += '～' + fmt(base + gain)
+            attacks.append(f'{label} {value}')
+        mine_speed = f"{fmt(tier['mine'])}～{fmt(tier['mine'] + gain)}"
         pick_name = PICK_NAMES[tier['pick']]
 
         weapon_traits = []
@@ -288,13 +297,13 @@ def generate():
         )
         text[f'quest.{quest_id}.quest_desc'] = [
             role_summary,
-            f'&e四件防具&r：护甲 {armor_total}、韧性 {tough_total}、肉身防御 {body_total}。',
+            f'&e四件防具&r：护甲 {armor_total}、韧性 {tough_total}、肉身防御 {fmt(body_total)}～{fmt(best_body)}（下品至极品）。',
             f'&e两件效果&r：{two_description(set_id, entry["bonuses"]["two"])}。',
             f'&e四件效果&r：{four_description(set_id, four)}。',
             f'&e主锭与炼制&r：{furnace}炼{ingot_name}（定阶件：{part_name}），四件共需 {total_ingots} 锭'
             f'（头 {armor_cost["helmet"]}、胸 {armor_cost["chestplate"]}、腿 {armor_cost["leggings"]}、靴 {armor_cost["boots"]}），'
             f'每张器谱用 1 书 + 1 锭。{upgrade_note}',
-            f'&e同套器物&r：剑 {sword_atk} / 枪 {spear_atk} / 拳套 {gauntlet_atk} 攻，工具挖速 {mine_speed}（{pick_name}级）。'
+            f'&e同套器物&r：{" / ".join(attacks)} 攻，工具挖速 {mine_speed}（{pick_name}级）。'
             f'兵器特性：{"，".join(weapon_traits)}。{recast_note}',
             '',
             GUIDE_BUTTON,

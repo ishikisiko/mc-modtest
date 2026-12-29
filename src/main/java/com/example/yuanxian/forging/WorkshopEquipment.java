@@ -63,7 +63,7 @@ public final class WorkshopEquipment {
             var before=stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY);
             var entries=new ArrayList<>(before.modifiers());entries.removeIf(e->e.modifier().id().equals(ATTACK));
             if (WeaponUpgrade.recast(stack) || stack.has(ModDataComponents.MATERIAL_GRADE.get())) {
-                var base = WeaponUpgrade.base(stack).getAttributeModifiers().modifiers();
+                var base = EquipmentQuality.storedAttributes(WeaponUpgrade.base(stack)).modifiers();
                 entries.removeIf(entry -> base.stream().anyMatch(replacement ->
                         replacement.attribute().equals(entry.attribute()) && replacement.modifier().id().equals(entry.modifier().id())));
                 entries.addAll(base);

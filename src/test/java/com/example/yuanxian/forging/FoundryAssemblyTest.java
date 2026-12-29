@@ -27,8 +27,9 @@ class FoundryAssemblyTest {
         var reverse = WeaponUpgrade.apply(WeaponUpgrade.apply(original, WeaponUpgrade.REFINE), WeaponUpgrade.RECAST);
         assertTrue(ItemStack.matches(upgraded, reverse));
         assertSame(original.getItem(), upgraded.getItem());
-        assertEquals(1561, WeaponUpgrade.base(upgraded).getMaxDamage());
-        assertEquals(9, attack(WeaponUpgrade.base(upgraded)), 0.00001);
+        var target = MaterialGrades.piece("zhuji_yuheng_yizhuang_sword").grade();
+        assertEquals(target.uses(), WeaponUpgrade.base(upgraded).getMaxDamage());
+        assertEquals(target.sword(), attack(WeaponUpgrade.base(upgraded)), 0.00001);
         assertEquals(original.getHoverName(), upgraded.getHoverName());
         assertEquals(WorkshopEquipment.record(original), WorkshopEquipment.record(upgraded));
         assertEquals(original.get(ModDataComponents.FORGE_MARK.get()), upgraded.get(ModDataComponents.FORGE_MARK.get()));

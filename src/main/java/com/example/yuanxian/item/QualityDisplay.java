@@ -10,7 +10,9 @@ public final class QualityDisplay {
     private QualityDisplay() {}
 
     public static boolean supports(Item item) {
-        return item instanceof com.example.yuanxian.equipment.EquipmentArmorItem || item instanceof com.example.yuanxian.forging.WorkshopTool || item instanceof CombatWeaponItem || item instanceof AlchemyPillItem || item instanceof FoundationPillItem || item instanceof NascentPillItem || item instanceof TribulationPillItem || item instanceof NingyuanFruitItem
+        return item instanceof com.example.yuanxian.equipment.EquipmentArmorItem
+                || item instanceof com.example.yuanxian.equipment.immortal.ImmortalArmorItem
+                || item instanceof com.example.yuanxian.forging.WorkshopTool || item instanceof CombatWeaponItem || item instanceof AlchemyPillItem || item instanceof FoundationPillItem || item instanceof NascentPillItem || item instanceof TribulationPillItem || item instanceof NingyuanFruitItem
                 || item instanceof StageBreakthroughPillItem;
     }
 

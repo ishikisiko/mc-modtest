@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.249.0
+
+- 护甲品质提高肉身防御，兵器品质提高基础攻击，工具品质提高对应方块的采掘速度。每升一品的加值取决于当前材料的境界。覆锻和补铸后保留品质。
+- 五境护甲和玄铁甲共用品质颜色、悬停品名和物品边框。任务书「套装图鉴」列出下品到极品的数值范围。
+
 ## 0.248.4
 
 - JEI 按设备分开展示工坊配方。对着锻轧机等设备查用途，可以直接看这台设备的工序和副产物。

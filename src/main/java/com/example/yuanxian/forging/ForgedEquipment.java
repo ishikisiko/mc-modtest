@@ -54,7 +54,7 @@ public final class ForgedEquipment {
         } else {
             output.set(ModDataComponents.FORGE_MARK.get(), ForgeMark.uninfused(mark.quality()));
             if (mark.trait().equals("sharp")) {
-                var before = output.getAttributeModifiers();
+                var before = EquipmentQuality.storedAttributes(output);
                 var kept = before.modifiers().stream().filter(e -> !SHARP.equals(e.modifier().id())).toList();
                 output.set(DataComponents.ATTRIBUTE_MODIFIERS, new ItemAttributeModifiers(kept, before.showInTooltip()));
             }

@@ -61,22 +61,27 @@ public final class FoundryEquipment {
         var spec = com.example.yuanxian.golem.GolemRules.handle(record(stack).handle());
         return speed(stack) * (spec == null || !valid(stack) ? 1 : spec.speed());
     }
+    static double attackAdjustment(double base, List<ItemAttributeModifiers.Entry> entries, Benefits benefits,
+                                   FoundryRules.Handle handle) {
+        double ordinary = base + entries.stream().filter(e -> e.attribute().equals(Attributes.ATTACK_DAMAGE)
+                && e.modifier().id().getNamespace().equals("yuanxian")
+                && Set.of("forging_sharp", "tempered_edge").contains(e.modifier().id().getPath()))
+                .mapToDouble(e -> e.modifier().amount()).sum();
+        double cap = base * (1 + FoundryRules.get().caps().attack());
+        return Math.min(cap, ordinary * (1 + benefits.attack()) * handle.attack()) - ordinary;
+    }
+
     public static void refresh(ItemStack stack){
         var craft=WorkshopEquipment.craft(stack);if(craft.isEmpty()||!valid(stack))return;
         var h=handle(stack);var benefits=benefits(stack);boolean armor=craft.get().armor();
-        var before=stack.getAttributeModifiers();
+        var before=EquipmentQuality.storedAttributes(stack);
         var entries=new ArrayList<>(before.modifiers());
         entries.removeIf(e->e.modifier().id().getNamespace().equals("yuanxian")&&MODIFIERS.contains(e.modifier().id().getPath()));
         var baseItem=WeaponUpgrade.base(stack);
-        var defaults=(armor ? stack.getItem().getDefaultInstance() : baseItem).getAttributeModifiers();
+        var defaults=EquipmentQuality.storedAttributes(armor ? stack.getItem().getDefaultInstance() : baseItem);
         if(!armor){
             double base=1+defaults.modifiers().stream().filter(e->e.attribute().equals(Attributes.ATTACK_DAMAGE)&&e.modifier().operation()==AttributeModifier.Operation.ADD_VALUE).mapToDouble(e->e.modifier().amount()).sum();
-            double ordinary=base+entries.stream().filter(e->e.attribute().equals(Attributes.ATTACK_DAMAGE)
-                    &&e.modifier().id().getNamespace().equals("yuanxian")
-                    &&Set.of("forging_sharp","tempered_edge").contains(e.modifier().id().getPath()))
-                    .mapToDouble(e->e.modifier().amount()).sum();
-            double total=Math.min(base*(1+FoundryRules.get().caps().attack()),ordinary*(1+benefits.attack())*h.attack());
-            add(entries,Attributes.ATTACK_DAMAGE,"foundry_attack",total-ordinary,EquipmentSlotGroup.MAINHAND);
+            add(entries,Attributes.ATTACK_DAMAGE,"foundry_attack",attackAdjustment(base,entries,benefits,h),EquipmentSlotGroup.MAINHAND);
             // Vanilla attacks use this attribute; PAL timing consumes the same speed factor separately.
             double rate=4+defaults.modifiers().stream().filter(e->e.attribute().equals(Attributes.ATTACK_SPEED)&&e.modifier().operation()==AttributeModifier.Operation.ADD_VALUE).mapToDouble(e->e.modifier().amount()).sum();
             add(entries,Attributes.ATTACK_SPEED,"foundry_speed",Math.max(0.1,rate)*(speed(stack)-1),EquipmentSlotGroup.MAINHAND);

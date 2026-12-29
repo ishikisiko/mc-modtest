@@ -27,11 +27,23 @@ public final class ForgingRules {
     private record Repair(String material, Map<String,Integer> costs) {}
     private final Map<String,Repair> repairs;
     private final double repairFraction;
-    private final float toolMiningSpeedBonus;
+    public record QualityStep(float bodyDefense, float attackAndMining) {}
+    private final Map<String,QualityStep> qualitySteps;
+    private final Map<String,Recipe> recipesByOutput;
     private ForgingRules(JsonObject root) {
-        fields(root, "version", "recipes", "traits", "repair", "tool_mining_speed_bonus");
+        fields(root, "version", "recipes", "traits", "repair", "quality_steps");
         integer(root,"version",3,3);
-        toolMiningSpeedBonus = (float) number(root, "tool_mining_speed_bonus", 0, Float.MAX_VALUE);
+        var steps = new HashMap<String,QualityStep>();
+        for (var entry : object(root.get("quality_steps"), "quality_steps").entrySet()) {
+            com.example.yuanxian.cultivation.crafting.CraftingQualityRules.get().tier(entry.getKey());
+            var row = object(entry.getValue(), entry.getKey());
+            fields(row, "body_defense", "attack_and_mining");
+            double defense = number(row, "body_defense", 0, Float.MAX_VALUE);
+            if (defense * 4 != Math.rint(defense * 4)) throw invalid("body_defense", "expected quarter points");
+            steps.put(entry.getKey(), new QualityStep((float) defense,
+                    (float) number(row, "attack_and_mining", 0, Float.MAX_VALUE)));
+        }
+        qualitySteps = Map.copyOf(steps);
         JsonObject definitions = object(root.get("traits"),"traits");
         for (String key : definitions.keySet()) ForgeMark.requireTrait(key);
         for (String key : java.util.List.of("sharp","channeling","tough")) if (!definitions.has(key)) throw invalid("traits", "missing legacy trait");
@@ -71,7 +83,8 @@ public final class ForgingRules {
                 if (!traits.containsKey(trait) || allowed.contains(trait)) throw invalid("traits","invalid/duplicate");
                 allowed.add(trait);
             }
-            String tier=string(r,"quality_tier");com.example.yuanxian.cultivation.crafting.CraftingQualityRules.get().tier(tier);
+            String tier=string(r,"quality_tier");
+            if (!qualitySteps.containsKey(tier)) throw invalid("quality_tier", "missing quality step for " + tier);
             var ingredients=costs(r.get("costs"),1);
             String infusionMaterial=ForgingIngredients.validate(string(r,"infusion_material"));
             if (!ingredients.containsKey(infusionMaterial))
@@ -80,6 +93,7 @@ public final class ForgingRules {
         }
         if (rs.isEmpty() || rs.size()>MAX_RECIPES) throw invalid("recipes","one through " + MAX_RECIPES + " recipes required");
         recipes=List.copyOf(rs);
+        recipesByOutput = recipes.stream().collect(java.util.stream.Collectors.toUnmodifiableMap(Recipe::output, r -> r));
         for (var r:recipes) for (String t:r.traits())
             if (costs(r,t).size()>4) throw invalid("costs","at most four combined materials fit the menu");
         var repair=object(root.get("repair"),"repair");
@@ -134,7 +148,7 @@ public final class ForgingRules {
     }
     public List<Recipe> recipes(){return recipes;}
     public Optional<Recipe> recipe(String id){return recipes.stream().filter(r->r.id().equals(id)).findFirst();}
-    public Optional<Recipe> forOutput(String id){return recipes.stream().filter(r->r.output().equals(id)).findFirst();}
+    public Optional<Recipe> forOutput(String id){return Optional.ofNullable(recipesByOutput.get(id));}
     public Trait trait(String id){ForgeMark.requireTrait(id);return traits.get(id);}
     public void checkItems(java.util.function.Consumer<String> check) {
         recipes.forEach(recipe -> recipe.costs().keySet().forEach(check));
@@ -164,7 +178,7 @@ public final class ForgingRules {
         return Optional.ofNullable(repairs.get(output)).map(Repair::material);
     }
     public double repairFraction(){return repairFraction;}
-    public float toolMiningSpeedBonus() { return toolMiningSpeedBonus; }
+    public QualityStep qualityStep(String tier) { return Objects.requireNonNull(qualitySteps.get(tier), tier); }
     private static void fields(JsonObject o, String... expected) {
         Set<String> names = Set.of(expected);
         for (String name : o.keySet()) if (!names.contains(name)) throw invalid(name, "unknown field");

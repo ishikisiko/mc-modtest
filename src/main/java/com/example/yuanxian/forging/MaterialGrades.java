@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.Block;
 
 /** An item keeps its original pattern and traits. Only the material can change. */
 public final class MaterialGrades {
-    public record Grade(String set, String part, int realm, int rank, float sword, float body,
+    public record Grade(String set, String part, int realm, int rank, float sword,
                         float mine, int uses, int armorFactor, String pick) {
         public String metal() { return "yuanxian:" + set + "_ingot"; }
         public String component() { return "yuanxian:" + part; }
@@ -37,12 +37,6 @@ public final class MaterialGrades {
             Integer factor = RULES.armorWear.get(kind);
             return factor == null ? uses : (factor * armorFactor * (9 + rank) + 9) / 10;
         }
-        public float defense(String kind) {
-            int value = Math.round(body * 100);
-            if (!kind.equals("chestplate")) return share(value, kind) / 100f;
-            return (value - share(value, "helmet") - share(value, "leggings") - share(value, "boots")) / 100f;
-        }
-        private int share(int value, String kind) { return value * RULES.armorShare.get(kind) / 100; }
         public TagKey<Block> incorrect() {
             return switch (pick) {
                 case "iron" -> BlockTags.INCORRECT_FOR_IRON_TOOL;
@@ -64,7 +58,7 @@ public final class MaterialGrades {
     }
 
     private record Rules(Map<String,Integer> cost, Map<String,Float> attack, Map<String,Float> speed,
-                         Map<String,Integer> armorWear, Map<String,Integer> armorShare,
+                         Map<String,Integer> armorWear,
                          Map<String,String> aliases, int seconds, List<Integer> power, List<Grade> tiers) {}
     public record Piece(Grade grade, String kind) {
         public int cost() { return RULES.cost.get(kind); }
@@ -78,7 +72,7 @@ public final class MaterialGrades {
         int index = 0;
         for (var grade : RULES.tiers) {
             if (grade.rank != index % 3 + 1 || grade.realm != index / 3 || grade.uses < 1
-                    || grade.mine <= 1 || grade.body <= 0 || grade.sword <= 1 || METALS.put(grade.metal(), grade) != null)
+                    || grade.mine <= 1 || grade.sword <= 1 || METALS.put(grade.metal(), grade) != null)
                 throw new IllegalArgumentException("Bad material grade: " + grade);
             for (String kind : RULES.cost.keySet())
                 PIECES.put(grade.set + "_" + kind, new Piece(grade, kind));
@@ -162,8 +156,8 @@ public final class MaterialGrades {
     }
 
     static void copyAttributes(ItemStack result, ItemStack reference, boolean armor) {
-        var modifiers = result.getAttributeModifiers();
-        for (var entry : reference.getAttributeModifiers().modifiers()) {
+        var modifiers = EquipmentQuality.storedAttributes(result);
+        for (var entry : EquipmentQuality.storedAttributes(reference).modifiers()) {
             if (!armor || entry.attribute().equals(com.example.yuanxian.stats.runtime.ModStatsAttributes.BODY_DEFENSE))
                 modifiers = modifiers.withModifierAdded(entry.attribute(), entry.modifier(), entry.slot());
         }

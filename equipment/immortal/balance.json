@@ -78,7 +78,7 @@
         "chest": {
           "armor": 6,
           "toughness": 2,
-          "body_defense": 0.5
+          "body_defense": 0.75
         },
         "legs": {
           "armor": 5,
@@ -138,22 +138,22 @@
         "head": {
           "armor": 4,
           "toughness": 1,
-          "body_defense": 0.5
+          "body_defense": 1
         },
         "chest": {
           "armor": 9,
           "toughness": 3,
-          "body_defense": 2
+          "body_defense": 1.75
         },
         "legs": {
           "armor": 7,
           "toughness": 3,
-          "body_defense": 1.5
+          "body_defense": 1.75
         },
         "feet": {
           "armor": 4,
           "toughness": 1,
-          "body_defense": 0.5
+          "body_defense": 1
         }
       },
       "bonuses": {
@@ -172,22 +172,22 @@
         "head": {
           "armor": 3,
           "toughness": 2,
-          "body_defense": 0.5
+          "body_defense": 0.75
         },
         "chest": {
           "armor": 9,
           "toughness": 5,
-          "body_defense": 2
+          "body_defense": 1.25
         },
         "legs": {
           "armor": 6,
           "toughness": 4,
-          "body_defense": 1.5
+          "body_defense": 1.25
         },
         "feet": {
           "armor": 3,
           "toughness": 2,
-          "body_defense": 0.5
+          "body_defense": 0.75
         }
       },
       "bonuses": {
@@ -206,12 +206,12 @@
         "head": {
           "armor": 3,
           "toughness": 1,
-          "body_defense": 1
+          "body_defense": 0.75
         },
         "chest": {
           "armor": 8,
           "toughness": 2,
-          "body_defense": 2
+          "body_defense": 1.5
         },
         "legs": {
           "armor": 6,
@@ -221,7 +221,7 @@
         "feet": {
           "armor": 3,
           "toughness": 1,
-          "body_defense": 1
+          "body_defense": 0.75
         }
       },
       "bonuses": {
@@ -244,7 +244,7 @@
         "chest": {
           "armor": 13,
           "toughness": 5,
-          "body_defense": 4
+          "body_defense": 3
         },
         "legs": {
           "armor": 10,
@@ -275,7 +275,7 @@
         "head": {
           "armor": 5,
           "toughness": 3,
-          "body_defense": 2
+          "body_defense": 2.5
         },
         "chest": {
           "armor": 11,
@@ -285,12 +285,12 @@
         "legs": {
           "armor": 9,
           "toughness": 5,
-          "body_defense": 3
+          "body_defense": 4
         },
         "feet": {
           "armor": 5,
           "toughness": 3,
-          "body_defense": 2
+          "body_defense": 2.5
         }
       },
       "bonuses": {
@@ -308,22 +308,22 @@
         "head": {
           "armor": 4,
           "toughness": 2,
-          "body_defense": 2
+          "body_defense": 2.25
         },
         "chest": {
           "armor": 11,
           "toughness": 4,
-          "body_defense": 5
+          "body_defense": 3.25
         },
         "legs": {
           "armor": 8,
           "toughness": 3,
-          "body_defense": 4
+          "body_defense": 3.25
         },
         "feet": {
           "armor": 4,
           "toughness": 2,
-          "body_defense": 2
+          "body_defense": 2.25
         }
       },
       "bonuses": {
@@ -342,22 +342,22 @@
         "head": {
           "armor": 7,
           "toughness": 3,
-          "body_defense": 3
+          "body_defense": 4
         },
         "chest": {
           "armor": 17,
           "toughness": 9,
-          "body_defense": 9
+          "body_defense": 6.25
         },
         "legs": {
           "armor": 13,
           "toughness": 7,
-          "body_defense": 6
+          "body_defense": 6.25
         },
         "feet": {
           "armor": 7,
           "toughness": 3,
-          "body_defense": 3
+          "body_defense": 4
         }
       },
       "bonuses": {
@@ -377,22 +377,22 @@
         "head": {
           "armor": 6,
           "toughness": 5,
-          "body_defense": 3
+          "body_defense": 4.75
         },
         "chest": {
           "armor": 16,
           "toughness": 11,
-          "body_defense": 9
+          "body_defense": 7.25
         },
         "legs": {
           "armor": 12,
           "toughness": 9,
-          "body_defense": 6
+          "body_defense": 7.25
         },
         "feet": {
           "armor": 6,
           "toughness": 5,
-          "body_defense": 3
+          "body_defense": 4.75
         }
       },
       "bonuses": {
@@ -410,22 +410,22 @@
         "head": {
           "armor": 5,
           "toughness": 3,
-          "body_defense": 4
+          "body_defense": 3.5
         },
         "chest": {
           "armor": 15,
           "toughness": 7,
-          "body_defense": 9
+          "body_defense": 5.5
         },
         "legs": {
           "armor": 11,
           "toughness": 6,
-          "body_defense": 7
+          "body_defense": 5.5
         },
         "feet": {
           "armor": 5,
           "toughness": 3,
-          "body_defense": 4
+          "body_defense": 3.5
         }
       },
       "bonuses": {
@@ -445,22 +445,22 @@
         "head": {
           "armor": 8,
           "toughness": 5,
-          "body_defense": 5
+          "body_defense": 5.75
         },
         "chest": {
           "armor": 22,
           "toughness": 14,
-          "body_defense": 14
+          "body_defense": 8.75
         },
         "legs": {
           "armor": 17,
           "toughness": 10,
-          "body_defense": 10
+          "body_defense": 8.75
         },
         "feet": {
           "armor": 8,
           "toughness": 5,
-          "body_defense": 5
+          "body_defense": 5.75
         }
       },
       "bonuses": {
@@ -481,22 +481,22 @@
         "head": {
           "armor": 8,
           "toughness": 6,
-          "body_defense": 5
+          "body_defense": 7.5
         },
         "chest": {
           "armor": 19,
           "toughness": 17,
-          "body_defense": 14
+          "body_defense": 11.5
         },
         "legs": {
           "armor": 15,
           "toughness": 13,
-          "body_defense": 10
+          "body_defense": 11.5
         },
         "feet": {
           "armor": 8,
           "toughness": 6,
-          "body_defense": 5
+          "body_defense": 7.5
         }
       },
       "bonuses": {
@@ -517,22 +517,22 @@
         "head": {
           "armor": 7,
           "toughness": 5,
-          "body_defense": 6
+          "body_defense": 6.75
         },
         "chest": {
           "armor": 18,
           "toughness": 12,
-          "body_defense": 15
+          "body_defense": 10
         },
         "legs": {
           "armor": 13,
           "toughness": 9,
-          "body_defense": 11
+          "body_defense": 10
         },
         "feet": {
           "armor": 7,
           "toughness": 5,
-          "body_defense": 6
+          "body_defense": 6.75
         }
       },
       "bonuses": {

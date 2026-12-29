@@ -71,7 +71,7 @@
           "stats": {
             "armor": 6,
             "toughness": 2,
-            "body_defense": 0.5
+            "body_defense": 0.75
           }
         },
         {
@@ -248,7 +248,7 @@
           "stats": {
             "armor": 3,
             "toughness": 2,
-            "body_defense": 0.5
+            "body_defense": 0.75
           }
         },
         {
@@ -258,7 +258,7 @@
           "stats": {
             "armor": 9,
             "toughness": 5,
-            "body_defense": 2
+            "body_defense": 1.25
           }
         },
         {
@@ -268,7 +268,7 @@
           "stats": {
             "armor": 6,
             "toughness": 4,
-            "body_defense": 1.5
+            "body_defense": 1.25
           }
         },
         {
@@ -278,7 +278,7 @@
           "stats": {
             "armor": 3,
             "toughness": 2,
-            "body_defense": 0.5
+            "body_defense": 0.75
           }
         }
       ]
@@ -310,7 +310,7 @@
           "stats": {
             "armor": 3,
             "toughness": 1,
-            "body_defense": 1
+            "body_defense": 0.75
           }
         },
         {
@@ -320,7 +320,7 @@
           "stats": {
             "armor": 8,
             "toughness": 2,
-            "body_defense": 2
+            "body_defense": 1.5
           }
         },
         {
@@ -340,7 +340,7 @@
           "stats": {
             "armor": 3,
             "toughness": 1,
-            "body_defense": 1
+            "body_defense": 0.75
           }
         }
       ]
@@ -373,7 +373,7 @@
           "stats": {
             "armor": 4,
             "toughness": 1,
-            "body_defense": 0.5
+            "body_defense": 1
           }
         },
         {
@@ -383,7 +383,7 @@
           "stats": {
             "armor": 9,
             "toughness": 3,
-            "body_defense": 2
+            "body_defense": 1.75
           }
         },
         {
@@ -393,7 +393,7 @@
           "stats": {
             "armor": 7,
             "toughness": 3,
-            "body_defense": 1.5
+            "body_defense": 1.75
           }
         },
         {
@@ -403,7 +403,7 @@
           "stats": {
             "armor": 4,
             "toughness": 1,
-            "body_defense": 0.5
+            "body_defense": 1
           }
         }
       ]
@@ -448,7 +448,7 @@
           "stats": {
             "armor": 13,
             "toughness": 5,
-            "body_defense": 4
+            "body_defense": 3
           }
         },
         {
@@ -501,7 +501,7 @@
           "stats": {
             "armor": 4,
             "toughness": 2,
-            "body_defense": 2
+            "body_defense": 2.25
           }
         },
         {
@@ -511,7 +511,7 @@
           "stats": {
             "armor": 11,
             "toughness": 4,
-            "body_defense": 5
+            "body_defense": 3.25
           }
         },
         {
@@ -521,7 +521,7 @@
           "stats": {
             "armor": 8,
             "toughness": 3,
-            "body_defense": 4
+            "body_defense": 3.25
           }
         },
         {
@@ -531,7 +531,7 @@
           "stats": {
             "armor": 4,
             "toughness": 2,
-            "body_defense": 2
+            "body_defense": 2.25
           }
         }
       ]
@@ -563,7 +563,7 @@
           "stats": {
             "armor": 5,
             "toughness": 3,
-            "body_defense": 2
+            "body_defense": 2.5
           }
         },
         {
@@ -583,7 +583,7 @@
           "stats": {
             "armor": 9,
             "toughness": 5,
-            "body_defense": 3
+            "body_defense": 4
           }
         },
         {
@@ -593,7 +593,7 @@
           "stats": {
             "armor": 5,
             "toughness": 3,
-            "body_defense": 2
+            "body_defense": 2.5
           }
         }
       ]
@@ -627,7 +627,7 @@
           "stats": {
             "armor": 7,
             "toughness": 3,
-            "body_defense": 3
+            "body_defense": 4
           }
         },
         {
@@ -637,7 +637,7 @@
           "stats": {
             "armor": 17,
             "toughness": 9,
-            "body_defense": 9
+            "body_defense": 6.25
           }
         },
         {
@@ -647,7 +647,7 @@
           "stats": {
             "armor": 13,
             "toughness": 7,
-            "body_defense": 6
+            "body_defense": 6.25
           }
         },
         {
@@ -657,7 +657,7 @@
           "stats": {
             "armor": 7,
             "toughness": 3,
-            "body_defense": 3
+            "body_defense": 4
           }
         }
       ]
@@ -689,7 +689,7 @@
           "stats": {
             "armor": 6,
             "toughness": 5,
-            "body_defense": 3
+            "body_defense": 4.75
           }
         },
         {
@@ -699,7 +699,7 @@
           "stats": {
             "armor": 16,
             "toughness": 11,
-            "body_defense": 9
+            "body_defense": 7.25
           }
         },
         {
@@ -709,7 +709,7 @@
           "stats": {
             "armor": 12,
             "toughness": 9,
-            "body_defense": 6
+            "body_defense": 7.25
           }
         },
         {
@@ -719,7 +719,7 @@
           "stats": {
             "armor": 6,
             "toughness": 5,
-            "body_defense": 3
+            "body_defense": 4.75
           }
         }
       ]
@@ -753,7 +753,7 @@
           "stats": {
             "armor": 5,
             "toughness": 3,
-            "body_defense": 4
+            "body_defense": 3.5
           }
         },
         {
@@ -763,7 +763,7 @@
           "stats": {
             "armor": 15,
             "toughness": 7,
-            "body_defense": 9
+            "body_defense": 5.5
           }
         },
         {
@@ -773,7 +773,7 @@
           "stats": {
             "armor": 11,
             "toughness": 6,
-            "body_defense": 7
+            "body_defense": 5.5
           }
         },
         {
@@ -783,7 +783,7 @@
           "stats": {
             "armor": 5,
             "toughness": 3,
-            "body_defense": 4
+            "body_defense": 3.5
           }
         }
       ]
@@ -818,7 +818,7 @@
           "stats": {
             "armor": 8,
             "toughness": 6,
-            "body_defense": 5
+            "body_defense": 7.5
           }
         },
         {
@@ -828,7 +828,7 @@
           "stats": {
             "armor": 19,
             "toughness": 17,
-            "body_defense": 14
+            "body_defense": 11.5
           }
         },
         {
@@ -838,7 +838,7 @@
           "stats": {
             "armor": 15,
             "toughness": 13,
-            "body_defense": 10
+            "body_defense": 11.5
           }
         },
         {
@@ -848,7 +848,7 @@
           "stats": {
             "armor": 8,
             "toughness": 6,
-            "body_defense": 5
+            "body_defense": 7.5
           }
         }
       ]
@@ -883,7 +883,7 @@
           "stats": {
             "armor": 8,
             "toughness": 5,
-            "body_defense": 5
+            "body_defense": 5.75
           }
         },
         {
@@ -893,7 +893,7 @@
           "stats": {
             "armor": 22,
             "toughness": 14,
-            "body_defense": 14
+            "body_defense": 8.75
           }
         },
         {
@@ -903,7 +903,7 @@
           "stats": {
             "armor": 17,
             "toughness": 10,
-            "body_defense": 10
+            "body_defense": 8.75
           }
         },
         {
@@ -913,7 +913,7 @@
           "stats": {
             "armor": 8,
             "toughness": 5,
-            "body_defense": 5
+            "body_defense": 5.75
           }
         }
       ]
@@ -951,7 +951,7 @@
           "stats": {
             "armor": 7,
             "toughness": 5,
-            "body_defense": 6
+            "body_defense": 6.75
           }
         },
         {
@@ -961,7 +961,7 @@
           "stats": {
             "armor": 18,
             "toughness": 12,
-            "body_defense": 15
+            "body_defense": 10
           }
         },
         {
@@ -971,7 +971,7 @@
           "stats": {
             "armor": 13,
             "toughness": 9,
-            "body_defense": 11
+            "body_defense": 10
           }
         },
         {
@@ -981,7 +981,7 @@
           "stats": {
             "armor": 7,
             "toughness": 5,
-            "body_defense": 6
+            "body_defense": 6.75
           }
         }
       ]

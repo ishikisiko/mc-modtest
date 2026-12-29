@@ -9,11 +9,11 @@ import org.junit.jupiter.api.Test;
 final class ArmorSetRulesTest {
     @Test void pieceTotalsMatchTheAgreedBalance() {
         var expected = Map.ofEntries(
-                Map.entry(Kind.TINGYU, "17/2/1.5"), Map.entry(Kind.MOQING, "15/5/1.5"), Map.entry(Kind.CHIXIA, "15/1/2"),
-                Map.entry(Kind.WUYAO, "24/8/4.5"), Map.entry(Kind.BAIQING, "21/13/4.5"), Map.entry(Kind.YUHENG, "20/6/5.5"),
-                Map.entry(Kind.JINWU, "33/13/11"), Map.entry(Kind.ZIXIAO, "30/18/11"), Map.entry(Kind.TAIYIN, "27/11/13"),
-                Map.entry(Kind.XINGHE, "44/22/21"), Map.entry(Kind.JIUSE, "40/30/21"), Map.entry(Kind.QINGDI, "36/19/24"),
-                Map.entry(Kind.XUANJI, "55/34/34"), Map.entry(Kind.TAIXU, "50/42/34"), Map.entry(Kind.DARI, "45/31/38"));
+                Map.entry(Kind.TINGYU, "17/2/1.5"), Map.entry(Kind.MOQING, "15/5/1.75"), Map.entry(Kind.CHIXIA, "15/1/2"),
+                Map.entry(Kind.WUYAO, "24/8/5.5"), Map.entry(Kind.BAIQING, "21/13/4"), Map.entry(Kind.YUHENG, "20/6/4.5"),
+                Map.entry(Kind.JINWU, "33/13/10"), Map.entry(Kind.ZIXIAO, "30/18/13"), Map.entry(Kind.TAIYIN, "27/11/11"),
+                Map.entry(Kind.XINGHE, "44/22/20.5"), Map.entry(Kind.JIUSE, "40/30/24"), Map.entry(Kind.QINGDI, "36/19/18"),
+                Map.entry(Kind.XUANJI, "55/34/29"), Map.entry(Kind.TAIXU, "50/42/38"), Map.entry(Kind.DARI, "45/31/33.5"));
         for (var set : ImmortalEquipmentCatalogue.sets()) {
             var parts = set.armor().stream().map(ImmortalEquipmentCatalogue.ArmorDefinition::stats).toList();
             var totals = expected.get(Kind.fromId(set.id())).split("/");
