@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.253.1-fix1
+
+- 修复 JEI「多方块搭建」页能看到材料和层数、却看不到立体预览的问题。
+
 ## 0.253.1
 
 - 宗门弟子不再走到同一格站着。到了去处会各自找空位，彼此至少隔一格；人多的去处少有人再去，挤在一起时会有人先挪开。

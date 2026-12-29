@@ -12,11 +12,13 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import org.joml.Vector3f;
 
 /** Bake loose component geometry once per visible recipe, not once per block per frame.
  * Empty model data intentionally omits the in-world masks of formed machines. */
@@ -55,9 +57,13 @@ final class AssemblyModel {
         double spanY = h * Math.abs(Math.cos(b)) + spanZ * Math.abs(Math.sin(b));
         float scale = (float) Math.min((width - 6) / spanX, (height - 6) / spanY);
         g.fill(x, y, x + width, y + height, 0xff344340);
-        g.enableScissor(x, y, x + width, y + height);
         g.flush();
         var pose = g.pose();
+        // JEI 用姿态矩阵定位配方卡片，1.21.1 的裁剪框直接读取屏幕 GUI 坐标。
+        var widgetToScreen = pose.last().pose();
+        var topLeft = widgetToScreen.transformPosition(new Vector3f(x, y, 0));
+        var bottomRight = widgetToScreen.transformPosition(new Vector3f(x + width, y + height, 0));
+        g.enableScissor(Mth.floor(topLeft.x), Mth.floor(topLeft.y), Mth.ceil(bottomRight.x), Mth.ceil(bottomRight.y));
         pose.pushPose();
         try {
             pose.translate(x + width / 2f, y + height / 2f, 92);
