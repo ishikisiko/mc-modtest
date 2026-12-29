@@ -8,7 +8,7 @@ import hashlib
 import json
 
 from tools.architecture_kit.catalogue import FACINGS
-from tools.lord_manors.surfaces import FACES, default_uv, turned_uv
+from tools.residence_study.components import SIGN_SHEET, component_elements, sign_region
 from tools.wilderness_landmarks.preview import Baker, CLIENT, DIRECTIONS, ORDER, atlas, pack
 
 GROUND = {"gravel", "dirt", "grass_block_top", "grass_block_side", "dirt_path_top", "farmland"}
@@ -63,29 +63,10 @@ class Models(Baker):
         return [variants[",".join(f"{key}={state[key]}" for key in keys)]]
 
     def component(self, kind, state):
-        # 从发行目录还原方块的可见面和贴图，保留原有裁面、局部 UV 和转向。
-        book = self.catalog
         profile = self.banks[kind]["profiles"][int(state["shape"])]
-        model = book["models"][profile["model"]]
         turn = {"y": 90 * FACINGS.index(state["facing"])}
         out = []
-        for base, finish in zip(model[1::2], model[2::2]):
-            index, mask = book["bases"][base]
-            bounds = book["bounds"][index]
-            tile, layer, _, *extra = book["finishes"][finish]
-            clear = layer == "translucent"
-            faces = {}
-            for i, (side, axis, high, *_) in enumerate(FACES):
-                if mask & (1 << i):
-                    *uv, rotation = extra or [0]
-                    if not uv:
-                        uv = default_uv(bounds, side)
-                        uv = turned_uv(uv) if rotation else uv
-                    face = {"texture": book["textures"][tile], "uv": uv, "rotation": rotation}
-                    if not clear and bounds[axis + 3*int(high)] == 16*int(high):
-                        face["cullface"] = side
-                    faces[side] = face
-            element = {"from": bounds[:3], "to": bounds[3:], "faces": faces}
+        for element, clear in component_elements(self.catalog, profile["model"]):
             out.extend(self.element(element, {}, turn, clear, None))
         return out
 
@@ -196,7 +177,7 @@ class Models(Baker):
 
     def trim_sign_sheet(self):
         # 街区只用到少数字面，按实际 UV 打包，避免为几块木匾把整套贴图扩到 4096²。
-        signs = ("yuanxian:block/quarters/signs", None)
+        signs = (SIGN_SHEET, None)
         sheet = self.textures.pop(signs, None)
         if sheet is None:
             return
@@ -204,13 +185,10 @@ class Models(Baker):
             for index, (points, uv, key, cull, clear) in enumerate(faces):
                 if key != signs:
                     continue
-                pixels = [(round(u*sheet.width), round(v*sheet.height)) for u, v in uv]
-                xs, ys = zip(*pixels)
-                left, top, right, bottom = min(xs), min(ys), max(xs), max(ys)
-                tile = (f"{signs[0]}/{left}-{top}-{right}-{bottom}", None)
+                name, bounds, local = sign_region(sheet, uv)
+                tile = (name, None)
                 if tile not in self.textures:
-                    self.textures[tile] = sheet.crop((left, top, right, bottom))
-                local = [((x-left)/(right-left), (y-top)/(bottom-top)) for x, y in pixels]
+                    self.textures[tile] = sheet.crop(bounds)
                 faces[index] = points, local, tile, cull, clear
 
     def encode(self):

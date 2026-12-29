@@ -3,6 +3,7 @@ import gzip
 import io
 import json
 import math
+from functools import cached_property
 
 import numpy as np
 from PIL import Image
@@ -10,7 +11,9 @@ from buildgen.nbtread import read_gzipped_nbt, state_string
 from province_capitals.central.game_models import rotate_state
 from province_capitals.renovation.landmarks import DISPLAY, REGIONS, SURFACE
 from province_capitals.web_review.export import checked
+from tools.architecture_kit.catalogue import FACINGS
 from tools.combat_preview.item_model import Assets, axis_rot, element_quads, resolve_model
+from tools.residence_study.components import SIGN_SHEET, component_elements, sign_region
 
 
 def placements(cfg, designs):
@@ -63,6 +66,16 @@ class ModelAssets(Assets):
         try:return self.resources.read(path)
         except (KeyError,FileNotFoundError):return None
 
+    @cached_property
+    def catalog(self):
+        return json.loads(self.resources.read('data/yuanxian/architecture/catalog.json'))
+
+    @cached_property
+    def profiles(self):
+        return {'yuanxian:' + bank['id']: bank['profiles']
+                for family in self.catalog['families'].values()
+                for bank in family['banks'] if not bank.get('mesh')}
+
     def texture(self, ref):
         if ref not in self.textures:
             pixels=super().texture(ref)
@@ -111,12 +124,23 @@ class Fittings:
         props = dict(kv.split('=') for kv in properties.rstrip(']').split(',') if kv)
         if name not in self.blockstates:
             ns, block = name.split(':')
-            data = json.loads(self.assets.read(f'assets/{ns}/blockstates/{block}.json'))
-            if 'variants' in data:
-                rows = [(dict(kv.split('=') for kv in key.split(',') if kv), entry) for key, entry in data['variants'].items()]
+            path = f'assets/{ns}/blockstates/{block}.json'
+            raw = self.assets.read(path)
+            if raw is None and name in self.assets.profiles:
+                self.blockstates[name] = None
+            elif raw is None:
+                raise FileNotFoundError(f'方块 {state} 未在建筑构件目录中登记，也找不到 {path}')
             else:
-                rows = [(part.get('when', {}), part['apply']) for part in data['multipart']]
-            self.blockstates[name] = ('variants' in data, rows)
+                data = json.loads(raw)
+                if 'variants' in data:
+                    rows = [(dict(kv.split('=') for kv in key.split(',') if kv), entry) for key, entry in data['variants'].items()]
+                else:
+                    rows = [(part.get('when', {}), part['apply']) for part in data['multipart']]
+                self.blockstates[name] = ('variants' in data, rows)
+        if self.blockstates[name] is None:
+            profile = self.assets.profiles[name][int(props.get('shape', 0))]
+            turn = 90 * FACINGS.index(props.get('facing', 'north'))
+            return [{'model': profile['model'], 'y': turn}]
         single, rows = self.blockstates[name]
         picks = [entry for test, entry in rows if when(test, props)]
         if single and not picks:
@@ -130,6 +154,9 @@ class Fittings:
 
     def resolve(self, ref):
         """返回模型的各个部分。组合模型的子项各有自己的贴图。"""
+        if isinstance(ref, int):
+            elements = [part for part, _ in component_elements(self.assets.catalog, ref)]
+            return [resolve_model(self.assets, {'elements': elements}, str(ref))]
         data = self.assets.model_json(ref)
         if data and data.get('loader') == 'neoforge:composite':
             return [resolve_model(self.assets, child, ref) for child in data['children'].values()]
@@ -137,7 +164,11 @@ class Fittings:
 
     def full(self, state):
         """整块方块留给体素表面绘制。箱子、告示牌等没有元素的方块也沿用整块画法。"""
-        parts = [part for pick in self.references(state) for part in self.resolve(pick['model'])]
+        picks = self.references(state)
+        # 同一构件不同款式的材质和转向可以不同，整格也按实际造型绘制。
+        if any(isinstance(pick['model'], int) for pick in picks):
+            return False
+        parts = [part for pick in picks for part in self.resolve(pick['model'])]
         elements = [element for part in parts for element in part.elements or []]
         return all('__obj_face' not in e and e['from'] == [0, 0, 0] and e['to'] == [16, 16, 16] for e in elements)
 
@@ -195,7 +226,13 @@ class Fittings:
                             uv -= np.floor(uv.min(axis=0)+1e-6)
                         cull = face.get('cullface') if face else None
                         cull = side_of(rot @ NORMALS[SIDES.index(cull)]) if cull else len(SIDES)
-                        texture = (quad.tex, bool(face) and 'tintindex' in face)
+                        tex = quad.tex
+                        if tex == SIGN_SHEET:
+                            sheet = self.assets.textures[tex]
+                            tex, bounds, uv = sign_region(sheet, uv)
+                            if tex not in self.assets.textures:
+                                self.assets.textures[tex] = sheet.crop(bounds)
+                        texture = (tex, bool(face) and 'tintindex' in face)
                         faces.append((pos, uv, light, texture, cull))
             if model.errors or model.warnings:
                 raise ValueError((ref, model.errors, model.warnings))
@@ -257,7 +294,6 @@ class Fittings:
     def tile(self, ref, tinted):
         """统一成 64 像素的方格，另取不透明像素的平均色供远景使用。"""
         image = self.assets.textures[ref].convert('RGBA')
-        image = image.crop((0, 0, image.width, min(image.width, image.height)))
         pixels = np.array(image).astype(float)
         if tinted:
             pixels[..., :3] = (pixels[..., :3]*LEAF).clip(0, 255)
