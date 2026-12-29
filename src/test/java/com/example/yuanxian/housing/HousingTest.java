@@ -143,7 +143,7 @@ class HousingTest {
         assertTrue(Collections.disjoint(plan.flatChunks(0), plan.flatChunks(1)));
     }
 
-    @Test void stonePadSeparatesBuildingTravelAndOnlineOperationOnTheWire() {
+    @Test void stonePadSeparatesBuildingTravelAndIslandOperationOnTheWire() {
         var nonce = UUID.randomUUID();
         for (var action : HousingIntent.Action.values()) {
             var request = action == HousingIntent.Action.BUILD
@@ -154,7 +154,7 @@ class HousingTest {
         }
         for (var state : HousingOffer.Operation.values()) {
             var offer = new HousingOffer(nonce, true, true, 64, 72, 14, 27, 1, 37, 9,
-                    "built", 7, "低阶灵石", "", "shanlang", 3, 6, 11, state);
+                    "built", 7, "下品灵石", "", "shanlang", 3, 6, 11, state);
             roundTrip(offer, HousingOffer.STREAM_CODEC);
         }
     }
@@ -172,15 +172,36 @@ class HousingTest {
         }
     }
 
+    @Test void offlineIslandsKeepTheirQueueOrderAndRespectTheLimitAcrossRestart() {
+        var data = new HousingSavedData();
+        var first = UUID.randomUUID();
+        var second = UUID.randomUUID();
+        data.reserve(first);
+        assertThrows(IllegalArgumentException.class, () -> data.setRunning(first, true));
+        data.reserve(first).terrainCursor = IslandPlan.get().runs().size();
+        data.reserve(second).terrainCursor = IslandPlan.get().runs().size();
+        data.setRunning(second, true);
+        data.setRunning(first, true);
+        data.setRunning(second, true);
+        var loaded = HousingSavedData.load(data.save(new CompoundTag(), null), null);
+        assertEquals(Set.of(), loaded.selected(0));
+        assertEquals(Set.of(second), loaded.selected(1));
+        assertEquals(List.of(second, first), List.copyOf(loaded.selected(-1)));
+        loaded.setRunning(second, false);
+        assertEquals(Set.of(first), loaded.selected(1));
+        loaded.setRunning(second, true);
+        assertEquals(List.of(first, second), List.copyOf(loaded.selected(2)));
+    }
+
     @Test void islandsKeepSeparateReturnPointsAndPaidConstructionAcrossRestart() {
         var data = new HousingSavedData();
         var owner = UUID.randomUUID();
         var friend = UUID.randomUUID();
         var island = data.reserve(owner);
-        assertFalse(island.keepRunning);
-        island.keepRunning = true;
+        assertFalse(data.requested(owner));
         assertSame(island, data.reserve(owner));
         island.terrainCursor = IslandPlan.get().runs().size();
+        data.setRunning(owner, true);
         island.outside = new TravelPoint(ResourceLocation.parse("minecraft:overworld"), -12.25, 74.5, 31.7, 55, 23);
         island.build = new HousingSavedData.Build("shanlang", 3, 6, 11);
         island.build.cursor = 704;
@@ -191,8 +212,8 @@ class HousingTest {
         var raw = data.save(new CompoundTag(), null);
         var loaded = HousingSavedData.load(raw, null);
         var result = loaded.reserve(owner);
-        assertTrue(result.keepRunning);
-        assertFalse(loaded.reserve(friend).keepRunning);
+        assertTrue(loaded.requested(owner));
+        assertFalse(loaded.requested(friend));
         assertEquals(island.origin(), result.origin());
         assertEquals(island.outside, result.outside);
         assertEquals("shanlang", result.build.house);

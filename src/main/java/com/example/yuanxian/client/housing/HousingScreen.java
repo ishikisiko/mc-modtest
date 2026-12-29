@@ -86,8 +86,8 @@ public final class HousingScreen extends Screen {
             case QUEUED -> "服主设置的名额已满，有空位时会自动开启。点击取消排队。";
             case DISABLED -> "服主已停用离岛运转。";
             case SUSPENDED -> "服主已暂停离岛运转。点击可关闭自己的开关。";
-            default -> "开启后，只要你在线，岛中央 " + offer.width() + "×" + offer.depth()
-                    + " 格平地上的药材就会照常生长，炉子也会继续工作。";
+            default -> "开启后，岛中央 " + offer.width() + "×" + offer.depth()
+                    + " 格平地上的药材和炉子在你下线后也会继续运转，直到你关闭开关或世界停止运行。";
         };
         button(label, left + panelWidth - 116, top + 5, 108, operation != HousingOffer.Operation.DISABLED,
                 () -> submit(operation.requested() ? Action.DISABLE_TICKING : Action.ENABLE_TICKING))

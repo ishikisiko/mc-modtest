@@ -53,7 +53,6 @@ public final class HousingSavedData extends SavedData {
     static final class Island {
         final int index;
         int terrainCursor;
-        boolean keepRunning;
         TravelPoint outside;
         Build build;
         final Set<Long> edits = new HashSet<>();
@@ -64,6 +63,8 @@ public final class HousingSavedData extends SavedData {
     }
 
     final Map<UUID, Island> islands = new LinkedHashMap<>();
+    // 队列本身就是开关状态。重启、上下线和服主调整名额都不会打乱申请顺序。
+    private final Set<UUID> runningRequests = new LinkedHashSet<>();
     private int nextIndex;
 
     public static HousingSavedData get(MinecraftServer server) {
@@ -76,6 +77,23 @@ public final class HousingSavedData extends SavedData {
             setDirty();
             return new Island(nextIndex++);
         });
+    }
+
+    boolean requested(UUID owner) { return runningRequests.contains(owner); }
+
+    void setRunning(UUID owner, boolean enabled) {
+        if (enabled && (!islands.containsKey(owner) || !islands.get(owner).ready()))
+            throw new IllegalArgumentException("浮岛建成后才能申请离岛运转");
+        if (enabled ? runningRequests.add(owner) : runningRequests.remove(owner)) setDirty();
+    }
+
+    Set<UUID> selected(int limit) {
+        var selected = new LinkedHashSet<UUID>();
+        for (var owner : runningRequests) {
+            if (selected.size() == limit) break;
+            selected.add(owner);
+        }
+        return selected;
     }
 
     // 其他玩家可能已经把桥或建筑延伸到了尚未使用的岛位。只跳过尚未动工的空位。
@@ -96,7 +114,6 @@ public final class HousingSavedData extends SavedData {
             var owner = row.getUUID("owner");
             var island = new Island(row.getInt("index"));
             island.terrainCursor = row.getInt("terrain_cursor");
-            island.keepRunning = row.getBoolean("keep_running");
             if (island.index < 0 || island.index >= data.nextIndex || !indices.add(island.index)
                     || island.terrainCursor < 0 || island.terrainCursor > IslandPlan.get().runs().size()
                     || data.islands.put(owner, island) != null)
@@ -108,8 +125,14 @@ public final class HousingSavedData extends SavedData {
             }
             if (row.contains("build")) island.build = Build.read(row.getCompound("build"));
             for (long pos : row.getLongArray("edits")) island.edits.add(pos);
-            if (!island.ready() && (island.build != null || island.outside != null || island.keepRunning))
-                throw new IllegalArgumentException("未建成的浮岛已有住宅、回程点或离岛运转设置");
+            if (!island.ready() && (island.build != null || island.outside != null))
+                throw new IllegalArgumentException("未建成的浮岛已有住宅或回程点");
+        }
+        for (var entry : root.getList("running_islands", Tag.TAG_INT_ARRAY)) {
+            var owner = NbtUtils.loadUUID(entry);
+            var island = data.islands.get(owner);
+            if (island == null || !island.ready() || !data.runningRequests.add(owner))
+                throw new IllegalArgumentException("离岛运转队列中有重复或未建成的浮岛");
         }
         return data;
     }
@@ -123,7 +146,6 @@ public final class HousingSavedData extends SavedData {
             row.putUUID("owner", owner);
             row.putInt("index", island.index);
             row.putInt("terrain_cursor", island.terrainCursor);
-            row.putBoolean("keep_running", island.keepRunning);
             if (island.outside != null)
                 row.put("outside", TravelPoint.CODEC.encodeStart(NbtOps.INSTANCE, island.outside).getOrThrow());
             if (island.build != null) row.put("build", island.build.save());
@@ -131,6 +153,9 @@ public final class HousingSavedData extends SavedData {
             list.add(row);
         });
         root.put("islands", list);
+        var requests = new ListTag();
+        runningRequests.forEach(owner -> requests.add(NbtUtils.createUUID(owner)));
+        root.put("running_islands", requests);
         return root;
     }
 }

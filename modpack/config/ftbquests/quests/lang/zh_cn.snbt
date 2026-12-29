@@ -2671,9 +2671,11 @@
 	quest.5958070100000002.title: "运转"
 	quest.5958070100000002.quest_subtitle: ""
 	quest.5958070100000002.quest_desc: [
-		"空手右键自己的石坪，打开「离岛后继续运转」。只要你在线，岛中央平地上的药材就会照常生长，炉子也能继续烧。"
+		"空手右键岛上四盏灯之间的石坪，在选房界面右上角打开「离岛后继续运转」。开关默认关闭，不收灵石。"
 		""
-		"开关默认关闭，不收灵石。下线后停止强制加载，下次上线自动恢复。显示「排队中」时，等有空位就会开始。"
+		"只要世界在运行，你和队友都下线后，岛中央平地上的药材也会照常生长，炉子会继续工作。每座岛由岛主单独设置。"
+		""
+		"如果显示「排队中」，有空位时会自动开始。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/world_and_sects.md\",\"tooltip\":\"打开「舆图、宗门与居民交易」\"}"
 	]

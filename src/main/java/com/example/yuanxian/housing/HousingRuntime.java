@@ -51,13 +51,11 @@ public final class HousingRuntime {
     private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         SESSIONS.remove(player.getUUID());
-        var level = player.serverLevel().getServer().getLevel(DongtianTravel.LEVEL);
-        if (level != null) IslandLoading.release(level, player.getUUID());
     }
 
     private static void offer(ServerPlayer p, Island island, boolean open, String message) {
         var session = new Session(UUID.randomUUID(), p.serverLevel().getGameTime() + 6000,
-                HousingConfig.BUILD_COST.get(), HousingConfig.CURRENCY.get(), IslandLoading.status(p.getUUID(), island));
+                HousingConfig.BUILD_COST.get(), HousingConfig.CURRENCY.get(), IslandLoading.status(p.getUUID(), HousingSavedData.get(p.getServer())));
         SESSIONS.put(p.getUUID(), session);
         var plan = IslandPlan.get();
         var pad = plan.landing();
@@ -109,12 +107,11 @@ public final class HousingRuntime {
             }
             case ENABLE_TICKING, DISABLE_TICKING -> {
                 boolean enable = intent.action() == HousingIntent.Action.ENABLE_TICKING;
-                if (enable && HousingConfig.ONLINE_ISLAND_LIMIT.get() == 0) {
+                if (enable && HousingConfig.RUNNING_ISLAND_LIMIT.get() == 0) {
                     offer(p, island, false, "服主已停用离岛运转。");
                     return;
                 }
-                island.keepRunning = enable;
-                data.setDirty();
+                data.setRunning(owner, enable);
                 IslandLoading.sync(p.serverLevel(), data);
                 offer(p, island, false, "");
                 return;
@@ -264,7 +261,7 @@ public final class HousingRuntime {
                 if (island.build != null && island.build.status.equals("building") && !JOBS.containsKey(owner))
                     JOBS.put(owner, new HouseConstruction(level, owner, island, island.build, 0, ""));
                 var session = SESSIONS.get(owner);
-                if (session != null && session.operation != IslandLoading.status(owner, island)) {
+                if (session != null && session.operation != IslandLoading.status(owner, data)) {
                     var player = server.getPlayerList().getPlayer(owner);
                     if (player != null && DongtianTravel.atLanding(player, island)) offer(player, island, false, "");
                 }
