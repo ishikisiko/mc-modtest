@@ -5,9 +5,9 @@
     "mode": "height",
     "bands": [
       {
-        "attempts": 9,
+        "attempts": 6,
         "rarity": 1,
-        "size": 16,
+        "size": 8,
         "low": -56,
         "high": -8,
         "triangle": false

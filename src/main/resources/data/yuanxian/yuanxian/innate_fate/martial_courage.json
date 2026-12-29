@@ -1,0 +1,13 @@
+{
+  "translation_key": "fate.yuanxian.martial_courage",
+  "description_key": "fate.yuanxian.martial_courage.description",
+  "tier": 4,
+  "cost": 5,
+  "group": "fist_dao",
+  "effects": {
+    "fist_parry_ticks": 4,
+    "fist_parry_limit": 1.5,
+    "fist_parry_cooldown": 120,
+    "fist_aptitude_points": 20
+  }
+}

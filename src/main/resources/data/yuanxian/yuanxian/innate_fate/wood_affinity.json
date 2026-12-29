@@ -6,6 +6,7 @@
   "group": "wood_affinity",
   "effects": {
     "wood_bonus": 0.15,
-    "healing_bonus": 0.2
+    "healing_bonus": 0.2,
+    "wood_aptitude_points": 5
   }
 }

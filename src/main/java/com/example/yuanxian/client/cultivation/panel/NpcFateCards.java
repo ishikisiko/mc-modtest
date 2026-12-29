@@ -28,7 +28,7 @@ public final class NpcFateCards {
             var rect = NpcFateLayout.card(x, y, width, i);
             boolean over = rect.contains(mouseX, mouseY);
             FateCardRenderer.draw(g, font, rect.x(), rect.y(), rect.width(), rect.height(),
-                    definition, name, available, available, false, over, false);
+                    definition, name, available);
             if (over) {
                 var lines = new ArrayList<Component>();
                 if (definition == null) lines.add(name);

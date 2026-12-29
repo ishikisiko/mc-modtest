@@ -69,7 +69,8 @@ final class CombatHotbarHud {
                 var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("yuanxian", rules.kind().id() + "_chestplate"));
                 g.renderItem(item.getDefaultInstance(), x + (size - 16) / 2, y + (size - 16) / 2);
             } else if(kind==com.example.yuanxian.combat.SkillBindingRules.Kind.FATE || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.UTILITY) {
-                PanelAssets.draw(g,PanelAssets.category(TechniqueCategory.ACTIVE),x+2,y+2,size-4);
+                var icon = ClientMartialFates.skillIcon(supplied.technique().orElseThrow(), PanelAssets.category(TechniqueCategory.ACTIVE));
+                PanelAssets.draw(g,icon,x+2,y+2,size-4);
             } else if(elemental.isPresent()) {
                 var id=value.technique().orElseThrow();
                 var palette=PanelAssets.grade(ModCultivationRegistries.technique(mc.level.registryAccess(),id).map(d->d.grade()).orElse(1));

@@ -6,6 +6,7 @@
   "group": "earth_affinity",
   "effects": {
     "earth_bonus": 0.15,
-    "ground_knockback": 0.5
+    "ground_knockback": 0.5,
+    "earth_aptitude_points": 5
   }
 }

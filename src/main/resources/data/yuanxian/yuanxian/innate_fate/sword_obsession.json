@@ -7,7 +7,8 @@
   "effects": {
     "sword_stack_bonus": 0.08,
     "sword_max_stacks": 5,
-    "sword_timeout_ticks": 100
+    "sword_timeout_ticks": 100,
+    "sword_aptitude_points": 10
   },
   "derived_skill": "yuanxian:sword_obsession_wave"
 }

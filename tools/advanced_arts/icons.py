@@ -2,6 +2,7 @@
 from io import BytesIO
 from PIL import Image, ImageDraw
 from .defense_icons import DEFENSE_ICONS, draw_defense
+from .martial_icons import MARTIAL_ICONS, draw_martial
 
 ICONS = {'qinglian_jiange':'lotus', 'huifeng_jianzhen':'wind', 'canglong_chushui':'dragon',
          'hengsao_qianjun':'sweep', 'bengshan_jin':'mountain', 'jingang_zhen':'ward', 'wave':'wave', 'dodge':'dodge', 'unavailable':'empty'}
@@ -146,7 +147,9 @@ def icon(kind):
         d.polygon([(17,49),(22,49),(47,17),(48,7),(39,13)],fill=shadow)
         d.polygon([(21,47),(25,45),(47,10),(41,14)],fill=white)
         line([(16,40),(29,50)],gold,4);line([(21,47),(13,58)],'#c6a36c',5)
-    if kind in DEFENSE_ICONS:
+    if kind in MARTIAL_ICONS:
+        draw_martial(d, kind)
+    elif kind in DEFENSE_ICONS:
         draw_defense(d, kind)
     elif kind in WEAPON_ICONS:
         weapon_icon(d,kind)

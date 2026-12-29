@@ -59,7 +59,8 @@ public final class CombatWaveResolver {
             }
         }
         contacts.sort(Comparator.comparingDouble(Contact::fraction).thenComparingInt(c -> c.target().getId()));
-        int remaining = session.remainingTargetCapacity(maximumTargets);
+        // 战影各自从阵位出枪，不占用本体普攻的命中名单。
+        int remaining = session == null ? maximumTargets : session.remainingTargetCapacity(maximumTargets);
         contacts = CombatTargets.firstDistinct(contacts, contact -> CombatTargets.hitId(contact.target()), remaining);
         if (remaining > 0) {
             double stop = contacts.size() >= remaining ? contacts.getLast().fraction() : wall;

@@ -1,6 +1,8 @@
 package com.example.yuanxian.entity.npc;
 
 import com.example.yuanxian.aptitude.AptitudeRuntime;
+import com.example.yuanxian.aptitude.FateAptitudes;
+import com.example.yuanxian.cultivation.CultivationAttachments;
 import com.example.yuanxian.cultivation.fate.FateService;
 import com.example.yuanxian.sim.SimRng;
 import com.example.yuanxian.sim.engine.Purpose;
@@ -41,7 +43,15 @@ public final class NpcFateRuntime {
         npc.fates = pool(npc.registryAccess()).roll(root, npc.prodigy(), SimRng.at(
                 npc.level().getServer().overworld().getSeed(), 0, uuid.getMostSignificantBits(),
                 Purpose.NPC_FATES, uuid.getLeastSignificantBits()));
+        initializeBonuses(npc);
+    }
+
+    static void initializeBonuses(NpcEntity npc) {
         restore(npc, "");
+        var state = npc.getData(CultivationAttachments.APTITUDES.get());
+        var pool = pool(npc.registryAccess());
+        var scores = FateAptitudes.grant(state.scores(), key -> pool.effect(npc.fates, key));
+        if (scores != state.scores()) npc.setData(CultivationAttachments.APTITUDES.get(), state.withScores(scores));
     }
 
     public static void project(NpcEntity npc, int personId) {
@@ -63,7 +73,7 @@ public final class NpcFateRuntime {
     static void restore(NpcEntity npc, String saved) {
         npc.fates.validateRuntime(saved);
         var value = saved.isEmpty() ? com.example.yuanxian.cultivation.fate.FateState.empty()
-                .choice(npc.fates.selected(), "", npc.fates.selected(), true, 1)
+                .confirm(npc.fates.selected())
                 : com.example.yuanxian.cultivation.fate.FateState.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
                     com.google.gson.JsonParser.parseString(saved)).getOrThrow();
         if (!value.confirmed() || !value.selected().equals(npc.fates.selected()))

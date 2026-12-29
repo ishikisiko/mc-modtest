@@ -1,0 +1,14 @@
+{
+  "translation_key": "fate.yuanxian.piercing_spear",
+  "description_key": "fate.yuanxian.piercing_spear.description",
+  "tier": 3,
+  "cost": 4,
+  "group": "spear_dao",
+  "effects": {
+    "spear_wound_ticks": 60,
+    "spear_wound_range": 2,
+    "spear_wound_fraction": 0.8,
+    "spear_wound_cooldown": 80,
+    "spear_aptitude_points": 10
+  }
+}

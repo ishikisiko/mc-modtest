@@ -12,11 +12,11 @@ class CraftingOpeningTest(unittest.TestCase):
         self.fates = ['yuanxian:robust', 'yuanxian:lightfoot', 'yuanxian:bright']
 
     def test_reference_vectors_and_selection_order(self):
-        self.assertEqual([5,0,-5], [opening.delta(self.rules,self.player,'alchemy',f) for f in self.fates])
-        self.assertEqual([-5,0,0], [opening.delta(self.rules,self.player,'forging',f) for f in self.fates])
+        self.assertEqual([-5,0,-5], [opening.delta(self.rules,self.player,'alchemy',f) for f in self.fates])
+        self.assertEqual([0,0,0], [opening.delta(self.rules,self.player,'forging',f) for f in self.fates])
         for order in itertools.permutations(self.fates):
-            self.assertEqual(30, opening.score(self.rules,self.player,'alchemy',order))
-            self.assertEqual(25, opening.score(self.rules,self.player,'forging',order))
+            self.assertEqual(20, opening.score(self.rules,self.player,'alchemy',order))
+            self.assertEqual(30, opening.score(self.rules,self.player,'forging',order))
             self.assertEqual(60, opening.score(self.rules,self.player,'alchemy',order,60))
 
     def test_weights_and_only_replaced_fate_contribution_changes(self):
@@ -28,14 +28,22 @@ class CraftingOpeningTest(unittest.TestCase):
             expected = before - opening.delta(self.rules,self.player,profession,self.fates[2]) + opening.delta(self.rules,self.player,profession,changed[2])
             self.assertEqual(expected, opening.score(self.rules,self.player,profession,changed))
 
+    def test_all_selections_contribute_before_limiting_opening_score(self):
+        ids = self.fates + ['yuanxian:clod']
+        self.assertEqual(15, opening.score(self.rules, self.player, 'alchemy', ids))
+        for change, expected in [(-10, 0), (10, 60)]:
+            rules = opening.parse(dict(self.rules, weighted_deltas=[dict(value=change, weight=1)]))
+            self.assertEqual(expected, opening.score(rules, self.player, 'alchemy', ids))
+
     def test_invalid_config_and_unconfirmed_choices_are_rejected(self):
-        for mutation in (lambda d:d.update(version=True),lambda d:d.update(base=29),lambda d:d.update(base=30.5),
+        for mutation in (lambda d:d.update(version=True),lambda d:d.update(base=61),lambda d:d.update(base=30.5),
+                         lambda d:d.update(minimum=31),lambda d:d.update(maximum=29),
                          lambda d:d.update(extra=0),lambda d:d['weighted_deltas'][0].update(weight=0),
                          lambda d:d['weighted_deltas'].append(dict(d['weighted_deltas'][0]))):
             data=copy.deepcopy(self.rules);mutation(data)
             with self.assertRaises(ValueError):opening.parse(data)
         self.assertEqual(self.rules['base'],opening.score(self.rules,self.player,'alchemy',[]))
-        for selected in (self.fates+['test:extra'],[self.fates[0]]*3,['bad']+self.fates[:2]):
+        for selected in ([self.fates[0]]*3,['bad']+self.fates[:2]):
             with self.assertRaises(ValueError):opening.score(self.rules,self.player,'alchemy',selected)
         for override in (-1,60.5,True):
             with self.assertRaises(ValueError):opening.score(self.rules,self.player,'alchemy',self.fates,override)

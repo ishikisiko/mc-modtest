@@ -61,6 +61,7 @@ public final class ClientImplementMotion {
 
     public static void renderHeld(ItemStack stack, LivingEntity holder, InteractionHand hand, boolean firstPerson,
                                   PoseStack poses, MultiBufferSource buffers) {
+        MartialAdornment.banner(stack, holder, firstPerson, poses, buffers);
         var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         var profile = ImplementMotion.get(id);
         if (profile == null) return;

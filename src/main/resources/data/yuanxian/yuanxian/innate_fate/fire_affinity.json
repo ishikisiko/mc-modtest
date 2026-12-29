@@ -6,6 +6,7 @@
   "group": "fire_affinity",
   "effects": {
     "fire_bonus": 0.15,
-    "environment_fire_reduction": 0.5
+    "environment_fire_reduction": 0.5,
+    "fire_aptitude_points": 5
   }
 }

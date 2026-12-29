@@ -8,6 +8,7 @@
     "water_bonus": 0.15,
     "water_slow_fraction": 0.2,
     "water_slow_ticks": 60,
-    "water_slow_cooldown": 160
+    "water_slow_cooldown": 160,
+    "water_aptitude_points": 5
   }
 }

@@ -17,6 +17,8 @@ import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.TechniqueTraits;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
+import com.example.yuanxian.cultivation.fate.MartialRuntime;
+import com.example.yuanxian.client.combat.ClientMartialFates;
 import com.example.yuanxian.cultivation.observation.ObservationRules;
 import com.example.yuanxian.equipment.immortal.ArmorSetEquipment;
 import com.example.yuanxian.equipment.immortal.ArmorSetRules;
@@ -40,7 +42,11 @@ public final class TechniqueTiles {
         var set = ArmorSetRules.skill(id);
         if (set.isPresent()) return set.get().name();
         var ability=FateAbilityDefinition.find(id);
-        if(ability.isPresent())return ability.get().name();
+        if (ability.isPresent()) {
+            var state = ClientMartialFates.local();
+            return MartialRuntime.TRUE_FORM.equals(id) && state != null
+                    ? ability.get().name() + "·" + state.selected().title : ability.get().name();
+        }
         return c.technique(id).map(d -> c.text(d.translationKey())).orElse(id.toString());
     }
     public static String category(PanelContext c, TechniqueDefinition d) {
@@ -54,7 +60,7 @@ public final class TechniqueTiles {
     }
     public static PanelAssets.Icon icon(PanelContext c, ResourceLocation id) {
         if (ObservationRules.ID.equals(id) || FateAbilityDefinition.find(id).isPresent() || ArmorSetRules.skill(id).isPresent())
-            return PanelAssets.category(TechniqueCategory.ACTIVE);
+            return ClientMartialFates.skillIcon(id, PanelAssets.category(TechniqueCategory.ACTIVE));
         var technique = c.technique(id).orElse(null);
         if (technique == null) return PanelAssets.technique(id, null);
         if (technique.category() == TechniqueCategory.MOVEMENT && technique.effects().isPresent())
@@ -139,7 +145,15 @@ public final class TechniqueTiles {
             lines.add(Component.literal(String.format(Locale.ROOT,"耗灵 %d（上限的 %s%%，向上取整，至少 %d） · 冷却 %.1f 秒",
                     a.cost(cap),java.math.BigDecimal.valueOf(a.costFraction()).movePointRight(2).stripTrailingZeros().toPlainString(),
                     a.minimumCost(),a.cooldownTicks()/20.0)));
-            lines.add(Component.literal(String.format(Locale.ROOT,"范围半径 %.1f 格",a.radius())));
+            if (MartialRuntime.MUSTER.equals(id)) {
+                var state = ClientMartialFates.local();
+                lines.add(Component.literal("已记录战影：" + (state == null ? 0 : Integer.bitCount(state.stages()))
+                        + " 道，刺击距离 " + (int) a.radius() + " 格"));
+            } else if (MartialRuntime.TRUE_FORM.equals(id)) {
+                var state = ClientMartialFates.local();
+                if (state != null) lines.add(Component.literal(state.selected().title + "：" + state.selected().effect));
+                lines.add(Component.literal("在「先天」页切换拳形。"));
+            } else lines.add(Component.literal(String.format(Locale.ROOT,"范围半径 %.1f 格",a.radius())));
             if(!a.granted(c.fates(),c.registries()))lines.add(Component.literal("所需天命未确认、已禁用或不可用"));
             return lines;
         }

@@ -68,14 +68,14 @@ class SchoolInsightTest {
     @Test void PayloadsCarryBoundedChoiceAndSavedFraction(){
         var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY,ConnectionType.NEOFORGE);
         try{
-            var intent=new FateIntentPayload((byte)2,17,(byte)7,22,"yuanxian:fire_arts");FateIntentPayload.STREAM_CODEC.encode(buffer,intent);
+            var intent=new FateIntentPayload(17,List.of("yuanxian:school_insight"),22,"yuanxian:fire_arts",(byte)-1);FateIntentPayload.STREAM_CODEC.encode(buffer,intent);
             assertEquals(intent,FateIntentPayload.STREAM_CODEC.decode(buffer));
             var state=new SchoolInsightState("yuanxian:fire_arts");
             var profile=CultivationProfile.defaultProfile().learnTechnique(ResourceLocation.parse("test:move"))
                     .withTechniqueProgress(ResourceLocation.parse("test:move"),new TechniqueProgress(1,"",0,0,4000));
             var snapshot=new CultivationSnapshotPayload(profile,FateState.empty(),8,com.example.yuanxian.cultivation.crafting.CraftingAptitudes.EMPTY,0,0,0,EverlastingState.EMPTY,com.example.yuanxian.aptitude.AptitudeState.EMPTY,state);
             CultivationSnapshotPayload.STREAM_CODEC.encode(buffer,snapshot);assertEquals(snapshot,CultivationSnapshotPayload.STREAM_CODEC.decode(buffer));
-            assertThrows(IllegalArgumentException.class,()->new FateIntentPayload((byte)2,1,(byte)7,3,"a".repeat(129)));
+            assertThrows(IllegalArgumentException.class,()->new FateIntentPayload(1,List.of(),3,"a".repeat(129),(byte)-1));
         }finally{buffer.release();}
     }
 }

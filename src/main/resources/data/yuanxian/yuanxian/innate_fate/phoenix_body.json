@@ -9,6 +9,7 @@
     "fire_bonus": 0.25,
     "healing_bonus": 0.2,
     "environment_fire_reduction": 1,
-    "phoenix": 1
+    "phoenix": 1,
+    "fire_aptitude_points": 30
   }
 }

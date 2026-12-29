@@ -13,7 +13,7 @@
 	quest.5958010100000041.quest_subtitle: "灵根和天命一次办好"
 	quest.5958010100000041.quest_desc: [
 		"[\"\",\"按 \",{\"keybind\":\"key.yuanxian.open_cultivation_profile\",\"color\":\"gold\"},\" 打开修仙面板，在「修炼」页点「觉醒灵根」，自动学会《基础吐纳诀》。灵根只抽一次，测灵碑不会重抽。\"]"
-		"再到「先天」页确认天命。六项里最多选三项，空选也行，确认后不能改。确认完才有炼丹和炼器资质，开炉前先办。"
+		"觉醒后会显示全部天命。点数够就能选，也可以一项都不选。确认后不能改选，炼丹和炼器资质随之确定。还没想好，可以稍后在「先天」页选择。"
 		"站在安全的地面上右键使用奖励里的归府符，就能回自己的浮岛。离岛时空手右键石坪，点「返回来处」。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/initiation.md\",\"tooltip\":\"打开「入门仪式」\"}"

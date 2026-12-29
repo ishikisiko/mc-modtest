@@ -396,6 +396,9 @@ public final class ThunderTigerEntity extends BeastEntity {
         float before = getHealth();
         boolean accepted = hurt(source, amount);
         float dealt = Math.max(0, before - getHealth());
+        if (accepted && exposed && dealt > 0)
+            com.example.yuanxian.cultivation.fate.MartialRuntime.weakPoint(this, source,
+                    com.example.yuanxian.cultivation.fate.MartialLegacy.Form.TIGER);
         if (accepted && exposed && dealt > 0 && isAlive()) {
             hornDamage += dealt;
             if (hornDamage >= rules().horn().damageToBreak()) breakHorn();

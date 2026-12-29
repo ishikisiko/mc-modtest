@@ -1,6 +1,7 @@
 package com.example.yuanxian.cultivation;
 
 import com.example.yuanxian.aptitude.AptitudeLearning;
+import com.example.yuanxian.cultivation.fate.FatePointGrant;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import com.example.yuanxian.cultivation.crafting.CraftingAptitudes;
 import com.example.yuanxian.cultivation.crafting.CraftingGenerator;
@@ -53,11 +54,19 @@ public final class CultivationService {
     public static void replaceFates(ServerPlayer player, com.example.yuanxian.cultivation.fate.FateState replacement, boolean synchronize) {
         Objects.requireNonNull(replacement, "replacement");
         var previous = com.example.yuanxian.cultivation.fate.FateService.state(player);
+        if (previous.confirmed() && !replacement.confirmed() && getProfile(player).spiritualRoot().isPresent()) {
+            var current = getProfile(player);
+            var reset = FatePointGrant.settle(current.spiritualRoot().orElseThrow(), aptitudes(player), java.util.List.of());
+            replaceAptitudes(player, reset.state(), false);
+            player.setData(CultivationAttachments.PROFILE.get(), current.withSpiritualRoot(reset.root()));
+        }
         player.setData(CultivationAttachments.FATES.get(), replacement);
         if (!replacement.confirmed() || !previous.selected().equals(replacement.selected()))
             player.setData(CultivationAttachments.SCHOOL_INSIGHT.get(), com.example.yuanxian.cultivation.fate.SchoolInsightState.EMPTY);
-        if (previous.confirmed() != replacement.confirmed() || !previous.selected().equals(replacement.selected()))
+        if (previous.confirmed() != replacement.confirmed() || !previous.selected().equals(replacement.selected())) {
             clampSpiritualPower(player);
+            com.example.yuanxian.cultivation.fate.MartialRuntime.sync(player);
+        }
         if (synchronize) {
             com.example.yuanxian.cultivation.fate.FateRuntime.refresh(player);
             syncToClient(player);
@@ -71,11 +80,19 @@ public final class CultivationService {
             com.example.yuanxian.cultivation.fate.SchoolInsightState school, int openingWeapon) {
         if (FateService.state(player).confirmed() || !replacement.confirmed())
             throw new IllegalArgumentException("confirmed");
+        var definitions = FateService.definitions(player.registryAccess());
         com.example.yuanxian.cultivation.fate.SchoolInsight.confirm(replacement.selected(),
-                FateService.definitions(player.registryAccess()),school.school(),
+                definitions,school.school(),
                 com.example.yuanxian.cultivation.fate.SchoolInsightRuntime.schools(player.registryAccess()).keySet());
         var current = getProfile(player);
         var inherited = SacredHeart.inherit(player.registryAccess(), current, replacement);
+        var selected = replacement.selected().stream().map(definitions::get)
+                .filter(def -> def != null && def.active(current.spiritualRoot())).toList();
+        var originalRoot = current.spiritualRoot().orElseThrow();
+        initializeAptitudes(player);
+        var grant = FatePointGrant.settle(originalRoot, aptitudes(player), selected);
+        if (grant.root() != originalRoot) inherited = inherited.withSpiritualRoot(grant.root());
+        replaceAptitudes(player, grant.state(), false);
         if (inherited != current) player.setData(CultivationAttachments.PROFILE.get(), inherited);
         replaceFates(player,replacement,false);
         player.setData(CultivationAttachments.SCHOOL_INSIGHT.get(),school);

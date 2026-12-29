@@ -34,7 +34,7 @@ class SkillBindingRulesTest {
     @Test void confirmedFateGrantsActiveBindingWithoutInventingLearnedTechnique() {
         var ability=id("wood_root");
         var selected=List.of("yuanxian:wood_spirit_body","yuanxian:robust","yuanxian:bright");
-        var fates=new FateState(1,1,selected,"",selected,true,0,0,0,0);
+        var fates=FateState.empty().confirm(selected);
         var enabled=new FateDefinition("天命名称","天命描述",0,1,"体质",true,Map.of(),Optional.empty(),0,5);
         var disabled=new FateDefinition("天命名称","天命描述",0,1,"体质",false,Map.of(),Optional.empty(),0,5);
         var definitions=Map.of("yuanxian:wood_spirit_body",enabled);

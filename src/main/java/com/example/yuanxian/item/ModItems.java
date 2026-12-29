@@ -260,6 +260,12 @@ public final class ModItems {
                             Tiers.DIAMOND,
                             props.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 1, -1.8F))));
 
+    public static final DeferredItem<SwordItem> BEAST_PATTERN_GAUNTLET =
+            ITEMS.registerItem("beast_pattern_gauntlet",
+                    props -> new CombatWeaponItem(
+                            Tiers.DIAMOND,
+                            props.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 1, -1.8F))));
+
     public static final DeferredItem<SwordItem> ZHUJI_BAIQING_LINGYUN_GAUNTLET =
             ITEMS.registerItem("zhuji_baiqing_lingyun_gauntlet", props ->
                     com.example.yuanxian.forging.MaterialGrades.weapon("zhuji_baiqing_lingyun_gauntlet", Tiers.DIAMOND, props));
@@ -636,6 +642,7 @@ public final class ModItems {
                         output.accept(LINGXIAO_SPEAR.get());
                         FORGED_ARMS.forEach(entry -> output.accept(entry.get()));
                         output.accept(XUANTIE_GAUNTLET.get());
+                        output.accept(BEAST_PATTERN_GAUNTLET.get());
                         output.accept(ZHUJI_BAIQING_LINGYUN_GAUNTLET.get());
                         output.accept(JINDAN_JINWU_GAUNTLET.get());
                         output.accept(LOW_GRADE_SPIRIT_STONE.get());

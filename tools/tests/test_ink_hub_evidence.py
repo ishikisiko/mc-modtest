@@ -1,5 +1,5 @@
 import unittest
-from tools.ink_hub_evidence import bounds, tile_center, choose_mask, fate_state, window_geometry
+from tools.ink_hub_evidence import bounds, tile_center, fixture_picks, fate_state, window_geometry
 from tools.combat_capture.session import SessionConfig
 from tools.modal_runner.remote import commands_for
 
@@ -22,12 +22,13 @@ class InkHubEvidenceTests(unittest.TestCase):
         self.assertEqual(tile_center(wide,0)[0],tile_center(wide,4)[0])
         self.assertEqual(tile_center(narrow,0)[0],tile_center(narrow,3)[0])
 
-    def test_fixture_does_not_confirm_an_overbudget_or_duplicate_group(self):
-        state={'candidates':['a','b','c','d'],'budget':6}
-        defs={'a':{'cost':5,'group':'a'},'b':{'cost':2,'group':'b'},'c':{'cost':2,'group':'c'},'d':{'cost':2,'group':'d'}}
-        self.assertEqual(14,choose_mask(state,defs))
-        defs['d']['group']='c'
-        with self.assertRaises(ValueError):choose_mask(state,defs)
+    def test_fixture_respects_budget_without_a_count_or_group_limit(self):
+        names = ['yuanxian:' + key for key in ('robust', 'bright', 'lightfoot', 'herbal_lore')]
+        defs = {name: {'cost': 1, 'group': 'same'} for name in names}
+        self.assertEqual(names, fixture_picks(4, defs))
+        self.assertEqual(names[:3], fixture_picks(3, defs))
+        defs[names[1]]['enabled'] = False
+        self.assertEqual([names[0], *names[2:]], fixture_picks(4, defs))
 
     def test_framebuffer_is_opt_in_and_bounded(self):
         default=SessionConfig('test')

@@ -2,7 +2,6 @@ package com.example.yuanxian.block;
 
 import com.example.yuanxian.cultivation.CultivationInitiationMessages;
 import com.example.yuanxian.cultivation.CultivationService;
-import com.example.yuanxian.cultivation.fate.FateService;
 import com.example.yuanxian.cultivation.fate.SteleAwakeningSessions;
 import com.example.yuanxian.cultivation.network.AwakeningOpenPayload;
 import com.example.yuanxian.cultivation.root.SpiritualRootAwakeningService;
@@ -64,9 +63,9 @@ public final class SpiritTestingSteleBlock extends Block {
                 }
                 playSuccessEffects((ServerLevel) level, pos);
             }
-            FateService.initializeDraft(serverPlayer);
             com.example.yuanxian.cultivation.fate.OpeningGift.claim(serverPlayer);
             com.example.yuanxian.cultivation.fate.CompanionSwordRuntime.claim(serverPlayer);
+            com.example.yuanxian.cultivation.fate.MartialRuntime.claim(serverPlayer);
             CultivationService.syncToClient(serverPlayer);
             PacketDistributor.sendToPlayer(serverPlayer, new AwakeningOpenPayload(pos, token));
         }

@@ -16,6 +16,16 @@ def effect_value(key, value):
         return blocks(value)
     if key.endswith('_initial_aptitude'):
         return f'{value:g} 点'
+    if key.endswith('_aptitude_points'):
+        return f'{value:+g} 点'
+    if key in ('spear_line_multiplier', 'fist_parry_limit'):
+        return multiplier(value)
+    if key.endswith('_targets'):
+        return f'{value:g} 个'
+    if key == 'muster_volleys':
+        return f'{value:g} 轮'
+    if key == 'muster_target_hits':
+        return f'{value:g} 次'
     if key == 'crafting_mean_shift':
         return f'{value:+g}'
     if key == 'crafting_variance_multiplier':
@@ -34,6 +44,7 @@ def effect_value(key, value):
 
 
 def mechanism_sections(data, labels, rework):
+    martial = read_json(data / 'fates/martial.json')
     realms = registry(data, 'realm')
     names = {key: labels[v['translation_key']] for key, v in realms.items()}
     stages = rework['stages']
@@ -48,6 +59,21 @@ def mechanism_sections(data, labels, rework):
         return '、'.join(labels['item.' + item.replace(':', '.')] for item in items)
 
     return {
+        'beast_forms': {
+            'title': '拳形与领悟条件',
+            'text': '在 H → 先天切换拳形。刚领悟的拳形会自动装备，换拳形不会重置冷却。',
+            'columns': ['拳形', '领悟条件', '动作', '伤害', '目标上限'],
+            'rows': [
+                [title, condition, effect, multiplier(martial[key]['damage']) + (' × 2' if key == 'wolf' else ''),
+                 martial[key]['targets']]
+                for key, title, condition, effect in (
+                    ('wolf', '狼形', '初始掌握', '侧扑后连挥两爪'),
+                    ('tiger', '虎形', '雷角山君撞柱低头时击中雷角', '腾跃后落地雷震'),
+                    ('ape', '猿形', '背碑石猿落碑后击中背部榫窝', f"砸地，额外削韧 {martial['ape']['poise']} 点"),
+                    ('dragon', '螭形', '回潮螭退潮时击中外露的鳃', '将前方敌人拉到身前'),
+                )
+            ],
+        },
         'companion_sword': {
             'title': '伴生灵剑与追剑斩',
             'columns': ['形态', '剑修增伤', '追剑距离', '最多命中', '耗灵', '冷却', '伤害倍率'],
@@ -112,9 +138,10 @@ def ability_section(ability, rework):
              f"连续 {duration(rework['sword_trial_idle_ticks'])}未命中会清空进度。"),
         ]
     else:
+        distance = {'yuanxian:muster': '刺击距离', 'yuanxian:true_form': '最远扑击距离'}.get(ability['id'], '作用半径')
         section['facts'] = [
             ('耗灵', f"灵力上限的 {fraction_percent(ability['cost_fraction'])}，向上取整，最低 {ability['minimum_cost']} 点"),
-            ('作用半径', blocks(ability['radius'])), ('冷却', duration(ability['cooldown_ticks'])),
+            (distance, blocks(ability['radius'])), ('冷却', duration(ability['cooldown_ticks'])),
         ]
     return section
 
@@ -167,6 +194,8 @@ def build(root: Path):
                 keywords.append(label)
             else:
                 facts.append((label, effect_value(effect, value)))
+        if 'spear_line_multiplier' in row['effects']:
+            facts.append(('对首领额外削韧', f"{read_json(data / 'fates/martial.json')['line_boss_poise']} 点"))
         if 'derived_skill' in row:
             sections.append(sword_wave(data, row['derived_skill']))
         if 'school_study' in row['effects']:

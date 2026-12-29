@@ -22,6 +22,13 @@ EFFECTS = {'hearing_range','opening_gift','treasure_range','treasure_chance','tr
            'low_speed','low_speed_threshold','power_cap_bonus','skill_refund_fraction',
            'pill_healing_bonus','pill_shield_fraction','pill_shield_ticks','pill_shield_cooldown',
            'air_dodge','dodge_speed_bonus','dodge_speed_ticks',
+           'sword_aptitude_points','spear_aptitude_points','fist_aptitude_points',
+           'metal_aptitude_points','wood_aptitude_points','water_aptitude_points','fire_aptitude_points','earth_aptitude_points',
+           'spear_wound_ticks','spear_wound_range','spear_wound_fraction','spear_wound_cooldown',
+           'spear_line_ticks','spear_line_multiplier','spear_line_push_range','spear_line_targets','spear_line_cooldown',
+           'muster_ticks','muster_volleys','muster_fraction','muster_target_hits',
+           'fist_launch_range','fist_crash_targets','fist_crash_fraction','fist_boss_fraction','fist_launch_cooldown',
+           'fist_parry_ticks','fist_parry_limit','fist_parry_cooldown','beast_forms',
            'heart_window_ticks','heart_opening_ticks','heart_cooldown','heart_critical_bonus',
            'fire_burn_fraction','fire_burn_ticks','fire_burn_interval_ticks','fire_burst_hits','fire_burst_multiplier','fire_burst_cooldown_ticks',
            'sword_stack_bonus','sword_max_stacks','sword_timeout_ticks','bones_threshold','bones_damage_bonus','bones_knockback_radius','bones_knockback_strength'}
@@ -38,13 +45,11 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
         rules=json.loads(read('src/main/resources/data/yuanxian/fates/rules.json'))
         langs=[json.loads(read('src/main/resources/assets/yuanxian/lang/'+l+'.json')) for l in ('en_us','zh_cn')]
     except (ValueError,TypeError) as e:return ['Fate JSON: '+str(e)]
-    need(len(definitions)>=6,'FATE_POOL: at least six selectable definitions required')
-    ordinary=0
+    need(any(d.get('enabled', True) for d in definitions.values()), 'FATE_POOL: empty catalogue')
     for name,d in definitions.items():
         tier=d.get('tier');need(type(tier) is int and 0<=tier<=5, 'FATE_TIER: '+name)
         need(type(d.get('cost')) is int and d.get('cost')==tier+1 if type(tier) is int else False,'FATE_COST: '+name)
         need(isinstance(d.get('group'),str) and bool(d['group']),'FATE_GROUP: '+name)
-        if tier==0 and d.get('enabled', True): ordinary+=1
         for k in ('translation_key','description_key'):need(all(d.get(k) in lang for lang in langs),'FATE_LANG: '+name+' '+k)
         effects=d.get('effects')
         need(type(d.get('npc_eligible',True)) is bool,'FATE_NPC_ELIGIBLE: '+name)
@@ -60,10 +65,12 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
             need(k in EFFECTS,'FATE_EFFECT_UNKNOWN: '+name+' '+k)
             valid=type(v) in (int,float) and math.isfinite(v)
             if k in ('alchemy_initial_aptitude','forging_initial_aptitude'):valid=valid and v==int(v) and 0<=v<=2_147_483_647
+            elif k.endswith('_aptitude_points'):valid=valid and v==int(v) and 0<v<=2_147_483_647
             elif k=='crafting_mean_shift':valid=valid and abs(v)<=10000
             elif k=='crafting_variance_multiplier':valid=valid and 0<v<=10000
             elif k.endswith(('ticks','cooldown')):valid=valid and v==int(v) and 1<=v<=24000
-            elif k in ('sword_max_stacks','fire_burst_hits'):valid=valid and v==int(v) and 1<=v<=64
+            elif k in ('spear_line_multiplier','fist_parry_limit'):valid=valid and 0<v<=10
+            elif k.endswith(('_targets','_hits')) or k in ('sword_max_stacks','muster_volleys'):valid=valid and v==int(v) and 1<=v<=64
             elif k=='bones_knockback_radius':valid=valid and 0<v<=16
             elif k.endswith('_range'):valid=valid and 0<v<=32
             else:valid=valid and (-.9 if k=='health' else 0)<=v<=1
@@ -109,9 +116,6 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
         need('player.setData(CultivationAttachments.EVERLASTING.get(), replacement)' in read(JAVA+'cultivation/CultivationService.java'),'FATE_EVERLASTING_WRITER')
         for p in (root/(JAVA+'cultivation')).rglob('*.java'):
             if p.name!='CultivationService.java':need(not re.search(r'\.setData\(CultivationAttachments\.EVERLASTING',p.read_text()),'FATE_EVERLASTING_WRITER: '+p.name)
-    need(ordinary>=3,'FATE_LOW_BUDGET: three selectable ordinary fates required')
-    weights=rules.get('tier_weights',[])
-    need(len(weights)==6 and all(type(v) in (int,float) and math.isfinite(v) and v>=0 for v in weights) and sum(weights)>0,'FATE_WEIGHTS')
     need(type(rules.get('request_ticks')) is int and rules['request_ticks']>0,'FATE_THROTTLE')
     service=read(JAVA+'cultivation/CultivationService.java')
     need('player.setData(CultivationAttachments.FATES.get(), replacement)' in service,'FATE_WRITER: service boundary missing')
@@ -120,7 +124,10 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
     attachment=read(JAVA+'cultivation/CultivationAttachments.java')
     need('FateState.CODEC).copyOnDeath()' in attachment,'FATE_PERSISTENCE: copyOnDeath required')
     payload=read(JAVA+'cultivation/network/FateIntentPayload.java')
-    need(bool(re.search(r'record\s+FateIntentPayload\s*\(\s*byte action,\s*long revision,\s*byte value,\s*long sessionToken,\s*String school,\s*byte weapon\s*\)', _strip_java_comments(payload))), 'FATE_INTENT: only action/revision/value/sessionToken/bounded school and weapon fields allowed')
+    need(bool(re.search(r'record\s+FateIntentPayload\s*\(\s*long revision,\s*List<String> selected,\s*long sessionToken,\s*String school,\s*byte weapon\s*\)', _strip_java_comments(payload))),
+         'FATE_INTENT: only revision, selected IDs, session, school and weapon fields are allowed')
+    need('ByteBufCodecs.list(FateSelection.MAX_POINTS)' in payload and 'stringUtf8(FateSelection.ID_LENGTH)' in payload,
+         'FATE_INTENT: bound the ID count and each ID before decoding')
     runtime=read(JAVA+'cultivation/fate/FateRuntime.java')
     for token in ('BYPASSES_INVULNERABILITY','LivingDropsEvent','FateActors.recoverPower','replaceFates','addPermanentModifier'):
         need(token in runtime,'FATE_RUNTIME: '+token)
@@ -131,8 +138,10 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
     need('FateSelection.transition' in read(JAVA+'cultivation/fate/FateService.java'),'FATE_AUTHORITY: production must use tested transition')
     page=_strip_java_comments(read(JAVA+'client/cultivation/panel/FatesPage.java'))
     need('extends PanelPage' in page and 'PanelContext' in page, 'FATE_PANEL')
-    need('RESUME_FATES' in page and not re.search(r'sendFate|FateIntentPayload|selection\s*\^=', page), 'FATE_PANEL: resume through the server session, never select in the profile')
+    need('RESUME_FATES' in page, 'FATE_PANEL: resume through the server session')
+    need(not re.search(r'sendFate|FateIntentPayload|selection\s*\^=', page), 'FATE_PANEL_READONLY: never select fates in the profile')
     screen=_strip_java_comments(read(JAVA+'client/cultivation/AwakeningScreen.java'))
+    need('c.fateDefinitions()' in screen and '.candidates()' not in screen, 'FATE_CATALOGUE: show the synced registry')
     need('extends Screen' in screen and 'sessionToken' in screen and 'sendFate' in screen, 'FATE_AWAKENING_SCREEN: independent session-bound screen required')
     need('AwakeningClosePayload' in screen or 'sendAwakeningClose' in screen, 'FATE_SESSION_CLOSE: screen must close the session')
     sessions=_strip_java_comments(read(JAVA+'cultivation/fate/SteleAwakeningSessions.java'))
@@ -151,7 +160,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
         source=_strip_java_comments(read(JAVA+'cultivation/network/'+name+'.java'))
         need(bool(re.search(r'record\s+'+name+r'\s*\(\s*'+fields+r'\s*\)',source)), 'FATE_SESSION_PAYLOAD: '+name)
     opener=_strip_java_comments(read(JAVA+'block/SpiritTestingSteleBlock.java'))
-    for token in ('SteleAwakeningSessions.open', 'AwakeningOpenPayload', 'spiritualRoot().isEmpty()', 'FateService.initializeDraft', 'syncToClient'):
+    for token in ('SteleAwakeningSessions.open', 'AwakeningOpenPayload', 'spiritualRoot().isEmpty()', 'syncToClient'):
         need(token in opener, 'FATE_STELE_OPEN: '+token)
     request=_method_body(service_source, 'request') or ''
     need('if (!authorized)' in request and 'FateSelection.transition' in request, 'FATE_SESSION_AUTHORITY: shared transition must reject unauthorized requests')
@@ -165,7 +174,8 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
         try:
             with zipfile.ZipFile(jar) as z:
                 files=[*sorted((root/DATA).glob('*.json')),root/'src/main/resources/data/yuanxian/fates/rules.json',root/'src/main/resources/data/yuanxian/fates/rework.json',
-                       root/'src/main/resources/data/yuanxian/combat/fate_abilities.json']
+                       root/'src/main/resources/data/yuanxian/combat/fate_abilities.json',
+                       root/'src/main/resources/data/yuanxian/fates/martial.json']
                 for p in files:need(z.read(p.relative_to(root/'src/main/resources').as_posix())==p.read_bytes(),'FATE_JAR_RESOURCE: '+p.name)
                 for name in ('FateState','FateService','FateRuntime','FateSelection','SteleAwakeningSessions','FateExtras','FateDefenses','HeavyHandRuntime','CompanionSwordRuntime','SacredHeart'):
                     need(f'com/example/yuanxian/cultivation/fate/{name}.class' in z.namelist(),'FATE_JAR_CLASS: '+name)

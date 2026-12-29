@@ -21,13 +21,16 @@ public final class FateService {
                     ? com.example.yuanxian.entity.npc.NpcFateRuntime.state(npc) : FateState.empty();
     }
     public static boolean has(net.minecraft.world.entity.LivingEntity actor, String id) {
+        return activeDefinition(actor, id).isPresent();
+    }
+    static Optional<FateDefinition> activeDefinition(net.minecraft.world.entity.LivingEntity actor, String id) {
         var fates = state(actor);
-        if (!fates.confirmed() || !fates.selected().contains(id)) return false;
+        if (!fates.confirmed() || !fates.selected().contains(id)) return Optional.empty();
         var key = ResourceLocation.parse(id);
         return actor.registryAccess().registry(ModCultivationRegistries.INNATE_FATES)
                 .flatMap(registry -> registry.getOptional(key))
                 .filter(def -> actor instanceof ServerPlayer player ? def.active(CultivationService.getProfile(player).spiritualRoot())
-                        : def.enabled() && def.npcEligible()).isPresent();
+                        : def.enabled() && def.npcEligible());
     }
     public static int budget() { return CultivationServerConfig.fateBudget(); }
     public static Map<String, FateDefinition> definitions(RegistryAccess registries) {
@@ -35,12 +38,6 @@ public final class FateService {
         registries.registry(ModCultivationRegistries.INNATE_FATES).ifPresent(r ->
                 r.keySet().forEach(id -> result.put(id.toString(), r.get(id))));
         return Collections.unmodifiableMap(result);
-    }
-    public static Map<String, FateDefinition> eligible(ServerPlayer player) {
-        var root = CultivationService.getProfile(player).spiritualRoot();
-        Map<String, FateDefinition> result = new TreeMap<>();
-        definitions(player.registryAccess()).forEach((id, def) -> { if (def.eligible(root)) result.put(id, def); });
-        return result;
     }
     public static Map<String, FateDefinition> active(ServerPlayer player) {
         if (!state(player).confirmed()) return Map.of();
@@ -72,91 +69,47 @@ public final class FateService {
         }
         return "earth_bonus".equals(effect) ? amount + SacredHeart.earthDamage(actor) : amount;
     }
-    /** 服务器只在玩家还没有候选时抽取，重新打开面板或测灵碑可继续同一份选择。 */
-    public static void initializeDraft(ServerPlayer player) {
-        if (!SteleAwakeningSessions.valid(player, SteleAwakeningSessions.currentToken(player))
-                || CultivationService.getProfile(player).spiritualRoot().isEmpty()) return;
-        FateState current = state(player);
-        if (current.confirmed() || !current.candidates().isEmpty()) return;
-        try {
-            FateState replacement = FateSelection.initializeDraft(current, eligible(player), budget(),
-                    FateRules.bundled(), random(player, current));
-            if (replacement != current) CultivationService.replaceFates(player, replacement, true);
-        } catch (IllegalArgumentException | ArithmeticException e) {
-            player.displayClientMessage(Component.translatable("fate.yuanxian.error.unavailable"), false);
-        }
+    public static boolean intent(ServerPlayer player, long revision, List<String> selected, long token,
+                                 String school, int weapon) {
+        return request(player, revision, selected, SteleAwakeningSessions.valid(player, token), school, weapon);
     }
 
-    /** A server chooses all values; value is only a slot, unlock sentinel or six-bit mask. */
-    public static boolean intent(ServerPlayer player, int action, long revision, int value, long sessionToken) {
-        return request(player,action,revision,value,SteleAwakeningSessions.valid(player,sessionToken),"",-1);
-    }
-    public static boolean intent(ServerPlayer player,int action,long revision,int value,long sessionToken,String school) {
-        return request(player, action, revision, value, SteleAwakeningSessions.valid(player, sessionToken),school,-1);
-    }
-
-    public static boolean intent(ServerPlayer player,int action,long revision,int value,long token,String school,int weapon) {
-        return request(player,action,revision,value,SteleAwakeningSessions.valid(player,token),school,weapon);
-    }
-
-    /** Explicit permission-checked administrator fixture path; never called by a network handler. */
-    public static boolean diagnosticIntent(CommandSourceStack source, ServerPlayer player,
-            int action, long revision, int value) {
+    /** 仅供有权限的管理员对指定角色进行诊断。 */
+    public static boolean diagnosticIntent(CommandSourceStack source, ServerPlayer player, long revision,
+                                           List<String> selected, String school, int weapon) {
         if (!source.hasPermission(2)) return false;
-        return diagnosticIntent(source,player,action,revision,value,"");
-    }
-    public static boolean diagnosticIntent(CommandSourceStack source,ServerPlayer player,int action,long revision,int value,String school) {
-        return diagnosticIntent(source, player, action, revision, value, school, -1);
-    }
-    public static boolean diagnosticIntent(CommandSourceStack source, ServerPlayer player, int action,
-            long revision, int value, String school, int weapon) {
-        if (!source.hasPermission(2)) return false;
-        return request(player, action, revision, value, true, school, weapon);
+        return request(player, revision, selected, true, school, weapon);
     }
 
-    private static boolean request(ServerPlayer player, int action, long revision, int value, boolean authorized,String school,int weapon) {
+    private static boolean request(ServerPlayer player, long revision, List<String> selected,
+                                   boolean authorized, String school, int weapon) {
         long now = player.getServer().overworld().getGameTime();
-        long next = REQUESTS.getOrDefault(player.getUUID(), Long.MIN_VALUE);
-        if (now < next) return false;
+        if (now < REQUESTS.getOrDefault(player.getUUID(), Long.MIN_VALUE)) return false;
         REQUESTS.put(player.getUUID(), now + FateRules.bundled().requestTicks());
-        String error = "";
-        FateState current = state(player);
+        String error;
         try {
             if (!authorized) error = "session";
             else if (!player.isAlive() || player.isRemoved() || player.isSpectator()) error = "state";
-            else if (current.confirmed()) error = "confirmed";
-            else if (revision != current.revision()) error = "stale";
             else if (CultivationService.getProfile(player).spiritualRoot().isEmpty()) error = "root";
             else {
-                Map<String, FateDefinition> pool = eligible(player);
-                FateState replacement = FateSelection.transition(current, action, revision, value,
-                        pool, budget(), FateRules.bundled(), random(player, current));
-                if (action==2) {
-                    OpeningGift.validate(replacement, weapon);
-                    CultivationService.confirmFates(player,replacement,
-                            SchoolInsight.confirm(replacement.selected(),pool,school,SchoolInsightRuntime.schools(player.registryAccess()).keySet()),
-                            weapon);
-                    OpeningGift.claim(player);
-                    CompanionSwordRuntime.claim(player);
-                } else {
-                    if(!school.isEmpty() || weapon != -1)throw new IllegalArgumentException("intent");
-                    CultivationService.replaceFates(player, replacement, true);
-                }
+                var definitions = definitions(player.registryAccess());
+                var replacement = FateSelection.transition(state(player), revision, selected, definitions, budget());
+                OpeningGift.validate(replacement, weapon);
+                var insight = SchoolInsight.confirm(replacement.selected(), definitions, school,
+                        SchoolInsightRuntime.schools(player.registryAccess()).keySet());
+                CultivationService.confirmFates(player, replacement, insight, weapon);
+                OpeningGift.claim(player);
+                CompanionSwordRuntime.claim(player);
+                MartialRuntime.claim(player);
                 return true;
             }
         } catch (IllegalArgumentException | ArithmeticException e) {
-            error = Set.of("school", "weapon", "confirmed", "stale", "count", "budget", "intent", "locked", "unavailable")
+            error = Set.of("school", "weapon", "confirmed", "stale", "count", "budget", "unavailable")
                     .contains(String.valueOf(e.getMessage())) ? e.getMessage() : "unavailable";
         }
         player.displayClientMessage(Component.translatable("fate.yuanxian.error." + error), false);
         CultivationService.syncToClient(player);
         return false;
-    }
-    private static Random random(ServerPlayer player, FateState current) {
-        long sequence = Math.addExact(current.rolls(), 1);
-        long seed = player.getServer().overworld().getSeed() ^ player.getUUID().getMostSignificantBits()
-                ^ Long.rotateLeft(player.getUUID().getLeastSignificantBits(), 17) ^ sequence * 0x9E3779B97F4A7C15L;
-        return new Random(seed);
     }
     public static void forget(ServerPlayer player) {
         REQUESTS.remove(player.getUUID());

@@ -1,15 +1,27 @@
 package com.example.yuanxian.client.cultivation;
 
+import com.example.yuanxian.aptitude.AptitudeRules;
+import com.example.yuanxian.aptitude.FateAptitudes;
+import com.example.yuanxian.client.cultivation.AwakeningLayout.Rect;
+import com.example.yuanxian.client.cultivation.panel.FateCardRenderer;
 import com.example.yuanxian.client.cultivation.panel.FatePresentation;
 import com.example.yuanxian.client.cultivation.panel.PanelButton;
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
 import com.example.yuanxian.client.cultivation.panel.PanelTheme;
+import com.example.yuanxian.cultivation.SpiritualRoot;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.fate.FateDefinition;
-import com.example.yuanxian.cultivation.fate.FateSelection;
-import com.example.yuanxian.cultivation.fate.FateState;
-import com.example.yuanxian.cultivation.fate.SchoolInsight;
 import com.example.yuanxian.cultivation.fate.FateReworkRules;
+import com.example.yuanxian.cultivation.fate.FateSelection;
+import com.example.yuanxian.cultivation.fate.SchoolInsight;
 import com.example.yuanxian.cultivation.fate.SchoolInsightRuntime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,360 +31,352 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.TreeMap;
-
-/** A stele-owned root reveal followed by a compact, non-scrolling fate comparison. */
+/** H 面板和测灵碑共用一份同步目录。勾选只留在当前界面，最后一次性提交给服务器。 */
 public final class AwakeningScreen extends Screen {
+    private enum Step { CHOOSE, SCHOOL, WEAPON, REVIEW, DONE }
+    private static final List<String> TIERS = List.of("普通", "稀有", "罕见", "传说", "神级", "大道");
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(AwakeningScreen.class);
-    private final java.util.Optional<BlockPos> stelePos;
+    private final Optional<BlockPos> stelePos;
     private final long sessionToken;
+    private final Set<String> selected = new LinkedHashSet<>();
+    private final List<FateButton> cards = new ArrayList<>();
+    private final List<PanelButton> options = new ArrayList<>();
+    private final List<List<String>> columns = new ArrayList<>();
+    private Map<String, FateDefinition> definitions;
     private ResourceKey<Level> dimension;
     private AwakeningLayout layout;
-    private final List<CandidateButton> cards = new ArrayList<>();
-    private PanelButton reroll, lock, confirm, proceed;
-    private boolean rootStep = true, confirming, closed, awaiting;
+    private SpiritualRoot root;
+    private Step step = Step.CHOOSE;
+    private PanelButton back, confirm;
     private long revision = -1;
-    private int selection, focused = -1;
-    private int pendingTicks;
-    private String loggedState = "";
-    private boolean schoolStep;
-    private int schoolPage;
-    private String chosenSchool = "";
-    private boolean weaponStep;
+    private int budget, spent, pendingTicks, rows, firstRow, maxScroll;
+    private String school = "";
     private int weapon = -1;
+    private boolean closed;
 
-    public AwakeningScreen(java.util.Optional<BlockPos> stelePos, long sessionToken) {
+    public AwakeningScreen(Optional<BlockPos> stelePos, long sessionToken) {
         super(Component.translatable("awakening.yuanxian.title"));
         this.stelePos = stelePos;
         this.sessionToken = sessionToken;
     }
+
     public long sessionToken() { return sessionToken; }
 
     @Override protected void init() {
-        layout = AwakeningLayout.at(width, height);
         if (dimension == null && minecraft.level != null) dimension = minecraft.level.dimension();
-        cards.clear();
-        for (int i = 0; i < 6; i++) cards.add(addRenderableWidget(new CandidateButton(i, layout.card(i))));
-        reroll = action(layout.reroll(), "fate.yuanxian.roll", () -> { if(schoolStep){schoolPage--;refresh();}else send(0,0); });
-        lock = action(layout.lock(), "fate.yuanxian.lock", () -> { if(schoolStep){schoolPage++;refresh();}else toggleLock(); });
-        confirm = action(layout.confirm(), "fate.yuanxian.confirm", this::confirmChoice);
-        proceed = action(new AwakeningLayout.Rect(layout.root().x(), layout.confirm().y(),
-                layout.root().width(), layout.confirm().height()), "awakening.yuanxian.continue", () -> {
-            if (rootStep) rootStep = false;
-            else onClose();
-        });
-        action(layout.close(), "awakening.yuanxian.close", this::onClose);
-        refresh();
-    }
-    private PanelButton action(AwakeningLayout.Rect rect, String key, Runnable run) {
-        return addRenderableWidget(new PanelButton(PanelButton.Style.ACTION, PanelTheme.JADE,
-                rect.x(), rect.y(), rect.width(), rect.height(), Component.translatable(key), ignored -> run.run()));
-    }
-    private PanelContext context() { return PanelContext.capture(minecraft, font); }
-    private Map<String, FateDefinition> eligible(PanelContext c) {
-        Map<String, FateDefinition> result = new TreeMap<>();
-        if (c.profile() != null) c.fateDefinitions().forEach((id, def) -> {
-            if (def.eligible(c.profile().spiritualRoot())) result.put(id, def);
-        });
-        return result;
-    }
-    private List<String> picks(FateState state) {
-        List<String> result = new ArrayList<>();
-        for (int i = 0; i < state.candidates().size(); i++)
-            if ((selection & (1 << i)) != 0) result.add(state.candidates().get(i));
-        return result;
-    }
-    private List<Map.Entry<String,com.example.yuanxian.cultivation.data.SchoolDefinition>> schools() {
-        return new ArrayList<>(SchoolInsightRuntime.schools(context().registries()).entrySet());
-    }
-    private Component schoolName(String id) {
-        var def=SchoolInsightRuntime.schools(context().registries()).get(id);
-        return def==null?Component.literal(id):Component.translatable(def.translationKey());
-    }
-    private void confirmChoice() {
-        if (confirming) { send(2, selection); return; }
-        schoolStep = false;
-        weaponStep = false;
-        var picked = picks(context().fates());
-        if (chosenSchool.isEmpty() && SchoolInsight.requiresSchool(picked,context().fateDefinitions())) {
-            schoolStep = true;
-            schoolPage = 0;
-        } else if (weapon < 0 && picked.contains(FateReworkRules.GIFT_ID)) {
-            weaponStep = true;
-        } else confirming = true;
-        refresh();
-    }
-    private void send(int action, int value) {
-        if (closed || awaiting || rootStep) return;
-        if (ClientCultivationIntentSender.sendFate(action, revision, value, sessionToken,action==2?chosenSchool:"",action==2?weapon:-1)) {
-            awaiting = true;
-            pendingTicks = 40;
-            confirming = false;
-        }
-    }
-    private void toggleLock() {
-        var state = ClientCultivationState.fates();
-        if (!state.locked().isEmpty()) send(1, 255);
-        else if (focused >= 0) send(1, focused);
-    }
-    private void select(int slot) {
-        if (awaiting || rootStep || ClientCultivationState.fates().confirmed()) return;
-        if(schoolStep){var options=schools();int index=schoolPage*6+slot;if(index<options.size())chosenSchool=options.get(index).getKey();refresh();return;}
-        if (weaponStep) { if (FateReworkRules.get().weaponChoice(slot)) weapon = slot; refresh(); return; }
-        focused = slot;
-        selection ^= 1 << slot;
-        chosenSchool=""; weapon=-1;
-        confirming = false;
-        refresh();
-    }
-    private void refresh() {
-        if (layout == null) return;
-        var c = context();
+        var c = PanelContext.capture(minecraft, font);
+        definitions = c.fateDefinitions();
+        root = c.profile() == null ? null : c.profile().spiritualRoot().orElse(null);
+        budget = c.fateBudget();
         var state = c.fates();
-        if (state.revision() != revision) {
-            revision = state.revision(); selection = 0; focused = -1; confirming = false; awaiting = false;
-            schoolStep=false;schoolPage=0;chosenSchool="";weaponStep=false;weapon=-1;
+        if (revision != state.revision()) {
+            revision = state.revision();
+            selected.clear();
+            selected.addAll(state.selected());
+            pendingTicks = 0;
+            school = "";
+            weapon = -1;
+            step = state.confirmed() ? Step.DONE : Step.CHOOSE;
         }
-        if(schoolStep){refreshSchools();return;}
-        if (weaponStep) { refreshWeapons(); return; }
-        var definitions = c.fateDefinitions();
-        var eligible = eligible(c);
-        List<String> shown = state.confirmed() ? state.selected() : state.candidates();
-        for (int i = 0; i < cards.size(); i++) {
-            CandidateButton card = cards.get(i);
-            String id = i < shown.size() ? shown.get(i) : "";
-            card.definition = definitions.get(id);
-            card.visible = !rootStep && !id.isEmpty();
-            card.available = eligible.containsKey(id);
-            card.active = !awaiting && !state.confirmed() && card.available;
-            card.chosen = card.available && (state.confirmed() || (selection & (1 << i)) != 0);
-            card.locked = state.locked().equals(id) && !id.isEmpty();
-            card.setMessage(card.definition == null ? Component.literal(id) : Component.translatable(card.definition.translationKey()));
-            List<Component> tooltip = new ArrayList<>();
-            if (card.definition != null) tooltip.addAll(FatePresentation.description(card.definition));
-            if (!card.available) tooltip.add(Component.translatable("fate.yuanxian.error.unavailable"));
-            card.tooltipLines = List.copyOf(tooltip);
-        }
-        boolean editing = !rootStep && !state.confirmed();
-        reroll.visible = lock.visible = confirm.visible = editing;
-        reroll.active = editing && !awaiting && c.profile() != null && c.profile().spiritualRoot().isPresent();
-        reroll.setMessage(Component.translatable("fate.yuanxian.roll"));
-        lock.active = editing && !awaiting && (!state.locked().isEmpty() || focused >= 0);
-        lock.setMessage(Component.translatable(state.locked().isEmpty() ? "fate.yuanxian.lock" : "fate.yuanxian.unlock"));
-        confirm.active = editing && !awaiting && state.candidates().size() == 6
-                && FateSelection.validate(picks(state), eligible, c.fateBudget(), false).isEmpty();
-        confirm.setMessage(Component.translatable(confirming ? "fate.yuanxian.confirm_final" : "fate.yuanxian.confirm"));
-        proceed.visible = rootStep || state.confirmed();
-        proceed.active = c.profile() != null && c.profile().spiritualRoot().isPresent();
-        proceed.setMessage(Component.translatable(rootStep ? "awakening.yuanxian.continue" : "awakening.yuanxian.done"));
-        if (!rootStep && state.confirmed()) {
-            // A confirmed screen uses its single full-width action as a close button.
-            proceed.setMessage(Component.translatable("awakening.yuanxian.done"));
-        }
-        String current = width + "x" + height + ":" + rootStep + ":" + revision + ":" + selection + ":" + confirming;
-        if (!current.equals(loggedState)) {
-            loggedState = current;
-            LOGGER.info("AWAKENING_UI gui={}x{} step={} revision={} selection={} confirming={} confirmed={} token={}",
-                    width, height, rootStep ? "root" : "fates", revision, selection, confirming, state.confirmed(), sessionToken);
-            if (rootStep) logRect("continue", new AwakeningLayout.Rect(layout.root().x(), layout.confirm().y(), layout.root().width(), layout.confirm().height()));
-            else {
-                for (int i = 0; i < shown.size(); i++) logRect("card_" + i, layout.card(i));
-                logRect("reroll", layout.reroll()); logRect("lock", layout.lock()); logRect("confirm", layout.confirm());
-            }
-            logRect("close", layout.close());
-        }
+        cards.clear();
+        options.clear();
+        columns.clear();
+        LOGGER.info("AWAKENING_UI gui={}x{} step={} revision={} confirmed={}", width, height,
+                step == Step.CHOOSE ? "fates" : step.name(), revision, state.confirmed());
+        if (step == Step.SCHOOL || step == Step.WEAPON) buildOptions(c);
+        else buildCatalogue();
+        back = action(layout.back(), "清空", this::back);
+        confirm = action(layout.confirm(), "确认选择", this::advance);
+        action(layout.close(), "×", this::onClose);
+        logRect("confirm", layout.confirm());
+        logRect("back", layout.back());
+        logRect("close", layout.close());
+        refresh();
     }
-    private void refreshWeapons() {
-        var rules = FateReworkRules.get();
-        for (int i=0;i<cards.size();i++) {
-            var card = cards.get(i);
-            card.definition=null; card.locked=false; card.chosen=i==weapon;
-            card.visible=card.available=card.active=rules.weaponChoice(i);
-            if (card.visible) {
-                card.setMessage(rules.weaponName(i));
-                card.tooltipLines=List.of(card.getMessage(),Component.translatable("fate.yuanxian.weapon_hint"));
+
+    private void buildCatalogue() {
+        layout = AwakeningLayout.at(width, height);
+        var aptitudes = new ArrayList<>(AptitudeRules.get().weapons());
+        aptitudes.addAll(AptitudeRules.get().elements());
+        for (int i = 0; i < AwakeningLayout.TIERS; i++) columns.add(new ArrayList<>());
+        definitions.forEach((id, def) -> {
+            if (def.enabled()) columns.get(def.tier()).add(id);
+        });
+        int longest = columns.stream().mapToInt(List::size).max().orElse(0);
+        rows = Math.clamp(longest, 1, layout.capacity());
+        maxScroll = Math.max(0, longest - rows);
+        firstRow = Math.clamp(firstRow, 0, maxScroll);
+        for (int tier = 0; tier < columns.size(); tier++) {
+            var ids = columns.get(tier);
+            ids.sort(Comparator.comparingInt((String id) -> {
+                var def = definitions.get(id);
+                for (int i = 0; i < aptitudes.size(); i++)
+                    if (def.effect(aptitudes.get(i) + FateAptitudes.SUFFIX) > 0) return i;
+                return aptitudes.size();
+            }).thenComparing(id -> id));
+            for (int i = firstRow; i < Math.min(ids.size(), firstRow + rows); i++) {
+                String id = ids.get(i);
+                var rect = layout.card(tier, i - firstRow, rows);
+                cards.add(addRenderableWidget(new FateButton(id, rect)));
+                logRect("fate_" + ResourceLocation.parse(id).getPath(), rect);
             }
         }
-        reroll.visible=lock.visible=proceed.visible=false;
-        confirm.visible=true;
-        confirm.active=rules.weaponChoice(weapon);
-        confirm.setMessage(Component.translatable("fate.yuanxian.weapon_accept"));
     }
-    private void refreshSchools() {
-        var options=schools();int pages=Math.max(1,(options.size()+5)/6);schoolPage=Math.max(0,Math.min(schoolPage,pages-1));
-        for(int i=0;i<cards.size();i++){
-            var card=cards.get(i);int index=schoolPage*6+i;card.definition=null;card.locked=false;
-            card.visible=index<options.size();card.active=card.visible&&!awaiting;card.available=card.visible;
-            if(card.visible){var option=options.get(index);card.chosen=chosenSchool.equals(option.getKey());
-                card.setMessage(Component.translatable(option.getValue().translationKey()));
-                card.tooltipLines=List.of(card.getMessage(),Component.translatable("fate.yuanxian.school_choice_hint"));}
+
+    private void buildOptions(PanelContext c) {
+        maxScroll = 0;
+        if (step == Step.SCHOOL) {
+            var schools = SchoolInsightRuntime.schools(c.registries());
+            layout = AwakeningLayout.forOptions(width, height, schools.size());
+            schools.forEach((id, definition) -> option(schools.size(), Component.translatable(definition.translationKey()),
+                    () -> school = id, id.equals(school)));
+        } else {
+            var rules = FateReworkRules.get();
+            layout = AwakeningLayout.forOptions(width, height, rules.weapons().size());
+            for (int i = 0; i < rules.weapons().size(); i++) {
+                int index = i;
+                option(rules.weapons().size(), rules.weaponName(i), () -> weapon = index, i == weapon);
+            }
         }
-        reroll.visible=lock.visible=confirm.visible=true;proceed.visible=false;
-        reroll.active=schoolPage>0;lock.active=schoolPage+1<pages;
-        reroll.setMessage(Component.translatable("fate.yuanxian.school_previous"));lock.setMessage(Component.translatable("fate.yuanxian.school_next"));
-        confirm.active=SchoolInsightRuntime.schools(context().registries()).containsKey(chosenSchool);
-        confirm.setMessage(Component.translatable("fate.yuanxian.school_accept"));
     }
-    private static void logRect(String control, AwakeningLayout.Rect r) {
-        LOGGER.info("AWAKENING_UI control={} x={} y={} w={} h={}", control, r.x(), r.y(), r.width(), r.height());
+
+    private void option(int count, Component label, Runnable choose, boolean selectedOption) {
+        var rect = layout.option(options.size(), count);
+        var option = addRenderableWidget(new PanelButton(PanelButton.Style.NAV, PanelTheme.JADE,
+                rect.x(), rect.y(), rect.width(), rect.height(), label, pressed -> {
+                    choose.run();
+                    options.forEach(button -> button.setSelected(button == pressed));
+                    refresh();
+                }));
+        option.setSelected(selectedOption);
+        logRect("option_" + options.size(), rect);
+        options.add(option);
     }
+
+    private PanelButton action(Rect rect, String label, Runnable run) {
+        return addRenderableWidget(new PanelButton(PanelButton.Style.ACTION, PanelTheme.JADE,
+                rect.x(), rect.y(), rect.width(), rect.height(), Component.literal(label), ignored -> run.run()));
+    }
+
+    private void toggle(String id) {
+        if (step == Step.DONE || pendingTicks > 0) return;
+        if (!selected.remove(id) && spent + definitions.get(id).cost() <= budget) selected.add(id);
+        if (!selected.contains(FateReworkRules.GIFT_ID)) weapon = -1;
+        if (!SchoolInsight.requiresSchool(List.copyOf(selected), definitions)) school = "";
+        step = Step.CHOOSE;
+        refresh();
+    }
+
+    private void back() {
+        if (step == Step.CHOOSE) selected.clear();
+        school = "";
+        weapon = -1;
+        step = Step.CHOOSE;
+        rebuildWidgets();
+    }
+
+    private void advance() {
+        if (closed || pendingTicks > 0) return;
+        if (step == Step.DONE) {
+            onClose();
+            return;
+        }
+        var ids = List.copyOf(selected);
+        if (step == Step.REVIEW) {
+            if (ClientCultivationIntentSender.sendFate(revision, ids, sessionToken, school, weapon)) {
+                pendingTicks = 40;
+                refresh();
+            }
+            return;
+        }
+        if (school.isEmpty() && SchoolInsight.requiresSchool(ids, definitions)) step = Step.SCHOOL;
+        else if (weapon < 0 && selected.contains(FateReworkRules.GIFT_ID)) step = Step.WEAPON;
+        else step = Step.REVIEW;
+        rebuildWidgets();
+    }
+
+    private void refresh() {
+        spent = selected.stream().map(definitions::get).filter(java.util.Objects::nonNull).mapToInt(FateDefinition::cost).sum();
+        boolean editing = pendingTicks == 0 && step != Step.DONE;
+        for (var card : cards) {
+            card.chosen = selected.contains(card.id);
+            card.affordable = card.chosen || spent + card.definition.cost() <= budget;
+            card.active = editing && card.affordable && root != null;
+        }
+        back.visible = step != Step.DONE;
+        back.active = editing && (step != Step.CHOOSE || !selected.isEmpty());
+        back.setMessage(Component.literal(step == Step.CHOOSE ? "清空" : "返回修改"));
+        confirm.active = step == Step.DONE || editing && root != null
+                && FateSelection.validate(List.copyOf(selected), definitions, budget).isEmpty()
+                && (step != Step.SCHOOL || !school.isEmpty()) && (step != Step.WEAPON || weapon >= 0);
+        confirm.setMessage(switch (step) {
+            case CHOOSE -> selected.isEmpty() ? Component.literal("不选天命") : Component.translatable("fate.yuanxian.confirm");
+            case SCHOOL -> Component.translatable("fate.yuanxian.school_accept");
+            case WEAPON -> Component.translatable("fate.yuanxian.weapon_accept");
+            case REVIEW -> Component.translatable("fate.yuanxian.confirm_final");
+            case DONE -> Component.translatable("awakening.yuanxian.done");
+        });
+    }
+
     @Override public void tick() {
         if (minecraft.player == null || minecraft.level == null || !minecraft.player.isAlive()
-                || !minecraft.level.dimension().equals(dimension)
-                || !ClientAwakening.atStele(minecraft, stelePos)) {
-            onClose(); return;
+                || !minecraft.level.dimension().equals(dimension) || !ClientAwakening.atStele(minecraft, stelePos)) {
+            onClose();
+            return;
         }
-        // Rejected intents need not change the snapshot revision. Permit a bounded retry.
-        if (awaiting && --pendingTicks <= 0) awaiting = false;
-        refresh();
+        var c = PanelContext.capture(minecraft, font);
+        if (c.fates().revision() != revision || c.fateBudget() != budget
+                || !java.util.Objects.equals(root, c.profile() == null ? null : c.profile().spiritualRoot().orElse(null))) {
+            rebuildWidgets();
+        } else if (pendingTicks > 0 && --pendingTicks == 0) refresh();
     }
+
+    @Override public boolean mouseScrolled(double x, double y, double dx, double dy) {
+        if (maxScroll == 0 || dy == 0 || !layout.grid().contains(x, y)) return super.mouseScrolled(x, y, dx, dy);
+        firstRow = Math.clamp(firstRow + (dy < 0 ? 1 : -1), 0, maxScroll);
+        rebuildWidgets();
+        return true;
+    }
+
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        refresh();
-        g.fillGradient(0, 0, width, height, 0xB8091012, 0xDB05090B);
         var f = layout.frame();
-        g.fill(f.x(), f.y(), f.right(), f.bottom(), 0xF4141C1E);
-        g.renderOutline(f.x(), f.y(), f.width(), f.height(), 0xFF43554E);
-        g.fill(f.x() + 12, f.y(), f.x() + 56, f.y() + 2, PanelTheme.JADE);
-        g.drawString(font, title, f.x() + 12, f.y() + 13, PanelTheme.GOLD_BRIGHT, false);
-        PanelContext c = context();
-        if (rootStep) renderRootReveal(g, c);
-        else {
-            renderRootBand(g, c);
-            var state = c.fates();
-            Component heading = Component.translatable(weaponStep ? "fate.yuanxian.weapon_choose" : schoolStep ? "fate.yuanxian.school_choose" : state.confirmed() ? "fate.yuanxian.fixed"
-                    : confirming ? "awakening.yuanxian.permanent_short" : "awakening.yuanxian.choose");
-            g.drawString(font, PanelTheme.fit(font, heading.getString(), layout.grid().width()),
-                    layout.grid().x(), layout.grid().y() - 14, confirming ? PanelTheme.GOLD_BRIGHT : PanelTheme.MUTED, false);
-            var picks = state.confirmed() ? state.selected() : picks(state);
-            int cost = picks.stream().map(c.fateDefinitions()::get).filter(java.util.Objects::nonNull).mapToInt(FateDefinition::cost).sum();
-            Component summary = Component.translatable("fate.yuanxian.selection", picks.size(), cost, c.fateBudget());
-            if (!state.confirmed()) {
-                String error = FateSelection.validate(picks, eligible(c), c.fateBudget(), false);
-                if (!error.isEmpty()) summary = Component.translatable("fate.yuanxian.error." + error);
-                else if (confirming && picks.isEmpty()) summary = Component.literal("确认后将不获得先天气运。");
-            }
-            if (awaiting) summary = Component.translatable("awakening.yuanxian.waiting");
-            String school=state.confirmed()?ClientCultivationState.snapshot().map(p -> p.schoolInsight().school()).orElse(""):chosenSchool;
-            if(schoolStep && school.isEmpty())summary=Component.translatable("fate.yuanxian.school_choice_hint");
-            else if(!school.isEmpty())summary=Component.translatable("fate.yuanxian.school_selected",schoolName(school));
-            if (weaponStep) summary=Component.translatable("fate.yuanxian.weapon_hint");
-            else if (!state.confirmed() && weapon >= 0 && !schoolStep)
-                summary=Component.translatable("fate.yuanxian.weapon_selected",FateReworkRules.get().weaponName(weapon));
-            g.drawString(font, PanelTheme.fit(font, summary.getString(), layout.summary().width()),
-                    layout.summary().x(), layout.summary().y(), PanelTheme.GOLD_BRIGHT, false);
+        var c = PanelContext.capture(minecraft, font);
+        g.fillGradient(0, 0, width, height, PanelTheme.BACKDROP_TOP, PanelTheme.BACKDROP_BOTTOM);
+        g.fill(f.x(), f.y(), f.right(), f.bottom(), PanelTheme.PANEL);
+        g.renderOutline(f.x(), f.y(), f.width(), f.height(), PanelTheme.DIVIDER);
+        g.fill(f.x() + 8, f.y(), f.x() + 56, f.y() + 2, PanelTheme.JADE);
+        Component heading = switch (step) {
+            case SCHOOL -> Component.translatable("fate.yuanxian.school_choose");
+            case WEAPON -> Component.translatable("fate.yuanxian.weapon_choose");
+            case REVIEW -> reviewHeading(c);
+            case DONE -> Component.literal("已确认天命");
+            default -> title;
+        };
+        g.drawString(font, heading, f.x() + 9, f.y() + 9, PanelTheme.GOLD_BRIGHT, false);
+        var points = Component.translatable("fate.yuanxian.selection", selected.size(), spent, budget);
+        g.drawString(font, points, layout.close().x() - 9 - font.width(points), f.y() + 9,
+                spent > budget ? PanelTheme.RED : PanelTheme.JADE, false);
+        renderRoots(g, c);
+        for (var option : options) {
+            int x = option.getX(), y = option.getY();
+            g.fill(x, y, x + option.getWidth(), y + option.getHeight(), PanelTheme.CARD);
+            g.renderOutline(x, y, option.getWidth(), option.getHeight(), PanelTheme.CARD_BORDER);
         }
+        for (int i = 0; i < columns.size(); i++) {
+            if (columns.get(i).isEmpty()) continue;
+            int color = FatePresentation.color(i);
+            var rect = layout.card(i, 0, rows);
+            int cost = definitions.get(columns.get(i).getFirst()).cost();
+            String label = TIERS.get(i) + " " + cost + "点";
+            g.drawString(font, label, rect.x() + (rect.width() - font.width(label)) / 2, rect.y() - 13, color, false);
+            g.fill(rect.x(), rect.y() - 3, rect.right(), rect.y() - 2, color);
+        }
+        var summary = layout.summary();
+        String note = footer(c);
+        g.drawString(font, PanelTheme.fit(font, note, summary.width()), summary.x(), summary.y(),
+                step == Step.REVIEW ? PanelTheme.GOLD_BRIGHT : PanelTheme.MUTED, false);
         super.render(g, mouseX, mouseY, partialTick);
-        renderSafeTooltip(g, c, mouseX, mouseY);
+        tooltip(g, mouseX, mouseY);
     }
-    private List<Map.Entry<ResourceLocation, Integer>> affinities(PanelContext c) {
-        if (c.profile() == null || c.profile().spiritualRoot().isEmpty()) return List.of();
-        return c.profile().spiritualRoot().get().points().entrySet().stream()
-                .sorted(Comparator.comparingInt((Map.Entry<ResourceLocation, Integer> e) -> c.elementSortOrder(e.getKey()))
-                        .thenComparing(e -> e.getKey().toString())).toList();
-    }
-    private Component rootTitle(PanelContext c) {
-        if (c.profile() == null || c.profile().spiritualRoot().isEmpty())
-            return Component.translatable("awakening.yuanxian.waiting");
-        long count = affinities(c).stream().filter(e -> e.getValue() > 0).count();
-        return Component.translatable("awakening.yuanxian.root", count);
-    }
-    private void renderRootReveal(GuiGraphics g, PanelContext c) {
-        var f = layout.frame();
-        g.drawCenteredString(font, rootTitle(c), f.x() + f.width() / 2, f.y() + 44, PanelTheme.GOLD_BRIGHT);
-        var entries = affinities(c);
-        int y = f.y() + 65;
-        int row = Math.min(20, Math.max(12, (layout.summary().y() - y - 16) / Math.max(1, entries.size())));
-        for (var e : entries) {
-            String name = c.elementName(e.getKey()).getString();
-            String share = Integer.toString(e.getValue());
-            int x = layout.root().x() + 12, w = layout.root().width() - 24;
-            g.drawString(font, PanelTheme.fit(font, name, w - 55), x, y, c.elementColor(e.getKey()), false);
-            g.drawString(font, share, x + w - font.width(share), y, PanelTheme.TEXT, false);
-            g.fill(x, y + 10, x + w, y + 12, PanelTheme.BAR_TRACK);
-            g.fill(x, y + 10, x + (int)(w * e.getValue() / (e.getValue() + com.example.yuanxian.aptitude.AptitudeRules.get().halfBonusPoints())), y + 12, c.elementColor(e.getKey()));
-            y += row;
+
+    private Component reviewHeading(PanelContext c) {
+        var choices = new ArrayList<String>();
+        if (!school.isEmpty()) {
+            ModCultivationRegistries.school(c.registries(), ResourceLocation.parse(school))
+                    .ifPresent(def -> choices.add(c.text(def.translationKey())));
         }
-        String note = c.profile() != null && c.profile().spiritualRoot().isPresent()
-                ? "awakening.yuanxian.root_saved" : "awakening.yuanxian.waiting";
-        g.drawString(font, PanelTheme.fit(font, Component.translatable(note).getString(), layout.summary().width()),
-                layout.summary().x(), layout.summary().y(), PanelTheme.MUTED, false);
+        if (weapon >= 0) choices.add(FateReworkRules.get().weaponName(weapon).getString());
+        return Component.literal(choices.isEmpty() ? "确认天命" : "确认天命：" + String.join("、", choices));
     }
-    private void renderRootBand(GuiGraphics g, PanelContext c) {
-        var r = layout.root();
-        g.drawString(font, rootTitle(c), r.x(), r.y(), PanelTheme.JADE, false);
-        var entries = affinities(c);
-        int cell = r.width() / Math.max(1, entries.size());
-        for (int i = 0; i < entries.size(); i++) {
-            var e = entries.get(i);
-            Component label = c.elementName(e.getKey()).copy().append(" " + e.getValue());
-            int x = r.x() + i * cell;
-            g.drawString(font, PanelTheme.fit(font, label.getString(), cell - 4), x, r.y() + 15, c.elementColor(e.getKey()), false);
-            g.fill(x, r.y() + 27, x + cell - 5, r.y() + 29, PanelTheme.BAR_TRACK);
-            g.fill(x, r.y() + 27, x + (int)((cell - 5) * e.getValue() / (e.getValue() + com.example.yuanxian.aptitude.AptitudeRules.get().halfBonusPoints())), r.y() + 29, c.elementColor(e.getKey()));
+
+    private void renderRoots(GuiGraphics g, PanelContext c) {
+        if (root == null) return;
+        var bounds = layout.roots();
+        var elements = AptitudeRules.get().elements();
+        int cell = bounds.width() / Math.max(1, elements.size());
+        for (int i = 0; i < elements.size(); i++) {
+            var key = ResourceLocation.fromNamespaceAndPath("yuanxian", elements.get(i));
+            int points = root.points().getOrDefault(key, 0);
+            String label = c.elementName(key).getString() + " " + points;
+            if (step != Step.DONE) {
+                int extra = bonus(key.getPath());
+                if (extra > 0) label += " +" + extra;
+            }
+            int x = bounds.x() + i * cell;
+            g.drawString(font, PanelTheme.fit(font, label, cell - 3), x, bounds.y(), c.elementColor(key), false);
+            g.fill(x, bounds.y() + 11, x + cell - 5, bounds.y() + 12, PanelTheme.DIVIDER);
         }
     }
-    private List<Component> lockTooltip(PanelContext c) {
-        List<Component> lines = new ArrayList<>();
-        String target = c.fates().locked();
-        if (target.isEmpty() && focused >= 0 && focused < c.fates().candidates().size())
-            target = c.fates().candidates().get(focused);
-        FateDefinition def = c.fateDefinitions().get(target);
-        if (def != null) lines.add(Component.translatable("awakening.yuanxian.lock_target",
-                Component.translatable(def.translationKey())));
-        lines.add(Component.translatable("awakening.yuanxian.lock_hint"));
-        return lines;
+
+    private int bonus(String key) {
+        return selected.stream().map(definitions::get).filter(java.util.Objects::nonNull)
+                .mapToInt(def -> (int) def.effect(key + FateAptitudes.SUFFIX)).sum();
     }
-    private void renderSafeTooltip(GuiGraphics g, PanelContext c, int mouseX, int mouseY) {
-        if (rootStep) return;
-        List<Component> content = List.of();
-        // Pointer targets take precedence over the previously keyboard-focused control.
-        for (int i = 0; i < cards.size(); i++) if (cards.get(i).visible && layout.card(i).contains(mouseX, mouseY)) {
-            content = cards.get(i).tooltipLines; break;
+
+    private String footer(PanelContext c) {
+        if (pendingTicks > 0 || root == null) return c.text("awakening.yuanxian.waiting");
+        if (step == Step.REVIEW) return selected.isEmpty() ? "确认后不能补选天命。" : "确认后不能改选。";
+        if (step == Step.SCHOOL) return c.text("fate.yuanxian.school_choice_hint");
+        if (step == Step.WEAPON) return c.text("fate.yuanxian.weapon_hint");
+        if (spent > budget && step != Step.DONE) return c.text("fate.yuanxian.error.budget");
+        if (step == Step.DONE && selected.isEmpty()) return "未选择天命";
+        var names = new ArrayList<String>();
+        for (String key : AptitudeRules.get().weapons()) {
+            int amount = bonus(key);
+            if (amount > 0) names.add(c.text("fate.yuanxian.effect." + key + FateAptitudes.SUFFIX) + " +" + amount);
         }
-        if (!schoolStep && content.isEmpty() && lock.visible && layout.lock().contains(mouseX, mouseY)) content = lockTooltip(c);
-        if (content.isEmpty() && confirm.visible && layout.confirm().contains(mouseX, mouseY))
-            content = List.of(Component.translatable("awakening.yuanxian.permanent"));
-        if (!schoolStep && content.isEmpty() && reroll.visible && layout.reroll().contains(mouseX, mouseY))
-            content = List.of(Component.translatable("awakening.yuanxian.reroll_hint"));
-        if (content.isEmpty() && layout.root().contains(mouseX, mouseY)) {
-            content = affinities(c).stream().map(e -> (Component)c.elementName(e.getKey()).copy()
-                    .append(" " + e.getValue())).toList();
+        if (!names.isEmpty()) return String.join("、", names);
+        return maxScroll == 0 ? "" : "滚动查看更多天命";
+    }
+
+    private void tooltip(GuiGraphics g, int mouseX, int mouseY) {
+        FateButton target = null;
+        for (var card : cards) if (card.rect.contains(mouseX, mouseY)) {
+            target = card;
+            break;
         }
-        if (content.isEmpty() && minecraft.getLastInputType().isKeyboard()) {
-            for (CandidateButton card : cards) if (card.visible && card == getFocused()) content = card.tooltipLines;
-            if (!schoolStep && lock.visible && getFocused() == lock) content = lockTooltip(c);
-            if (confirm.visible && getFocused() == confirm) content = List.of(Component.translatable("awakening.yuanxian.permanent"));
-            if (!schoolStep && reroll.visible && getFocused() == reroll) content = List.of(Component.translatable("awakening.yuanxian.reroll_hint"));
-        }
-        FatePresentation.tooltip(g, font, content, mouseX, mouseY, width, height);
+        if (target == null && minecraft.getLastInputType().isKeyboard() && getFocused() instanceof FateButton focused)
+            target = focused;
+        if (target == null) return;
+        var lines = new ArrayList<>(FatePresentation.description(target.definition));
+        if (!target.affordable && step != Step.DONE)
+            lines.add(Component.literal("还差 " + (spent + target.definition.cost() - budget) + " 点。"));
+        FatePresentation.tooltip(g, font, lines, mouseX, mouseY, width, height);
+    }
+
+    private static void logRect(String control, Rect r) {
+        LOGGER.info("AWAKENING_UI control={} x={} y={} w={} h={}", control, r.x(), r.y(), r.width(), r.height());
     }
 
     @Override public boolean isPauseScreen() { return false; }
-    @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) { }
+    @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {}
     @Override public void onClose() { closeSession(); super.onClose(); }
     @Override public void removed() { closeSession(); super.removed(); }
     private void closeSession() {
-        if (!closed) { closed = true; ClientCultivationIntentSender.sendAwakeningClose(sessionToken); }
+        if (closed) return;
+        closed = true;
+        ClientCultivationIntentSender.sendAwakeningClose(sessionToken);
     }
 
-    private final class CandidateButton extends Button {
-        private final int slot;
-        private FateDefinition definition;
-        private boolean chosen, locked, available;
-        private List<Component> tooltipLines = List.of();
-        CandidateButton(int slot, AwakeningLayout.Rect r) {
-            super(r.x(), r.y(), r.width(), r.height(), Component.empty(), ignored -> select(slot), DEFAULT_NARRATION);
-            this.slot = slot;
+    private final class FateButton extends Button {
+        private final String id;
+        private final FateDefinition definition;
+        private final Rect rect;
+        private final String bonus;
+        private boolean chosen, affordable;
+
+        FateButton(String id, Rect rect) {
+            super(rect.x(), rect.y(), rect.width(), rect.height(), Component.translatable(definitions.get(id).translationKey()),
+                    ignored -> toggle(id), DEFAULT_NARRATION);
+            this.id = id;
+            this.rect = rect;
+            this.definition = definitions.get(id);
+            this.bonus = FatePresentation.bonus(definition);
         }
-        @Override protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            com.example.yuanxian.client.cultivation.panel.FateCardRenderer.draw(g, font,
-                    getX(), getY(), getWidth(), getHeight(), definition, getMessage(), available,
-                    chosen, locked, isHoveredOrFocused(), schoolStep || weaponStep);
+
+        @Override protected void renderWidget(GuiGraphics g, int x, int y, float partialTick) {
+            FateCardRenderer.choice(g, font, getX(), getY(), getWidth(), getHeight(), getMessage().getString(),
+                    bonus, definition.tier(), affordable, chosen, isHoveredOrFocused());
         }
     }
 }

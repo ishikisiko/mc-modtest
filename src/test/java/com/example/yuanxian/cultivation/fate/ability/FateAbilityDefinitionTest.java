@@ -26,7 +26,7 @@ class FateAbilityDefinitionTest {
 
     private static FateState confirmed(String first) {
         var ids = List.of("yuanxian:" + first, "yuanxian:robust", "yuanxian:bright");
-        return new FateState(1, 1, ids, "", ids, true, 0, 0, 0, 0);
+        return FateState.empty().confirm(ids);
     }
 
     private static FateDefinition fate(boolean enabled) {
@@ -44,7 +44,15 @@ class FateAbilityDefinitionTest {
         assertEquals(id("primordial_sword_bone"), pursuit.requiredFate());
         var first = com.example.yuanxian.cultivation.fate.FateReworkRules.get().stages().getFirst();
         assertEquals(first.power(), pursuit.cost(10000));
-        assertEquals(List.of(ability, pursuit), FateAbilityDefinition.all());
+        var muster = FateAbilityDefinition.find(id("muster")).orElseThrow();
+        assertEquals(id("general_star"), muster.requiredFate());
+        assertEquals(600, muster.cooldownTicks());
+        assertEquals(16, muster.cost(101));
+        var forms = FateAbilityDefinition.find(id("true_form")).orElseThrow();
+        assertEquals(id("beast_forms"), forms.requiredFate());
+        assertEquals(400, forms.cooldownTicks());
+        assertEquals(11, forms.cost(101));
+        assertEquals(List.of(ability, pursuit, muster, forms), FateAbilityDefinition.all());
         assertTrue(FateAbilityDefinition.find(id("metal_spirit_body")).isEmpty());
         assertFalse(ability.name().isBlank());
         assertFalse(ability.description().isBlank());
@@ -53,7 +61,7 @@ class FateAbilityDefinitionTest {
     @Test void candidateOrDifferentConfirmedFateDoesNotGrantAbility() {
         var ability = FateAbilityDefinition.find(id("wood_root")).orElseThrow();
         assertFalse(ability.granted(FateState.empty(),fate(true)));
-        var draft = FateState.empty().choice(List.of("yuanxian:wood_spirit_body"), "", List.of(), false, 1);
+        var draft = FateState.empty();
         assertFalse(ability.granted(draft,fate(true)));
         assertFalse(ability.granted(confirmed("water_spirit_body"),fate(true)));
         assertTrue(ability.granted(confirmed("wood_spirit_body"),fate(true)));

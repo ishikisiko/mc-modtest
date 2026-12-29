@@ -11,9 +11,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class AdvancedFateStateTest {
     private final UUID target = UUID.fromString("5f8d2dbe-a43d-43d3-99c0-fb29f7021f4f");
     private FateState state() {
-        return new FateState(1, 1, List.of("yuanxian:robust", "yuanxian:bright", "yuanxian:innate_sword_heart"),
-                "", List.of("yuanxian:robust", "yuanxian:bright", "yuanxian:innate_sword_heart"), true,
-                500, 10, .2, 600)
+        return FateState.empty().confirm(List.of("yuanxian:robust", "yuanxian:bright", "yuanxian:innate_sword_heart"))
+                .timers(500, 10, .2, 600)
                 .withPillAegis(new PillAegisState(4, 700, 800))
                 .withTemperedBones(new TemperedBonesState(2, false))
                 .withSwordHeart(new SwordHeartState(150, 250))
@@ -35,7 +34,6 @@ class AdvancedFateStateTest {
     @Test void unrelatedTransitionsKeepAdvancedState() {
         var original = state();
         for (var changed : List.of(original.timers(501, 8, .1, 601),
-                original.choice(original.candidates(), "", original.selected(), true, 2),
                 original.withPillAegis(PillAegisState.EMPTY),
                 original.withTemperedBones(TemperedBonesState.EMPTY))) {
             assertEquals(original.swordHeart(), changed.swordHeart());

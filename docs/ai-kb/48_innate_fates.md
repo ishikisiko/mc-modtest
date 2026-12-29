@@ -1,8 +1,25 @@
 # Innate Fates (先天气运)
 
-在 H → 修炼觉醒时自动学会《基础吐纳诀》。从六项中确认零至三项，未确认可在 H → 先天继续。确认空选也会生成开局技艺资质，未选择的词条不贡献加值。测灵碑仍可使用，玩家和 NPC 均可同时选取同类的不同词条。
+在 H → 修炼觉醒时自动学会《基础吐纳诀》。全部天命按花费分列，玩家在点数预算内自由搭配，未确认可在 H → 先天继续。确认空选也会生成开局技艺资质，未选择的词条不贡献加值。测灵碑仍可使用，玩家和 NPC 均可同时选取同类的不同词条。
 
-当前 38 项先天天命均有正式玩法，见[天命目录](../innate-fates-design.json)。
+当前 44 项先天天命均有正式玩法，见[天命目录](../innate-fates-design.json)。
+
+## 枪拳天命和资质
+
+玩家确认选择后，剑术、枪术、拳掌的专属传说／神级／大道词条依次加 10／20／30 点对应资质。亲金、亲木、亲水、亲火、亲土各加 5 点对应灵根，五种神级灵体各加 20 点，凤凰灵体加 30 点火灵根，厚土圣胎加 30 点土灵根。同系可叠加。缺失或为 0 的灵根从 0 点起算，如亲火和凤凰灵体合计可让火灵根从 0 提升至 35。新 NPC 在抽取后结算一次，命簿化身沿用命簿中的结果。加点从各词条的 `*_aptitude_points` 读取，独立于后天培养。玩家重置选择时，`FatePointGrant` 按原入账记录撤销，保留培养进度。
+
+| 词条 | 触发与结算 |
+|---|---|
+| 透骨枪意 | 按普攻和武技各自的枪锋判定留下 3 秒枪痕。距离增加 2 格后追加 80% 物理攻击伤害，同一身体冷却 4 秒。 |
+| 一夫当关 | 左右闪身时按实际行程画出 3 秒防线。越线者受到 140% 物理攻击伤害，最多顶退 2 格。每人一次，最多 3 人，首领改为额外削韧。冷却 8 秒。 |
+| 将星入命 | 点将幡随长枪显示。炼气至化神每个大境界首次亲自持枪击败同境或更强的敌人，记录当时的枪和四件防具外观。点将持续 6 秒，接下来三次普攻的首个生效帧驱动齐刺。每影 60%，同一敌人每轮最多两次。 |
+| 天生神力 | 拳套普攻收尾可轰飞 5 格，按实际行程撞伤最多两人。撞击伤害为 80%，被轰飞者最多承受一次。撞墙可以同时触发重手。对首领直接追加 100%，冷却 4 秒。 |
+| 天生武胆 | 拳套普攻击中后 0.2 秒内可迎击同一敌人的正面近战。抵消护身上限内的伤害，免受击退，获得一层蓄劲。反震以实际抵消量和 150% 物理攻击中的较小者结算，冷却 6 秒。 |
+| 万兽真形 | 随身兽纹和一双兽纹拳套。初通狼形，拳套命中雷角山君外露的雷角、背碑石猿落碑后的背部榫窝、回潮螭退潮时的鳃可分别领悟虎、猿、螭。使用首领本身的弱点判定。 |
+
+两项大道天命只供玩家选择。H → 技能绑定《点将》或《真形拳》，H → 先天查看战影、切换已悟拳形。背包满时可在测灵碑补领兽纹拳套。装备记录、拳形和领取状态随 `FateExtras` 保存；战影只在客户端绘制，服务器按固定阵位独立判定遮挡与命中。施放参数见 `combat/fate_abilities.json`，动作参数见 `fates/martial.json`。四种拳形共用同一技能和冷却。
+
+## 其他天命
 
 0.150.0 上线十项新增或调整的天命。实际入口、概率、冷却和五境数值见[先天天命改版](../innate-fates-rework.md)。
 
@@ -11,7 +28,7 @@
 
 0.127.0新增蓝色炼丹奇才、炼器奇才（各3点）及普通土块（1点），分别固定对应开局资质60，以及使制作曲线均值−5、方差×4。三项可同时选择，详见[开局技艺天赋](../features/crafting-opening-talents.md)。定义新增 `npc_eligible`，默认true；这三项设为false，仅进入玩家池。NPC静态池、注册表池及生效入口共同过滤。网络协议75。
 
-天命由注册表和服务器候选池驱动。重开测灵碑时显示已有候选，重抽后采用当前候选池与权重。天命、一次性物资、伴生剑和奖励箱的判定进度均由服务器保存。见[修炼技术约束](../contracts/cultivation.md#h-面板与天命)。
+可选天命来自服务端同步的注册表。天命、一次性物资、伴生剑和奖励箱的判定进度均由服务器保存。见[修炼技术约束](../contracts/cultivation.md#h-面板与天命)。
 
 四项元素亲和在0.122.1接入普通候选池，具体命中、叠加与冷却规则见[五行亲和](../features/elemental-affinity-fates.md)。
 
@@ -47,57 +64,16 @@ NPC 的 `FateState` 和灵体扩展状态保存在命簿 `fate_runtime`，提交
 本轮没有新增 NPC 的闪避、主动施法、服丹或秘籍研读 AI。先天剑心、踏风步和丹药护盾的共享效果入口可接收 NPC，实际触发仍要求相应行为发生。
 乡野药识的实际破坏入口仍由玩家触发，NPC 药圃收益和流派悟性的 NPC 流派选择尚未扩展。玩家视觉、NPC 战术与动作手感保持 `not_verified`。
 
-## Entry and selection
+## 玩家选择与保存
 
-Right-click the testing stele to open the independent awakening screen. It
-presents the synchronized spiritual root first, then the six candidates in the
-same screen. An empty unconfirmed pool is rolled automatically once. Choose
-three and confirm twice; reopening preserves the root, candidates, revision and
-lock. Existing awakened saves may choose once; confirmed saves show their stored
-result. H → Fates/先天 is a read-only result page, with a stele instruction for
-unconfirmed players. Inheritance remains a separate stele step. Locking preserves
-one candidate, not a mandatory selection.
+- H → 修炼和测灵碑共用 `AwakeningScreen`。灵根和所有启用的天命同时显示，按 1～6 点分列。初次选择、空选和返回修改都在客户端暂存，最终确认时才提交。H → 先天可以重新进入未确认的选择，或查看已确认天命和实际资质加成。
+- `CultivationServerConfig` 的 `[innate_fates] point_budget` 默认 8，范围 3～18。每个 ID 只能选一次，不限条数和同组组合。预算变动不撤销已经确认的结果。NPC 出生池独立。
+- 服务端由 `SteleAwakeningSessions` 检查玩家状态、维度及会话。测灵碑入口还检查原碑和交互距离。关闭、离开有效范围、传送、退出、死亡、换维度、重置和服务端停止时会话失效。旧会话的关闭请求不会影响新页面。
+- `FateSelection.transition` 按同步注册表 `data/yuanxian/yuanxian/innate_fate/*.json` 验证所选 ID、启用状态和总花费。`data/yuanxian/fates/rules.json` 只设置请求间隔。确认前还会检查流派悟性所选流派、薄有家资所选武器。客户端不上传费用或效果。
+- `FateState` 只保存已选 ID、确认状态、修订号和战斗计时，通过 `CultivationService` 替换，死亡由 `copyOnDeath` 保留。未找到或停用的词条不再提供运行时效果。服务端在角色快照里同步选择结果、实际预算和资质。
+- 炼丹、炼器的开局贡献逐条相加，最后统一限制到 `crafting/opening.json` 的范围。需要指定开局值的奇才仍覆盖对应一项。已初始化的技艺资质不重抽。
 
-Ordinary network and self-command roll/lock/confirm require a live server-owned
-stele session: same dimension, alive, not removed/spectating, exact loaded block
-and vanilla interaction range. Close, teleport, logout, death, dimension change,
-reset and server stop invalidate it. The server issues a positive session token;
-requests carry it, and an old close token cannot end a newer session.
-
-`CultivationServerConfig` adds `[innate_fates] point_budget` in the existing
-`yuanxian-server.toml` server config (3..18, default 8). The owning snapshot
-carries the actual server budget. A later budget reduction applies to future
-confirmations; it does not revoke confirmed builds. Since 0.49.2 there is no high-tier count cap; the limit is three distinct entries within the point budget. See the
-[0.49.2 rule-change validation](../testing/2026-10-15-fate-tier-cap.md). Candidate generation ensures two ordinary entries and
-adds further ordinary entries if needed to guarantee a legal low-budget triple.
-
-## Ownership and persistence
-
-- Synced registry: `data/yuanxian/yuanxian/innate_fate/*.json`,
-  `FateDefinition`. Numeric effects are in this data, not per-ID Java branches.
-- Startup-only tier weights and request throttle: `data/yuanxian/fates/rules.json`.
-- `FateSelection` is the actual pure transition/roll/validation path used by
-  `FateService`; client intent is action + seen revision + bounded slot/mask +
-  server-issued session token only.
-- `FateState` is a separate immutable `copyOnDeath` attachment. Only
-  `CultivationService.replaceFates` writes it. Cultivation profile v4 and its
-  old-save migration are unchanged; protocol 19 retains its snapshot and adds
-  the server-authorized opening/close session path.
-- The three client caches remain profile, time, and meditation; fate state and
-  budget are part of the latest profile snapshot. `FatesPage` reads PanelContext
-  and uses PanelPage pointer/click hooks for result viewing, without
-  page-specific hub input code. `AwakeningScreen` owns the interactive choice.
-- Confirmed unknown/disabled definitions are retained by ID and stop granting
-  effects; they do not create a new roll. Restore the data or use operator reset.
-
-## Effects and boundaries
-
-The implemented IDs are `robust`, `lightfoot`, `bright`, `fire_affinity`,
-`metal_affinity`, `wood_affinity`, `water_affinity`, `earth_affinity`,
-`alchemist_descendant`, `beast_hunter`, `unyielding`, `burning_star`,
-`open_meridians`, `pill_aegis`, `tempered_bones`, `sword_obsession`,
-`innate_sword_heart`, `wind_step`, `fire_spirit_body`, `wood_spirit_body`, `metal_spirit_body`, `phoenix_body`, and `everlasting_embryo`.
-Definitions and bilingual effect labels determine what the page shows.
+## 效果与边界
 
 Health/speed use stable permanent attribute modifiers, composed with realm
 modifiers; refresh does not heal and only clamps if a maximum falls. Knockback
@@ -262,51 +238,13 @@ are `advanced-fates-build` and `advanced-fates-runtime`; runtime accepts indepen
 
 乙木灵体接入实际主伤害吸血和主动缠根；主动能力复用 H 技能绑定及原有六键，资格来自已确认天命，冷却跨死亡、重登和重启保留。控制、治疗修正、多来源护盾和持续领域可供其他玩法使用，但不会自动启用其他占位天命。数值与接口、生命周期和验收边界见[天命基础能力](../features/fate-foundations.md)。
 
-## Commands and checks
+## 命令和网络
 
-README contains testing-stele entry, read-only H usage and matching
-`fate`/`mingge` command aliases. `status` prints bounded `FATES` JSON for
-diagnostics. Only permission-level-2 command sources can use the targeted roll/confirm
-diagnostic fixture paths or reset. Those targeted forms bypass the stele session
-only; normal fate eligibility, immutable confirmation and throttle still apply.
-Ordinary self forms require a live session even for operators. Reset invalidates
-the session; status remains read-only. The diagnostic confirm mask uses bits
-0..5, exactly
-three set bits (for example 7 means the first three candidates).
+`/yuanxian cultivation fate status` 输出 `FATES` 状态。个人 `confirm` 须通过会话校验。权限等级 2 的管理员可执行 `confirm <玩家> "robust,lightfoot,bright,herbal_lore"`，空选用 `none`。选了流派悟性时在 ID 列表后追加 `school <流派ID>`，选了薄有家资时在末尾加 `weapon <武器ID>`。`reset <玩家>` 清除选择、撤销天命实际加点并使会话失效，原有冷却保留。
 
-Run `tools/validate_innate_fates.py` (also a release-gate step), its mutation tests,
-Java `cultivation.*` and `client.cultivation.*`, the existing cultivation/combat
-validators, full tests/build and `--jar` packaging inspection. After clean
-stage-1 acceptance, the recommended awakening handoff is:
+协议 138 的 `FateIntentPayload` 仅发送修订号、所选 ID 列表、服务端会话标识、流派 ID 和武器索引。按每项至少 1 点和服务器预算上限，列表解码最多 18 个 ID，每个最长 128 字符。`AwakeningOpenPayload` 携带可选的测灵碑位置和会话标识，`AwakeningClosePayload` 只带会话标识。
 
-```bash
-python3 tools/innate_fates_evidence.py --ui-only --out out/preview/stele_awakening
-```
-
-This uses mapped input for a fresh testing-stele interaction, root-first flow,
-draft resumption, confirmation and read-only H results; it captures 18 images
-across English/Chinese and the three supported GUI sizes. It checks session
-closure, leaving range, removing the stele and death. The save/restart phase
-checks the root and confirmed draft stay unchanged and the transient session
-returns to zero. `--ui-only` skips the existing numerical effects suite; the
-default command without that flag runs the full stele UI, existing effects and
-restart suite. The README ledger separates automated input/lifecycle evidence
-from owner feel/multiplayer.
-
-The other 20 effects remain unimplemented (10 have selectable placeholders). Root
-rerolls, Phoenix revival, orbiting swords, counterattacks, companions and treasure
-routes have no runtime effect. See [deferred roadmap](14_deferred_roadmap.md).
-
-## Awakening protocol and evidence
-
-`AwakeningOpenPayload` is clientbound and carries the server anchor position and
-session token after the current profile snapshot. `AwakeningClosePayload` carries
-only the token. `FateIntentPayload` contains action, seen revision, bounded
-slot/mask and that token; it never carries a root, balance value or client anchor.
-Common code remains physical-side safe. The independent screen is reviewed at
-480×270, 427×240 and 320×240 in English and Chinese with fixed candidate/action
-regions. Root generation and inheritance remain documented in
-[29](29_cultivation_initiation_ritual.md).
+定向检查见 `tools/validate_innate_fates.py`、`FateFoundationTest`、`AwakeningLayoutTest` 和 `CraftingOpeningRulesTest`。实机采集工具 `tools/innate_fates_evidence.py` 按渲染控件的注册名读取点击位置，区分管理员准备、实际鼠标操作和服务端结果。详见[修炼入门](29_cultivation_initiation_ritual.md)。
 
 The 0.49.0 H-selection screenshots and runtime report are historical evidence.
 They do not validate this revised entry, session lifecycle or awakening layout.

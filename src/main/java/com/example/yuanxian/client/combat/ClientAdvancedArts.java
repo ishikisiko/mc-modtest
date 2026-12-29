@@ -45,6 +45,7 @@ public final class ClientAdvancedArts {
     private static int particleBudget;
     private ClientAdvancedArts() {}
     static void install(IEventBus bus) {
+        ClientMartialFates.install();
         CombatArtReceiver.install(ClientAdvancedArts::receive);
         ImplementMotionPayload.installReceiver(payload -> { ensureWorld(); ClientImplementMotion.receive(payload); });
         CombatHotbarReceiver.install(payload -> { ensureWorld();ClientCombatHotbar.receive(payload); });
@@ -80,6 +81,7 @@ public final class ClientAdvancedArts {
         ClientSkillBindings.tick();
         ClientRealmArtFx.tick();
         ClientImplementMotion.tick();
+        ClientMartialFates.tick();
         if(world!=null) STAMPS.entrySet().removeIf(e -> world.getEntity(e.getKey())!=e.getValue().entity());
         var player=Minecraft.getInstance().player;
         if(player==null || !player.isAlive())activeUntil=pendingUntil=Long.MIN_VALUE;

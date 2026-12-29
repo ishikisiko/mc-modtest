@@ -7,6 +7,7 @@
   "effects": {
     "metal_bonus": 0.15,
     "metal_armor_break_fraction": 0.1,
-    "metal_armor_break_ticks": 80
+    "metal_armor_break_ticks": 80,
+    "metal_aptitude_points": 5
   }
 }

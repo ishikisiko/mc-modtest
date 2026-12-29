@@ -241,6 +241,7 @@ public final class CombatDodgeService {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor, new CombatDodgeStartPayload(
                 actor.getId(), Math.max(0, now), yaw, (float) distance, protection, duration, cooldown, id));
         CombatFeedbackService.dodge(actor, forward);
+        com.example.yuanxian.cultivation.fate.SpearFates.dodge(actor, direction, origin, forward, distance, duration);
         if (actor instanceof ServerPlayer)
             LOGGER.info(startedLine(CombatCaster.name(actor), now, id, direction, yaw, distance, protection, cooldown));
         return true;

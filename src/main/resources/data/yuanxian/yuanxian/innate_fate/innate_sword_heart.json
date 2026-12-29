@@ -8,7 +8,8 @@
     "heart_window_ticks": 4,
     "heart_opening_ticks": 60,
     "heart_cooldown": 160,
-    "heart_critical_bonus": 0.5
+    "heart_critical_bonus": 0.5,
+    "sword_aptitude_points": 20
   },
   "derived_skill": "yuanxian:innate_sword_heart_wave"
 }

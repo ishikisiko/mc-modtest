@@ -23,7 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
-final class RealmArtCombat {
+public final class RealmArtCombat {
     private RealmArtCombat() {}
 
     static double base(LivingEntity caster, DamageType element, boolean paid) {
@@ -56,12 +56,12 @@ final class RealmArtCombat {
         return result.actualDamage();
     }
 
-    static boolean canDisplace(LivingEntity caster, LivingEntity target) {
+    public static boolean canDisplace(LivingEntity caster, LivingEntity target) {
         return CombatTargets.owner(target) == target && target.isAlive() && !CombatDodgeService.isDodging(target) && !ControlService.isRooted(target)
                 && !StaggerResistant.resists(target) && ControlService.canControl(caster, target);
     }
 
-    static double displacementFactor(LivingEntity caster, LivingEntity target) {
+    public static double displacementFactor(LivingEntity caster, LivingEntity target) {
         double pvp = caster instanceof ServerPlayer && target instanceof ServerPlayer ? GoldenCoreArt.rules().pvpDisplacement() : 1;
         return pvp * (1 - Math.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1))
                 * AscendantWards.knockbackFactor(target);

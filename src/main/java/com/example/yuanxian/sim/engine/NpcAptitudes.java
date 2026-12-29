@@ -2,6 +2,7 @@ package com.example.yuanxian.sim.engine;
 
 import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.aptitude.AptitudeValues;
+import com.example.yuanxian.aptitude.FateAptitudes;
 import com.example.yuanxian.sim.model.Person;
 import java.util.UUID;
 
@@ -12,7 +13,11 @@ public final class NpcAptitudes {
         var generated = AptitudeValues.generate(ctx.state.seed, new UUID(0, p.id), p.realm, true);
         var values = new java.util.TreeMap<>(generated.values());
         AptitudeRules.get().elements().forEach(values::remove);
-        p.aptitudes = new AptitudeValues(values);
+        java.util.function.ToDoubleFunction<String> effects = key -> ctx.data.npcFates().effect(p.fates, key);
+        p.aptitudes = FateAptitudes.grant(new AptitudeValues(values), effects);
+        p.root = p.root.clone();
+        for (int i = 0; i < p.root.length; i++)
+            p.root[i] = FateAptitudes.apply(Person.ELEMENTS.get(i), p.root[i], effects);
     }
     public static void practice(SimContext ctx, Person p) {
         if (Math.floorMod(ctx.day() + p.id, AptitudeRules.get().growth("npc_practice_days")) != 0) return;

@@ -100,6 +100,7 @@ public final class WornGauntletRenderer {
                     poses, event.getMultiBufferSource(), event.getPackedLight(),
                     event.getEquipProgress(), event.getSwingProgress(), side);
             armOf(renderer.getModel(), side).translateAndRotate(poses);
+            MartialAdornment.mark(player, side, poses, event.getMultiBufferSource());
             draw(player, side, stack, gripPixels, event.getHand(), ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
                     poses, event.getMultiBufferSource(), event.getPackedLight());
         } finally {
@@ -140,7 +141,9 @@ public final class WornGauntletRenderer {
         var texture = player.getSkin().texture();
         poses.pushPose();
         try {
+            ClientMartialFates.firstPerson(player, side, frame, event.getPartialTick());
             poses.mulPose(frame);
+            MartialAdornment.mark(player, side, poses, buffers);
             poses.pushPose();
             try {
                 // The frame is already local to this arm. Remove only its stock

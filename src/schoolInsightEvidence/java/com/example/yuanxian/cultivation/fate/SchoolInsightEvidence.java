@@ -31,6 +31,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** 实际会话、法术命中及停服重启回执；未映射玩家输入。 */
 @EventBusSubscriber(modid="yuanxian")
 public final class SchoolInsightEvidence {
+    private static final List<String> PICKS = List.of("yuanxian:school_insight", "yuanxian:robust", "yuanxian:lightfoot");
     private static final String PHASE=System.getenv("YUANXIAN_SCHOOL_PHASE");
     private static final Path OUT=Path.of(System.getenv().getOrDefault("YUANXIAN_SCHOOL_OUT","../reports/school-native"));
     private static final UUID ID=UUID.nameUUIDFromBytes("school-insight-proof".getBytes());
@@ -62,18 +63,18 @@ public final class SchoolInsightEvidence {
                 .withRealmAndStage(ResourceLocation.parse("yuanxian:foundation_establishment"),ResourceLocation.parse("yuanxian:foundation_early")).withFoundationQuality(1)
                 .learnTechnique(FIELD).learnTechnique(OTHER).learnTechnique(ResourceLocation.parse("yuanxian:linghuo_shu"));
         check("profile_installed",CultivationService.replaceProfile(player,profile).success(),profile);
-        var candidates=List.of("yuanxian:school_insight","yuanxian:robust","yuanxian:lightfoot","yuanxian:bright","yuanxian:herbal_lore","yuanxian:fire_affinity");
-        CultivationService.replaceFates(player,FateState.empty().choice(candidates,"",List.of(),false,1),false);revision=FateService.state(player).revision();
+        CultivationService.replaceFates(player, FateState.empty(), false);
+        revision = FateService.state(player).revision();
         var stele=new BlockPos(1,65,0);level.setBlock(stele,com.example.yuanxian.block.ModBlocks.SPIRIT_TESTING_STELE.get().defaultBlockState(),3);
         token=SteleAwakeningSessions.open(player,stele);check("real_stele_session",token>0&&SteleAwakeningSessions.valid(player,token),token);
         stage=1;nextTick=server.getTickCount()+20;
     }
     private static void reject(int which){
-        boolean result=switch(which){case 1->FateService.intent(player,2,revision,7,token+123,"yuanxian:fire_arts");case 2->FateService.intent(player,2,revision,7,token,"");default->FateService.intent(player,2,revision,7,token,"unknown:school");};
+        boolean result=switch(which){case 1->FateService.intent(player,revision,PICKS,token+123,"yuanxian:fire_arts",-1);case 2->FateService.intent(player,revision,PICKS,token,"",-1);default->FateService.intent(player,revision,PICKS,token,"unknown:school",-1);};
         check("rejected_choice_"+which,!result&&!FateService.state(player).confirmed()&&SchoolInsightRuntime.state(player).school().isEmpty(),FateService.state(player));
     }
     private static void confirm(MinecraftServer server){
-        check("choice_committed",FateService.intent(player,2,revision,7,token,"yuanxian:fire_arts"),SchoolInsightRuntime.state(player));
+        check("choice_committed",FateService.intent(player,revision,PICKS,token,"yuanxian:fire_arts",-1),SchoolInsightRuntime.state(player));
         check("fixed_school",SchoolInsightRuntime.state(player).school().equals("yuanxian:fire_arts"),SchoolInsightRuntime.state(player));
         check("fire_rate",SchoolInsightRuntime.bonus(player,ModCultivationRegistries.technique(player.registryAccess(),FIELD).orElseThrow(),"school_mastery")==4000,"4000bp");
         check("water_rate_unchanged",SchoolInsightRuntime.bonus(player,ModCultivationRegistries.technique(player.registryAccess(),OTHER).orElseThrow(),"school_mastery")==0,"水系");
@@ -87,7 +88,7 @@ public final class SchoolInsightEvidence {
         check("study_accepted_"+name,result.outcome()==StudyStep.Outcome.CONTINUE,result);return points[0];
     }
     private static void cast(MinecraftServer server){
-        check("confirmed_cannot_change",!FateService.intent(player,2,FateService.state(player).revision(),7,token,"yuanxian:water_arts")&&SchoolInsightRuntime.state(player).school().equals("yuanxian:fire_arts"),SchoolInsightRuntime.state(player));
+        check("confirmed_cannot_change",!FateService.intent(player,FateService.state(player).revision(),PICKS,token,"yuanxian:water_arts",-1)&&SchoolInsightRuntime.state(player).school().equals("yuanxian:fire_arts"),SchoolInsightRuntime.state(player));
         target=EntityType.ZOMBIE.create(server.overworld());target.setNoAi(true);target.setPersistenceRequired();target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);target.setHealth(1000);target.moveTo(.5,65,4.5,0,0);server.overworld().addFreshEntity(target);
         player.setOnGround(true);CultivationService.recoverSpiritualPower(player,CultivationService.spiritualPowerCap(player));
         if(com.example.yuanxian.combat.CombatService.getMode(player)!=com.example.yuanxian.combat.CombatMode.CULTIVATION)

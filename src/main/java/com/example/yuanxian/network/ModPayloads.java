@@ -45,7 +45,8 @@ public final class ModPayloads {
     // 伤害飘字单独发给出手者，公共命中表现包仍不携带伤害数值。
     // 协议133要求双方采用同一版场地构件目录和照魄孔雀的单部位实体布局。
     // 协议134将住宅报价改为洞天石坪布局，请求只含离岛或建造意图。
-    public static final String PROTOCOL_VERSION = "137";
+    // 协议138按注册 ID 提交玩家天命，新增点将幡、战影与拳形同步。
+    public static final String PROTOCOL_VERSION = "138";
 
     private ModPayloads() {
     }
@@ -56,6 +57,7 @@ public final class ModPayloads {
 
     private static void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        com.example.yuanxian.cultivation.fate.MartialNetwork.register(registrar);
         registrar.playToClient(com.example.yuanxian.tuning.TuningPayload.TYPE, com.example.yuanxian.tuning.TuningPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.example.yuanxian.tuning.GameplayTuning.receive(payload)));
         registrar.playToClient(com.example.yuanxian.tide.TideViewFrame.TYPE,

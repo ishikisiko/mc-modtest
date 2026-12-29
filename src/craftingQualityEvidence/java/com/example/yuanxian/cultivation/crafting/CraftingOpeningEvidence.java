@@ -78,11 +78,10 @@ public final class CraftingOpeningEvidence {
         var p=actor(server,false);CultivationService.setSpiritualRoot(p,new SpiritualRoot(Map.of(ResourceLocation.parse("yuanxian:metal"),100)));
         CultivationService.initializeCraftingAptitudes(p);check("awakened_before_fate_confirmation_stays_pending",!CultivationService.craftingAptitudes(p).initialized(),CultivationService.craftingAptitudes(p));
         check("pending_fates_do_not_apply_clod",CraftingTalents.modifier(p).equals(CraftingQualityRules.Modifier.NORMAL),CraftingTalents.modifier(p));
-        var candidates=new ArrayList<>(TALENTS);candidates.addAll(List.of("yuanxian:robust","yuanxian:lightfoot","yuanxian:bright"));
-        CultivationService.replaceFates(p,FateState.empty().choice(candidates,"",List.of(),false,1),false);
+        CultivationService.replaceFates(p, FateState.empty(), false);
         var stele=new BlockPos(1,80,0);level.setBlockAndUpdate(stele,ModBlocks.SPIRIT_TESTING_STELE.get().defaultBlockState());
         var token=SteleAwakeningSessions.open(p,stele);
-        check("actual_fate_confirmation",FateService.intent(p,2,FateService.state(p).revision(),7,token),FateService.state(p));
+        check("actual_fate_confirmation",FateService.intent(p, FateService.state(p).revision(), TALENTS, token, "", -1),FateService.state(p));
         var apt=CultivationService.craftingAptitudes(p);check("both_geniuses_initialize_to_sixty",apt.initialized()&&apt.alchemy()==60&&apt.forging()==60,apt);
         check("selected_clod_runtime_modifier",CraftingTalents.modifier(p).equals(new CraftingQualityRules.Modifier(-5,4)),CraftingTalents.modifier(p));
         DONE.add("opening_confirmation_and_talents");

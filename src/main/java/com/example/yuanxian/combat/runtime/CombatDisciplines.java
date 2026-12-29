@@ -131,7 +131,8 @@ public final class CombatDisciplines {
         return e != null && e.family.equals("spear")
                 && DisciplineRules.get().spearTip(Math.sqrt(target.getBoundingBox().distanceToSqr(p.position())));
     }
-    public static void tipAccepted(LivingEntity p, long revision) {
+    public static void tipAccepted(LivingEntity p, Entity target, long revision) {
+        com.example.yuanxian.cultivation.fate.SpearFates.tip(p, target);
         Entry e = current(p);
         if (e != null && e.family.equals("spear") && e.pool.gain(revision, now(p), SpearForce.RULES)) {
             CombatCaster.message(p,Component.literal("枪锋命中，获得枪势"),true);

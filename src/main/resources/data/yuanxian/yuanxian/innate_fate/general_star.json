@@ -1,0 +1,15 @@
+{
+  "translation_key": "fate.yuanxian.general_star",
+  "description_key": "fate.yuanxian.general_star.description",
+  "tier": 5,
+  "cost": 6,
+  "group": "spear_dao",
+  "npc_eligible": false,
+  "effects": {
+    "muster_ticks": 120,
+    "muster_volleys": 3,
+    "muster_fraction": 0.6,
+    "muster_target_hits": 2,
+    "spear_aptitude_points": 30
+  }
+}

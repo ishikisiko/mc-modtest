@@ -7,7 +7,6 @@ No player save is edited. Software-rendered developer evidence is not owner acce
 from __future__ import annotations
 import argparse
 import hashlib
-import itertools
 import json
 import math
 from pathlib import Path
@@ -80,7 +79,7 @@ class PurpleEvidence(FateEvidence):
                     'gamerule naturalRegeneration false', 'yuanxian world pause'):
             self.rc(cmd)
         # The inheritance command does not awaken a missing root. Establish it through
-        # the actual testing-stele input before the targeted candidate fixture can roll.
+        # the actual testing-stele input before selecting the requested fate.
         self.open_stele(); self.leave_stele()
         self.check('mapped_root_prepared', self.root() is not None, self.root())
         self.rc(f'yuanxian cultivation initiate {u}')
@@ -105,33 +104,17 @@ class PurpleEvidence(FateEvidence):
 
     def choose_focus(self, focus):
         self.reset()
-        wanted = 'yuanxian:'+focus
-        for _ in range(160):
-            self.rc(f'yuanxian cultivation fate roll {self.s.username}')
-            time.sleep(.22)
-            state = self.state()
-            if len(state['candidates']) != 6:
-                raise RuntimeError('Candidate preparation rejected: '+str(state))
-            if wanted not in state['candidates']:
-                continue
-            index = state['candidates'].index(wanted)
-            ordinary = [i for i, v in enumerate(state['candidates']) if self.definitions[v]['tier'] == 0]
-            for pair in itertools.combinations(ordinary, 2):
-                slots = (index, *pair)
-                defs = [self.definitions[state['candidates'][i]] for i in slots]
-                if len({d['group'] for d in defs}) != 3 or sum(d['cost'] for d in defs) > state['budget']:
-                    continue
-                self.open_stele()
-                self.press('continue')
-                for i in slots:
-                    self.press('card_'+str(i))
-                self.press('confirm'); self.press('confirm')
-                result = self.state()
-                self.check('mapped_selection_'+focus, result['confirmed'] and wanted in result['selected'], result)
-                self.capture(f'{focus}-selected.png')
-                self.leave_stele(); self.home()
-                return result
-        raise RuntimeError('Focused candidate fixture not drawn in bounded rounds: '+focus)
+        self.open_stele()
+        self.press('fate_' + focus)
+        self.press('confirm')
+        self.press('confirm')
+        result = self.state()
+        self.check('mapped_selection_' + focus,
+                   result['confirmed'] and result['selected'] == ['yuanxian:' + focus], result)
+        self.capture(f'{focus}-selected.png')
+        self.leave_stele()
+        self.home()
+        return result
 
     def power(self):
         reply = self.rc(f'yuanxian cultivation qi {self.s.username}')

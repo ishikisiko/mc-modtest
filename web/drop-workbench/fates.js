@@ -99,7 +99,7 @@ const openFates = (() => {
         for (const kind of new Set(data.fates.map(row => row.kind))) {
             filters.kind.add(new Option(kind, kind));
         }
-        get('player-rule').textContent = `玩家觉醒时从 6 项候选中最多选 3 项，同类可以一起选。默认可用 ${data.player_budget} 点，服主可调整。重抽时可以锁定 1 项，确认后不能改选。`;
+        get('player-rule').textContent = `玩家可以从全部 ${data.fates.length} 项天命中自由搭配，只要总花费不超过可用点数。默认有 ${data.player_budget} 点，服主可调整。五行天命能从 0 点起增加对应灵根，同系加点可以叠加。确认后不能改选。`;
         get('npc-rule').textContent = `NPC 出生时抽取 3 项。普通 NPC 的总花费低于 ${data.npc_budget} 点，天骄用满 ${data.npc_budget} 点。`;
         get('filters').hidden = false;
     }

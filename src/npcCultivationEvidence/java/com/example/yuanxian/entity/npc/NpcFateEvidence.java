@@ -102,7 +102,7 @@ public final class NpcFateEvidence {
         var projected=ModEntities.CULTIVATOR.get().create(level);projected.becomeLedgerAvatar(ledgerId);StatsRuntime.applyNpcRealm(projected,id);
         check("ledger_projects_birth_fates",projected.innateFates().equals(sim.npcFates(ledgerId).orElseThrow()),projected.innateFates());
         long epoch=sim.claimCombat(ledgerId,new com.example.yuanxian.sim.combat.NpcCombatProfile(20,20,"",0,0,"",0,null));
-        var runtime=FateState.empty().choice(idList(sim.npcFates(ledgerId).orElseThrow()),"",idList(sim.npcFates(ledgerId).orElseThrow()),true,1).timers(FateActors.now(robust)+1000,0,0,FateActors.now(robust)+2000);
+        var runtime=FateState.empty().confirm(idList(sim.npcFates(ledgerId).orElseThrow())).timers(FateActors.now(robust)+1000,0,0,FateActors.now(robust)+2000);
         String encoded=FateState.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,runtime).getOrThrow().toString();
         check("ledger_runtime_commit",sim.replaceNpcFateRuntime(ledgerId,epoch,"",encoded),encoded);
         check("stale_body_cannot_write",!sim.replaceNpcFateRuntime(ledgerId,epoch+1,encoded,encoded),epoch);

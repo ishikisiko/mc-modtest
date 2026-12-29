@@ -26,14 +26,19 @@ class GauntletModelTest(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertEqual(path.read_bytes(), data)
 
-    def test_all_three_use_the_same_worn_pivot_and_visible_palms(self) -> None:
+    def test_all_use_the_same_worn_pivot_and_visible_palms(self) -> None:
         self.assertEqual([], gen.self_check())
         base = {key: value for key, value in gen.geometry_contract().items() if key != "model"}
         for item in gen.ITEMS:
             doc = gen.build_model_3d(item)
             self.assertEqual(doc["display"]["thirdperson_righthand"], doc["display"]["thirdperson_lefthand"])
             self.assertEqual(doc["display"]["firstperson_righthand"], doc["display"]["firstperson_lefthand"])
-            self.assertEqual(base, {key: value for key, value in gen.geometry_contract(item).items() if key != "model"})
+            contract = {key: value for key, value in gen.geometry_contract(item).items() if key != "model"}
+            if item == gen.BEAST:
+                self.assertEqual(contract["head_tip"][1], gen.mesh_bounds(item)[1][1])
+                self.assertEqual(contract["grip_center"], base["grip_center"])
+            else:
+                self.assertEqual(base, contract)
             vertices = [p for part in gen.source_mesh(item)[0] for p in part["vertices"]]
             self.assertFalse(any(-2 < x < 2 and -4 < y < 3.9 and z < -3.95 for x, y, z in vertices), item)
 
@@ -73,6 +78,10 @@ class GauntletModelTest(unittest.TestCase):
             self.assertEqual(weapon["style"], "yuanxian:basic_fist")
             self.assertEqual(weapon["first_person_rig"], "yuanxian:combat/xuantie_gauntlet_first_person.json")
             path = data / f"recipe/{item}.json"
+            if item == gen.BEAST:
+                self.assertFalse(path.exists())
+                self.assertIn("兽印", {mesh["part"] for mesh in gen.source_mesh(item)[0]})
+                continue
             if item == gen.JINWU:
                 self.assertFalse(path.exists())
                 rules = json.loads((data / "forging/rules.json").read_text())

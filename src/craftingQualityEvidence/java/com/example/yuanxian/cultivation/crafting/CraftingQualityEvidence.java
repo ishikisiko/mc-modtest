@@ -43,7 +43,7 @@ public final class CraftingQualityEvidence {
         var p=FakePlayerFactory.get(server.overworld(),new GameProfile(UUID.nameUUIDFromBytes("crafting-quality-evidence".getBytes()),"CraftingProof"));
         p.setHealth(p.getMaxHealth());CultivationService.setSpiritualRoot(p,new SpiritualRoot(Map.of(ResourceLocation.parse("yuanxian:metal"),100)));
         var chosen=List.of("yuanxian:robust","yuanxian:lightfoot","yuanxian:bright");
-        CultivationService.replaceFates(p,com.example.yuanxian.cultivation.fate.FateState.empty().choice(chosen,"",chosen,true,1),false);
+        CultivationService.replaceFates(p,com.example.yuanxian.cultivation.fate.FateState.empty().confirm(chosen),false);
         CultivationService.initializeCraftingAptitudes(p);CultivationService.setCraftingAptitude(p,CraftingAptitudes.Profession.ALCHEMY,60);CultivationService.setCraftingAptitude(p,CraftingAptitudes.Profession.FORGING,60);
         AlchemyKnowledge.learn(p,"huiling");return p;
     }

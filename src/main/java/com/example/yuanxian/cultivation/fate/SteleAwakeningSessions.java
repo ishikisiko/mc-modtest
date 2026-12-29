@@ -52,7 +52,6 @@ public final class SteleAwakeningSessions {
             return;
         }
         var session = SESSIONS.open(player.getUUID(), player.level().dimension().location().toString(), 0, true);
-        FateService.initializeDraft(player);
         CultivationService.syncToClient(player);
         PacketDistributor.sendToPlayer(player, new AwakeningOpenPayload(java.util.Optional.empty(), session.token()));
     }

@@ -16,6 +16,26 @@
       "required_fate": "yuanxian:primordial_sword_bone",
       "name": "追剑斩",
       "description": "持伴生灵剑瞄准地面施放。两秒内再按一次，沿地面追向剑并斩过沿途敌人。耗灵和冷却随剑的形态变化。"
+    },
+    {
+      "id": "yuanxian:muster",
+      "required_fate": "yuanxian:general_star",
+      "name": "点将",
+      "description": "持枪召出点将幡中的战影。战影留在阵中，朝你每次普攻的方向齐刺。",
+      "cooldown_ticks": 600,
+      "cost_fraction": 0.15,
+      "minimum_cost": 1,
+      "radius": 14
+    },
+    {
+      "id": "yuanxian:true_form",
+      "required_fate": "yuanxian:beast_forms",
+      "name": "真形拳",
+      "description": "戴拳套施展当前拳形。所有拳形共用冷却。",
+      "cooldown_ticks": 400,
+      "cost_fraction": 0.1,
+      "minimum_cost": 1,
+      "radius": 8
     }
   ]
 }

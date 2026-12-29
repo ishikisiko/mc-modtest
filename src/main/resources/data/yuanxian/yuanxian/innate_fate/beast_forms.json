@@ -1,0 +1,12 @@
+{
+  "translation_key": "fate.yuanxian.beast_forms",
+  "description_key": "fate.yuanxian.beast_forms.description",
+  "tier": 5,
+  "cost": 6,
+  "group": "fist_dao",
+  "npc_eligible": false,
+  "effects": {
+    "beast_forms": 1,
+    "fist_aptitude_points": 30
+  }
+}

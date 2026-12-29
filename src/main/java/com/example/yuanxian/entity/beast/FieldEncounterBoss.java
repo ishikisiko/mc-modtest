@@ -310,9 +310,15 @@ public final class FieldEncounterBoss extends BeastEntity {
     @Override public boolean hurt(DamageSource source, float amount) { return hurtAt(source, amount, false); }
 
     boolean hurtAt(DamageSource source, float amount, boolean gill) {
-        if (exposed() && (isDragon() ? gill : behind(source)))
-            amount *= FieldEncounterRules.bundled().encounter().weakPointMultiplier();
-        return super.hurt(source, amount);
+        boolean weak = exposed() && (isDragon() ? gill : behind(source));
+        if (weak) amount *= FieldEncounterRules.bundled().encounter().weakPointMultiplier();
+        float before = getHealth();
+        boolean accepted = super.hurt(source, amount);
+        if (weak && accepted && getHealth() < before)
+            com.example.yuanxian.cultivation.fate.MartialRuntime.weakPoint(this, source, isDragon()
+                    ? com.example.yuanxian.cultivation.fate.MartialLegacy.Form.DRAGON
+                    : com.example.yuanxian.cultivation.fate.MartialLegacy.Form.APE);
+        return accepted;
     }
 
     private boolean behind(DamageSource source) {

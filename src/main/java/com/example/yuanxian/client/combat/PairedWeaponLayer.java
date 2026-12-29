@@ -56,6 +56,15 @@ final class PairedWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         if (player.isInvisible() || com.example.yuanxian.client.cultivation.motion.ClientMeditationMotion.displaying(player)) {
             return;
         }
+        var martial = ClientMartialFates.of(player);
+        if (martial != null && martial.forms() != 0) {
+            for (var side : HumanoidArm.values()) {
+                poseStack.pushPose();
+                (side == HumanoidArm.RIGHT ? getParentModel().rightArm : getParentModel().leftArm).translateAndRotate(poseStack);
+                MartialAdornment.mark(player, side, poseStack, buffers);
+                poseStack.popPose();
+            }
+        }
         ItemStack stack = PairedWeapons.offHandCopy(player);
         if (stack.isEmpty()) {
             return;

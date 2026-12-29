@@ -1,0 +1,15 @@
+{
+  "translation_key": "fate.yuanxian.hold_the_pass",
+  "description_key": "fate.yuanxian.hold_the_pass.description",
+  "tier": 4,
+  "cost": 5,
+  "group": "spear_dao",
+  "effects": {
+    "spear_line_ticks": 60,
+    "spear_line_multiplier": 1.4,
+    "spear_line_push_range": 2,
+    "spear_line_targets": 3,
+    "spear_line_cooldown": 160,
+    "spear_aptitude_points": 20
+  }
+}

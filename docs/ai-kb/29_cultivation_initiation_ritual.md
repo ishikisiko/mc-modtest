@@ -121,11 +121,9 @@ Both are in `yuanxian:main`. Creative inventory and `/give` are the only current
 acquisition paths: neither has a recipe, natural generation, sect/worldgen
 placement, BlockEntity, menu, or block-local player state. Their vanilla block
 interactions call their corresponding service only on the logical server, and
-full sounds/particles occur only after a successful commit. The testing stele
-then opens the independent root-first awakening screen; an existing root opens
-the same screen without root generation or a fresh success effect. Empty
-unconfirmed fate candidates initialize once, drafts resume and confirmed choices
-remain unchanged. See [48](48_innate_fates.md) for session authority and fate rules.
+full sounds/particles occur only after a successful commit.
+
+测灵碑打开的独立界面同时展示灵根与完整天命目录。已有灵根的玩家再次打开时，灵根和已确认天命均保留。选择规则及有效会话见 [KB48](48_innate_fates.md)。
 
 All eight permission-level-2 administrator routes use the same ordinary rules as
 the corresponding block service:

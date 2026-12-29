@@ -22,7 +22,7 @@ class CraftingTalentsTest {
     }
     private static List<Map<String,Double>> effects(){return definitions.values().stream().map(FateDefinition::effects).toList();}
     @Test void threeTalentsFitTogetherAndKeepSeparateOpeningOverrides(){
-        assertEquals("",FateSelection.validate(new ArrayList<>(definitions.keySet()),definitions,8,true));
+        assertEquals("",FateSelection.validate(new ArrayList<>(definitions.keySet()),definitions,8));
         assertEquals(7,definitions.values().stream().mapToInt(FateDefinition::cost).sum());
         assertTrue(definitions.values().stream().noneMatch(FateDefinition::npcEligible));
         var selection=CraftingTalents.selection(new ArrayList<>(definitions.keySet()),effects());

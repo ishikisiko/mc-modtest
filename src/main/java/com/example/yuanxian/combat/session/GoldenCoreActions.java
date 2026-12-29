@@ -315,6 +315,7 @@ public final class GoldenCoreActions {
             boolean tip = edge >= GoldenCoreArt.rules().spearTipMin() && edge <= GoldenCoreArt.rules().spearTipMax() + TIP_CONTACT_EPSILON;
             boolean hasForce = tip && CombatDisciplines.stacks(caster, "spear") > 0;
             if (hit(cast, victim, tip ? spec.damage() : spec.secondary(), 1) && tip) {
+                com.example.yuanxian.cultivation.fate.SpearFates.tip(caster, victim);
                 CombatCaster.message(caster, net.minecraft.network.chat.Component.literal("枪锋命中"), true);
                 if (hasForce && CombatTargets.owner(victim).isAlive()
                         && CombatDisciplines.consumeStacks(caster, "spear") > 0) cast.spearFollowup = victim;

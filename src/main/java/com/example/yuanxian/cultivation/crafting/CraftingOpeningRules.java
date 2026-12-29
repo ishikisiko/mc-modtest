@@ -10,7 +10,6 @@ import java.util.*;
 /** Per-fate contributions depend only on permanent identity and authored rules, never selection order or world seed. */
 public final class CraftingOpeningRules {
     public static final String RESOURCE="/data/yuanxian/crafting/opening.json";
-    public static final int CHOICES=3;
     public record Delta(int value,int weight){}
     public record Selection(List<String> ids,int alchemyOverride,int forgingOverride,boolean confirmed) {
         public static final Selection PENDING=new Selection(List.of(),-1,-1,false);
@@ -19,7 +18,7 @@ public final class CraftingOpeningRules {
         }
         public Selection {
             ids=ids.stream().sorted().toList();
-            if(ids.size()>CHOICES||(!confirmed&&!ids.isEmpty())||new HashSet<>(ids).size()!=ids.size()
+            if((!confirmed&&!ids.isEmpty())||new HashSet<>(ids).size()!=ids.size()
                     ||ids.stream().anyMatch(id->!id.matches("[a-z0-9_.-]+:[a-z0-9_/.-]+"))
                     ||alchemyOverride < -1||forgingOverride < -1
                     ||ids.isEmpty()&&(alchemyOverride!=-1||forgingOverride!=-1))
@@ -30,11 +29,13 @@ public final class CraftingOpeningRules {
     private final int base,total,min,max;
     private final List<Delta> deltas;
     private CraftingOpeningRules(JsonObject root){
-        fields(root,"version","hash_domain","base","weighted_deltas");integer(root,"version",1,1);
+        fields(root,"version","hash_domain","base","minimum","maximum","weighted_deltas");integer(root,"version",1,1);
         var raw=root.get("hash_domain");
         if(raw==null||!raw.isJsonPrimitive()||!raw.getAsJsonPrimitive().isString())throw invalid("hash_domain");
         domain=raw.getAsString();if(!domain.matches("[a-z0-9:_-]{1,128}"))throw invalid("hash_domain");
-        base=integer(root,"base",0,Integer.MAX_VALUE);
+        min = integer(root, "minimum", 0, Integer.MAX_VALUE);
+        max = integer(root, "maximum", min, Integer.MAX_VALUE);
+        base = integer(root, "base", min, max);
         if(!root.get("weighted_deltas").isJsonArray()||root.getAsJsonArray("weighted_deltas").size()==0)throw invalid("weighted_deltas");
         var parsed=new ArrayList<Delta>();var seen=new HashSet<Integer>();long weight=0;
         for(var value:root.getAsJsonArray("weighted_deltas")){
@@ -43,9 +44,6 @@ public final class CraftingOpeningRules {
             if(!seen.add(delta))throw invalid("duplicate delta");weight+=count;parsed.add(new Delta(delta,count));
         }
         if(weight>Integer.MAX_VALUE)throw invalid("weight total");total=(int)weight;deltas=List.copyOf(parsed);
-        long lower=base+(long)CHOICES*deltas.stream().mapToInt(Delta::value).min().orElseThrow();
-        long upper=base+(long)CHOICES*deltas.stream().mapToInt(Delta::value).max().orElseThrow();
-        if(lower<0||upper>Integer.MAX_VALUE)throw invalid("opening score range");min=(int)lower;max=(int)upper;
     }
     private static final class Holder{static final CraftingOpeningRules VALUE=load();}
     public static CraftingOpeningRules get(){return Holder.VALUE;}
@@ -83,7 +81,10 @@ public final class CraftingOpeningRules {
         if(!selection.confirmed()||profession==CraftingAptitudes.Profession.TALISMAN)throw invalid("selection");
         int override=profession==CraftingAptitudes.Profession.ALCHEMY?selection.alchemyOverride():selection.forgingOverride();
         if(override>=0)return override;
-        int value=base;for(String id:selection.ids())value=Math.addExact(value,contribution(player,profession,id));return value;
+        // 所有天命都参与结算。只在最后限制开局范围，避免正负贡献受累加次序影响。
+        long value = base;
+        for (String id : selection.ids()) value += contribution(player, profession, id);
+        return Math.clamp(value, min, max);
     }
     private static IllegalArgumentException invalid(String key){return new IllegalArgumentException("Invalid opening crafting rules: "+key);}
     private static void fields(JsonObject value,String... keys){if(!value.keySet().equals(Set.of(keys)))throw invalid("fields");}

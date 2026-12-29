@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/yuanxian"
 BASE = "xuantie_gauntlet"
 JINWU = "jindan_jinwu_gauntlet"
-ITEMS = (BASE, "zhuji_baiqing_lingyun_gauntlet", JINWU)
+BEAST = "beast_pattern_gauntlet"
+ITEMS = (BASE, "zhuji_baiqing_lingyun_gauntlet", JINWU, BEAST)
 BROW = "宽拳面折边"
 _r = qf._r
 
@@ -93,6 +94,8 @@ def _json_display(display: dict) -> dict:
 
 @cache
 def icon_source(item: str):
+    if item == BEAST:
+        return source_mesh(item)
     return gauntlet_mesh.read_source(ROOT / "equipment/weapons/gauntlets" / f"{item}.glb")
 
 
@@ -144,6 +147,7 @@ def build_model(item: str = BASE) -> dict:
 
 
 def geometry_contract(item: str = BASE) -> dict:
+    tip = mesh_bounds(item)[1][1] if item == BEAST else KNUCKLE_TOP
     return {
         "format": 2,
         "units": "model_pixels",
@@ -160,11 +164,11 @@ def geometry_contract(item: str = BASE) -> dict:
         "head": {"half_width": 4.5, "half_thickness": 5.4,
                  "ridge_half_thickness": 5.4, "taper_start_y": FINGER_TOP},
         "head_base": [CX, HEAD_Y[0], CZ],
-        "head_tip": [CX, HEAD_Y[1], CZ],
-        "trail": {"base": [CX, TRAIL_Y[0], CZ], "tip": [CX, TRAIL_Y[1], CZ]},
+        "head_tip": [CX, tip, CZ],
+        "trail": {"base": [CX, TRAIL_Y[0], CZ], "tip": [CX, tip, CZ]},
         "edge_axis": [0.0, 0.0, 1.0],
         "flat_axis": [1.0, 0.0, 0.0],
-        "overall_y": [CUFF_END_Y, KNUCKLE_TOP],
+        "overall_y": [CUFF_END_Y, tip],
     }
 
 

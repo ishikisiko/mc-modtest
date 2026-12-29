@@ -13,6 +13,8 @@ import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.TechniqueEffects;
 import com.example.yuanxian.cultivation.fate.PhoenixRuntime;
+import com.example.yuanxian.cultivation.fate.FistFates;
+import com.example.yuanxian.cultivation.fate.MartialFate;
 import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import com.example.yuanxian.cultivation.meditation.MeditationManager;
 import com.example.yuanxian.entity.npc.NpcEntity;
@@ -248,6 +250,13 @@ public final class CombatGuardService {
         return new Block(prevented, cost, poise);
     }
 
+    private static double guardCap(LivingEntity actor, Choice choice) {
+        var rules = DefenseRules.get();
+        if (choice == null) return rules.guardCap();
+        int charges = choice.element() == null ? 0 : ElementalEffects.charges(actor, choice.element());
+        return TechniqueCombatGrowth.of(actor, choice.id()).guardCap(rules.guardCap()) + rules.capPerCharge() * charges;
+    }
+
     public static void incoming(LivingIncomingDamageEvent event) {
         var actor = event.getEntity();
         var source = event.getSource();
@@ -256,6 +265,14 @@ public final class CombatGuardService {
                 || CombatDodgeService.isDodging(actor) || !CombatImpact.direct(actor, source)
                 || source.is(DamageTypeTags.BYPASSES_SHIELD)
                 || !(source.getEntity() instanceof LivingEntity enemy) || !CombatImpact.enemy(actor, enemy)) return;
+        if (CombatImpact.melee(actor, source) && frontal(actor, source, enemy)
+                && FistFates.counter(event, enemy, () -> guardCap(actor, currentChoice(actor)
+                        .filter(choice -> choice.usable(actor)).orElse(null)))) {
+            if (!event.isCanceled()) RECEIPTS.put(event.getContainer(), new Receipt(0, MartialFate.COURAGE.id));
+            CombatDisciplines.gainFromArt(actor, "fist");
+            CombatFeedbackService.block(actor, MartialFate.COURAGE.id, true);
+            return;
+        }
         var hold = HOLDS.get(actor.getUUID());
         if (hold == null) {
             var passive = currentChoice(actor).orElse(null);
@@ -274,9 +291,8 @@ public final class CombatGuardService {
         boolean melee = CombatImpact.melee(actor, source);
         boolean parry = melee && choice.named("jiefeng_shi") && now - hold.since < rules.parryTicks()
                 && DefenseRules.remaining(actor, choice.id()) == 0;
-        int charges = choice.element() == null ? 0 : ElementalEffects.charges(actor, choice.element());
         var growth = TechniqueCombatGrowth.of(actor, choice.id());
-        double cap = growth.guardCap(rules.guardCap()) + rules.capPerCharge() * charges;
+        double cap = guardCap(actor, choice);
         var block = resolve(choice.effect(), event.getAmount(), actor.getMaxHealth(), cap, melee, parry,
                 choice.named("buhuai_shen"), choice.named("chenyue_shen"), growth.guardCost());
         if (block.prevented() <= 0 || block.cost() > 0 && !CombatCaster.spend(actor, block.cost())) {

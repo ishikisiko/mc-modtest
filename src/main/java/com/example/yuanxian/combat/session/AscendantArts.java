@@ -240,13 +240,21 @@ final class AscendantArts {
         if (!cast.anchored(other) || horizontalDistance(origin, other) < 1) return;
         Vec3 forward = direction(origin, other, cast.aim.forward());
         var hits = new LinkedHashMap<Integer, Hit>();
+        var tips = new java.util.HashSet<Integer>();
         for (Strip line : List.of(ray(cast, origin, forward, cast.shape.length(), cast.shape.width()),
                 ray(cast, other, forward.scale(-1), cast.shape.length(), cast.shape.width()))) {
             mark(cast, line, false);
-            collect(cast, hits, strip(cast, line, true),
-                    target -> spearTip(line.start(), target) ? cast.effect.secondary() : cast.effect.damage());
+            collect(cast, hits, strip(cast, line, true), target -> {
+                if (!spearTip(line.start(), target)) return cast.effect.damage();
+                tips.add(CombatTargets.hitId(target));
+                return cast.effect.secondary();
+            });
         }
-        commit(cast, hits);
+        for (var entry : hits.entrySet()) {
+            var strike = entry.getValue();
+            if (hit(cast, strike.target(), strike.multiplier()) && tips.contains(entry.getKey()))
+                com.example.yuanxian.cultivation.fate.SpearFates.tip(cast.actor, strike.target());
+        }
     }
 
     private static void charge(Cast cast, Vec3 start) {
@@ -262,8 +270,10 @@ final class AscendantArts {
             if (!heavy && offset.dot(direction) >= 0 && spearTip(moved, target)) {
                 boolean charged = CombatDisciplines.stacks(cast.actor, "spear") > 0;
                 double bonus = charged ? 1 + TechniqueTraits.number("contact_pool_bonus") : 1;
-                if (hit(cast, target, cast.effect.damage() * bonus) && charged)
-                    CombatDisciplines.consumeStacks(cast.actor, "spear");
+                if (hit(cast, target, cast.effect.damage() * bonus)) {
+                    com.example.yuanxian.cultivation.fate.SpearFates.tip(cast.actor, target);
+                    if (charged) CombatDisciplines.consumeStacks(cast.actor, "spear");
+                }
                 heavy = true;
             } else hit(cast, target, cast.effect.secondary());
         }

@@ -171,7 +171,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> dict:
                 error('CRAFTING_PAYLOAD', f'{relative}: crafting state belongs only in the existing owning snapshot')
         for match in re.finditer(r'new\s+CultivationSnapshotPayload\s*\(', source) if relative != JAVA / 'cultivation/network/CultivationSnapshotPayload.java' else ():
             region = _balanced_content(source, match.end() - 1, '(', ')')
-            if region is None or len(_top_level_parts(region[0])) != 9:
+            if region is None or len(_top_level_parts(region[0])) != 10:
                 error('CRAFTING_SNAPSHOT_SENDER', f'{relative}: production senders must include actual state and all three quality caps')
             else:
                 args = _top_level_parts(region[0])
@@ -179,7 +179,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> dict:
                 actual = bool(re.fullmatch(r'[A-Za-z_$][\w$]*', state_arg)) and bool(re.search(
                     rf'\b{re.escape(state_arg)}\s*=\s*craftingAptitudes\(player\)', source
                 ))
-                for profession, arg in zip(('ALCHEMY', 'FORGING', 'TALISMAN'), args[4:]):
+                for profession, arg in zip(('ALCHEMY', 'FORGING', 'TALISMAN'), args[4:7]):
                     actual = actual and bool(re.fullmatch(
                         rf'{re.escape(state_arg)}\.qualityCap\(\s*CraftingAptitudes\.Profession\.{profession}\s*,\s*rules\s*\)', arg
                     ))

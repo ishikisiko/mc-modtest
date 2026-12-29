@@ -219,7 +219,7 @@ final class EarlyRealmActions {
                 - edgeDistance(cast.aim.origin(), target) >= cast.spec.threshold();
         boolean tip = spearTip(now);
         if (hit(cast, target, advanced && tip ? cast.spec.secondary() : cast.spec.damage()) && tip) {
-            CombatDisciplines.tipAccepted(cast.caster, cast.session.revision());
+            CombatDisciplines.tipAccepted(cast.caster, target, cast.session.revision());
             if (advanced) CombatTraitStates.grant(cast.caster, cast.caster, CombatTraitStates.Kind.SPEAR_STANCE);
         }
     }
@@ -238,7 +238,7 @@ final class EarlyRealmActions {
         boolean touched = line.intersects(target.getBoundingBox()) && clear(cast.caster, line.lineOrigin(target), point(target));
         boolean tip = spearTip(edgeDistance(at, target));
         if (touched && targetReady(cast, target) && hit(cast, target, cast.spec.damage()) && tip) {
-            CombatDisciplines.tipAccepted(cast.caster, cast.session.revision());
+            CombatDisciplines.tipAccepted(cast.caster, target, cast.session.revision());
             if (horizontalDistance(before, at) > 0)
                 CombatTraitStates.grant(cast.caster, cast.caster, CombatTraitStates.Kind.SPEAR_STANCE);
         }
@@ -369,7 +369,7 @@ final class EarlyRealmActions {
             boolean tip = spear && spearTip(edgeDistance(at, enemy));
             double multiplier = tip ? cast.spec.secondary() : damage;
             if (hit(cast, enemy, multiplier) && spear) {
-                if (tip) CombatDisciplines.tipAccepted(cast.caster, cast.session.revision());
+                if (tip) CombatDisciplines.tipAccepted(cast.caster, enemy, cast.session.revision());
                 displace(cast, enemy, lateral(cast.aim.forward()).scale(cast.aim.side()), cast.spec.push());
             }
         }

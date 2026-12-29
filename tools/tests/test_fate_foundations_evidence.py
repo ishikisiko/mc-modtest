@@ -79,12 +79,12 @@ class AuthorityTests(unittest.TestCase):
                    'yuanxian foundation status CaptureDev', 'tick freeze', 'tick step 60',
                    'execute as CaptureDev run yuanxian combat bindings',
                    'execute if loaded 0 -61 0 run time query gametime',
-                   'yuanxian cultivation fate roll CaptureDev')
+                   'yuanxian cultivation fate reset CaptureDev')
         for command in allowed:
             with self.subTest(command=command):
                 self.assertTrue(allow_rcon(command))
         forbidden = ('yuanxian foundation cast wood_root', 'yuanxian combat skill 0',
-                     'yuanxian cultivation fate confirm CaptureDev 7',
+                     'yuanxian cultivation fate confirm CaptureDev robust',
                      'execute as CaptureDev run yuanxian foundation cast wood_root',
                      'execute if entity @a run yuanxian combat cast wood_root',
                      'tick freeze\nyuanxian combat cast wood_root',

@@ -99,7 +99,7 @@ def allow_rcon(command):
         return ((text.startswith(('execute if loaded ', 'execute if entity ')) and ' run ' not in text)
                 or bool(re.fullmatch(r'execute if loaded -?\d+ -?\d+ -?\d+ run time query gametime', text)))
     if text.startswith('yuanxian '):
-        return bool(re.match(r'yuanxian (?:foundation (?:status|grant|cleanse|clear)\b|cultivation (?:awaken|initiate|setrealm|setroot|qi|learn|forget)\b|cultivation fate (?:roll|reset|status)\b|world pause$)', text))
+        return bool(re.match(r'yuanxian (?:foundation (?:status|grant|cleanse|clear)\b|cultivation (?:awaken|initiate|setrealm|setroot|qi|learn|forget)\b|cultivation fate (?:reset|status)\b|world pause$)', text))
     return text.split(' ', 1)[0] in {'tick', 'time', 'data', 'attribute', 'effect', 'gamemode', 'gamerule',
         'forceload', 'fill', 'setblock', 'tp', 'spawnpoint', 'summon', 'kill', 'item', 'team',
         'op', 'deop', 'damage', 'save-all', 'list', 'weather', 'clear', 'experience', 'difficulty'} and not text.startswith(('data modify ', 'data remove '))

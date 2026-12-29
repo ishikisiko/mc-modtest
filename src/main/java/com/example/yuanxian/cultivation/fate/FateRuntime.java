@@ -27,12 +27,14 @@ public final class FateRuntime {
         com.example.yuanxian.entity.npc.NpcPhoenixRuntime.register();
         SpiritBodyRuntime.register();
         CompanionSwordRuntime.register();
+        MartialRuntime.register();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, FateRuntime::incoming);
         NeoForge.EVENT_BUS.addListener(FateRuntime::damaged);
         NeoForge.EVENT_BUS.addListener(FateRuntime::drops);
         NeoForge.EVENT_BUS.addListener(FateRuntime::fall);
         NeoForge.EVENT_BUS.addListener(FateRuntime::knockback);
         NeoForge.EVENT_BUS.addListener(FateRuntime::tick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event) -> MartialRuntime.clear());
     }
     private static void replace(AttributeInstance attribute, ResourceLocation id, double amount) {
         if (attribute == null) return;
@@ -125,6 +127,7 @@ public final class FateRuntime {
     /** Drops happen only after death was accepted, so canceled death never rewards the killer. */
     private static void drops(LivingDropsEvent event) {
         if (com.example.yuanxian.combat.runtime.CombatDamageService.isDerivedHit(event.getEntity())) return;
+        MartialRuntime.defeated(event.getEntity(), event.getSource());
         if (!(event.getSource().getEntity() instanceof LivingEntity player) || !FateActors.valid(player) || !hostile(event.getEntity(), player)
                 || !personallyCaused(event.getSource(), player)) return;
         // Pet/summon sources identify their own entity, not their owner.
@@ -162,6 +165,7 @@ public final class FateRuntime {
         CultivationService.replaceFates(player, s.afterDeath(), false);
     }
     private static void tick(ServerTickEvent.Post event) {
+        if (event.getServer().tickRateManager().runsNormally()) MartialRuntime.tick(event.getServer());
         WindStepRuntime.tick(event.getServer());
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             refresh(player);

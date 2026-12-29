@@ -44,6 +44,7 @@ STYLES = {
     "citadel": Style("moon", "soul", "ridge", .28, 1.15),
     "dawn": Style("star", "soul", "sky", .45, 1.26),
     "xuantie": Style("moon", "night", "ridge", -.35, .78),
+    "beast_pattern": Style("tide", "night", "claw", .92, 1),
     "zhuji_baiqing_lingyun": Style("tide", "surge", "sky", .21, 1.02),
     "jindan_jinwu": Style("star", "soul", "sky", .16, 1.06),
 }

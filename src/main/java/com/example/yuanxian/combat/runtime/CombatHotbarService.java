@@ -61,7 +61,8 @@ public final class CombatHotbarService {
             case FATE -> {
                 var definition=FateAbilityDefinition.find(id).orElseThrow();
                 int remaining=FateAbilityRuntime.cooldownRemaining(p,id);
-                return slot(technique,state(true,remaining,FateAbilityRuntime.blocked(p)),
+                boolean ready = com.example.yuanxian.cultivation.fate.MartialRuntime.equipmentReady(p, id);
+                return slot(technique,state(true,remaining,!ready || FateAbilityRuntime.blocked(p)),
                         power>=FateAbilityRuntime.cost(p,id),remaining,definition.cooldownTicks(),0);
             }
             case ARMOR_SET -> {

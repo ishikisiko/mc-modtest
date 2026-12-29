@@ -8,6 +8,7 @@
     "body_health_bonus": 0.3,
     "body_defense_bonus": 0.3,
     "knockback": 0.4,
-    "jingang_adaptation": 1
+    "jingang_adaptation": 1,
+    "metal_aptitude_points": 20
   }
 }

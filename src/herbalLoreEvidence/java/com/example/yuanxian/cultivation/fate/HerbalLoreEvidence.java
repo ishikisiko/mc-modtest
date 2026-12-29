@@ -61,7 +61,7 @@ public final class HerbalLoreEvidence {
     }
     private static void setTrait(boolean active){
         var picks=List.of("yuanxian:"+(active?"herbal_lore":"bright"),"yuanxian:robust","yuanxian:lightfoot");
-        CultivationService.replaceFates(player,FateState.empty().choice(picks,"",picks,true,1),false);
+        CultivationService.replaceFates(player,FateState.empty().confirm(picks),false);
     }
     private static long materialEntities(ServerLevel level){
         long count=0;for(var entity:level.getAllEntities())if(entity instanceof ItemEntity item

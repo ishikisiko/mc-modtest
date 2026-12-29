@@ -8,6 +8,7 @@
     "dissolve_chance": 0.2,
     "dissolve_cooldown": 40,
     "water_bonus": 0.25,
-    "water_resistance": 0.2
+    "water_resistance": 0.2,
+    "water_aptitude_points": 20
   }
 }

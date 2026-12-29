@@ -67,6 +67,7 @@ def read(name):
 
 # 每套依次指定刃面、开锋、暗面、金工、镶玉、木和缠布。五境器物直接读原有套系的选色。
 ALLOYS = {
+    "beast_pattern": "86462f ffe7bb 231721 de9843 48edce 572623 273033",
     "xuantie": "455463 b3c4cc 17202a 968067 76adad 573725 353b46",
     "zhuji_baiqing_lingyun": "77a8a2 e4f9ee 1b424a cbab67 7aebc1 413637 375968",
     "jindan_jinwu": "484651 ffc765 251e30 ce863a ff742c 482b26 782f25",

@@ -23,6 +23,13 @@ public record FateDefinition(String translationKey, String descriptionKey, int t
             "damage_bonus", "low_speed", "low_speed_threshold", "power_cap_bonus", "skill_refund_fraction",
             "pill_healing_bonus", "pill_shield_fraction", "pill_shield_ticks", "pill_shield_cooldown",
             "air_dodge", "dodge_speed_bonus", "dodge_speed_ticks",
+            "sword_aptitude_points", "spear_aptitude_points", "fist_aptitude_points",
+            "metal_aptitude_points", "wood_aptitude_points", "water_aptitude_points", "fire_aptitude_points", "earth_aptitude_points",
+            "spear_wound_ticks", "spear_wound_range", "spear_wound_fraction", "spear_wound_cooldown",
+            "spear_line_ticks", "spear_line_multiplier", "spear_line_push_range", "spear_line_targets", "spear_line_cooldown",
+            "muster_ticks", "muster_volleys", "muster_fraction", "muster_target_hits",
+            "fist_launch_range", "fist_crash_targets", "fist_crash_fraction", "fist_boss_fraction", "fist_launch_cooldown",
+            "fist_parry_ticks", "fist_parry_limit", "fist_parry_cooldown", "beast_forms",
             "heart_window_ticks", "heart_opening_ticks", "heart_cooldown", "heart_critical_bonus",
             "fire_burn_fraction", "fire_burn_ticks", "fire_burn_interval_ticks", "fire_burst_hits", "fire_burst_multiplier", "fire_burst_cooldown_ticks",
             "sword_stack_bonus", "sword_max_stacks", "sword_timeout_ticks", "bones_threshold", "bones_damage_bonus", "bones_knockback_radius", "bones_knockback_strength");
@@ -56,6 +63,11 @@ public record FateDefinition(String translationKey, String descriptionKey, int t
                 || tier < 0 || tier > 5 || cost != tier + 1) throw new IllegalArgumentException("Invalid fate metadata");
         effects = Map.copyOf(effects);
         effects.forEach((k, v) -> {
+            if (EFFECTS.contains(k) && k.endsWith(com.example.yuanxian.aptitude.FateAptitudes.SUFFIX)) {
+                if (!(v > 0 && v <= Integer.MAX_VALUE && v == Math.rint(v)))
+                    throw new IllegalArgumentException("天命资质加点必须为正整数");
+                return;
+            }
             if(k.equals("alchemy_initial_aptitude")||k.equals("forging_initial_aptitude")){
                 if(!Double.isFinite(v)||v<0||v>Integer.MAX_VALUE||v!=Math.rint(v))throw new IllegalArgumentException("Invalid opening aptitude");
                 return;
@@ -72,7 +84,9 @@ public record FateDefinition(String translationKey, String descriptionKey, int t
                 throw new IllegalArgumentException("Invalid fate effect " + k);
             if (k.endsWith("ticks") || k.endsWith("cooldown")) {
                 if (v < 1 || v != Math.rint(v)) throw new IllegalArgumentException("Invalid tick count " + k);
-            } else if ((k.equals("sword_max_stacks") || k.equals("fire_burst_hits"))) {
+            } else if (k.equals("spear_line_multiplier") || k.equals("fist_parry_limit")) {
+                if (v <= 0 || v > 10) throw new IllegalArgumentException("Invalid martial multiplier " + k);
+            } else if (k.endsWith("_targets") || k.endsWith("_hits") || k.equals("muster_volleys") || k.equals("sword_max_stacks")) {
                 if (v < 1 || v > 64 || v != Math.rint(v)) throw new IllegalArgumentException("Invalid stack cap");
             } else if (k.endsWith("_range")) {
                 if (v <= 0 || v > 32) throw new IllegalArgumentException("Invalid fate detection range " + k);
@@ -82,6 +96,7 @@ public record FateDefinition(String translationKey, String descriptionKey, int t
                 throw new IllegalArgumentException("Invalid fraction " + k);
             }
         });
+        MartialFate.validate(effects);
         if(effects.containsKey("crafting_mean_shift")!=effects.containsKey("crafting_variance_multiplier"))
             throw new IllegalArgumentException("Crafting quality talent requires both mean and variance parameters");
         if ((effects.containsKey("school_study") || effects.containsKey("school_mastery"))
@@ -127,12 +142,7 @@ public record FateDefinition(String translationKey, String descriptionKey, int t
     }
     private static double value(Map<String, Double> values, String key) { return values.getOrDefault(key, 0.0); }
     public double effect(String key) { return value(effects, key); }
-    public boolean eligible(Optional<SpiritualRoot> root) {
-        return enabled && root.isPresent() && (element.isEmpty() || (
-                root.get().points().getOrDefault(element.get(), 0) >= minimumAptitude
-                && root.get().points().values().stream().filter(v -> v > 0).count() <= maximumRoots));
-    }
-    /** Confirmed fates keep working while the owner develops additional elemental roots. */
+    /** 玩家觉醒后可任选启用项。出生灵根过滤仅用于 NPC 词条池。 */
     public boolean active(Optional<SpiritualRoot> root) {
         return enabled && root.isPresent();
     }

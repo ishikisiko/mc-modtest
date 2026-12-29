@@ -40,7 +40,7 @@ class FateEvidence(Evidence):
     @staticmethod
     def decoded_state(value):
         # FateState.CODEC omits optional fields equal to these defaults.
-        return {'revision':0,'rolls':0,'candidates':[],'locked':'','selected':[],'confirmed':False,
+        return {'revision':0,'selected':[],'confirmed':False,
                 'recovery_ready_at':0,'healing_ticks':0,'healing_per_tick':0.0,'hunter_ready_at':0,**value}
     def state(self):
         return self.decoded_state(self.one(f'yuanxian cultivation fate status {self.s.username}','FATES'))
@@ -49,16 +49,15 @@ class FateEvidence(Evidence):
     def heal(self):self.rc(f'effect give {self.s.username} minecraft:instant_health 1 10 true');time.sleep(1.1)
     def reset(self):self.rc(f'yuanxian cultivation fate reset {self.s.username}');time.sleep(.3)
     def choose(self,*short_ids):
-        self.reset();ids={'yuanxian:'+id for id in short_ids}
-        for _ in range(80):
-            self.rc(f'yuanxian cultivation fate roll {self.s.username}');time.sleep(.25);s=self.state()
-            if ids<=set(s.get('candidates',[])):
-                mask=sum(1<<i for i,id in enumerate(s['candidates']) if id in ids)
-                self.rc(f'yuanxian cultivation fate confirm {self.s.username} {mask}');time.sleep(.3)
-                result=self.state()
-                if not result.get('confirmed') or set(result.get('selected',[]))!=ids:raise RuntimeError('Fixture confirmation rejected')
-                return result
-        raise RuntimeError('Requested fixture not drawn within 80 rounds')
+        self.reset()
+        ids = ['yuanxian:' + name for name in short_ids]
+        choices = ','.join(ids) or 'none'
+        self.rc(f'yuanxian cultivation fate confirm {self.s.username} "{choices}"')
+        time.sleep(.3)
+        result = self.state()
+        if not result['confirmed'] or result['selected'] != ids:
+            raise RuntimeError('Fixture confirmation rejected')
+        return result
     def click(self,x,y):self.s.game.xdo('mousemove',str(int(x)),str(int(y)),'click','1');time.sleep(.35)
     def panel(self,width=960,height=540):
         g=self.s.game;g.require_ingame('open H');g.key('h');time.sleep(.5)
@@ -71,7 +70,7 @@ class FateEvidence(Evidence):
         return reply.split('data:',1)[1].strip() if 'data:' in reply else None
     @staticmethod
     def draft(state):
-        return {k:state.get(k) for k in ('revision','rolls','candidates','locked','selected','confirmed')}
+        return {k:state.get(k) for k in ('revision','selected','confirmed')}
     def capture(self,name):
         g=self.s.game;g.xdo('mousemove','0','0');time.sleep(.15)
         window=g.xdo('search','--name','Minecraft').split()[0]
@@ -109,38 +108,32 @@ class FateEvidence(Evidence):
     def leave_stele(self):
         self.s.game.xdo('key','Escape');time.sleep(.4)
         self.s.game.require_ingame('close awakening')
-    def valid_slots(self,state):
-        from itertools import combinations
-        definitions={"yuanxian:"+p.stem:json.loads(p.read_text()) for p in (ROOT/'src/main/resources/data/yuanxian/yuanxian/innate_fate').glob('*.json')}
-        for slots in combinations(range(len(state['candidates'])),3):
-            values=[definitions[state['candidates'][i]] for i in slots]
-            if sum(d['cost'] for d in values)<=state['budget'] and len({d['group'] for d in values})==3:
-                return slots
-        raise RuntimeError('Server draft has no legal triple')
     def mapped_confirm(self,state):
-        slots=self.valid_slots(state)
-        for slot in slots:self.press('card_'+str(slot))
-        self.press('confirm');self.capture(f'mapped-permanent-warning-{self.sessions}-{self.s.game.size[0]}x{self.s.game.size[1]}-{state["revision"]}.png');self.press('confirm')
-        result=self.state();expected=[state['candidates'][i] for i in slots]
-        self.check('mapped_three_choice_confirmation',result.get('confirmed') and result.get('selected')==expected,result)
+        picks = ['robust', 'lightfoot', 'bright', 'herbal_lore'][:state['budget']]
+        for name in picks:
+            self.press('fate_' + name)
+        self.press('confirm')
+        self.capture(f'mapped-permanent-warning-{self.sessions}-{self.s.game.size[0]}x{self.s.game.size[1]}-{state["revision"]}.png')
+        self.press('confirm')
+        result = self.state()
+        expected = ['yuanxian:' + name for name in picks]
+        self.check('mapped_full_catalogue_confirmation',result['confirmed'] and result['selected']==expected,result)
         return result
     def ui(self):
         started=time.monotonic();self.reset();self.rc(f'yuanxian cultivation clearroot {self.s.username}')
         self.check('fresh_fixture_has_no_root',self.root() is None,'administrator reset/clearroot fixture only')
-        before=self.state();opened=self.open_stele();root=self.root()
-        self.check('mapped_stele_awaken_and_initial_draft',root is not None and len(opened.get('candidates',[]))==6 and opened.get('rolls')==before.get('rolls',0)+1,opened)
-        self.capture('mapped-root-reveal.png');self.leave_stele()
+        opened=self.open_stele();root=self.root()
+        folder=ROOT/'src/main/resources/data/yuanxian/yuanxian/innate_fate'
+        expected={'fate_'+p.stem for p in folder.glob('*.json') if json.loads(p.read_text()).get('enabled',True)}
+        controls=self.geometry()
+        self.check('all_fates_visible',root is not None and expected=={k for k in controls if k.startswith('fate_')},controls)
+        self.capture('mapped-catalogue.png');self.leave_stele()
         self.check('close_clears_session',self.state().get('awakening_session')==0,self.state())
         resumed=self.open_stele()
-        self.check('reopen_resumes_draft_and_root',self.draft(resumed)==self.draft(opened) and self.root()==root,resumed)
-        self.press('continue');self.press('card_0');self.press('lock');locked=self.state()
-        self.check('mapped_lock',locked.get('locked')==opened['candidates'][0],locked)
-        self.press('reroll');rolled=self.state()
-        self.check('mapped_reroll_preserves_lock_and_root',rolled.get('rolls')==opened.get('rolls')+1 and rolled.get('locked') in rolled.get('candidates',[]) and self.root()==root,rolled)
-        self.press('lock');unlocked=self.state()
-        self.check('mapped_unlock',unlocked.get('locked','')=='',unlocked)
-        done=self.mapped_confirm(unlocked);self.capture('mapped-confirmed.png');self.leave_stele()
-        fixed=self.open_stele();self.press('continue');self.capture('mapped-confirmed-reopen.png');self.leave_stele()
+        self.check('reopen_preserves_root',self.draft(resumed)==self.draft(opened) and self.root()==root,resumed)
+        self.press('fate_robust');self.press('back')
+        done=self.mapped_confirm(resumed);self.capture('mapped-confirmed.png');self.leave_stele()
+        fixed=self.open_stele();self.capture('mapped-confirmed-reopen.png');self.leave_stele()
         self.check('confirmed_reopen_keeps_choices_and_root',self.draft(fixed)==self.draft(done) and self.root()==root,fixed)
         self.panel();self.capture('mapped-h-readonly.png')
         # Click the former action area and candidate region; neither may mutate the draft.
@@ -152,19 +145,18 @@ class FateEvidence(Evidence):
     def session_rejections(self,root):
         user=self.s.username
         for kind in ('out_of_range','removed_block','death','close'):
-            self.reset();opened=self.open_stele();self.press('continue');before=self.draft(self.state())
+            self.reset();opened=self.open_stele();before=self.draft(self.state())
             if kind=='out_of_range':self.rc(f'tp {user} .5 -60 -5 0 0')
             elif kind=='removed_block':self.rc('setblock 0 -59 2 minecraft:air')
             elif kind=='death':self.rc(f'kill {user}')
             else:self.leave_stele()
             time.sleep(2 if kind=='death' else .7)
-            # If the screen remains, submit its real mapped reroll; otherwise a mapped self command
-            # exercises the same session-gated intent path. No crafted payload or screen-open command.
-            if kind=='removed_block' and self.s.game.pointer_grabbed() is False:
-                self.press('reroll');self.leave_stele();method='mapped screen reroll'
-            else:
-                if self.s.game.pointer_grabbed() is False:self.s.game.xdo('key','Escape');time.sleep(.4)
-                self.s.game.recover_grab();self.s.game.chat('/yuanxian cultivation fate roll');method='mapped self roll command after lifecycle invalidation'
+            if self.s.game.pointer_grabbed() is False:
+                self.s.game.xdo('key','Escape')
+                time.sleep(.4)
+            self.s.game.recover_grab()
+            self.s.game.chat('/yuanxian cultivation fate confirm robust')
+            method='mapped self confirmation after lifecycle invalidation'
             after=self.state()
             self.check(kind+'_session_rejects',after.get('awakening_session')==0 and self.draft(after)==before and self.root()==root,
                        {'before':before,'after':after,'method':method,'old_token':opened.get('awakening_session')})
@@ -178,9 +170,9 @@ class FateEvidence(Evidence):
             description=translations.get(definition['description_key'],definition['description_key'])
             effects=definition.get('effects',{})
             return len(description)+sum(len(translations.get('fate.yuanxian.effect.'+key,key))+18 for key in effects),len(effects)
-        slot=max(range(len(state['candidates'])),key=lambda i:explanation_size(state['candidates'][i]))
+        identifier=max(('yuanxian:'+name[5:] for name in self.geometry() if name.startswith('fate_')),key=explanation_size)
         before=self.draft(self.state());root=self.root();g=self.s.game
-        x,y,w,h=self.geometry()['card_'+str(slot)]
+        x,y,w,h=self.geometry()['fate_'+identifier.split(':',1)[1]]
         g.xdo('mousemove',str(int(2*(x+w/2))),str(int(2*(y+h/2))));time.sleep(1.0)
         gui=[n//2 for n in g.size];name=f'{language}_{gui[0]}x{gui[1]}_tooltip.png'
         # Preserve the hover position: capture() deliberately moves the cursor off controls.
@@ -188,26 +180,25 @@ class FateEvidence(Evidence):
         subprocess.run(['import','-silent','-window',window,str(self.out/name)],env=g.env,check=True,timeout=30)
         after=self.state()
         self.check(f'tooltip_readonly_{language}_{gui[0]}x{gui[1]}',self.draft(after)==before and self.root()==root,
-                   {'candidate':state['candidates'][slot],'before':before,'after':self.draft(after)})
-        return {'file':name,'expected_gui':gui,'state':'draft_tooltip','candidate':state['candidates'][slot],
+                   {'candidate':identifier,'before':before,'after':self.draft(after)})
+        return {'file':name,'expected_gui':gui,'state':'draft_tooltip','candidate':identifier,
                 'method':'mapped mouse hover over rendered card','owner_verdict':'not_verified'}
     def layouts(self,language):
         started=time.monotonic();g=self.s.game;window=g.xdo('search','--name','Minecraft').split()[0];shots=[];tooltips=[]
         for w,h in ((960,540),(854,480),(640,480)):
             g.xdo('windowsize',window,str(w),str(h));g.xdo('windowmove',window,'0','0');time.sleep(.7)
             g.size=(w,h);g.recover_grab();self.reset();state=self.open_stele()
-            for kind in ('root','draft','confirmed'):
-                if kind=='draft':self.press('continue')
-                elif kind=='confirmed':self.mapped_confirm(state)
+            for kind in ('catalogue','confirmed'):
+                if kind=='confirmed':self.mapped_confirm(state)
                 name=f'{language}_{w//2}x{h//2}_{kind}.png';self.capture(name)
                 shots.append({'file':name,'expected_gui':[w//2,h//2],'state':kind,'owner_verdict':'not_verified'})
-                if kind=='draft':tooltips.append(self.tooltip(state,language))
+                if kind=='catalogue':tooltips.append(self.tooltip(state,language))
             self.leave_stele()
         g.xdo('windowsize',window,'960','540');g.size=(960,540);time.sleep(.5)
         self.report['phases'].append({'phase':'awakening_layouts','language':language,'wall_s':round(time.monotonic()-started,3),'images':shots,'tooltips':tooltips});self.save()
     def before_ui_restart(self):
         # Keep a real mapped-opened, confirmed session active at shutdown. It must not persist.
-        state=self.open_stele();self.press('continue');self.capture('before-restart-confirmed-session.png')
+        state=self.open_stele();self.capture('before-restart-confirmed-session.png')
         self.check('restart_fixture_confirmed_session',state.get('confirmed') and state.get('awakening_session',0)>0,state)
         self.report['before_stele_restart']={'root':self.root(),'draft':self.draft(state),
                                              'active_session':state.get('awakening_session')}
@@ -300,7 +291,7 @@ class FateEvidence(Evidence):
         self.rc('save-all flush');self.report['phases'].append({'phase':'actual_effects','wall_s':round(time.monotonic()-started,3)});self.save()
     def restored(self):
         old=self.report['before_restart'];now=self.state()
-        keys=('selected','confirmed','rolls','recovery_ready_at','hunter_ready_at')
+        keys=('selected','confirmed','recovery_ready_at','hunter_ready_at')
         self.check('restart_retains_fates_and_timers',all(now.get(k)==old['state'].get(k) for k in keys),{'before':old['state'],'after':now})
         self.check('restart_attributes_do_not_stack',close(self.maximum(),old['maximum'],.01),{'before':old['maximum'],'after':self.maximum()})
         self.layouts('zh_cn')

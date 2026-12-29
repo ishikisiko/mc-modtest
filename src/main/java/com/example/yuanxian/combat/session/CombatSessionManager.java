@@ -65,6 +65,10 @@ public final class CombatSessionManager {
     private CombatSessionManager() {
     }
 
+    public static void reserveRecovery(ServerPlayer player, int ticks) {
+        BLOCKED_UNTIL_TICKS.merge(player.getUUID(), player.serverLevel().getGameTime() + ticks, Math::max);
+    }
+
     /** Instant artifact actions reserve the same combat authority and recovery as keyed attacks. */
     public static boolean handleLegacyArtifact(ServerPlayer player,java.util.function.BooleanSupplier action,int recoveryTicks) {
         if(eligibilityFailure(player,null,true)!=null||CombatDodgeService.isDodging(player)||hudBusy(player)
@@ -73,7 +77,7 @@ public final class CombatSessionManager {
         if(!CombatTimingPolicy.allowsIntent(LAST_INTENT_TICKS.get(player.getUUID()),tick,2))return false;
         if(!action.getAsBoolean())return false;
         LAST_INTENT_TICKS.put(player.getUUID(),tick);
-        BLOCKED_UNTIL_TICKS.merge(player.getUUID(),tick+recoveryTicks,Math::max);
+        reserveRecovery(player, recoveryTicks);
         com.example.yuanxian.legacy.LegacyBeastEntity.observeAttack(player);
         return true;
     }
@@ -531,6 +535,8 @@ public final class CombatSessionManager {
         } else if (retreat) {
             BasicCombatGeometry.show(actor, direct, tier, true);
         }
+        if (frame == move.activeStartTick() && session.hasActiveAction() && session.revision() == revision)
+            com.example.yuanxian.cultivation.fate.MusterRuntime.volley(actor, session);
         CombatFeedbackService.hit(actor, move, revision, hits);
         if (actor instanceof ServerPlayer player) CombatDebugService.render(player, direct, hits);
     }

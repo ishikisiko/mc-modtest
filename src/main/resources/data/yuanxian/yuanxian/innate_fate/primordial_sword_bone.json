@@ -5,7 +5,8 @@
   "cost": 6,
   "group": "spirit_body",
   "effects": {
-    "companion_sword": 1
+    "companion_sword": 1,
+    "sword_aptitude_points": 30
   },
   "npc_eligible": false
 }

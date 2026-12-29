@@ -9,6 +9,7 @@
     "reflect_fraction": 0.6,
     "reflect_cooldown": 30,
     "earth_bonus": 0.25,
-    "earth_resistance": 0.2
+    "earth_resistance": 0.2,
+    "earth_aptitude_points": 20
   }
 }

@@ -1,5 +1,6 @@
 package com.example.yuanxian.cultivation.time;
 
+import com.example.yuanxian.cultivation.fate.FateSelection;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.slf4j.Logger;
@@ -29,7 +30,7 @@ public final class CultivationServerConfig {
         builder.pop();
         builder.push("innate_fates");
         FATE_BUDGET = builder.comment("Point limit for new fate confirmations; confirmed choices remain fixed.")
-                .defineInRange("point_budget", 8, 3, 18);
+                .defineInRange("point_budget", 8, FateSelection.MIN_POINTS, FateSelection.MAX_POINTS);
         builder.pop();
         SPEC = builder.build();
     }

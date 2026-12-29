@@ -1,6 +1,6 @@
 # 0.127.0 开局资质与技艺天赋
 
-炼丹、炼器在测灵及三条天赋确认后，以30加各词条固定贡献生成。`crafting/opening.json` 是开局权重唯一来源；SHA-256按玩家UUID、职业、词条ID确定贡献，选择顺序和世界种子不改变两项结果。炼丹奇才、炼器奇才分别覆盖对应开局值为60，培养值不重抽。土块使均值−5、方差×4，配方品阶与难度仍使用共用正态模型。NPC不抽取这三项玩家开局天赋。详见[当前规则](../features/crafting-opening-talents.md)。
+炼丹、炼器在测灵及确认天命后，以 30 加全部已选词条的固定贡献，最后将开局值限制在 0～60。`crafting/opening.json` 是开局权重唯一来源；SHA-256按玩家UUID、职业、词条ID确定贡献，选择顺序和世界种子不改变两项结果。炼丹奇才、炼器奇才分别覆盖对应开局值为60，培养值不重抽。土块使均值−5、方差×4，配方品阶与难度仍使用共用正态模型。NPC不抽取这三项玩家开局天赋。详见[当前规则](../features/crafting-opening-talents.md)。
 
 `crafting/quality.json` 格式2只持有正态参数、品阶与阈值；`crafting/rules.json` 继续用于制符。`CraftingGenerator` 等待已确认的 `CraftingOpeningRules.Selection`，`CraftingTalents` 从服务器生效定义读取固定初值与曲线修正。三项保存状态仍由CultivationService唯一替换；玩家死亡、重登、改灵根及重启不重抽已生成值。H页在未确认天赋时显示等待提示。
 

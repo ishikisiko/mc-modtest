@@ -6,6 +6,7 @@
   "group": "spirit_body",
   "effects": {
     "lifesteal_fraction": 0.08,
-    "lifesteal_cap_fraction": 0.05
+    "lifesteal_cap_fraction": 0.05,
+    "wood_aptitude_points": 20
   }
 }

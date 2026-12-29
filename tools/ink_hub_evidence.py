@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Modal-only H hub verification: mapped navigation, category/core selection, binding and GUI-scale captures."""
 from pathlib import Path
-import itertools
 import json
 import math
 import secrets
@@ -30,12 +29,15 @@ def tile_center(box,index,top=22):
     return box['x']+index%columns*(cell+4)+cell//2,box['y']+top+index//columns*60+28
 
 
-def choose_mask(state,definitions):
-    for slots in itertools.combinations(range(len(state['candidates'])),3):
-        rows=[definitions[state['candidates'][i]] for i in slots]
-        if sum(row['cost'] for row in rows)<=state['budget'] and len({row['group'] for row in rows})==3:
-            return sum(1<<i for i in slots)
-    raise ValueError('No legal fate triple in fixture')
+def fixture_picks(budget, definitions):
+    picks = []
+    for key in ('robust', 'bright', 'lightfoot', 'herbal_lore'):
+        name = 'yuanxian:' + key
+        entry = definitions[name]
+        if entry.get('enabled', True) and entry['cost'] <= budget:
+            picks.append(name)
+            budget -= entry['cost']
+    return picks
 
 
 def fate_state(reply):
@@ -43,7 +45,6 @@ def fate_state(reply):
     # FateState.CODEC legitimately omits these fields when they equal the defaults.
     state.setdefault('confirmed',False)
     state.setdefault('selected',[])
-    state.setdefault('candidates',[])
     if not isinstance(state.get('now'),int) or not isinstance(state.get('budget'),int):
         raise ValueError('Incomplete authoritative fate readback')
     return state
@@ -98,14 +99,13 @@ class HubEvidence(InkEvidence):
             if ident!='basic_breathing':self.rc(f'yuanxian cultivation learn {u} yuanxian:{ident}')
         profile=self.profile()
         self.must('fixture_techniques_learned',all('yuanxian:'+i in profile['learned'] for i in self.learned),profile['learned'])
-        self.rc(f'yuanxian cultivation fate roll {u}')
-        state=self.fates()
-        definitions={'yuanxian:'+p.stem:json.loads(p.read_text()) for p in (ROOT/'src/main/resources/data/yuanxian/yuanxian/innate_fate').glob('*.json')}
-        request_ticks=json.loads((ROOT/'src/main/resources/data/yuanxian/fates/rules.json').read_text())['request_ticks']
-        self.poll(self.fates,lambda value:value['now']>=state['now']+request_ticks,5,'fate request interval elapsed')
-        self.rc(f'yuanxian cultivation fate confirm {u} {choose_mask(state,definitions)}')
-        confirmed=self.poll(self.fates,lambda value:value['confirmed'],5,'fate fixture confirmed')
-        self.must('fixture_fates_confirmed',confirmed['confirmed'],confirmed['selected'])
+        state = self.fates()
+        definitions = {'yuanxian:' + p.stem: json.loads(p.read_text()) for p in
+                       (ROOT/'src/main/resources/data/yuanxian/yuanxian/innate_fate').glob('*.json')}
+        picks = fixture_picks(state['budget'], definitions)
+        self.rc(f'yuanxian cultivation fate confirm {u} "{",".join(picks)}"')
+        confirmed = self.poll(self.fates, lambda value: value['confirmed'], 5, 'fate fixture confirmed')
+        self.must('fixture_fates_confirmed', confirmed['selected'] == picks, confirmed['selected'])
 
     def fates(self):
         reply=self.rc(f'yuanxian cultivation fate status {self.s.username}')

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class FatePurpleStateTest {
     private static FateState chosen() {
         var ids = List.of("yuanxian:pill_aegis", "yuanxian:robust", "yuanxian:bright");
-        return new FateState(4, 3, ids, "", ids, true, 1000, 30, .2, 2000)
+        return FateState.empty().confirm(ids).timers(1000, 30, .2, 2000)
                 .withPillAegis(new PillAegisState(5, 100, 600))
                 .withTemperedBones(new TemperedBonesState(6, true));
     }
@@ -20,7 +20,6 @@ class FatePurpleStateTest {
         var restored = FateState.CODEC.parse(JsonOps.INSTANCE, full).getOrThrow();
         assertEquals(chosen().selected(), restored.selected());
         assertEquals(chosen().revision(), restored.revision());
-        assertEquals(chosen().rolls(), restored.rolls());
         assertTrue(restored.confirmed());
         assertEquals(PillAegisState.EMPTY, restored.pillAegis());
         assertEquals(TemperedBonesState.EMPTY, restored.temperedBones());
@@ -45,11 +44,10 @@ class FatePurpleStateTest {
         assertEquals(state.recoveryReadyAt(), after.recoveryReadyAt());
         assertEquals(state.hunterReadyAt(), after.hunterReadyAt());
     }
-    @Test void operatorResetInvalidatesDraftWithoutErasingCooldown() {
+    @Test void operatorResetInvalidatesPendingIntentWithoutErasingCooldown() {
         var state = chosen(); var reset = state.resetChoices();
         assertFalse(reset.confirmed()); assertTrue(reset.selected().isEmpty());
-        assertTrue(reset.candidates().isEmpty()); assertEquals(state.revision() + 1, reset.revision());
-        assertEquals(state.rolls(), reset.rolls());
+        assertEquals(state.revision() + 1, reset.revision());
         assertEquals(state.pillAegis().cooldownReadyAt(), reset.pillAegis().cooldownReadyAt());
         assertEquals(0, reset.pillAegis().shield());
         assertEquals(TemperedBonesState.EMPTY, reset.temperedBones());

@@ -1,0 +1,15 @@
+{
+  "translation_key": "fate.yuanxian.innate_strength",
+  "description_key": "fate.yuanxian.innate_strength.description",
+  "tier": 3,
+  "cost": 4,
+  "group": "fist_dao",
+  "effects": {
+    "fist_launch_range": 5,
+    "fist_crash_targets": 2,
+    "fist_crash_fraction": 0.8,
+    "fist_boss_fraction": 1,
+    "fist_launch_cooldown": 80,
+    "fist_aptitude_points": 10
+  }
+}

@@ -89,6 +89,15 @@ SWORD_CONTRACTS = (
         SPEAR_ATTRIBUTES,
     ),
     (
+        "beast_pattern_gauntlet",
+        "BEAST_PATTERN_GAUNTLET",
+        "兽纹拳套",
+        "兽纹拳套",
+        "beast_pattern_gauntlet",
+        True,
+        GAUNTLET_ATTRIBUTES,
+    ),
+    (
         "xuantie_gauntlet",
         "XUANTIE_GAUNTLET",
         "Xuantie Gauntlet",
@@ -141,6 +150,7 @@ SWORD_3D_MODELS = {
     "qingfeng_sword": "yuanxian:item/qingfeng_sword_3d",
     "lingxiao_spear": "yuanxian:item/lingxiao_spear_3d",
     "xuantie_gauntlet": "yuanxian:item/xuantie_gauntlet_3d",
+    "beast_pattern_gauntlet": "yuanxian:item/beast_pattern_gauntlet_3d",
     "zhuji_baiqing_lingyun_gauntlet": "yuanxian:item/zhuji_baiqing_lingyun_gauntlet_3d",
     "jindan_jinwu_gauntlet": "yuanxian:item/jindan_jinwu_gauntlet_3d",
 }

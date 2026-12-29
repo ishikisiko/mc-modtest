@@ -47,7 +47,7 @@ class OpenMeridiansTest {
     }
 
     private static FateState selected() {
-        return new FateState(1, 1, PICKS, "", PICKS, true, 0, 0, 0, 0);
+        return FateState.empty().confirm(PICKS);
     }
 
     private static CultivationProfile profile() {

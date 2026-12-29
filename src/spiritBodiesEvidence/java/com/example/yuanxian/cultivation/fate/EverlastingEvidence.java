@@ -83,7 +83,7 @@ public final class EverlastingEvidence {
         var initialized=CultivationService.replaceProfile(owner,CultivationProfile.defaultProfile().withSpiritualRoot(root));
         check("root_fixture",initialized.success(),initialized.message());
         var ids=List.of("yuanxian:everlasting_embryo","yuanxian:robust","yuanxian:bright");
-        CultivationService.replaceFates(owner,new FateState(1,1,ids,"",ids,true,0,0,0,0),true);
+        CultivationService.replaceFates(owner,FateState.empty().confirm(ids),true);
         check("confirmed_mortal_lifespan_120",CultivationTimeRuntime.statusFor(owner).maximumLifespanTicks()/CultivationTimeRuntime.statusFor(owner).ticksPerYear()==120,CultivationTimeRuntime.statusFor(owner));
         owner.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         for(int i=0;i<100;i++)EverlastingRuntime.eligibleTick(owner);

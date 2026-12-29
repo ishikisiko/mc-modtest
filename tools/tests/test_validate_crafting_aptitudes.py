@@ -47,7 +47,7 @@ class CraftingRulesValidationTest(unittest.TestCase):
 
     def test_initial_roll_requires_bounded_integer_endpoints(self):
         for key in ('min', 'max'):
-            for value in (True, None, '0', -1, 101, 0.5, float('nan'), float('inf'), 10 ** 400):
+            for value in (True, None, '0', -1, 2_147_483_648, 0.5, float('nan'), float('inf'), 10 ** 400):
                 with self.subTest(key=key, value=value):
                     data = copy.deepcopy(self.rules)
                     data['initial_roll'][key] = value
@@ -71,7 +71,7 @@ class CraftingRulesValidationTest(unittest.TestCase):
 
     def test_minima_cover_zero_increase_strictly_and_stay_within_format(self):
         for index in range(4):
-            for value in (True, None, '40', -1, 101, 40.5, float('nan'), float('inf'), 10 ** 400):
+            for value in (True, None, '40', -1, 2_147_483_648, 40.5, float('nan'), float('inf'), 10 ** 400):
                 data = copy.deepcopy(self.rules)
                 data['quality_thresholds'][index]['minimum'] = value
                 self.assert_code('CRAFTING_THRESHOLD', data)
@@ -138,7 +138,7 @@ class CraftingAuthorityValidationTest(unittest.TestCase):
         self.assert_code('CRAFTING_CLONE')
 
     def test_profile_version_cannot_be_bumped_for_separate_attachment(self):
-        self.mutate('cultivation/CultivationProfile.java', 'CURRENT_SCHEMA_VERSION = 4', 'CURRENT_SCHEMA_VERSION = 5')
+        self.mutate('cultivation/CultivationProfile.java', 'CURRENT_SCHEMA_VERSION = 6', 'CURRENT_SCHEMA_VERSION = 7')
         self.assert_code('CRAFTING_PROFILE')
 
     def test_initialized_guard_cannot_be_removed(self):
@@ -155,7 +155,7 @@ class CraftingAuthorityValidationTest(unittest.TestCase):
 
     def test_existing_awakened_state_is_prepared_before_snapshot(self):
         self.mutate('cultivation/CultivationService.java',
-                    'initializeCraftingAptitudes(player);\n        CraftingAptitudes crafting =', 'skipPreparation(player);\n        CraftingAptitudes crafting =')
+                    'initializeCraftingAptitudes(player);\n        initializeAptitudes(player);', 'skipPreparation(player);\n        initializeAptitudes(player);')
         self.assert_code('CRAFTING_INITIALIZATION')
 
     def test_generation_uses_world_seed_and_uuid(self):

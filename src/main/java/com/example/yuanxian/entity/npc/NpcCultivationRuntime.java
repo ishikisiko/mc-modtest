@@ -48,7 +48,7 @@ public final class NpcCultivationRuntime {
             int budget = Math.min(18, Math.max(4, spent + 1));
             npc.setProdigy(spent == budget);
             npc.fates = new com.example.yuanxian.sim.fate.NpcFateRoll(config.fates(), budget, spent).validateIdentity(npc.prodigy());
-            NpcFateRuntime.restore(npc, "");
+            NpcFateRuntime.initializeBonuses(npc);
         } else NpcFateRuntime.initialize(npc);
         npc.testConfigured = true;
         npc.testPowerCap = config.powerCap();

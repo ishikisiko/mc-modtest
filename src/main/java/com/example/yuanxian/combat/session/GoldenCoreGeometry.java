@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /** Hit geometry and its read-only outlines use the same points and extents. */
-final class GoldenCoreGeometry {
+public final class GoldenCoreGeometry {
     static final double GROUND_HEIGHT = 0.55;
     private static final double WALK_SAMPLE = 0.5;
     private static final double HIT_BELOW = 1.15;
@@ -228,7 +228,7 @@ final class GoldenCoreGeometry {
         return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().add(0, -0.8, 0) : to;
     }
 
-    static boolean clear(LivingEntity caster, Vec3 from, Vec3 to) {
+    public static boolean clear(LivingEntity caster, Vec3 from, Vec3 to) {
         var hit = clip(caster, from, to);
         return hit != null && (hit.getType() != HitResult.Type.BLOCK
                 || hit.getLocation().distanceToSqr(to) < 0.0001);
@@ -239,14 +239,14 @@ final class GoldenCoreGeometry {
                 && clear(caster, caster.getEyePosition(), anchor.add(0, 0.35, 0));
     }
 
-    static BlockHitResult clip(LivingEntity caster, Vec3 from, Vec3 to) {
+    public static BlockHitResult clip(LivingEntity caster, Vec3 from, Vec3 to) {
         var world = level(caster);
         if (!world.hasChunksAt(BlockPos.containing(Math.min(from.x, to.x), Math.min(from.y, to.y), Math.min(from.z, to.z)),
                 BlockPos.containing(Math.max(from.x, to.x), Math.max(from.y, to.y), Math.max(from.z, to.z)))) return null;
         return world.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
     }
 
-    static double step(LivingEntity entity, Vec3 direction, double requested) {
+    public static double step(LivingEntity entity, Vec3 direction, double requested) {
         if (requested <= 0 || direction.horizontalDistanceSqr() < 0.5 || !entity.onGround()) return 0;
         double safe = CombatStepService.supportedGroundDistance(entity, direction, requested, 0.65);
         if (safe <= 0) return 0;

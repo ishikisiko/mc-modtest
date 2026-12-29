@@ -369,7 +369,10 @@ final class RealmArtCast {
                         || named("yuanshen_zhaiyue")) endpoints.put(strike.phase(), contact.point());
             }
             targeting.contact(target);
-            if (peak && firstTip == null && art.family().equals("spear")) firstTip = target;
+            if (peak && art.family().equals("spear")) {
+                com.example.yuanxian.cultivation.fate.SpearFates.tip(caster, target);
+                if (firstTip == null) firstTip = target;
+            }
             anyDamage = true;
             if (spec.dot() && (!named("lihuo_weichang") || strike.group() == 0) && dots.add(id)) {
                 ElementalEffects.seed(caster, target, DamageType.FIRE,

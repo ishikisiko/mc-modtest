@@ -340,10 +340,12 @@ public final class CombatDamageService {
             double factor = com.example.yuanxian.equipment.traits.InnateGearCombat.incomingKnockback(living, source, (float) primaryActualDamage);
             impulse = impulse.multiply(factor, 1, factor);
         }
+        boolean launched = !elemental && !derived && primaryActualDamage > 0 && hitFamily.equals("fist")
+                && com.example.yuanxian.cultivation.fate.FistFates.basicHit(attacker, target, session, source);
         // A multipart box is not an independently movable body. Keep the part's true contact
         // receipt, but never move/freeze its parent to imitate an ordinary mob reaction.
         if (!elemental && target instanceof LivingEntity living) {
-            CombatReactionService.onHit(living, attribution.freeze(), impulse, source, attribution.brokePoise);
+            CombatReactionService.onHit(living, attribution.freeze(), impulse, source, !launched && attribution.brokePoise);
         } else if (!elemental && owner == target && target.isPushable() && impulse.horizontalDistanceSqr() > 0.0) {
             target.push(impulse.x, Math.max(0.1, impulse.y), impulse.z);
         }
@@ -371,7 +373,7 @@ public final class CombatDamageService {
         if (!derived && !elemental) {
             CombatDisciplines.meleeAccepted(attacker, session, primaryActualDamage);
             if (owner instanceof LivingEntity living && attacker instanceof ServerPlayer player) com.example.yuanxian.wilderness.ExpeditionCombat.meleeAccepted(player, session, living, primaryActualDamage);
-            if (spearTip && primaryActualDamage > 0) CombatDisciplines.tipAccepted(attacker, session.revision());
+            if (spearTip && primaryActualDamage > 0) CombatDisciplines.tipAccepted(attacker, target, session.revision());
         }
         if (!derived && !elemental) {
             com.example.yuanxian.cultivation.fate.SwordObsessionRuntime.accepted(attacker,session);
@@ -440,6 +442,22 @@ public final class CombatDamageService {
 
     /** Attributed secondary damage shares all mitigation, but cannot cause offensive fate procs. */
     public static boolean hurtDerived(LivingEntity attacker, LivingEntity target, DamageSource source, float damage) {
+        return hurtSecondary(attacker, target, target, source, damage);
+    }
+
+    /** 额外一击仍从真正命中的部位进入。击退由招式控制，避开原版 hurt 的第二份冲量。 */
+    public static boolean martialHit(LivingEntity attacker, Entity contact, float damage) {
+        if (!(CombatTargets.owner(contact) instanceof LivingEntity owner)) return false;
+        Entity previous = RESOLVING_TARGET.get();
+        RESOLVING_TARGET.set(owner);
+        try {
+            return hurtSecondary(attacker, contact, owner, CombatActors.source(attacker), damage);
+        } finally {
+            if (previous == null) RESOLVING_TARGET.remove(); else RESOLVING_TARGET.set(previous);
+        }
+    }
+
+    private static boolean hurtSecondary(LivingEntity attacker, Entity contact, LivingEntity target, DamageSource source, float damage) {
         if (!attacker.isAlive() || attacker.isRemoved() || target.level() != attacker.level()
                 || !target.isAlive() || target.isRemoved() || target == attacker
                 || attacker.isAlliedTo(target) || target.isAlliedTo(attacker)
@@ -452,7 +470,7 @@ public final class CombatDamageService {
         RESOLVING_SKILL_TARGET.set(target);
         target.invulnerableTime = 0;
         try {
-            return StatsRuntime.hurt(attacker, target, source, damage);
+            return StatsRuntime.hurt(attacker, contact, source, damage);
         } finally {
             if (previousDerived == null) DERIVED_TARGET.remove(); else DERIVED_TARGET.set(previousDerived);
             if (previousSkill == null) RESOLVING_SKILL_TARGET.remove(); else RESOLVING_SKILL_TARGET.set(previousSkill);

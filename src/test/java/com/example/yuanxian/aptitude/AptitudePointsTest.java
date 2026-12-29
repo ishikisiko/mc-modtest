@@ -75,8 +75,7 @@ class AptitudePointsTest {
                 0, 1, "test", true, Map.of(), Optional.of(fire), 90, 1);
         var initial = Optional.of(new SpiritualRoot(Map.of(fire,100)));
         var developed = Optional.of(new SpiritualRoot(Map.of(fire,300,water,200)));
-        assertTrue(fate.eligible(initial));
-        assertFalse(fate.eligible(developed));
+        assertTrue(fate.active(initial));
         assertTrue(fate.active(developed));
         assertFalse(fate.active(Optional.empty()));
     }

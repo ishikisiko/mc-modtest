@@ -53,7 +53,7 @@ public final class SpiritBodyFixtureCommands {
                 .learnTechnique(ResourceLocation.parse("yuanxian:basic_breathing"));
         var result=CultivationService.replaceProfile(player,profile);if(!result.success())throw new IllegalStateException(result.message());
         var ids=List.of("yuanxian:"+body,"yuanxian:bright","yuanxian:lightfoot");
-        CultivationService.replaceFates(player,new FateState(1,1,ids,"",ids,true,0,0,0,0),true);StatsRuntime.refreshPlayer(player);
+        CultivationService.replaceFates(player,FateState.empty().confirm(ids),true);StatsRuntime.refreshPlayer(player);
         if(body.equals("phoenix_body"))CultivationService.replaceFates(player,FateService.state(player).withPhoenix(new PhoenixState(true,100)),false);
         player.removeAllEffects();player.setHealth(player.getMaxHealth());SpiritBodyRuntime.sync(player);return reply(source,player);
     }

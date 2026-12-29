@@ -257,6 +257,20 @@ class FateDirectoryTest(unittest.TestCase):
         self.assertNotIn('通用', choices)
         self.assertNotIn('御剑', choices)
 
+    def test_martial_fates_use_real_costs_units_and_forms(self):
+        line = dict(self.entries['yuanxian:hold_the_pass']['facts'])
+        self.assertEqual('×1.4', line['迎击伤害倍率'])
+        self.assertEqual('+20 点', line['枪术资质'])
+        self.assertEqual('3 个', line['最多拦截'])
+        self.assertEqual('+5 点', dict(self.entries['yuanxian:fire_affinity']['facts'])['火灵根'])
+        self.assertEqual('+30 点', dict(self.entries['yuanxian:phoenix_body']['facts'])['火灵根'])
+        muster = self.entries['yuanxian:general_star']
+        self.assertEqual('30 秒', dict(muster['sections'][0]['facts'])['冷却'])
+        self.assertIn('点将幡', muster['description'])
+        beast = self.entries['yuanxian:beast_forms']
+        self.assertEqual('20 秒', dict(beast['sections'][0]['facts'])['冷却'])
+        self.assertEqual(['狼形', '虎形', '猿形', '螭形'], [r[0] for r in beast['sections'][1]['rows']])
+
 
 class TechniqueDirectoryTest(unittest.TestCase):
     @classmethod

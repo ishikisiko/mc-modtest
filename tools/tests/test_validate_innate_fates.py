@@ -106,18 +106,28 @@ class FateValidatorTest(unittest.TestCase):
         self.assertTrue(any('VALUE' in x for x in validate(self.root)))
     def test_tier_cost_match(self):
         self.edit('robust',lambda d:d.update(cost=6));self.assertTrue(any('COST' in x for x in validate(self.root)))
-    def test_three_ordinary_groups(self):
-        for p in (self.root/DATA).glob('*.json'):
-            d=json.loads(p.read_text())
-            if d['tier']==0:d['group']='movement' if p.stem=='lightfoot' else 'robust';p.write_text(json.dumps(d))
-        self.assertTrue(any('LOW_BUDGET' in x for x in validate(self.root)))
+    def test_player_catalogue_does_not_require_a_random_draft_or_triple(self):
+        for path in (self.root/DATA).glob('*.json'):
+            row=json.loads(path.read_text())
+            if row['tier']==0:
+                row['enabled']=False
+                path.write_text(json.dumps(row))
+        self.assertEqual([], validate(self.root))
+
+    def test_intent_is_bounded_before_decoding_the_list(self):
+        self.mutate_source('cultivation/network/FateIntentPayload.java', 'ByteBufCodecs.list(FateSelection.MAX_POINTS)', 'ByteBufCodecs.list()')
+        self.assertTrue(any('FATE_INTENT' in error for error in validate(self.root)))
+
+    def test_martial_aptitude_is_an_integer_award(self):
+        self.edit('innate_strength', lambda d: d['effects'].update(fist_aptitude_points=1.5))
+        self.assertTrue(any('FATE_EFFECT_VALUE: innate_strength fist_aptitude_points' in e for e in validate(self.root)))
     def test_bilingual_names(self):
         self.edit('robust',lambda d:d.update(translation_key='missing'));self.assertTrue(any('LANG' in x for x in validate(self.root)))
     def test_external_attachment_writer(self):
         (self.root/(JAVA+'cultivation/fate/Evil.java')).write_text('player.setData(CultivationAttachments.FATES.get(), injected);')
         self.assertTrue(any('WRITER' in x for x in validate(self.root)))
     def test_authority_payload(self):
-        p=self.root/(JAVA+'cultivation/network/FateIntentPayload.java');p.write_text(p.read_text().replace('byte action, long revision, byte value','double damage'))
+        p=self.root/(JAVA+'cultivation/network/FateIntentPayload.java');p.write_text(p.read_text().replace('long revision, List<String> selected','double damage'))
         self.assertTrue(any('INTENT' in x for x in validate(self.root)))
     def test_missing_copy_on_death(self):
         p=self.root/(JAVA+'cultivation/CultivationAttachments.java');p.write_text(p.read_text().replace('FateState.CODEC).copyOnDeath()','FateState.CODEC)'))
@@ -196,9 +206,9 @@ class FateValidatorTest(unittest.TestCase):
         self.mutate_source('block/SpiritTestingSteleBlock.java','spiritualRoot().isEmpty()','spiritualRoot().isPresent()')
         self.assertTrue(any('STELE_OPEN' in e for e in validate(self.root)))
 
-    def test_stele_initializes_missing_draft(self):
-        self.mutate_source('block/SpiritTestingSteleBlock.java','FateService.initializeDraft','FateService.unavailable')
-        self.assertTrue(any('STELE_OPEN' in e for e in validate(self.root)))
+    def test_awakening_uses_the_whole_synced_registry(self):
+        self.mutate_source('client/cultivation/AwakeningScreen.java','c.fateDefinitions()', 'c.fates().candidates()')
+        self.assertTrue(any('FATE_CATALOGUE' in e for e in validate(self.root)))
 
 class AwakeningControlReadbackTest(unittest.TestCase):
     def evidence(self, text, size=(960,540)):
@@ -211,21 +221,22 @@ class AwakeningControlReadbackTest(unittest.TestCase):
         return evidence
 
     def test_actual_latest_control_rects(self):
-        e=self.evidence('AWAKENING_UI gui=480x270 step=root\nAWAKENING_UI control=continue x=28 y=230 w=424 h=19\n'
-                        'AWAKENING_UI gui=480x270 step=fates\nAWAKENING_UI control=reroll x=28 y=230 w=138 h=19\n')
-        self.assertEqual({'reroll':(28,230,138,19)},e.geometry())
+        e=self.evidence('AWAKENING_UI gui=480x270 step=REVIEW\nAWAKENING_UI control=confirm x=28 y=230 w=424 h=19\n'
+                        'AWAKENING_UI gui=480x270 step=fates\nAWAKENING_UI control=fate_robust x=28 y=230 w=138 h=19\n')
+        self.assertEqual({'fate_robust':(28,230,138,19)},e.geometry())
 
     def test_stale_gui_cannot_supply_click_coordinates(self):
-        e=self.evidence('AWAKENING_UI gui=480x270 step=root\nAWAKENING_UI control=continue x=28 y=230 w=424 h=19\n',size=(640,480))
+        e=self.evidence('AWAKENING_UI gui=480x270 step=REVIEW\nAWAKENING_UI control=confirm x=28 y=230 w=424 h=19\n',size=(640,480))
         with self.assertRaisesRegex(RuntimeError,'No current rendered'):e.geometry()
 
     def test_omitted_fate_fields_decode_to_codec_defaults(self):
         from tools.innate_fates_evidence import FateEvidence
-        omitted={'revision':5,'candidates':['yuanxian:robust'],'awakening_session':12}
-        explicit={**omitted,'rolls':0,'locked':'','selected':[],'confirmed':False,
+        omitted={'revision':5,'awakening_session':12}
+        explicit={**omitted,'selected':[],'confirmed':False,
                   'recovery_ready_at':0,'healing_ticks':0,'healing_per_tick':0.0,'hunter_ready_at':0}
         decoded=FateEvidence.decoded_state(omitted)
         self.assertEqual(explicit,decoded)
         self.assertEqual(FateEvidence.draft(FateEvidence.decoded_state(explicit)),FateEvidence.draft(decoded))
-        self.assertEqual('',decoded['locked'])
+        self.assertNotIn('locked',decoded)
+        self.assertNotIn('candidates',decoded)
         self.assertEqual(12,decoded['awakening_session'])

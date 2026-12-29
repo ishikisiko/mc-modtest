@@ -77,7 +77,7 @@ public final class SpiritBodiesEvidence {
                 .withRealmAndStage(id("qi_refining"),id("qi_refining_1")).learnTechnique(id("basic_breathing"));
         var result=CultivationService.replaceProfile(p,profile);if(!result.success())throw new IllegalStateException(result.message());
         var ids=List.of("yuanxian:"+fate,"yuanxian:bright","yuanxian:lightfoot");
-        CultivationService.replaceFates(p,new FateState(1,1,ids,"",ids,true,0,0,0,0),false);FateRuntime.refresh(p);StatsRuntime.refreshPlayer(p);p.setHealth(p.getMaxHealth());
+        CultivationService.replaceFates(p,FateState.empty().confirm(ids),false);FateRuntime.refresh(p);StatsRuntime.refreshPlayer(p);p.setHealth(p.getMaxHealth());
         if(fate.equals("phoenix_body"))CultivationService.replaceFates(p,FateService.state(p).withPhoenix(new PhoenixState(true,100)),false);
         return p;
     }

@@ -29,8 +29,8 @@ public final class CultivationPayloads {
         });
         registrar.playToServer(FateIntentPayload.TYPE, FateIntentPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) context.enqueueWork(() ->
-                    com.example.yuanxian.cultivation.fate.FateService.intent(player, Byte.toUnsignedInt(payload.action()),
-                            payload.revision(), Byte.toUnsignedInt(payload.value()), payload.sessionToken(),payload.school(),payload.weapon()));
+                    com.example.yuanxian.cultivation.fate.FateService.intent(player, payload.revision(), payload.selected(),
+                            payload.sessionToken(), payload.school(), payload.weapon()));
         });
         registrar.playToClient(AwakeningOpenPayload.TYPE, AwakeningOpenPayload.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> AwakeningScreenReceiver.receive(payload)));

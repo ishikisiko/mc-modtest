@@ -49,13 +49,12 @@ class FateFoundationTest {
         }
         defs = Map.copyOf(values);
     }
-    @Test void allBudgetsAllLocksHaveSixUniqueCandidatesAndLegalTriple() {
-        Random random = new Random(90210);
-        for (int budget = 3; budget <= 18; budget++) for (String lock : defs.keySet()) for (int n = 0; n < 20; n++) {
-            var ids = FateSelection.roll(defs, lock, budget, FateRules.bundled(), random);
-            assertEquals(6, ids.size()); assertEquals(6, new HashSet<>(ids).size()); assertTrue(ids.contains(lock));
-            assertTrue(FateSelection.hasTriple(ids, defs, budget));
+    @Test void allEnabledFatesAreAvailableWithoutARoll() {
+        for (var entry : defs.entrySet()) {
+            var ids = List.of(entry.getKey());
+            assertEquals(ids, FateSelection.transition(FateState.empty(), 0, ids, defs, 8).selected());
         }
+        assertEquals(4, FateRules.bundled().requestTicks());
     }
     @Test void completedHighTierFatesDecodeAndRemainSelectable() throws Exception {
         Map<String, FateDefinition> pool = new TreeMap<>(defs);
@@ -71,20 +70,12 @@ class FateFoundationTest {
                     default -> "harm_immunity";
                 };
                 assertTrue(definition.effect(primary) > 0);
-                assertTrue(definition.eligible(root(2500, 2500, 2500, 2500)));
+                assertTrue(definition.active(root(2500, 2500, 2500, 2500)));
                 pool.put("yuanxian:" + id, definition);
             }
         }
-        Set<String> seen = new HashSet<>();
-        Random random = new Random(73019);
-        for (int n = 0; n < 100; n++) {
-            var choices = FateSelection.roll(pool, "", 8, FateRules.bundled(), random);
-            assertTrue(FateSelection.hasTriple(choices, pool, 8));
-            seen.addAll(choices);
-        }
-        assertTrue(seen.containsAll(pool.keySet()));
         assertEquals("", FateSelection.validate(List.of("yuanxian:flawless_dao_heart",
-                "yuanxian:robust", "yuanxian:bright"), pool, 8, true));
+                "yuanxian:robust", "yuanxian:bright"), pool, 8));
     }
     @Test void sacredEarthGrantsTheHeartBeforeQiRefiningAndPreservesExistingTraining() throws Exception {
         var data = Path.of("src/main/resources/data/yuanxian/yuanxian");
@@ -101,19 +92,16 @@ class FateFoundationTest {
         techniques.freeze();
         var registries = new RegistryAccess.ImmutableRegistryAccess(List.of(fates, techniques));
 
-        var candidates = List.of(SacredHeart.FATE, "yuanxian:robust", "yuanxian:bright",
-                "yuanxian:lightfoot", "yuanxian:beast_hunter", "yuanxian:unyielding");
-        var draft = FateState.empty().choice(candidates, "", List.of(), false, 1);
         var pool = new TreeMap<>(defs);
         pool.put(SacredHeart.FATE, fate);
-        var confirmed = FateSelection.transition(draft, 2, draft.revision(), 1, pool, 8, FateRules.bundled(), new Random(1));
-        var skipped = FateSelection.transition(draft, 2, draft.revision(), 0, pool, 8, FateRules.bundled(), new Random(1));
+        var confirmed = FateSelection.transition(FateState.empty(), 0, List.of(SacredHeart.FATE), pool, 8);
+        var skipped = FateSelection.transition(FateState.empty(), 0, List.of(), pool, 8);
         var basic = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID;
         var profile = CultivationProfile.defaultProfile()
                 .withSpiritualRoot(new SpiritualRoot(Map.of(ModCultivationRegistries.FIRE_ELEMENT_ID, 90)))
                 .learnTechnique(basic, TechniqueCategory.CORE);
-        assertTrue(fate.eligible(profile.spiritualRoot()));
-        assertSame(profile, SacredHeart.inherit(registries, profile, draft));
+        assertTrue(fate.active(profile.spiritualRoot()));
+        assertSame(profile, SacredHeart.inherit(registries, profile, FateState.empty()));
         assertSame(profile, SacredHeart.inherit(registries, profile, skipped));
         var missingHeart = new RegistryAccess.ImmutableRegistryAccess(List.of(fates));
         assertThrows(IllegalArgumentException.class, () -> SacredHeart.inherit(missingHeart, profile, confirmed));
@@ -137,97 +125,77 @@ class FateFoundationTest {
         var trained = restored.withTechniqueMastery(id, 123).withCombatHeart(HeartMethod.Slot.DEFENSE, id);
         assertSame(trained, SacredHeart.inherit(registries, trained, confirmed));
     }
-    @Test void eligibilityRespectsPurityAndRootCount() {
+    @Test void playersNeedAwakeningButDoNotFilterTheCatalogueByRootCount() {
         var def = new FateDefinition("name", "desc", 5, 6, "body", true, Map.of(),
                 Optional.of(ResourceLocation.parse("yuanxian:fire")), 8000, 3);
-        assertFalse(def.eligible(Optional.empty()));
-        assertTrue(def.eligible(root(8000, 1000, 1000, 0)));
-        assertFalse(def.eligible(root(7900, 1100, 1000, 0)));
-        assertFalse(def.eligible(root(8000, 500, 500, 1000)));
+        assertFalse(def.active(Optional.empty()));
+        assertTrue(def.active(root(8000, 1000, 1000, 0)));
+        assertTrue(def.active(root(7900, 1100, 1000, 0)));
+        assertTrue(def.active(root(8000, 500, 500, 1000)));
     }
     private static Optional<SpiritualRoot> root(int fire, int a, int b, int c) {
         return Optional.of(new SpiritualRoot(Map.of(ResourceLocation.parse("yuanxian:fire"), fire,
                 ResourceLocation.parse("yuanxian:wood"), a, ResourceLocation.parse("yuanxian:water"), b,
                 ResourceLocation.parse("yuanxian:earth"), c)));
     }
-    private static FateState roll() { return FateSelection.transition(FateState.empty(), 0, 0, 0, defs, 8, FateRules.bundled(), new Random(1)); }
-    @Test void steleInitializesOnlyAbsentDraftAndPreservesLockedOrConfirmedChoices() {
-        var draft = FateSelection.initializeDraft(FateState.empty(), defs, 8, FateRules.bundled(), new Random(1));
-        assertEquals(1, draft.rolls());
-        assertEquals(6, draft.candidates().size());
-        var locked = FateSelection.transition(draft, 1, draft.revision(), 0, defs, 8, FateRules.bundled(), new Random());
-        var confirmed = FateSelection.transition(locked, 2, locked.revision(), validMask(locked, 8), defs, 8, FateRules.bundled(), new Random());
-        for (var state : List.of(draft, locked, confirmed))
-            assertSame(state, FateSelection.initializeDraft(state, Map.of(), 3, FateRules.bundled(), new Random(99)));
+    private static List<String> ordinary(int count) {
+        return java.util.stream.IntStream.range(0, count).mapToObj(i -> "test:fate_" + i).toList();
     }
-    private static int validMask(FateState state, int budget) {
-        for (int mask = 0; mask < 64; mask++) if (Integer.bitCount(mask) == 3
-                && FateSelection.validate(FateSelection.mask(state.candidates(), mask), defs, budget, true).isEmpty()) return mask;
-        throw new AssertionError("No triple");
-    }
-    @Test void confirmationRejectsStaleMasksAndMutationAfterBinding() {
-        var s = roll();
-        assertThrows(IllegalArgumentException.class, () -> FateSelection.transition(s, 2, 0, 7, defs, 8, FateRules.bundled(), new Random()));
-        for (int bad : new int[]{-1, 15, 64, 127, 255}) assertThrows(IllegalArgumentException.class,
-                () -> FateSelection.transition(s, 2, s.revision(), bad, defs, 8, FateRules.bundled(), new Random()));
-        var done = FateSelection.transition(s, 2, s.revision(), validMask(s, 8), defs, 8, FateRules.bundled(), new Random());
-        assertTrue(done.confirmed()); assertEquals(3, done.selected().size());
-        for (int action = 0; action < 3; action++) {
-            int a = action;
-            assertThrows(IllegalArgumentException.class, () -> FateSelection.transition(done, a, done.revision(), 0, defs, 18, FateRules.bundled(), new Random()));
+    @Test void eachBudgetAllowsThatManyOnePointEntriesAndRejectsTheNext() {
+        var pool = new TreeMap<String, FateDefinition>();
+        for (String id : ordinary(19)) pool.put(id, defs.get("yuanxian:robust"));
+        for (int budget = 3; budget <= 18; budget++) {
+            var choices = ordinary(budget);
+            var state = FateSelection.transition(FateState.empty(), 0, choices, pool, budget);
+            assertTrue(state.confirmed());
+            assertEquals(choices, state.selected());
+            assertEquals("budget", FateSelection.validate(ordinary(budget + 1), pool, budget));
         }
     }
-    @Test void singleLockAndServerBudgetAreIndependent() {
-        var s = roll();
-        var locked = FateSelection.transition(s, 1, s.revision(), 0, defs, 8, FateRules.bundled(), new Random());
-        assertThrows(IllegalArgumentException.class, () -> FateSelection.transition(locked, 1, locked.revision(), 1, defs, 8, FateRules.bundled(), new Random()));
-        var next = FateSelection.transition(locked, 0, locked.revision(), 0, defs, 3, FateRules.bundled(), new Random(2));
-        assertTrue(next.candidates().contains(locked.locked())); assertTrue(FateSelection.hasTriple(next.candidates(), defs, 3));
-        assertEquals("budget", FateSelection.validate(List.of("yuanxian:burning_star", "yuanxian:robust", "yuanxian:bright"), defs, 3, true));
-        assertThrows(IllegalArgumentException.class, () -> FateSelection.transition(s, 99, s.revision(), 0, defs, 8, FateRules.bundled(), new Random()));
+    @Test void confirmationRejectsStaleUnknownDisabledOrDuplicateEntriesAndCannotBeReplayed() {
+        var fresh = FateState.empty().resetChoices();
+        var picks = List.of("yuanxian:robust");
+        assertEquals("stale", assertThrows(IllegalArgumentException.class,
+                () -> FateSelection.transition(fresh, 0, picks, defs, 8)).getMessage());
+        assertEquals("unavailable", FateSelection.validate(List.of("unknown:fate"), defs, 8));
+        var disabled = new FateDefinition("name", "description", 0, 1, "group", false,
+                Map.of("gain", .1), Optional.empty(), 0, 5);
+        assertEquals("unavailable", FateSelection.validate(picks, Map.of(picks.getFirst(), disabled), 8));
+        assertEquals("count", FateSelection.validate(List.of("yuanxian:bright", "yuanxian:bright"), defs, 8));
+        var done = FateSelection.transition(fresh, fresh.revision(), picks, defs, 8);
+        assertEquals("confirmed", assertThrows(IllegalArgumentException.class,
+                () -> FateSelection.transition(done, done.revision(), List.of(), defs, 18)).getMessage());
     }
-    @Test void sameGroupHighTierFatesConfirmWithinBudget() {
+    @Test void sameGroupHighTierFatesAndOrdinaryFatesMixFreelyWithinBudget() {
         Map<String, FateDefinition> pool = new TreeMap<>(defs);
-        for (int tier = 3; tier <= 5; tier++) {
+        for (int tier = 3; tier <= 5; tier++)
             pool.put("test:high_" + tier, new FateDefinition("name", "description", tier, tier + 1,
                     "high_group", true, Map.of("gain", .1), Optional.empty(), 0, 5));
-        }
-        List<String> candidates = List.of("test:high_3", "test:high_4", "test:high_5",
+        List<String> choices = List.of("test:high_3", "test:high_4", "test:high_5",
                 "yuanxian:robust", "yuanxian:lightfoot", "yuanxian:bright");
-        FateState draft = FateState.empty().choice(candidates, "", List.of(), false, 1);
-        var twoHigh = FateSelection.transition(draft, 2, draft.revision(), 11, pool, 10,
-                FateRules.bundled(), new Random(1));
-        assertTrue(twoHigh.confirmed());
-        assertEquals(List.of("test:high_3", "test:high_4", "yuanxian:robust"), twoHigh.selected());
-        var threeHigh = FateSelection.transition(draft, 2, draft.revision(), 7, pool, 15,
-                FateRules.bundled(), new Random(1));
-        assertTrue(threeHigh.confirmed());
-        assertEquals(candidates.subList(0, 3), threeHigh.selected());
-        assertEquals("budget", assertThrows(IllegalArgumentException.class, () ->
-                FateSelection.transition(draft, 2, draft.revision(), 7, pool, 14,
-                        FateRules.bundled(), new Random(1))).getMessage());
-        for (int n = 0; n <= 2; n++) {
-            var partial = FateSelection.transition(draft, 2, draft.revision(), (1 << n) - 1, pool, 18,
-                    FateRules.bundled(), new Random(1));
-            assertTrue(partial.confirmed());
-            assertEquals(candidates.subList(0, n), partial.selected());
+        for (int n = 0; n <= choices.size(); n++) {
+            var picks = choices.subList(0, n);
+            var result = FateSelection.transition(FateState.empty(), 0, picks, pool, 18);
+            assertTrue(result.confirmed());
+            assertEquals(picks, result.selected());
         }
-        assertEquals("count", FateSelection.validate(List.of("test:high_4", "test:high_4"), pool, 18, false));
+        assertEquals("budget", assertThrows(IllegalArgumentException.class, () ->
+                FateSelection.transition(FateState.empty(), 0, choices, pool, 17)).getMessage());
     }
-    @Test void serializationRetainsDraftConfirmedAndCooldownState() {
-        var draft = roll();
-        var done = FateSelection.transition(draft, 2, draft.revision(), validMask(draft, 8), defs, 8, FateRules.bundled(), new Random())
-                .timers(9000, 80, .06, 8000);
-        for (var state : List.of(FateState.empty(), draft, done)) {
+    @Test void serializationRetainsAllSelectionsAndCooldownsWithoutADraft() {
+        var done = FateState.empty().confirm(ordinary(18)).timers(9000, 80, .06, 8000);
+        for (var state : List.of(FateState.empty(), done, done.afterDeath(), done.resetChoices())) {
             var json = FateState.CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow();
+            assertFalse(json.getAsJsonObject().has("candidates"));
             assertEquals(state, FateState.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
         }
+        assertEquals(18, done.afterDeath().selected().size());
+        assertTrue(done.resetChoices().selected().isEmpty());
     }
     @Test void recoveryIsNonlethalStrictThresholdAndPersistedCooldown() {
         var d = defs.get("yuanxian:alchemist_descendant");
         var empty = FateState.empty();
-        var state = new FateState(1, 1, List.of("yuanxian:robust", "yuanxian:bright", "yuanxian:alchemist_descendant"), "",
-                List.of("yuanxian:robust", "yuanxian:bright", "yuanxian:alchemist_descendant"), true, 0, 0, 0, 0);
+        var state = empty.confirm(List.of("yuanxian:robust", "yuanxian:bright", "yuanxian:alchemist_descendant"));
         assertEquals(empty, FateEffects.beginRecovery(empty, 100, 1, 20, .35, .3, 100, 1200));
         assertEquals(state, FateEffects.beginRecovery(state, 100, 0, 20, .35, .3, 100, 1200));
         assertEquals(state, FateEffects.beginRecovery(state, 100, 7, 20, .35, .3, 100, 1200));
@@ -247,23 +215,27 @@ class FateFoundationTest {
     @Test void actualNetworkCodecsCarryOnlyIntentAndOwningSnapshot() {
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
         try {
-            var intent = new FateIntentPayload((byte) 2, 50, (byte) 7, 9);
-            // 协议 95 的空流派占 1 字节，开局武器索引占 1 字节。
-            FateIntentPayload.STREAM_CODEC.encode(buffer, intent); assertEquals(6, buffer.readableBytes());
-            assertEquals(intent, FateIntentPayload.STREAM_CODEC.decode(buffer));
-            var weaponChoice = new FateIntentPayload((byte) 2, 50, (byte) 7, 9, "", (byte) 1);
+            for (int count : List.of(0, 4, 8, 18)) {
+                var intent = new FateIntentPayload(50, ordinary(count), 9, "", (byte) -1);
+                FateIntentPayload.STREAM_CODEC.encode(buffer, intent);
+                assertEquals(intent, FateIntentPayload.STREAM_CODEC.decode(buffer));
+            }
+            var weaponChoice = new FateIntentPayload(50, List.of(FateReworkRules.GIFT_ID), 9, "", (byte) 1);
             FateIntentPayload.STREAM_CODEC.encode(buffer, weaponChoice);
-            assertEquals(6, buffer.readableBytes());
             assertEquals(weaponChoice, FateIntentPayload.STREAM_CODEC.decode(buffer));
             assertThrows(IllegalArgumentException.class,
-                    () -> new FateIntentPayload((byte) 2, 50, (byte) 7, 9, "", (byte) 127));
+                    () -> new FateIntentPayload(50, List.of(), 9, "", (byte) 127));
+            assertThrows(IllegalArgumentException.class,
+                    () -> new FateIntentPayload(50, ordinary(19), 9, "", (byte) -1));
+            assertThrows(IllegalArgumentException.class,
+                    () -> new FateIntentPayload(50, List.of("a".repeat(129)), 9, "", (byte) -1));
             var open = new AwakeningOpenPayload(new BlockPos(-32, 80, 64), 9);
             AwakeningOpenPayload.STREAM_CODEC.encode(buffer, open);
             assertEquals(open, AwakeningOpenPayload.STREAM_CODEC.decode(buffer));
             var close = new AwakeningClosePayload(9);
             AwakeningClosePayload.STREAM_CODEC.encode(buffer, close);
             assertEquals(close, AwakeningClosePayload.STREAM_CODEC.decode(buffer));
-            var snapshot = new CultivationSnapshotPayload(CultivationProfile.defaultProfile(), roll(), 12);
+            var snapshot = new CultivationSnapshotPayload(CultivationProfile.defaultProfile(), FateState.empty().confirm(ordinary(12)), 12);
             CultivationSnapshotPayload.STREAM_CODEC.encode(buffer, snapshot);
             assertEquals(snapshot, CultivationSnapshotPayload.STREAM_CODEC.decode(buffer)); assertEquals(0, buffer.readableBytes());
         } finally { buffer.release(); }
