@@ -45,7 +45,7 @@ public final class ModPayloads {
     // 伤害飘字单独发给出手者，公共命中表现包仍不携带伤害数值。
     // 协议133要求双方采用同一版场地构件目录和照魄孔雀的单部位实体布局。
     // 协议134将住宅报价改为洞天石坪布局，请求只含离岛或建造意图。
-    public static final String PROTOCOL_VERSION = "135";
+    public static final String PROTOCOL_VERSION = "136";
 
     private ModPayloads() {
     }

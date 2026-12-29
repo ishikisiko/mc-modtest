@@ -9,6 +9,7 @@ import java.util.List;
 public final class NpcDialogueOptions {
     public record Capabilities(boolean ledger, boolean sect, boolean office, boolean commerce,
                                boolean story, boolean guide) { }
+    public static final String FIGHT = "fight", FIGHT_CONFIRM = "fight_confirm";
     private NpcDialogueOptions() { }
     public static List<Option> services(Capabilities c) {
         if (!c.ledger()) return List.of();
@@ -23,6 +24,15 @@ public final class NpcDialogueOptions {
     public static List<Option> home() {
         return List.of(new Option("chat", "闲聊"), new Option("status", "询问近况"),
                 new Option("services_0", "事务"), new Option("close", "告辞"));
+    }
+    /** 首页多一项「动手」，再确认一次才开打。 */
+    public static List<Option> homeWithFight() {
+        var out = new ArrayList<>(home());
+        out.add(out.size() - 1, new Option(FIGHT, "动手"));
+        return List.copyOf(out);
+    }
+    public static List<Option> fightPage() {
+        return List.of(new Option(FIGHT_CONFIRM, "动手"), new Option("home", "罢了"));
     }
     public static List<Option> servicesPage(Capabilities c, int index) {
         var all = services(c);

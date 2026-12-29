@@ -11,6 +11,7 @@ import com.example.yuanxian.sim.runtime.player.SectTournamentRuntime;
 import com.example.yuanxian.client.portrait.PortraitTextures;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.npc.NpcDialogueIntent;
+import com.example.yuanxian.npc.NpcDialogueOptions;
 import com.example.yuanxian.npc.NpcDialoguePayload;
 import com.example.yuanxian.story.net.StoryDialoguePayload;
 import com.example.yuanxian.story.net.StoryIntentPayload;
@@ -194,7 +195,7 @@ public final class NpcDialogueScreen extends Screen {
         PacketDistributor.sendToServer(new NpcDialogueIntent(new StoryIntentPayload(page.entityId(), page.nonce(), option)));
         awaitingReply = true;
         for (int i = 0; i < buttons.size(); i++) buttons.get(i).active = page.options().get(i).id().equals("close");
-        if (option.equals("trade") || option.equals("story") || option.equals("sect_office")
+        if (option.equals("trade") || option.equals("story") || option.equals("sect_office") || option.equals(NpcDialogueOptions.FIGHT_CONFIRM)
                 || option.equals(SectTournamentRuntime.NEXT_BOUT)) dismiss();
     }
 

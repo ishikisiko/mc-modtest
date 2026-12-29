@@ -106,6 +106,10 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
     long combatEpoch = -1;
     long nextCombatDecision, lastThreatTick, nextRecoveryTick, combatLastDamageTick;
     String combatLastAttacker = "";
+    /** 在交谈里挑明动手的玩家。只在服务器内存里，卸载或停手后恢复互不伤害。 */
+    java.util.UUID quarrelPlayer;
+    long quarrelUntil;
+    public boolean quarrelsWith(Player player) { return player.getUUID().equals(quarrelPlayer); }
     /** 原版近战怪物没有招式时间轴，用它上次出手的时刻推算下一击。 */
     private int meleeAttacker = -1;
     private long meleeTick;

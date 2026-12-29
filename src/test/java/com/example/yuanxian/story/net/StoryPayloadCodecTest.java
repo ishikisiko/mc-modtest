@@ -56,7 +56,7 @@ class StoryPayloadCodecTest {
         assertThrows(IllegalArgumentException.class, () -> new StoryDialoguePayload.Option("ok", " "));
         var close = new StoryDialoguePayload.Option("close", "告辞");
         assertThrows(IllegalArgumentException.class, () -> page(List.of(), List.of(close, close)));
-        assertThrows(IllegalArgumentException.class, () -> page(List.of(), Collections.nCopies(5, close)));
+        assertThrows(IllegalArgumentException.class, () -> page(List.of(), Collections.nCopies(StoryDialoguePayload.MAX_OPTIONS + 1, close)));
         assertThrows(IllegalArgumentException.class, () -> page(Collections.nCopies(7, "x"), List.of()));
         assertThrows(IllegalArgumentException.class, () -> page(List.of("x".repeat(257)), List.of()));
         assertThrows(IllegalArgumentException.class, () -> snapshot(Collections.nCopies(33, "x")));
@@ -109,7 +109,7 @@ class StoryPayloadCodecTest {
                 assertThrows(DecoderException.class, () -> StoryDialoguePayload.STREAM_CODEC.decode(b)); }
             finally { b.release(); }
         }
-        for (int count : new int[]{-1, 5, Integer.MAX_VALUE}) {
+        for (int count : new int[]{-1, StoryDialoguePayload.MAX_OPTIONS + 1, Integer.MAX_VALUE}) {
             var b = buffer();
             try { dialogueHead(b); b.writeVarInt(0); b.writeVarInt(count);
                 assertThrows(DecoderException.class, () -> StoryDialoguePayload.STREAM_CODEC.decode(b)); }

@@ -1664,6 +1664,7 @@
   "combat.yuanxian.art.jingang_zhen.description": "Time the opening ward against a frontal hit to reduce damage and empower a radial palm reversal.",
   "world_sim.event.near_death.1": "%1$s died in the world. Responsible: %2$s. Cause: %3$s.",
   "entity.yuanxian.cultivator.in_combat": "They are in combat.",
+  "entity.yuanxian.cultivator.quarrel_over": "The fight with %s is over. Neither of you can hurt the other now.",
   "commands.yuanxian.world.cause.player": "Killed by a player",
   "commands.yuanxian.world.cause.mob": "Killed by a creature",
   "commands.yuanxian.world.cause.fall": "Fell to their death",

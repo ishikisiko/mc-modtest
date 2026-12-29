@@ -1629,6 +1629,7 @@
   "combat.yuanxian.art.jingang_zhen.description": "起手凝罡抵御正面攻击，格挡成功强化震掌；震开贴身敌群。",
   "world_sim.event.near_death.1": "%1$s 在现场身亡，施害者：%2$s，死因：%3$s。",
   "entity.yuanxian.cultivator.in_combat": "对方正在交战。",
+  "entity.yuanxian.cultivator.quarrel_over": "已与%s停手，恢复互不伤害。",
   "commands.yuanxian.world.cause.player": "被玩家所杀",
   "commands.yuanxian.world.cause.mob": "被生物所杀",
   "commands.yuanxian.world.cause.fall": "坠落身亡",

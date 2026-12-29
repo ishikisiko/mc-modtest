@@ -28,6 +28,10 @@ public final class NpcCombatRuntime {
     private static final Map<UUID, NpcEntity> BODIES = new HashMap<>();
     /** 小于交战范围，赶到时目标不会立刻被判丢失。 */
     private static final double RALLY_RANGE = 20;
+    /** 双方脱战后仍可追击的时间。修士重伤退开时，不会立刻变得打不到。 */
+    private static final int QUARREL_GRACE = 200;
+    /** 挑明动手到修士第一次出手的间隔。 */
+    private static final int QUARREL_WARNING = 20;
     private NpcCombatRuntime() {}
     public static NpcEntity find(UUID id) { return BODIES.get(id); }
     public static java.util.List<NpcEntity> loadedBodies() { return java.util.List.copyOf(BODIES.values()); }
@@ -134,6 +138,8 @@ public final class NpcCombatRuntime {
             }
             npc.setTarget(attacker);
             npc.lastThreatTick = npc.level().getGameTime();
+            if (attacker instanceof ServerPlayer player && npc.quarrelsWith(player))
+                npc.quarrelUntil = npc.lastThreatTick + QUARREL_GRACE;
             engage(npc, true);
             rally(npc, attacker);
         }
@@ -183,6 +189,36 @@ public final class NpcCombatRuntime {
         if (canAct(npc) && com.example.yuanxian.tide.BeastTideRuntime.isGuard(npc)
                 && com.example.yuanxian.tide.BeastTideRuntime.isAttacker(target) && CombatActors.mayHarm(npc, target))
             selectOpponent(npc, target);
+    }
+
+    /** 能否由玩家主动挑起交手。同门、守城同伴、比试席位和剧情保护的人物都不行。 */
+    public static boolean canQuarrel(NpcEntity npc, ServerPlayer player) {
+        return canAct(npc) && npc.isAttackable() && !npc.quarrelsWith(player) && !CombatActors.allied(player, npc)
+                && com.example.yuanxian.item.TestUnitRuntime.relation(player, npc) == null
+                && com.example.yuanxian.sim.runtime.player.SectTournamentRuntime.combatPermission(player, npc) == null
+                && !(npc.isLedgerAvatar() && WorldSimRuntime.sim()
+                        .map(sim -> sim.storyDamageProtected(npc.ledgerPersonId())).orElse(true));
+    }
+
+    public static boolean quarrel(NpcEntity npc, ServerPlayer player) {
+        if (!canQuarrel(npc, player)) return false;
+        npc.quarrelPlayer = player.getUUID();
+        npc.quarrelUntil = npc.level().getGameTime() + QUARREL_GRACE;
+        selectOpponent(npc, player);
+        npc.nextCombatDecision = npc.level().getGameTime() + QUARREL_WARNING;
+        return true;
+    }
+
+    private static void tickQuarrel(MinecraftServer server, NpcEntity npc) {
+        if (npc.quarrelPlayer == null) return;
+        ServerPlayer player = server.getPlayerList().getPlayer(npc.quarrelPlayer);
+        long now = npc.level().getGameTime();
+        boolean present = player != null && player.isAlive() && player.level() == npc.level();
+        if (present && (npc.getTarget() == player || NpcPhoenixRuntime.active(npc))) npc.quarrelUntil = now + QUARREL_GRACE;
+        if (present && now < npc.quarrelUntil) return;
+        npc.quarrelPlayer = null;
+        if (player != null && npc.isAlive()) player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                "entity.yuanxian.cultivator.quarrel_over", npc.getDisplayName()), true);
     }
 
     private static void selectOpponent(NpcEntity npc, LivingEntity target) {
@@ -281,6 +317,7 @@ public final class NpcCombatRuntime {
     public static void tick(MinecraftServer server) {
         for (NpcEntity npc : BODIES.values().toArray(NpcEntity[]::new)) {
             if (npc.isRemoved()) { leaving(npc); continue; }
+            tickQuarrel(server, npc);
             if (managed(npc) && canTick(npc)) {
                 NpcPhoenixRuntime.tick(npc);
                 NpcNascentRuntime.tickIndependent(npc);

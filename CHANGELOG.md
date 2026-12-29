@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.251.0
+
+- 玩家与普通修士默认互不伤害，包括城里居民、各宗弟子和野外散修。兵器、剑气和范围招式会穿过他们，自动瞄准也不再选中。修士的招式也不会误伤别的修士。
+- 交谈首页新增「动手」，确认后只与这一位开打，旁人不受波及。脱战 10 秒后恢复互不伤害，画面下方会提示。打死人的后果不变。
+- 同门、守城同伴、大比席位上的修士和剧情人物没有「动手」选项。邪修、劫匪、妖兽、亡灵和首领不受影响。
+- 网络协议改为 136。
+
 ## 0.250.1
 
 - 六门闪身的冷却改为原来的 2.5 倍：流云步、游龙身、惊鸿步、照影身、太虚身从 1.5 秒改为 3.75 秒，踏雪无痕从 1.2 秒改为 3 秒。空中闪身、《御空诀》的追击和掠过共用这个冷却，修士用闪身时也一样。

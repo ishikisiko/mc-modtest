@@ -156,6 +156,21 @@ public final class NpcDialogue {
             return;
         }
         if (option.equals("home")) { send(p, npc, List.of("道友还有何事？"), NpcDialogueOptions.home()); return; }
+        if (option.equals(NpcDialogueOptions.FIGHT)) {
+            var warning = new ArrayList<>(List.of("道友这是要与我动手？刀剑无眼，你我各凭本事。"));
+            WorldSimRuntime.sim().filter(s -> npc.isLedgerAvatar()).flatMap(s -> s.person(npc.ledgerPersonId()))
+                    .filter(person -> person.sectId() >= 0).ifPresent(person -> warning.add("话说在前头，我若死在你手上，"
+                            + person.sectName() + "不会再卖你东西，也不会收你入门。"));
+            send(p, npc, warning, NpcDialogueOptions.fightPage());
+            return;
+        }
+        if (option.equals(NpcDialogueOptions.FIGHT_CONFIRM)) {
+            if (NpcCombatRuntime.quarrel(npc, p)) {
+                SESSIONS.forget(p.getUUID());
+                npc.endConversation(p);
+            } else send(p, npc, List.of("眼下不是动手的时候。"), NpcDialogueOptions.home());
+            return;
+        }
         var caps = capabilities(p, npc);
         if (option.startsWith("capital_") || option.equals("story") && com.example.yuanxian.story.capital.CapitalOpeningRuntime.canDiscuss(p, npc)) {
             var page = com.example.yuanxian.story.capital.CapitalOpeningRuntime.interact(p, npc, option);
@@ -255,6 +270,7 @@ public final class NpcDialogue {
         } else if (options.equals(NpcDialogueOptions.home())) {
             var estate = com.example.yuanxian.estate.EstateRuntime.interact(p,npc,"estate_home");
             if (estate.isPresent()) { lines=estate.get().lines(); options=estate.get().options(); }
+            else if (NpcCombatRuntime.canQuarrel(npc, p)) options = NpcDialogueOptions.homeWithFight();
         }
         var rules = NpcInteractionRules.get();
         npc.pauseConversation(rules.pauseTicks(), p, rules.sessionTicks());

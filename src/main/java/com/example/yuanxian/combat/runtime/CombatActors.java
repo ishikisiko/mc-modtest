@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 /** Body/source adapter and shared damage permission. AI choices never override this policy. */
@@ -26,8 +27,21 @@ public final class CombatActors {
         if (tournament != null) return tournament;
         if (allied(actor, target)) return false;
         if (actor instanceof Player player && target instanceof Player other && !player.canHarmPlayer(other)) return false;
-        if (Boolean.FALSE.equals(com.example.yuanxian.item.TestUnitRuntime.relation(actor, target))) return false;
-        return true;
+        Boolean arranged = com.example.yuanxian.item.TestUnitRuntime.relation(actor, target);
+        return arranged != null ? arranged : !truce(actor, target);
+    }
+
+    /** 玩家与普通修士、普通修士彼此默认互不伤害。玩家在交谈里选了「动手」的那一位除外。 */
+    private static boolean truce(LivingEntity actor, Entity target) {
+        NpcEntity first = civil(actor), second = civil(target);
+        if (first != null && second != null) return true;
+        if (first != null) return target instanceof Player player && !first.quarrelsWith(player);
+        return second != null && actor instanceof Player player && !second.quarrelsWith(player);
+    }
+
+    /** 邪修和劫匪属于 Enemy，不在休战之列。 */
+    private static NpcEntity civil(Entity entity) {
+        return entity instanceof NpcEntity npc && !(npc instanceof Enemy) ? npc : null;
     }
 
     public static boolean allied(LivingEntity actor, Entity target) {

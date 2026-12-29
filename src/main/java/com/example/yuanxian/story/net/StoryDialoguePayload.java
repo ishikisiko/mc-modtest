@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 public record StoryDialoguePayload(int entityId, long nonce, String role, String name, PortraitSpec portrait,
         String title, List<String> lines, List<Option> options) implements CustomPacketPayload {
     public static final int MAX_LINES = 6;
-    public static final int MAX_OPTIONS = 4;
+    public static final int MAX_OPTIONS = 5;
     public static final int MAX_LINE = 256;
     public static final int MAX_TITLE = 64;
     public static final int MAX_OPTION_TEXT = 96;
