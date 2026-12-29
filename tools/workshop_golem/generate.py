@@ -40,39 +40,18 @@ def socket(draw):
         draw.point((x,y), fill="#ddb877")
 
 
-def wand(draw):
-    draw.line((3, 13, 10, 5), fill="#604336", width=3)
-    draw.line((4, 12, 10, 5), fill="#b78b5f", width=1)
-    draw.polygon([(8, 5), (8, 2), (12, 1), (14, 3), (14, 6), (12, 8)], fill="#71503d")
-    draw.polygon([(9, 4), (11, 2), (13, 3), (13, 5), (11, 7)], fill="#c3a77c")
-    draw.polygon([(10, 4), (11, 3), (12, 4), (11, 6)], fill="#79bfa5")
-    draw.point((11, 4), fill="#d9ebcc")
-
-
-def dormant(draw):
-    draw.rectangle((4, 8, 11, 13), fill="#7d533a")
-    draw.rectangle((2, 8, 3, 12), fill="#8d4939")
-    draw.rectangle((12, 8, 13, 12), fill="#8d4939")
-    draw.rectangle((4, 2, 11, 7), fill="#ac8359")
-    draw.rectangle((3, 1, 12, 2), fill="#9f5140")
-    draw.rectangle((5, 4, 6, 5), fill="#74bb9e")
-    draw.rectangle((9, 4, 10, 5), fill="#74bb9e")
-    draw.rectangle((7, 9, 8, 11), fill="#71ae8f")
-    draw.rectangle((4, 13, 6, 15), fill="#514037")
-    draw.rectangle((9, 13, 11, 15), fill="#514037")
-
-
 parts = json.loads(Path(__file__).with_name("model.json").read_text())
 assert {p["bone"] for p in parts} == {"head", "body", "left_arm", "right_arm", "left_leg", "right_leg"}
 assert all(len(p["box"]) == 6 and min(p["box"][3:]) > 0 and len(p["color"]) == 6 for p in parts)
 write("workshop_golem/body.json", parts)
 texture(Path("entity/workshop_golem.png"), (64, 64), grain)
 texture(Path("block/golem_socket.png"), (16, 16), socket)
-texture(Path("item/golem_wand.png"), (16, 16), wand)
-texture(Path("item/dormant_golem.png"), (16, 16), dormant)
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 from tools.held_gear.relics import accessory
+from tools.item_icons import png
+for icon in ("golem_wand", "dormant_golem"):
+    (assets / f"textures/item/{icon}.png").write_bytes(png(icon))
 files, tool = accessory("golem_wand", "yuanxian:item/golem_wand")
 for name, data in files.items():
     path = root/"src/main/resources"/name

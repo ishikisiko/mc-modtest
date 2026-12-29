@@ -4,7 +4,9 @@ import copy
 import io
 import json
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image
+
+from tools.item_icons import png
 
 ROOT=Path(__file__).resolve().parents[2]
 CFG=Path(__file__).with_suffix('.json')
@@ -37,11 +39,6 @@ def station(kind,lit=False):
         b('木台面',[0,11,0],[16,14,16],'wood');b('抽屉',[3,5,4],[13,9,13],'wood');b('抽屉拉手',[6,6,3.5],[10,7,4],'bronze')
         b('前沿',[0,11,0],[16,11.5,.5],'bronze');b('装配垫',[2,14,3],[11,14.2,13],'jade');b('小台钳',[12,14,6],[15,16,10],'stone')
     return {'ambientocclusion':True,'textures':{k:'yuanxian:block/foundry_'+k for k in ['brick','stone','wood','bronze','jade','ember','dark']},'elements':p}
-def flame(color):
-    im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im);r,g,b=rgb(color)
-    d.polygon([(15,2),(20,12),(25,8),(27,20),(23,27),(16,30),(8,27),(4,19),(9,8),(10,18),(14,13)],fill=(r,g,b,255))
-    d.polygon([(16,10),(18,19),(22,16),(22,24),(17,27),(12,24),(12,20)],fill=(min(255,r+45),min(255,g+50),min(255,b+45),255))
-    s=io.BytesIO();im.save(s,format='PNG');return s.getvalue()
 def outputs(root=ROOT):
     cfg=json.loads(CFG.read_text());base=Path(root)/'src/main/resources';out={}
     def add(path,value):out[base/path]=encoded(value)
@@ -73,7 +70,7 @@ def outputs(root=ROOT):
         out[base/f'assets/yuanxian/textures/item/{h["id"]}_handle.png']=texture(h['color'],'wood')
         add(f'data/yuanxian/recipe/{h["id"]}_handle.json',{'type':'minecraft:crafting_shapeless','category':'equipment','ingredients':[{'item':h['ingredient']},{'item':h['ingredient']}],'result':{'id':'yuanxian:'+h['id']+'_handle','count':1}})
     for f in cfg['fires']:
-        id=f['id']+'_fire_seed';out[base/f'assets/yuanxian/textures/item/{id}.png']=flame(f['color'])
+        id=f['id']+'_fire_seed';out[base/f'assets/yuanxian/textures/item/{id}.png']=png(id)
         add(f'assets/yuanxian/models/item/{id}.json',{'parent':'minecraft:item/generated','textures':{'layer0':'yuanxian:item/'+id}})
     from tools.held_gear.relics import accessory
     files, bottle = accessory("fire_capture_bottle", "minecraft:item/glass_bottle")

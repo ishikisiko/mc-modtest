@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 from tools.field_encounters.items import formatted
-from tools.gen_qingfeng_sword_model import encode_png
 from tools.language_assets import language_text, load_language
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,17 +17,6 @@ ORES = '''ore_coal_upper ore_coal_lower ore_iron_upper ore_iron_middle ore_iron_
           ore_gold ore_gold_lower ore_redstone ore_redstone_lower ore_diamond ore_diamond_medium
           ore_diamond_large ore_diamond_buried ore_lapis ore_lapis_buried ore_copper underwater_magma
           disk_sand disk_clay disk_gravel'''.split()
-ICONS = {
-    'claw': ('......221','.....2321','....2331.','...2331..','..2321...','.2321....','1221.....','111......'),
-    'fur': ('.....23..','..321231.','..232322.','.2332331.','123322321','12223212.','.122211..','..121....'),
-    'pouch': ('...121...','...232...','..12121..','.1233321.','123323321','122332221','.1222221.','..11111..'),
-    'membrane': ('..111....','..23311..','.1232231.','.23223231','123223211','12123311.','..12111..','...11....'),
-    'scale': ('...121...','..12321..','.1233321.','123332231','.1232321.','..12221..','...121...','....1....'),
-    'shell': ('..1111...','.123321..','12323231.','123123231','123222231','.12332221','..112221.','....111..'),
-    'gem': ('...121...','..13221..','.1332321.','133323321','123223221','.1233221.','..12321..','...111...'),
-    'bone': ('......231','.....1231','....1231.','...1231..','..1231...','11231....','1231.....','111......'),
-    'feather': ('......123','....12331','...123321','..123321.','.123321..','123321...','..21.....','.1.......'),
-}
 
 
 def catalogue():
@@ -104,20 +92,8 @@ def beast(fauna):
                        'knockback': {'strength': .25, 'lift': .035}}]}
 
 
-def icon(color, shape, rare):
-    base = tuple(bytes.fromhex(color))
-    if rare:
-        base = tuple((c * 4 + hint) // 5 for c, hint in zip(base, (206, 188, 146)))
-    colors = {'0': (0, 0, 0, 0), '.': (0, 0, 0, 0), '1': (*(c * 3 // 5 for c in base), 255),
-              '2': (*base, 255), '3': (*(int(c + (255 - c) * .45) for c in base), 255)}
-    pixels = [[colors['.']] * 16 for _ in range(16)]
-    for y, row in enumerate(ICONS[shape], 4):
-        for x, char in enumerate(row, 3):
-            pixels[y][x] = colors[char]
-    return encode_png(pixels)
-
-
 def outputs():
+    from tools.item_icons import png
     all_groups = catalogue()['biomes']
     registry = []
     block_ids = set()
@@ -144,13 +120,13 @@ def outputs():
         yield f'data/yuanxian/beast/{mob}.json', formatted(beast(fauna))
         yield f'data/yuanxian/loot_table/entities/{mob}.json', formatted(loot(fauna))
         yield f'assets/yuanxian/models/item/{mob}_spawn_egg.json', formatted({'parent': 'minecraft:item/template_spawn_egg'})
-        for i, item in enumerate(fauna['loot']):
+        for item in fauna['loot']:
             key = item['id']
             if key in item_ids:
                 raise ValueError(f'重复的群系掉落 {key}')
             item_ids.add(key)
             translations[f'item.yuanxian.{key}'] = item['name']
-            yield f'assets/yuanxian/textures/item/{key}.png', icon(fauna['material_color'], item['icon'], i == 1)
+            yield f'assets/yuanxian/textures/item/{key}.png', png(key)
             yield f'assets/yuanxian/models/item/{key}.json', formatted({
                 'parent': 'minecraft:item/generated', 'textures': {'layer0': f'yuanxian:item/{key}'}})
     if len(set(biome_ids)) != 14 or len(set(beast_ids)) != 14 or len(block_ids) < 12:

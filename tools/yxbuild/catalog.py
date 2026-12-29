@@ -133,7 +133,7 @@ job('yxEncounterAssets', 'encounters', 'tools/generate_all_structures.py --encou
      'blueprints/beasts/provincial_enemies/catalogue.json', 'art/items/zhenyue_ruler/material_tones.png',
      *['art/entities/' + mob['id'] + '/material_tones.png' for mob in
        json.loads((ROOT / 'tools/legacy_encounters/catalogue.json').read_text())['mobs']],
-     'tools/gen_alchemy_assets.py', 'blueprints/wilderness/habitats.json',
+     'tools/gen_alchemy_assets.py', 'tools/item_icons/**', 'blueprints/wilderness/habitats.json',
      'genops/contracts/entities/**', 'tools/equipment/**', 'equipment/display.json', FONT,
      DATA + 'ruins/*.json', DATA + 'boss/*.json', DATA + 'yuanxian/technique/**', DATA + 'beast/index.json',
      DATA + 'combat/index.json', DATA + 'combat/style/basic_sword.json', TAGS], tracked=True)
@@ -283,12 +283,12 @@ def check_names(*names):
 
 for task, owner, command, other in [
     ('verifySwordQiDecorationAssets', 'sword_qi', 'tools/gen_sword_qi_decoration.py',
-     [ASSET + 'sword_qi/appearance.json', *check_names('sword_qi_*')]),
+     [ASSET + 'sword_qi/appearance.json', 'tools/item_icons/**', *check_names('sword_qi_*')]),
     ('verifyDemonPactPillarAssets', 'pillar', 'tools/demon_pact_pillar/generate.py',
      ['tools/demon_pact_pillar/**', DATA + 'decoration/demon_pact_pillar.json',
       *check_names('demon_pact_pillar.json', 'demon_pact_pillar/**')]),
     ('verifyProductionAssets', 'production', 'tools/gen_production_assets.py',
-     ['tools/production/**', 'tools/gathering/visual.json', DATA + 'production/rules.json',
+     ['tools/production/**', 'tools/item_icons/**', 'tools/gathering/visual.json', DATA + 'production/rules.json',
       DATA + 'worldgen/*/natural_mine_eye.json', DATA + 'neoforge/biome_modifier/add_natural_mine_eyes.json',
       TAGS, ASSET + 'textures/block/production_*.png', *check_names('*mine_*', '*conden*', '*crystal*')]),
     ('verifyIngotBlockAssets', 'ingot', '-m tools.gen_ingot_blocks',

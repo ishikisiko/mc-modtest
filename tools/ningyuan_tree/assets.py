@@ -9,6 +9,7 @@ from pathlib import Path
 from itertools import groupby
 from tools.gen_alchemy_assets import Canvas, FRUITS, png
 from tools.gen_spirit_crops import BLOCK_ITEM_DISPLAY
+from tools.item_icons import rows as item_rows
 from tools.namespace_migration import tag_values
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -127,26 +128,6 @@ def embryo_icon(tier):
         c.put(x,y,light)
     c.outline((31,40,35))
     return c.rows
-
-def icon(kind):
-    rows=[[(0,0,0,0) for _ in range(32)] for _ in range(32)]
-    def rect(x0,y0,x1,y1,c):
-        for y in range(y0,y1):
-            for x in range(x0,x1):rows[y][x]=color(c,noise(x,y))
-    if kind=='fertilizer':
-        rect(8,12,24,27,(130,114,77));rect(10,9,22,13,(165,144,95));rect(12,6,20,10,(103,84,48))
-        rect(10,16,22,23,(68,119,98));rect(15,15,17,24,(184,169,109));rect(12,18,20,20,(184,169,109))
-    elif kind=='sign':
-        rect(14,20,18,29,(101,84,55));rect(4,4,28,21,(164,143,98));rect(5,5,27,7,(77,123,106))
-    elif kind=='hanging_sign':
-        for x in (6,24):rect(x,2,x+2,10,(120,100,58))
-        rect(3,9,29,27,(164,143,98));rect(4,10,28,12,(77,123,106))
-    else:
-        rect(3,14,29,24,(151,130,89));rect(6,24,26,27,(106,87,56));rect(5,11,27,15,(183,160,113))
-        rect(7,15,25,21,(72,109,95));rect(1,9,4,24,(177,153,107));rect(28,9,31,24,(177,153,107))
-        if kind=='chest_boat':
-            rect(11,7,23,19,(135,109,64));rect(11,8,23,10,(81,68,43));rect(16,11,19,15,(185,161,94))
-    return rows
 
 def box(a,b,texture,uv=None):
     return {'from':list(a),'to':list(b),'faces':{side:{'texture':'#'+texture,'uv':uv or [0,0,16,16]} for side in ('up','down','north','south','east','west')}}
@@ -382,7 +363,7 @@ def outputs(rename_namespace_from=None):
                 top=material('door_top');bottom=material('door_bottom');rows=[]
                 for y in range(32):
                     rows.append([(0,0,0,0)]*8+[ (top if y<16 else bottom)[(y%16)*2][x*2] for x in range(16)]+[(0,0,0,0)]*8)
-            else:rows=icon(name.removeprefix('ningyuan_'))
+            else:rows=item_rows(name)
             out[ASSET/f'textures/item/{name}.png']=png(rows)
             put(ASSET/f'models/item/{name}.json',{'parent':'minecraft:item/generated','textures':{'layer0':texture}})
         else:

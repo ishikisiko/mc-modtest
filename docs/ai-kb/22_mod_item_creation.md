@@ -29,6 +29,8 @@ choose focused checks by impact, with separate owner visual/gameplay verdicts.
 
 锭块由 `IngotBlockContent` 从主物品表和五境装备目录注册。炼器鼎使用同一批注册的锭块对，在「压块」和「拆块」之间按九锭换一块。选定的纹理存于 `equipment/ingot_blocks/`，每行左侧是侧面，右侧是端面，每面 16×16 像素。`equipment/ingot_blocks.json` 记录材料的行号和稿名。`tools.gen_ingot_blocks` 导出方块贴图、模型及掉落，并将图集中的法线、粗糙度和金属度转为 LabPBR 的 `_n` 和 `_s` 贴图。
 
+材料、灵火、机关件、阵石、篆牒等 32 像素物品图标的构图在 `tools/item_icons/designs.py`，每件一个函数。`sculpt.py` 用高度场拼部件，统一打光后归到七级色阶，再描一圈深色边。贴图仍由各自原来的生成脚本输出：换图时改构图，再运行该物品的生成脚本；新物品加一个同名函数，在归属脚本里调用 `png(物品编号)`。`provincial.py` 和 `field_encounters/items.py` 在输出时才导入图标模块，改图标不会让地形任务重编。
+
 普通渲染使用选稿的颜色贴图。启用支持 LabPBR 的光影包后，金属反射和表面起伏由光影包结合场景光照渲染。
 
 Use `tools/validate_mod_items.py` for item relationships and the relevant generator

@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.gen_alchemy_assets import png
+from tools.item_icons import png as item_png
 
 ASSET = Path('src/main/resources/assets/yuanxian')
 DATA = Path('src/main/resources/data/yuanxian')
@@ -94,31 +95,6 @@ def soft_texture(radial=False):
     return png(rows)
 
 
-def icon(a):
-    rows = [[(0, 0, 0, 0) for _ in range(32)] for _ in range(32)]
-    for y in range(32):
-        h = (30 - y) / 5.6
-        for x in range(32):
-            dx = (x - 15.5) / 8
-            if y >= 28 and 8 <= x <= 23: rows[y][x] = (*rgb(a['colors']['stone_top']), 255)
-            for points in (a['blade'], a['grip']):
-                for lower, upper in zip(points, points[1:]):
-                    if lower[0] <= h <= upper[0]:
-                        t = (h - lower[0]) / (upper[0] - lower[0])
-                        w = lower[1] * (1 - t) + upper[1] * t
-                        if abs(dx) <= max(w, .06): rows[y][x] = (*rgb(a['colors']['core' if dx < 0 else 'jade']), 255)
-            if abs(dx) < a['guard_width'] and abs(h - a['guard_y'] - a['guard_sweep'] * (dx / a['guard_width']) ** 2) < .08:
-                rows[y][x] = (*rgb(a['colors']['gold']), 255)
-    for i in range(100):
-        t = i / 99
-        theta = t * math.tau * a['ribbon_turns']
-        x = round(15.5 + math.cos(theta) * 6 * math.sin(math.pi * t))
-        y = round(28 - t * 20)
-        if 0 <= y < 32 and 0 <= x < 32 and rows[y][x][3] == 0:
-            rows[y][x] = (*rgb(a['colors']['gold']), 200)
-    return png(rows)
-
-
 def generated(a):
     out = {}
     variants = {f'facing={f},lit={lit}': {'model': f'yuanxian:block/{IDENTITY}', 'y': angle}
@@ -139,7 +115,7 @@ def generated(a):
     out[ASSET / 'textures/block/sword_qi_pedestal_side.png'] = stone_texture(a, False)
     out[ASSET / 'textures/block/sword_qi_glow.png'] = soft_texture()
     out[ASSET / 'textures/block/sword_qi_mote.png'] = soft_texture(True)
-    out[ASSET / f'textures/item/{IDENTITY}.png'] = icon(a)
+    out[ASSET / f'textures/item/{IDENTITY}.png'] = item_png(IDENTITY)
     path = ASSET / 'lang/zh_cn.json'
     names = json.loads((ROOT / path).read_text())
     names[f'block.yuanxian.{IDENTITY}'] = a['name']

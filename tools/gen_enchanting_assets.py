@@ -11,6 +11,8 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from tools.gen_qingfeng_sword_model import encode_png
+from tools.item_icons import array_stone, loadout_slip, seal_disc
 from tools.language_assets import language_text, load_language
 
 PALETTE = {
@@ -21,6 +23,7 @@ PALETTE = {
 FACING = {"south": 0, "west": 90, "north": 180, "east": 270}
 SIDES = ("up", "down", "north", "south", "east", "west")
 FRONT = {"seal_table", "enchanting_socket", "library_port"}
+ARRAY_GRADES = ("array_stone", "array_stone_refined", "array_stone_supreme")
 
 
 def encoded(value):
@@ -292,15 +295,8 @@ def outputs(root, namespace):
         item = name == "loadout_slip" or name.startswith("array_stone")
         tr[f"{'item' if item else 'block'}.{namespace}.{name}"] = caption
         if item:
-            icon = Image.new("RGBA", (16, 16))
-            draw = ImageDraw.Draw(icon)
-            if name == "loadout_slip":
-                draw.polygon([(2, 4), (5, 2), (13, 2), (14, 4), (11, 13), (9, 14), (2, 14)], fill=PALETTE[color], outline=PALETTE["brass"])
-                draw.line([(5, 5), (10, 5), (9, 9), (5, 9)], fill=PALETTE["glow"])
-            else:
-                draw.polygon([(7, 1), (12, 4), (14, 10), (9, 15), (3, 13), (1, 7)], fill=PALETTE[color], outline=PALETTE["slate"])
-                draw.line([(4, 7), (7, 4), (10, 7), (7, 10), (4, 7)], fill=PALETTE["glow"])
-            out[asset / f"textures/item/{name}.png"] = png(icon)
+            icon = loadout_slip() if name == "loadout_slip" else array_stone(PALETTE[color], ARRAY_GRADES.index(name))
+            out[asset / f"textures/item/{name}.png"] = encode_png(icon.rows())
             out[asset / f"models/item/{name}.json"] = encoded({
                 "parent": "minecraft:item/generated", "textures": {"layer0": loc("item/" + name)}})
         else:
@@ -332,14 +328,8 @@ def outputs(root, namespace):
             continue
         name = "seal_disc_" + key
         tr[f"item.{namespace}.{name}"] = disc["name"]
-        icon = Image.new("RGBA", (16, 16))
-        draw = ImageDraw.Draw(icon)
-        draw.polygon([(5, 2), (11, 2), (13, 4), (13, 12), (11, 14), (4, 14),
-                      (3, 12), (3, 4)], fill="#354039", outline=disc["color"])
-        for near, far in glyph_paths(disc["motif"]):
-            pos = lambda point: (round(3 + point[0] / 10), round(2 + point[1] / 9))
-            draw.line([pos(near), pos(far)], fill=disc["color"], width=1)
-        out[asset / f"textures/item/{name}.png"] = png(icon)
+        icon = seal_disc(disc["color"], glyph_paths(disc["motif"]))
+        out[asset / f"textures/item/{name}.png"] = encode_png(icon.rows())
         out[asset / f"models/item/{name}.json"] = encoded({
             "parent": "minecraft:item/generated", "textures": {"layer0": loc("item/" + name)}})
         out[data / f"recipe/{name}.json"] = encoded({

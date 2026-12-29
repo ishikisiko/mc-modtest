@@ -52,20 +52,6 @@ def texture(palette, kind='stone'):
         pixels.append(row)
     return encode_png(pixels)
 
-def small_icon(kind,palette):
-    from PIL import Image,ImageDraw
-    image=Image.new('RGBA',(32,32));d=ImageDraw.Draw(image)
-    if kind=='silk':
-        d.rectangle((6,4,25,28),fill='#b7d2cb',outline='#436f77',width=2)
-        for y in (10,16,22):d.line((10,y,21,y-2),fill='#488a96',width=2)
-    elif kind=='rubbing':
-        d.rectangle((6,3,25,29),fill='#ded3b7',outline='#786e57',width=2)
-        for y in range(8,26,5):d.line((11,y,20,y),fill='#30413b',width=2)
-    else:
-        d.polygon([(16,3),(26,12),(23,25),(12,29),(5,18),(8,8)],fill='#'+palette[0],outline='#'+palette[2])
-        d.polygon([(16,8),(21,14),(17,22),(11,19)],fill='#'+palette[1])
-    return encode_png([[image.getpixel((x,y)) for x in range(32)] for y in range(32)])
-
 def hud_icon(mode):
     """技能栏的原生 32 像素图标；分别表现回剑、残影、火种和立尺。"""
     from PIL import Image,ImageDraw
@@ -113,6 +99,7 @@ def structure(kind):
     return template_bytes(data,{(7,1,7):{'id':'yuanxian:legacy_stele','Ready':True}},[])
 
 def outputs():
+    from tools.item_icons import png
     c=catalogue();validate(c);out={}
     def emit(path,obj):out[RES/path]=dump(obj)
     def raw(path,data):out[RES/path]=data
@@ -141,7 +128,7 @@ def outputs():
             emit(f'data/yuanxian/neoforge/biome_modifier/add_{m["id"]}_spawns.json',{'type':'neoforge:add_spawns','biomes':'#yuanxian:has_'+m['id'],'spawners':[{'type':rid,'weight':m['spawn_weight'],'minCount':1,'maxCount':1}]})
         mid=m['material'][0]
         emit(f'assets/yuanxian/models/item/{mid}.json',{'parent':'minecraft:item/generated','textures':{'layer0':'yuanxian:item/'+mid}})
-        raw(f'assets/yuanxian/textures/item/{mid}.png',small_icon('silk' if mid=='watermarked_silk' else 'core',m['palette']))
+        raw(f'assets/yuanxian/textures/item/{mid}.png',png(mid))
     emit('data/yuanxian/beast/index.json',index)
     runtime=[]
     for a in c['arts']:
@@ -190,7 +177,7 @@ def outputs():
     emit('data/minecraft/tags/item/swords.json',tag)
     for id in ['sword_rubbing','mountain_rubbing']:
         emit(f'assets/yuanxian/models/item/{id}.json',{'parent':'minecraft:item/generated','textures':{'layer0':'yuanxian:item/'+id}})
-        raw(f'assets/yuanxian/textures/item/{id}.png',small_icon('rubbing',c['mobs'][0]['palette']))
+        raw(f'assets/yuanxian/textures/item/{id}.png',png(id))
     ingredients={'zhaoshui_mirror':['minecraft:copper_ingot','minecraft:glass','yuanxian:watermarked_silk','yuanxian:low_grade_spirit_stone'],
         'chiyu_gourd':['minecraft:clay_ball','minecraft:glass_bottle','yuanxian:ember_cinnabar','yuanxian:low_grade_spirit_stone'],
         'zhenyue_ruler':['minecraft:stone','minecraft:iron_ingot','yuanxian:stele_stone_heart','yuanxian:low_grade_spirit_stone']}

@@ -1330,7 +1330,7 @@
 			disable_toast: false
 			icon: {
 				count: 1
-				id: "yuanxian:lotus_guard_spawn_egg"
+				id: "yuanxian:lotus_guard_plate"
 			}
 			id: "5958010100000057"
 			optional: true

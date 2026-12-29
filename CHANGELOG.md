@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.254.2
+
+- 伏莲兽有掉落了：玩家击败掉 1–2 片石莲甲片，另掉炼气的妖兽皮和妖兽骨各 3 份，数量都受抢夺加成。已有世界同样生效，按月重新出现后每次都掉。
+- 重画 81 个简陋的物品图标，统一成 32 像素、带描边和明暗的画法：回潮鳞、榫岩髓这类首领材料，州域动物和野外妖兽的材料，五种灵火，凝晶芯、机关傀儡和傀儡魔杖，阵石、玉简和十二种篆牒，培元肥、剑意灵台、凝元木船和告示牌。
+- 任务书和指南补上伏莲兽的掉落。任务书需随整合包单独更新。
+
 ## 0.254.1
 
 - 伏莲兽、回潮螭、背碑石猿和雷角山君改为按月刷新，可以重复挑战。被击败后，到下个修仙月的月初重新出现，每月每处一只，全服共用。一个月默认两个游戏日。已有世界同样生效，以前打掉的会直接回来。

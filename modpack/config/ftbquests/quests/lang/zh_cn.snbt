@@ -225,8 +225,8 @@
 	quest.5958010100000057.title: "伏莲兽"
 	quest.5958010100000057.quest_subtitle: "选做 · 炼气九层"
 	quest.5958010100000057.quest_desc: [
-		"东荒野外有一座石莲山，走上山中间的战台它就醒。打倒以后，下个月初它会再出现。"
-		"[\"\",\"先拍掉它侧面的岩甲，露出来的侧腹挨打更疼。\",{\"text\":\"石莲山在哪\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000012\"}}]"
+		"东荒野外有一座石莲山，走上山中间的战台它就醒。先拍掉它侧面的岩甲，露出来的侧腹挨打更疼。"
+		"[\"\",\"打倒它有石莲甲片、兽皮和兽骨，下个月初还能再打。\",{\"text\":\"石莲山在哪\",\"color\":\"green\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000012\"}}]"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
@@ -2407,7 +2407,7 @@
 		"&e地点&r：新建修仙大陆的东荒野外·石莲山中央战台。"
 		"[\"所在地形见：\",{\"text\":\"石莲山\",\"color\":\"yellow\",\"underlined\":true,\"clickEvent\":{\"action\":\"change_page\",\"value\":\"5958060100000012\"}},\"。\"]"
 		"&e触发与机制&r：生存或冒险玩家靠近战台后自动苏醒，击败后下个月初重新出现。平时岩甲护身，侧甲拍落后对应侧腹短时间暴露，承受 1.55 倍伤害。"
-		"&e产出&r：击败获得 75 点经验，当前版本未配置额外物品掉落。"
+		"&e掉落&r：石莲甲片（1–2 份，受抢夺加成）、妖兽皮和妖兽骨各 3 份（受抢夺加成）。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]

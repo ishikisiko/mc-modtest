@@ -6,6 +6,7 @@ import copy
 import json
 from pathlib import Path
 from tools.gen_qingfeng_sword_model import encode_png
+from tools.item_icons import png
 from tools.pill_art.render import pill_icon
 from tools.pill_art.formulas import rows as formula_rows
 
@@ -24,33 +25,6 @@ def scaled_moves(m):
             move['hit']['half_width']=round(move['hit']['half_width']*scale,6)
             move['use_range']=[round(v*scale,6) for v in move['use_range']]
     return [{k:v for k,v in move.items() if not k.startswith('_')} for move in moves]
-
-def icon(kind, palette):
-    colors=[tuple(bytes.fromhex(c))+(255,) for c in palette]
-    rows=[[(0,0,0,0)]*32 for _ in range(32)]
-    def rect(x,y,w,h,c):
-        for j in range(max(0,y),min(32,y+h)):
-            for i in range(max(0,x),min(32,x+w)): rows[j][i]=c
-    dark=tuple(max(0,v//2) for v in colors[0][:3])+(255,)
-    if kind in ('talisman_ash','reaver_grit'):
-        rect(7,12,19,15,dark);rect(8,14,17,12,colors[0]);rect(9,9,15,6,colors[1]);rect(11,6,11,4,colors[0])
-        rect(7,12,19,2,colors[2]);rect(13,19,6,4,colors[2])
-        for x,y in [(9,28),(24,27),(27,24)]:rect(x,y,2,2,colors[1])
-    elif kind=='thorn_bone':
-        for k in range(18):rect(6+k,24-k,5,4,colors[1 if k%5<2 else 0])
-        rect(4,24,6,5,colors[2]);rect(23,5,5,5,colors[2]);rect(12,13,3,7,colors[1]);rect(19,8,3,6,colors[1])
-    elif kind=='redplate_scale':
-        for y in range(5,28):
-            half=max(2,11-abs(y-16)//2)
-            rect(16-half,y,half*2,1,colors[0 if y<18 else 1])
-        rect(11,8,10,2,colors[2]);rect(8,14,16,2,colors[2]);rect(12,20,9,2,colors[2])
-    elif kind=='frost_plume':
-        for k in range(23):
-            x=5+k//2;y=28-k
-            rect(x,y,3,1,colors[2]);rect(x+3,y,7 if k<18 else 4,1,colors[1 if k%5<3 else 0])
-    else:
-        rect(14,3,3,8,colors[0]);rect(10,8,13,4,colors[1]);rect(8,12,17,11,colors[0]);rect(10,23,13,4,colors[1]);rect(12,14,9,10,colors[2]);rect(14,13,4,13,(255,222,132,255))
-    return encode_png(rows)
 
 def outputs(root=ROOT):
     c=catalogue();out={};res=root/'src/main/resources'
@@ -71,7 +45,7 @@ def outputs(root=ROOT):
         for item,label,kind in [(mid,m['material'],mid),('pill_'+pill,m['pill'],'pill'),('formula_'+pill,m['pill']+'方（难度'+str(m['alchemy_difficulty'])+'）','formula')]:
             name('item.yuanxian.'+item,label)
             add('assets/yuanxian/models/item/'+item+'.json',{'parent':'minecraft:item/generated','textures':{'layer0':'yuanxian:item/'+item}})
-            out[res/f'assets/yuanxian/textures/item/{item}.png']=encode_png(pill_icon(pill)) if kind=='pill' else encode_png(formula_rows(pill,root)) if kind=='formula' else icon(kind,m['palette'])
+            out[res/f'assets/yuanxian/textures/item/{item}.png']=encode_png(pill_icon(pill)) if kind=='pill' else encode_png(formula_rows(pill,root)) if kind=='formula' else png(kind)
         name('entity.yuanxian.'+id,m['name']);name('item.yuanxian.'+id+'_spawn_egg',m['name']+'刷怪蛋')
         name('tooltip.yuanxian.alchemy.pill_'+pill,('立即清除中毒，并在 %2$s 秒内持续清毒。' if c['medicines'][pill].get('quality_duration',False) else m['pillEffect']+' 强度：%s；持续 %s 秒。'))
         name('tooltip.yuanxian.wilderness.'+mid,m['material']+'：可炼制'+m['pill']+'，或炼灵为「'+m['trait']+'」。')

@@ -518,7 +518,8 @@
       "id": "beast_boss_body",
       "when": {
         "entities": [
-          "yuanxian:thunder_tiger"
+          "yuanxian:thunder_tiger",
+          "yuanxian:lotus_guard"
         ],
         "scenes": [
           "normal",

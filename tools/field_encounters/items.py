@@ -1,4 +1,4 @@
-"""Closed pixel silhouettes and icons for the field encounter materials and temporary terrain."""
+"""Icons and models for the field encounter materials and temporary terrain."""
 import argparse
 import json
 from pathlib import Path
@@ -7,46 +7,15 @@ from tools.gen_qingfeng_sword_model import encode_png
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'src/main/resources/assets/yuanxian'
-ART = {
-    'tide_crab_calcium': (('...22......','..233......','.2321..22..','.231..233..',
-                          '231..231...','2321232....','233332.....','.2332......','..11.......'),
-                         ('594d43','ab8065','e5c49a')),
-    'tide_salt_sac': (('....121....','....232....','...12221...','..1222321..',
-                      '..2333321..','..2332321..','...23321...','....111....'),
-                     ('474651','7f7e94','d5cfdb')),
-    'hook_jaw_shell': (('....111....','...12221...','..2333321..','..2322321..',
-                        '.23323321..','.2322221...','..23221....','...111.....'),
-                       ('48352d','856044','bd905e')),
-    'packed_sand_stinger': (('......21...','.....2321..','....23321..','...23321...',
-                             '..23321....','..2321.....','...2321....','....121....','.....1.....'),
-                            ('634538','aa7448','e3b581')),
-    'tide_dragon_scale': (('.....11....','....1231...','...123331..','..123321...',
-                           '.123321....','.23321.....','..221......','...1.......'),
-                          ('235257','43817c','9cc5a8')),
-    'tidal_gorge_seal': (('...11111...','..1222221..','..1233321..','..1232321..',
-                          '..1233321..','..1222221..','...21312...','..1111111..'),
-                         ('354953','5d8291','c3be99')),
-    'stele_ape_marrow': (('.....2.....','....232....','...23321...','..233321...',
-                          '..232321...','...2321....','....21.....','.....1.....'),
-                         ('5f493b','a77b55','dfb989')),
-    'old_pass_seal': (('...........','...113111..','..1233321..','..1222321..',
-                       '..1233321..','..1222221..','...23121...','..1111111..'),
-                      ('594334','8b6a4f','b89667')),
-}
+MATERIALS = ('lotus_guard_plate', 'tide_crab_calcium', 'tide_salt_sac', 'hook_jaw_shell', 'packed_sand_stinger',
+             'tide_dragon_scale', 'tidal_gorge_seal', 'stele_ape_marrow', 'old_pass_seal')
 EGGS = ('tide_mud_crab', 'hook_jaw_scorpion', 'tide_dragon', 'stele_ape')
 
 
 def files():
-    for item, (rows, palette) in ART.items():
-        colors = {'0': (0,0,0,0), '.': (0,0,0,0)}
-        colors.update({str(i): (*bytes.fromhex(code),255) for i,code in enumerate(palette,1)})
-        pixels = [[colors['.']] * 16 for _ in range(16)]
-        for y, row in enumerate(rows, (16 - len(rows)) // 2):
-            if len(row) != 11:
-                raise ValueError(f'{item} 的图标行宽无效')
-            for x, key in enumerate(row,2):
-                pixels[y][x] = colors[key]
-        yield ASSETS / f'textures/item/{item}.png', encode_png(pixels)
+    from tools.item_icons import png
+    for item in MATERIALS:
+        yield ASSETS / f'textures/item/{item}.png', png(item)
         model={'parent':'minecraft:item/generated','textures':{'layer0':f'yuanxian:item/{item}'}}
         yield ASSETS / f'models/item/{item}.json', (json.dumps(model,indent=2)+'\n').encode()
     for item in EGGS:

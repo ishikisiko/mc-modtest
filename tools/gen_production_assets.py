@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.gen_alchemy_assets import Canvas, png
+from tools.item_icons import png as item_png
 from tools.language_assets import language_text, load_language
 
 NAMESPACE = 'yuanxian:'
@@ -128,18 +129,6 @@ def eye_texture(xuantie, top):
     return png(canvas.rows)
 
 
-def core_texture(jade):
-    canvas = Canvas(16)
-    colors = [(48, 69, 71), (118, 191, 180), (178, 224, 216)] if jade else [(80, 58, 43), (167, 119, 72), (219, 166, 101)]
-    for y in range(16):
-        for x in range(16):
-            radius = max(abs(x-7.5), abs(y-7.5), (abs(x-7.5)+abs(y-7.5))*.72)
-            if radius <= 5.5:
-                index = 0 if radius > 4.5 else 1 if radius > 2.5 else 2
-                canvas.put(x, y, colors[index])
-    return png(canvas.rows)
-
-
 def outputs():
     resources = ROOT/'src/main/resources'
     assets = resources/'assets/yuanxian'
@@ -195,7 +184,7 @@ def outputs():
         put(assets/f'blockstates/{name}.json', {'variants': {'': {'model': f'{Y}block/{name}'}}})
 
     for name in ITEMS:
-        result[assets/f'textures/item/{name}.png'] = core_texture(name.startswith('jade'))
+        result[assets/f'textures/item/{name}.png'] = item_png(name)
         put(assets/f'models/item/{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{Y}item/{name}'}})
 
     def ingredient(value):

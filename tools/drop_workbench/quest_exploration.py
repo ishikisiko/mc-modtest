@@ -384,7 +384,7 @@ def generate():
             'title': entity_name(zh, 'yuanxian:lotus_guard'),
             'canvas_sub': f'{lotus_realm} · 石莲山',
             'subtitle': f'{lotus_realm} · 野外首领 · 东荒唯一战台',
-            'icon': 'yuanxian:lotus_guard_spawn_egg',
+            'icon': 'yuanxian:lotus_guard_plate',
             'shape': 'diamond',
             'tasks': [{'type': 'kill', 'entity': 'yuanxian:lotus_guard', 'value': 1, 'title': '击败伏莲兽'}],
             'desc': [
@@ -392,7 +392,7 @@ def generate():
                 link_line('所在地形见：', page_link('石莲山', qids['site_lotus_mountain']), '。'),
                 '&e触发与机制&r：生存或冒险玩家靠近战台后自动苏醒，击败后下个月初重新出现。平时岩甲护身，侧甲拍落后对应侧腹短时间暴露，承受 '
                 f'{fmt(lotus_boss["armor"]["weak_multiplier"])} 倍伤害。',
-                f'&e产出&r：击败获得 {lotus_boss["encounter"]["experience"]} 点经验，当前版本未配置额外物品掉落。',
+                f'&e掉落&r：{item_name(zh, "yuanxian:lotus_guard_plate")}（1–2 份，受抢夺加成）、妖兽皮和妖兽骨各 3 份（受抢夺加成）。',
                 '',
                 guide_exploration,
             ],

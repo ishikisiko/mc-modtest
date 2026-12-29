@@ -167,6 +167,8 @@ public final class ModItems {
             ITEMS.registerItem("tide_dragon_scale", Item::new);
     public static final DeferredItem<Item> TIDAL_GORGE_SEAL =
             ITEMS.registerItem("tidal_gorge_seal", Item::new);
+    public static final DeferredItem<Item> LOTUS_GUARD_PLATE =
+            ITEMS.registerItem("lotus_guard_plate", Item::new);
     public static final DeferredItem<Item> STELE_APE_MARROW =
             ITEMS.registerItem("stele_ape_marrow", Item::new);
     public static final DeferredItem<Item> OLD_PASS_SEAL =
@@ -618,6 +620,7 @@ public final class ModItems {
                         output.accept(TIDE_SALT_SAC.get());
                         output.accept(HOOK_JAW_SHELL.get());
                         output.accept(PACKED_SAND_STINGER.get());
+                        output.accept(LOTUS_GUARD_PLATE.get());
                         output.accept(TIDE_DRAGON_SCALE.get());
                         output.accept(TIDAL_GORGE_SEAL.get());
                         output.accept(STELE_APE_MARROW.get());
