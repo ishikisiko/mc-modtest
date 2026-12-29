@@ -2,6 +2,7 @@ package com.example.yuanxian.drops;
 
 import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.equipment.EquipmentArmorItem;
+import com.example.yuanxian.equipment.immortal.ImmortalArmorItem;
 import com.example.yuanxian.forging.ForgeMark;
 import com.example.yuanxian.forging.WorkshopTool;
 import com.example.yuanxian.item.*;
@@ -22,7 +23,8 @@ public final class DropItemVariants {
     public static String qualityKind(Item item) {
         if (item instanceof AlchemyPillItem || item instanceof FoundationPillItem
                 || item instanceof NascentPillItem || item instanceof TribulationPillItem) return "pill";
-        if (item instanceof EquipmentArmorItem || item instanceof CombatWeaponItem || item instanceof WorkshopTool)
+        if (item instanceof EquipmentArmorItem || item instanceof ImmortalArmorItem
+                || item instanceof CombatWeaponItem || item instanceof WorkshopTool)
             return "equipment";
         return "";
     }

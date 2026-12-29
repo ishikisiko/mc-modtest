@@ -104,7 +104,11 @@ class WorkbenchTest(unittest.TestCase):
             self.assertEqual(self.original,self.file.read_bytes())
     def test_component_capabilities_use_actual_registered_families(self):
         by={v['id']:v for v in self.catalogue['items']}
-        self.assertEqual([1,2,3,4],by['yuanxian:pill_huiling']['qualities']);self.assertEqual([0,1,2,3,4],by['yuanxian:guiyan_sword']['qualities']);self.assertEqual([0,1,2,3,4],by['yuanxian:zhenyue_ruler']['qualities']);self.assertEqual([],by['minecraft:diamond']['qualities']);self.assertEqual(['common','uncommon','rare','epic'],by['yuanxian:huashen_dari_helmet']['rarities'])
+        self.assertEqual([1,2,3,4],by['yuanxian:pill_huiling']['qualities'])
+        for item in ('guiyan_sword', 'zhenyue_ruler', 'huashen_dari_helmet'):
+            self.assertEqual([0,1,2,3,4], by['yuanxian:'+item]['qualities'])
+            self.assertEqual([], by['yuanxian:'+item]['rarities'])
+        self.assertEqual([],by['minecraft:diamond']['qualities'])
 
     def test_spirit_stone_scaling_and_large_fixed_quantities_save_independently(self):
         data = self.change()

@@ -10,6 +10,12 @@ def attach(root,items,lang):
     # 装备目录是 EquipmentContent 注册防具的实际输入。
     equipment=json.loads((root/'src/main/resources/data/yuanxian/equipment/catalogue.json').read_text())
     for v in equipment['items']:kinds[v['id']]='equipment'
+    # 批量注册的套装兵器、护甲和工具没有逐件的 registerItem 声明。
+    forging = root / 'src/main/resources/data/yuanxian/forging'
+    crafts = {c['recipe']: c['kind'] for c in json.loads((forging / 'workshop.json').read_text())['crafts']}
+    for recipe in json.loads((forging / 'rules.json').read_text())['recipes']:
+        if crafts[recipe['id']] != 'flying_sword':
+            kinds[recipe['output']] = 'equipment'
     source=(root/'src/main/java/com/example/yuanxian/item/ModItems.java').read_text()
     registrations=list(re.finditer(r'ITEMS\.registerItem\(\s*"([a-z0-9_]+)"',source))
     fixed=set()
