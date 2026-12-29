@@ -9,37 +9,22 @@
 
 自 0.209.0 起，原版铁砧修理五境防具时取套装目录中的锭，修理玄铁甲时取器谱主材。锻器台耗材见[炼器规则](54_forging.md)。
 
-## 五境十五套模型（0.100.0）
+## 护甲外观（0.252.0）
 
-十五套衣甲和十五锭可从创造栏与命令取得。十五种锭的当前外观来自
-`equipment/immortal/ingots/` 中的 32×32 作者贴图，由五境装备导出器使用原 ID 导出。
-五境标识是视觉主题，全部护甲暂用铁甲基础数值和铁锭修复；
-不新增获取配方、器谱、炼器工序、数值进阶或套装技能，旧玩法和协议不变。
+玄铁和五境十五套的穿戴模型、64 张物品栏图标和动效全部重做，输入统一在 [`tools/worn_armor`](../../tools/worn_armor/README.md)。
+十六套共用网格第 2 版和 `client/immortal` 渲染，字段与骨骼约定见[运行时接口](../contracts/immortal-equipment-runtime.md)。
+`tools.immortal_equipment` 导出十五套和十五种锭，`tools.equipment` 导出玄铁；两者合并共享的槽位标签，互不覆盖。
+玄铁的 `equipment.json` 用 `look` 指定外观，`boxes` 只决定炼器台上的器坯形状。
 
-美术输入由 `art/immortal-armor-atlas/authors/` 生成 levels，
-`tools/immortal_equipment` 导出真实三角面、UV、像素材质与立体物品模型；
-`equipment/immortal/rig.json` 逐组件指定骨骼，不另写近似造型。
-`equipment/immortal/balance.json` 中五份基础数值相同，没有境界数值提升。
-目录注册身份，客户端 `client/immortal` 使用实际人形骨骼及透明材质，
-资源重载完整校验后原子替换。标准玩家和盔甲架为适配基线，
-其他人形比例仍需相应渲染适配与观察。动效仅为客户端表现。
-当前没有原版纹饰 UV，新护甲保留槽位标签并从 `trimmable_armor` 移除。
-旧 `tools.equipment` 合并新目录，两个生成器重跑不会覆盖彼此槽位身份。
-共享 blocks 图集仍由原 `tools/forging/models.py` 维护，仅合并新材质源，
-不向旧炼器目录或器坯模型添加新装备。
-
-接口和坐标见 [运行时契约](../contracts/immortal-equipment-runtime.md)及
-[导出器说明](../../tools/immortal_equipment/README.md)，
-试穿方式见[模型说明](../features/immortal-equipment.md)。
-最小离线检查是新导出器 `check`、共享图集生成器 `--check` 和装备资源验证。
-原生范围按[采集方案](../testing/immortal-equipment-plan.md)记录，
-不能以离线或编译结果代替玩家接受。
+早期由 `art/immortal-armor-atlas` 和 `equipment/boots` 生成的造型已停用，保留作设计存档。
 
 0.97.0 新增 `yuanxian:xuantie_helmet`、`yuanxian:xuantie_chestplate`、
 `yuanxian:xuantie_leggings`、`yuanxian:xuantie_boots`。四件通过主创造栏或 `/give` 获取；
 沿用原版铁甲属性与穿戴行为。0.98.0 接入器谱、锻器工序、坚韧炼灵、穿戴历练和耐用锻炼，见 [KB54](54_forging.md)；不含套装技能。
 
-## 墨行外观（0.99.3）
+## 墨行外观（0.99.3，已由 0.252.0 替换）
+
+以下两节的几何现在只用于炼器台上的器坯。
 
 用户选定 B“墨行”方向后，玄铁甲四件沿用原身份和数值，改为低额箍、交领衣身、左侧叠肩、
 窄护臂与短分片衣摆。额箍放在原版 0.5 像素帽层之外，不附加头发或替换玩家皮肤。
@@ -63,8 +48,8 @@
 
 ## 输入与资源归属
 
-- 0.111.3的16套防具使用 `equipment/icons/armor.json` 中48张头／胸／下装原创图稿，并继续读取 `equipment/boots/styles.json` 的16张靴图；`tools/equipment/armor_icons.py` 统一材质色阶、轮廓和光向。四槽GUI通过 `neoforge:separate_transforms` 接入16×16图稿，其他物品视角保留真实OBJ。逐套模型取舍见 [图标规范](../../equipment/icons/README.md)：在靴子重制基础上只收薄九色琉光的双袖并贴合袖缘，其余15套保留实际几何，不改骨骼、IK或动效。用户已确认离线外观并授权接入；原生显示、动作和透明排序仍需对应运行证据。
-- `equipment/*/equipment.json`：身份、槽位、基本材质、名称、骨骼挂接与几何。
+- `tools/worn_armor`：十六套护甲的穿戴造型、图标和动效。
+- `equipment/*/equipment.json`：身份、槽位、基本材质、名称、外观编号 `look` 和器坯几何。
 - `equipment/materials.json`：共享材质色表和纹理类型。
 - `equipment/poses.json`：离线试衣间的骨骼基点与代表性姿态。
 - `tools/equipment`：目录读取、校验、UV 分配、图像／JSON 导出、图标渲染和试衣间。
@@ -72,8 +57,7 @@
 - `tools/equipment/mesh.py`：精确保留坐标／UV 的 OBJ 导出，覆盖防具物品与工坊部件；背包、地面和手持使用同一模型。
 - `tools/equipment/geometry.py`：从青锋剑生成器提取的纯几何／显示／PNG 工具；旧函数保留兼容导出。
 
-运行 `python3 -m tools.equipment build` 生成 `assets/yuanxian/equipment`、
-`textures/equipment`、物品图标与模型、槽位标签、中文名和
+运行 `python3 -m tools.equipment build` 生成玄铁的穿戴网格、贴图、物品图标与模型、槽位标签、中文名和
 `data/yuanxian/equipment/catalogue.json`。`check` 子命令检查漂移，不写资源。
 命令、完整字段及限制见 [装备制作源](../../equipment/README.md)。
 
@@ -81,12 +65,10 @@
 
 `EquipmentCatalogue` 从随 jar 打包的目录固定注册身份；`EquipmentContent` 遍历目录注册并加入创造栏。
 `EquipmentArmorItem` 复用原版 `ArmorItem`/铁甲材质，只提供自定义贴图，不增加伤害事件。
-`EquipmentModelData` 验证版本、身份、两种身形、槽位骨骼、有限几何和 UV。
+`ImmortalMeshData` 验证版本、身份、两种身形、槽位骨骼、有限几何和 UV。
 
-客户端 `EquipmentModels` 在资源重载时完整解析、烘焙后一次替换缓存；不注册任意资源包中新物品。
-每个物品／身形有自己的 `HumanoidModel`，避免不同部位共用可见性。
-NeoForge 在每次渲染前复制实际角色姿态与装备槽可见性；每个立方体挂在相应原版骨骼下，
-Java 不复制玄铁甲的形状常量。新同类套装不需要写新的渲染器。
+客户端 `ImmortalMeshResources` 在资源重载时完整解析后一次替换缓存；不注册任意资源包中新物品。
+`ImmortalArmorLayer` 按角色当前姿势绘制，玄铁与五境护甲走同一路径，新同类套装不需要写新的渲染器。
 
 第一人称武器解算及 Java/Python parity 未改动；三件既有三维武器的生成资源逐字节回归。
 

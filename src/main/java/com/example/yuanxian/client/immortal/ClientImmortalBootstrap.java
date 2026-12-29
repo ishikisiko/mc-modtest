@@ -1,9 +1,12 @@
 package com.example.yuanxian.client.immortal;
 
+import com.example.yuanxian.equipment.EquipmentContent;
 import com.example.yuanxian.equipment.immortal.ImmortalEquipmentContent;
 import com.example.yuanxian.client.combat.ImmortalArmPoseBridge;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Arrays;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -17,6 +20,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -27,8 +31,9 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector3f;
 
-/** Separate CLIENT entrypoint: no central registration edits and no changes to the old armor renderer. */
+/** 全部自制护甲的客户端入口：网格重载、装备图层和第一人称空手袖臂。 */
 @Mod(value="yuanxian",dist=Dist.CLIENT)
 public final class ClientImmortalBootstrap {
     private static final Model EMPTY=new Model(RenderType::entitySolid) {
@@ -53,7 +58,7 @@ public final class ClientImmortalBootstrap {
                 // Drawing is owned by the layer whenever the entity exposes the HumanoidModel bone contract.
                 return supported(entity)?EMPTY:original;
             }
-        },ImmortalEquipmentContent.armorItems());
+        },Stream.<Item>concat(Arrays.stream(ImmortalEquipmentContent.armorItems()),Arrays.stream(EquipmentContent.items())).toArray(Item[]::new));
     }
     @SuppressWarnings({"rawtypes","unchecked"})
     private static void add(LivingEntityRenderer renderer) {
@@ -91,9 +96,9 @@ public final class ClientImmortalBootstrap {
     public static void renderFirstPersonArm(AbstractClientPlayer player,HumanoidArm arm,HumanoidModel<?> posedModel,
             PoseStack poses,MultiBufferSource buffers,int light,float partialTick) {
         if(player.isInvisible()||player.isSpectator())return;
-        ImmortalMeshRenderer.draw(ImmortalArmorLayer.wearing(player),posedModel,poses,buffers,light,
-                (player.tickCount+partialTick)/20.0,ImmortalArmorLayer.effects(player),ImmortalClientConfig.elements(),
-                arm==HumanoidArm.RIGHT?"right_arm":"left_arm");
+        ImmortalMeshRenderer.draw(ImmortalArmorLayer.wearing(player),
+                new ImmortalHumanoidRig(posedModel,arm==HumanoidArm.RIGHT?"right_arm":"left_arm"),poses,buffers,light,new Vector3f(0,1,0),
+                new ImmortalMeshRenderer.Motion((player.tickCount+partialTick)/20.0,ImmortalArmorLayer.effects(player),0,0,0));
     }
     @SuppressWarnings({"rawtypes","unchecked"})
     private static void copy(HumanoidModel from,HumanoidModel to) {from.copyPropertiesTo(to);}

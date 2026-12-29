@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -46,29 +47,54 @@ public final class NpcArmorLayer<T extends NpcEntity> extends RenderLayer<T, Npc
         if (pieces.isEmpty()) return;
         var model = getParentModel();
         float pixel = 1 / model.modelScale();
-        var head = bone(model, "head");
-        float crownHeight = -head.cubes().getFirst().origin().y() / 8;
-        float torso = -head.pivot().y();
-        float leg = -bone(model, "body").pivot().y();
-        for (String name : List.of("head", "body", "right_leg", "left_leg")) {
-            poses.pushPose();
-            if (name.equals("head")) {
-                model.applyGrip(poses, "head");
-                poses.scale(pixel, crownHeight, pixel);
-            } else if (name.equals("body")) {
-                model.applyGrip(poses, "body");
-                poses.translate(0, -torso / 16, 0);
-                poses.scale(pixel, torso / 12, pixel);
-            } else {
-                model.applyGrip(poses, name.equals("right_leg") ? "leg_right" : "leg_left");
-                poses.scale(pixel, leg / 12, pixel);
-            }
-            ImmortalMeshRenderer.draw(pieces, null, poses, buffers, light, 0, false, 0, name);
-            poses.popPose();
-        }
+        var up = ImmortalMeshRenderer.up(poses);
+        ImmortalMeshRenderer.draw(pieces, new Skeleton(model, pixel), poses, buffers, light, up, ImmortalMeshRenderer.Motion.STILL);
         var arms = new ImmortalArmDraw(Map.of(
                 "right_arm", sleeve(model, "right", pixel), "left_arm", sleeve(model, "left", pixel)));
-        ImmortalMeshRenderer.draw(pieces, null, poses, buffers, light, 0, false, 0, null, arms);
+        ImmortalMeshRenderer.draw(pieces, arms, poses, buffers, light, up, ImmortalMeshRenderer.Motion.STILL);
+    }
+
+    /** 头、躯干、腿和裙片按修士自己的骨骼摆放，长度随身材缩放；袖臂另走弯折变形。 */
+    private static final class Skeleton implements ImmortalMeshRenderer.Rig {
+        private final NpcModel<?> model;
+        private final float pixel, crown, torso, leg;
+        private ImmortalSkirt skirt;
+
+        Skeleton(NpcModel<?> model, float pixel) {
+            this.model = model;
+            this.pixel = pixel;
+            var head = bone(model, "head");
+            crown = -head.cubes().getFirst().origin().y() / 8;
+            torso = -head.pivot().y() / 12;
+            leg = -bone(model, "body").pivot().y() / 12;
+        }
+
+        @Override public boolean includes(String bone) { return !bone.endsWith("_arm"); }
+
+        @Override public void bind(PoseStack poses, String bone) {
+            switch (bone) {
+                case "head" -> {
+                    model.applyGrip(poses, "head");
+                    poses.scale(pixel, crown, pixel);
+                }
+                case "body" -> {
+                    model.applyGrip(poses, "body");
+                    poses.translate(0, -torso * 12 / 16, 0);
+                    poses.scale(pixel, torso, pixel);
+                }
+                case "right_leg", "left_leg" -> {
+                    model.applyGrip(poses, bone.equals("right_leg") ? "leg_right" : "leg_left");
+                    poses.scale(pixel, leg, pixel);
+                }
+                default -> {
+                    if (skirt == null) skirt = ImmortalSkirt.of(part("body"), -ImmortalSkirt.HIP * leg, part("leg_right"), part("leg_left"), pixel, leg);
+                    model.applyGrip(poses, "root");
+                    skirt.apply(poses, bone);
+                }
+            }
+        }
+
+        private ModelPart part(String name) { return model.getAnyDescendantWithName(name).orElseThrow(); }
     }
 
     private static Bone bone(NpcModel<?> model, String name) {

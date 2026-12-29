@@ -6,7 +6,7 @@ class InfusionVisualsTest(unittest.TestCase):
  def test_each_item_is_centered_fits_the_effect_and_clears_the_ding_ears(self):
   output=infusion.outputs();cfg=json.loads(output[infusion.ROOT/'src/main/resources/data/yuanxian/forging/infusion_visuals.json']);catalogue=Catalogue()
   for rid,pose in cfg['items'].items():
-   if rid in catalogue.sources:
+   if rid in catalogue.sources and not catalogue.armor(rid):
     faces=catalogue.sources[rid]
    else:
     lo,hi=infusion.obj_bounds(infusion.ROOT,rid)

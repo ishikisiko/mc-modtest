@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "sets": [
+    {"id": "qi_moqing", "name": "墨青巡霄", "level": 1, "ingot": "墨钢锭"},
+    {"id": "qi_tingyu", "name": "青铜听雨", "level": 1, "ingot": "青铜锭"},
+    {"id": "qi_chixia", "name": "赤霞护道", "level": 1, "ingot": "赤霞铜锭"},
+    {"id": "zhuji_baiqing_lingyun", "name": "白青凌云", "level": 2, "ingot": "白青金锭"},
+    {"id": "zhuji_yuheng_yizhuang", "name": "玉衡仪装", "level": 2, "ingot": "青璧金锭"},
+    {"id": "zhuji_wuyao_yeque", "name": "乌曜夜阙", "level": 2, "ingot": "乌曜金锭"},
+    {"id": "jindan_jinwu", "name": "金乌曜阳", "level": 3, "ingot": "日魄乌金锭"},
+    {"id": "jindan_taiyin", "name": "太阴霜华", "level": 3, "ingot": "霜华月髓锭"},
+    {"id": "jindan_zixiao", "name": "紫霄雷宸", "level": 3, "ingot": "紫霄雷髓锭"},
+    {"id": "yuanying_xinghe", "name": "星河天衣", "level": 4, "ingot": "凝星夜河锭"},
+    {"id": "yuanying_jiuse", "name": "九色琉光", "level": 4, "ingot": "九曜涵光锭"},
+    {"id": "yuanying_qingdi", "name": "青帝长生", "level": 4, "ingot": "神木长生锭"},
+    {"id": "huashen_taixu", "name": "太虚无相", "level": 5, "ingot": "无相凝虚锭"},
+    {"id": "huashen_xuanji", "name": "玄极天尊", "level": 5, "ingot": "玄极沉曜锭"},
+    {"id": "huashen_dari", "name": "大日归墟", "level": 5, "ingot": "归墟日珀锭"}
+  ]
+}

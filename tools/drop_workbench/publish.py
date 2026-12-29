@@ -33,7 +33,7 @@ INPUTS = [
     'blueprints/quest_realms', 'blueprints/wilderness/habitats.json', 'equipment/poses.json',
     'src/main/java/com/example/yuanxian', 'src/main/resources/data',
     *(ASSETS + name for name in ('beast', 'blockstates', 'font/brush.ttf', 'lang', 'models', 'npc', 'textures',
-                                 'equipment', 'immortal_equipment')),
+                                 'immortal_equipment')),
 ]
 
 

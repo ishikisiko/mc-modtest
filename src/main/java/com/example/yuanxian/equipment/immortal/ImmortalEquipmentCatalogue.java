@@ -112,7 +112,7 @@ public final class ImmortalEquipmentCatalogue {
             var texture = location(source, "texture");
             if (!model.equals(id("immortal_equipment/" + setId + ".json")))
                 throw invalid("套装模型身份不匹配：" + model);
-            if (!texture.getPath().matches("textures/immortal_equipment/" + setId + "/[a-z][a-z0-9_]*\\.png"))
+            if (!texture.equals(id("textures/immortal_equipment/" + setId + ".png")))
                 throw invalid("套装贴图路径不匹配：" + texture);
 
             var sourceIngot = object(required(source, "ingot"), "ingot");

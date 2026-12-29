@@ -4,22 +4,6 @@
     "flying_sword": {
       "rotation": [0, 0, -42],
       "width_scale": 1.9
-    },
-    "leggings": {
-      "rotation": [
-        10,
-        180,
-        0
-      ],
-      "pair_gap": 2
-    },
-    "boots": {
-      "rotation": [
-        20,
-        155,
-        0
-      ],
-      "pair_gap": 3
     }
   }
 }

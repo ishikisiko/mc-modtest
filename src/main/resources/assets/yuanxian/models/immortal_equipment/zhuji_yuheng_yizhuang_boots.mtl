@@ -1,23 +1,5 @@
-newmtl lining
-Kd 1 1 1 1
+newmtl m0
+Kd 1 1 1
 Ka 0 0 0
 d 1
-map_Kd yuanxian:immortal_equipment/zhuji_yuheng_yizhuang/lining
-
-newmtl green
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/zhuji_yuheng_yizhuang/green
-
-newmtl gold
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/zhuji_yuheng_yizhuang/gold
-
-newmtl jade
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/zhuji_yuheng_yizhuang/jade
+map_Kd yuanxian:immortal_equipment/zhuji_yuheng_yizhuang

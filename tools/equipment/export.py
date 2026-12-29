@@ -1,4 +1,4 @@
-"""Compile authored armor into the shared runtime/preview format and assets."""
+"""玄铁甲的游戏资源，以及锻造坯件使用的方块部件编译。"""
 from __future__ import annotations
 
 import copy
@@ -8,7 +8,6 @@ import math
 from pathlib import Path
 
 from .catalogue import ROOT, PROFILES, load
-from .geometry import encode_png
 
 
 def json_bytes(value):
@@ -114,39 +113,24 @@ def compile_armor(spec, materials):
 
 
 def outputs(root: Path = ROOT):
-    specs, materials = load(root)
+    """防具的穿戴、手持和图标取自 tools/worn_armor；equipment.json 的方块部件只作锻造坯件。"""
+    from tools.worn_armor import bake
+    specs, _ = load(root)
     resources = root / "src/main/resources"
     assets = resources / "assets/yuanxian"
     out, entries, names = {}, [], {}
     for spec in specs:
         if spec["kind"] != "armor_set" or not spec.get("enabled", True):
             continue
-        model, pixels = compile_armor(spec, materials)
-        name = spec["id"].split(":")[1]
-        model_ref = f"yuanxian:equipment/{name}.json"
-        out[assets / f"equipment/{name}.json"] = json_bytes(model)
-        out[assets / f"textures/equipment/{name}.png"] = encode_png(pixels)
-        # 四槽GUI统一使用原创像素图稿；其他物品视角继续使用实际穿戴几何。
-        from .preview import render_icon
+        look = spec["look"]
+        items = {item["slot"]: item["id"].split(":")[1] for item in spec["items"]}
+        out.update({resources / path: data for path, data in bake.assets(look, 0, items, root).items()})
         for item in spec["items"]:
-            item_name = item["id"].split(":")[1]
             entries.append({k:item[k] for k in ("id","slot")} | {
                 "material":spec["material"],"durability_multiplier":spec["durability_multiplier"],
-                "model":model_ref,"texture":model["texture"]})
-            names[f"item.yuanxian.{item_name}"] = item["name"]
-            if item.get('gui_icon'):
-                from .armor_icons import icon
-                out[assets / f"textures/item/{item_name}.png"] = icon(item['gui_icon'], item['slot'], materials, root)
-            else:
-                out[assets / f"textures/item/{item_name}.png"] = render_icon(model, pixels, item["id"])
-            from . import mesh
-            faces=mesh.armor_mesh(model,item['id'],root)
-            files,item_model=mesh.obj_assets(faces,f"yuanxian:equipment/items/{item_name}",mesh.item_display(faces,armor=True,root=root,slot=item['slot']))
-            out.update({resources/path:data for path,data in files.items()})
-            item_model['textures']['particle']=f"yuanxian:item/{item_name}"
-            if item.get('gui_icon'):
-                item_model=mesh.gui_icon_model(item_model,f"yuanxian:item/{item_name}")
-            out[assets / f"models/item/{item_name}.json"] = json_bytes(item_model)
+                "model":f"yuanxian:immortal_equipment/{look}.json",
+                "texture":f"yuanxian:textures/immortal_equipment/{look}.png"})
+            names[f"item.yuanxian.{items[item['slot']]}"] = item["name"]
         for slot, tag in (("head","head_armor"),("chest","chest_armor"),("legs","leg_armor"),("feet","foot_armor")):
             path = resources / f"data/minecraft/tags/item/{tag}.json"
             current = json.loads(out.get(path, b'{"replace":false,"values":[]}'))

@@ -137,15 +137,14 @@ class SharedForgingModelsTest(unittest.TestCase):
     for pa,pb in zip(a['points'],b['points']):
      self.assertLess(math.dist(pa,pb),1e-6)
    self.assertAlmostEqual(mesh.bounds(faces)[1][1],gen.geometry_contract()['head_tip'][1],places=6)
- def test_moxing_worn_armor_and_atlas_match_their_authored_input(self):
+ def test_armor_blank_texture_matches_its_authored_input(self):
   from PIL import Image
   from tools.equipment.export import compile_armor
   spec,mats=(json.loads((ROOT/'equipment'/name).read_text()) for name in ('xuantie_armor/equipment.json','materials.json'))
-  model,pixels=compile_armor(spec,mats['materials']);base=ROOT/'src/main/resources/assets/yuanxian'
-  self.assertEqual(model,json.loads((base/'equipment/xuantie_armor.json').read_text()))
+  _,pixels=compile_armor(spec,mats['materials']);base=ROOT/'src/main/resources/assets/yuanxian'
   with Image.open(base/'textures/equipment/xuantie_armor.png') as image:
    self.assertEqual([tuple(p) for row in pixels for p in row],list(image.convert('RGBA').getdata()))
- def test_armor_obj_matches_the_existing_worn_model_preview_vertex_for_vertex(self):
+ def test_armor_blank_mesh_matches_the_blank_preview_vertex_for_vertex(self):
   from tools.equipment.export import compile_armor
   from tools.equipment.preview import scene
   root=ROOT;spec=json.loads((root/'equipment/xuantie_armor/equipment.json').read_text());mats=json.loads((root/'equipment/materials.json').read_text())['materials'];model,pixels=compile_armor(spec,mats)

@@ -1,7 +1,7 @@
 package com.example.yuanxian.equipment;
 
 import static org.junit.jupiter.api.Assertions.*;
-import com.google.gson.JsonParser;
+import com.example.yuanxian.equipment.immortal.ImmortalMeshData;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 final class EquipmentDataTest {
     private static final String ENTRY = """
             {"id":"yuanxian:sample_helmet","slot":"head","material":"minecraft:iron",
-             "durability_multiplier":15,"model":"yuanxian:equipment/sample.json",
-             "texture":"yuanxian:textures/equipment/sample.png"}
+             "durability_multiplier":15,"model":"yuanxian:immortal_equipment/sample.json",
+             "texture":"yuanxian:textures/immortal_equipment/sample.png"}
             """;
     private static String catalogue(String entries) { return "{\"version\":1,\"items\":[" + entries + "]}"; }
 
@@ -29,33 +29,17 @@ final class EquipmentDataTest {
             assertThrows(IllegalArgumentException.class,()->EquipmentCatalogue.parse(new StringReader(catalogue(bad))));
     }
 
-    private static String model() throws Exception {
-        var entry=EquipmentCatalogue.bundled().getFirst();
-        try(var stream=EquipmentDataTest.class.getResourceAsStream("/assets/"+entry.model().getNamespace()+"/"+entry.model().getPath())) {
-            assertNotNull(stream);
-            return new String(stream.readAllBytes(),StandardCharsets.UTF_8);
-        }
-    }
-
-    @Test void bundledModelsMatchAllFourSlotsAndBothProfiles() throws Exception {
-        var data=EquipmentModelData.parse(new StringReader(model()));
+    @Test void bundledItemsCoverAllFourSlotsWithTheirWornMesh() throws Exception {
         assertEquals(4,EquipmentCatalogue.bundled().size());
-        for(var entry:EquipmentCatalogue.bundled()) for(String profile:new String[]{"standard","slim"}) {
-            var piece=data.profiles().get(profile).get(entry.id());
-            assertNotNull(piece);assertFalse(piece.boxes().isEmpty());
-            assertEquals(entry.type().getSlot().getName(),piece.slot());
-            assertEquals(entry.texture(),data.texture());
+        for(var entry:EquipmentCatalogue.bundled()) {
+            var path="/assets/"+entry.model().getNamespace()+"/"+entry.model().getPath();
+            try(var stream=EquipmentDataTest.class.getResourceAsStream(path)) {
+                assertNotNull(stream);
+                var mesh=ImmortalMeshData.parse(new InputStreamReader(stream,StandardCharsets.UTF_8));
+                assertEquals(entry.texture().toString(),mesh.texture());
+                for(boolean slim:new boolean[]{false,true})
+                    assertTrue(mesh.surfaces().stream().anyMatch(s->s.slot().equals(entry.type().getSlot().getName())&&s.fits(slim)));
+            }
         }
-    }
-
-    @Test void wrongBoneOutOfAtlasAndMismatchedProfilesAreRejected() throws Exception {
-        var source=JsonParser.parseString(model()).getAsJsonObject();
-        var box=source.getAsJsonObject("profiles").getAsJsonArray("standard").get(0).getAsJsonObject().getAsJsonArray("boxes").get(0).getAsJsonObject();
-        box.addProperty("bone","right_leg");
-        assertThrows(IllegalArgumentException.class,()->EquipmentModelData.parse(new StringReader(source.toString())));
-        box.addProperty("bone","head");box.getAsJsonArray("uv").set(0,new com.google.gson.JsonPrimitive(512));
-        assertThrows(IllegalArgumentException.class,()->EquipmentModelData.parse(new StringReader(source.toString())));
-        var other=JsonParser.parseString(model()).getAsJsonObject();other.getAsJsonObject("profiles").remove("slim");
-        assertThrows(IllegalArgumentException.class,()->EquipmentModelData.parse(new StringReader(other.toString())));
     }
 }

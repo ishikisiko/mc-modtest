@@ -33,13 +33,12 @@ def outputs(root=ROOT, *, rules=None):
  armor_ids=armor_sets.pieces(root)
  ids=[rid for rid in catalogue.sources if rid in infusible]+sorted(infusible-catalogue.sources.keys())
  for rid in ids:
-  if rid in catalogue.sources:
+  armor=rid in armor_ids or rid in catalogue.sources and catalogue.armor(rid)
+  if rid in catalogue.sources and not armor:  # 护甲坯件和成品外观不同，居中按成品计算
    lo,hi=mesh.bounds(catalogue.sources[rid])
-   armor=catalogue.armor(rid)
    points=(p for face in catalogue.sources[rid] for p in face['points'])
   else:
    lo,hi=obj_bounds(root,rid)
-   armor=rid in armor_ids
    points=(lo,hi)  # 包围盒对角点给出保守的旋转半径
   center=[(a+b)/32 for a,b in zip(lo,hi)]
   extent=config['armor_extent'] if armor else config['item_extent']

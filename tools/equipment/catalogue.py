@@ -36,6 +36,8 @@ def validate(spec: dict, materials: dict) -> None:
         return
     if spec.get("kind") != "armor_set":
         raise ValueError("未知装备 kind")
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", spec.get("look", "")):
+        raise ValueError("防具需要 look：tools/worn_armor 中的外观编号")
     if "enabled" in spec and type(spec["enabled"]) is not bool:
         raise ValueError("enabled 必须为布尔值")
     if spec.get("material") not in ("minecraft:iron",):

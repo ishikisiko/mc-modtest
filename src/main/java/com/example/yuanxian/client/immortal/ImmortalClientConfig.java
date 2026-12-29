@@ -10,9 +10,9 @@ public final class ImmortalClientConfig {
     private static final ModConfigSpec.IntValue ELEMENTS;
     static {
         var b = new ModConfigSpec.Builder();
-        EFFECTS=b.comment("启用仙衣微动、流光与局部明灭；关闭后保留完整静态外观。").define("effects",true);
+        EFFECTS=b.comment("启用护甲的飘动、明灭和飘散碎片；关闭后保留完整静态外观。").define("effects",true);
         DISTANCE=b.comment("动效最远距离，单位为方块。").defineInRange("effectDistance",32.0,0.0,128.0);
-        ELEMENTS=b.comment("每个实体每帧最多绘制的流光、拖尾和弧光线段数量。").defineInRange("maxEffectElements",96,0,512);
+        ELEMENTS=b.comment("每个实体每帧最多绘制的飘散碎片数量。").defineInRange("maxEffectElements",96,0,512);
         SPEC=b.build();
     }
     static boolean enabled() { return EFFECTS.get(); }

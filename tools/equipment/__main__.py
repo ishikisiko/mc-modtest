@@ -58,7 +58,7 @@ def main(argv=None):
     commands.add_parser("list",help="列出 authored 装备")
     commands.add_parser("build",help="生成启用装备的游戏资源")
     commands.add_parser("check",help="检查目录、引用与生成资源漂移")
-    preview=commands.add_parser("preview",help="生成防具试衣间或既有武器预览")
+    preview=commands.add_parser("preview",help="查看防具的器坯形状，或既有武器")
     preview.add_argument("id");preview.add_argument("--out",type=Path,required=True)
     preview.add_argument("--vanilla-jar",type=Path)
     preview.add_argument("--weapon",help="试衣间配持的武器目录 id；默认第一件武器引用")

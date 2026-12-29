@@ -6,7 +6,6 @@ this module does not assign gameplay quality or alter learned recipes.
 from __future__ import annotations
 
 import io
-import copy
 import json
 from pathlib import Path
 
@@ -46,7 +45,8 @@ class PatternArt:
         return self.textures[ref]
 
     def emblem(self, recipe):
-        if (recipe in self.equipment or recipe == "jindan_jinwu_gauntlet") and recipe not in self.emblems:
+        armor = self.catalogue.kinds.get(recipe) in armor_sets.SLOT_KIND.values()
+        if (armor or recipe in self.equipment or recipe == "jindan_jinwu_gauntlet") and recipe not in self.emblems:
             path = self.root / f'src/main/resources/assets/yuanxian/textures/item/{recipe}.png'
             with Image.open(path) as icon:
                 rgba = icon.convert('RGBA')
@@ -58,22 +58,8 @@ class PatternArt:
                 # A pictogram may exaggerate blade and grip width for the 16 px inventory slot.
                 width_scale = view['width_scale']
                 faces = mesh.map_points(faces, lambda point: (8 + (point[0] - 8) * width_scale, point[1], point[2]))
-            if view.get('pair_gap'):
-                # Arrange the two existing leg/foot parts as a readable paired emblem.
-                # Only this paper illustration moves them; worn/item geometry stays untouched.
-                spec = json.loads((self.root / 'equipment' / self.catalogue.config['armor']['set'] / 'equipment.json').read_text())
-                item = next(i for i in spec['items'] if i['id'] == 'yuanxian:' + recipe)
-                bones = {b['name']: b['bone'] for b in item['boxes']}
-                faces = copy.deepcopy(faces)
-                groups = {bone: [f for f in faces if bones[f['part']] == bone] for bone in ('left_leg','right_leg')}
-                centers = {bone: sum(mesh.bounds(fs)[side][0] for side in (0,1))/2 for bone,fs in groups.items()}
-                middle = sum(centers.values())/2
-                for bone, group in groups.items():
-                    shift = view['pair_gap']/2 * (1 if centers[bone] > middle else -1)
-                    for face in group:
-                        face['points'] = [[x+shift,y,z] for x,y,z in face['points']]
             quads = [im.Quad(f['points'], uv=[[u*16,v*16] for u,v in f['uv']], tex=self.texture(f['texture'])) for f in faces]
-            rotation, extent = mesh.gui_profile(self.catalogue.armor(recipe), self.root)
+            rotation, extent = mesh.gui_profile(root=self.root)
             display = mesh.gui_transform(faces, view.get('rotation',rotation), extent)
             quads = im.transform_quads(quads, im.display_matrix(display))
             camera = im.Camera((0,0,1))

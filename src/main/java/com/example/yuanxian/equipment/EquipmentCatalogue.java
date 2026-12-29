@@ -58,8 +58,8 @@ public final class EquipmentCatalogue {
             if (durability < 1 || durability > 100) throw new IllegalArgumentException("Armor durability multiplier");
             var model = ResourceLocation.parse(item.get("model").getAsString());
             var texture = ResourceLocation.parse(item.get("texture").getAsString());
-            if (!model.getPath().matches("equipment/[a-z][a-z0-9_]*\\.json")
-                    || !texture.getPath().matches("textures/equipment/[a-z][a-z0-9_]*\\.png"))
+            if (!model.getPath().matches("immortal_equipment/[a-z][a-z0-9_]*\\.json")
+                    || !texture.getPath().matches("textures/immortal_equipment/[a-z][a-z0-9_]*\\.png"))
                 throw new IllegalArgumentException("Equipment resource path");
             result.add(new Entry(id, type, durability, model, texture));
         }

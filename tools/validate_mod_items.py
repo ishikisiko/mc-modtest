@@ -484,12 +484,9 @@ def validate_obj_model(model: dict, path: Path, errors: list[str]) -> None:
         atlas_path=ASSET_ROOT.parent/'minecraft/atlases/blocks.json'
         atlas=json.loads(atlas_path.read_text()) if atlas_path.exists() else {}
         stitched={s['resource'] for s in atlas.get('sources',[]) if s.get('type')=='minecraft:single'}
-        # The approved atlas exporter emits actual triangles; the legacy box
-        # generator retains its four-vertex contract. Do not relax that contract.
-        face_size = 3 if model["model"].startswith("yuanxian:models/immortal_equipment/") else 4
         for face in faces:
-            if len(face['points']) != face_size:
-                raise ValueError(f"equipment mesh requires {face_size} vertices per face")
+            if len(face['points']) != 4:
+                raise ValueError("equipment mesh requires 4 vertices per face")
             if any(not math.isfinite(n) for point in face['points']+face['uv'] for n in point):raise ValueError("nonfinite mesh")
             texture=texture_path(face['texture'])
             if texture is not None and not texture.is_file():raise ValueError("missing texture " + face['texture'])

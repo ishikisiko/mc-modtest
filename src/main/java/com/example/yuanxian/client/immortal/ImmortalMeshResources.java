@@ -1,113 +1,108 @@
 package com.example.yuanxian.client.immortal;
 
+import com.example.yuanxian.client.cultivation.motion.MeditationSurface;
+import com.example.yuanxian.equipment.EquipmentCatalogue;
 import com.example.yuanxian.equipment.immortal.ImmortalEquipmentCatalogue;
 import com.example.yuanxian.equipment.immortal.ImmortalMeshData;
-import com.example.yuanxian.equipment.immortal.ImmortalMeshData.*;
+import com.example.yuanxian.equipment.immortal.ImmortalMeshData.Material;
+import com.example.yuanxian.equipment.immortal.ImmortalMeshData.Surface;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.item.ArmorItem;
 
-/** Build a complete replacement, then publish once. A failed reload retains the previous snapshot. */
+/** 全部套装读完才一次替换；重载失败时保留上一份。 */
 public final class ImmortalMeshResources implements ResourceManagerReloadListener {
     public static final ImmortalMeshResources INSTANCE = new ImmortalMeshResources();
-    record Surface(RenderType solid, RenderType solidDouble, RenderType translucent, RenderType glow) { }
-    record Fit(float sx,float sy,float sz,float tx,float ty,float tz) {
-        Vec3 point(Vec3 p) {return new Vec3(p.x()*sx+tx,p.y()*sy+ty,p.z()*sz+tz);}
-        Vec3 vector(Vec3 p) {return new Vec3(p.x()*sx,p.y()*sy,p.z()*sz);}
-    }
-    record Loaded(ImmortalMeshData data, Map<String,Surface> surfaces, Map<String,Fit> slimFits,
-            Map<Part,Vec3> centers, Map<Part,Part> armMeshes) {
-        Loaded(ImmortalMeshData data,Map<String,Surface> surfaces,Map<String,Fit> slimFits,Map<Part,Vec3> centers) {
-            this(data,surfaces,slimFits,centers,ImmortalArmTessellation.parts(data));
+
+    /** 一个部件。弯折袖臂和打坐用的细分面只在第一次用到时计算。 */
+    static final class Mesh {
+        private final Surface surface;
+        private float[] arm;
+        private List<MeditationSurface.Vertex> meditation;
+        Mesh(Surface surface) { this.surface = surface; }
+        Surface surface() { return surface; }
+        float[] quads() { return surface.quads(); }
+        float[] arm() {
+            if (arm == null) arm = ImmortalArmTessellation.split(surface.quads());
+            return arm;
         }
-        Vec3 local(Profile profile,String bone,Vec3 author) {
-            Vec3 origin=data.profiles().get("standard").boneOrigins().get(bone);
-            Vec3 local=new Vec3(author.x()-origin.x(),24-author.y()-origin.y(),-author.z()-origin.z());
-            return profile==data.profiles().get("slim")?slimFits.get(bone).point(local):local;
-        }
-        Vec3 vector(Profile profile,String bone,Vec3 author) {
-            Vec3 local=new Vec3(author.x(),-author.y(),-author.z());
-            return profile==data.profiles().get("slim")?slimFits.get(bone).vector(local):local;
+        List<MeditationSurface.Vertex> meditation() {
+            if (meditation == null) meditation = ImmortalArmTessellation.meditation(surface.quads());
+            return meditation;
         }
     }
-    /** The exporter preserves vertex correspondence and applies an affine arm fit. Derive that
-     * fit from the actual meshes, so Java never duplicates rig.json's tuning constants. */
-    private static Map<String,Fit> fits(ImmortalMeshData data) {
-        Map<String,Fit> result=new HashMap<>();
-        var standard=data.profiles().get("standard");var slim=data.profiles().get("slim");
-        Map<String,Part> slimParts=new HashMap<>();for(Part p:slim.parts())slimParts.put(p.id(),p);
-        for(String bone:standard.boneOrigins().keySet()) {
-            double[] lo={Double.POSITIVE_INFINITY,Double.POSITIVE_INFINITY,Double.POSITIVE_INFINITY};
-            double[] hi={Double.NEGATIVE_INFINITY,Double.NEGATIVE_INFINITY,Double.NEGATIVE_INFINITY};
-            double[] targetLo=lo.clone(),targetHi=hi.clone();
-            for(Part part:standard.parts())if(part.bone().equals(bone)) {
-                Part target=slimParts.get(part.id());
-                if(target==null||!target.bone().equals(bone)||!target.slot().equals(part.slot())||target.vertices().size()!=part.vertices().size())
-                    throw new IllegalArgumentException("双身形组件无法对应："+part.id());
-                for(int i=0;i<part.vertices().size();i++) {
-                    Vertex a=part.vertices().get(i),b=target.vertices().get(i);
-                    float[] av={a.x(),a.y(),a.z()},bv={b.x(),b.y(),b.z()};
-                    for(int j=0;j<3;j++){lo[j]=Math.min(lo[j],av[j]);hi[j]=Math.max(hi[j],av[j]);targetLo[j]=Math.min(targetLo[j],bv[j]);targetHi[j]=Math.max(targetHi[j],bv[j]);}
-                }
+    /** 同一部位、同一体型的部件，按绘制先后分组。 */
+    record Layers(List<Mesh> opaque, List<Mesh> lights, List<Mesh> glass, List<Mesh> glassLights) {
+        private static Layers of(List<Mesh> meshes) {
+            List<List<Mesh>> groups = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            for (var mesh : meshes) {
+                groups.get((mesh.surface.material() == Material.GLASS ? 2 : 0) + (mesh.surface.light() == null ? 0 : 1)).add(mesh);
             }
-            float[] scale={1,1,1},offset={0,0,0};
-            for(int j=0;j<3;j++)if(Double.isFinite(lo[j])) {
-                scale[j]=hi[j]-lo[j]>1e-6?(float)((targetHi[j]-targetLo[j])/(hi[j]-lo[j])):1;
-                offset[j]=(float)(targetLo[j]-lo[j]*scale[j]);
-            }
-            Fit fit=new Fit(scale[0],scale[1],scale[2],offset[0],offset[1],offset[2]);
-            for(Part part:standard.parts())if(part.bone().equals(bone)) {
-                Part target=slimParts.get(part.id());
-                for(int i=0;i<part.vertices().size();i++) {
-                    Vertex a=part.vertices().get(i),b=target.vertices().get(i);Vec3 v=fit.point(new Vec3(a.x(),a.y(),a.z()));
-                    if(Math.abs(v.x()-b.x())>1e-4||Math.abs(v.y()-b.y())>1e-4||Math.abs(v.z()-b.z())>1e-4)
-                        throw new IllegalArgumentException("细臂网格并非 rig 仿射适配，动效无法对齐："+part.id());
-                }
-            }
-            result.put(bone,fit);
+            return new Layers(List.copyOf(groups.get(0)), List.copyOf(groups.get(1)), List.copyOf(groups.get(2)), List.copyOf(groups.get(3)));
         }
-        return Map.copyOf(result);
     }
-    private static Map<Part,Vec3> centers(ImmortalMeshData data) {
-        Map<Part,Vec3> result=new IdentityHashMap<>();
-        for(Profile profile:data.profiles().values())for(Part part:profile.parts()) {
-            double x=0,y=0,z=0;for(Vertex v:part.vertices()){x+=v.x();y+=v.y();z+=v.z();}
-            int count=part.vertices().size();result.put(part,new Vec3((float)(x/count),(float)(y/count),(float)(z/count)));
-        }
-        return Collections.unmodifiableMap(result);
+    record Loaded(ImmortalMeshData data, RenderType cutout, RenderType glass, @Nullable RenderType light,
+            Map<String, Layers> standard, Map<String, Layers> slim) {
+        Layers layers(String slot, boolean slim) { return (slim ? this.slim : standard).get(slot); }
     }
+
     private volatile Map<ResourceLocation, Loaded> snapshot = Map.of();
     Loaded get(ResourceLocation model) { return snapshot.get(model); }
+
     @Override public void onResourceManagerReload(ResourceManager manager) {
-        Map<ResourceLocation,Loaded> next=new HashMap<>();
-        for(var definition:ImmortalEquipmentCatalogue.armor()) {
-            Loaded loaded=next.computeIfAbsent(definition.model(),location->{
-                try(var stream=manager.getResourceOrThrow(location).open();
-                    var reader=new InputStreamReader(stream,StandardCharsets.UTF_8)) {
-                    ImmortalMeshData data=ImmortalMeshData.parse(reader);
-                    Map<String,Surface> surfaces=new HashMap<>();
-                    data.materials().forEach((name,material)->{
-                        ResourceLocation texture=ResourceLocation.parse(material.texture());
-                        if(manager.getResource(texture).isEmpty()) throw new IllegalArgumentException("缺少仙衣材质 "+texture);
-                        surfaces.put(name,new Surface(ImmortalRenderTypes.solid(texture,false),ImmortalRenderTypes.solid(texture,true),ImmortalRenderTypes.glass(texture),ImmortalRenderTypes.glow(texture)));
-                    });
-                    return new Loaded(data,Map.copyOf(surfaces),fits(data),centers(data));
-                } catch(Exception error) { throw new IllegalStateException("加载仙衣网格失败 "+location,error); }
-            });
-            if(loaded.data().materials().values().stream().noneMatch(m->m.texture().equals(definition.texture().toString())))
-                throw new IllegalArgumentException("仙衣目录贴图不属于该套材质 "+definition.id());
-            if(!loaded.data().setId().equals(definition.setId()) || loaded.data().effects().level()!=definition.level())
-                throw new IllegalArgumentException("仙衣身份或境界与目录不符 "+definition.id());
-            for(var profile:loaded.data().profiles().values()) {
-                if(profile.parts().stream().noneMatch(p->p.slot().equals(definition.type().getSlot().getName())))
-                    throw new IllegalArgumentException("仙衣缺少槽位 "+definition.id());
-            }
+        Map<ResourceLocation, Loaded> next = new HashMap<>();
+        for (var item : ImmortalEquipmentCatalogue.armor()) {
+            var loaded = next.computeIfAbsent(item.model(), at -> load(manager, at));
+            if (!loaded.data().setId().equals(item.setId()) || loaded.data().level() != item.level())
+                throw new IllegalArgumentException("护甲网格的套装或境界与目录不符 " + item.id());
+            check(loaded, item.id(), item.texture(), item.type());
         }
-        snapshot=Map.copyOf(next);
-        org.slf4j.LoggerFactory.getLogger(ImmortalMeshResources.class).info("仙衣网格已原子加载：{} 套",next.size());
+        for (var item : EquipmentCatalogue.bundled()) {
+            check(next.computeIfAbsent(item.model(), at -> load(manager, at)), item.id(), item.texture(), item.type());
+        }
+        require(manager, ResourceLocation.fromNamespaceAndPath("yuanxian", "textures/immortal_equipment/effects.png"));
+        snapshot = Map.copyOf(next);
+        org.slf4j.LoggerFactory.getLogger(ImmortalMeshResources.class).info("护甲网格已加载：{} 套", next.size());
+    }
+
+    private static Loaded load(ResourceManager manager, ResourceLocation at) {
+        try (var stream = manager.getResourceOrThrow(at).open(); var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            var data = ImmortalMeshData.parse(reader);
+            var texture = require(manager, ResourceLocation.parse(data.texture()));
+            var light = data.lightTexture() == null ? null : require(manager, ResourceLocation.parse(data.lightTexture()));
+            return new Loaded(data, ImmortalRenderTypes.cutout(texture), ImmortalRenderTypes.glass(texture),
+                    light == null ? null : ImmortalRenderTypes.light(light), layers(data, false), layers(data, true));
+        } catch (Exception error) {
+            throw new IllegalStateException("加载护甲网格失败 " + at, error);
+        }
+    }
+
+    private static Map<String, Layers> layers(ImmortalMeshData data, boolean slim) {
+        Map<String, List<Mesh>> slots = new HashMap<>();
+        for (var surface : data.surfaces()) {
+            if (surface.fits(slim)) slots.computeIfAbsent(surface.slot(), slot -> new ArrayList<>()).add(new Mesh(surface));
+        }
+        Map<String, Layers> result = new HashMap<>();
+        slots.forEach((slot, meshes) -> result.put(slot, Layers.of(meshes)));
+        return Map.copyOf(result);
+    }
+
+    private static void check(Loaded loaded, ResourceLocation id, ResourceLocation texture, ArmorItem.Type type) {
+        if (!loaded.data().texture().equals(texture.toString())) throw new IllegalArgumentException("护甲贴图与目录不符 " + id);
+        if (loaded.layers(type.getSlot().getName(), false) == null) throw new IllegalArgumentException("护甲网格缺少部位 " + id);
+    }
+
+    private static ResourceLocation require(ResourceManager manager, ResourceLocation texture) {
+        if (manager.getResource(texture).isEmpty()) throw new IllegalArgumentException("缺少护甲贴图 " + texture);
+        return texture;
     }
 }

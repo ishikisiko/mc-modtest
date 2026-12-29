@@ -1,29 +1,5 @@
-newmtl white
-Kd 1 1 1 1
+newmtl m0
+Kd 1 1 1
 Ka 0 0 0
 d 1
-map_Kd yuanxian:immortal_equipment/zhuji_baiqing_lingyun/white
-
-newmtl lining
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/zhuji_baiqing_lingyun/lining
-
-newmtl silver
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/zhuji_baiqing_lingyun/silver
-
-newmtl teal
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/zhuji_baiqing_lingyun/teal
-
-newmtl jade
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/zhuji_baiqing_lingyun/jade
+map_Kd yuanxian:immortal_equipment/zhuji_baiqing_lingyun

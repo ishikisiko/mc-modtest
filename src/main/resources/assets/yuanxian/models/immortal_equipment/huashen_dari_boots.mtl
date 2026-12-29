@@ -1,29 +1,5 @@
-newmtl ivory
-Kd 1 1 1 1
+newmtl m0
+Kd 1 1 1
 Ka 0 0 0
 d 1
-map_Kd yuanxian:immortal_equipment/huashen_dari/ivory
-
-newmtl gold
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/huashen_dari/gold
-
-newmtl sole
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/huashen_dari/sole
-
-newmtl red
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/huashen_dari/red
-
-newmtl amber
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/huashen_dari/amber
+map_Kd yuanxian:immortal_equipment/huashen_dari

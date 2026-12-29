@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.252.0
+
+- 玄铁和五境十五套护甲的穿戴外观全部重做，64 张物品栏图标一起重画。手持、地面和展示框里的立体物品、器谱上的图案也换成新样子。旧存档生效，属性、套装能力和配方不变。
+- 袍服的裙摆改为单独的裙片，随大腿摆动，下蹲、骑乘和盘坐时会让开。
+- 元婴和化神六套加了动效：流动的亮纹、漂浮部件和飘散的碎光。炼气到金丹九套只有很淡的微光。可在 `yuanxian-immortal-client.toml` 里关闭，或调整显示距离和数量。
+- 第一人称的袖臂同步换成新外观。修士穿戴同样的模型，不带动效。
+- 玄铁护甲与五境护甲改用同一套渲染。
+
 ## 0.251.0
 
 - 玩家与普通修士默认互不伤害，包括城里居民、各宗弟子和野外散修。兵器、剑气和范围招式会穿过他们，自动瞄准也不再选中。修士的招式也不会误伤别的修士。

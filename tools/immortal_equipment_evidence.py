@@ -248,7 +248,7 @@ def main():
         try:
             sets = load_sets()
         except FileNotFoundError:
-            sets = [s['id'] for level in range(1, 6) for s in json.loads((ROOT / f'art/immortal-armor-atlas/levels/level{level}.json').read_text())]
+            sets = [s['id'] for s in json.loads((ROOT / 'equipment/immortal/sets.json').read_text())['sets']]
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(plan(sets), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         print(args.out);return

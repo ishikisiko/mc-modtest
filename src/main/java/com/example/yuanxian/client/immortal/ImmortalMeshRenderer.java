@@ -1,168 +1,151 @@
 package com.example.yuanxian.client.immortal;
 
-import com.example.yuanxian.equipment.immortal.ImmortalMeshData.*;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.example.yuanxian.client.cultivation.motion.MeditationPart;
+import static com.example.yuanxian.equipment.immortal.ImmortalMeshData.STRIDE;
+
 import com.example.yuanxian.client.cultivation.motion.MeditationSurface;
 import com.example.yuanxian.client.cultivation.motion.MeditationWarp;
+import com.example.yuanxian.client.immortal.ImmortalMeshResources.Layers;
+import com.example.yuanxian.client.immortal.ImmortalMeshResources.Loaded;
+import com.example.yuanxian.client.immortal.ImmortalMeshResources.Mesh;
+import com.example.yuanxian.equipment.immortal.ImmortalMeshData.Material;
+import com.example.yuanxian.equipment.immortal.ImmortalMeshData.Move;
+import com.example.yuanxian.equipment.immortal.ImmortalMeshData.MoveKind;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
-import java.util.ArrayList;
-import java.util.Comparator;
-import org.joml.Vector3f;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelPart;
+import java.util.function.Function;
+import javax.annotation.Nullable;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.joml.Vector3f;
 
-/** Stateless model-local drawing. No world particles or per-entity animation history survive a draw. */
+/** 护甲穿戴外观的绘制。所有动效只取决于时间和当前姿势，不保存实体历史。 */
 final class ImmortalMeshRenderer {
-    record Wearing(ImmortalMeshResources.Loaded mesh, Profile profile, String slot, boolean foil) { }
-    private record Transparent(Wearing wearing,Part part,float distance) { }
-    static void draw(List<Wearing> pieces, HumanoidModel<?> model, PoseStack poses, MultiBufferSource buffers,
-            int light, double seconds, boolean effects, int budget, String onlyBone) {
-        draw(pieces,model,poses,buffers,light,seconds,effects,budget,onlyBone,null);
+    /** 骨骼姿势的来源：人形模型、修士骨架或第一人称袖臂。 */
+    interface Rig {
+        boolean includes(String bone);
+        void bind(PoseStack poses, String bone);
+        @Nullable default MeditationWarp warp(String bone) { return null; }
     }
-    static void draw(List<Wearing> pieces, HumanoidModel<?> model, PoseStack viewPoses, MultiBufferSource viewBuffers,
-            int light, double seconds, boolean effects, int budget, String onlyBone, ImmortalArmDraw warp) {
-        // IK passes run all original mesh/motion/effect code in bone-local space, then deform
-        // the emitted vertices once. Both transparency centers and every pass use the same warp.
-        PoseStack poses=warp==null?viewPoses:new PoseStack();
-        MultiBufferSource buffers=warp==null?viewBuffers:
-                type->ImmortalFirstPersonArm.consumer(viewBuffers.getBuffer(type),warp,viewPoses.last());
-        // Emit opaque batches first. Consumers never survive another getBuffer call.
-        for(Wearing w:pieces) for(var entry:w.mesh.data().materials().entrySet()) {
-            Material material=entry.getValue();if(material.opacity()!=1)continue;
-            var surface=w.mesh.surfaces().get(entry.getKey());
-            for(int sided=0;sided<2;sided++) {
-                boolean doubleSided=sided==1;
-                VertexConsumer consumer=null;
-                for(Part part:w.profile.parts()) if(selected(part,w.slot,onlyBone,warp)&&part.material().equals(entry.getKey())
-                        &&part.side().equals("double")==doubleSided) {
-                    if(consumer==null)consumer=buffers.getBuffer(doubleSided?surface.solidDouble():surface.solid());
-                    poses.pushPose();bind(poses,model,part.bone(),warp);if(effects)motion(poses,w,part,seconds);
-                    triangles(poses,consumer,warp==null?part:w.mesh.armMeshes().get(part),light,0xffffff,1,false,meditation(model,part,warp));poses.popPose();
-                }
-            }
-        }
-        // Sort transparent components across materials/pieces, then let each material's QUADS
-        // buffer sort its individual faces. Glass never writes depth or duplicates its back faces.
-        List<Transparent> transparent=new ArrayList<>();
-        for(Wearing w:pieces)for(Part part:w.profile.parts()) {
-            float alpha=w.mesh.data().materials().get(part.material()).opacity();
-            if(!selected(part,w.slot,onlyBone,warp)||alpha<=0||alpha==1)continue;
-            poses.pushPose();bind(poses,model,part.bone(),warp);if(effects)motion(poses,w,part,seconds);
-            Vec3 center=w.mesh.centers().get(part);Vector3f eye=new Vector3f(center.x()/16,center.y()/16,center.z()/16);
-            poses.last().pose().transformPosition(eye);
-            if(warp!=null) {
-                eye=warp.current().position(eye.x*16,eye.y*16,eye.z*16);
-                viewPoses.last().pose().transformPosition(eye);
-            }
-            transparent.add(new Transparent(w,part,eye.lengthSquared()));poses.popPose();
-        }
-        transparent.sort(Comparator.comparingDouble(Transparent::distance).reversed());
-        for(Transparent draw:transparent) {
-            Wearing w=draw.wearing;Part part=draw.part;
-            VertexConsumer consumer=buffers.getBuffer(w.mesh.surfaces().get(part.material()).translucent());
-            poses.pushPose();bind(poses,model,part.bone(),warp);if(effects)motion(poses,w,part,seconds);
-            triangles(poses,consumer,warp==null?part:w.mesh.armMeshes().get(part),light,0xffffff,w.mesh.data().materials().get(part.material()).opacity(),false,meditation(model,part,warp));poses.popPose();
-        }
-        // Vanilla armor glint shader/texture/scroll. Translucent surfaces use LEQUAL because their
-        // color-only base pass deliberately left the scene's depth buffer untouched.
-        if(pieces.stream().anyMatch(Wearing::foil)) for(int pass=0;pass<2;pass++) {
-            VertexConsumer consumer=buffers.getBuffer(pass==0?ImmortalRenderTypes.GLINT:ImmortalRenderTypes.GLASS_GLINT);
-            for(Wearing w:pieces)if(w.foil)for(Part part:w.profile.parts()) {
-                float alpha=w.mesh.data().materials().get(part.material()).opacity();
-                if(!selected(part,w.slot,onlyBone,warp)||alpha<=0||(alpha<1)!=(pass==1))continue;
-                poses.pushPose();bind(poses,model,part.bone(),warp);if(effects)motion(poses,w,part,seconds);
-                triangles(poses,consumer,warp==null?part:w.mesh.armMeshes().get(part),light,0xffffff,1,true,meditation(model,part,warp));poses.popPose();
-            }
-        }
-        if(!effects) return;
-        for(Wearing w:pieces) for(int glowIndex=0;glowIndex<w.mesh.data().effects().glows().size();glowIndex++) {
-            Glow glow=w.mesh.data().effects().glows().get(glowIndex);
-            float alpha=(float)(glow.min()+(glow.max()-glow.min())*(.5-.5*Math.cos(seconds*Math.PI*2/glow.period()+glowIndex*.7)));
-            for(Part part:w.profile.parts()) if(selected(part,w.slot,onlyBone,warp)&&glow.targets().contains(part.id())) {
-                float opacity=w.mesh.data().materials().get(part.material()).opacity();
-                if(opacity<=0)continue;
-                VertexConsumer consumer=buffers.getBuffer(w.mesh.surfaces().get(part.material()).glow());
-                poses.pushPose();bind(poses,model,part.bone(),warp);motion(poses,w,part,seconds);
-                triangles(poses,consumer,warp==null?part:w.mesh.armMeshes().get(part),0xf000f0,glow.color(),alpha*opacity,false,meditation(model,part,warp));poses.popPose();
-            }
-        }
-        int[] remaining={budget};
-        for(Wearing w:pieces) ImmortalModelEffects.draw(w,model,poses,buffers,seconds,remaining,onlyBone,warp);
+    record Wearing(Loaded mesh, boolean slim, String slot, boolean foil) {
+        Layers layers() { return mesh.layers(slot, slim); }
     }
-    private static boolean selected(Part p,String slot,String bone,ImmortalArmDraw warp) {
-        return p.slot().equals(slot)&&(bone==null||bone.equals(p.bone()))&&(warp==null||warp.includes(p.bone()));
+    /** {@code swing}、{@code amount} 是步态；{@code sprites} 是本次最多画的飘散物数量。 */
+    record Motion(double seconds, boolean effects, int sprites, float swing, float amount) {
+        static final Motion STILL = new Motion(0, false, 0, 0, 0);
     }
-    static ModelPart bone(HumanoidModel<?> m,String bone) {
-        return switch(bone) {case "head"->m.head;case "body"->m.body;case "right_arm"->m.rightArm;
-            case "left_arm"->m.leftArm;case "right_leg"->m.rightLeg;case "left_leg"->m.leftLeg;
-            default->throw new IllegalArgumentException("未知仙衣骨骼 "+bone);};
-    }
-    static void bind(PoseStack poses,HumanoidModel<?> model,String bone) {
-        bind(poses,model,bone,null);
-    }
-    static void bind(PoseStack poses,HumanoidModel<?> model,String bone,ImmortalArmDraw warp) {
-        if(warp!=null){warp.bind(bone);return;}
-        if(model==null)return; // 修士的刚性部件已经按自身骨架定位。
 
-        // HumanoidModel's AgeableListModel transform lives outside ModelPart. Match it before
-        // applying the actual bone, including small armor stands and vanilla baby humanoids.
-        if(model.young) {
-            if(bone.equals("head")) {poses.scale(.75f,.75f,.75f);poses.translate(0,1,0);}
-            else {poses.scale(.5f,.5f,.5f);poses.translate(0,1.5f,0);}
+    /** 发光面统一使用的法线：人物站立时的正上方，趴下或游泳时退回世界上方，避免随朝向变暗。 */
+    static Vector3f up(PoseStack poses) {
+        Vector3f up = poses.last().transformNormal(0, -1, 0, new Vector3f());
+        return Math.abs(up.y) < .5f ? new Vector3f(0, 1, 0) : up;
+    }
+
+    static void draw(List<Wearing> pieces, Rig rig, PoseStack poses, MultiBufferSource buffers, int light, Vector3f up, Motion motion) {
+        if (pieces.isEmpty()) return;
+        var pass = new Pass(rig, poses, buffers, light, up, motion);
+        for (var w : pieces) pass.draw(w.layers().opaque(), w.mesh().cutout(), false);
+        if (motion.effects()) for (var w : pieces) pass.draw(w.layers().lights(), w.mesh().light(), false);
+        for (var w : pieces) pass.draw(w.layers().glass(), w.mesh().glass(), false);
+        if (motion.effects()) for (var w : pieces) pass.draw(w.layers().glassLights(), w.mesh().light(), false);
+        for (var w : pieces) if (w.foil()) pass.draw(w.layers().opaque(), ImmortalRenderTypes.GLINT, true);
+        if (motion.effects() && motion.sprites() > 0) ImmortalModelEffects.draw(pieces, rig, poses, buffers, up, motion);
+    }
+
+    private static final class Pass {
+        private final Rig rig;
+        @Nullable private final ImmortalArmDraw arms;
+        private final PoseStack poses;
+        private final MultiBufferSource buffers;
+        private final Function<VertexConsumer, VertexConsumer> space;
+        private final int light;
+        private final Vector3f up;
+        private final Motion motion;
+
+        Pass(Rig rig, PoseStack poses, MultiBufferSource buffers, int light, Vector3f up, Motion motion) {
+            this.rig = rig; this.buffers = buffers; this.light = light; this.up = up; this.motion = motion;
+            // 弯折袖臂先在骨骼局部坐标里摆动，写入顶点时才变形到画面位置。
+            this.arms = rig instanceof ImmortalArmDraw draw ? draw : null;
+            this.poses = arms == null ? poses : new PoseStack();
+            var outer = poses.last();
+            this.space = arms == null ? Function.identity() : out -> ImmortalFirstPersonArm.consumer(out, arms, outer);
         }
-        bone(model,bone).translateAndRotate(poses);
-    }
-    static void motion(PoseStack poses,Wearing w,Part part,double seconds) {
-        for(int index=0;index<w.mesh.data().effects().motions().size();index++) {
-            Motion m=w.mesh.data().effects().motions().get(index);
-            if(!m.targets().contains(part.id()))continue;
-            double wave=Math.sin(seconds*Math.PI*2/m.period()+index*.83);
-            Vec3 p=w.mesh.local(w.profile,part.bone(),m.pivot()),lift=w.mesh.vector(w.profile,part.bone(),m.lift());
-            float x=p.x()/16,y=p.y()/16,z=p.z()/16;
-            poses.translate(lift.x()*wave/16,lift.y()*wave/16,lift.z()*wave/16);
-            poses.translate(x,y,z);
-            // Author to Minecraft is a 180-degree X rotation; axial Y and Z signs invert.
-            float angle=(float)(m.angle()*wave*(m.axis().equals("x")?1:-1));
-            poses.mulPose((m.axis().equals("x")?Axis.XP:m.axis().equals("y")?Axis.YP:Axis.ZP).rotationDegrees(angle));
-            poses.translate(-x,-y,-z);
+
+        void draw(List<Mesh> meshes, RenderType type, boolean glint) {
+            VertexConsumer shaded = null, even = null;
+            for (var mesh : meshes) {
+                var surface = mesh.surface();
+                if (!rig.includes(surface.bone())) continue;
+                float strength = surface.light() == null ? 1 : surface.light().at(motion.seconds());
+                if (strength < .01f) continue;
+                if (shaded == null) {
+                    var target = buffers.getBuffer(type);
+                    shaded = space.apply(target);
+                    even = space.apply(even(target, up));
+                }
+                boolean bright = surface.light() != null || surface.material() == Material.GLOW;
+                var out = bright ? even : shaded;
+                int glow = bright ? LightTexture.FULL_BRIGHT : light, color = Math.round(strength * 255) << 24 | 0xffffff;
+                poses.pushPose();
+                rig.bind(poses, surface.bone());
+                if (motion.effects()) for (var move : surface.moves()) move(poses, move, motion);
+                var warp = arms == null ? rig.warp(surface.bone()) : null;
+                if (warp != null) {
+                    MeditationSurface.draw(mesh.meditation(), poses.last(), out, warp, glow, OverlayTexture.NO_OVERLAY, color, glint);
+                } else {
+                    quads(poses.last(), out, arms == null ? mesh.quads() : mesh.arm(), glow, color, glint);
+                }
+                poses.popPose();
+            }
         }
     }
-    private static final java.util.Map<Part,List<MeditationSurface.Vertex>> MEDITATION_MESHES=new java.util.WeakHashMap<>();
-    private static MeditationWarp meditation(HumanoidModel<?> model,Part part,ImmortalArmDraw firstPerson) {
-        return firstPerson==null && model!=null && (Object)bone(model,part.bone()) instanceof MeditationPart posed
-                ? posed.yuanxian$meditationWarp() : null;
+
+    private static void move(PoseStack poses, Move move, Motion motion) {
+        double turn = motion.seconds() / move.period();
+        float wave = (float) Math.sin(2 * Math.PI * (turn + move.offset()));
+        var pivot = move.pivot();
+        var lift = move.lift();
+        poses.translate((pivot.x() + lift.x() * wave) / 16, (pivot.y() + lift.y() * wave) / 16, (pivot.z() + lift.z() * wave) / 16);
+        if (move.kind() == MoveKind.GROW) {
+            float scale = 1 + move.angle() * (.5f + .5f * wave);
+            poses.scale(scale, scale, 1);
+        } else {
+            double angle = move.kind() == MoveKind.SPIN ? Math.signum(move.angle()) * 2 * Math.PI * (turn % 1)
+                    : Math.toRadians(move.angle() * wave
+                            + move.walk() * motion.amount() * Math.sin(motion.swing() * .6662 + move.offset() * 4 * Math.PI));
+            poses.mulPose((move.axis() == 'x' ? Axis.XP : move.axis() == 'y' ? Axis.YP : Axis.ZP).rotation((float) angle));
+        }
+        poses.translate(-pivot.x() / 16, -pivot.y() / 16, -pivot.z() / 16);
     }
-    private static void triangles(PoseStack poses,VertexConsumer out,Part part,int light,int rgb,float alpha,boolean glint,MeditationWarp warp) {
-        if(warp==null){triangles(poses,out,part,light,rgb,alpha,glint);return;}
-        var mesh=MEDITATION_MESHES.computeIfAbsent(part,p->{
-            List<MeditationSurface.Vertex> vertices=new ArrayList<>();
-            for(int i:p.indices()) {Vertex v=p.vertices().get(i);vertices.add(new MeditationSurface.Vertex(v.x(),v.y(),v.z(),v.u(),v.v(),v.nx(),v.ny(),v.nz()));}
-            return MeditationSurface.tessellate(vertices);
-        });
-        MeditationSurface.draw(mesh,poses.last(),out,warp,light,OverlayTexture.NO_OVERLAY,
-                Math.round(alpha*255)<<24 | rgb,glint);
-    }
-    static void triangles(PoseStack poses,VertexConsumer out,Part part,int light,int rgb,float alpha,boolean glint) {
-        var indices=part.indices(); var vertices=part.vertices();
-        for(int i=0;i<indices.size();i+=3) {
-            vertex(poses,out,vertices.get(indices.get(i)),light,rgb,alpha,glint);
-            vertex(poses,out,vertices.get(indices.get(i+1)),light,rgb,alpha,glint);
-            Vertex c=vertices.get(indices.get(i+2));
-            vertex(poses,out,c,light,rgb,alpha,glint);
-            // QUADS triangulates ABC + CDA. D=C makes the second triangle degenerate.
-            vertex(poses,out,c,light,rgb,alpha,glint);
+
+    static void quads(PoseStack.Pose pose, VertexConsumer out, float[] quads, int light, int color, boolean glint) {
+        Vector3f point = new Vector3f(), normal = new Vector3f();
+        for (int at = 0; at < quads.length; at += STRIDE) {
+            pose.transformNormal(quads[at], quads[at + 1], quads[at + 2], normal);
+            for (int k = at + 3; k < at + STRIDE; k += 5) {
+                pose.pose().transformPosition(quads[k] / 16, quads[k + 1] / 16, quads[k + 2] / 16, point);
+                if (glint) out.addVertex(point.x, point.y, point.z).setUv(quads[k + 3], quads[k + 4]);
+                else out.addVertex(point.x, point.y, point.z, color, quads[k + 3], quads[k + 4],
+                        OverlayTexture.NO_OVERLAY, light, normal.x, normal.y, normal.z);
+            }
         }
     }
-    private static void vertex(PoseStack poses,VertexConsumer out,Vertex v,int light,int rgb,float alpha,boolean glint) {
-        out.addVertex(poses.last(),v.x()/16,v.y()/16,v.z()/16);
-        if(glint) {out.setUv(v.u(),v.v());return;}
-        out.setColor((rgb>>16)&255,(rgb>>8)&255,rgb&255,Math.round(alpha*255)).setUv(v.u(),v.v())
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(poses.last(),v.nx(),v.ny(),v.nz());
+
+    /** 把法线换成固定方向，其余原样写入。 */
+    private static VertexConsumer even(VertexConsumer target, Vector3f up) {
+        return new VertexConsumer() {
+            @Override public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light,
+                    float nx, float ny, float nz) { target.addVertex(x, y, z, color, u, v, overlay, light, up.x, up.y, up.z); }
+            @Override public VertexConsumer addVertex(float x, float y, float z) { target.addVertex(x, y, z); return this; }
+            @Override public VertexConsumer setColor(int r, int g, int b, int a) { target.setColor(r, g, b, a); return this; }
+            @Override public VertexConsumer setUv(float u, float v) { target.setUv(u, v); return this; }
+            @Override public VertexConsumer setUv1(int u, int v) { target.setUv1(u, v); return this; }
+            @Override public VertexConsumer setUv2(int u, int v) { target.setUv2(u, v); return this; }
+            @Override public VertexConsumer setNormal(float x, float y, float z) { target.setNormal(up.x, up.y, up.z); return this; }
+        };
     }
     private ImmortalMeshRenderer() { }
 }

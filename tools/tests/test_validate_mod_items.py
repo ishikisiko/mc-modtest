@@ -355,13 +355,10 @@ class EquipmentObjFaceContractTest(unittest.TestCase):
                                              assets / "models/item/sample.json", errors)
             return errors
 
-    def test_legacy_equipment_still_rejects_triangles(self):
-        self.assertEqual([], self.validate_face("equipment/items", 4))
-        self.assertTrue(any("requires 4 vertices" in e for e in self.validate_face("equipment/items", 3)))
-
-    def test_immortal_export_requires_actual_triangles(self):
-        self.assertEqual([], self.validate_face("immortal_equipment", 3))
-        self.assertTrue(any("requires 3 vertices" in e for e in self.validate_face("immortal_equipment", 4)))
+    def test_equipment_meshes_must_use_four_vertex_faces(self):
+        for family in ("equipment/items", "immortal_equipment"):
+            self.assertEqual([], self.validate_face(family, 4))
+            self.assertTrue(any("requires 4 vertices" in e for e in self.validate_face(family, 3)))
 
 class LegacyWeaponRegistrationTest(unittest.TestCase):
     def test_factory_constructor_and_forwarded_id_are_required(self):

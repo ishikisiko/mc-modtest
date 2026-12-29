@@ -1,4 +1,3 @@
-import copy
 import io
 import json
 from pathlib import Path
@@ -70,13 +69,6 @@ class ForgingPatternArtTest(unittest.TestCase):
         self.assertEqual(1, len({im.getchannel('A').tobytes() for im in icons}))
         with self.assertRaises(ValueError):
             self.art.icon('xuantie_helmet', 'not_a_quality')
-
-    def test_paired_illustrations_do_not_mutate_source_equipment_geometry(self):
-        art = patterns.PatternArt(ROOT)
-        before = copy.deepcopy(art.catalogue.sources)
-        art.icon('xuantie_leggings')
-        art.icon('xuantie_boots')
-        self.assertEqual(before, art.catalogue.sources)
 
 
 if __name__ == '__main__':

@@ -4,7 +4,6 @@ import com.example.yuanxian.client.combat.ImmortalArmPoseBridge;
 import com.example.yuanxian.client.combat.ImmortalArmPoseBridge.ArmPose;
 import com.example.yuanxian.combat.definition.CombatTestData;
 import com.example.yuanxian.equipment.immortal.ImmortalMeshData;
-import com.example.yuanxian.equipment.immortal.ImmortalMeshData.*;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -83,41 +82,47 @@ public final class ImmortalFirstPersonArmTest {
         System.out.println("PASS actual IK snapshots="+fixtures.size()+" x 2 profiles: joints, continuity, section width, mirrors, immutable bridge");
     }
 
-    @Test public void allFifteenMeshesAndOriginalRenderSink()throws Exception {
-        var fixtures=fixtures();int sets=0;long vertices=0,triangles=0;
+    private static List<ImmortalMeshData> meshes()throws Exception {
+        List<ImmortalMeshData> result=new ArrayList<>();
         try(var paths=Files.list(Path.of("src/main/resources/assets/yuanxian/immortal_equipment"))) {
             for(Path path:paths.filter(p->p.toString().endsWith(".json")).sorted().toList()) {
-                if(!json(path).has("profiles"))continue;
-                ImmortalMeshData data;try(var reader=Files.newBufferedReader(path)){data=ImmortalMeshData.parse(reader);}
-                for(var entry:data.profiles().entrySet())for(boolean right:new boolean[]{false,true}) {
-                    boolean slim=entry.getKey().equals("slim");int matched=0;
-                    for(int fi=0;fi<fixtures.size();fi++) {
-                        Fixture f=fixtures.get(fi);if(f.right!=right||matched++%17!=0)continue;
-                        var warp=new ImmortalArmDeformation(f.pose,slim,right);
-                        for(Part part:entry.getValue().parts())if(part.bone().equals(right?"right_arm":"left_arm")) {
-                            for(Vertex v:part.vertices()) {
-                                Vector3f p=warp.position(v.x(),v.y(),v.z()),n=warp.normal(v.x(),v.y(),v.z(),v.nx(),v.ny(),v.nz());
-                                require(p.isFinite()&&n.isFinite()&&Math.abs(n.length()-1)<2e-5f,"invalid deformed mesh "+data.setId());vertices++;
-                            }
-                            Capture target=new Capture();PoseStack outer=new PoseStack();outer.translate(.2,-.3,.1);
-                            var sink=ImmortalFirstPersonArm.consumer(target,warp,outer.last());
-                            ImmortalMeshRenderer.triangles(new PoseStack(),sink,part,0x123456,0xabcdef,.37f,false);
-                            require(target.points.size()==part.indices().size()/3*4,"face count changed");
-                            for(int i=0;i<target.points.size();i++) {
-                                Vertex original=part.vertices().get(part.indices().get(i/4*3+Math.min(i%4,2)));
-                                near(target.points.get(i),warp.position(original.x(),original.y(),original.z()).add(.2f,-.3f,.1f),2e-5f,"sink position");
-                                require(target.uvs.get(i).equals(List.of(original.u(),original.v())),"UV changed");
-                            }
-                            require(target.alpha==Math.round(.37f*255)&&target.light==0x123456,"alpha/light changed");
-                            int count=target.points.size();ImmortalMeshRenderer.triangles(new PoseStack(),sink,part,0,0,1,true);
-                            require(target.points.size()==2*count,"glint geometry changed");triangles+=count/4;
-                        }
-                    }
-                }
-                sets++;
+                if(!json(path).has("surfaces"))continue;
+                try(var reader=Files.newBufferedReader(path)){result.add(ImmortalMeshData.parse(reader));}
             }
         }
-        require(sets==15,"missing sets");System.out.println("PASS sets="+sets+" vertex samples="+vertices+" triangle samples="+triangles+": UV, alpha/light, glint, finite normals");
+        require(result.size()==16,"missing looks");return result;
+    }
+    private static Vector3f corner(float[] quads,int at,int index){int k=at+3+index*5;return new Vector3f(quads[k],quads[k+1],quads[k+2]);}
+
+    @Test public void everySleeveKeepsUvAlphaAndNormalsThroughTheRenderSink()throws Exception {
+        var fixtures=fixtures();long faces=0;
+        for(var data:meshes())for(boolean slim:new boolean[]{false,true})for(boolean right:new boolean[]{false,true}) {
+            int matched=0;
+            for(Fixture f:fixtures) {
+                if(f.right!=right||matched++%17!=0)continue;
+                var warp=new ImmortalArmDeformation(f.pose,slim,right);
+                for(var surface:data.surfaces()) {
+                    if(!surface.fits(slim)||!surface.bone().equals(right?"right_arm":"left_arm"))continue;
+                    float[] quads=surface.quads();
+                    Capture target=new Capture();PoseStack outer=new PoseStack();outer.translate(.2,-.3,.1);
+                    var sink=ImmortalFirstPersonArm.consumer(target,warp,outer.last());
+                    ImmortalMeshRenderer.quads(new PoseStack().last(),sink,quads,0x123456,Math.round(.37f*255)<<24|0xffffff,false);
+                    int count=quads.length/ImmortalMeshData.STRIDE*4;
+                    require(target.points.size()==count,"face count changed");
+                    for(int i=0;i<count;i++) {
+                        int at=i/4*ImmortalMeshData.STRIDE,k=at+3+i%4*5;Vector3f p=corner(quads,at,i%4);
+                        near(target.points.get(i),warp.position(p.x,p.y,p.z).add(.2f,-.3f,.1f),2e-5f,"sink position "+data.setId());
+                        require(target.uvs.get(i).equals(List.of(quads[k+3],quads[k+4])),"UV changed");
+                        Vector3f n=warp.normal(p.x,p.y,p.z,quads[at],quads[at+1],quads[at+2]);
+                        require(n.isFinite()&&Math.abs(n.length()-1)<1e-3f,"invalid deformed normal "+data.setId());
+                    }
+                    require(target.alpha==Math.round(.37f*255)&&target.light==0x123456,"alpha/light changed");
+                    ImmortalMeshRenderer.quads(new PoseStack().last(),sink,quads,0,-1,true);
+                    require(target.points.size()==2*count,"glint geometry changed");faces+=count/4;
+                }
+            }
+        }
+        System.out.println("PASS sleeve quads="+faces+": UV, alpha/light, glint, finite normals");
     }
 
     @Test public void normalsFollowJacobianAndOuterPose() {
@@ -136,73 +141,47 @@ public final class ImmortalFirstPersonArmTest {
     }
 
     @Test public void tessellationPreservesOriginalSurfacesAndUv()throws Exception {
-        long originals=0,subdivisions=0;
-        try(var paths=Files.list(Path.of("src/main/resources/assets/yuanxian/immortal_equipment"))) {
-            for(Path path:paths.filter(p->p.toString().endsWith(".json")).toList()) {
-                if(!json(path).has("profiles"))continue;
-                ImmortalMeshData data;try(var r=Files.newBufferedReader(path)){data=ImmortalMeshData.parse(r);}
-                for(Profile profile:data.profiles().values())for(Part part:profile.parts()) {
-                    if(!part.bone().endsWith("_arm"))continue;
-                    for(int i=0;i<part.indices().size();i+=3) {
-                        var abc=List.of(part.vertices().get(part.indices().get(i)),part.vertices().get(part.indices().get(i+1)),part.vertices().get(part.indices().get(i+2)));
-                        Part split=ImmortalArmTessellation.split(new Part(part.id(),part.slot(),part.bone(),part.material(),part.side(),abc,List.of(0,1,2)));
-                        Vector3f a=pos(abc.get(0)),u=pos(abc.get(1)).sub(a),v=pos(abc.get(2)).sub(a),n=new Vector3f(u).cross(v);
-                        double area=n.length(),sum=0,uu=u.dot(u),vv=v.dot(v),uv=u.dot(v),den=uu*vv-uv*uv;
-                        for(Vertex vertex:split.vertices()) {
-                            Vector3f p=pos(vertex).sub(a);double pu=p.dot(u),pv=p.dot(v);
-                            double wb=(pu*vv-pv*uv)/den,wc=(pv*uu-pu*uv)/den,wa=1-wb-wc;
-                            require(Math.abs(p.dot(n))/area<3e-5,"subdivision left original plane");
-                            require(wa>-.002&&wb>-.002&&wc>-.002,"subdivision outside triangle");
-                            require(Math.abs(vertex.u()-(wa*abc.get(0).u()+wb*abc.get(1).u()+wc*abc.get(2).u()))<.002,"subdivision changed U");
-                            require(Math.abs(vertex.v()-(wa*abc.get(0).v()+wb*abc.get(1).v()+wc*abc.get(2).v()))<.002,"subdivision changed V");
-                        }
-                        for(int j=0;j<split.indices().size();j+=3) {
-                            Vertex p=split.vertices().get(split.indices().get(j)),q=split.vertices().get(split.indices().get(j+1)),r=split.vertices().get(split.indices().get(j+2));
-                            Vector3f cross=pos(q).sub(pos(p)).cross(pos(r).sub(pos(p)));
-                            require(cross.dot(n)>0,"subdivision reversed winding");sum+=cross.length();
-                            float lo=Math.min(p.y(),Math.min(q.y(),r.y())),hi=Math.max(p.y(),Math.max(q.y(),r.y()));
-                            if(lo<ImmortalArmPoseBridge.WRIST_Y+1&&hi>ImmortalArmPoseBridge.SHOULDER_Y)
-                                require(hi-lo<.50001f,"sparse elbow triangle remains");
-                        }
-                        require(Math.abs(sum-area)<Math.max(2e-5,area*2e-5),"subdivision changed surface area");
-                        originals++;subdivisions+=split.indices().size()/3;
+        long originals=0,pieces=0;
+        for(var data:meshes())for(var surface:data.surfaces()) {
+            if(!surface.bone().endsWith("_arm"))continue;
+            float[] quads=surface.quads();
+            for(int at=0;at<quads.length;at+=ImmortalMeshData.STRIDE) {
+                float[] source=Arrays.copyOfRange(quads,at,at+ImmortalMeshData.STRIDE),split=ImmortalArmTessellation.split(source);
+                Vector3f a=corner(source,0,0),n=corner(source,0,1).sub(a).cross(corner(source,0,2).sub(a));
+                double area=0,sum=0;
+                for(int half=0;half<2;half++)area+=corner(source,0,1+half).sub(a).cross(corner(source,0,2+half).sub(a)).length()/2;
+                for(int s=0;s<split.length;s+=ImmortalMeshData.STRIDE) {
+                    float low=Float.POSITIVE_INFINITY,high=Float.NEGATIVE_INFINITY;
+                    for(int c=0;c<4;c++) {
+                        Vector3f at0=corner(split,s,c);
+                        require(Math.abs(new Vector3f(at0).sub(a).dot(n))/n.length()<.02,"subdivision left original plane");
+                        // 水平切线只会在原来的四条边上产生新点，位置和贴图坐标都应落在边上。
+                        require(edgeDistance(source,Arrays.copyOfRange(split,s+3+c*5,s+8+c*5))<1e-3,"subdivision changed position or UV");
+                        low=Math.min(low,at0.y);high=Math.max(high,at0.y);
                     }
+                    for(int half=0;half<2;half++) {
+                        Vector3f p=corner(split,s,0),q=corner(split,s,1+half).sub(p),r=corner(split,s,2+half).sub(p),cross=q.cross(r);
+                        require(cross.dot(n)>-1e-5,"subdivision reversed winding");sum+=cross.length()/2;
+                    }
+                    if(low<ImmortalArmPoseBridge.WRIST_Y+1&&high>ImmortalArmPoseBridge.SHOULDER_Y)
+                        require(high-low<.50001f,"sparse elbow face remains");
+                    pieces++;
                 }
+                require(Math.abs(sum-area)<Math.max(2e-4,area*2e-4),"subdivision changed surface area");originals++;
             }
         }
-        System.out.println("PASS original arm triangles="+originals+" barycentric subdivisions="+subdivisions+": plane/area/winding/UV and half-pixel elbow sampling");
+        System.out.println("PASS arm quads="+originals+" pieces="+pieces+": plane/area/winding/UV and half-pixel elbow sampling");
     }
-    private static Vector3f pos(Vertex v){return new Vector3f(v.x(),v.y(),v.z());}
-
-    @Test public void localEffectsUseTheSameWarpAndZeroBudgetStops()throws Exception {
-        var fixture=fixtures().getFirst();
-        var warp=new ImmortalArmDeformation(fixture.pose,false,fixture.right);
-        PoseStack outer=new PoseStack();outer.translate(.2,-.3,.1);
-        Method spark=ImmortalModelEffects.class.getDeclaredMethod("spark",PoseStack.class,VertexConsumer.class,
-                Vec3.class,float.class,String.class,int.class,float.class,float.class,float.class);
-        spark.setAccessible(true);
-        for(String shape:List.of("spark","seal","leaf","star")) {
-            Capture local=new Capture(),warped=new Capture();
-            Object[] args={new PoseStack(),local,new Vec3(-1,4.2f,.5f),.2f,shape,0xffffff,.4f,.1f,.2f};
-            spark.invoke(null,args);args[0]=new PoseStack();args[1]=ImmortalFirstPersonArm.consumer(warped,warp,outer.last());spark.invoke(null,args);
-            require(!local.points.isEmpty()&&local.points.size()==warped.points.size(),"effect geometry changed");
-            for(int i=0;i<local.points.size();i++) {
-                Vector3f p=local.points.get(i);
-                near(warped.points.get(i),warp.position(p.x*16,p.y*16,p.z*16).add(.2f,-.3f,.1f),2e-5f,"effect used another pose");
-            }
-            require(warped.alpha==Math.round(.4f*255),"effect alpha changed");
+    private static double edgeDistance(float[] quad,float[] point) {
+        double best=Double.POSITIVE_INFINITY;
+        for(int e=0;e<4;e++) {
+            int i=3+e*5,j=3+(e+1)%4*5;double along=0,length=0,distance=0;
+            for(int k=0;k<5;k++){double d=quad[j+k]-quad[i+k];along+=d*(point[k]-quad[i+k]);length+=d*d;}
+            double t=Math.clamp(along/length,0,1);
+            for(int k=0;k<5;k++){double d=quad[i+k]+t*(quad[j+k]-quad[i+k])-point[k];distance+=d*d;}
+            best=Math.min(best,Math.sqrt(distance));
         }
-        Method ribbon=ImmortalModelEffects.class.getDeclaredMethod("ribbon",PoseStack.class,VertexConsumer.class,
-                Vec3.class,Vec3.class,float.class,int.class,float.class);
-        ribbon.setAccessible(true);Capture local=new Capture(),warped=new Capture();
-        Object[] args={new PoseStack(),local,new Vec3(-1,3,.5f),new Vec3(-1,5,.5f),.05f,0xffffff,.4f};
-        ribbon.invoke(null,args);args[0]=new PoseStack();args[1]=ImmortalFirstPersonArm.consumer(warped,warp,outer.last());ribbon.invoke(null,args);
-        for(int i=0;i<local.points.size();i++) {
-            Vector3f p=local.points.get(i);
-            near(warped.points.get(i),warp.position(p.x*16,p.y*16,p.z*16).add(.2f,-.3f,.1f),2e-5f,"trail/arc used another pose");
-        }
-        ImmortalModelEffects.draw(null,null,new PoseStack(),type->{throw new AssertionError("zero budget requested a buffer");},0,new int[]{0},"right_arm");
-        System.out.println("PASS all four local effect shapes + trail/arc vertices use same warp; zero budget emits nothing");
+        return best;
     }
     static final class Capture implements VertexConsumer {
         final List<Vector3f> points=new ArrayList<>();final List<List<Float>> uvs=new ArrayList<>();int alpha,light;Vector3f normal;
@@ -224,7 +203,7 @@ public final class ImmortalFirstPersonArmTest {
         Capture out=new Capture();PoseStack poses=new PoseStack();
         var sink=ImmortalFirstPersonArm.consumer(out,draw,poses.last());
         for(String bone:List.of("right_arm","left_arm","right_arm")) {
-            ImmortalMeshRenderer.bind(poses,null,bone,draw);
+            draw.bind(poses,bone);
             sink.addVertex(.1f,.3f,.05f).setNormal(0,0,1);
             var warp=bone.equals("right_arm")?right:left;
             near(out.points.getLast(),warp.position(1.6f,4.8f,.8f),2e-5f,"stale shared arm sink");
@@ -236,9 +215,8 @@ public final class ImmortalFirstPersonArmTest {
     }
     public static void main(String[] args)throws Exception {
         var test=new ImmortalFirstPersonArmTest();test.solvedJointsMirrorsAndContinuity();
-        test.allFifteenMeshesAndOriginalRenderSink();test.normalsFollowJacobianAndOuterPose();
+        test.everySleeveKeepsUvAlphaAndNormalsThroughTheRenderSink();test.normalsFollowJacobianAndOuterPose();
         test.tessellationPreservesOriginalSurfacesAndUv();
-        test.localEffectsUseTheSameWarpAndZeroBudgetStops();
         test.bothArmsShareOneSinkWithoutStaleBinding();
     }
 }

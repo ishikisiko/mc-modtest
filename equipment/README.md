@@ -20,10 +20,12 @@ python3 -m tools.equipment new-armor --from xuantie_armor --id jade_armor --name
 python3 -m tools.equipment preview jade_armor --out reports/jade-armor
 ```
 
-新目录默认 `enabled: false`，可预览但不注册、不打包对应资源。先改轮廓、部件和材质，
+新目录默认 `enabled: false`，可预览但不注册、不打包对应资源。穿戴外观写在
+[`tools/worn_armor`](../tools/worn_armor/README.md) 并登记到 `sets.py`，再把 `look` 改成对应编号。
 完成外观确认后设为 `true`，执行 `build` 和 `check`。同类防具无需修改 Java 注册器或渲染器。
 已导出的 registry ID 不允许通过改名或禁用删除；`build`/`check` 会拒绝这种改变。
 
+`boxes` 描述炼器台上的器坯，不影响穿戴外观，`preview` 看到的也是器坯。
 每个 `equipment.json` 有独立 id、中文名及四个可选槽位（同槽最多一件）：
 
 - `head`：只允许挂到 `head`。
@@ -73,11 +75,11 @@ python3 -m tools.equipment preview xuantie_armor --weapon qingfeng_sword --out r
 
 `preview` 输出自包含 `index.html`、多视角 `sheet.png` 和说明 JSON。
 浏览器可旋转、缩放、切换单件／整套、宽臂／细臂、四种姿态和配持武器。
-几何与UV来自与游戏相同的编译结果；姿态快照由 `poses.json` 提供。用户指定整体协调的16套四槽GUI使用 [独立像素图稿](icons/README.md)，穿戴与非GUI视角保留原拥有者导出的实际模型。
+几何与UV来自与游戏相同的编译结果；姿态快照由 `poses.json` 提供。十六套护甲的穿戴总览用 `python3 -m tools.equipment.suite_preview` 生成。
 浏览器光照是预览光照，不声称与游戏逐像素一致，也不模拟 PAL 的全部实时动作。
 实时摆动、其他模组姿态、资源重载和玩家观感仍需单独核对。
 
-当前不含 Blockbench 双向导入、布料物理、裙甲独立骨骼动画、第一人称护臂绘制或原版纹饰适配。
+当前不含 Blockbench 双向导入、布料物理或原版纹饰适配。
 槽位标签会被原版纹饰标签间接包含，因此导出器用 NeoForge 的 `remove` 标签条目仅排除本目录防具的纹饰资格，
 避免把原版 UV 直接套在自定义图集上；原版附魔资格与光效沿现有盔甲渲染链处理。
 
@@ -86,8 +88,8 @@ python3 -m tools.equipment preview xuantie_armor --weapon qingfeng_sword --out r
 ## 同源立体物品与器坯（0.98.0）
 
 剑、枪在背包和工坊中直接使用各自专用生成器的立体本体，不再切换独立二维图标。
-防具的物品模型从穿戴模型的标准身形、骨骼坐标和 UV 导出为 OBJ；穿戴资源保持原有归属。
-旧剑枪图标只保留为粒子资源；16套防具四槽通过独立GUI分支使用原创16像素图稿。该GUI例外不改变武器和工坊的同源几何归属。
+防具的立体物品模型从穿戴模型的标准身形导出为 OBJ；炼器台上的器坯另由 `boxes` 生成。
+旧剑枪图标只保留为粒子资源；十六套防具在物品栏使用 `tools/worn_armor` 画的 16 像素图标。该GUI例外不改变武器和工坊的同源几何归属。
 
 - `display.json`：共用 GUI 取景、工具握持与普通物品展示参数。
 - `workshop/tools.json`：玄铁、白青灵金和日魄乌金的粗坯、材料规格与握点。三种材料共用对应的工具网格，成形到精磨使用工具头的面，装配后加上木柄。

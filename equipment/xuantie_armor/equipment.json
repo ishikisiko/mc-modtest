@@ -3,6 +3,7 @@
   "kind": "armor_set",
   "id": "yuanxian:xuantie_armor",
   "name": "玄铁甲",
+  "look": "xuantie",
   "material": "minecraft:iron",
   "durability_multiplier": 15,
   "texture_size": 512,
@@ -328,8 +329,7 @@
           ],
           "material": "moxing_iron"
         }
-      ],
-      "gui_icon": "xuantie"
+      ]
     },
     {
       "id": "yuanxian:xuantie_chestplate",
@@ -897,8 +897,7 @@
           "material": "moxing_dark",
           "fit": "arm"
         }
-      ],
-      "gui_icon": "xuantie"
+      ]
     },
     {
       "id": "yuanxian:xuantie_leggings",
@@ -1205,8 +1204,7 @@
           ],
           "material": "moxing_iron"
         }
-      ],
-      "gui_icon": "xuantie"
+      ]
     },
     {
       "id": "yuanxian:xuantie_boots",
@@ -1633,8 +1631,7 @@
           ],
           "material": "moxing_leather"
         }
-      ],
-      "gui_icon": "xuantie"
+      ]
     }
   ],
   "enabled": true

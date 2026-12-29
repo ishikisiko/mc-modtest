@@ -40,7 +40,7 @@
       "name": "墨青巡霄",
       "level": 1,
       "model": "yuanxian:immortal_equipment/qi_moqing.json",
-      "texture": "yuanxian:textures/immortal_equipment/qi_moqing/steel.png",
+      "texture": "yuanxian:textures/immortal_equipment/qi_moqing.png",
       "ingot": {
         "id": "yuanxian:qi_moqing_ingot",
         "name": "墨钢锭"
@@ -101,7 +101,7 @@
       "name": "青铜听雨",
       "level": 1,
       "model": "yuanxian:immortal_equipment/qi_tingyu.json",
-      "texture": "yuanxian:textures/immortal_equipment/qi_tingyu/bronze.png",
+      "texture": "yuanxian:textures/immortal_equipment/qi_tingyu.png",
       "ingot": {
         "id": "yuanxian:qi_tingyu_ingot",
         "name": "青铜锭"
@@ -163,7 +163,7 @@
       "name": "赤霞护道",
       "level": 1,
       "model": "yuanxian:immortal_equipment/qi_chixia.json",
-      "texture": "yuanxian:textures/immortal_equipment/qi_chixia/copper.png",
+      "texture": "yuanxian:textures/immortal_equipment/qi_chixia.png",
       "ingot": {
         "id": "yuanxian:qi_chixia_ingot",
         "name": "赤霞铜锭"
@@ -225,7 +225,7 @@
       "name": "白青凌云",
       "level": 2,
       "model": "yuanxian:immortal_equipment/zhuji_baiqing_lingyun.json",
-      "texture": "yuanxian:textures/immortal_equipment/zhuji_baiqing_lingyun/cloud.png",
+      "texture": "yuanxian:textures/immortal_equipment/zhuji_baiqing_lingyun.png",
       "ingot": {
         "id": "yuanxian:zhuji_baiqing_lingyun_ingot",
         "name": "白青金锭"
@@ -288,7 +288,7 @@
       "name": "玉衡仪装",
       "level": 2,
       "model": "yuanxian:immortal_equipment/zhuji_yuheng_yizhuang.json",
-      "texture": "yuanxian:textures/immortal_equipment/zhuji_yuheng_yizhuang/jade_metal.png",
+      "texture": "yuanxian:textures/immortal_equipment/zhuji_yuheng_yizhuang.png",
       "ingot": {
         "id": "yuanxian:zhuji_yuheng_yizhuang_ingot",
         "name": "青璧金锭"
@@ -350,7 +350,7 @@
       "name": "乌曜夜阙",
       "level": 2,
       "model": "yuanxian:immortal_equipment/zhuji_wuyao_yeque.json",
-      "texture": "yuanxian:textures/immortal_equipment/zhuji_wuyao_yeque/obsidian.png",
+      "texture": "yuanxian:textures/immortal_equipment/zhuji_wuyao_yeque.png",
       "ingot": {
         "id": "yuanxian:zhuji_wuyao_yeque_ingot",
         "name": "乌曜金锭"
@@ -413,7 +413,7 @@
       "name": "金乌曜阳",
       "level": 3,
       "model": "yuanxian:immortal_equipment/jindan_jinwu.json",
-      "texture": "yuanxian:textures/immortal_equipment/jindan_jinwu/sun_gold.png",
+      "texture": "yuanxian:textures/immortal_equipment/jindan_jinwu.png",
       "ingot": {
         "id": "yuanxian:jindan_jinwu_ingot",
         "name": "日魄乌金锭"
@@ -478,7 +478,7 @@
       "name": "太阴霜华",
       "level": 3,
       "model": "yuanxian:immortal_equipment/jindan_taiyin.json",
-      "texture": "yuanxian:textures/immortal_equipment/jindan_taiyin/frost.png",
+      "texture": "yuanxian:textures/immortal_equipment/jindan_taiyin.png",
       "ingot": {
         "id": "yuanxian:jindan_taiyin_ingot",
         "name": "霜华月髓锭"
@@ -541,7 +541,7 @@
       "name": "紫霄雷宸",
       "level": 3,
       "model": "yuanxian:immortal_equipment/jindan_zixiao.json",
-      "texture": "yuanxian:textures/immortal_equipment/jindan_zixiao/dark.png",
+      "texture": "yuanxian:textures/immortal_equipment/jindan_zixiao.png",
       "ingot": {
         "id": "yuanxian:jindan_zixiao_ingot",
         "name": "紫霄雷髓锭"
@@ -603,7 +603,7 @@
       "name": "星河天衣",
       "level": 4,
       "model": "yuanxian:immortal_equipment/yuanying_xinghe.json",
-      "texture": "yuanxian:textures/immortal_equipment/yuanying_xinghe/night.png",
+      "texture": "yuanxian:textures/immortal_equipment/yuanying_xinghe.png",
       "ingot": {
         "id": "yuanxian:yuanying_xinghe_ingot",
         "name": "凝星夜河锭"
@@ -667,7 +667,7 @@
       "name": "九色琉光",
       "level": 4,
       "model": "yuanxian:immortal_equipment/yuanying_jiuse.json",
-      "texture": "yuanxian:textures/immortal_equipment/yuanying_jiuse/dark.png",
+      "texture": "yuanxian:textures/immortal_equipment/yuanying_jiuse.png",
       "ingot": {
         "id": "yuanxian:yuanying_jiuse_ingot",
         "name": "九曜涵光锭"
@@ -729,7 +729,7 @@
       "name": "青帝长生",
       "level": 4,
       "model": "yuanxian:immortal_equipment/yuanying_qingdi.json",
-      "texture": "yuanxian:textures/immortal_equipment/yuanying_qingdi/cloth.png",
+      "texture": "yuanxian:textures/immortal_equipment/yuanying_qingdi.png",
       "ingot": {
         "id": "yuanxian:yuanying_qingdi_ingot",
         "name": "神木长生锭"
@@ -793,7 +793,7 @@
       "name": "太虚无相",
       "level": 5,
       "model": "yuanxian:immortal_equipment/huashen_taixu.json",
-      "texture": "yuanxian:textures/immortal_equipment/huashen_taixu/robe.png",
+      "texture": "yuanxian:textures/immortal_equipment/huashen_taixu.png",
       "ingot": {
         "id": "yuanxian:huashen_taixu_ingot",
         "name": "无相凝虚锭"
@@ -858,7 +858,7 @@
       "name": "玄极天尊",
       "level": 5,
       "model": "yuanxian:immortal_equipment/huashen_xuanji.json",
-      "texture": "yuanxian:textures/immortal_equipment/huashen_xuanji/armor.png",
+      "texture": "yuanxian:textures/immortal_equipment/huashen_xuanji.png",
       "ingot": {
         "id": "yuanxian:huashen_xuanji_ingot",
         "name": "玄极沉曜锭"
@@ -923,7 +923,7 @@
       "name": "大日归墟",
       "level": 5,
       "model": "yuanxian:immortal_equipment/huashen_dari.json",
-      "texture": "yuanxian:textures/immortal_equipment/huashen_dari/ivory.png",
+      "texture": "yuanxian:textures/immortal_equipment/huashen_dari.png",
       "ingot": {
         "id": "yuanxian:huashen_dari_ingot",
         "name": "归墟日珀锭"

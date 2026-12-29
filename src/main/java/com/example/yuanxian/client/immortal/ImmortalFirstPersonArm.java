@@ -9,7 +9,7 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Vector3f;
 
-/** Adapts every existing material/effect pass through one immediate local-space vertex sink. */
+/** 第一人称持械时的袖臂：所有材质和发光层都经同一个写入口变形到手臂位置。 */
 public final class ImmortalFirstPersonArm {
     public static void render(AbstractClientPlayer player,HumanoidArm arm,ArmPose solved,
             ArmPose offHand,PoseStack poses,MultiBufferSource buffers,int light,float partialTick) {
@@ -21,9 +21,9 @@ public final class ImmortalFirstPersonArm {
         arms.put(arm==HumanoidArm.RIGHT?"right_arm":"left_arm",new ImmortalArmDeformation(solved,slim,arm==HumanoidArm.RIGHT));
         if(offHand!=null)arms.put(arm==HumanoidArm.RIGHT?"left_arm":"right_arm",new ImmortalArmDeformation(offHand,slim,arm!=HumanoidArm.RIGHT));
         var warp=new ImmortalArmDraw(arms);
-        ImmortalMeshRenderer.draw(pieces,null,poses,buffers,light,(player.tickCount+partialTick)/20.0,
-                ImmortalArmorLayer.effects(player),ImmortalClientConfig.elements(),
-                null,warp);
+        // 手臂在画面上可以朝任意方向，发光面固定按世界上方取亮度；近处不画飘散物。
+        ImmortalMeshRenderer.draw(pieces,warp,poses,buffers,light,new Vector3f(0,1,0),
+                new ImmortalMeshRenderer.Motion((player.tickCount+partialTick)/20.0,ImmortalArmorLayer.effects(player),0,0,0));
     }
 
     static VertexConsumer consumer(VertexConsumer target,ImmortalArmDeformation warp,PoseStack.Pose outer) {

@@ -1,17 +1,5 @@
-newmtl jiu_cloth
-Kd 1 1 1 1
+newmtl m0
+Kd 1 1 1
 Ka 0 0 0
 d 1
-map_Kd yuanxian:immortal_equipment/yuanying_jiuse/jiu_cloth
-
-newmtl jiu_lining
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/yuanying_jiuse/jiu_lining
-
-newmtl jiu_silver
-Kd 1 1 1 1
-Ka 0 0 0
-d 1
-map_Kd yuanxian:immortal_equipment/yuanying_jiuse/jiu_silver
+map_Kd yuanxian:immortal_equipment/yuanying_jiuse

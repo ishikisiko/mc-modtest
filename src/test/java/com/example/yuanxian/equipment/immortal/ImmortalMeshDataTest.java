@@ -2,6 +2,7 @@ package com.example.yuanxian.equipment.immortal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
@@ -9,7 +10,9 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /** Pure data checks; no client initialization or simulated player acceptance. */
@@ -22,9 +25,11 @@ final class ImmortalMeshDataTest {
         } catch (java.io.IOException error) { throw new AssertionError(error); }
     }
 
-    private static JsonObject firstPart(JsonObject source, String profile) {
-        return source.getAsJsonObject("profiles").getAsJsonObject(profile).getAsJsonArray("parts").get(0).getAsJsonObject();
+    private static JsonObject surface(JsonObject source, int index) {
+        return source.getAsJsonArray("surfaces").get(index).getAsJsonObject();
     }
+
+    private static JsonArray quad(JsonObject source) { return surface(source, 0).getAsJsonArray("quads").get(0).getAsJsonArray(); }
 
     private static void rejects(Consumer<JsonObject> mutation) {
         var data = bundled("qi_moqing");
@@ -32,82 +37,50 @@ final class ImmortalMeshDataTest {
         assertThrows(IllegalArgumentException.class, () -> ImmortalMeshData.parse(new StringReader(data.toString())));
     }
 
-    @Test void allFifteenRealSetsHaveBothProfilesAndFourVisibleSlots() {
-        var names = List.of("qi_moqing", "qi_tingyu", "qi_chixia", "zhuji_baiqing_lingyun", "zhuji_yuheng_yizhuang",
+    @Test void everyLookHasBothProfilesAndFourVisibleSlots() {
+        var names = List.of("xuantie", "qi_moqing", "qi_tingyu", "qi_chixia", "zhuji_baiqing_lingyun", "zhuji_yuheng_yizhuang",
                 "zhuji_wuyao_yeque", "jindan_jinwu", "jindan_taiyin", "jindan_zixiao", "yuanying_xinghe",
                 "yuanying_jiuse", "yuanying_qingdi", "huashen_taixu", "huashen_xuanji", "huashen_dari");
         for (String name : names) {
             var mesh = ImmortalMeshData.parse(new StringReader(bundled(name).toString()));
             assertEquals(name, mesh.setId());
-            assertEquals(java.util.Set.of("standard", "slim"), mesh.profiles().keySet());
-            for (var profile : mesh.profiles().values()) {
-                assertEquals(java.util.Set.of("head", "chest", "legs", "feet"),
-                        profile.parts().stream().map(ImmortalMeshData.Part::slot).collect(java.util.stream.Collectors.toSet()));
-                assertTrue(profile.parts().stream().noneMatch(p -> p.id().startsWith("avatar_")));
-                assertTrue(profile.parts().stream().allMatch(p -> !p.vertices().isEmpty() && p.indices().size() % 3 == 0));
+            for (boolean slim : new boolean[]{false, true}) {
+                assertEquals(Set.of("head", "chest", "legs", "feet"), mesh.surfaces().stream()
+                        .filter(s -> s.light() == null && s.fits(slim)).map(ImmortalMeshData.Surface::slot).collect(Collectors.toSet()));
             }
         }
     }
 
-    @Test void missingIdentityProfileAndUnknownBoneFailClosed() {
+    @Test void identityVersionTextureAndMissingSlotFailClosed() {
         rejects(d -> d.remove("set_id"));
-        rejects(d -> d.getAsJsonObject("profiles").remove("slim"));
-        rejects(d -> firstPart(d, "standard").addProperty("bone", "tail"));
-    }
-
-    @Test void unknownMaterialAndTextureTraversalFailClosed() {
-        rejects(d -> firstPart(d, "standard").addProperty("material", "missing"));
-        rejects(d -> d.getAsJsonObject("materials").entrySet().iterator().next().getValue().getAsJsonObject()
-                .addProperty("texture", "yuanxian:textures/../private.png"));
-    }
-
-    @Test void invalidIndexUvAndNormalFailClosed() {
-        rejects(d -> firstPart(d, "standard").getAsJsonArray("indices").set(0, new JsonPrimitive(-1)));
-        rejects(d -> firstPart(d, "standard").getAsJsonArray("indices").set(0, new JsonPrimitive(.5)));
-        rejects(d -> firstPart(d, "standard").getAsJsonArray("vertices").get(0).getAsJsonArray().set(3, new JsonPrimitive(1.1)));
+        rejects(d -> d.addProperty("version", 1));
+        rejects(d -> d.addProperty("texture", "yuanxian:textures/../private.png"));
         rejects(d -> {
-            var v = firstPart(d, "standard").getAsJsonArray("vertices").get(0).getAsJsonArray();
-            for (int i = 5; i < 8; i++) v.set(i, new JsonPrimitive(0));
-        });
-        rejects(d -> firstPart(d, "standard").getAsJsonArray("vertices").get(0).getAsJsonArray().set(0, new JsonPrimitive(1e100)));
-    }
-
-    @Test void duplicatePartAndDegenerateTriangleFailClosed() {
-        rejects(d -> {
-            var parts = d.getAsJsonObject("profiles").getAsJsonObject("standard").getAsJsonArray("parts");
-            parts.add(parts.get(0).deepCopy());
-        });
-        rejects(d -> {
-            var indices = firstPart(d, "standard").getAsJsonArray("indices");
-            indices.set(1, indices.get(0).deepCopy());
+            var kept = new JsonArray();
+            for (var row : d.getAsJsonArray("surfaces")) if (!row.getAsJsonObject().get("slot").getAsString().equals("feet")) kept.add(row);
+            d.add("surfaces", kept);
         });
     }
 
-    @Test void slotMustUseItsOwnSkeletonBone() {
+    @Test void wrongBoneMaterialAndUnknownReferencesFailClosed() {
         rejects(d -> {
-            var p = firstPart(d, "standard");
-            assertEquals("head", p.get("slot").getAsString());
-            p.addProperty("bone", "right_leg");
+            assertEquals("chest", surface(d, 0).get("slot").getAsString());
+            surface(d, 0).addProperty("bone", "right_leg");
         });
+        rejects(d -> surface(d, 0).addProperty("bone", "tail"));
+        rejects(d -> surface(d, 0).addProperty("material", "missing"));
+        rejects(d -> surface(d, 0).getAsJsonArray("moves").add(999));
+        rejects(d -> surface(d, 0).addProperty("light", 999));
+        rejects(d -> d.getAsJsonArray("emits").get(0).getAsJsonObject().addProperty("sprite", 999));
+        rejects(d -> d.getAsJsonArray("emits").get(0).getAsJsonObject().addProperty("bone", "tail"));
     }
 
-    @Test void effectBindingCountAndUnknownTargetsFailClosed() {
-        rejects(d -> d.getAsJsonObject("effect_bindings").getAsJsonArray("flows").add("body"));
-        var data = bundled("jindan_zixiao");
-        var targets = data.getAsJsonObject("effects").getAsJsonArray("motions").get(0).getAsJsonObject().getAsJsonArray("targets");
-        targets.set(0, new JsonPrimitive("missing_component"));
-        assertThrows(IllegalArgumentException.class, () -> ImmortalMeshData.parse(new StringReader(data.toString())));
-    }
-
-    @Test void motionCannotSpanSkeletonBones() {
-        var data = bundled("jindan_zixiao");
-        var parts = data.getAsJsonObject("profiles").getAsJsonObject("standard").getAsJsonArray("parts");
-        String head = null;
-        for (var row : parts) if (row.getAsJsonObject().get("bone").getAsString().equals("head")) {
-            head = row.getAsJsonObject().get("id").getAsString(); break;
-        }
-        assertNotNull(head);
-        data.getAsJsonObject("effects").getAsJsonArray("motions").get(0).getAsJsonObject().getAsJsonArray("targets").add(head);
-        assertThrows(IllegalArgumentException.class, () -> ImmortalMeshData.parse(new StringReader(data.toString())));
+    @Test void invalidQuadsFailClosed() {
+        rejects(d -> quad(d).remove(0));
+        rejects(d -> quad(d).set(3, new JsonPrimitive(1e100)));
+        rejects(d -> quad(d).set(6, new JsonPrimitive(1.1)));
+        rejects(d -> { for (int i = 0; i < 3; i++) quad(d).set(i, new JsonPrimitive(0)); });
+        rejects(d -> { for (int i = 0; i < 3; i++) quad(d).set(8 + i, quad(d).get(3 + i).deepCopy()); });
+        rejects(d -> surface(d, 0).add("quads", new JsonArray()));
     }
 }
