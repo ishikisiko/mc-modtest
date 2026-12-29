@@ -295,7 +295,7 @@ public final class CommerceScreen extends TradeScreen<CommerceMenu> {
         good.cap = Math.min(left, menu.maxQuantity());
         good.handy = Math.min(good.affordable(), Math.max(1, room(icon)));
         if (menu.supplyTier() < offer.tier()) {
-            good.refuse("需 " + SupplyRules.townLabel(offer.tier()), "需 " + offer.tier() + " 档");
+            good.refuse("需商行信誉 " + offer.tier() + " 档，向药铺或铁匠铺交订单可以提升", "需 " + offer.tier() + " 档");
             good.goal = new TradeGood.Goal("商行信誉", menu.supplyPoints(), SupplyRules.get().townTiers().get(offer.tier()).points());
         } else if (left == 0) good.refuse("已达限购", "已限购");
         else {

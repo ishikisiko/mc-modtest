@@ -11,6 +11,9 @@ import java.util.function.ToIntBiFunction;
 
 /** 只处理连续 45° 直段。局部坐标 s=x±z 沿路向，u=x∓z 沿横断面，两个坐标同奇偶。 */
 final class RoadDiagonals {
+    /** 连续可切的横排不足此数时整段留用方块铺法，免得锯齿路面里夹几块斜砖。 */
+    private static final int MIN_ROWS = 6;
+
     private RoadDiagonals() {}
 
     // 统一从西朝东量，反向规划同一条路时半格踏步也落在同一条对角线上。
@@ -90,17 +93,24 @@ final class RoadDiagonals {
      */
     static void fitSlopes(Map<Long, Cell> body, List<Point> line, Map<Long, Cell> fixed, RoadRules rules,
                           ToIntBiFunction<Integer, Integer> height) {
-        int stamp = rules.width - 1;
-        int edge = edgeU(rules.width);
+        fitSlopes(body, line, rules.width, fixed, rules, height);
+    }
+
+    static void fitSlopes(Map<Long, Cell> body, List<Point> line, int width, Map<Long, Cell> fixed, RoadRules rules,
+                          ToIntBiFunction<Integer, Integer> height) {
+        int stamp = width - 1;
+        int edge = edgeU(width);
+        // 转弯和岔口的多余列由下面的占位检查挡住，直段首尾可以一直找平到削角的起点。
+        int margin = Math.max(2, width - 2);
         int curb = edge + 2 * rules.style.curbWidth();
         int rise = rules.style.curbRise2();
         int limit = 2 * rules.maxEarthwork;
-        for (var run : runs(line, rules.width)) {
-            int end = 2 * run.length - curb;
-            if (end < curb + 2) continue;
+        for (var run : runs(line, width)) {
+            int end = 2 * run.length - margin;
+            if (end < margin + 2) continue;
             int[] low = new int[end + 1], high = new int[end + 1];
-            int first = curb;
-            for (int s = curb; s <= end; s++) {
+            int first = margin;
+            for (int s = margin; s <= end; s++) {
                 int center = run.centerHeight(body, s);
                 // 踏面相对原标高可以让出一级踏步和一道石缘。较低的三角还要再低半格。
                 int lowestTop = center - 1 - rise;
@@ -128,9 +138,24 @@ final class RoadDiagonals {
         }
     }
 
+    /** 一处接不上时只让出那一排，两侧各自继续找平。 */
     private static void fitRows(Map<Long, Cell> body, Map<Long, Cell> fixed, Run run, int stamp,
                                 int first, int last, int[] low, int[] high) {
-        if (last - first < 2) return;
+        while (last - first >= 2) {
+            int stuck = fitRun(body, fixed, run, stamp, first, last, low.clone(), high.clone());
+            if (stuck < 0) return;
+            if (stuck <= first) first++;
+            else if (stuck >= last) last--;
+            else {
+                fitRows(body, fixed, run, stamp, first, stuck - 1, low, high);
+                first = stuck;
+            }
+        }
+    }
+
+    /** 整段找平，成功返回 -1，否则返回接不上的那一排，不改路面。 */
+    private static int fitRun(Map<Long, Cell> body, Map<Long, Cell> fixed, Run run, int stamp,
+                              int first, int last, int[] low, int[] high) {
         // 踏面在两排之间共享。直接拟合每排的最高点会偶尔抬出一排孤峰，两边都接不到它。
         low[first - 1] = low[first];
         high[first - 1] = high[first];
@@ -157,7 +182,7 @@ final class RoadDiagonals {
                 low[s] = Math.max(low[s], low[s - 1] - 1);
                 high[s] = Math.min(high[s], high[s - 1] + 1);
             }
-            if (low[s] > high[s]) return;
+            if (low[s] > high[s]) return s;
         }
         int next = Math.clamp(Math.min(run.centerHeight(body, last), run.centerHeight(body, last + 1)),
                 low[last], high[last]);
@@ -174,6 +199,7 @@ final class RoadDiagonals {
                 if (old.feet2() != y) body.put(key, new Cell(old.x(), old.z(), y, false));
             }
         }
+        return -1;
     }
 
     /** 路口和门前接坡已经锁定。只在完整、等高的投影行上切面，不添加任何新列。 */
@@ -189,7 +215,6 @@ final class RoadDiagonals {
         // 135° 缓弯和枢纽端头则可贴近过渡，避免短斜坡整段退化成粗锯齿。
         int sharpMargin = Math.max(width, curb);
         int gentleMargin = Math.max(2, width - 2);
-        var row = new ArrayList<Cell>(curb + 1);
         for (var run : runs(line, width)) {
             int lowMargin = run.sharpLow ? sharpMargin : gentleMargin;
             int highMargin = run.sharpHigh ? sharpMargin : gentleMargin;
@@ -197,7 +222,10 @@ final class RoadDiagonals {
             boolean[] clear = new boolean[run.length * 2 + 1];
             for (int s = lowMargin; s <= run.length * 2 - highMargin; s++)
                 clear[s] = open(road, run, s, stamp, edge, curb, fixed);
-            rows: for (int s = lowMargin + 1; s < run.length * 2 - highMargin; s++) {
+            var rows = new ArrayList<Row>();
+            int cuttable = 0;
+            scan: for (int s = lowMargin + 1; s < run.length * 2 - highMargin; s++) {
+                cuttable++;
                 if (!clear[s - 1] || !clear[s] || !clear[s + 1]) continue;
                 // 相邻行都记上沿，所以共边取两者较低的一边。陡坡可能每行都换阶，包括奇数行。
                 int top = run.centerHeight(road, s);
@@ -209,7 +237,7 @@ final class RoadDiagonals {
                     int sign = Integer.signum(after - before);
                     high = Corner.at(sign, sign * run.dz);
                 }
-                row.clear();
+                var row = new ArrayList<Cell>(curb + 1);
                 for (int u = -curb + ((curb + s) & 1); u <= curb; u += 2) {
                     long key = run.key(s, u);
                     Cell old = road.get(key);
@@ -230,15 +258,26 @@ final class RoadDiagonals {
                     if (next.bottom2() < earth - 2 * rules.maxEarthwork || next.top2() > earth + 2 * rules.maxEarthwork) {
                         // 崖外的地表过渡可以沿用原石缘。内侧石缘、砖带和路面必须整排一起完成。
                         if (distance == curb) continue;
-                        continue rows;
+                        continue scan;
                     }
                     row.add(next);
                 }
-                for (var cell : row) road.put(cell.key(), cell);
-                grade(road, run, s, curb, before + rules.style.curbRise2(), fixed, rules, ground);
+                rows.add(new Row(s, before, row));
+            }
+            int needed = Math.min(MIN_ROWS, cuttable);
+            for (int first = 0; first < rows.size(); ) {
+                int next = first + 1;
+                while (next < rows.size() && rows.get(next).s == rows.get(next - 1).s + 1) next++;
+                if (next - first >= needed) for (var row : rows.subList(first, next)) {
+                    for (var cell : row.cells) road.put(cell.key(), cell);
+                    grade(road, run, row.s, curb, row.before + rules.style.curbRise2(), fixed, rules, ground);
+                }
+                first = next;
             }
         }
     }
+
+    private record Row(int s, int before, List<Cell> cells) {}
 
     private static boolean open(Map<Long, Cell> road, Run run, int s, int stamp, int edge, int curb, LongSet fixed) {
         var center = road.get(run.key(s, s & 1));

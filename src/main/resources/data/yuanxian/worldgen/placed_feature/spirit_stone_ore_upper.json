@@ -2,7 +2,7 @@
   "feature": "yuanxian:spirit_stone_ore",
   "placement": [
     {
-      "count": 90,
+      "count": 45,
       "type": "minecraft:count"
     },
     {

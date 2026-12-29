@@ -33,7 +33,7 @@ class SharedForgingModelsTest(unittest.TestCase):
   atlas=json.loads(self.outputs[ROOT/'src/main/resources/assets/minecraft/atlases/blocks.json'])
   refs={s['resource'] for s in atlas['sources']}
   for rid in self.c.sources:
-   for stage in range(6):
+   for stage in (0,1,2,5):
     for hot in (False,True):
      for face in self.c.stage(rid,stage,hot):
       if not face['texture'].split(':')[1].startswith(('item/','block/')):self.assertIn(face['texture'],refs)
@@ -59,10 +59,12 @@ class SharedForgingModelsTest(unittest.TestCase):
    faces=mesh.read_obj(self.outputs[obj],self.outputs[mtl])
    return obj,tuple(f['texture'] for f in faces)
   for rid,(spec,_,_,key) in self.c.tools.models.items():
-   head=self.c.stage(rid,4);finished=self.c.stage(rid,5)
+   # 金丹起在鼎中直接成器，没有器坯和台上模型。
+   if base/f'models/item/workpiece_{rid}_rough.json' not in self.outputs:continue
+   head=self.c.stage(rid,2);finished=self.c.stage(rid,5)
    self.assertTrue(all(f['slot']=='metal' for f in head))
    self.assertTrue(any(f['part']=='贯通方柄' for f in finished[len(head):]))
-   self.assertEqual(head,finished[:len(head)])
+   self.assertEqual([f['points'] for f in head],[f['points'] for f in finished[:len(head)]])
    blade={'pickaxe':'整锻镐翼','axe':'斧颊','shovel':'方肩铲叶','hoe':'翻土板'}[spec['kind']]
    working=[p for face in head if face['part']==blade for p in face['points']]
    self.assertTrue(working)
@@ -77,11 +79,11 @@ class SharedForgingModelsTest(unittest.TestCase):
    self.assertLessEqual(thickness,spec['head_depth'])
    self.assertNotEqual(self.c.stage(rid,0)[0]['points'],head[0]['points'])
    self.assertGreater(len(finished),len(head))
-   item=[resolved(base/f'models/item/workpiece_{rid}_{s}.json') for s in ('rough','shaped','quenched','tempered','ground')]
+   item=[resolved(base/f'models/item/workpiece_{rid}_{s}.json') for s in ('rough','shaped','quenched')]
    self.assertEqual(1,len({obj for obj,_ in item[1:]}))
-   self.assertEqual(4,len({maps for _,maps in item[1:]}))
+   self.assertEqual(2,len({maps for _,maps in item[1:]}))
    resolved(base/f'models/item/{rid}.json')
-   for stage in range(6):
+   for stage in (0,1,2,5):
     cold=resolved(base/f'models/block/workshop/{key}_{stage}.json')
     if stage in (0,1,5):
      hot=resolved(base/f'models/block/workshop/{key}_{stage}_hot.json')

@@ -5,17 +5,12 @@
   "hammer_damage_per_strike": 1,
   "operation_ticks": {
     "quench": 40,
-    "temper": 35,
-    "grind": 30,
     "assemble": 16,
     "infuse": 50,
     "repair": 24
   },
   "fuel_cost": {
     "#yuanxian:forging_fuels": 1
-  },
-  "grind_cost": {
-    "minecraft:flint": 1
   },
   "training_cost": {
     "minecraft:iron_nugget": 1

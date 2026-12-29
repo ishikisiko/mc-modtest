@@ -12,6 +12,34 @@ public final class UndeadRules {
     public record Action(String animation, String mode, List<Integer> strikes, String effect, String projectile, JsonObject data) {
         public boolean strikesAt(int tick) { return strikes.contains(tick); }
         public int totalTicks() { return data.get("total_ticks").getAsInt(); }
+        /** 炼气按层数记 1 到 9，筑基、金丹、元婴、化神依次为 10 到 13。 */
+        public boolean suits(int grade) {
+            if (!data.has("grade")) return true;
+            var range = data.getAsJsonArray("grade");
+            return grade >= range.get(0).getAsInt() && grade <= range.get(1).getAsInt();
+        }
+        /** 只由上一招接出，不参加平时选招。 */
+        public boolean chained() { return flag(data, "chain"); }
+        /** 整招对同一目标只算一次命中。 */
+        public boolean once() { return flag(data, "once"); }
+        public String when() { return data.has("when") ? data.get("when").getAsString() : ""; }
+        public String next() { return data.has("then") ? data.getAsJsonObject("then").get("move").getAsString() : ""; }
+        public boolean nextOnMiss() { return data.has("then") && flag(data.getAsJsonObject("then"), "miss"); }
+        /** 这一刻向前跟的步长，单位为格。 */
+        public double step(int tick) {
+            if (data.has("steps")) for (var entry : data.getAsJsonArray("steps")) {
+                var step = entry.getAsJsonArray();
+                if (step.get(0).getAsInt() == tick) return step.get(1).getAsDouble();
+            }
+            return 0;
+        }
+        /** 突进期间每刻前进的格数，不在突进时为零。 */
+        public double dash(int tick) {
+            if (!data.has("dash")) return 0;
+            var dash = data.getAsJsonArray("dash");
+            return tick >= dash.get(0).getAsInt() && tick < dash.get(1).getAsInt() ? dash.get(2).getAsDouble() : 0;
+        }
+        private static boolean flag(JsonObject from, String key) { return from.has(key) && from.get(key).getAsBoolean(); }
     }
     public record Variant(String id, String name, String family, String region, JsonObject data, List<Action> actions) {
         public boolean archer() { return family.equals("archer"); }
@@ -54,7 +82,7 @@ public final class UndeadRules {
             for (JsonElement item : v.getAsJsonArray("moves")) {
                 JsonObject a = item.getAsJsonObject();
                 String mode = a.get("mode").getAsString();
-                if (!Set.of("melee", "arrow", "wave", "cone").contains(mode)) throw new IllegalArgumentException("undead mode: " + mode);
+                if (!Set.of("melee", "arrow", "wave", "cone", "bell").contains(mode)) throw new IllegalArgumentException("undead mode: " + mode);
                 List<Integer> ticks = new ArrayList<>();
                 int total = a.get("total_ticks").getAsInt(), windup = a.get("windup_ticks").getAsInt(), lock = a.get("turn_lock_tick").getAsInt();
                 for (JsonElement t : a.getAsJsonArray("strike_ticks")) {
@@ -66,10 +94,13 @@ public final class UndeadRules {
                 String projectile = a.has("projectile") ? a.get("projectile").getAsString() : "normal";
                 if (!PROJECTILES.contains(projectile)) throw new IllegalArgumentException("undead projectile: " + projectile);
                 String effect = a.has("effect") ? a.get("effect").getAsString() : "none";
-                if (!Set.of("none", "grasp", "push", "sand", "poison", "leech").contains(effect)) throw new IllegalArgumentException("undead effect: " + effect);
+                if (!Set.of("none", "grasp", "push", "sand", "poison", "leech", "drag").contains(effect)) throw new IllegalArgumentException("undead effect: " + effect);
                 actions.add(new Action(a.get("animation").getAsString(), mode, List.copyOf(ticks), effect, projectile, a.deepCopy()));
             }
-            if (actions.size() != 2 || actions.getFirst().animation.equals(actions.getLast().animation)) throw new IllegalArgumentException("undead requires two distinct moves");
+            Set<String> clips = new HashSet<>();
+            for (var action : actions) clips.add(action.animation());
+            if (actions.size() < 2 || clips.size() != actions.size()) throw new IllegalArgumentException("undead requires two distinct moves");
+            for (var action : actions) if (!action.next().isEmpty() && !clips.contains(action.next())) throw new IllegalArgumentException("undead chained move: " + id);
             if (variants.put(id, new Variant(id, v.get("name").getAsString(), family, region, v.deepCopy(), List.copyOf(actions))) != null) throw new IllegalArgumentException("duplicate undead id");
         }
         if (pairs.size() != REGIONS.size() * 2) throw new IllegalArgumentException("undead roster must cover both families in every region");

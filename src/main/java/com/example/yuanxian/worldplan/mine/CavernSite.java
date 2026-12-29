@@ -22,8 +22,24 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public final class CavernSite {
     public enum Tier { STANDARD, REDUCED, SEALED }
 
+    /** 选址时按真实岩层定好的栏杆：不铺的格子，以及用岩石补上的小豁口。坐标为设施局部坐标。 */
+    public record Rails(List<BlockPos> bare, List<BlockPos> fill) {
+        static final Codec<Rails> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockPos.CODEC.listOf().fieldOf("bare").forGetter(Rails::bare),
+                BlockPos.CODEC.listOf().fieldOf("fill").forGetter(Rails::fill)
+        ).apply(i, Rails::new));
+
+        String signature() {
+            var text = new StringBuilder();
+            for (var pos : bare) text.append(pos.asLong()).append(',');
+            text.append('/');
+            for (var pos : fill) text.append(pos.asLong()).append(',');
+            return text.toString();
+        }
+    }
+
     public record Plot(BlockPos origin, Rotation rotation, int area, int spanX, int spanZ, int lift, boolean sealFluids,
-                       Optional<CavernShaft> shaft) {
+                       Optional<CavernShaft> shaft, Optional<Rails> rails) {
         static final Codec<Plot> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.fieldOf("origin").forGetter(Plot::origin),
                 Rotation.CODEC.fieldOf("rotation").forGetter(Plot::rotation),
@@ -32,15 +48,25 @@ public final class CavernSite {
                 Codec.INT.fieldOf("span_z").forGetter(Plot::spanZ),
                 Codec.intRange(0, 128).optionalFieldOf("stair_lift", 0).forGetter(Plot::lift),
                 Codec.BOOL.optionalFieldOf("seal_fluids", false).forGetter(Plot::sealFluids),
-                CavernShaft.CODEC.optionalFieldOf("shaft").forGetter(Plot::shaft)
+                CavernShaft.CODEC.optionalFieldOf("shaft").forGetter(Plot::shaft),
+                Rails.CODEC.optionalFieldOf("rails").forGetter(Plot::rails)
         ).apply(i, Plot::new));
 
         Plot(BlockPos origin, Rotation rotation, int area, int spanX, int spanZ, int lift, boolean sealFluids) {
             this(origin, rotation, area, spanX, spanZ, lift, sealFluids, Optional.empty());
         }
 
+        Plot(BlockPos origin, Rotation rotation, int area, int spanX, int spanZ, int lift, boolean sealFluids,
+             Optional<CavernShaft> shaft) {
+            this(origin, rotation, area, spanX, spanZ, lift, sealFluids, shaft, Optional.empty());
+        }
+
         Plot with(Optional<CavernShaft> shaft) {
-            return new Plot(origin, rotation, area, spanX, spanZ, lift, sealFluids, shaft);
+            return new Plot(origin, rotation, area, spanX, spanZ, lift, sealFluids, shaft, rails);
+        }
+
+        Plot with(Rails rails) {
+            return new Plot(origin, rotation, area, spanX, spanZ, lift, sealFluids, shaft, Optional.of(rails));
         }
 
         BlockPos at(BlockPos local) { return origin.offset(local.rotate(rotation)); }
@@ -77,7 +103,8 @@ public final class CavernSite {
                     + ":" + attempted + ":" + surveyed + ":" + plot.map(p -> p.origin().asLong() + ":"
                     + p.rotation().name() + ":" + p.area() + ":" + p.spanX() + ":" + p.spanZ()).orElse("-");
             if (shelves) signature += ":" + world.rules().starterMine.cavern.shelfHash + ":"
-                    + plot.map(p -> p.lift() + ":" + p.sealFluids() + ":" + p.shaft()).orElse("-");
+                    + plot.map(p -> p.lift() + ":" + p.sealFluids() + ":" + p.shaft()
+                            + p.rails().map(r -> ":" + r.signature()).orElse("")).orElse("-");
             return new Selection(plot, attempted, surveyed, shelves, WorldPlanRules.sha256(signature));
         }
 
@@ -109,9 +136,11 @@ public final class CavernSite {
         final List<CavernTemplate.Cell> cells = new ArrayList<>();
         final List<CavernTemplate.Anchor> anchors = new ArrayList<>();
         final List<BlockPos> seal = new ArrayList<>();
+        final List<BlockPos> fill = new ArrayList<>();
     }
 
     final CavernTemplate template;
+    final List<String> palette;
     private final CavernTemplate.Descent descent;
     private final Plot plot;
     private final BoundingBox volume;
@@ -128,7 +157,18 @@ public final class CavernSite {
         descent = template.descent(plot.lift());
         volume = plot.volume(template);
         reserved.add(bottomExit().below().asLong());
-        for (var cell : descent.cells()) {
+        var cells = descent.cells();
+        if (plot.rails().isPresent()) {
+            var fitted = CavernRails.dress(template, descent, plot.rails().get());
+            cells = fitted.cells();
+            palette = fitted.palette();
+            for (var local : plot.rails().get().fill()) {
+                var pos = plot.at(local);
+                part(pos).fill.add(pos);
+                reserved.add(pos.asLong());
+            }
+        } else palette = template.palette;
+        for (var cell : cells) {
             var pos = plot.at(cell.pos());
             part(pos).cells.add(new CavernTemplate.Cell(pos, cell.palette()));
             reserved.add(pos.asLong());

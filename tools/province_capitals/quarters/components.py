@@ -16,6 +16,8 @@ from .kit import DIRS
 
 DIRECTORY = DATA / "quarters"
 FULL = [0, 0, 0, 16, 16, 16]
+# 不再摆放、只保留编号的构件。
+RETIRED = {"chest"}
 
 
 @lru_cache(None)
@@ -95,6 +97,8 @@ def export_textures(w, output, keys):
 def emit(w, output):
     """只给最终占格的构件分配形制。复用同形件，柜体是否营业独立绑定到本城铺位。"""
     used = {s[1:].rsplit("/", 1)[0] for s in w.changes.values() if s and s.startswith("@")}
+    # 旧的布景矮柜已换成可打开的矮柜方块，造型留在组里，免得同组其他造型改号。
+    used |= RETIRED & w.k.parts.keys()
     groups = defaultdict(list)
     keys = set()
     for code in sorted(used):

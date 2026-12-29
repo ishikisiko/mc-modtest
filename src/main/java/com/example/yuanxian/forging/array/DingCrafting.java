@@ -173,7 +173,7 @@ public final class DingCrafting {
 
     public static ItemStack complete(WorkshopRules.Craft craft, int quality) {
         return quality == 0 ? ItemStack.EMPTY : WorkshopEquipment.complete(
-                new Workpiece(craft.recipe(), 4, craft.forming_points(), craft.armor() ? 2 : 0), quality);
+                new Workpiece(craft.recipe(), WorkshopItems.lastStage(craft.recipe()), craft.forming_points(), craft.armor() ? 2 : 0), quality);
     }
 
     int tick(ForgingArrayRules.Tier tier) {

@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from province_capitals.game.compile import decode_streets, encode_streets, resource_file, write
 
+from tools.architecture_kit.catalogue import openable
 from tools.tianheng.runtime import Tiles
 
 from . import components, counters, smithy, trees
@@ -213,7 +214,7 @@ def central(out):
         x, y, z = pos
         if not state and not tiles.get(pos) and y > ground[z, x]:
             continue
-        tiles.put(pos, state or AIR)
+        tiles.put(pos, openable(state) or AIR)
     tiles.finish()
     central_streets(city, tiles, w.entrance)
     central_homes(city, tiles)

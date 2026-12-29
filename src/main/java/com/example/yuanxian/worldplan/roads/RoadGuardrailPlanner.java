@@ -20,6 +20,12 @@ public final class RoadGuardrailPlanner {
         offsets.sort(Comparator.comparingInt(Offset::distance));
         return List.copyOf(offsets);
     }
+    /** 相邻两段危险石缘隔得不远时连成一段。 */
+    private static final int JOIN_GAP = 8;
+    /** 成段护栏的最短长度。不足此数时，落差够大或临水的补足，其余不铺。 */
+    private static final int MIN_RUN = 8;
+    /** 四格落差，低于此数的零星坎边不值得单独立栏。 */
+    private static final int SEVERE_DROP2 = 8;
     private RoadGuardrailPlanner() {}
 
     public static List<Cell> apply(List<Cell> cells, List<Point> line, RoadGuardrailRules rules,
@@ -43,6 +49,7 @@ public final class RoadGuardrailPlanner {
         }
         Map<Long, Cell> eligible = new HashMap<>();
         Set<Long> selected = new HashSet<>();
+        Set<Long> severe = new HashSet<>();
         for (Cell c : cells) {
             if (c.existing() || c.band() != 2) continue;
             // 削角末端有时只在对角碰到道路，四面都已是整地坡脚。这一格不能单独长出栏柱。
@@ -76,29 +83,12 @@ public final class RoadGuardrailPlanner {
             int y = ground.applyAsInt(c.x() + sx * rules.probeDistance, c.z() + sz * rules.probeDistance);
             int carriage2 = c.cut() == RoadCut.FLUSH ? c.feet2() : c.feet2() - curbRise2;
             if (y < seaLevel || carriage2 - y * 2 >= rules.minDrop2) selected.add(c.key());
+            if (y < seaLevel || carriage2 - y * 2 >= SEVERE_DROP2) severe.add(c.key());
         }
 
-        // 优先沿四邻外缘延伸；仅在 45° 斜切石缘没有四邻过渡格时才沿对角延伸，避免把转角扩成厚块。
-        for (int step = 0; step < rules.runPadding; step++) {
-            Set<Long> extra = new HashSet<>();
-            for (long k : selected) {
-                Cell c = all.get(k);
-                for (int[] d : DIRECTIONS) {
-                    long n = Cell.key(c.x() + d[0], c.z() + d[1]);
-                    if (eligible.containsKey(n)) extra.add(n);
-                }
-                for (int dx : new int[]{-1, 1}) {
-                    for (int dz : new int[]{-1, 1}) {
-                        long n = Cell.key(c.x() + dx, c.z() + dz);
-                        if (!eligible.containsKey(n)) continue;
-                        if (eligible.containsKey(Cell.key(c.x() + dx, c.z()))
-                                || eligible.containsKey(Cell.key(c.x(), c.z() + dz))) continue;
-                        extra.add(n);
-                    }
-                }
-            }
-            selected.addAll(extra);
-        }
+        spread(selected, eligible, rules.runPadding);
+        joinRuns(selected, eligible);
+        keepLongRuns(selected, severe, eligible);
 
         // 每一对对角相邻的护栏只补一个拐角格（两侧遍历去重），防止在转角同时补出 2×2 栏杆团块。
         Set<Long> corners = new HashSet<>();
@@ -154,6 +144,71 @@ public final class RoadGuardrailPlanner {
             result.add(c.withRail(mask));
         }
         return List.copyOf(result);
+    }
+
+    /** 优先沿四邻外缘；仅在 45° 斜切石缘没有四邻过渡格时才走对角，避免把转角扩成厚块。 */
+    private static List<Long> along(long key, Map<Long, Cell> eligible) {
+        var c = eligible.get(key);
+        var next = new ArrayList<Long>(4);
+        for (int[] d : DIRECTIONS) {
+            long n = Cell.key(c.x() + d[0], c.z() + d[1]);
+            if (eligible.containsKey(n)) next.add(n);
+        }
+        for (int dx : new int[]{-1, 1}) for (int dz : new int[]{-1, 1}) {
+            long n = Cell.key(c.x() + dx, c.z() + dz);
+            if (eligible.containsKey(n) && !eligible.containsKey(Cell.key(c.x() + dx, c.z()))
+                    && !eligible.containsKey(Cell.key(c.x(), c.z() + dz))) next.add(n);
+        }
+        return next;
+    }
+
+    /** 沿石缘向外延伸若干格，返回新添的格子。 */
+    private static Set<Long> spread(Set<Long> selected, Map<Long, Cell> eligible, int steps) {
+        var added = new HashSet<Long>();
+        Collection<Long> edge = selected;
+        for (int step = 0; step < steps && !edge.isEmpty(); step++) {
+            var next = new HashSet<Long>();
+            for (long key : edge) for (long n : along(key, eligible)) if (!selected.contains(n)) next.add(n);
+            added.addAll(next);
+            selected.addAll(next);
+            edge = next;
+        }
+        return added;
+    }
+
+    /** 从两端各伸出半个间隔再收回来，只有伸手能碰上的两段会留下中间的部分。 */
+    private static void joinRuns(Set<Long> selected, Map<Long, Cell> eligible) {
+        var bridge = spread(selected, eligible, JOIN_GAP / 2);
+        var open = new HashSet<Long>();
+        for (long key : bridge) for (long n : along(key, eligible)) if (!selected.contains(n)) open.add(n);
+        for (int step = 0; step < JOIN_GAP / 2 && !open.isEmpty(); step++) {
+            var next = new HashSet<Long>();
+            for (long key : open) for (long n : along(key, eligible)) if (bridge.remove(n)) next.add(n);
+            selected.removeAll(next);
+            open = next;
+        }
+    }
+
+    private static void keepLongRuns(Set<Long> selected, Set<Long> severe, Map<Long, Cell> eligible) {
+        var seen = new HashSet<Long>();
+        for (long start : selected.stream().sorted().toList()) {
+            if (!seen.add(start)) continue;
+            var run = new HashSet<Long>();
+            var queue = new ArrayDeque<Long>(List.of(start));
+            while (!queue.isEmpty()) {
+                long key = queue.poll();
+                run.add(key);
+                for (long n : along(key, eligible)) if (selected.contains(n) && seen.add(n)) queue.add(n);
+            }
+            if (run.size() >= MIN_RUN) continue;
+            if (run.stream().noneMatch(severe::contains)) {
+                selected.removeAll(run);
+                continue;
+            }
+            while (run.size() < MIN_RUN && !spread(run, eligible, 1).isEmpty()) {}
+            selected.addAll(run);
+            seen.addAll(run);
+        }
     }
 
     private static boolean surroundedByGrade(Cell cell, Map<Long, Cell> all) {

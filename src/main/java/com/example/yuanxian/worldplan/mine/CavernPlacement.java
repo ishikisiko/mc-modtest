@@ -36,12 +36,17 @@ final class CavernPlacement {
                 || chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES))
             throw new IllegalStateException("东荒矿场不能重复施工或回填已生成区块");
 
-        var palette = site.template.palette.stream()
+        var palette = site.palette.stream()
                 .map(id -> StarterMinePlacement.parse(level, id).rotate(site.plot().rotation())).toList();
         for (var anchor : slice.anchors) anchor(site, chunk, anchor);
         for (var pos : slice.seal) {
             if (!chunk.getFluidState(pos).isEmpty())
                 write(chunk, pos, Blocks.DEEPSLATE.defaultBlockState(), null);
+        }
+
+        for (var pos : slice.fill) {
+            if (!chunk.getBlockState(pos).isCollisionShapeFullBlock(chunk, pos))
+                write(chunk, pos, (pos.getY() < 0 ? Blocks.DEEPSLATE : Blocks.STONE).defaultBlockState(), null);
         }
 
         // 由 ProtoChunk 在首次加载时按实际方块初始化空桶、熔炉等方块实体。

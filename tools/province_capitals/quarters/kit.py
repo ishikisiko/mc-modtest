@@ -19,6 +19,8 @@ def vec(u, v, q):
 
 DIRS = ("south", "east", "north", "west")
 HANGING_CHAIN = "minecraft:chain[axis=y,waterlogged=false]"
+# 陈设按平常叫法命名的几款。其余货物仍写成「茶 · 陈列」。
+WARE_NAMES = {"案": "长案", "炭": "木炭筐"}
 
 
 def qdir(facing):
@@ -717,7 +719,7 @@ class Kit:
                         (DARK, x + 1, 4, z + 1, x + 3, 5, z + 3),
                     ]
                 )
-        return self.unit("ware" + kind, kind + " · 陈列", p, q)
+        return self.unit("ware" + kind, WARE_NAMES.get(kind, kind + " · 陈列"), p, q)
 
     @lru_cache(None)
     def pot(self, shade="oak"):

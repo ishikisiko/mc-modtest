@@ -86,7 +86,7 @@ class FoundryLifecycleTest {
         }
     }
     @Test void assemblySaveKeepsTheOriginalAndRejectsTamperingWithEitherPart()throws Exception{
-        var block=assembly();var input=blank(4);var material=new ItemStack(com.example.yuanxian.item.ModItems.FOUNDRY_ITEMS.get("bamboo_handle").get());
+        var block=assembly();var input=blank(2);var material=new ItemStack(com.example.yuanxian.item.ModItems.FOUNDRY_ITEMS.get("bamboo_handle").get());
         block.setItem(0,input);block.setItem(1,material);var plan=AssemblyPlan.prepare(input,material,2);assertTrue(plan.valid());
         field(block,"snapshot",input.copy());field(block,"material",material.copy());field(block,"frozen",plan.result());field(block,"owner",UUID.randomUUID());
         field(block,"quality",2);field(block,"duration",FoundryRules.get().assembly().ticks());field(block,"progress",3);

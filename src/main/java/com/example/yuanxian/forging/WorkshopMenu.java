@@ -27,9 +27,9 @@ import java.util.*;
 /** Server-owned operations. Only contact commits a strike; every other unpaid action is cancellable. */
 public class WorkshopMenu extends AbstractContainerMenu {
     public static final int WIDTH=316,HEIGHT=240;
-    public static final int START=0,HEAT=1,STRIKE=2,QUENCH=3,TEMPER=4,GRIND=5,ASSEMBLE=6,INFUSE=7,REPAIR=8,COPPER=9;
+    public static final int START=0,HEAT=1,STRIKE=2,QUENCH=3,ASSEMBLE=4,INFUSE=5,REPAIR=6,COPPER=7;
     public static final int RECIPE_BASE=100,TRAIT_BASE=60,PATH_BASE=80,TREATMENT_BASE=90;
-    private static final List<String> ACTIONS=List.of("start","heat","strike","quench","temper","grind","assemble","infuse","repair");
+    private static final List<String> ACTIONS=List.of("start","heat","strike","quench","assemble","infuse","repair");
     private final Inventory inventory;
     private final boolean infusion;
     private final ContainerLevelAccess access;
@@ -146,18 +146,16 @@ public class WorkshopMenu extends AbstractContainerMenu {
             return available()>0?0:5;
         }
         if(action==QUENCH&&!craft().treatment(treatment()))return 11;
-        if(action==QUENCH)return piece!=null&&piece.stage()==1&&piece.points()==WorkshopRules.get().formingPoints(piece.recipe())?(heat()>0?(inventory.player.level().isClientSide()?data.get(11):findTrough()!=null?0:16):3):2;
-        if(action==TEMPER)return piece!=null&&piece.stage()==2?0:2;
-        if(action==GRIND)return piece!=null&&piece.stage()==3?0:2;
-        if(action==ASSEMBLE)return piece!=null&&piece.stage()==4?0:2;
+        if(action==QUENCH)return piece!=null&&piece.formed()?(heat()>0?(inventory.player.level().isClientSide()?data.get(11):findTrough()!=null?0:16):3):2;
+        if(action==ASSEMBLE)return piece!=null&&piece.quenched()?0:2;
         if(action==INFUSE){if(!ding())return 15;if(!equipment||ForgedEquipment.infused(input()))return 2;if(qualityCap()==0)return 7;if(!input().has(ModDataComponents.FORGE_MARK.get()))return 20;return recipe().traits().contains(trait())?0:11;}
         if(action==REPAIR)return equipment&&input().isDamaged()&&!costs(REPAIR).isEmpty()?0:2;
         return 11;
     }
     public Map<String,Integer> costs(int action){
         var rules=WorkshopRules.get();return switch(action){
-            case START->rules.blankCosts(recipe());case HEAT,TEMPER->rules.fuel_cost();
-            case GRIND->rules.grind_cost();case STRIKE->piece()==null?rules.training_cost():Map.of();
+            case START->rules.blankCosts(recipe());case HEAT->rules.fuel_cost();
+            case STRIKE->piece()==null?rules.training_cost():Map.of();
             case INFUSE->rules.infusionCosts(recipe(),trait());case REPAIR->ForgedEquipment.repairCosts(input());default->Map.of();
         };
     }
@@ -166,7 +164,7 @@ public class WorkshopMenu extends AbstractContainerMenu {
         if(input().isEmpty())return START;var p=piece();
         if(p==null)return heat()>0?STRIKE:HEAT;
         if(p.stage()<2){if(heat()==0)return HEAT;return p.points()<WorkshopRules.get().formingPoints(p.recipe())?STRIKE:QUENCH;}
-        return switch(p.stage()){case 2->TEMPER;case 3->GRIND;default->ASSEMBLE;};
+        return ASSEMBLE;
     }
     @Override public boolean clickMenuButton(Player player,int button){
         if(!(player instanceof ServerPlayer server)||!authorized(player))return false;
@@ -210,8 +208,14 @@ public class WorkshopMenu extends AbstractContainerMenu {
         switch(operation){
             case START->result=WorkshopItems.blank(new Workpiece(recipe().id(),0,0,0));
             case HEAT->{}
-            case QUENCH->result=WorkshopItems.advance(input(),piece.next(craft().armor()?2:0));
-            case TEMPER,GRIND->result=WorkshopItems.advance(input(),piece.next(piece.treatment()));
+            case QUENCH->{
+                result=WorkshopItems.advance(input(),piece.quench(craft().armor()?2:0));
+                // 护甲和拳套没有柄，出水就是成品。
+                if(!craft().usesHandle()){
+                    int quality=ForgingCompletion.roll(player,piece.recipe());
+                    result=quality==0?ItemStack.EMPTY:WorkshopEquipment.complete(result,quality,"wood");toOutput=true;
+                }
+            }
             case ASSEMBLE->{
                 int quality=ForgingCompletion.roll(player,piece.recipe());
                 result=quality==0?ItemStack.EMPTY:WorkshopEquipment.complete(piece,quality);toOutput=true;
@@ -224,8 +228,12 @@ public class WorkshopMenu extends AbstractContainerMenu {
             var source=SpiritStoneSources.open(player);var plan=ForgingCosts.plan(source.copies(),costs);
             if(plan.isEmpty()||!source.commit(plan.get()))return reject(4);
         }
-        if(toOutput){work.setItem(0,ItemStack.EMPTY);work.setItem(1,result);setHeat(0);}
-        if((operation==ASSEMBLE||operation==REPAIR)&&!result.isEmpty())com.example.yuanxian.aptitude.AptitudeRuntime.crafted(player,"forging",
+        if(toOutput){
+            if(!result.isEmpty())result.remove(ModDataComponents.FORGE_HEAT.get());
+            work.setItem(0,ItemStack.EMPTY);work.setItem(1,result);setHeat(0);
+            if(result.isEmpty())ForgingCompletion.failed(player);
+        }
+        if(toOutput&&!result.isEmpty())com.example.yuanxian.aptitude.AptitudeRuntime.crafted(player,"forging",
                 operation==REPAIR?"repair":piece.recipe(),result.getOrDefault(com.example.yuanxian.item.ModDataComponents.FORGE_MARK.get(),ForgeMark.uninfused(1)).quality(),result);
         else work.setItem(0,result);
         if(operation==HEAT)setHeat(FoundryRules.get().heat().capacity());

@@ -123,11 +123,12 @@ def _shot(model, variant, move):
     lifted = {bone: target for bone, target in pulls[0].items() if bone != "nocked_arrow"}
     release = {bone: target for bone, target in pulls[-1].items() if bone != "nocked_arrow"}
     keys = {0: {}}
+    draw = min(12, start-.4)
     for i, tick in enumerate(ticks):
         # On a repeat, leave time for the string to return and the hand to reach
         # the relaxed string. Stretch the draw over the rest of the reload window.
         ready = tick-1 if i else start
-        load = (ticks[i-1]+1.2 + ready)/2 if i else start-12
+        load = (ticks[i-1]+1.2 + ready)/2 if i else start-draw
         keys[load-.1] = lifted
         for k, pose in enumerate(pulls):
             keys[load + (ready-load)*k/8] = pose
@@ -139,6 +140,12 @@ def _shot(model, variant, move):
             span = FULL_DRAW + (rest-FULL_DRAW)*k/8
             keys[tick+.15*k] = {**release, **_tension(model, span)}
     keys[ticks[-1]+5] = {**release, **_tension(model, rest)}
+    if move["lunge"]["up"]:
+        # 跃起时收腿，落地前放下。
+        tucked = _rotations(leg_left=(-34, 0, 0), leg_right=(26, 0, 0))
+        for tick, pose in list(keys.items()):
+            if move["lunge"]["tick"]+2 <= tick <= ticks[-1]+5:
+                keys[tick] = {**pose, **tucked}
     keys[move["total_ticks"]-3] = {}
     return _move_clip(move, keys)
 
@@ -176,12 +183,56 @@ def _melee(model, move):
     elif name == "gu_breath":
         wind = _rotations(body=(-15, 0, 0), head=(-22, 0, 0))
         hit = _rotations(body=(16, 0, 0), head=(7, 0, 0), arm_left=(3, 0, -19), arm_right=(4, 0, 17))
-    elif name in ("sand_sweep", "blood_grasp"):
+    elif name in ("spring", "hop", "uplift"):
+        wind = _rotations(body=(26, 0, 0), head=(-20, 0, 0), arm_right=(16, 0, 14), arm_left=(16, 0, -14))
+        reach = -150 if name == "uplift" else -84
+        hit.update(_absolute(model, {"body": (8 if name == "uplift" else 34, 0, 0),
+                                     "head": (-32 if name == "uplift" else -22, 0, 0),
+                                     "arm_left": (reach, -8, -10), "arm_right": (reach, 8, 10),
+                                     "forearm_left": (-24, 0, 0), "forearm_right": (-24, 0, 0)}))
+        hit.update(_rotations(leg_left=(30, 0, 0), leg_right=(-22, 0, 0)))
+        recover = _rotations(body=(30, 0, 0), head=(-16, 0, 0), arm_right=(-40, 0, 0), arm_left=(-36, 0, 0))
+    elif name == "rush":
+        wind = _rotations(body=(22, -14, 0), head=(-18, 10, 0), arm_right=(38, 0, 18), arm_left=(30, 0, -18))
+        hit.update(_absolute(model, {"body": (40, 0, 0), "head": (-30, 0, 0),
+                                     "arm_left": (-70, -8, -14), "arm_right": (-88, 8, 8),
+                                     "forearm_left": (-30, 0, 0), "forearm_right": (-20, 0, 0)}))
+        hit.update(_rotations(leg_left=(-28, 0, 0), leg_right=(34, 0, 0)))
+        recover = _rotations(body=(24, 14, 0), head=(-12, 0, 0), arm_right=(-30, 0, 0), arm_left=(-26, 0, 0))
+    elif name == "chop":
+        wind = _rotations(body=(-12, -8, 0), arm_right=(-150, 6, 10), weapon=(-30, 0, 0))
+        hit.update(_rotations(body=(20, 4, 0), arm_right=(-34, -6, -6), weapon=(10, 0, 0)))
+    elif name == "bell":
+        # 一手扶住胸前的铜铃，一手反复摇动。
+        ring = [_rotations(body=(-6, turn, 0), head=(-14, -turn, 0), arm_left=(-46, 18, 0),
+                           forearm_left=(-62, 0, 0), arm_right=(-96, 0, 10+turn), forearm_right=(-30, 0, 0))
+                for turn in (-9, 9)]
+        poses = {0: {}, lock: ring[0]}
+        for tick in range(lock+5, move["strike_ticks"][-1]+1, 5):
+            poses[tick] = ring[(tick-lock)//5 % 2]
+        return _move_clip(move, poses)
+    elif name == "twin_blades":
+        drawn = {"blade_left": {"scale": (32, 32, 32)}, "blade_right": {"scale": (32, 32, 32)}}
+        wind = _rotations(body=(-8, -26, 0), head=(4, 18, 0), arm_right=(-122, 10, 26), arm_left=(-58, 0, -30))
+        first_cut = _rotations(body=(12, 26, 0), head=(-6, -16, 0), arm_right=(-38, -22, -20), arm_left=(-40, 0, -26))
+        second_cut = _rotations(body=(14, -28, 0), head=(-6, 16, 0), arm_left=(-38, 22, 20), arm_right=(-30, 0, 24))
+        lifted = _rotations(body=(-6, 22, 0), arm_left=(-124, -10, -24), arm_right=(-44, 0, 22))
+        rest = _rotations(body=(8, -8, 0), arm_right=(-20, 0, 8), arm_left=(-20, 0, -8))
+        end = move["strike_ticks"][-1]
+        poses = {3: {}, 4: drawn, lock: {**wind, **drawn}, first: {**first_cut, **drawn},
+                 end-7: {**lifted, **drawn}, end: {**second_cut, **drawn}, end+6: {**rest, **drawn},
+                 move["total_ticks"]-3: drawn, move["total_ticks"]-2: {}}
+        poses[0] = {}
+        return _move_clip(move, poses)
+    elif name in ("sand_sweep", "blood_grasp", "blood_lunge"):
         hit.update(_rotations(body=(7, 23, -6), arm_right=(-63, -9, -16)))
     elif name in ("tide_palm", "qi_palm"):
         wind = _rotations(body=(-10, -11, 0), forearm_right=(-54, 0, 0), forearm_left=(-51, 0, 0))
         hit.update(_rotations(arm_right=(-42, -12, -14), arm_left=(-42, 12, 14)))
     poses = {0: {}, lock: wind, move["windup_ticks"]-3: wind, first: hit}
+    if move.get("once"):
+        poses[move["strike_ticks"][-1]] = hit
+        follow = []
     for tick in follow:
         poses[tick-7] = _rotations(body=(-6, 19, 0), arm_left=(-41, 0, -20), arm_right=(-26, 0, 14))
         poses[tick] = {**hit, **_rotations(body=(10, -15, 0), arm_left=(-65, 0, 12))}

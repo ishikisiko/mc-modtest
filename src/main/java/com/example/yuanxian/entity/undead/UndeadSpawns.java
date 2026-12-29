@@ -44,5 +44,16 @@ public final class UndeadSpawns {
         String actual=WorldPlanRuntime.context(level,pos.getX(),pos.getZ()).map(c->c.regionId()).orElse(profile.get());
         var realm=WildernessRules.bundled().region(profile.get()).orElseThrow().beast().sample(level.getSeed(),actual,mob.getRandom().nextLong());
         mob.assignWildernessBirth(new BeastBirth(realm,actual,pos.getX(),pos.getY(),pos.getZ(),true));
+        // 东荒的荒林尸偶尔带着一只骸弓同行，境界相同。
+        if(event.getSpawnType()==MobSpawnType.NATURAL&&mob.variant().id().equals("donghuang_corpse")
+                &&mob.getRandom().nextDouble()<UndeadRules.get().number("escort_chance"))escort(mob,level);
+    }
+    private static void escort(UndeadEntity mob,ServerLevel level){
+        var archer=UndeadEntities.TYPES.get("donghuang_bone_archer").get().create(level);
+        if(archer==null)return;
+        archer.moveTo(mob.getX(),mob.getY(),mob.getZ(),mob.getYRot(),0);
+        if(!level.noCollision(archer))return;
+        mob.wildernessBirth().ifPresent(archer::assignWildernessBirth);
+        level.addFreshEntity(archer);
     }
 }

@@ -1,17 +1,19 @@
 """Authored forge silhouettes, restrained paper UI and vanilla-backed metal sound events."""
 import json
+import re
 from pathlib import Path
 from tools.gen_alchemy_assets import Canvas,png
 from tools.gen_flying_swords import XUANTIE_NAME
 from tools.forging.tool_models import added_tools
 ROOT=Path(__file__).resolve().parents[2]
-STAGES=('rough','shaped','quenched','tempered','ground')
+STAGES=('rough','shaped','quenched')
 NAMES={'qingfeng_sword':('Qingfeng sword','青锋剑'),'lingxiao_spear':('Lingxiao spear','凌霄枪'),
        'forged_pickaxe':('Forged pickaxe','玄铁镐'),'forged_axe':('Forged axe','玄铁斧'),
        'forged_shovel':('Forged shovel','玄铁铲'),'forged_hoe':('Forged hoe','玄铁锄')}
 ARMOR_NAMES={'xuantie_helmet':'玄铁盔','xuantie_chestplate':'玄铁甲','xuantie_leggings':'玄铁腿甲','xuantie_boots':'玄铁靴'}
 ARMOR_EARNED_HINT='穿戴此甲承受敌对生物伤害可积累历练，主动近战收益较少；环境伤害和背包携带不增加历练。'
-STAGE_NAMES=[('Rough billet','粗坯'),('Shaped blank','成形坯'),('Quenched blank','淬火坯'),('Tempered blank','回火坯'),('Ground blank','精磨坯')]
+STAGE_NAMES=[('Rough billet','粗坯'),('Shaped blank','成形坯'),('Quenched blank','淬火坯')]
+DING_REALMS={'yuanxian:golden_core','yuanxian:nascent_soul','yuanxian:spirit_transformation'}
 MANUAL_HINTS = {
     'workshop.yuanxian.manual.hammer_hint': '潜行右键锻器台锻打，潜行右键相邻加热窑转移器物。',
     'workshop.yuanxian.manual.take_first': '台上已有器物，请先取回。',
@@ -84,7 +86,7 @@ for key,value in {
 }.items():LANG['workshop.yuanxian.'+key]=(value,value)
 for i,names in enumerate(STAGE_NAMES):LANG[f'workshop.yuanxian.stage.{i}']=names
 for k,v in {'start':('Prepare billet','起坯'),'heat':('Reheat','入火'),'strike':('Hammer','锻打'),'quench':('Quench','淬火'),
-            'temper':('Temper','回火'),'grind':('Grind','精磨'),'assemble':('Fit handle','装柄'),'infuse':('Infuse','炼灵'),
+            'assemble':('Fit handle','装柄'),'infuse':('Infuse','炼灵'),
             'repair':('Repair','修补'),'idle':('At rest','待作'),'copper':('Spirit copper','赤铜灌灵')}.items():LANG['workshop.yuanxian.action.'+k]=v
 STATUSES=[('Prepare a billet, or insert an unfinished piece or implement.','可起新坯，也可放入器坯或成品续作。'),
 ('Take the finished item first.','先取走成器。'),('This operation does not match the current stage.','此工序不适用于当前阶段。'),
@@ -132,10 +134,47 @@ def hammer_sprite():
     c=Canvas();c.rect(14,11,17,29,(47,33,24));c.rect(15,12,16,28,(135,86,44));c.rect(7,5,24,13,(38,43,42));c.rect(8,6,22,11,(104,120,115));c.rect(8,6,22,7,(190,196,174));c.rect(10,11,22,12,(65,76,71));c.rect(14,8,17,12,(144,101,56));return c.rows
 
 
+def stages(kind,tier):
+    """金丹起在多方块鼎直接成器，没有器坯；护甲和拳套淬火后就是成品。"""
+    if tier in DING_REALMS:return ()
+    return STAGES[:2] if kind in ('helmet','chestplate','leggings','boots','gauntlet') else STAGES
+
+
+def workpieces(root=ROOT):
+    base=root/'src/main/resources/data/yuanxian/forging'
+    tiers={r['id']:r['quality_tier'] for r in json.loads((base/'rules.json').read_text())['recipes']}
+    return {f"workpiece_{c['recipe']}_{stage}" for c in json.loads((base/'workshop.json').read_text())['crafts']
+            for stage in stages(c['kind'],tiers[c['recipe']])}
+
+
+def prune_language(data,root=ROOT):
+    """各套装的命名函数按全部阶段写名，这里去掉没有注册的器坯。"""
+    valid={'item.yuanxian.'+name for name in workpieces(root)}
+    for key in [k for k in data if k.startswith('item.yuanxian.workpiece_') and k not in valid]:del data[key]
+    for key in ('workshop.yuanxian.stage.3','workshop.yuanxian.stage.4','workshop.yuanxian.action.temper','workshop.yuanxian.action.grind',
+                'workshop.yuanxian.action.armor.assemble','workshop.yuanxian.action.armor.grind',
+                'subtitles.yuanxian.forging.temper','subtitles.yuanxian.forging.grind'):data.pop(key,None)
+    return data
+
+
 def retired_paths(root=ROOT):
     # Armor patterns are sold by the pill merchant; remove their former workbench recipes.
     return [root/f'src/main/resources/data/yuanxian/recipe/pattern_{recipe}.json'
             for recipe in ARMOR_NAMES]
+
+
+def retired_workpieces(root=ROOT):
+    """去掉的阶段和没有注册的器坯，连同再没有模型引用的网格。"""
+    models=root/'src/main/resources/assets/yuanxian/models'
+    current=workpieces(root)
+    dead={path for path in (models/'item').glob('workpiece_*.json') if path.stem not in current}
+    dead|={path for path in (models/'block/workshop').glob('*.json') if re.search(r'_[34](_hot)?$',path.stem)}
+    if not dead:return []
+    used=set()
+    for path in models.rglob('*.json'):
+        if path not in dead:used|=set(re.findall(r'"yuanxian:models/equipment/forging/([^"]+)[.]obj"',path.read_text()))
+    meshes=[path for path in (models/'equipment/forging').glob('*.obj') if path.stem not in used]
+    return sorted(dead)+[file for path in meshes for file in (path,path.with_suffix('.mtl'))]
 
 
 def tool_language(root):
@@ -193,7 +232,7 @@ def outputs(root=ROOT):
     catalogue=Catalogue(root)
     out.update(catalogue.outputs())
     from tools.forging import patterns
-    out.update(armor_sets.workpiece_models(base,equipment,STAGES,out))
+    out.update(armor_sets.workpiece_models(base,equipment,workpieces(root),out))
     out.update(patterns.outputs(root,catalogue,recipes=forging['recipes'],equipment=equipment))
     from tools.forging import trough
     out.update(trough.outputs(base))
@@ -202,9 +241,9 @@ def outputs(root=ROOT):
     add('data/yuanxian/recipe/forging_anvil.json',{'type':'minecraft:crafting_shaped','pattern':['III','WWW','SSS'],'key':{'I':{'item':'minecraft:iron_ingot'},'W':{'tag':'minecraft:logs'},'S':{'item':'minecraft:cobblestone'}},'result':{'id':'yuanxian:forging_anvil'}})
     tagpath=base/'data/minecraft/tags/block/mineable/pickaxe.json';tag=json.loads(tagpath.read_text());tag['values']=sorted(set(tag['values'])|{'yuanxian:forging_anvil','yuanxian:forging_table','yuanxian:quenching_trough'});out[tagpath]=encode(tag)
     sounds_path=base/'assets/yuanxian/sounds.json';sounds=json.loads(sounds_path.read_text())
+    for name in ('temper','grind'):sounds.pop('forging.'+name,None)
     events={'strike':[('block.anvil.use',1.55,.65),('block.anvil.use',1.7,.58),('block.anvil.use',1.4,.7)],
             'heat':[('item.firecharge.use',.65,.45)],'quench':[('block.fire.extinguish',.75,.7)],
-            'temper':[('block.fire.ambient',.9,.7)],'grind':[('block.grindstone.use',.85,.65)],
             'assemble':[('block.smithing_table.use',.85,.6)],'infuse':[('block.amethyst_block.chime',.75,.6)],'repair':[('block.anvil.use',1.2,.55)]}
     for name,variants in events.items():
         key='forging.'+name;sounds[key]={'subtitle':'subtitles.yuanxian.'+key,'sounds':[{'name':'minecraft:'+e,'type':'event','pitch':p,'volume':v} for e,p,v in variants]}
@@ -221,7 +260,6 @@ def outputs(root=ROOT):
     data.update(armor_sets.language(equipment,STAGES,STAGE_NAMES))
     data.update(content.lang(root,STAGES,STAGE_NAMES))
     data.update({'workshop.yuanxian.recipe_page':'器谱 %s/%s ›',
-        'workshop.yuanxian.action.armor.assemble':'铆合衬垫','workshop.yuanxian.action.armor.grind':'修整甲片',
         'workshop.yuanxian.armor_earned_hint':ARMOR_EARNED_HINT})
     data.update({
         'item.yuanxian.forging_hammer':json.loads((root/'equipment/workshop/hammer.json').read_text())['name'],

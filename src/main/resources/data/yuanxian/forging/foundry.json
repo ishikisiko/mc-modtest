@@ -8,7 +8,6 @@
     "passive_ticks_per_unit": 10,
     "cost_per_strike": 40,
     "fuel_ticks": 1200,
-    "temper_ticks": 60,
     "minimum_efficiency": 0.65
   },
   "skill": {

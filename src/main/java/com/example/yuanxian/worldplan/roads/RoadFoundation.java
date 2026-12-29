@@ -49,6 +49,10 @@ record RoadFoundation(List<RoadPlan> routes, List<RoadPlan> founding, List<Cell>
         // 预留段经过同一处时必须同时满足两侧坡度，先在全幅并集上解出可共用的标高。
         // 每条线的终点仍然独立落在主干上；拆分施工列时绝不把未建支路算入开档路面。
         var surface = new RoadGrade(carriage(drafts).values(), anchors).solve();
+        // 斜切要求整排同高。坡度逐格解出，45° 直段再按横排找平一次，岔口和门槛附近的排保持原样。
+        for (var plan : drafts)
+            RoadDiagonals.fitSlopes(surface, plan.centerline(), plan.width(), anchors, rules,
+                    (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z)));
         var built = active.stream().map(plan -> fitted(plan, surface)).toList();
         var provisions = deferred.stream().map(plan -> fitted(plan, surface)).toList();
         var fixed = new LinkedHashMap<>(anchors);

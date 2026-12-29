@@ -61,6 +61,6 @@ class FlyingSwordAssetsTest(unittest.TestCase):
         offers=[o for o in commerce['offers'] if o['item']==recipe['pattern']]
         self.assertEqual(1,len(offers))
         self.assertEqual(12,offers[0]['price'])
-        self.assertEqual(('herbalist','buy','unlimited'), (offers[0]['role'],offers[0]['kind'],offers[0]['pool']))
+        self.assertEqual(('smith','buy','unlimited'), (offers[0]['role'],offers[0]['kind'],offers[0]['pool']))
 
 if __name__=='__main__':unittest.main()

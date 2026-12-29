@@ -32,8 +32,6 @@ public final class PreparationBlockEntity extends FoundryBlockEntity {
         var rules=WorkshopRules.get();var craft=rules.craft(piece.recipe());var recipe=ForgingRules.get().recipe(piece.recipe()).orElseThrow();
         var costs=new TreeMap<String,Integer>();if(raw)costs.putAll(rules.blankCosts(recipe));
         if(piece.stage()<2){rules.fuel_cost().forEach((key,n)->add(costs,key,n));add(costs,"minecraft:water_bucket",1);}
-        if(piece.stage()<3)rules.fuel_cost().forEach((key,n)->add(costs,key,n));
-        if(piece.stage()<4)rules.grind_cost().forEach((key,n)->add(costs,key,n));
         if(craft.usesHandle())add(costs,"minecraft:stick",2);
         return Collections.unmodifiableMap(costs);
     }
@@ -41,7 +39,7 @@ public final class PreparationBlockEntity extends FoundryBlockEntity {
         if(!WorkshopItems.valid(input))throw new IllegalArgumentException("Invalid automatic input");
         if(quality==0)return ItemStack.EMPTY;
         var piece=input.get(ModDataComponents.WORKPIECE.get());var rules=WorkshopRules.get();
-        var ready=new Workpiece(piece.recipe(),4,rules.formingPoints(piece.recipe()),piece.stage()<2?(rules.craft(piece.recipe()).armor()?2:0):piece.treatment());
+        var ready=new Workpiece(piece.recipe(),WorkshopItems.lastStage(piece.recipe()),rules.formingPoints(piece.recipe()),piece.stage()<2?(rules.craft(piece.recipe()).armor()?2:0):piece.treatment());
         return WorkshopEquipment.complete(WorkshopItems.advance(input,ready),quality,"wood");
     }
     @Override public boolean action(ServerPlayer player,FoundryMenu menu,int button){

@@ -9,6 +9,7 @@ from buildgen.nbtread import read_gzipped_nbt, state_string
 from province_capitals.blueprint_plan.nbt_entities import block_entities,write_tile
 from province_capitals.game.compile import resource_file,sha
 from province_capitals.central.game_models import rotate_state
+from tools.architecture_kit.catalogue import openable
 
 AIR='minecraft:air'
 FACES=('north','east','south','west')
@@ -127,7 +128,16 @@ class Volume:
             if a<=pos[0]<A and b<=pos[2]<B and lo<=pos[1]<hi:
                 self.entities[tuple(m.point(pos))]=tag
 
+    def open_cabinets(self):
+        """建材矮柜统一换成同木料、同柜门方向的可打开矮柜。"""
+        lut=np.arange(len(self.states),dtype=np.uint16);changed=False
+        for i,state in enumerate(list(self.states)):
+            new=openable(state)
+            if new!=state:lut[i]=self.code(new);changed=True
+        if changed:self.blocks=lut[self.blocks]
+
     def export(self,out):
+        self.open_cabinets()
         city=self.city;rows=[];palette=set();total=0
         terrain=resource_file(out,city['terrain']['resource'])
         terrain.write_bytes(gzip.compress(self.ground.astype('<i2').tobytes(),mtime=0))

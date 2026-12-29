@@ -152,12 +152,16 @@ class Catalogue:
    for name,data in assets.items():
     if out.setdefault(base/name,data)!=data:raise ValueError(f'Conflicting OBJ assets: {name}')
    out[base/path]=encoded(model)
+  from tools.forging import workshop
+  workpieces=workshop.workpieces(self.root)
   for rid,kind in self.kinds.items():
-   for stage in range(6):
+   # 阶段 5 是装好的成品，锻器台再锻时使用。
+   for stage in (*range(len(workshop.STAGES)),5):
     fs=self.stage(rid,stage)
     if stage<5:
      sid=self.config['states'][stage]['id'];name=f'workpiece_{rid}_{sid}'
-     emit(fs,'yuanxian:equipment/forging/'+name,f'assets/yuanxian/models/item/{name}.json',rid,stage,mesh.item_display(fs,armor=self.armor(rid)))
+     # 护甲没有淬火坯物品，淬火水槽仍要显示台上模型。
+     if name in workpieces:emit(fs,'yuanxian:equipment/forging/'+name,f'assets/yuanxian/models/item/{name}.json',rid,stage,mesh.item_display(fs,armor=self.armor(rid)))
     elif rid in self.tools.models or rid in self.immortal:
      emit(fs,'yuanxian:equipment/forging/'+rid,f'assets/yuanxian/models/item/{rid}.json',rid,stage,self.displays[rid])
     for hot in ([False,True] if stage in (0,1,5) else [False]):

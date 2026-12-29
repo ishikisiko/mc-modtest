@@ -240,28 +240,6 @@
       }
     ]
   },
-  "forging.temper": {
-    "subtitle": "subtitles.yuanxian.forging.temper",
-    "sounds": [
-      {
-        "name": "minecraft:block.fire.ambient",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 0.7
-      }
-    ]
-  },
-  "forging.grind": {
-    "subtitle": "subtitles.yuanxian.forging.grind",
-    "sounds": [
-      {
-        "name": "minecraft:block.grindstone.use",
-        "type": "event",
-        "pitch": 0.85,
-        "volume": 0.65
-      }
-    ]
-  },
   "forging.assemble": {
     "subtitle": "subtitles.yuanxian.forging.assemble",
     "sounds": [

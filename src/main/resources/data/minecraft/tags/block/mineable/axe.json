@@ -34,6 +34,9 @@
     "yuanxian:wangquan_door",
     "yuanxian:wangquan_lattice",
     "yuanxian:wangquan_fence",
-    "yuanxian:wangquan_fence_gate"
+    "yuanxian:wangquan_fence_gate",
+    "yuanxian:pine_cabinet",
+    "yuanxian:greenwood_cabinet",
+    "yuanxian:lacquer_cabinet"
   ]
 }

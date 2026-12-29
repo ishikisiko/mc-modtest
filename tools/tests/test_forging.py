@@ -60,7 +60,7 @@ class ForgingResourcesTest(unittest.TestCase):
                 self.assertFalse(path.exists())
                 matches=[o for o in offers if o['item']==recipe['pattern'] and o['kind']=='buy']
                 self.assertEqual(1,len(matches))
-                self.assertEqual('herbalist',matches[0]['role'])
+                self.assertEqual('smith',matches[0]['role'])
                 self.assertEqual('unlimited',matches[0]['pool'])
                 self.assertEqual(0,matches[0]['initial_stock'])
                 self.assertEqual(0,matches[0]['medicine_cost'])
@@ -186,6 +186,7 @@ class MaterialResourcesTest(unittest.TestCase):
             config.write_text((ROOT/'src/main/resources/data/yuanxian/forging/workshop.json').read_text())
             tool_sets=config.with_name('tool_sets.json')
             tool_sets.write_text((ROOT/tool_sets.relative_to(root)).read_text())
+            rules=config.with_name('rules.json');rules.write_text((ROOT/rules.relative_to(root)).read_text())
             retired=list(materials.retired_paths(root))+assets.workshop.retired_paths(root)+list(retired_tool_meshes(root))
             for path in retired:path.parent.mkdir(parents=True,exist_ok=True);path.write_text('{}')
             other=retired[0].with_name('unrelated.json');other.write_text('{}')

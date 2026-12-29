@@ -12,12 +12,8 @@ public record AssemblyPlan(ItemStack result,ItemStack returned,int reason) {
         var piece=WorkshopItems.valid(input)?input.get(ModDataComponents.WORKPIECE.get()):null;
         var craft=piece!=null?WorkshopRules.get().craft(piece.recipe()):WorkshopEquipment.craft(input).orElse(null);
         if(craft==null)return invalid(1);
-        if(piece!=null&&piece.stage()!=4)return invalid(2);
-        if(!craft.usesHandle()){
-            if(piece==null||!material.isEmpty())return invalid(3);
-            var result=quality==0?ItemStack.EMPTY:WorkshopEquipment.complete(input,quality,"wood");
-            return new AssemblyPlan(result,ItemStack.EMPTY,0);
-        }
+        if(!craft.usesHandle())return invalid(piece==null?3:10);
+        if(piece!=null&&!piece.quenched())return invalid(2);
         if(!(material.getItem() instanceof FoundryMaterialItem part)||part.flame()||material.isEmpty())return invalid(3);
         var handle=part.material();
         if(craft.flyingSword()&&!handle.equals("wood"))return invalid(9);

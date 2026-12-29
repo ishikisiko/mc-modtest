@@ -89,9 +89,9 @@ yuanxian:deepslate_spirit_stone_ore
 
 | Placed feature | Count | Size | Height |
 |---|---:|---:|---|
-| upper | 90 | 18 | trapezoid, Y 80..384 |
-| middle | 9 | 18 | trapezoid, Y -24..56 |
-| deep | 9 | 9 | uniform, world bottom..Y 0 |
+| upper | 45 | 18 | trapezoid, Y 80..384 |
+| middle | 5 | 18 | trapezoid, Y -24..56 |
+| deep | 4 | 9 | uniform, world bottom..Y 0 |
 
 灵石矿的 configured/placed feature JSON 是直接维护的静态输入。两种原矿的
 16×16 贴图由 `tools/ore_textures/textures.json` 经

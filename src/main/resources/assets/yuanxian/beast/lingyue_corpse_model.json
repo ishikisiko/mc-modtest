@@ -122,6 +122,20 @@
       "cubes": []
     },
     {
+      "name": "blade_left",
+      "parent": "hand_left",
+      "pivot": [0.0, 3.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "blade_right",
+      "parent": "hand_right",
+      "pivot": [0.0, 3.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
       "name": "skirt_back",
       "parent": "root",
       "pivot": [0.0, -26.0, 0.0],

@@ -1,0 +1,9 @@
+{
+  "parent": "yuanxian:block/cabinet",
+  "textures": {
+    "face": "yuanxian:block/wayside/wayside_lacquer",
+    "edge": "yuanxian:block/wayside/wayside_lacquer_trim",
+    "back": "yuanxian:block/wayside/wayside_dark_oak",
+    "brass": "yuanxian:block/wayside/wayside_brass"
+  }
+}

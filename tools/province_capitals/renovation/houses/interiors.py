@@ -182,7 +182,7 @@ class Floor:
         # 街铺的摆件从格底起形。选用通高的陈列案，案面才会贴住书册和茶碗的底面。
         for i, item in enumerate(goods):
             x = i - len(goods) // 2
-            pattern[x, 0, 0] = self.h.ware("案 · 陈列")
+            pattern[x, 0, 0] = self.h.ware("长案")
             if item:
                 pattern[x, 1, 0] = self.h.ware(item)
         if narrow:
@@ -276,7 +276,7 @@ def living(f, order):
         f.niche((a, d), book=True)
     if slot == "tools" and large:
         # 锻锤挂板需要实墙，住宅柜后常是低窗。这里平放刀具和修整用料。
-        f.cabinet((a + 1, b), ["刀 · 陈列", "炭 · 陈列", order.display])
+        f.cabinet((a + 1, b), ["刀 · 陈列", "木炭筐", order.display])
     if slot in ("supply", "dispensary"):
         f.cabinet((c - 1, b), [order.display, "白瓷"] if large else [order.display])
     if large and slot == "tea":
@@ -372,7 +372,7 @@ def public_room(f, room, n):
         # 锻造台、烧锭窑、淬火槽及水池已经由铁作院布置。试装和成品展示放到对面。
         f.cabinet((a + 2, d), ("刀 · 陈列", "剑 · 陈列", "备料锭"))
         f.desk((cx, cz), ("备料锭", None, "刀 · 陈列"), narrow=True)
-        f.cabinet((c, d), ("矿料箱", "炭 · 陈列"))
+        f.cabinet((c, d), ("矿料箱", "木炭筐"))
         if len(f.space) > 100:
             f.tea((a + 3, d - 3))
     elif h.role == "warehouse":

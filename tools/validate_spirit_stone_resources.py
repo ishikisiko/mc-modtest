@@ -70,7 +70,7 @@ CONFIGURED_FEATURES = {
 PLACED_FEATURES = {
     "spirit_stone_ore_upper": {
         "feature": "yuanxian:spirit_stone_ore",
-        "count": 90,
+        "count": 45,
         "height": {
             "type": "minecraft:trapezoid",
             "min_inclusive": {"absolute": 80},
@@ -79,7 +79,7 @@ PLACED_FEATURES = {
     },
     "spirit_stone_ore_middle": {
         "feature": "yuanxian:spirit_stone_ore",
-        "count": 9,
+        "count": 5,
         "height": {
             "type": "minecraft:trapezoid",
             "min_inclusive": {"absolute": -24},
@@ -88,7 +88,7 @@ PLACED_FEATURES = {
     },
     "spirit_stone_ore_deep": {
         "feature": "yuanxian:spirit_stone_ore_small",
-        "count": 9,
+        "count": 4,
         "height": {
             "type": "minecraft:uniform",
             "min_inclusive": {"above_bottom": 0},

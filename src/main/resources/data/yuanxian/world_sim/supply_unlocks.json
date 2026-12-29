@@ -167,9 +167,17 @@
           {"item": "yuanxian:green_vein_jade", "quality": 0, "limit": 4, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:edge_tempering_sand", "quality": 0, "limit": 4, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:tin_ingot", "quality": 0, "limit": 6, "once": false, "price": 14, "contribution": 1},
-          {"item": "yuanxian:pattern_xuantie_helmet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
           {"item": "yuanxian:pattern_qi_moqing_helmet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_tingyu_helmet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1}
+          {"item": "yuanxian:pattern_qi_moqing_chestplate", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_leggings", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_boots", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_sword", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_spear", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_axe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_shovel", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_moqing_hoe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1}
         ]
       },
       {
@@ -187,7 +195,18 @@
         "smith": [
           {"item": "yuanxian:ochre_boar_clay_plate", "quality": 0, "limit": 4, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:oak_owl_flight_feather", "quality": 0, "limit": 4, "once": false, "price": 14, "contribution": 1},
-          {"item": "yuanxian:xuantie_ore", "quality": 0, "limit": 6, "once": false, "price": 14, "contribution": 1}
+          {"item": "yuanxian:xuantie_ore", "quality": 0, "limit": 6, "once": false, "price": 14, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_helmet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_leggings", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_boots", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_sword", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_spear", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_axe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_shovel", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_tingyu_hoe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1}
         ]
       },
       {
@@ -202,14 +221,17 @@
         "smith": [
           {"item": "yuanxian:ochre_boar_curved_tusk", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:oak_owl_quiet_down", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_moqing_helmet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_moqing_chestplate", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_moqing_leggings", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_moqing_boots", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_tingyu_helmet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_tingyu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_tingyu_leggings", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_tingyu_boots", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1}
+          {"item": "yuanxian:pattern_qi_chixia_helmet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_chestplate", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_leggings", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_boots", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_sword", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_spear", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_axe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_shovel", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_qi_chixia_hoe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1}
         ]
       },
       {
@@ -222,11 +244,7 @@
         ],
         "smith": [
           {"item": "yuanxian:chitong_ingot", "quality": 0, "limit": 6, "once": false, "price": 14, "contribution": 1},
-          {"item": "yuanxian:xuantie_ingot", "quality": 0, "limit": 8, "once": false, "price": 14, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_chixia_helmet", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_chixia_chestplate", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_chixia_leggings", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_chixia_boots", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1}
+          {"item": "yuanxian:xuantie_ingot", "quality": 0, "limit": 8, "once": false, "price": 14, "contribution": 1}
         ]
       }
     ],
@@ -241,8 +259,17 @@
         "smith": [
           {"item": "yuanxian:spiritual_ink", "quality": 0, "limit": 4, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:green_vein_jade", "quality": 0, "limit": 6, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3}
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_chestplate", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_leggings", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_boots", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_sword", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_spear", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_axe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_shovel", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_hoe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1}
         ]
       },
       {
@@ -255,7 +282,17 @@
         "smith": [
           {"item": "yuanxian:springcup_shell", "quality": 0, "limit": 4, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:root_fiend_tough_vine", "quality": 0, "limit": 4, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:cascade_salamander_plate", "quality": 0, "limit": 4, "once": false, "price": 36, "contribution": 1}
+          {"item": "yuanxian:cascade_salamander_plate", "quality": 0, "limit": 4, "once": false, "price": 36, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_chestplate", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_leggings", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_boots", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_sword", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_spear", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_axe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_shovel", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_hoe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1}
         ]
       },
       {
@@ -269,15 +306,7 @@
         "smith": [
           {"item": "yuanxian:spring_calcium_bead", "quality": 0, "limit": 3, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:root_fiend_hook_palm", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:cascade_salamander_red_gill", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_chestplate", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_leggings", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_boots", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_chestplate", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_leggings", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_boots", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3}
+          {"item": "yuanxian:cascade_salamander_red_gill", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1}
         ]
       },
       {
@@ -308,7 +337,17 @@
         ],
         "smith": [
           {"item": "yuanxian:xuantie_ingot", "quality": 0, "limit": 6, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3}
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_chestplate", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_leggings", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_boots", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_sword", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_spear", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_axe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_shovel", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1},
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_hoe", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 1}
         ]
       },
       {
@@ -333,11 +372,7 @@
         ],
         "smith": [
           {"item": "yuanxian:frost_wolf_heel_tendon", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:blind_eel_lateral_line", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_helmet", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_chestplate", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_leggings", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_boots", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3}
+          {"item": "yuanxian:blind_eel_lateral_line", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1}
         ]
       },
       {
@@ -366,8 +401,17 @@
           {"item": "yuanxian:formula_ningshen_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
         ],
         "smith": [
-          {"item": "yuanxian:pattern_jindan_taiyin_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_zixiao_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
+          {"item": "yuanxian:pattern_jindan_taiyin_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_boots", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_sword", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_spear", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_axe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_shovel", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_taiyin_hoe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1}
         ]
       },
       {
@@ -380,7 +424,18 @@
         "smith": [
           {"item": "yuanxian:tide_salt_sac", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:tide_shrimp_belly_shell", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:reef_scorpionfish_hide", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1}
+          {"item": "yuanxian:reef_scorpionfish_hide", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_boots", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_sword", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_spear", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_axe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_shovel", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_zixiao_hoe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1}
         ]
       },
       {
@@ -393,15 +448,7 @@
         ],
         "smith": [
           {"item": "yuanxian:tide_shrimp_spring_joint", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:reef_scorpionfish_spines", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_jindan_taiyin_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_taiyin_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_taiyin_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_taiyin_boots", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_zixiao_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_zixiao_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_zixiao_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_zixiao_boots", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
+          {"item": "yuanxian:reef_scorpionfish_spines", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1}
         ]
       },
       {
@@ -437,7 +484,17 @@
         ],
         "smith": [
           {"item": "yuanxian:chitong_ingot", "quality": 0, "limit": 8, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_jindan_jinwu_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
+          {"item": "yuanxian:pattern_jindan_jinwu_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_boots", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_sword", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_spear", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_axe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_shovel", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1},
+          {"item": "yuanxian:pattern_jindan_jinwu_hoe", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 1}
         ]
       },
       {
@@ -463,11 +520,7 @@
         ],
         "smith": [
           {"item": "yuanxian:salt_lizard_filter_sac", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:windcut_vulture_primary", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_jindan_jinwu_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_jinwu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_jinwu_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_jinwu_boots", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
+          {"item": "yuanxian:windcut_vulture_primary", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1}
         ]
       },
       {
@@ -503,8 +556,17 @@
         ],
         "smith": [
           {"item": "yuanxian:meteoric_iron_ore", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_yuanying_qingdi_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_jiuse_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15}
+          {"item": "yuanxian:pattern_yuanying_qingdi_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_chestplate", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_leggings", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_boots", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_sword", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_spear", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_axe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_shovel", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_qingdi_hoe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1}
         ]
       },
       {
@@ -515,7 +577,18 @@
         ],
         "smith": [
           {"item": "yuanxian:buttress_mantis_resin", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:reed_turtle_bark_shell", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3}
+          {"item": "yuanxian:reed_turtle_bark_shell", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
+          {"item": "yuanxian:pattern_yuanying_jiuse_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_chestplate", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_leggings", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_boots", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_sword", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_spear", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_axe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_shovel", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_jiuse_hoe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1}
         ]
       },
       {
@@ -527,15 +600,7 @@
         "smith": [
           {"item": "yuanxian:buttress_mantis_hook", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
           {"item": "yuanxian:reed_turtle_neck_sinew", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_yuanying_qingdi_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_qingdi_chestplate", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_qingdi_leggings", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_qingdi_boots", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_jiuse_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_jiuse_chestplate", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_jiuse_leggings", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_jiuse_boots", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15}
+          {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3}
         ]
       },
       {
@@ -571,7 +636,17 @@
         ],
         "smith": [
           {"item": "yuanxian:meteoric_iron_ore", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_yuanying_xinghe_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15}
+          {"item": "yuanxian:pattern_yuanying_xinghe_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_chestplate", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_leggings", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_boots", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_sword", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_spear", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_axe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_shovel", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1},
+          {"item": "yuanxian:pattern_yuanying_xinghe_hoe", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 1}
         ]
       },
       {
@@ -594,11 +669,7 @@
         "smith": [
           {"item": "yuanxian:echo_beast_whole_spike", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
           {"item": "yuanxian:lava_golem_heat_chamber", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pattern_yuanying_xinghe_helmet", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_xinghe_chestplate", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_xinghe_leggings", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_xinghe_boots", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15}
+          {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3}
         ]
       },
       {
@@ -633,9 +704,17 @@
         ],
         "smith": [
           {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5},
-          {"item": "yuanxian:pattern_huashen_xuanji_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_taixu_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_dari_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35}
+          {"item": "yuanxian:pattern_huashen_xuanji_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_chestplate", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_leggings", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_boots", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_sword", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_spear", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_axe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_shovel", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_xuanji_hoe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1}
         ]
       },
       {
@@ -645,7 +724,18 @@
         ],
         "smith": [
           {"item": "yuanxian:river_guard_waterworn_stone", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5},
-          {"item": "yuanxian:pine_fox_resin_tail_fur", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5}
+          {"item": "yuanxian:pine_fox_resin_tail_fur", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5},
+          {"item": "yuanxian:pattern_huashen_taixu_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_leggings", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_boots", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_sword", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_spear", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_axe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_shovel", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_taixu_hoe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1}
         ]
       },
       {
@@ -656,18 +746,17 @@
         "smith": [
           {"item": "yuanxian:river_guard_pivot_tenon", "quality": 0, "limit": 2, "once": false, "price": 406, "contribution": 5},
           {"item": "yuanxian:pine_fox_forked_smoke_down", "quality": 0, "limit": 2, "once": false, "price": 406, "contribution": 5},
-          {"item": "yuanxian:pattern_huashen_xuanji_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_xuanji_chestplate", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_xuanji_leggings", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_xuanji_boots", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_taixu_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_taixu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_taixu_leggings", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_taixu_boots", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_dari_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_dari_chestplate", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_dari_leggings", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_dari_boots", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35}
+          {"item": "yuanxian:pattern_huashen_dari_helmet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_chestplate", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_leggings", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_boots", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_sword", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_spear", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_gauntlet", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_axe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_shovel", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:pattern_huashen_dari_hoe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1}
         ]
       },
       {

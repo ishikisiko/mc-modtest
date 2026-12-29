@@ -61,7 +61,7 @@ class GameplayTuningTest {
         int diamonds = before.get("minecraft:diamond") + 1;
         edit(docs, ForgingRules.RESOURCE, json -> json.getAsJsonArray("recipes").get(0).getAsJsonObject()
                 .getAsJsonObject("costs").addProperty("minecraft:diamond", diamonds));
-        edit(docs, WorkshopRules.RESOURCE, json -> json.getAsJsonObject("operation_ticks").addProperty("grind", 41));
+        edit(docs, WorkshopRules.RESOURCE, json -> json.getAsJsonObject("operation_ticks").addProperty("quench", 41));
         edit(docs, KitchenRules.RESOURCE, json -> json.getAsJsonArray("meals").get(0).getAsJsonObject().addProperty("ticks", 162));
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
         try {
@@ -78,7 +78,7 @@ class GameplayTuningTest {
         assertEquals(recipe.durationTicks(), npc.durationTicks());
         assertEquals(3, recipe.outputCount());
         assertEquals(recipe.outputCount(), npc.outputCount());
-        assertEquals(41, WorkshopRules.get().operation_ticks().get("grind"));
+        assertEquals(41, WorkshopRules.get().operation_ticks().get("quench"));
         assertEquals(diamonds, DingCrafting.recipes().getFirst().ingredients().get("minecraft:diamond"));
         assertEquals(162, KitchenRules.get().meals.getFirst().recipe().ticks());
         assertEquals(130, ProductionOrderRules.get().pillRetailRate());

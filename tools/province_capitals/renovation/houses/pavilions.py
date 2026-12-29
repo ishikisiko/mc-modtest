@@ -154,7 +154,7 @@ def study_at(h, x, z, turn, kind):
         set_at(-1, 0, 0, Piece("indigo", "pad", turn).state())
     else:
         workbench = kind in ("repair", "dispatch", "tea")
-        surface = h.ware("案 · 陈列", turn) if workbench else Piece(h.style.wood, "cabinet", turn).state()
+        surface = h.ware("长案", turn) if workbench else Piece(h.style.wood, "cabinet", turn).state()
         set_at(0, 0, 0, surface)
         set_at(0, 0, 1, h.ware(EQUIPMENT[kind][0], turn))
         set_at(1, 0, 0, Piece("cedar", "bench", turn).state())

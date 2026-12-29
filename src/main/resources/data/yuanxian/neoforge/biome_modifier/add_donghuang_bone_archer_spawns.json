@@ -4,9 +4,9 @@
   "spawners": [
     {
       "type": "yuanxian:donghuang_bone_archer",
-      "weight": 6,
-      "minCount": 1,
-      "maxCount": 1
+      "weight": 2,
+      "minCount": 2,
+      "maxCount": 3
     }
   ]
 }

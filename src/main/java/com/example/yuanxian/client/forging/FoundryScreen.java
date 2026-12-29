@@ -333,17 +333,22 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
 
     private static String assemblyStatus(int status) {
         return switch (status) {
-            case 1 -> "放入精磨器坯，或需要换柄的成品。";
-            case 2 -> "器坯尚未完成精磨。";
-            case 3 -> "检查柄材槽。装配护甲或拳套时留空。";
+            case 1 -> "放入淬火坯，或需要换柄的成品。";
+            case 2 -> "器坯还没有淬火。";
+            case 3 -> "放入柄材。";
             case 4 -> "当前已经使用这种柄材。";
             case 5 -> "先取走成品和返还物。";
             case 6 -> "正在组装。";
             case 7 -> "装配状态异常，请取消并取回原件。";
             case 8 -> "组装完成。";
             case 9 -> "玄铁飞剑使用普通木柄。";
+            case 10 -> "护甲和拳套不用装柄，在锻器台淬火后就是成品。";
             default -> "待装入器坯";
         };
+    }
+
+    private Workpiece piece() {
+        return WorkshopItems.valid(menu.input()) ? menu.input().get(ModDataComponents.WORKPIECE.get()) : null;
     }
 
     private String status() {
@@ -352,8 +357,10 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             case KILN ->
                     switch (menu.status()) {
                         case 1 -> "正在加热。";
-                        case 2 -> "火候已足，窑中继续保温。";
-                        case 3 -> "回火完成，可以取出精磨。";
+                        case 2 -> {
+                            var piece = piece();
+                            yield piece == null ? "火候已足，可以锻打了。" : WorkpieceSteps.action(piece, menu.heat(), true);
+                        }
                         case 4 -> "燃料不足，器坯仍留在窑中。";
                         default -> "放入器坯与燃料，自动加热。";
                     };
@@ -405,7 +412,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                     false);
             g.drawString(font, "器坯", 29, 80, INK, false);
             g.drawString(font, "燃料", 93, 80, INK, false);
-
+            if (piece() != null && !guiding()) StationPanel.steps(g, font, piece(), menu.heat(), 115, 29);
         } else {
             g.drawString(font, "器坯 / 成品", 15, 80, INK, false);
             g.drawString(font, "柄材", 85, 80, INK, false);
@@ -592,25 +599,25 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
         if (piece == null) {
             guideSlot(g, 0);
             guide(g, "把镐坯放进加热窑", ModItems.HEATING_KILN.get().getDefaultInstance());
-        } else if (piece.stage() >= 3) {
+        } else if (piece.quenched()) {
             guideSlot(g, 0);
-            guide(g, piece.stage() == 3 ? "取出镐坯，送回锻器台精磨" : "取出镐坯，送到组装台", menu.input());
-        } else if (piece.stage() < 2 && menu.heat() >= FoundryRules.get().heat().minimum()
+            guide(g, "取出镐坯，送到组装台", menu.input());
+        } else if (menu.heat() >= FoundryRules.get().heat().minimum()
                 && (menu.heat() >= FoundryRules.get().heat().ideal() || menu.fuel() == 0)) {
             guideSlot(g, 0);
             guide(g, "取出热坯，放到锻器台上", menu.input());
         } else if (menu.fuel() <= 0 && menu.material().isEmpty()) {
             guideIngredient(g, 1, Items.COAL.getDefaultInstance(), HeatingKilnBlockEntity::isFuel, 1, "燃料");
         } else {
-            guide(g, piece.stage() == 2 ? "等镐坯回火" : "等镐坯烧热", menu.input());
+            guide(g, "等镐坯烧热", menu.input());
         }
     }
 
     private void guideAssembly(GuiGraphics g) {
         var piece = CraftGuidance.pickaxe(menu.input());
-        if (piece == null || piece.stage() != 4) {
+        if (piece == null || !piece.quenched()) {
             guideSlot(g, 0);
-            guide(g, piece == null ? "放入精磨好的镐坯" : "先把镐坯加工到精磨", menu.input());
+            guide(g, piece == null ? "放入淬过火的镐坯" : "镐坯还要锤打和淬火", menu.input());
         } else if (menu.material().isEmpty()) {
             var wood = ModItems.FOUNDRY_ITEMS.get("wood_handle").get().getDefaultInstance();
             guideIngredient(g, 1, wood, s -> s.getItem() instanceof FoundryMaterialItem h && !h.flame(), 1, "柄材");

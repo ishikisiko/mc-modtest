@@ -76,11 +76,12 @@ class WorkshopResourcesTest(unittest.TestCase):
         states=json.loads(out[base/'assets/yuanxian/blockstates/forging_anvil.json'])['variants']
         self.assertEqual(8,len(states))
         for kind in anvil.KINDS:
-            for stage in range(6):
+            for stage in (0,1,2,5):
                 model=json.loads(out[base/f'assets/yuanxian/models/block/workshop/{kind}_{stage}.json'])
                 from tools.equipment.mesh import read_obj
                 ref=model['model'].split(':')[1]
-                faces=read_obj(out[base/'assets/yuanxian'/ref],out[base/'assets/yuanxian'/ref.replace('.obj','.mtl')])
+                mtl=model.get('mtl_override',model['model'].replace('.obj','.mtl')).split(':')[1]
+                faces=read_obj(out[base/'assets/yuanxian'/ref],out[base/'assets/yuanxian'/mtl])
                 self.assertTrue(faces)
                 for face in faces:
                     self.assertTrue(all(-16<=v<=32 for point in face['points'] for v in point))
@@ -91,16 +92,17 @@ class WorkshopResourcesTest(unittest.TestCase):
         rules=json.loads((base/'data/yuanxian/forging/workshop.json').read_text())
         for craft in rules['crafts']:
             seen=set()
-            for stage in workshop.STAGES:
-                name=f"workpiece_{craft['recipe']}_{stage}"
+            names=[f"workpiece_{craft['recipe']}_{stage}" for stage in workshop.STAGES]
+            for name in (name for name in names if name in workshop.workpieces()):
                 model=base/f'assets/yuanxian/models/item/{name}.json'
                 from tools.equipment.mesh import read_obj
                 descriptor=json.loads(output[model]);self.assertEqual('neoforge:obj',descriptor['loader'])
                 ref=descriptor['model'].split(':')[1]
-                faces=read_obj(output[base/'assets/yuanxian'/ref],output[base/'assets/yuanxian'/ref.replace('.obj','.mtl')])
+                mtl=descriptor.get('mtl_override',descriptor['model'].replace('.obj','.mtl')).split(':')[1]
+                faces=read_obj(output[base/'assets/yuanxian'/ref],output[base/'assets/yuanxian'/mtl])
                 self.assertIn('item.yuanxian.'+name,json.loads(output[base/'assets/yuanxian/lang/zh_cn.json']))
                 seen.add(json.dumps(faces,sort_keys=True))
-            self.assertGreaterEqual(len(seen),4)
+            self.assertEqual(len(seen),sum(name in workshop.workpieces() for name in names))
         for path,data in gen_forging_assets.outputs().items():self.assertEqual(data,path.read_bytes(),str(path))
     def test_armor_patterns_cost_partition_and_non_tool_geometry(self):
         from tools.forging import anvil
@@ -118,7 +120,7 @@ class WorkshopResourcesTest(unittest.TestCase):
             self.assertIn(pattern,out);seen.add(pattern)
             for path in (base/'data/yuanxian/recipe').glob('*.json'):
                 self.assertNotEqual('yuanxian:pattern_xuantie_'+slot,json.loads(path.read_text()).get('result',{}).get('id'),str(path))
-            for stage in range(1,6):
+            for stage in (1,2,5):
                 from tools.forging.models import Catalogue
                 names=[f['part'] for f in Catalogue().stage('xuantie_'+slot,stage)]
                 self.assertNotIn('装柄',names);self.assertNotIn('锄眼',names)
@@ -127,7 +129,7 @@ class WorkshopResourcesTest(unittest.TestCase):
     def test_strike_variants_and_each_operation_have_real_vanilla_sound_references(self):
         path=ROOT/'src/main/resources/assets/yuanxian/sounds.json';sounds=json.loads(workshop.outputs()[path])
         self.assertEqual(3,len(sounds['forging.strike']['sounds']))
-        for name in ('strike','heat','quench','temper','grind','assemble','infuse','repair'):
+        for name in ('strike','heat','quench','assemble','infuse','repair'):
             event=sounds['forging.'+name]
             self.assertIn('subtitle',event)
             self.assertTrue(all(s['name'].startswith('minecraft:') and s['type']=='event' for s in event['sounds']))

@@ -16,8 +16,8 @@ class WorkshopTest {
             var bytes=Unpooled.buffer();try{Workpiece.STREAM_CODEC.encode(bytes,piece);assertEquals(piece,Workpiece.STREAM_CODEC.decode(bytes));assertFalse(bytes.isReadable());}finally{bytes.release();}
         }
         var formed=piece;assertThrows(IllegalStateException.class,()->formed.work(1,rules));
-        for(int stage=2;stage<=4;stage++){piece=piece.next(2);assertEquals(stage,piece.stage());assertEquals(2,piece.treatment());}
-        var ground=piece;assertThrows(IllegalStateException.class,()->ground.next(0));
+        var quenched=piece.quench(2);assertEquals(2,quenched.stage());assertEquals(2,quenched.treatment());
+        assertThrows(IllegalStateException.class,()->quenched.quench(0));
     }
     @Test void everyPaidStrikeCostsItsCurrentBandAndAvailableCountMatchesExactly(){
         var rules=WorkshopRules.get();

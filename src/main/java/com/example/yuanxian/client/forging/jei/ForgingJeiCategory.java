@@ -7,6 +7,7 @@ import com.example.yuanxian.forging.ForgingIngredients;
 import com.example.yuanxian.forging.PreparationBlockEntity;
 import com.example.yuanxian.forging.Workpiece;
 import java.util.Arrays;
+import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -46,18 +47,22 @@ public final class ForgingJeiCategory implements IRecipeCategory<ForgingJeiRecip
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
     }
 
+    /** 材料可以写物品，也可以写标签。 */
+    static List<ItemStack> stacks(String id, int count) {
+        var ingredient = id.startsWith("#")
+                ? Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.parse(id.substring(1))))
+                : Ingredient.of(stack(id));
+        return Arrays.stream(ingredient.getItems()).map(item -> item.copyWithCount(count)).toList();
+    }
+
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ForgingJeiRecipe recipe, IFocusGroup focuses) {
         int index = 0;
         for (var cost : recipe.materials().entrySet()) {
-            Ingredient ingredient = cost.getKey().startsWith("#")
-                    ? Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.parse(cost.getKey().substring(1))))
-                    : Ingredient.of(stack(cost.getKey()));
             builder.addSlot(RecipeIngredientRole.INPUT, 5 + index % 3 * 18,
                             38 - (recipe.materials().size() - 1) / 3 * 9 + index / 3 * 18)
                     .setStandardSlotBackground()
-                    .addItemStacks(Arrays.stream(ingredient.getItems())
-                            .map(item -> item.copyWithCount(cost.getValue())).toList());
+                    .addItemStacks(stacks(cost.getKey(), cost.getValue()));
             index++;
         }
         builder.addSlot(RecipeIngredientRole.OUTPUT, 150, 38).setOutputSlotBackground()

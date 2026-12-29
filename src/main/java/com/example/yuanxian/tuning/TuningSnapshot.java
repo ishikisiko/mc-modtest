@@ -86,7 +86,6 @@ public record TuningSnapshot(TuningPayload source, AlchemyRules alchemy, Forging
         market.checkItems(item);
         item.accept(workshop.spirit_ingredient());
         workshop.fuel_cost().keySet().forEach(item);
-        workshop.grind_cost().keySet().forEach(item);
         workshop.training_cost().keySet().forEach(item);
         for (var prep : kitchen.preparations) prep.ingredients().forEach(i -> item.accept(i.item().toString()));
         for (var meal : kitchen.meals) meal.recipe().ingredients().forEach(i -> item.accept(i.item().toString()));

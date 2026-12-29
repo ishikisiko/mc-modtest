@@ -16,6 +16,7 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import org.slf4j.LoggerFactory;
 
 /** Optional client leaf, discovered by JEI only when it is installed. */
@@ -41,6 +42,7 @@ public final class ForgingJeiPlugin implements IModPlugin {
     @Override public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(new ForgingJeiCategory(gui));
+        registration.addRecipeCategories(new WorkpieceJeiCategory(gui));
         registration.addRecipeCategories(new AssemblyJeiCategory(gui));
         registration.addRecipeCategories(new OreGenerationCategory(gui));
         for (var station : WorkstationJeiCatalog.STATIONS)
@@ -51,6 +53,7 @@ public final class ForgingJeiPlugin implements IModPlugin {
         registration.addRecipes(AssemblyJeiCategory.TYPE, AssemblyJeiRecipe.all());
         registration.addRecipes(ForgingJeiCategory.TYPE,
                 ForgingJeiRecipe.create(ForgingRules.get(), WorkshopRules.get()));
+        registration.addRecipes(WorkpieceJeiCategory.TYPE, WorkpieceJeiCategory.all());
         for (var station : WorkstationJeiCatalog.STATIONS)
             registration.addRecipes(station.type, station.recipes.get());
         AcquisitionJei.register(registration);
@@ -59,6 +62,9 @@ public final class ForgingJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.FORGING_ANVIL.get()), ForgingJeiCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.FORGING_TABLE.get()), ForgingJeiCategory.TYPE);
         registration.addRecipeCatalyst(ForgingJeiCategory.stack(WorkstationJeiCatalog.ARRAY), ForgingJeiCategory.TYPE);
+        for (var station : new Block[] {ModBlocks.HEATING_KILN.get(), ModBlocks.FORGING_ANVIL.get(),
+                ModBlocks.QUENCHING_TROUGH.get(), ModBlocks.ASSEMBLY_TABLE.get()})
+            registration.addRecipeCatalyst(new ItemStack(station), WorkpieceJeiCategory.TYPE);
         for (var station : WorkstationJeiCatalog.STATIONS)
             for (String catalyst : station.catalysts)
                 registration.addRecipeCatalyst(ForgingJeiCategory.stack(catalyst), station.type);

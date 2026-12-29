@@ -3,6 +3,7 @@ package com.example.yuanxian.cultivation.fate;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.forging.Workpiece;
 import com.example.yuanxian.forging.WorkshopEquipment;
+import com.example.yuanxian.forging.WorkshopItems;
 import com.example.yuanxian.forging.WorkshopRules;
 import com.example.yuanxian.item.ModItems;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
@@ -51,6 +52,6 @@ public final class OpeningGift {
 
     private static ItemStack gear(ResourceLocation item,int quality) {
         var work = WorkshopRules.get().forOutput(item.toString()).orElseThrow();
-        return WorkshopEquipment.complete(new Workpiece(work.recipe(),4,work.forming_points(),0),quality);
+        return WorkshopEquipment.complete(new Workpiece(work.recipe(),WorkshopItems.lastStage(work.recipe()),work.forming_points(),0),quality);
     }
 }

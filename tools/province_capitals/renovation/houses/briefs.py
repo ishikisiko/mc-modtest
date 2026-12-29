@@ -25,7 +25,7 @@ HOMES = {
     "wine": Household("酒坛放在座位旁，来客可以围桌温酒。", "酒坛", "tea", "花窗"),
     "grain": Household("屋里放了从粮仓取来的稻谷样品。", "稻谷竹篓", "supply", "侧窗"),
     "iron": Household("修理工具用的金属锭搁在案上。", "备料锭", "tools", "侧窗"),
-    "wood": Household("炭炉旁备了劈好的冬柴。", "炭 · 陈列", "stove", "廊凳"),
+    "wood": Household("炭炉旁备了劈好的冬柴。", "木炭筐", "stove", "廊凳"),
     "caravan": Household("这户替驿站记账，案上放着往来账簿。", "书 · 陈列", "desk", "堂窗"),
     "sweets": Household("做好的饴糖就摆在桌案上。", "糖 · 陈列", "tea", "花窗"),
     "tea_ware": Household("屋里用白瓷作茶器，留了坐下喝茶的位置。", "白瓷", "tea", "晒架"),

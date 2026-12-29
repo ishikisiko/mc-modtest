@@ -7,8 +7,12 @@ import net.neoforged.neoforge.registries.*;
 import java.util.*;
 
 public final class WorkshopItems {
-    public static final List<String> STAGES=List.of("rough","shaped","quenched","tempered","ground");
+    public static final List<String> STAGES=List.of("rough","shaped","quenched");
     private WorkshopItems(){}
+    /** 护甲和拳套淬火后就是成品，没有淬火坯。 */
+    public static int lastStage(String recipe){
+        return WorkshopRules.bundled().crafts().stream().filter(c->c.recipe().equals(recipe)).allMatch(WorkshopRules.Craft::usesHandle)?2:1;
+    }
     public static Map<String,DeferredItem<com.example.yuanxian.item.ForgePatternItem>> registerAdditionalPatterns(DeferredRegister.Items register){
         var result=new LinkedHashMap<String,DeferredItem<com.example.yuanxian.item.ForgePatternItem>>();
         for(var craft:WorkshopRules.bundled().crafts())if(craft.armor()||craft.tool()&&craft.requires_pattern()
@@ -23,12 +27,20 @@ public final class WorkshopItems {
         Map<String,DeferredItem<WorkpieceItem>> result=new LinkedHashMap<>();
         for (var craft : WorkshopRules.bundled().crafts()) {
             if (com.example.yuanxian.forging.array.DingCrafting.requiresDing(craft.recipe())) continue;
-            for (int stage = 0; stage < STAGES.size(); stage++) {
-            final int n=stage;String id="workpiece_"+craft.recipe()+"_"+STAGES.get(stage);
+            String prefix = "workpiece_" + craft.recipe() + "_";
+            int last = lastStage(craft.recipe());
+            for (int stage = 0; stage <= last; stage++) {
+                final int n=stage;String id=prefix+STAGES.get(stage);
                 result.put(id,register.registerItem(id,props->new WorkpieceItem(props,craft.recipe(),n)));
             }
+            // 去掉的几个阶段并进最后一个阶段，旧存档里的器坯不丢。
+            for (String old : List.of("quenched", "tempered", "ground")) if (!STAGES.get(last).equals(old))
+                register.addAlias(id(prefix + old), id(prefix + STAGES.get(last)));
         }
         return Collections.unmodifiableMap(result);
+    }
+    private static net.minecraft.resources.ResourceLocation id(String path){
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.example.yuanxian.YuanxianMod.MOD_ID,path);
     }
     public static ItemStack blank(Workpiece piece){
         var item=ModItems.WORKPIECES.get("workpiece_"+piece.recipe()+"_"+STAGES.get(piece.stage()));

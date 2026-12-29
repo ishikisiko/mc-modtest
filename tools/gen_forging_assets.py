@@ -50,7 +50,7 @@ for key, value in {
  'pattern_hint':'器谱只需学习一次，制作时不消耗器谱。',
  'quality':'成器品质由装配时的炼器资质决定，图中不指定品质。',
  'overview':'普通鼎起坯或自动制作；手工使用窑、锻台和组装台，成品在多方块鼎炼灵。',
- 'auxiliaries':'仅列起坯主材；煤炭、燧石、淬火用水和后续炼灵材料另备。',
+ 'auxiliaries':'仅列起坯主材；煤炭、淬火用水和后续炼灵材料另备。',
 }.items():LANG['jei.yuanxian.forging.'+key]=(value,value)
 for key, value in {
     'message.yuanxian.life.reason.harvest_herbs': '药材已熟，该去收获入库了。',
@@ -97,7 +97,7 @@ def language_outputs(root=ROOT):
             current.update(ZH)
             current.update(armor_sets.language(armor_sets.pieces(root),workshop.STAGES,workshop.STAGE_NAMES))
             current.update(content.lang(root,workshop.STAGES,workshop.STAGE_NAMES))
-        files[path]=encoded(current)
+        files[path]=encoded(workshop.prune_language(current,root))
     return files
 def outputs(root=ROOT):
     from tools.forging import industry_prices
@@ -154,7 +154,7 @@ def outputs(root=ROOT):
         path=root/f'src/main/resources/assets/yuanxian/lang/{lang}.json'
         data=json.loads(files[path]);data.update({k:v[i] for k,v in LANG.items()});data.update(names)
         if lang == 'zh_cn':data.update(acquisition.minerals.language(root));data.update(ZH)
-        files[path]=encoded(data)
+        files[path]=encoded(workshop.prune_language(data,root))
     return files
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');p.add_argument('--lang-only',action='store_true',help='Only update/check the authored forging language keys');p.add_argument('--preview',action='store_true');p.add_argument('--materials-preview',action='store_true');a=p.parse_args();stale=[]
@@ -171,6 +171,7 @@ def main():
         rid=craft['recipe']
         retired.extend(ROOT/f'src/main/resources/assets/yuanxian/textures/item/workpiece_{rid}_{stage}.png' for stage in workshop.STAGES)
         if rid.startswith('forged_'):retired.append(ROOT/f'src/main/resources/assets/yuanxian/textures/item/{rid}.png')
+    if not a.lang_only:retired.extend(workshop.retired_workpieces(ROOT))
     for path in retired:
         if path.exists():
             if a.check:stale.append(str(path.relative_to(ROOT)))

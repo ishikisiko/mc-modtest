@@ -3,6 +3,7 @@ package com.example.yuanxian.market;
 import com.example.yuanxian.manor.ArchitectureCatalog;
 import com.example.yuanxian.manor.ManorPresentation;
 import com.example.yuanxian.manor.ShapeGroup;
+import com.example.yuanxian.manor.ShapeNames;
 import com.example.yuanxian.qianji.QianjiCatalog;
 import com.example.yuanxian.qianji.QianjiComponentBlock;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** 街屋与殿院沿用水平旋转的单格雕构。只有实际营业点的柜身和商品格绑定货单。 */
-abstract class QuarterBlock extends QianjiComponentBlock {
+abstract class QuarterBlock extends QianjiComponentBlock implements ShapeNames {
     private record Sale(int shape, MarketCatalog.Shop shop) {}
     private record Parts(String region, QianjiCatalog.Bank bank, List<String> names, Map<BlockPos, Sale> sales) {}
 
@@ -56,6 +57,11 @@ abstract class QuarterBlock extends QianjiComponentBlock {
     @Override
     public MutableComponent getName() {
         return Component.literal("州城营造构件");
+    }
+
+    @Override
+    public Component shapeName(BlockState state) {
+        return Component.literal(parts.names().get(ShapeGroup.shape(state)));
     }
 
     @Override

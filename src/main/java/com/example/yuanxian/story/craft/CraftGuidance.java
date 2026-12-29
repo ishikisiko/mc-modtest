@@ -143,8 +143,8 @@ public final class CraftGuidance {
 
     private CraftHint carried(ItemStack stack) {
         var piece = pickaxe(stack);
-        if (piece.stage() == 4) return assembly(closest(AssemblyBlockEntity.class, a -> !a.active()));
-        if (piece.stage() == 2 || piece.stage() < 2 && ForgeHeat.get(stack, player.level().getGameTime()) < requiredHeat(piece))
+        if (piece.quenched()) return assembly(closest(AssemblyBlockEntity.class, a -> !a.active()));
+        if (ForgeHeat.get(stack, player.level().getGameTime()) < requiredHeat(piece))
             return at(KILN, closest(HeatingKilnBlockEntity.class, k -> k.getItem(0).isEmpty()));
         return at(PLACE, closest(ForgingAnvilBlockEntity.class, CraftGuidance::freeAnvil));
     }
@@ -173,15 +173,14 @@ public final class CraftGuidance {
 
     private static CraftHint inKiln(HeatingKilnBlockEntity kiln) {
         var piece = pickaxe(kiln.getItem(0));
-        if (piece.stage() == 4) return at(LIFT, kiln);
+        if (piece.quenched()) return at(LIFT, kiln);
         boolean burning = kiln.fuel() > 0 || HeatingKilnBlockEntity.isFuel(kiln.getItem(1));
-        if (piece.stage() == 2) return at(burning ? TEMPERING : FUEL, kiln);
         var heat = FoundryRules.get().heat();
         if (burning && kiln.heat() < heat.ideal()) return at(HEATING, kiln);
-        if (kiln.heat() < heat.minimum()) return at(piece.stage() == 3 ? LIFT : FUEL, kiln);
+        if (kiln.heat() < heat.minimum()) return at(FUEL, kiln);
         var anvil = adjacent(kiln, ForgingAnvilBlockEntity.class, CraftGuidance::freeAnvil);
         if (anvil == null) return at(LIFT, kiln);
-        return at(piece.stage() == 3 ? MOVE_BACK : TRANSFER, anvil);
+        return at(TRANSFER, anvil);
     }
 
     /** The shaped model appears halfway through forming. Only full points allow quenching. */
@@ -195,12 +194,11 @@ public final class CraftGuidance {
 
     private static CraftHint onAnvil(ForgingAnvilBlockEntity anvil) {
         var piece = pickaxe(anvil.input());
-        if (piece.stage() == 4) return at(REMOVE, anvil);
-        if (piece.stage() == 3) return at(WORKSHOP, anvil);
-        if (piece.stage() == 2 || anvil.heat() < requiredHeat(piece)) {
+        if (piece.quenched()) return at(REMOVE, anvil);
+        if (anvil.heat() < requiredHeat(piece)) {
             var kiln = adjacent(anvil, HeatingKilnBlockEntity.class, k -> k.getItem(0).isEmpty());
             if (kiln == null) return at(REMOVE, anvil);
-            return at(piece.stage() == 2 ? TEMPER : REHEAT, kiln);
+            return at(REHEAT, kiln);
         }
         if (needsStrikes(piece)) return at(STRIKE, anvil);
         var filled = adjacent(anvil, QuenchingTroughBlockEntity.class, t -> t.filled() && t.available());

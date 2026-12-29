@@ -83,7 +83,7 @@ class RoadGuardrailTest {
         assertTrue(outer.rail() > 0);
         assertEquals(-1, finished.get(Cell.key(2, -2)).rail());
         var flush = new Cell(3,40,160,false,2,-1,null,RoadCut.FLUSH);
-        var threshold = RoadGuardrailPlanner.apply(List.of(flush),line(),rules.guard,1,63,(x,z) -> 78);
+        var threshold = RoadGuardrailPlanner.apply(List.of(flush),line(),rules.guard,1,63,(x,z) -> 75);
         assertEquals(0, threshold.getFirst().rail());
         assertEquals(RoadCut.FLUSH, threshold.getFirst().cut());
     }

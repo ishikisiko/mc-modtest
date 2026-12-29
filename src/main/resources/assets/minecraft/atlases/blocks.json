@@ -18,10 +18,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/baiqing/axe_formed"
     },
     {
@@ -31,10 +27,6 @@
     {
       "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/baiqing/axe_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/axe_tempered"
     },
     {
       "type": "minecraft:single",
@@ -50,10 +42,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/hoe_tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/baiqing/pickaxe_formed"
     },
     {
@@ -63,10 +51,6 @@
     {
       "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/baiqing/pickaxe_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/pickaxe_tempered"
     },
     {
       "type": "minecraft:single",
@@ -86,10 +70,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/baiqing/shovel_tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/iron/axe_formed"
     },
     {
@@ -99,10 +79,6 @@
     {
       "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/iron/axe_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/axe_tempered"
     },
     {
       "type": "minecraft:single",
@@ -118,10 +94,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/hoe_tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/iron/pickaxe_formed"
     },
     {
@@ -131,10 +103,6 @@
     {
       "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/iron/pickaxe_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/pickaxe_tempered"
     },
     {
       "type": "minecraft:single",
@@ -154,10 +122,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/iron/shovel_tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/axe_formed"
     },
     {
@@ -167,10 +131,6 @@
     {
       "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/axe_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/axe_tempered"
     },
     {
       "type": "minecraft:single",
@@ -186,10 +146,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/hoe_tempered"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/pickaxe_formed"
     },
     {
@@ -199,10 +155,6 @@
     {
       "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/pickaxe_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/pickaxe_tempered"
     },
     {
       "type": "minecraft:single",
@@ -219,10 +171,6 @@
     {
       "type": "minecraft:single",
       "resource": "yuanxian:equipment/forging/tools/jinwu/shovel_quenched"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "yuanxian:equipment/forging/tools/jinwu/shovel_tempered"
     },
     {
       "type": "minecraft:single",

@@ -2,7 +2,13 @@
 
 from collections import Counter
 
+from tools.architecture_kit.catalogue import cabinet_state
+
 from .furnish import textile
+from .kit import DIRS
+
+# 布景矮柜换成可打开的矮柜方块，木料与本城屋内家具相同（见 renovation/houses/sites.py 的 STYLES）。
+CABINET_WOOD = {"lingyue": "greenwood", "donghai": "greenwood", "nanjiang": "greenwood", "moyu": "lacquer"}
 
 
 def serving(k):
@@ -18,7 +24,8 @@ def serving(k):
 
 
 def chest(k):
-    return "chest", "对开矮柜", [
+    """旧的布景矮柜。不再摆放，只在构件组里占住原编号，后面的造型编号不变。"""
+    return "chest", "矮柜", [
         (k.frame, 0, 0, 1, 16, 13, 14),
         (k.frame + "x", 0, 13, 0, 16, 16, 16),
         (k.woodlight, 1, 2, 14, 7, 12, 15),
@@ -49,6 +56,8 @@ def dress(w, trades, rooms):
     k = w.k
     cells = {p: int(s[-1]) for p, s in w.changes.items() if s and s.startswith(("@trade/", "@display/"))}
     done = Counter()
+    k.unit(*chest(k))
+    cabinet = CABINET_WOOD.get(w.r, "pine")
 
     def title(p, dy):
         state = w.get((p[0], p[1] + dy, p[2]), "") or ""
@@ -72,7 +81,7 @@ def dress(w, trades, rooms):
             if kind == "地摊":
                 lower(w, p, cells[p])
             else:
-                w.changes[p] = k.goods(cells[p], "案") if kind == "长案" else k.unit(*chest(k), cells[p])
+                w.changes[p] = k.goods(cells[p], "案") if kind == "长案" else cabinet_state(cabinet, DIRS[cells[p] % 4])
         done[kind] += len(group)
     print(w.r, "柜台", dict(sorted(done.items())), flush=True)
 

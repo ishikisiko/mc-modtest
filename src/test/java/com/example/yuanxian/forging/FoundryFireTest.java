@@ -12,7 +12,7 @@ class FoundryFireTest {
     @BeforeAll static void bootstrap(){PhysicalWorkshopTest.bootstrap();}
     private ItemStack equipment(){
         int points=WorkshopRules.get().formingPoints("qingfeng_sword");
-        var blank=WorkshopItems.blank(new Workpiece("qingfeng_sword",4,points,0));
+        var blank=WorkshopItems.blank(new Workpiece("qingfeng_sword",2,points,0));
         blank.set(ModDataComponents.FORGE_CRAFT.get(),ForgeCraft.EMPTY.work(points,6000));return WorkshopEquipment.complete(blank,2,"chitong");
     }
     @Test void everyFirePreservesTheInputAndAddsOneBoundedContribution(){

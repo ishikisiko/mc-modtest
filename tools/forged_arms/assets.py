@@ -215,7 +215,7 @@ def outputs(root=ROOT):
     result[tag]=encoded(doc)
     melees=['yuanxian:qingfeng_sword',*[('yuanxian:'+s['id']) for s in (*specs(),*approved) if s['family']=='sword']]
     result[DATA+'tags/item/melee_swords.json']=encoded({'replace':False,'values':melees})
-    stages={'rough':'粗坯','shaped':'成形坯','quenched':'淬火坯','tempered':'回火坯','ground':'精磨坯'}
+    from tools.forging.workshop import prune_language
     for locale in ('zh_cn','en_us'):
         rel=ASSETS+f'lang/{locale}.json'
         original=load_language((base/rel).read_text(encoding='utf8'));lang=dict(original)
@@ -225,7 +225,8 @@ def outputs(root=ROOT):
             if locale=='zh_cn' or key not in lang:
                 lang[key]=name
             lang[f'item.yuanxian.pattern_{rid}']=name+'器谱'
-            for key,label in stages.items():
+            for key,label in {'rough':'粗坯','shaped':'成形坯','quenched':'淬火坯'}.items():
                 lang[f'item.yuanxian.workpiece_{rid}_{key}']=name+'·'+label
+        prune_language(lang,root)
         result[rel]=language_text(original,lang).encode()
     return {base/rel:raw for rel,raw in result.items()}

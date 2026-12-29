@@ -38,6 +38,8 @@ CHANNELS = ("drip", "rise", "tip", "roll_high", "roll_low", "roll_steep",
 WOOD = ("beam", "post", "foot", "joint")
 RAFTERS = ("rafter_upper", "rafter_lower")
 FURNITURE = ("trestle", "counter", "chair", "cabinet", "shelf")
+# 家具按平常叫法连着木料写，例如「松木矮柜」；其余构件仍写成「松木·梁」。
+PLAIN_NAMES = {*FURNITURE, "bench", "table", "low", "reading"}
 SASH = ("sash_foot", "sash", "sash_top")
 INFILL = ("infill", "stud", "header", "corner", "shutter")
 STOCK = {
@@ -174,6 +176,26 @@ def from_state(state):
     return placed(block, dict(item.split("=", 1) for item in props.split(",") if item))
 
 
+# 三种木料的矮柜在游戏里另有可打开的独立方块。建材里的矮柜造型保留编号，旧存档里仍是装饰。
+OPENABLE_CABINETS = {"pine": "pine_cabinet", "greenwood": "greenwood_cabinet", "lacquer": "lacquer_cabinet"}
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+def cabinet_state(material, front):
+    """front 是柜门朝向，与原版箱子的 facing 相同。"""
+    return f"yuanxian:{OPENABLE_CABINETS[material]}[facing={front}]"
+
+
+def openable(state):
+    """建材矮柜换成同木料的可打开矮柜。建材造型的柜门朝 facing 的反方向，换后柜门方向不变。"""
+    if not state or not state.startswith("yuanxian:building_"):
+        return state
+    piece = from_state(state)
+    if piece is None or piece.cut != "cabinet" or piece.material not in OPENABLE_CABINETS:
+        return state
+    return cabinet_state(piece.material, OPPOSITE[FACINGS[piece.turn]])
+
+
 @cache
 def pattern(material, cut):
     stock = STOCK[material]
@@ -248,6 +270,7 @@ def groups():
             profiles = []
             for cut in cuts:
                 title, boxes = pattern(material, cut)
-                name = material_name if len(cuts) == 1 else material_name + "·" + title
+                joint = "" if cut in PLAIN_NAMES else "·"
+                name = material_name if len(cuts) == 1 else material_name + joint + title
                 profiles.append((name, boxes))
             yield group_id(material, wet), material_name, wet, profiles

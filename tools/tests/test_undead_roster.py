@@ -5,7 +5,7 @@ class UndeadRosterTest(unittest.TestCase):
     def test_whole_region_family_matrix(self):
         c=validate(catalogue());self.assertEqual(18,len(c['variants']))
         for v in c['variants']:
-            d=beast_data(v,c);self.assertEqual(2,len(d['moves']))
+            d=beast_data(v,c);self.assertEqual(len(v['moves']),len(d['moves']))
             for original,move in zip(v['moves'],d['moves']):
                 self.assertLess(move['turn_lock_tick'],original['strike_ticks'][0])
                 self.assertEqual([original['strike_ticks'][0],original['strike_ticks'][-1]],move['active_ticks'])
@@ -95,7 +95,7 @@ class UndeadRosterTest(unittest.TestCase):
         # Vanilla 1.21.1 player width is 0.6 blocks. Start range must fit the actual hit box.
         for v in catalogue()['variants']:
             for m in v['moves']:
-                if m['mode'] in ('melee','cone') and m['lunge']['forward_max']==0:
+                if m['mode'] in ('melee','cone') and m['lunge']['forward_max']==0 and not m.get('dash') and m.get('when')!='airborne':
                     self.assertLessEqual(m['use_range'][1],m['hit']['forward'][1]+.3,(v['id'],m['animation']))
         for v in catalogue()['variants']:
             if v['family']=='archer':self.assertLessEqual(v['moves'][0]['use_range'][0],v['moves'][1]['use_range'][1])

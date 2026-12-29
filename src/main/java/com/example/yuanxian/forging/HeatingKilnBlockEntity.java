@@ -12,12 +12,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Fuel heats one real item; ready work stays warm until physically transferred. */
 public final class HeatingKilnBlockEntity extends FoundryBlockEntity {
-    private int burn,temper;
+    private int burn;
     private boolean ready;
     public HeatingKilnBlockEntity(BlockPos pos,BlockState state){super(ModBlockEntities.HEATING_KILN.get(),pos,state);}
     @Override public FoundryMenu.Kind kind(){return FoundryMenu.Kind.KILN;}
     @Override public int fuel(){return burn;}
-    @Override public boolean canPlaceItem(int slot,ItemStack stack){return slot==0&&(WorkshopItems.valid(stack)||WorkshopEquipment.craft(stack).isPresent())
+    @Override public boolean canPlaceItem(int slot,ItemStack stack){return slot==0&&(WorkshopItems.valid(stack)?!stack.get(ModDataComponents.WORKPIECE.get()).quenched():WorkshopEquipment.craft(stack).isPresent())
             ||slot==1&&isFuel(stack);}
     public static boolean isFuel(ItemStack stack){return ForgingIngredients.matches("#yuanxian:forging_fuels",stack)||stack.is(net.minecraft.tags.ItemTags.COALS);}
     @Override public boolean action(ServerPlayer player,FoundryMenu menu,int button){return false;}
@@ -26,7 +26,7 @@ public final class HeatingKilnBlockEntity extends FoundryBlockEntity {
             var pos = worldPosition.relative(direction);
             if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof ForgingAnvilBlockEntity anvil)
                     || !anvil.available() || !anvil.output().isEmpty()) continue;
-            if (getItem(0).isEmpty() && !anvil.input().isEmpty()) {
+            if (getItem(0).isEmpty() && canPlaceItem(0, anvil.input())) {
                 setItem(0, anvil.contents().removeItemNoUpdate(0));
                 anvil.contents().setChanged();
                 return;
@@ -37,10 +37,9 @@ public final class HeatingKilnBlockEntity extends FoundryBlockEntity {
     public boolean transferTo(ForgingAnvilBlockEntity anvil){
         if(!anvil.available()||!anvil.input().isEmpty()||!anvil.output().isEmpty()||items.get(0).isEmpty()
                 ||heat()<FoundryRules.get().heat().minimum())return false;
-        var stack=items.get(0);items.set(0,ItemStack.EMPTY);anvil.acceptFromKiln(stack);resetReady();setChanged();sync();return true;
+        var stack=items.get(0);items.set(0,ItemStack.EMPTY);anvil.acceptFromKiln(stack);ready=false;setChanged();sync();return true;
     }
-    private void resetReady(){temper=0;ready=false;}
-    @Override public void setItem(int slot,ItemStack stack){super.setItem(slot,stack);if(slot==0)resetReady();}
+    @Override public void setItem(int slot,ItemStack stack){super.setItem(slot,stack);if(slot==0)ready=false;}
     @Override public void serverTick(){
         var rules=FoundryRules.get().heat();boolean burning=burn>0;
         if(burn>0)burn--;
@@ -50,16 +49,12 @@ public final class HeatingKilnBlockEntity extends FoundryBlockEntity {
                 var stack=items.get(0);int before=heat(),next=Math.min(rules.capacity(),before+rules.gain_per_tick());
                 ForgeHeat.set(stack,next,level.getGameTime());status=next>=rules.ideal()?2:1;
                 if(next>=rules.ideal()&&!ready){ready=true;sync();level.playSound(null,worldPosition,SoundEvents.FIRE_EXTINGUISH,SoundSource.BLOCKS,.25f,1.6f);}
-                var piece=WorkshopItems.valid(stack)?stack.get(ModDataComponents.WORKPIECE.get()):null;
-                if(piece!=null&&piece.stage()==2&&next>=rules.ideal()){
-                    if(++temper>=rules.temper_ticks()){items.set(0,WorkshopItems.advance(stack,piece.next(piece.treatment())));temper=0;status=3;sync();}
-                }else temper=0;
                 setChanged();
             }else status=4;
         }else status=0;
         var state=getBlockState();if(state.getValue(FoundryStationBlock.LIT)!=burning)level.setBlock(worldPosition,state.setValue(FoundryStationBlock.LIT,burning),3);
         if(level.getGameTime()%20==0)sync();
     }
-    @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries){super.saveAdditional(tag,registries);tag.putInt("Burn",burn);tag.putInt("Temper",temper);tag.putBoolean("Ready",ready);}
-    @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries){super.loadAdditional(tag,registries);burn=Math.clamp(tag.getInt("Burn"),0,FoundryRules.get().heat().fuel_ticks());temper=Math.clamp(tag.getInt("Temper"),0,FoundryRules.get().heat().temper_ticks()-1);ready=tag.getBoolean("Ready");}
+    @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries){super.saveAdditional(tag,registries);tag.putInt("Burn",burn);tag.putBoolean("Ready",ready);}
+    @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries){super.loadAdditional(tag,registries);burn=Math.clamp(tag.getInt("Burn"),0,FoundryRules.get().heat().fuel_ticks());ready=tag.getBoolean("Ready");}
 }

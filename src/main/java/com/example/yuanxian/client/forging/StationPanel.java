@@ -1,7 +1,10 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.forging.Workpiece;
+import com.example.yuanxian.forging.WorkpieceSteps;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -17,6 +20,16 @@ final class StationPanel {
         g.renderOutline(x + 2, y + 2, width - 4, height - 4, 0xffa78b57);
         g.fill(x + 4, y + 4, x + width - 4, y + height - 4, 0xffe5dbc1);
         g.fill(x + 10, y + 22, x + width - 10, y + 23, 0xffb39b69);
+    }
+
+    /** 起坯后的几道工序排成一行，当前这一步用朱砂色。 */
+    static void steps(GuiGraphics g, Font font, Workpiece piece, int heat, int x, int y) {
+        int current = WorkpieceSteps.current(piece, heat);
+        var labels = WorkpieceSteps.labels(piece.recipe());
+        for (int i = 0; i < labels.size(); i++) {
+            if (i > 0) x = g.drawString(font, "›", x + 4, y, 0xFF9D958B, false) + 4;
+            x = g.drawString(font, labels.get(i), x, y, i == current ? 0xFF8C4031 : 0xFF8A8270, false);
+        }
     }
 
     static void slot(GuiGraphics g, int x, int y) {

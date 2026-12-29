@@ -12,7 +12,7 @@ public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Ca
         int automatic_ticks_per_point, List<Hammer> hammers, List<Handle> handles,
         List<Fire> fires, FireRules fire, Bonus fire_bonus, Assembly assembly, Map<String,String> palette, Map<String,List<String>> affinity_items, Worldgen worldgen, HandleEffects handle_effects) {
     public record Heat(int capacity,int minimum,int ideal,int gain_per_tick,int passive_ticks_per_unit,
-                       int cost_per_strike,int fuel_ticks,int temper_ticks,double minimum_efficiency) {}
+                       int cost_per_strike,int fuel_ticks,double minimum_efficiency) {}
     public record Skill(int experience_per_level,int max_level,int maximum_experience,double power_per_level,
                         int quality_per_level,double overleveled_multiplier,int grade_level_span) {}
     public record Bonus(double attack,double speed,double durability,double armor,double qi_discount) {}
@@ -32,7 +32,7 @@ public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Ca
         hammers=List.copyOf(hammers);handles=List.copyOf(handles);fires=List.copyOf(fires);palette=Map.copyOf(palette);affinity_items=Map.copyOf(affinity_items);
         if(version!=1||heat.capacity()<1||heat.capacity()>30000||heat.minimum()<1||heat.ideal()<heat.minimum()
                 ||heat.ideal()>heat.capacity()||heat.gain_per_tick()<1||heat.passive_ticks_per_unit()<1
-                ||heat.cost_per_strike()<1||heat.fuel_ticks()<1||heat.temper_ticks()<1
+                ||heat.cost_per_strike()<1||heat.fuel_ticks()<1
                 ||skill.experience_per_level()<1||skill.max_level()<1||skill.grade_level_span()<1||skill.maximum_experience()>10000000
                 ||skill.maximum_experience()!=skill.experience_per_level()*skill.max_level()
                 ||automatic_ticks_per_point<1||automatic_ticks_per_point>100||assembly.ticks()<1

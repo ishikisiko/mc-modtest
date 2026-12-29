@@ -220,7 +220,7 @@ def court(h):
             x,
             z,
             q,
-            ["矿料箱", "备料锭", "炭 · 陈列"],
+            ["矿料箱", "备料锭", "木炭筐"],
             covered=h.region != "donghai",
             linen=h.region == "ximo",
         )

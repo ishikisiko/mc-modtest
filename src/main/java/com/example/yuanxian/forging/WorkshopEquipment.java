@@ -23,7 +23,7 @@ public final class WorkshopEquipment {
     public static TemperRecord record(ItemStack stack){return stack.getOrDefault(ModDataComponents.TEMPER.get(),TemperRecord.EMPTY);}
     /** The final assembly commits quality before any spirit affinity is selected. */
     public static ItemStack complete(Workpiece piece,int quality){
-        if(piece==null||piece.stage()!=4||piece.points()!=WorkshopRules.get().formingPoints(piece.recipe()))throw new IllegalArgumentException("Unfinished workpiece");
+        if(piece==null||piece.stage()!=WorkshopItems.lastStage(piece.recipe())||piece.points()!=WorkshopRules.get().formingPoints(piece.recipe()))throw new IllegalArgumentException("Unfinished workpiece");
         ForgeMark.requireQuality(quality);
         var recipe=ForgingRules.get().recipe(piece.recipe()).orElseThrow();
         var result=new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(recipe.output())));

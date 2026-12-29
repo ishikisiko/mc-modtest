@@ -17,7 +17,7 @@ from tools.combat_capture import session as cs
 CASES=['inventory_models','held_models','workshop_models','reload_models']
 TOOLS=['qingfeng_sword','lingxiao_spear','forged_pickaxe','forged_axe','forged_shovel','forged_hoe']
 ARMOR=['xuantie_helmet','xuantie_chestplate','xuantie_leggings','xuantie_boots']
-STAGES=['rough','shaped','quenched','tempered','ground']
+STAGES=['rough','shaped','quenched']
 
 def spec(rid, stage):
  if stage == 5: return 'yuanxian:' + rid

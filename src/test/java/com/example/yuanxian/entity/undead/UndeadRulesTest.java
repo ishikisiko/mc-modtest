@@ -34,8 +34,8 @@ final class UndeadRulesTest {
     }
     @Test void pairedClawsAndRegionalBurstHaveSeparateReceipts() throws Exception {
         var r=load(source());assertEquals(List.of(14,29),r.require("wandering_corpse").action("claw").strikes());
-        assertEquals(List.of(30,44),r.require("beiyuan_bone_archer").action("shot").strikes());
-        assertEquals(List.of(30,37,44),r.require("zhongzhou_bone_archer").action("shot").strikes());
+        assertEquals(List.of(22,36),r.require("beiyuan_bone_archer").action("shot").strikes());
+        assertEquals(List.of(22,29,36),r.require("zhongzhou_bone_archer").action("shot").strikes());
         assertEquals("piercing",r.require("lingyue_bone_archer").action("shot").projectile());
     }
     @Test void malformedSchedulesAndUnboundedRuntimeAreRejected() throws Exception {

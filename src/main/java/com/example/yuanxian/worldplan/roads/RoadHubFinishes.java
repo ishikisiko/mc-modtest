@@ -17,6 +17,8 @@ final class RoadHubFinishes {
         int distance(int px, int pz) { return Math.max(Math.abs(x - px), Math.abs(z - pz)); }
     }
 
+    private static final int MIN_WALL_STEPS = 3;
+
     private final Map<Long, Cell> road;
     private final LongSet fixed;
     private final RoadRules rules;
@@ -54,6 +56,9 @@ final class RoadHubFinishes {
         }
         var lamps = new ArrayList<Site>();
         for (var link : hub.connectors()) {
+            // 一两级的矮阶不立边墙；够高的两侧都放得下才立，不留单边或孤零零的石墩。
+            if (link.steps() < MIN_WALL_STEPS) continue;
+            var walls = new ArrayList<List<Site>>();
             for (int side : new int[]{-1, 1}) {
                 var wall = new ArrayList<Site>();
                 for (int step = 0; step < link.steps(); step++) {
@@ -64,8 +69,11 @@ final class RoadHubFinishes {
                     var pos = site(p.x(), p.z(), c.feet2(), link.uphill());
                     if (pos != null) wall.add(pos);
                 }
-                // 一侧有岔路、斜切石缘或危险段护栏时，让出全段，不立半截挡墙。
-                if (wall.size() != link.steps()) continue;
+                // 有岔路、斜切石缘或危险段护栏时放不下整段。
+                if (wall.size() == link.steps()) walls.add(wall);
+            }
+            if (walls.size() < 2) continue;
+            for (var wall : walls) {
                 for (int i = 0; i < wall.size(); i++) {
                     var pos = wall.get(i);
                     boolean end = i == 0 || i == wall.size() - 1;

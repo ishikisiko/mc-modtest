@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ForgingCompletionTest {
     @BeforeAll static void bootstrap(){EquipmentInfusionTest.bootstrap();}
-    private Workpiece piece(String recipe,int treatment){return new Workpiece(recipe,4,WorkshopRules.get().formingPoints(recipe),treatment);}
+    private Workpiece piece(String recipe,int treatment){return new Workpiece(recipe,WorkshopItems.lastStage(recipe),WorkshopRules.get().formingPoints(recipe),treatment);}
 
     @Test void completedSwordToolAndArmorAlreadyHaveEveryQualityWithoutAnAffinity(){
         for(String recipe:List.of("qingfeng_sword","forged_pickaxe","xuantie_chestplate"))for(int q=1;q<=4;q++){
@@ -59,7 +59,7 @@ class ForgingCompletionTest {
     }
 
     @Test void unfinishedStagesAndInvalidQualityCannotComplete(){
-        for(int stage=0;stage<4;stage++){
+        for(int stage=0;stage<2;stage++){
             var piece=new Workpiece("qingfeng_sword",stage,0,0);
             assertThrows(IllegalArgumentException.class,()->WorkshopEquipment.complete(piece,4));
         }

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class FoundryAssemblyTest {
     @BeforeAll static void bootstrap(){PhysicalWorkshopTest.bootstrap();}
     private ItemStack ground(String recipe,int quality){
-        int target=WorkshopRules.get().formingPoints(recipe);var piece=WorkshopItems.blank(new Workpiece(recipe,4,target,WorkshopRules.get().craft(recipe).armor()?2:0));
+        int target=WorkshopRules.get().formingPoints(recipe);var piece=WorkshopItems.blank(new Workpiece(recipe,WorkshopItems.lastStage(recipe),target,WorkshopRules.get().craft(recipe).armor()?2:0));
         piece.set(ModDataComponents.FORGE_CRAFT.get(),ForgeCraft.EMPTY.work(target,quality));return piece;
     }
     private ItemStack handle(String id){return new ItemStack(ModItems.FOUNDRY_ITEMS.get(id+"_handle").get());}
@@ -62,9 +62,8 @@ class FoundryAssemblyTest {
         assertTrue(craft.requires_pattern());
         assertEquals(java.util.Map.of(
                 "#yuanxian:forging_materials/xuantie", 4,
-                "#yuanxian:forging_fuels", 2,
+                "#yuanxian:forging_fuels", 1,
                 "minecraft:water_bucket", 1,
-                "minecraft:flint", 1,
                 "minecraft:stick", 2),
                 PreparationBlockEntity.automaticCosts(raw.get(ModDataComponents.WORKPIECE.get()), true));
         assertFalse(AssemblyPlan.prepare(raw, handle("wood"), 2).valid());
@@ -115,12 +114,12 @@ class FoundryAssemblyTest {
         assertFalse(AssemblyPlan.prepare(item,new ItemStack(Items.DIRT),4).valid());
         assertFalse(AssemblyPlan.prepare(item.copyWithCount(2),handle("bamboo"),4).valid());
     }
-    @Test void armorAndGauntletsAssembleWithoutAnExtraMaterial(){
+    @Test void armorAndGauntletsFinishAtTheQuenchWithoutAssembly(){
         for (var recipe : java.util.List.of("xuantie_chestplate", "qi_moqing_gauntlet")) {
             var blank = ground(recipe, 5000);
-            assertTrue(AssemblyPlan.prepare(blank, ItemStack.EMPTY, 3).valid());
-            assertFalse(AssemblyPlan.prepare(blank, handle("chitong"), 3).valid());
-            assertFalse(AssemblyPlan.prepare(blank, new ItemStack(Items.LEATHER), 3).valid());
+            assertFalse(WorkshopEquipment.complete(blank, 3, "wood").isEmpty());
+            assertEquals(10, AssemblyPlan.prepare(blank, ItemStack.EMPTY, 3).reason());
+            assertEquals(10, AssemblyPlan.prepare(blank, handle("chitong"), 3).reason());
             var rules = ForgingRules.get().recipe(recipe).orElseThrow();
             assertFalse(WorkshopRules.get().blankCosts(rules).containsKey("minecraft:leather"));
             assertFalse(PreparationBlockEntity.automaticCosts(
@@ -134,13 +133,13 @@ class FoundryAssemblyTest {
         assertTrue(manual.getMaxDamage()>automatic.getMaxDamage());assertTrue(FoundryEquipment.speed(manual)>FoundryEquipment.speed(automatic));
         assertTrue(ForgedEquipment.qiCost(manual,100)<ForgedEquipment.qiCost(automatic,100));
         assertEquals(0,FoundryEquipment.benefits(automatic).attack());
-        var armor=AssemblyPlan.prepare(ground("xuantie_chestplate",8000),ItemStack.EMPTY,2).result();assertTrue(FoundryEquipment.benefits(armor).armor()>0);
+        var armor=WorkshopEquipment.complete(ground("xuantie_chestplate",8000),2,"wood");assertTrue(FoundryEquipment.benefits(armor).armor()>0);
     }
     @Test void trainingHandlesHandworkAndFireShareTheRemainingFinalStatCaps(){
         var caps=FoundryRules.get().caps();
         for(String recipe:new String[]{"qingfeng_sword","forged_pickaxe","xuantie_chestplate"}){
             var craft=WorkshopRules.get().craft(recipe);var blank=ground(recipe,10000);
-            ItemStack item=AssemblyPlan.prepare(blank,craft.usesHandle()?handle("xuantie"):ItemStack.EMPTY,4).result();
+            ItemStack item=craft.usesHandle()?AssemblyPlan.prepare(blank,handle("xuantie"),4).result():WorkshopEquipment.complete(blank,4,"wood");
             var refinement=AuxiliaryRefining.prepare(item,FireCaptureItem.seed("samadhi",1000,"",net.minecraft.core.BlockPos.ZERO),craft.weapon()?"sharp":"tough",4);
             assertTrue(refinement.valid(),recipe);item=refinement.result();
             int max=craft.max_strikes();item.set(ModDataComponents.TEMPER.get(),new TemperRecord(0,craft.armor()?0:max,craft.armor()?max:0,0,craft.armor()?2:0));WorkshopEquipment.refresh(item);
@@ -171,7 +170,7 @@ class FoundryAssemblyTest {
     @Test void allFourArmorPiecesCanContributeWithoutCollidingInThePlayersAttributeMap(){
         var ids=new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
         for(String kind:java.util.List.of("helmet","chestplate","leggings","boots")){
-            var item=AssemblyPlan.prepare(ground("xuantie_"+kind,8000),ItemStack.EMPTY,2).result();
+            var item=WorkshopEquipment.complete(ground("xuantie_"+kind,8000),2,"wood");
             var modifiers=item.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers().stream()
                     .filter(e->e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)&&e.modifier().id().getNamespace().equals("yuanxian")).toList();
             assertEquals(1,modifiers.size(),kind);assertTrue(modifiers.getFirst().modifier().amount()>0);

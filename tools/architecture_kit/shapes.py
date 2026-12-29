@@ -411,7 +411,7 @@ SHAPES = {
     "bench": Shape("条凳", (
         box(1, 0, 6, 4, 5, 10, "back"), box(12, 0, 6, 15, 5, 10, "back"), box(0, 5, 4, 16, 8, 12),
     )),
-    "table": Shape("小案", (
+    "table": Shape("小桌", (
         *(box(x, 0, z, x+2, 10, z+2, "back") for x in (2, 12) for z in (2, 12)),
         box(1, 9, 1, 15, 11, 15, "edge"), box(0, 11, 0, 16, 13, 16),
     )),
@@ -427,12 +427,12 @@ SHAPES = {
         box(1, 1, 0, 15, 3, 1), box(1, 1, 15, 15, 3, 16), box(1, 3, 1, 15, 4, 15, "paper"),
         box(2, 4, 2, 14, 5, 14),
     )),
-    "trestle": Shape("案脚", (
+    "trestle": Shape("长案", (
         *(box(x, 0, z, x+3, 12, z+3) for x in (2, 11) for z in (2, 11)),
         box(1, 2, 2, 15, 4, 5, "back"), box(1, 2, 11, 15, 4, 14, "back"),
         box(0, 9, 2, 16, 12, 14, "edge"), box(0, 12, 0, 16, 15, 16),
     )),
-    "counter": Shape("案面", (
+    "counter": Shape("长案", (
         box(0, 9, 2, 16, 12, 14, "edge"), box(0, 12, 0, 16, 15, 16),
     )),
     "cabinet": Shape("矮柜", (
@@ -441,7 +441,7 @@ SHAPES = {
         *(box(x, 3, 14, x+6, 11, 15) for x in (1, 9)),
         box(6, 7, 15, 10, 9, 16, "brass"),
     )),
-    "shelf": Shape("卷柜", (
+    "shelf": Shape("书架", (
         box(0, 0, 2, 16, 16, 4, "back"),
         *(box(a, 0, 4, a+2, 16, 15) for a in (0, 14)),
         box(2, 0, 4, 14, 2, 15), box(2, 14, 4, 14, 16, 15),

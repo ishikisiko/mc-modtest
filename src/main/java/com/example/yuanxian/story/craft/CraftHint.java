@@ -25,7 +25,6 @@ public record CraftHint(Step step, BlockPos target) {
         FUEL("右键打开加热窑，放入煤炭", "minecraft:coal"),
         HEATING("等镐坯烧热", "heating_kiln"),
         TRANSFER("持锤潜行右键锻器台，接过热坯", "forging_hammer"),
-        MOVE_BACK("持锤潜行右键锻器台，放回镐坯", "forging_hammer"),
         LIFT("从加热窑取出镐坯", "heating_kiln"),
         PLACE("把镐坯放入锻器台左槽", "forging_anvil"),
         STRIKE("持锤潜行右键敲打镐坯", "forging_hammer"),
@@ -34,8 +33,6 @@ public record CraftHint(Step step, BlockPos target) {
         TROUGH("把淬火水槽紧挨着锻器台放", "quenching_trough"),
         FILL("拿水桶右键淬火水槽", "minecraft:water_bucket"),
         WORKSHOP("右键打开锻器台", "forging_anvil"),
-        TEMPER("持锤潜行右键加热窑，给镐坯回火", "heating_kiln"),
-        TEMPERING("等镐坯回火", "heating_kiln"),
         HANDLE("在工作台合成普通木柄", "wood_handle"),
         ASSEMBLE("右键打开组装台", "assembly_table"),
         TAKE_PICKAXE("取走玄铁镐", "forged_pickaxe");

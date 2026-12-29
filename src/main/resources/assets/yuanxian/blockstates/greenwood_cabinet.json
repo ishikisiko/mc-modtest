@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "yuanxian:block/greenwood_cabinet"
+    },
+    "facing=west": {
+      "model": "yuanxian:block/greenwood_cabinet",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "yuanxian:block/greenwood_cabinet",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "yuanxian:block/greenwood_cabinet",
+      "y": 270
+    }
+  }
+}

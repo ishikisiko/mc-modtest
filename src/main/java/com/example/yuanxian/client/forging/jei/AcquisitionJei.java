@@ -65,8 +65,8 @@ final class AcquisitionJei {
         add(information, "yuanxian:star_dew_grass", Component.literal("在末地外岛采集。可种到星砂土上。"));
         for (var recipe : com.example.yuanxian.forging.ForgingRules.get().recipes()) {
             if (recipe.id().startsWith("xuantie_") && (recipe.id().endsWith("helmet") || recipe.id().endsWith("chestplate")
-                    || recipe.id().endsWith("leggings") || recipe.id().endsWith("boots") || recipe.id().endsWith("flying_sword")))
-                add(information, recipe.pattern(), Component.literal("可向城镇药铺的售丹商人购买器谱，再手持右键研读。"));
+                    || recipe.id().endsWith("leggings") || recipe.id().endsWith("boots") || recipe.id().endsWith("sword") || recipe.id().endsWith("spear")))
+                add(information, recipe.pattern(), Component.literal("可在城镇铁匠铺购买器谱，再手持右键研读。"));
         }
         information.forEach((item, lines) -> registration.addIngredientInfo(item, lines.toArray(Component[]::new)));
     }

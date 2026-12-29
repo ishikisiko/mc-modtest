@@ -193,11 +193,11 @@ class WorldSimCommerceTest {
         assertEquals(Map.of("low", BigInteger.valueOf(91)), restored.npcStipend(1));
         assertTrue(restored.npcStipend(2).isEmpty());
     }
-    @Test void pillMerchantSellsArmorPatternsWithoutConsumingStockAcrossReloads() {
+    @Test void smithSellsArmorPatternsWithoutConsumingStockAcrossReloads() {
         var sim=fresh();var pills=market(sim).items().get(PILL);
         for(String slot:List.of("helmet","chestplate","leggings","boots")) {
             String id="buy_pattern_xuantie_"+slot;var offer=sim.commerceRules().offer(id);
-            assertEquals("herbalist",offer.role());assertEquals("buy",offer.kind());
+            assertEquals("smith",offer.role());assertEquals("buy",offer.kind());
             assertEquals("yuanxian:pattern_xuantie_"+slot,offer.item());
             assertTrue(offer.unlimited());assertEquals(0,offer.initialStock());assertEquals(0,offer.medicineCost());
             var before=market(sim);var q=bulk(sim,id,A,8);var competing=bulk(sim,id,B,8);

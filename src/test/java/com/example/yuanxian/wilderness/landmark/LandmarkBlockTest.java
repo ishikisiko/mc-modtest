@@ -46,7 +46,7 @@ public class LandmarkBlockTest {
                     boolean wet = groups.get(i).getAsJsonObject().get("waterlogged").getAsBoolean();
                     var sounds = Collections.nCopies(bank.profiles().size(), SoundType.STONE);
                     var properties = BlockBehaviour.Properties.of().lightLevel(s -> bank.lights().get(ShapeGroup.shape(s)));
-                    var block = Registry.register(blocks, id, LandmarkBlock.create(bank, sounds, properties, wet));
+                    var block = Registry.register(blocks, id, LandmarkBlock.create(bank, sounds, List.of(), properties, wet));
                     // 这里在 Bootstrap 后手动注册，游戏首次遍历注册表时还没有这些含水状态。
                     for (var state : block.getStateDefinition().getPossibleStates()) state.initCache();
                     var item = Registry.register(items, id, new BlockItem(block, new Item.Properties()));

@@ -161,7 +161,7 @@ class PhysicalWorkshopTest {
         assertEquals(9,WorkshopStriking.reason(new ItemStack(Items.STICK),ItemStack.EMPTY,180,1));
         var malformed=input.copy();malformed.set(ModDataComponents.WORKPIECE.get(),new Workpiece("lingxiao_spear",1,0,0));
         assertEquals(9,WorkshopStriking.reason(malformed,ItemStack.EMPTY,180,1));
-        for(int stage=2;stage<5;stage++)assertEquals(2,WorkshopStriking.reason(WorkshopItems.blank(new Workpiece("lingxiao_spear",stage,WorkshopRules.get().formingPoints("lingxiao_spear"),0)),ItemStack.EMPTY,180,1));
+        assertEquals(2,WorkshopStriking.reason(WorkshopItems.blank(new Workpiece("lingxiao_spear",2,WorkshopRules.get().formingPoints("lingxiao_spear"),0)),ItemStack.EMPTY,180,1));
     }
     @Test void trainingKeepsPreviousCostsCapsAndArmorDirectionBoundaries() {
         for(String recipe:new String[]{"qingfeng_sword","forged_pickaxe","xuantie_chestplate"}) {

@@ -18,7 +18,15 @@ public final class ManorJadeProvider implements IBlockComponentProvider {
     @Override public ResourceLocation getUid() { return ManorJadePlugin.NAMES; }
     @Override public int getDefaultPriority() { return TooltipPosition.HEAD-90; }
     @Override public void appendTooltip(ITooltip tooltip,BlockAccessor accessor,IPluginConfig config) {
-        var info=ManorPresentation.get().describe(accessor.getBlockState()).orElse(null);if(info==null)return;
+        var info=ManorPresentation.get().describe(accessor.getBlockState()).orElse(null);
+        if(info==null){
+            // 通用木料和州城构件没有城主府的用料说明，只按造型换上名字。
+            if(accessor.getBlockState().getBlock() instanceof ShapeNames named){
+                var title=IThemeHelper.get().title(named.shapeName(accessor.getBlockState()));
+                if(!tooltip.replace(JadeIds.CORE_OBJECT_NAME,title))tooltip.add(0,title);
+            }
+            return;
+        }
         var level=accessor.getLevel();
         Optional<ManorLocation.Name> location=level!=null&&config.get(ManorJadePlugin.LOCATION)
                 ?ManorJadeDataProvider.read(accessor.getServerData(),level.dimension().location(),accessor.getPosition(),accessor.getBlockState()):Optional.empty();

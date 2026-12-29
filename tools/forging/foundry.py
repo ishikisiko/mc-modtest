@@ -106,7 +106,7 @@ def lang():
         'foundry.yuanxian.skill':'炼器熟练度：%s 级','foundry.yuanxian.progress':'成形进度：%s / %s','foundry.yuanxian.manual_bonus':'手工锻造增益：%s%%',
         'foundry.yuanxian.handle':'柄材：%s','foundry.yuanxian.fire':'辅助火：%s · 成熟度 %s',
         'foundry.yuanxian.kiln_hint':'右键打开加热窑，放入器坯和燃料。潜行右键可快速取放器坯。',
-        'foundry.yuanxian.assembly_hint':'放入精磨器坯与柄，预览并装配；成品可在此更换柄材。',
+        'foundry.yuanxian.assembly_hint':'放入淬火坯与柄，预览并装配；成品可在此更换柄材。',
         'foundry.yuanxian.capture_hint':'对地火泉眼、寒焰凝晶、被雷击激活的避雷针或虚弱烈焰人使用。',
         'foundry.yuanxian.ready':'火候已足，可以取出锻打。','foundry.yuanxian.no_fuel':'窑中缺少燃料。',
         'foundry.yuanxian.transfer':'器坯已转移。','foundry.yuanxian.occupied':'目标工位占用，请先取走器物。',
@@ -115,7 +115,7 @@ def lang():
         'foundry.yuanxian.bonus_detail':'伤害 %s%% · 速度 %s%% · 耐久 %s%% · 防护 %s%% · 耗灵 %s%%',
         'foundry.yuanxian.preparation':'起坯与自动制作','foundry.yuanxian.kiln':'加热窑','foundry.yuanxian.assembly':'器物组装'}
     d.update({
-        'workshop.yuanxian.status.0':'在窑中加热后持锤锻打；面板可进行淬火、精磨或修补。',
+        'workshop.yuanxian.status.0':'在窑中加热后持锤锻打；面板可进行淬火或修补。',
         'workshop.yuanxian.status.3':'器物已冷，请先送入加热窑。',
         'workshop.yuanxian.status.9':'请先放入器坯或成品。',
         'workshop.yuanxian.status.13':'本次锻打已完成。',

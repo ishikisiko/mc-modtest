@@ -1,6 +1,6 @@
 # 兵器补铸与精炼
 
-普通鼎、窑、锻器台和组装台右键打开界面，可点击槽位或按住 Shift 点击取放器坯，也可在工位外潜行右键放入或空手取回。锻器台菜单直接使用台面库存，放入热坯时沿用器物上的火候与时间。淬火、精磨和修补期间锁定槽位，修补结果只能取出。持锤潜行右键操作相邻窑与锻台，或敲打台上器物。普通鼎和组装台仍从结果槽领取成品。八州铁匠铺在 [街区施工阶段](../../tools/province_capitals/quarters/smithy.py) 按原铁匠岗位定向，窑、锻台、水槽同层相邻，水槽旁另设 2×2 水源池。
+普通鼎、窑、锻器台和组装台右键打开界面，可点击槽位或按住 Shift 点击取放器坯，也可在工位外潜行右键放入或空手取回。锻器台菜单直接使用台面库存，放入热坯时沿用器物上的火候与时间。淬火和修补期间锁定槽位，护甲、拳套的淬火成品和修补结果只能取出。持锤潜行右键操作相邻窑与锻台，或敲打台上器物。普通鼎和组装台仍从结果槽领取成品。八州铁匠铺在 [街区施工阶段](../../tools/province_capitals/quarters/smithy.py) 按原铁匠岗位定向，窑、锻台、水槽同层相邻，水槽旁另设 2×2 水源池。
 
 0.210.0 起，器谱与器坯注册只读取 `ForgingRules.bundled()` 和 `WorkshopRules.bundled()`。工位、界面和 JEI 通过 `get()` 获取服务端启用的用料、费用与工序时间。可调字段与重载方式见[整合包说明](../features/yuanxian-content-packs.md)。
 
@@ -42,7 +42,7 @@
 
 # 0.112.0 点数成形、独立工位、柄材与辅助火
 
-当前工位分工：普通鼎 `PreparationBlockEntity` 起坯或自动完成标准器物；`HeatingKilnBlockEntity` 加热、保温并回火；实体锻台持锤成形、淬火、精磨、再锻和维修；`AssemblyBlockEntity` 装配或换柄；完整玄枢多方块鼎炼灵并使用辅助火。普通鼎不再打开手工工坊或普通炼灵菜单。赤铜灌灵仍从普通鼎进入，返回其当前菜单。
+当前工位分工：普通鼎 `PreparationBlockEntity` 起坯或自动完成标准器物；`HeatingKilnBlockEntity` 加热和保温；实体锻台持锤成形、淬火、再锻和维修，护甲与拳套淬火后直接成器；`AssemblyBlockEntity` 装配或换柄；完整玄枢多方块鼎炼灵并使用辅助火。普通鼎不再打开手工工坊或普通炼灵菜单。赤铜灌灵仍从普通鼎进入，返回其当前菜单。
 
 `tools/forging/foundry.json` 经 `python -m tools.forging.foundry` 生成 `data/yuanxian/forging/foundry.json`、窑／组装台、分级锤、六柄、收火瓶、五种特殊火种和地下火源资源。原器谱与工序、历练参数仍由 forging 的 rules/workshop 持有；武器和护甲模型继续由专用生成器拥有。
 
@@ -211,9 +211,11 @@ combat generators, moves and older equipment remain compatible.
    shaped at the configured milestone. A completed forming pass is finite.
 3. Quench with a water bucket (the empty bucket is returned), selecting balanced,
    edge/work or toughness treatment. The treatment is fixed on quenching.
-4. Temper with fuel, grind with flint, and fit the handle. Each completed stage
-   has its own registered item and generated silhouette. The resulting mundane
-   implement is usable before awakening.
+4. Fit the handle at the assembly table. Armor and gauntlets have no handle and
+   finish on quenching. Each stage has its own registered item; `WorkpieceSteps`
+   is the single source for the next step shown on items, screens and in JEI.
+   Ids from the removed temper/grind stages alias to the last stage. The
+   resulting mundane implement is usable before awakening.
 5. Carry the finished implement to the existing forging ding and infuse it once, paying the original recipe's spirit portion
    and selected affinity additive. The new workshop deterministically produces
    the initiating player's current aptitude ceiling; there is no per-hit score

@@ -52,9 +52,10 @@ def language(equipment, stages, stage_names):
     return entries
 
 
-def workpiece_models(base, equipment, stages, models):
+def workpiece_models(base, equipment, workpieces, models):
     folder = base / "assets/yuanxian/models/item"
     return {
         folder / f"workpiece_{recipe}_{stage}.json": models[folder / f"workpiece_xuantie_{SLOT_KIND[piece['slot']]}_{stage}.json"]
-        for recipe, (piece, _) in equipment.items() for stage in stages
+        for recipe, (piece, _) in equipment.items() for stage in ("rough", "shaped")
+        if f"workpiece_{recipe}_{stage}" in workpieces
     }

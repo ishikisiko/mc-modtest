@@ -11,7 +11,7 @@ import java.util.*;
 public record WorkshopRules(int version, int shape_percent, int strike_ticks,
         int contact_tick, int hammer_damage_per_strike, Map<String,Integer> operation_ticks,
         Map<String,Integer> fuel_cost,
-        Map<String,Integer> grind_cost, Map<String,Integer> training_cost, String spirit_ingredient,
+        Map<String,Integer> training_cost, String spirit_ingredient,
         List<Band> training_bands, double attack_per_strike, double speed_per_strike,
         double durability_per_strike, double qi_discount_per_strike, double damage_per_experience,
         double armor_melee_damage_per_experience, double armor_received_damage_per_experience,
@@ -36,7 +36,7 @@ public record WorkshopRules(int version, int shape_percent, int strike_ticks,
     }
     public WorkshopRules {
         operation_ticks=Map.copyOf(operation_ticks);fuel_cost=costs(fuel_cost);
-        grind_cost=costs(grind_cost);training_cost=costs(training_cost);
+        training_cost=costs(training_cost);
         training_bands=List.copyOf(training_bands);crafts=List.copyOf(crafts);
         if(version!=4||shape_percent<1||shape_percent>=100
                 ||strike_ticks<8||strike_ticks>60||contact_tick<1||contact_tick>=strike_ticks
@@ -44,7 +44,7 @@ public record WorkshopRules(int version, int shape_percent, int strike_ticks,
             throw new IllegalArgumentException("Invalid workshop timing/bounds");
         if(hammer_damage_per_strike<1||hammer_damage_per_strike>FoundryRules.get().hammers().stream().mapToInt(FoundryRules.Hammer::durability).min().orElseThrow())
             throw new IllegalArgumentException("Invalid forging hammer durability");
-        if(!operation_ticks.keySet().equals(Set.of("quench","temper","grind","assemble","infuse","repair"))
+        if(!operation_ticks.keySet().equals(Set.of("quench","assemble","infuse","repair"))
                 ||operation_ticks.values().stream().anyMatch(n->n<1||n>200))throw new IllegalArgumentException("Invalid operation timing");
         ForgingIngredients.validate(spirit_ingredient);
         positive(attack_per_strike,0.1);positive(speed_per_strike,0.02);positive(durability_per_strike,0.05);
@@ -84,7 +84,7 @@ public record WorkshopRules(int version, int shape_percent, int strike_ticks,
                 if(field.getType()==int.class)root.get(field.getName()).getAsBigDecimal().intValueExact();
             }
             if(!fields.equals(root.keySet()))throw new IllegalArgumentException("Unknown workshop fields");
-            for(String name:List.of("operation_ticks","fuel_cost","grind_cost","training_cost"))
+            for(String name:List.of("operation_ticks","fuel_cost","training_cost"))
                 for(var entry:root.getAsJsonObject(name).entrySet())entry.getValue().getAsBigDecimal().intValueExact();
             for(var band:root.getAsJsonArray("training_bands"))for(var entry:band.getAsJsonObject().entrySet())entry.getValue().getAsBigDecimal().intValueExact();
             return new Gson().fromJson(root,WorkshopRules.class);

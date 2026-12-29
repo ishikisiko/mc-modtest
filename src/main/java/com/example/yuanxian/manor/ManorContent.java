@@ -34,6 +34,7 @@ public final class ManorContent {
             .icon(()->new ItemStack(MATERIALS.get("manor_beiyuan_roof").get()))
             .displayItems((parameters,output)->{MATERIALS.values().forEach(block->output.accept(block.get()));
                 LandmarkContent.displayBuildingMaterials(output::accept);
+                com.example.yuanxian.furniture.FurnitureContent.display(output::accept);
                 com.example.yuanxian.worldplan.roads.RoadContent.SLABS.values().forEach(block->output.accept(block.get()));
                 com.example.yuanxian.worldplan.roads.RoadContent.STAIRS.values().forEach(block->output.accept(block.get()));
                 output.accept(com.example.yuanxian.worldplan.roads.RoadContent.DIAGONAL.get());

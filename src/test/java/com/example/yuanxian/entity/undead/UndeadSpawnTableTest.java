@@ -68,16 +68,23 @@ class UndeadSpawnTableTest {
         return weight(entries.stream().filter(e -> e.type == TYPES.get(id)).toList());
     }
 
-    @Test void sharedForestOnlyOffersLocalVariantsWithTheSameTotalWeight() throws Exception {
+    /** 权重乘平均组数，即这一行刷出的数量份额。 */
+    private static double share(List<SpawnerData> entries) {
+        return entries.stream().mapToDouble(e -> e.getWeight().asInt() * (e.minCount + e.maxCount) / 2.0).sum();
+    }
+    private static double share(List<SpawnerData> entries, String id) {
+        return share(entries.stream().filter(e -> e.type == TYPES.get(id)).toList());
+    }
+
+    @Test void sharedForestOnlyOffersLocalVariantsWithTheSameShare() throws Exception {
         var forest = biome("minecraft:forest");
         assertTrue(weight(forest, "donghai_corpse") > 0 && weight(forest, "zhongzhou_corpse") > 0);
         for (String region : List.of("donghuang", "donghai", "zhongzhou")) {
             var drawn = draw(forest, region);
-            assertEquals(weight(forest), weight(drawn), region);
             for (var v : rules.variants()) if (!v.acceptsRegion(region)) assertEquals(0, weight(drawn, v.id()), region + " " + v.id());
             for (String family : List.of("corpse", "bone_archer"))
-                assertEquals(weight(forest, "donghuang_" + family) + weight(forest, "donghai_" + family) + weight(forest, "zhongzhou_" + family),
-                        weight(drawn, region + "_" + family), region);
+                assertEquals(share(forest, "donghuang_" + family) + share(forest, "donghai_" + family) + share(forest, "zhongzhou_" + family),
+                        share(drawn, region + "_" + family), 3, region);
             assertEquals(weight(forest, "wandering_corpse"), weight(drawn, "wandering_corpse"));
             assertEquals(67, weight(drawn.stream().filter(e -> e.type == EntityType.ZOMBIE).toList()));
         }
@@ -90,7 +97,7 @@ class UndeadSpawnTableTest {
             for (String region : UndeadRules.REGIONS) {
                 if (region.equals("common")) continue;
                 var drawn = draw(source, region);
-                assertEquals(weight(source), weight(drawn), biome + " " + region);
+                assertEquals(share(source), share(drawn), 8, biome + " " + region);
                 for (var v : rules.variants()) if (!v.acceptsRegion(region)) assertEquals(0, weight(drawn, v.id()), biome + " " + region);
             }
         }

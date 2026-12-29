@@ -32,7 +32,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
     private static final Style BOOK = Style.EMPTY;
     private static final int INK = 0xFF273B35, MUTED = 0xFF605B4B, CINNABAR = 0xFF8C4031;
     private final List<MachineControl> directions = new ArrayList<>();
-    private MachineControl quench, grind, repair;
+    private MachineControl quench, repair;
 
     public WorkshopScreen(WorkshopMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -58,15 +58,6 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
                         19,
                         Component.literal("淬火"),
                         b -> send(WorkshopMenu.QUENCH));
-        grind =
-                control(
-                        Part.RUNE,
-                        114,
-                        118,
-                        71,
-                        19,
-                        Component.literal("精磨"),
-                        b -> send(WorkshopMenu.GRIND));
         repair =
                 control(
                         Part.HAMMER,
@@ -102,11 +93,9 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
     }
 
     private void update() {
-        quench.visible = menu.piece() != null && menu.piece().stage() < 2;
-        grind.visible = menu.piece() != null && menu.piece().stage() >= 2;
+        quench.visible = menu.piece() != null && !menu.piece().quenched();
         repair.visible = menu.piece() == null;
         quench.active = !menu.busy() && menu.reason(WorkshopMenu.QUENCH) == 0;
-        grind.active = !menu.busy() && menu.reason(WorkshopMenu.GRIND) == 0;
         repair.active = !menu.busy() && menu.reason(WorkshopMenu.REPAIR) == 0;
         repair.setTooltip(repairTooltip(menu.costs(WorkshopMenu.REPAIR)));
         for (int i = 0; i < directions.size(); i++) {
@@ -115,7 +104,6 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
             b.active = !menu.busy() && menu.trainingDirection(i + 1);
         }
         quench.setTooltip(Tooltip.create(Component.literal("成形完成且器坯有热度时，在相邻有水的淬火槽中淬火。")));
-        grind.setTooltip(Tooltip.create(Component.literal("回火后的器坯消耗燧石进行精磨，再送到组装台。")));
     }
 
     @Override
@@ -161,22 +149,15 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
         if (guiding)
             detail = "成形进度 " + piece.points() + " / " + WorkshopRules.get().formingPoints(piece.recipe());
         else if (!menu.output().isEmpty())
-            detail = "从右槽取回修好的器物。";
+            detail = "从右槽取走器物。";
         else if (piece == null)
             detail = menu.input().isEmpty() ? "把器坯或成品放入左槽。" : "选好方向后，关掉面板，持锤潜行右键再锻。";
         else
-            detail =
-                    switch (piece.stage()) {
-                        case 0, 1 ->
-                                "成形进度 "
-                                        + piece.points()
-                                        + " / "
-                                        + WorkshopRules.get().formingPoints(piece.recipe())
-                                        + "；持锤潜行右键锻打。";
-                        case 2 -> "器坯已淬火，请送回加热窑进行回火。";
-                        case 3 -> "回火已完成，可以精磨。";
-                        default -> "精磨已完成，请送到组装台装配。";
-                    };
+            detail = (CraftGuidance.needsStrikes(piece)
+                            ? "成形进度 " + piece.points() + " / " + WorkshopRules.get().formingPoints(piece.recipe()) + "。"
+                            : "")
+                    + WorkpieceSteps.action(piece, menu.heat(), false);
+        if (piece != null && !guiding) StationPanel.steps(g, font, piece, menu.heat(), 62, 9);
         var lines = font.split(Component.literal(detail), 196);
         for (int i = 0; i < Math.min(2, lines.size()); i++)
             g.drawString(font, lines.get(i), 92, 32 + i * 11, INK);
@@ -188,20 +169,38 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
                     piece != null
                             ? WorkshopRules.get().craft(piece.recipe())
                             : WorkshopEquipment.craft(menu.input()).orElse(null);
-            if (craft != null) {
-                var record = FoundryEquipment.record(menu.input());
-                g.drawString(
-                        font,
-                        "手工贡献 "
-                                + WorkshopEquipment.amount(
-                                        record.manualStrength(craft.forming_points()) * 100)
-                                + "%",
-                        guiding ? 92 : 204,
-                        guiding ? 46 : 8,
-                        MUTED,
-                        false);
-            }
+            // 飞剑没有可以加成的攻防和耐久，不显示这一项。
+            if (craft != null && !craft.flyingSword())
+                g.drawString(font, "工艺 " + craftsmanship(craft) + "%", guiding ? 92 : 236, guiding ? 46 : 9, MUTED, false);
         }
+    }
+
+    private long craftsmanship(WorkshopRules.Craft craft) {
+        return Math.round(FoundryEquipment.record(menu.input()).manualStrength(craft.forming_points()) * 100);
+    }
+
+    private void craftTooltip(GuiGraphics g, int mx, int my) {
+        var piece = menu.piece();
+        var craft = piece != null ? WorkshopRules.get().craft(piece.recipe()) : WorkshopEquipment.craft(menu.input()).orElse(null);
+        if (craft == null || craft.flyingSword()) return;
+        boolean guiding = ClientFirstCrafts.tracking(FirstCraft.PICKAXE) && CraftGuidance.pickaxe(menu.input()) != null;
+        if (!isHovering(guiding ? 92 : 236, guiding ? 45 : 8, 60, 11, mx, my)) return;
+        double strength = FoundryEquipment.record(menu.input()).manualStrength(craft.forming_points());
+        var manual = FoundryRules.get().manual();
+        var lines = new ArrayList<Component>();
+        lines.add(Component.literal("锤子和熟练度越高、火候越足，工艺越好。"));
+        if (craft.armor()) lines.add(bonus("防护", strength * manual.armor()));
+        else {
+            lines.add(bonus(craft.tool() ? "采掘和攻击速度" : "攻击速度", strength * manual.speed()));
+            lines.add(bonus("攻击", strength * manual.attack()));
+        }
+        lines.add(bonus("耐久", strength * manual.durability()));
+        if (!craft.armor() && !craft.tool()) lines.add(Component.literal("耗灵 -" + Math.round(strength * manual.qi_discount() * 100) + "%"));
+        g.renderComponentTooltip(font, lines, mx, my);
+    }
+
+    private static Component bonus(String name, double value) {
+        return Component.literal(name + " +" + Math.round(value * 100) + "%");
     }
 
     @Override
@@ -212,19 +211,16 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
             if (piece != null) guideWork(g, piece);
         }
         renderTooltip(g, mx, my);
+        if (!menu.input().isEmpty()) craftTooltip(g, mx, my);
     }
 
     private void guideWork(GuiGraphics g, Workpiece piece) {
-        if (piece.stage() == 4) {
+        if (piece.quenched()) {
             guideSlot(g, 0);
             guide(g, "取出镐坯，送到组装台", ModItems.ASSEMBLY_TABLE.get().getDefaultInstance());
-        } else if (piece.stage() == 3) {
-            CraftCues.mark(g, grind);
-            guide(g, "用燧石精磨", Items.FLINT.getDefaultInstance());
-        } else if (piece.stage() == 2 || menu.heat() < CraftGuidance.requiredHeat(piece)) {
+        } else if (menu.heat() < CraftGuidance.requiredHeat(piece)) {
             guideSlot(g, 0);
-            guide(g, piece.stage() == 2 ? "把镐坯放回加热窑回火" : "镐坯冷了，送回加热窑",
-                    ModItems.HEATING_KILN.get().getDefaultInstance());
+            guide(g, "镐坯冷了，送回加热窑", ModItems.HEATING_KILN.get().getDefaultInstance());
         } else if (CraftGuidance.needsStrikes(piece)) {
             guide(g, "关掉面板，持锤潜行右键敲打镐坯", ModItems.FORGING_HAMMER.get().getDefaultInstance());
         } else if (quench.active) {

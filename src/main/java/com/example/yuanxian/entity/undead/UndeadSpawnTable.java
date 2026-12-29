@@ -13,7 +13,8 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
  * 多个州共用同一原版群系时，群系刷怪表会列出这些州各自的亡灵。
- * 抽取前把别州款式换成所在州的同类款式，权重和数量不变，抽中的名额不再因州域不符作废。
+ * 抽取前把别州款式换成所在州的同类款式，抽中的名额不再因州域不符作废。每组数量按本州款式自己的来，
+ * 权重按两边的平均组数折算，出现的总数大致不变。
  */
 final class UndeadSpawnTable {
     private record Slot(EntityType<?> type, int weight, int min, int max) {}
@@ -39,9 +40,13 @@ final class UndeadSpawnTable {
             // 没有州域的地方，两类亡灵都不能出生，直接移出抽取。
             if (!here.isEmpty() && variant.acceptsRegion(here)) continue;
             event.removeSpawnerData(entry);
-            rules.local(variant.family(), here).ifPresent(local -> event.addSpawnerData(replacements.computeIfAbsent(
-                    new Slot(types.apply(local.id()), entry.getWeight().asInt(), entry.minCount, entry.maxCount),
-                    slot -> new SpawnerData(slot.type(), slot.weight(), slot.min(), slot.max()))));
+            rules.local(variant.family(), here).ifPresent(local -> {
+                var group = local.data().getAsJsonObject("spawn");
+                int min = group.get("min_count").getAsInt(), max = group.get("max_count").getAsInt();
+                int weight = Math.max(1, Math.round(entry.getWeight().asInt() * (entry.minCount + entry.maxCount) / (float) (min + max)));
+                event.addSpawnerData(replacements.computeIfAbsent(new Slot(types.apply(local.id()), weight, min, max),
+                        slot -> new SpawnerData(slot.type(), slot.weight(), slot.min(), slot.max())));
+            });
         }
     }
 }

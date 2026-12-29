@@ -52,7 +52,10 @@ final class CavernPlanner {
                         && !world.intersectsSettlements(wx, wz, wx, wz),
                 box -> available(world, roads, mines, box) && canBuild.test(box),
                 new CavernShaft.Search(world, roads, mines, canBuild, generator, state)::find);
-        return CavernSite.Selection.create(world, roads, result.plot, result.attempted, result.surveyed);
+        // 栏杆要看外侧的岩壁，施工时读不到相邻区块，因此定址后一次算好写进存档。
+        var plot = result.plot.map(p -> p.with(CavernRails.fit(def, p, new CavernTerrain(state,
+                generator.generatorSettings().value(), p.origin().getY() + def.rise + 1))));
+        return CavernSite.Selection.create(world, roads, plot, result.attempted, result.surveyed);
     }
 
     static boolean inside(WorldPlan world, String region, int x, int z) {

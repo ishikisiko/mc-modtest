@@ -1,5 +1,6 @@
 package com.example.yuanxian.wilderness.landmark;
 
+import com.example.yuanxian.furniture.FurnitureContent;
 import com.example.yuanxian.manor.ArchitecturalComponent;
 import com.example.yuanxian.manor.ShapeGroup;
 import com.example.yuanxian.manor.ArchitectureCatalog;
@@ -56,14 +57,14 @@ public final class LandmarkContent {
             var bank = new QianjiCatalog.Bank(id, List.copyOf(profiles), List.copyOf(lights), Map.of());
             boolean waterside = entry.get("waterlogged").getAsBoolean();
             banks.add(bank);
+            var names = new ArrayList<String>();
+            for (var name : entry.getAsJsonArray("cuts")) names.add(name.getAsString());
             var block = BLOCKS.register(id, () -> {
                 // 细栏杆、薄墙也要挡住水流，并能承托告示牌和拉杆。碰撞仍取建材原形。
                 var properties = BlockBehaviour.Properties.of().strength(strength, resistance).forceSolidOn()
                         .lightLevel(state -> bank.lights().get(ShapeGroup.shape(state)));
-                return LandmarkBlock.create(bank, List.copyOf(sounds), properties, waterside);
+                return LandmarkBlock.create(bank, List.copyOf(sounds), List.copyOf(names), properties, waterside);
             });
-            var names = new ArrayList<String>();
-            for (var name : entry.getAsJsonArray("cuts")) names.add(name.getAsString());
             STOCK.add(block);
             ITEMS.registerItem(id, properties -> new BlockItem(block.get(), properties) {
                 @Override public Component getName(ItemStack stack) {
@@ -75,13 +76,16 @@ public final class LandmarkContent {
     }
 
     public static void displayBuildingMaterials(Consumer<ItemStack> output) {
+        var openable = FurnitureContent.names();
         for (var supplier : STOCK) {
             var block = supplier.get();
             var state = block.defaultBlockState();
             var key = block.shapeProperty();
             if (key == null) output.accept(ArchitecturalComponent.stack(state));
             else for (int index : key.getPossibleValues()) {
-                output.accept(ArchitecturalComponent.stack(state.setValue(key, index)));
+                var shaped = state.setValue(key, index);
+                // 同名的矮柜已有可以打开的方块，创造栏只留那一个。
+                if (!openable.contains(block.shapeName(shaped).getString())) output.accept(ArchitecturalComponent.stack(shaped));
             }
         }
     }

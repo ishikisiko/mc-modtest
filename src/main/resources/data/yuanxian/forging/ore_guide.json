@@ -34,7 +34,7 @@
     "mode": "height",
     "bands": [
       {
-        "attempts": 90,
+        "attempts": 45,
         "rarity": 1,
         "size": 18,
         "low": 80,
@@ -42,7 +42,7 @@
         "triangle": true
       },
       {
-        "attempts": 9,
+        "attempts": 5,
         "rarity": 1,
         "size": 18,
         "low": -24,
@@ -50,7 +50,7 @@
         "triangle": true
       },
       {
-        "attempts": 9,
+        "attempts": 4,
         "rarity": 1,
         "size": 9,
         "low": -64,

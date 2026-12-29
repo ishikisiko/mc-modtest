@@ -26,9 +26,10 @@ public final class ForgingAnvilRenderer implements BlockEntityRenderer<ForgingAn
     }
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         event.register(model("hammer"));
-        for (String kind : MODELS) for (int stage=0; stage<6; stage++) {
+        // 0–2 是器坯，5 是成品。
+        for (String kind : MODELS) for (int stage : new int[]{0,1,2,5}) {
             event.register(model(kind+"_"+stage));
-            if (stage==0||stage==1||stage==5) event.register(model(kind+"_"+stage+"_hot"));
+            if (stage!=2) event.register(model(kind+"_"+stage+"_hot"));
         }
     }
     static void draw(String name, PoseStack pose, MultiBufferSource buffers, int light, int overlay,

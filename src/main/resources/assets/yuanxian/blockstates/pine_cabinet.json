@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "yuanxian:block/pine_cabinet"
+    },
+    "facing=west": {
+      "model": "yuanxian:block/pine_cabinet",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "yuanxian:block/pine_cabinet",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "yuanxian:block/pine_cabinet",
+      "y": 270
+    }
+  }
+}
