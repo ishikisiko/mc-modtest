@@ -2,16 +2,21 @@ package com.example.yuanxian.housing;
 
 import com.example.yuanxian.courtyard.*;
 import com.example.yuanxian.talisman.TravelPoint;
+import io.netty.buffer.Unpooled;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -124,11 +129,56 @@ class HousingTest {
             }
         }
     }
+    @Test void onlyChunksCoveringTheOwnersFlatAreaAreKeptRunning() {
+        var plan = IslandPlan.get();
+        for (int index : List.of(0, 1, plan.perRow() + 1)) {
+            var origin = plan.origin(index);
+            var expected = new HashSet<ChunkPos>();
+            for (int x = 0; x < plan.width(); x++)
+                for (int z = 0; z < plan.depth(); z++) expected.add(new ChunkPos(origin.offset(x, 0, z)));
+            var actual = plan.flatChunks(index);
+            assertEquals(20, actual.size());
+            assertEquals(expected, new HashSet<>(actual));
+        }
+        assertTrue(Collections.disjoint(plan.flatChunks(0), plan.flatChunks(1)));
+    }
+
+    @Test void stonePadSeparatesBuildingTravelAndOnlineOperationOnTheWire() {
+        var nonce = UUID.randomUUID();
+        for (var action : HousingIntent.Action.values()) {
+            var request = action == HousingIntent.Action.BUILD
+                    ? new HousingIntent(nonce, action, "shanlang", 3, 6, 11)
+                    : new HousingIntent(nonce, action);
+            int length = roundTrip(request, HousingIntent.STREAM_CODEC);
+            if (action != HousingIntent.Action.BUILD) assertEquals(17, length);
+        }
+        for (var state : HousingOffer.Operation.values()) {
+            var offer = new HousingOffer(nonce, true, true, 64, 72, 14, 27, 1, 37, 9,
+                    "built", 7, "低阶灵石", "", "shanlang", 3, 6, 11, state);
+            roundTrip(offer, HousingOffer.STREAM_CODEC);
+        }
+    }
+
+    private static <T> int roundTrip(T value, StreamCodec<RegistryFriendlyByteBuf, T> codec) {
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        try {
+            codec.encode(buffer, value);
+            int length = buffer.readableBytes();
+            assertEquals(value, codec.decode(buffer));
+            assertEquals(0, buffer.readableBytes());
+            return length;
+        } finally {
+            buffer.release();
+        }
+    }
+
     @Test void islandsKeepSeparateReturnPointsAndPaidConstructionAcrossRestart() {
         var data = new HousingSavedData();
         var owner = UUID.randomUUID();
         var friend = UUID.randomUUID();
         var island = data.reserve(owner);
+        assertFalse(island.keepRunning);
+        island.keepRunning = true;
         assertSame(island, data.reserve(owner));
         island.terrainCursor = IslandPlan.get().runs().size();
         island.outside = new TravelPoint(ResourceLocation.parse("minecraft:overworld"), -12.25, 74.5, 31.7, 55, 23);
@@ -141,6 +191,8 @@ class HousingTest {
         var raw = data.save(new CompoundTag(), null);
         var loaded = HousingSavedData.load(raw, null);
         var result = loaded.reserve(owner);
+        assertTrue(result.keepRunning);
+        assertFalse(loaded.reserve(friend).keepRunning);
         assertEquals(island.origin(), result.origin());
         assertEquals(island.outside, result.outside);
         assertEquals("shanlang", result.build.house);

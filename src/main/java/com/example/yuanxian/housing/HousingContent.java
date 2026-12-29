@@ -24,6 +24,10 @@ public final class HousingContent {
             DETAILS.add(block);ITEMS.registerItem(HousingDetails.groups().get(i).id(),p->new BlockItem(block.get(),p));
         }
     }
-    public static void register(IEventBus bus){BLOCKS.register(bus);ITEMS.register(bus);}
+    public static void register(IEventBus bus) {
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        bus.addListener(IslandLoading::register);
+    }
     private HousingContent(){}
 }

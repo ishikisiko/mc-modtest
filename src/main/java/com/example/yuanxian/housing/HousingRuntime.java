@@ -19,17 +19,19 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.LoggerFactory;
 
 /** 石坪只给本人报价。建房事务在服务器预检后扣款，已付款的施工单可以跨重启续建。 */
 public final class HousingRuntime {
-    private record Session(UUID nonce, long expires, int cost, String currency) {}
+    private record Session(UUID nonce, long expires, int cost, String currency, HousingOffer.Operation operation) {}
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<UUID, HouseConstruction> JOBS = new LinkedHashMap<>();
 
@@ -41,12 +43,21 @@ public final class HousingRuntime {
         NeoForge.EVENT_BUS.addListener(HousingRuntime::rightClick);
         NeoForge.EVENT_BUS.addListener(HousingRuntime::explode);
         NeoForge.EVENT_BUS.addListener(HousingRuntime::commands);
+        NeoForge.EVENT_BUS.addListener(HousingRuntime::logout);
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> IslandLoading.stop(e.getServer().getLevel(DongtianTravel.LEVEL)));
         NeoForge.EVENT_BUS.addListener(HousingRuntime::stopped);
+    }
+
+    private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        SESSIONS.remove(player.getUUID());
+        var level = player.serverLevel().getServer().getLevel(DongtianTravel.LEVEL);
+        if (level != null) IslandLoading.release(level, player.getUUID());
     }
 
     private static void offer(ServerPlayer p, Island island, boolean open, String message) {
         var session = new Session(UUID.randomUUID(), p.serverLevel().getGameTime() + 6000,
-                HousingConfig.BUILD_COST.get(), HousingConfig.CURRENCY.get());
+                HousingConfig.BUILD_COST.get(), HousingConfig.CURRENCY.get(), IslandLoading.status(p.getUUID(), island));
         SESSIONS.put(p.getUUID(), session);
         var plan = IslandPlan.get();
         var pad = plan.landing();
@@ -58,7 +69,7 @@ public final class HousingRuntime {
                 plan.width(), plan.depth(), plan.houseZ(), pad.minX(), pad.minZ(), pad.maxX(), pad.maxZ(),
                 status, session.cost, item == null ? "无效灵石配置" : item.getDescriptionId(), error,
                 build == null ? "" : build.house, build == null ? 0 : build.turn,
-                build == null ? 0 : build.offsetX, build == null ? 0 : build.offsetZ));
+                build == null ? 0 : build.offsetX, build == null ? 0 : build.offsetZ, session.operation));
     }
 
     private static Item currency(String id) {
@@ -91,9 +102,24 @@ public final class HousingRuntime {
             p.displayClientMessage(Component.literal("请重新右键石坪。"), true);
             return;
         }
-        if (intent.leave()) {
-            DongtianTravel.leave(p, island);
-            return;
+        switch (intent.action()) {
+            case LEAVE -> {
+                DongtianTravel.leave(p, island);
+                return;
+            }
+            case ENABLE_TICKING, DISABLE_TICKING -> {
+                boolean enable = intent.action() == HousingIntent.Action.ENABLE_TICKING;
+                if (enable && HousingConfig.ONLINE_ISLAND_LIMIT.get() == 0) {
+                    offer(p, island, false, "服主已停用离岛运转。");
+                    return;
+                }
+                island.keepRunning = enable;
+                data.setDirty();
+                IslandLoading.sync(p.serverLevel(), data);
+                offer(p, island, false, "");
+                return;
+            }
+            case BUILD -> { }
         }
         var build = island.build;
         if (JOBS.containsKey(owner) || build != null && !build.status.equals("blocked")) {
@@ -231,9 +257,17 @@ public final class HousingRuntime {
         if (server.getTickCount() % 20 == 0) {
             CityResidency.tick(server.overworld());
             SESSIONS.entrySet().removeIf(entry -> entry.getValue().expires < server.overworld().getGameTime());
-            if (level != null) HousingSavedData.get(server).islands.forEach((owner, island) -> {
+            if (level == null) return;
+            var data = HousingSavedData.get(server);
+            IslandLoading.sync(level, data);
+            data.islands.forEach((owner, island) -> {
                 if (island.build != null && island.build.status.equals("building") && !JOBS.containsKey(owner))
                     JOBS.put(owner, new HouseConstruction(level, owner, island, island.build, 0, ""));
+                var session = SESSIONS.get(owner);
+                if (session != null && session.operation != IslandLoading.status(owner, island)) {
+                    var player = server.getPlayerList().getPlayer(owner);
+                    if (player != null && DongtianTravel.atLanding(player, island)) offer(player, island, false, "");
+                }
             });
         }
         if (level == null) return;
@@ -256,7 +290,7 @@ public final class HousingRuntime {
                         + island.origin().offset(IslandPlan.get().arrival()).toShortString()), false);
                 return 1;
             }
-            source.sendSuccess(() -> Component.literal("使用归府符进入洞天，空手右键石坪可选房或离岛。"), false);
+            source.sendSuccess(() -> Component.literal("使用归府符进入洞天，空手右键石坪可选房、设置离岛运转或返回来处。"), false);
             for (var site : CityResidency.sites(source.getServer().overworld())) {
                 source.sendSuccess(() -> Component.literal(site.city().bundle().displayName + "：户籍执事 "
                         + site.steward().toShortString() + "，留地 " + site.origin().toShortString()

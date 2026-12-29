@@ -64,6 +64,9 @@ public final class AptitudeRules {
     public int npcPointsPerRealm() { return data.get("npc_points_per_realm").getAsInt(); }
     public int minimumForGrade(int grade) { return data.getAsJsonObject("learning_requirements").get(Integer.toString(Math.clamp(grade, 1, 4))).getAsInt(); }
     public int growth(String key) { return data.getAsJsonObject("growth").get(key).getAsInt(); }
+    public int landGain(int points) {
+        return Math.clamp(growth("land_limit") - points, 0, growth("land_gain"));
+    }
     public double halfBonusPoints() { return data.getAsJsonObject("damage").get("half_bonus_points").getAsDouble(); }
     public double maximumBonus() { return data.getAsJsonObject("damage").get("maximum_bonus").getAsDouble(); }
     public double multiplier(int points) {

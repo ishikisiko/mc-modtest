@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 同一份分列施工单决定初始岛形、落脚石坪和可建范围。所有上界均为开区间。 */
@@ -23,6 +24,11 @@ record IslandPlan(int width, int depth, int height, int spacing, int perRow, int
     BlockPos origin(int index) {
         return new BlockPos(Math.multiplyExact(index % perRow, spacing), height,
                 Math.multiplyExact(index / perRow, spacing));
+    }
+
+    List<ChunkPos> flatChunks(int index) {
+        var base = origin(index);
+        return ChunkPos.rangeClosed(new ChunkPos(base), new ChunkPos(base.offset(width - 1, 0, depth - 1))).toList();
     }
 
     boolean nearLanding(BlockPos base, BlockPos p) {

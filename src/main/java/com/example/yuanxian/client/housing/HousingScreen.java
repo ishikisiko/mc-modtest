@@ -1,9 +1,11 @@
 package com.example.yuanxian.client.housing;
 
 import com.example.yuanxian.housing.*;
+import com.example.yuanxian.housing.HousingIntent.Action;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
@@ -60,10 +62,10 @@ public final class HousingScreen extends Screen {
         z = Math.max(offer.padEndZ(), Math.min(offer.depth() - houseDepth(), z));
     }
 
-    private void button(String label, int px, int py, int w, boolean enabled, Runnable action) {
+    private Button button(String label, int px, int py, int w, boolean enabled, Runnable action) {
         var button = Button.builder(Component.literal(label), b -> action.run()).bounds(px, py, w, 20).build();
         button.active = enabled && !waiting;
-        addRenderableWidget(button);
+        return addRenderableWidget(button);
     }
 
     @Override protected void init() {
@@ -72,6 +74,24 @@ public final class HousingScreen extends Screen {
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
         listWidth = Math.clamp(panelWidth * 3 / 10, 112, 148);
+        var operation = offer.operation();
+        String label = switch (operation) {
+            case OFF -> "离岛后继续运转：关";
+            case ON -> "离岛后继续运转：开";
+            case QUEUED -> "离岛运转：排队中";
+            case DISABLED -> "离岛运转：已禁用";
+            case SUSPENDED -> "离岛运转：已暂停";
+        };
+        String hint = switch (operation) {
+            case QUEUED -> "服主设置的名额已满，有空位时会自动开启。点击取消排队。";
+            case DISABLED -> "服主已停用离岛运转。";
+            case SUSPENDED -> "服主已暂停离岛运转。点击可关闭自己的开关。";
+            default -> "开启后，只要你在线，岛中央 " + offer.width() + "×" + offer.depth()
+                    + " 格平地上的药材就会照常生长，炉子也会继续工作。";
+        };
+        button(label, left + panelWidth - 116, top + 5, 108, operation != HousingOffer.Operation.DISABLED,
+                () -> submit(operation.requested() ? Action.DISABLE_TICKING : Action.ENABLE_TICKING))
+                .setTooltip(Tooltip.create(Component.literal(hint)));
         boolean editable = offer.status().equals("empty");
         for (int i = 0; i < houses.size(); i++) {
             final int index = i;
@@ -110,18 +130,20 @@ public final class HousingScreen extends Screen {
         }
         boolean resume = offer.status().equals("blocked");
         button(resume ? "继续施工" : "确认建造", rx + 100, row, panelWidth - listWidth - 128,
-                editable || resume, () -> submit(false));
+                editable || resume, () -> submit(Action.BUILD));
         button(offer.hasReturn() ? "返回来处" : "回主世界", left + 8, top + panelHeight - 27, listWidth - 44,
-                true, () -> submit(true));
+                true, () -> submit(Action.LEAVE));
         button("关闭", left + listWidth - 32, top + panelHeight - 27, 40, true, this::onClose);
         refreshPlan();
     }
 
-    private void submit(boolean leave) {
+    private void submit(Action action) {
         if (waiting) return;
         waiting = true;
-        PacketDistributor.sendToServer(new HousingIntent(offer.nonce(), leave, selected().id(), turn, x, z));
-        if (leave) onClose();
+        PacketDistributor.sendToServer(action == Action.BUILD
+                ? new HousingIntent(offer.nonce(), action, selected().id(), turn, x, z)
+                : new HousingIntent(offer.nonce(), action));
+        if (action == Action.LEAVE) onClose();
         else rebuildWidgets();
     }
 

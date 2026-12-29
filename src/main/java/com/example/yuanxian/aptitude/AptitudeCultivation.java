@@ -21,8 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -288,65 +286,58 @@ public final class AptitudeCultivation {
         event.setCancellationResult(InteractionResult.SUCCESS); event.setCanceled(true);
     }
     private static void landInteract(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || !event.getItemStack().is(ModItems.CULTIVATION_HANDBOOK.get())
-                || !p.isShiftKeyDown() || !eligible(p)) return;
-        String element = land(p.serverLevel(), event.getPos()); if (element.isEmpty()) return;
+        if (!event.getEntity().isShiftKeyDown() || !event.getItemStack().is(ModItems.CULTIVATION_HANDBOOK.get())) return;
+        var ground = SpiritGround.at(event.getLevel().getBlockState(event.getPos()));
+        if (ground == null) return;
+        // 客户端也要消费这次点击，避免随后调用手册的 use 打开指南。
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        if (!eligible(p)) { reject(p, "觉醒灵根后才能炼化灵地。"); return; }
+        int missing = ground.missing(p.serverLevel(), event.getPos());
+        if (missing > 0) { reject(p, ground.hint(missing)); return; }
         if (LAND.containsKey(p.getUUID())) { reject(p, "已开始灵地炼化，请先完成或使用 /资质 停止。"); return; }
         CultivationService.initializeAptitudes(p);
+        String element = ground.element.getPath();
+        var r = AptitudeRules.get();
+        if (r.landGain(AptitudeRuntime.score(p, element)) == 0) {
+            reject(p, "灵地只能将" + AptitudeRuntime.name(element) + "提升到 " + r.growth("land_limit") + " 点，可改用高阶灵果。");
+            return;
+        }
         var state = CultivationService.aptitudes(p); long now = AptitudeRuntime.clock(p);
         if (state.receipts().getOrDefault("land/" + element, 0L) > now) { reject(p, "这一系灵气尚未重新凝聚。"); return; }
-        var r = AptitudeRules.get();
-        if (!pay(p, r.growth("land_fuel"))) { reject(p, "炼化需要下品灵石。"); return; }
-        int required = r.growth("land_duration_ticks");
-        // 单次启动记录位置和完成时刻，后续 tick 只在原灵地、静止且仍处于打坐状态时推进。
-        LAND.put(p.getUUID(), new Land(element, event.getPos().immutable(), p.position(), 0,
+        int cost = r.growth("land_fuel");
+        if (!pay(p, cost)) { reject(p, "炼化需要 " + cost + " 枚下品灵石。"); return; }
+        LAND.put(p.getUUID(), new Land(ground, event.getPos().immutable(), p.position(), 0,
                 now + r.growth("memory_duration_ticks"), p.level().dimension().location().toString()));
-        message(p, "已引入" + AptitudeRuntime.name(element) + "灵气，请在原地打坐完成炼化。");
-        event.setCancellationResult(InteractionResult.SUCCESS); event.setCanceled(true);
+        p.displayClientMessage(Component.literal("请按 ").append(Component.keybind("key.yuanxian.start_normal_meditation"))
+                .append(" 在原地打坐 " + (r.growth("land_duration_ticks") + 19) / 20 + " 秒，提升" + AptitudeRuntime.name(element) + "。"), false);
     }
-    private record Land(String element, BlockPos source, net.minecraft.world.phys.Vec3 origin, int progress, long deadline, String dimension) { }
+    private record Land(SpiritGround ground, BlockPos source, net.minecraft.world.phys.Vec3 origin, int progress, long deadline, String dimension) { }
     private static final Map<UUID, Land> LAND = new java.util.HashMap<>();
-    static String land(ServerLevel level, BlockPos pos) {
-        var block = level.getBlockState(pos);
-        if (block.is(Blocks.MAGMA_BLOCK) && nearby(level, pos, "lava")) return "fire";
-        if (block.is(Blocks.BLUE_ICE) && nearby(level, pos, "water")) return "water";
-        if (block.is(Blocks.MOSS_BLOCK) && nearby(level, pos, "wood")) return "wood";
-        if (block.is(Blocks.RAW_IRON_BLOCK) && nearby(level, pos, "metal")) return "metal";
-        if (block.is(Blocks.DRIPSTONE_BLOCK) && nearby(level, pos, "earth")) return "earth";
-        return "";
-    }
-    private static boolean nearby(ServerLevel level, BlockPos pos, String type) {
-        int count = 0; var rules = AptitudeRules.get(); int radius = rules.growth("land_scan_radius");
-        for (BlockPos at : BlockPos.betweenClosed(pos.offset(-radius,-rules.growth("land_scan_below"),-radius), pos.offset(radius,rules.growth("land_scan_above"),radius))) {
-            if (!level.hasChunkAt(at)) continue;
-            var state = level.getBlockState(at);
-            boolean match = switch(type) {
-                case "lava" -> state.getFluidState().is(Fluids.LAVA);
-                case "water" -> state.getFluidState().is(Fluids.WATER);
-                case "wood" -> state.is(net.minecraft.tags.BlockTags.LOGS);
-                case "metal" -> state.is(Blocks.IRON_ORE) || state.is(Blocks.DEEPSLATE_IRON_ORE);
-                default -> state.is(Blocks.POINTED_DRIPSTONE);
-            };
-            if (match && ++count >= rules.growth("land_required_blocks")) return true;
-        }
-        return false;
-    }
     public static void landTick(ServerPlayer p) {
         var work = LAND.get(p.getUUID()); if (work == null) return;
         if (!eligible(p) || !p.level().dimension().location().toString().equals(work.dimension())
                 || AptitudeRuntime.clock(p) > work.deadline() || p.position().distanceToSqr(work.origin()) > Math.pow(AptitudeRules.get().growth("land_move_distance"), 2)
-                || !land(p.serverLevel(), work.source()).equals(work.element())) { LAND.remove(p.getUUID()); return; }
+                || SpiritGround.at(p.serverLevel().getBlockState(work.source())) != work.ground()
+                || work.ground().missing(p.serverLevel(), work.source()) > 0) { LAND.remove(p.getUUID()); return; }
         var meditation = com.example.yuanxian.cultivation.meditation.MeditationManager.status(p);
         if (!meditation.state().meditating() || meditation.study().isPresent() || meditation.practice().isPresent()) return;
         int next = work.progress() + 1;
         if (next < AptitudeRules.get().growth("land_duration_ticks")) {
-            LAND.put(p.getUUID(), new Land(work.element(), work.source(), work.origin(), next, work.deadline(), work.dimension()));
+            LAND.put(p.getUUID(), new Land(work.ground(), work.source(), work.origin(), next, work.deadline(), work.dimension()));
             return;
         }
         LAND.remove(p.getUUID());
-        if (AptitudeRuntime.add(p, work.element(), AptitudeRules.get().growth("land_gain"), "灵地炼化")) {
+        String element = work.ground().element.getPath();
+        int gain = AptitudeRules.get().landGain(AptitudeRuntime.score(p, element));
+        if (gain == 0) {
+            message(p, AptitudeRuntime.name(element) + "已达到灵地炼化上限。");
+            return;
+        }
+        if (AptitudeRuntime.add(p, element, gain, "灵地炼化")) {
             var state = CultivationService.aptitudes(p);
-            CultivationService.replaceAptitudes(p, state.counter(true, "land/" + work.element(),
+            CultivationService.replaceAptitudes(p, state.counter(true, "land/" + element,
                     AptitudeRuntime.clock(p) + AptitudeRules.get().growth("land_cooldown_ticks")), true);
         }
     }

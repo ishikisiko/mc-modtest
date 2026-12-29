@@ -10,7 +10,13 @@ import net.minecraft.resources.ResourceLocation;
 /** 布局为岛内相对坐标，客户端无须持有任何传送目标。 */
 public record HousingOffer(UUID nonce, boolean open, boolean hasReturn, int width, int depth, int defaultZ,
         int padX, int padZ, int padEndX, int padEndZ, String status, int buildCost, String currency, String message,
-        String currentHouse, int currentTurn, int currentX, int currentZ) implements CustomPacketPayload {
+        String currentHouse, int currentTurn, int currentX, int currentZ, Operation operation) implements CustomPacketPayload {
+    public enum Operation {
+        OFF, ON, QUEUED, DISABLED, SUSPENDED;
+
+        public boolean requested() { return this == ON || this == QUEUED || this == SUSPENDED; }
+    }
+
     public static final Type<HousingOffer> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("yuanxian", "housing_offer"));
     public static final StreamCodec<RegistryFriendlyByteBuf, HousingOffer> STREAM_CODEC = new StreamCodec<>() {
         @Override public HousingOffer decode(RegistryFriendlyByteBuf b) {
@@ -18,7 +24,7 @@ public record HousingOffer(UUID nonce, boolean open, boolean hasReturn, int widt
                     b.readVarInt(), b.readVarInt(), b.readVarInt(),
                     b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(),
                     b.readUtf(32), b.readVarInt(), b.readUtf(256), b.readUtf(512),
-                    b.readUtf(48), b.readVarInt(), b.readVarInt(), b.readVarInt());
+                    b.readUtf(48), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readEnum(Operation.class));
         }
         @Override public void encode(RegistryFriendlyByteBuf b, HousingOffer p) {
             b.writeUUID(p.nonce);
@@ -39,6 +45,7 @@ public record HousingOffer(UUID nonce, boolean open, boolean hasReturn, int widt
             b.writeVarInt(p.currentTurn);
             b.writeVarInt(p.currentX);
             b.writeVarInt(p.currentZ);
+            b.writeEnum(p.operation);
         }
     };
     private static Consumer<HousingOffer> receiver = p -> {};

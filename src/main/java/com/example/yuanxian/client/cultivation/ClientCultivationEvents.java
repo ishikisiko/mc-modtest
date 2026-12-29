@@ -72,6 +72,7 @@ public final class ClientCultivationEvents {
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        SpiritGroundParticles.tick(minecraft);
         while (ClientCultivationKeyMappings.OPEN_PROFILE.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 minecraft.setScreen(new CultivationProfileScreen());

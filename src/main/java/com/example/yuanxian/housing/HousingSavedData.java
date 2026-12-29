@@ -53,6 +53,7 @@ public final class HousingSavedData extends SavedData {
     static final class Island {
         final int index;
         int terrainCursor;
+        boolean keepRunning;
         TravelPoint outside;
         Build build;
         final Set<Long> edits = new HashSet<>();
@@ -95,6 +96,7 @@ public final class HousingSavedData extends SavedData {
             var owner = row.getUUID("owner");
             var island = new Island(row.getInt("index"));
             island.terrainCursor = row.getInt("terrain_cursor");
+            island.keepRunning = row.getBoolean("keep_running");
             if (island.index < 0 || island.index >= data.nextIndex || !indices.add(island.index)
                     || island.terrainCursor < 0 || island.terrainCursor > IslandPlan.get().runs().size()
                     || data.islands.put(owner, island) != null)
@@ -106,8 +108,8 @@ public final class HousingSavedData extends SavedData {
             }
             if (row.contains("build")) island.build = Build.read(row.getCompound("build"));
             for (long pos : row.getLongArray("edits")) island.edits.add(pos);
-            if (!island.ready() && (island.build != null || island.outside != null))
-                throw new IllegalArgumentException("未建成的浮岛已有住宅或回程点");
+            if (!island.ready() && (island.build != null || island.outside != null || island.keepRunning))
+                throw new IllegalArgumentException("未建成的浮岛已有住宅、回程点或离岛运转设置");
         }
         return data;
     }
@@ -121,6 +123,7 @@ public final class HousingSavedData extends SavedData {
             row.putUUID("owner", owner);
             row.putInt("index", island.index);
             row.putInt("terrain_cursor", island.terrainCursor);
+            row.putBoolean("keep_running", island.keepRunning);
             if (island.outside != null)
                 row.put("outside", TravelPoint.CODEC.encodeStart(NbtOps.INSTANCE, island.outside).getOrThrow());
             if (island.build != null) row.put("build", island.build.save());

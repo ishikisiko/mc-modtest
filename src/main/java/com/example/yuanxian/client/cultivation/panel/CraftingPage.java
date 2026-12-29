@@ -66,7 +66,10 @@ public final class CraftingPage extends PanelPage {
             y = text(graphics, context, Component.literal("当前研习：" + com.example.yuanxian.aptitude.AptitudeRuntime.name(course.aptitude())
                     + "，进度 " + course.progress() + " / " + course.required()), x, y, width, InkPanelTheme.GOLD_BRIGHT);
         }
-        y = text(graphics, context, Component.literal("手持修炼指南向修士请教；潜行并用指南点选灵地可开始炼化。"), x, y, width, InkPanelTheme.MUTED);
+        if (state.initialized()) {
+            y = text(graphics, context, Component.literal("手持《修行入门录》右键修士可请教，潜行右键冒出灵气的方块可炼化灵地。"),
+                    x, y, width, InkPanelTheme.MUTED);
+        }
         return y - start;
     }
 

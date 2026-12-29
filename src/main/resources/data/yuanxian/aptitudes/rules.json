@@ -65,6 +65,7 @@
     "item_initial_limit": 100,
     "item_limit_per_tier": 100,
     "land_gain": 3,
+    "land_limit": 100,
     "land_duration_ticks": 200,
     "land_cooldown_ticks": 1200,
     "land_fuel": 2,

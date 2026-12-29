@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.253.0
+
+- 空手右键自己的洞天石坪，可打开「离岛后继续运转」。开关默认关闭。开启后，岛主在线期间，中央平地上的药材、炉子和空间法阵可以继续工作。服主可以限制同时运转的岛数。
+- 灵地摆好后会冒出对应五行的灵气。用《修行入门录》潜行右键中心方块，材料不足时会提示缺什么、缺多少。灵地炼化最多将该系灵根提升到 100 点，实战和高阶灵果仍可继续提升。
+- 任务书「小贴士」改为洞天、物品、战斗和出门四组，共 16 条，点开即可阅读。主线补了归府符的用法，指南补了灵地摆法、实战培养和离岛运转。任务书配置需随整合包单独更新。
+- 石坪操作和状态同步使用网络协议 137。
+
 ## 0.252.0
 
 - 玄铁和五境十五套护甲的穿戴外观全部重做，64 张物品栏图标一起重画。手持、地面和展示框里的立体物品、器谱上的图案也换成新样子。旧存档生效，属性、套装能力和配方不变。

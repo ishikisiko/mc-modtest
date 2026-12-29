@@ -12,6 +12,16 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class AptitudePointsTest {
+    @Test void spiritGroundOnlyFillsTheRemainingPointsBelowItsLimit() {
+        var rules = AptitudeRules.get();
+        assertEquals(3, rules.landGain(0));
+        assertEquals(3, rules.landGain(97));
+        assertEquals(2, rules.landGain(98));
+        assertEquals(1, rules.landGain(99));
+        assertEquals(0, rules.landGain(100));
+        assertEquals(0, rules.landGain(300));
+    }
+
     @Test void elementPointsAreIndependentAndCanExceedOneHundred() {
         var fire=ResourceLocation.parse("yuanxian:fire"); var water=ResourceLocation.parse("yuanxian:water");
         var root=new SpiritualRoot(Map.of(fire,300,water,200));
