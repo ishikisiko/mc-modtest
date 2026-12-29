@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "dev.ftb.mods.ftbquests.client.gui.quests.ViewQuestPanel", remap = false)
 abstract class FtbQuestTitleMixin {
+    @Unique private static final int YUANXIAN_TIP_TOP = 14;
     @Unique private FtbQuestIconAccess yuanxian$viewed;
     @Unique private TechniqueDemo yuanxian$demo;
     @Unique private long yuanxian$started;
@@ -48,7 +49,14 @@ abstract class FtbQuestTitleMixin {
     @ModifyArg(method = "addWidgets", index = 1, at = @At(value = "INVOKE", ordinal = 3,
             target = "Ldev/ftb/mods/ftblibrary/ui/BlankPanel;setPosAndSize(IIII)Ldev/ftb/mods/ftblibrary/ui/Widget;"))
     private int yuanxian$tipTextY(int y) {
-        return yuanxian$readingTip() ? 14 : y;
+        return yuanxian$readingTip() ? YUANXIAN_TIP_TOP : y;
+    }
+
+    // 内容高度从首个子控件起算。移除网格后，需要把正文上方的空隙计回窗口，避免裁掉指南按钮。
+    @ModifyExpressionValue(method = "addWidgets", at = @At(value = "INVOKE", ordinal = 3,
+            target = "Ldev/ftb/mods/ftblibrary/ui/BlankPanel;getContentHeight()I"))
+    private int yuanxian$tipHeight(int height) {
+        return yuanxian$readingTip() ? height + YUANXIAN_TIP_TOP : height;
     }
 
     @Inject(method = "setViewedQuest", at = @At("HEAD"))
