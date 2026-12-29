@@ -31,7 +31,7 @@ abstract class FtbQuestTitleMixin {
     @Shadow public abstract boolean canEdit();
 
     @Unique private boolean yuanxian$readingTip() {
-        return yuanxian$viewed != null && yuanxian$viewed.yuanxian$questTags().contains(FtbQuestIconAccess.YUANXIAN_TIP)
+        return yuanxian$viewed != null && yuanxian$viewed.yuanxian$questTags().contains(TechniquePreview.TIP_TAG)
                 && !canEdit();
     }
 

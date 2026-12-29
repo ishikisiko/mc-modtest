@@ -21,7 +21,7 @@ abstract class FtbTechniqueMarkerMixin {
     private boolean yuanxian$learned(@Coerce Object team, @Coerce Object quest, Operation<Boolean> original) {
         if (quest instanceof FtbQuestIconAccess icon) {
             var tags = icon.yuanxian$questTags();
-            if (tags.contains(FtbQuestIconAccess.YUANXIAN_TIP)) return false;
+            if (tags.contains(TechniquePreview.TIP_TAG)) return false;
             if (tags.contains(TechniquePreview.ATLAS_TAG)) {
                 var id = icon.yuanxian$questIcon().get(ModDataComponents.TECHNIQUE.get());
                 return id != null && ClientCultivationState.latest().map(p -> p.learnedTechniques().containsKey(id)).orElse(false);

@@ -37,6 +37,7 @@ import static com.example.yuanxian.client.cultivation.panel.CultivationInkTheme.
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)
 public final class TechniquePreview {
     public static final String ATLAS_TAG = "yuanxian_technique_atlas";
+    public static final String TIP_TAG = "yuanxian_tip";
     private static final int LINE = 12;
     private static final int PAD = 7;
     private static final int STATS_WIDTH = 196;

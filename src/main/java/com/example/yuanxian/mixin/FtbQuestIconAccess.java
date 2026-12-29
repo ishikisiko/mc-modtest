@@ -9,8 +9,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Pseudo
 @Mixin(targets = "dev.ftb.mods.ftbquests.quest.QuestObjectBase", remap = false)
 public interface FtbQuestIconAccess {
-    String YUANXIAN_TIP = "yuanxian_tip";
-
     @Accessor("rawIcon") ItemStack yuanxian$questIcon();
     @Accessor("tags") List<String> yuanxian$questTags();
 }
