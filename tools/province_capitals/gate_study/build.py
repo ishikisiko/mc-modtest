@@ -198,14 +198,23 @@ def main():
             cells=placements(cfg,designs)
             def draw_candidate(world,*args):
                 draw_study(world,*args,designs)
-                install(world,cells)
+
             def remaining_plans(city, read):
                 # 改稿已经建好这几座门楼，住宅翻修只处理其余地块。
                 for plan in sites.plans(city, read):
                     if plan.get('gate') not in designs:
                         yield plan
+
+            build_houses = construction.install
+            def finish_candidate(world, wares, housing):
+                blocked = build_houses(world, wares, housing)
+                # 灵岳铺设街坊时会清空檐角上方。最后挂瓦，仍在通行和切片检查之前。
+                install(world, cells)
+                return blocked
+
             with (patch.object(defences, 'DESIGN', tmp), patch.object(runtime, 'draw', draw_candidate),
-                  patch.object(construction, 'plans', remaining_plans)):
+                  patch.object(construction, 'plans', remaining_plans),
+                  patch.object(construction, 'install', finish_candidate)):
                 runtime.export(args.donors,region,tmp/'candidate',housing=release)
             after=json.loads(candidate.read(path))
             definition=dict(city_id=after['city_id'],region_id=region,resource_version='v4')
