@@ -3,6 +3,8 @@
   "values": [
     "minecraft:dark_forest",
     "minecraft:forest",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "yuanxian:ochre_creeks",
+    "yuanxian:oak_hollows"
   ]
 }

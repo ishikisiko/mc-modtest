@@ -3,6 +3,8 @@
   "values": [
     "minecraft:jungle",
     "minecraft:bamboo_jungle",
-    "minecraft:sparse_jungle"
+    "minecraft:sparse_jungle",
+    "yuanxian:buttress_rainforest",
+    "yuanxian:floating_reed_fen"
   ]
 }

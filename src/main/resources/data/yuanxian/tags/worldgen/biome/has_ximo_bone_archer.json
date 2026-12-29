@@ -3,6 +3,7 @@
   "values": [
     "minecraft:desert",
     "minecraft:badlands",
-    "minecraft:wooded_badlands"
+    "minecraft:wooded_badlands",
+    "yuanxian:salt_mirror_basin"
   ]
 }

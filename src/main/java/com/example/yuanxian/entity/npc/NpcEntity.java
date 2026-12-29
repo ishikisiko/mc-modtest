@@ -104,7 +104,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
     static final String COMBAT_INITIALIZED_TAG = "NpcCombatInitialized";
     boolean combatInitialized;
     long combatEpoch = -1;
-    long nextCombatDecision, lastThreatTick, nextRecoveryTick, combatLastDamageTick;
+    long nextCombatDecision, lastThreatTick, nextRecoveryTick, combatLastDamageTick, nextDefense;
     String combatLastAttacker = "";
     /** 在交谈里挑明动手的玩家。只在服务器内存里，卸载或停手后恢复互不伤害。 */
     java.util.UUID quarrelPlayer;
@@ -254,6 +254,9 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
         }
         getNavigation().stop();
     }
+
+    /** 自己会找玩家动手的修士。 */
+    protected boolean seeksFoes() { return false; }
 
     /** 命簿投影的宗门弟子由投影管理者给出起居路线，走动时使用能开门、避开屋檐的导航。 */
     public void enableRoutine(Goal routine) {

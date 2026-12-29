@@ -162,7 +162,25 @@
           "minecraft:taiga",
           "minecraft:windswept_forest",
           "minecraft:windswept_hills",
-          "minecraft:wooded_badlands"
+          "minecraft:wooded_badlands",
+          "minecraft:dripstone_caves",
+          "minecraft:lush_caves",
+          "minecraft:savanna",
+          "yuanxian:ochre_creeks",
+          "yuanxian:oak_hollows",
+          "yuanxian:root_cloud_gorge",
+          "yuanxian:cascade_steps",
+          "yuanxian:wind_frost_steppe",
+          "yuanxian:mirror_ice_hollows",
+          "yuanxian:reef_crowns",
+          "yuanxian:salt_mirror_basin",
+          "yuanxian:buttress_rainforest",
+          "yuanxian:floating_reed_fen",
+          "yuanxian:ash_lava_channels",
+          "yuanxian:amethyst_sink_rift",
+          "yuanxian:meander_stone_isles",
+          "yuanxian:cloud_pine_plateau",
+          "yuanxian:heaven_stair_foothills"
         ],
         "weight": 4,
         "min_count": 1,
@@ -369,7 +387,25 @@
           "minecraft:taiga",
           "minecraft:windswept_forest",
           "minecraft:windswept_hills",
-          "minecraft:wooded_badlands"
+          "minecraft:wooded_badlands",
+          "minecraft:dripstone_caves",
+          "minecraft:lush_caves",
+          "minecraft:savanna",
+          "yuanxian:ochre_creeks",
+          "yuanxian:oak_hollows",
+          "yuanxian:root_cloud_gorge",
+          "yuanxian:cascade_steps",
+          "yuanxian:wind_frost_steppe",
+          "yuanxian:mirror_ice_hollows",
+          "yuanxian:reef_crowns",
+          "yuanxian:salt_mirror_basin",
+          "yuanxian:buttress_rainforest",
+          "yuanxian:floating_reed_fen",
+          "yuanxian:ash_lava_channels",
+          "yuanxian:amethyst_sink_rift",
+          "yuanxian:meander_stone_isles",
+          "yuanxian:cloud_pine_plateau",
+          "yuanxian:heaven_stair_foothills"
         ],
         "weight": 4,
         "min_count": 1,
@@ -503,7 +539,8 @@
         "biomes": [
           "minecraft:desert",
           "minecraft:badlands",
-          "minecraft:wooded_badlands"
+          "minecraft:wooded_badlands",
+          "yuanxian:salt_mirror_basin"
         ],
         "weight": 6,
         "min_count": 1,
@@ -647,7 +684,8 @@
         "biomes": [
           "minecraft:desert",
           "minecraft:badlands",
-          "minecraft:wooded_badlands"
+          "minecraft:wooded_badlands",
+          "yuanxian:salt_mirror_basin"
         ],
         "weight": 6,
         "min_count": 1,
@@ -785,7 +823,8 @@
         "biomes": [
           "minecraft:beach",
           "minecraft:forest",
-          "minecraft:stony_shore"
+          "minecraft:stony_shore",
+          "yuanxian:reef_crowns"
         ],
         "weight": 6,
         "min_count": 1,
@@ -929,7 +968,8 @@
         "biomes": [
           "minecraft:beach",
           "minecraft:forest",
-          "minecraft:stony_shore"
+          "minecraft:stony_shore",
+          "yuanxian:reef_crowns"
         ],
         "weight": 6,
         "min_count": 1,
@@ -1068,7 +1108,9 @@
         "biomes": [
           "minecraft:jungle",
           "minecraft:bamboo_jungle",
-          "minecraft:sparse_jungle"
+          "minecraft:sparse_jungle",
+          "yuanxian:buttress_rainforest",
+          "yuanxian:floating_reed_fen"
         ],
         "weight": 6,
         "min_count": 1,
@@ -1214,7 +1256,9 @@
         "biomes": [
           "minecraft:jungle",
           "minecraft:bamboo_jungle",
-          "minecraft:sparse_jungle"
+          "minecraft:sparse_jungle",
+          "yuanxian:buttress_rainforest",
+          "yuanxian:floating_reed_fen"
         ],
         "weight": 6,
         "min_count": 1,
@@ -1353,7 +1397,9 @@
         "biomes": [
           "minecraft:snowy_plains",
           "minecraft:taiga",
-          "minecraft:grove"
+          "minecraft:grove",
+          "yuanxian:wind_frost_steppe",
+          "yuanxian:mirror_ice_hollows"
         ],
         "weight": 6,
         "min_count": 1,
@@ -1496,7 +1542,9 @@
         "biomes": [
           "minecraft:snowy_plains",
           "minecraft:taiga",
-          "minecraft:grove"
+          "minecraft:grove",
+          "yuanxian:wind_frost_steppe",
+          "yuanxian:mirror_ice_hollows"
         ],
         "weight": 6,
         "min_count": 1,
@@ -1682,7 +1730,9 @@
         "biomes": [
           "minecraft:dark_forest",
           "minecraft:forest",
-          "minecraft:windswept_hills"
+          "minecraft:windswept_hills",
+          "yuanxian:ochre_creeks",
+          "yuanxian:oak_hollows"
         ],
         "weight": 2,
         "min_count": 2,
@@ -1822,7 +1872,9 @@
         "biomes": [
           "minecraft:dark_forest",
           "minecraft:forest",
-          "minecraft:windswept_hills"
+          "minecraft:windswept_hills",
+          "yuanxian:ochre_creeks",
+          "yuanxian:oak_hollows"
         ],
         "weight": 2,
         "min_count": 2,
@@ -1956,7 +2008,9 @@
         "biomes": [
           "minecraft:stony_peaks",
           "minecraft:meadow",
-          "minecraft:windswept_forest"
+          "minecraft:windswept_forest",
+          "yuanxian:root_cloud_gorge",
+          "yuanxian:cascade_steps"
         ],
         "weight": 6,
         "min_count": 1,
@@ -2161,7 +2215,9 @@
         "biomes": [
           "minecraft:stony_peaks",
           "minecraft:meadow",
-          "minecraft:windswept_forest"
+          "minecraft:windswept_forest",
+          "yuanxian:root_cloud_gorge",
+          "yuanxian:cascade_steps"
         ],
         "weight": 6,
         "min_count": 1,
@@ -2298,7 +2354,9 @@
         "biomes": [
           "minecraft:eroded_badlands",
           "minecraft:badlands",
-          "minecraft:dark_forest"
+          "minecraft:dark_forest",
+          "yuanxian:ash_lava_channels",
+          "yuanxian:amethyst_sink_rift"
         ],
         "weight": 6,
         "min_count": 1,
@@ -2495,7 +2553,9 @@
         "biomes": [
           "minecraft:eroded_badlands",
           "minecraft:badlands",
-          "minecraft:dark_forest"
+          "minecraft:dark_forest",
+          "yuanxian:ash_lava_channels",
+          "yuanxian:amethyst_sink_rift"
         ],
         "weight": 6,
         "min_count": 1,
@@ -2679,7 +2739,9 @@
           "minecraft:plains",
           "minecraft:forest",
           "minecraft:meadow",
-          "yuanxian:heaven_stair_foothills"
+          "yuanxian:heaven_stair_foothills",
+          "yuanxian:meander_stone_isles",
+          "yuanxian:cloud_pine_plateau"
         ],
         "weight": 6,
         "min_count": 1,
@@ -2875,7 +2937,9 @@
           "minecraft:plains",
           "minecraft:forest",
           "minecraft:meadow",
-          "yuanxian:heaven_stair_foothills"
+          "yuanxian:heaven_stair_foothills",
+          "yuanxian:meander_stone_isles",
+          "yuanxian:cloud_pine_plateau"
         ],
         "weight": 6,
         "min_count": 1,

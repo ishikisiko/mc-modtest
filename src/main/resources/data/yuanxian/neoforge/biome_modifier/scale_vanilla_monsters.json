@@ -1,4 +1,5 @@
 {
   "type": "yuanxian:scale_vanilla_monsters",
-  "multiplier": 0.7
+  "multiplier": 0.7,
+  "undead_variant_share": 0.75
 }

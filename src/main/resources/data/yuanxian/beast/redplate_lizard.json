@@ -4,7 +4,7 @@
   "attributes": {
     "max_health": 40,
     "attack_damage": 3,
-    "movement_speed": 0.22,
+    "movement_speed": 0.245,
     "follow_range": 24.0,
     "armor": 5,
     "knockback_resistance": 0.1,
@@ -12,7 +12,7 @@
   },
   "chase": {
     "speed_modifier": 1.15,
-    "move_gap_ticks": 14,
+    "move_gap_ticks": 8,
     "cancelled_cooldown_ticks": 25
   },
   "stagger": {
@@ -39,12 +39,12 @@
         0.0,
         3.9
       ],
-      "cooldown_ticks": 58,
+      "cooldown_ticks": 20,
       "weight": 2,
       "lunge": {
         "tick": 15,
         "forward_min": 0,
-        "forward_max": 0,
+        "forward_max": 0.42,
         "up": 0
       },
       "hit": {
@@ -83,7 +83,7 @@
         0.0,
         4.5
       ],
-      "cooldown_ticks": 78,
+      "cooldown_ticks": 44,
       "weight": 2,
       "lunge": {
         "tick": 23,

@@ -27,7 +27,7 @@ attributes:
   source: tools/legacy_encounters/catalogue.json#mobs.stele_guardian.attributes
   max_health: 64
   attack_damage: 5
-  movement_speed: 0.18
+  movement_speed: 0.225
   follow_range: 24
   armor: 6
   knockback_resistance: 0.55

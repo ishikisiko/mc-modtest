@@ -41,8 +41,8 @@ public final class ExpeditionRules {
         root.getAsJsonObject("traits").entrySet().forEach(e->{var o=e.getValue().getAsJsonObject();var values=new ArrayList<Double>();for(var v:o.getAsJsonArray("values")){double n=v.getAsDouble();if(!Double.isFinite(n)||n<=0||n>1)throw new IllegalArgumentException("trait value");values.add(n);}if(values.size()!=4)throw new IllegalArgumentException("four qualities");ts.put(e.getKey(),new Trait(values,integer(o,"cooldown_ticks",1,24000),integer(o,"duration_ticks",1,24000)));});
         traits=Map.copyOf(ts);
         for(var m:mobs.values())if(!medicines.containsKey(m.get("pill_id").getAsString())||!traits.containsKey(m.get("trait_id").getAsString()))throw new IllegalArgumentException("unclosed loot use");
-        for(String k:List.of("decision_ticks","pursuit_radius","lost_target_ticks","projectile_lifetime","field_ticks","field_interval","maximum_targets","retreat_interval","guard_ticks","guard_cycle","spore_ticks","slow_ticks"))integer(root,k,1,12000);
-        for(String k:List.of("projectile_speed","projectile_radius","field_radius","retreat_distance","guard_fraction"))number(root,k,.001,32);
+        for(String k:List.of("decision_ticks","pursuit_radius","lost_target_ticks","projectile_lifetime","field_ticks","field_interval","maximum_targets","retreat_interval","guard_ticks","guard_cycle","spacing_ticks","spore_ticks","slow_ticks"))integer(root,k,1,12000);
+        for(String k:List.of("projectile_speed","projectile_radius","field_radius","retreat_distance","guard_fraction","guard_range","projectile_lead","projectile_lead_limit","spacing_far","spacing_hold","spacing_turn"))number(root,k,.001,32);
         if(number("guard_fraction")>=1)throw new IllegalArgumentException("guard must remain damageable");
     }
     private static final class Holder {static final ExpeditionRules RULES=load();}

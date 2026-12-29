@@ -27,6 +27,7 @@ public final class RidgeReaverEntity extends NpcEntity implements net.minecraft.
     protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(GUARD,false);}
     protected void registerGoals(){super.registerGoals();targetSelector.addGoal(1,new HurtByTargetGoal(this));targetSelector.addGoal(2,new NearestAttackableTargetGoal<>(this,Player.class,true));}
     @Override public void setTarget(LivingEntity target){if(target!=null&&target!=getTarget()){combatAnchor=position();lastThreatTick=level().getGameTime();nextCombatDecision=lastThreatTick+NpcCombatRules.get().reactionTicks();}super.setTarget(target);}
+    @Override protected boolean seeksFoes(){return true;}
     public boolean guarding(){return entityData.get(GUARD);}
 
     /** 普通劫修和寨主共用格挡姿势，正面减伤只在 hurt 中结算一次。 */
@@ -37,7 +38,10 @@ public final class RidgeReaverEntity extends NpcEntity implements net.minecraft.
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         var rules = ExpeditionRules.get();
-        boolean ready = getTarget() != null && !CombatSessionManager.hasAction(this) && !tactics().committed()
+        var foe = getTarget();
+        // 只在交手距离内格挡，追人途中不停步。
+        boolean ready = foe != null && distanceToSqr(foe) <= Math.pow(rules.number("guard_range"), 2) && getSensing().hasLineOfSight(foe)
+                && !CombatSessionManager.hasAction(this) && !tactics().committed()
                 && !com.example.yuanxian.wilderness.dungeon.DungeonRuntime.scriptedBoss(this)
                 && !com.example.yuanxian.combat.runtime.CombatDodgeService.isDodging(this)
                 && !com.example.yuanxian.combat.runtime.CombatReactionService.isStaggered(this)

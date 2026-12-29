@@ -148,7 +148,11 @@ final class BeastTactics {
         if (beast.distanceToSqr(target) > Math.pow(beast.getBbWidth() + TacticalRules.get().close() * 2, 2))
             return true;
         if (slots.claim(target, 0, false, false, 0)) return true;
-        beast.getNavigation().stop();
+        Vec3 wait = beast.onGround() ? slots.waitingPoint(target,
+                beast.getBbWidth() / 2 + TacticalRules.get().waitDistance()) : null;
+        if (wait == null || !beast.tacticalPoint(wait) || !beast.getNavigation().moveTo(wait.x, wait.y, wait.z,
+                beast.definition().chase().speedModifier() * TacticalRules.get().waitSpeed()))
+            beast.getNavigation().stop();
         return false;
     }
 

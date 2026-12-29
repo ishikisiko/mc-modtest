@@ -3,6 +3,8 @@
   "values": [
     "minecraft:snowy_plains",
     "minecraft:taiga",
-    "minecraft:grove"
+    "minecraft:grove",
+    "yuanxian:wind_frost_steppe",
+    "yuanxian:mirror_ice_hollows"
   ]
 }

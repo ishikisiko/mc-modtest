@@ -16,6 +16,8 @@ public record TacticalRules(int sampleTicks, int historyTicks, int motionTicks,
         Map<String, List<List<Double>>> bands, int walkTicks, int turnTicks,
         double swordCut, double spearNear, List<Double> spearRetreat, double fistClose, double castNear,
         List<Double> castSide, double earlyShift, int travelGap, int activeGap,
+        double waitDistance, double waitTurn, double waitSpread, double waitSpeed,
+        double followStep, double followAngle,
         List<Double> reaverRange, double reaverStep, int airWarning, int airMemory, int hoverAimTicks,
         Map<String, Flight> air) {
     public record Flight(double minHeight, double maxHeight, double reach, double climb, int prepare,
@@ -40,7 +42,9 @@ public record TacticalRules(int sampleTicks, int historyTicks, int motionTicks,
                 || airWarning < 10 || airMemory < 1 || hoverAimTicks < 1 || travelGap < 1 || activeGap < 1
                 || !(withdraw > 0 && flank > 0 && radialTolerance >= 0 && close > 0 && maxSample > 0
                 && maxSiegeStep > 0 && footingDepth > 0 && footingDepth <= 1 && swordCut > 0
-                && spearNear > 0 && fistClose > 0 && castNear > 0 && earlyShift > 0 && reaverStep > 0))
+                && spearNear > 0 && fistClose > 0 && castNear > 0 && earlyShift > 0 && reaverStep > 0
+                && waitDistance > 0 && waitTurn > 0 && waitTurn < 90 && waitSpread >= 0 && waitSpread < 180
+                && waitSpeed > 0 && followStep > 0 && followStep < 1 && followAngle > 0 && followAngle < 90))
             throw new IllegalArgumentException("走位频率或距离无效");
         cultivatorTicks = intervals(cultivatorTicks);
         beastTicks = intervals(beastTicks);

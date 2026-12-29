@@ -68,6 +68,8 @@ public final class EvilCultivatorEntity extends NpcEntity implements Enemy {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override protected boolean seeksFoes() { return true; }
+
     @Override public void setTarget(LivingEntity target) {
         if (target != null && target != getTarget()) {
             combatAnchor = position();

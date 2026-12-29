@@ -12,7 +12,7 @@
   },
   "chase": {
     "speed_modifier": 1.15,
-    "move_gap_ticks": 14,
+    "move_gap_ticks": 8,
     "cancelled_cooldown_ticks": 25
   },
   "stagger": {
@@ -28,7 +28,7 @@
         22
       ],
       "turn_lock_tick": 14,
-      "cooldown_ticks": 40,
+      "cooldown_ticks": 24,
       "weight": 1,
       "use_range": [
         0,
@@ -72,7 +72,7 @@
         16
       ],
       "turn_lock_tick": 8,
-      "cooldown_ticks": 40,
+      "cooldown_ticks": 24,
       "weight": 1,
       "use_range": [
         0,

@@ -37,7 +37,7 @@
             22
           ],
           "turn_lock_tick": 14,
-          "cooldown_ticks": 40,
+          "cooldown_ticks": 24,
           "weight": 1,
           "use_range": [
             0,
@@ -83,7 +83,7 @@
             16
           ],
           "turn_lock_tick": 8,
-          "cooldown_ticks": 40,
+          "cooldown_ticks": 24,
           "weight": 1,
           "use_range": [
             0,
@@ -164,7 +164,7 @@
             28
           ],
           "turn_lock_tick": 20,
-          "cooldown_ticks": 40,
+          "cooldown_ticks": 24,
           "weight": 1,
           "use_range": [
             0,
@@ -215,7 +215,7 @@
             20
           ],
           "turn_lock_tick": 12,
-          "cooldown_ticks": 40,
+          "cooldown_ticks": 24,
           "weight": 1,
           "use_range": [
             0,
@@ -282,7 +282,7 @@
       "attributes": {
         "max_health": 40,
         "attack_damage": 4,
-        "movement_speed": 0.18,
+        "movement_speed": 0.235,
         "follow_range": 24,
         "armor": 3,
         "knockback_resistance": 0.2,
@@ -300,7 +300,7 @@
             30
           ],
           "turn_lock_tick": 22,
-          "cooldown_ticks": 40,
+          "cooldown_ticks": 24,
           "weight": 1,
           "use_range": [
             0,
@@ -353,7 +353,7 @@
             20
           ],
           "turn_lock_tick": 12,
-          "cooldown_ticks": 40,
+          "cooldown_ticks": 24,
           "weight": 1,
           "use_range": [
             0,
@@ -424,7 +424,7 @@
       "attributes": {
         "max_health": 64,
         "attack_damage": 5,
-        "movement_speed": 0.18,
+        "movement_speed": 0.225,
         "follow_range": 24,
         "armor": 6,
         "knockback_resistance": 0.55,
@@ -442,7 +442,7 @@
             34
           ],
           "turn_lock_tick": 26,
-          "cooldown_ticks": 40,
+          "cooldown_ticks": 24,
           "weight": 1,
           "use_range": [
             0,
@@ -488,7 +488,7 @@
             26
           ],
           "turn_lock_tick": 18,
-          "cooldown_ticks": 40,
+          "cooldown_ticks": 24,
           "weight": 1,
           "use_range": [
             0,
@@ -680,7 +680,7 @@
   ],
   "chase": {
     "speed_modifier": 1.15,
-    "move_gap_ticks": 14,
+    "move_gap_ticks": 8,
     "cancelled_cooldown_ticks": 25
   },
   "runtime": {

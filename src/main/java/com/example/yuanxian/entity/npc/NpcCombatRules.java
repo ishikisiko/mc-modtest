@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 public record NpcCombatRules(int schema, String weapon, double health, double attack, double speed,
         double followRange, int decisionTicks, int reactionTicks, double pursuitRadius,
         int lostTargetTicks, double retreatFraction, double escapeDistance, double approachSpeed,
-        double retreatSpeed, int recoveryDelayTicks, int healIntervalTicks, double healFraction,
+        double retreatSpeed, int defenseGap, int recoveryDelayTicks, int healIntervalTicks, double healFraction,
         int playerKillStandingPenalty, int attributionTicks, java.util.Map<String, java.util.List<String>> defenseTraining,
         com.example.yuanxian.entity.tactics.TacticalRules tactics) {
     private static final String PATH = "/data/yuanxian/npc_combat/rules.json";
@@ -23,7 +23,7 @@ public record NpcCombatRules(int schema, String weapon, double health, double at
                 || decisionTicks < 1 || reactionTicks < 1 || !positive(pursuitRadius)
                 || lostTargetTicks < 1 || !(retreatFraction > 0 && retreatFraction < 1)
                 || !positive(escapeDistance) || !positive(approachSpeed) || !positive(retreatSpeed)
-                || recoveryDelayTicks < 1 || healIntervalTicks < 1 || !(healFraction > 0 && healFraction <= 1)
+                || defenseGap < 0 || recoveryDelayTicks < 1 || healIntervalTicks < 1 || !(healFraction > 0 && healFraction <= 1)
                 || attributionTicks < 0 || playerKillStandingPenalty < 0 || playerKillStandingPenalty > 100)
             throw new IllegalArgumentException("invalid_npc_combat_rules");
     }

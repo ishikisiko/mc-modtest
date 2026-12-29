@@ -53,7 +53,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -78,7 +78,7 @@
             0,
             5.7
           ],
-          "cooldown_ticks": 48,
+          "cooldown_ticks": 22,
           "weight": 1,
           "lunge": {
             "tick": 12,
@@ -156,7 +156,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -181,7 +181,7 @@
             0,
             5.3
           ],
-          "cooldown_ticks": 56,
+          "cooldown_ticks": 28,
           "weight": 1,
           "lunge": {
             "tick": 9,
@@ -261,7 +261,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -286,7 +286,7 @@
             0,
             4.1
           ],
-          "cooldown_ticks": 49,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 10,
@@ -364,7 +364,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -389,7 +389,7 @@
             0,
             4.2
           ],
-          "cooldown_ticks": 50,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 13,
@@ -467,7 +467,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -492,7 +492,7 @@
             0,
             4.8
           ],
-          "cooldown_ticks": 38,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 8,
@@ -572,7 +572,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -597,7 +597,7 @@
             0,
             4.0
           ],
-          "cooldown_ticks": 43,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 10,
@@ -677,7 +677,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -702,7 +702,7 @@
             0,
             3.5
           ],
-          "cooldown_ticks": 44,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 11,
@@ -780,7 +780,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -805,7 +805,7 @@
             0,
             4.7
           ],
-          "cooldown_ticks": 41,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 11,
@@ -885,7 +885,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -910,7 +910,7 @@
             0,
             6.1
           ],
-          "cooldown_ticks": 62,
+          "cooldown_ticks": 30,
           "weight": 1,
           "lunge": {
             "tick": 12,
@@ -994,7 +994,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -1019,7 +1019,7 @@
             0,
             4.25
           ],
-          "cooldown_ticks": 46,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 12,
@@ -1097,7 +1097,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -1122,7 +1122,7 @@
             0,
             4.3
           ],
-          "cooldown_ticks": 46,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 10,
@@ -1201,8 +1201,8 @@
         "step_height": 0.85
       },
       "chase": {
-        "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "speed_modifier": 1.32,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -1227,7 +1227,7 @@
             0,
             3.0
           ],
-          "cooldown_ticks": 54,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 12,
@@ -1304,8 +1304,8 @@
         "step_height": 0.85
       },
       "chase": {
-        "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "speed_modifier": 1.32,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -1330,7 +1330,7 @@
             0,
             5.8
           ],
-          "cooldown_ticks": 67,
+          "cooldown_ticks": 44,
           "weight": 1,
           "lunge": {
             "tick": 15,
@@ -1380,7 +1380,7 @@
             0,
             2.65
           ],
-          "cooldown_ticks": 44,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 10,
@@ -1453,7 +1453,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -1478,7 +1478,7 @@
             0,
             5.2
           ],
-          "cooldown_ticks": 57,
+          "cooldown_ticks": 40,
           "weight": 1,
           "lunge": {
             "tick": 13,
@@ -1528,7 +1528,7 @@
             0,
             2.6
           ],
-          "cooldown_ticks": 39,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 8,
@@ -1600,8 +1600,8 @@
         "step_height": 0.85
       },
       "chase": {
-        "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "speed_modifier": 1.2,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -1626,7 +1626,7 @@
             0,
             4.05
           ],
-          "cooldown_ticks": 53,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 12,
@@ -1704,7 +1704,7 @@
       },
       "chase": {
         "speed_modifier": 1.16,
-        "move_gap_ticks": 18,
+        "move_gap_ticks": 8,
         "cancelled_cooldown_ticks": 26
       },
       "moves": [
@@ -1729,7 +1729,7 @@
             0,
             4.5
           ],
-          "cooldown_ticks": 39,
+          "cooldown_ticks": 20,
           "weight": 1,
           "lunge": {
             "tick": 8,

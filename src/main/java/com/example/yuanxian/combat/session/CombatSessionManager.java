@@ -581,6 +581,7 @@ public final class CombatSessionManager {
             npc.setYRot(session.facingYaw());
             npc.setYBodyRot(session.facingYaw());
             npc.setYHeadRot(session.facingYaw());
+            if (!session.isExternal() && session.finisherStep() == FinisherStep.NONE) npc.tactics().follow(session.facingYaw());
         }
         CombatSession.TickResult transition = advanceAction(npc, session, tick);
         transition.stop().ifPresent(stop -> broadcastStop(npc, stop.revision(), stop.reason()));

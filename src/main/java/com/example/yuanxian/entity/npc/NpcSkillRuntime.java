@@ -365,6 +365,16 @@ public final class NpcSkillRuntime {
                 : CombatSessionManager.windup(target) >= PoiseRules.get().heavyWindup();
         var guard = CombatGuardService.currentChoice(npc).orElse(null);
         boolean casting = CombatSessionManager.hasAction(npc) || charging(npc);
+        long now = npc.level().getGameTime();
+        // 自己已经出手时，不为轻招收招。伤势过半才收招自保，两次之间隔开一段，避免一直被压着防守。
+        if (casting && !heavy) {
+            if (npc.getHealth() > npc.getMaxHealth() / 2 || now < npc.nextDefense) {
+                if (guard != null && guard.effect().casting()) CombatGuardService.press(npc);
+                else CombatGuardService.clear(npc.getUUID());
+                return false;
+            }
+            npc.nextDefense = now + NpcCombatRules.get().defenseGap();
+        }
         boolean side = target.position().subtract(npc.position()).dot(npc.getLookAngle()) <= 0;
         boolean preferDodge = heavy || side || guard == null || casting && !guard.effect().casting()
                 || npc.getHealth() / npc.getMaxHealth() <= NpcCombatRules.get().retreatFraction();

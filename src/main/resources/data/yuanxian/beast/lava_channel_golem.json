@@ -11,8 +11,8 @@
     "step_height": 0.85
   },
   "chase": {
-    "speed_modifier": 1.16,
-    "move_gap_ticks": 18,
+    "speed_modifier": 1.32,
+    "move_gap_ticks": 8,
     "cancelled_cooldown_ticks": 26
   },
   "stagger": {
@@ -39,7 +39,7 @@
         0,
         5.8
       ],
-      "cooldown_ticks": 67,
+      "cooldown_ticks": 44,
       "weight": 1,
       "lunge": {
         "tick": 15,
@@ -88,7 +88,7 @@
         0,
         2.65
       ],
-      "cooldown_ticks": 44,
+      "cooldown_ticks": 20,
       "weight": 1,
       "lunge": {
         "tick": 10,

@@ -6,15 +6,22 @@
   "projectile_speed": 0.48,
   "projectile_lifetime": 42,
   "projectile_radius": 0.22,
+  "projectile_lead": 0.75,
+  "projectile_lead_limit": 4.5,
   "field_radius": 2.4,
   "field_ticks": 80,
   "field_interval": 20,
   "maximum_targets": 4,
   "retreat_interval": 50,
   "retreat_distance": 3.2,
+  "spacing_far": 9,
+  "spacing_hold": 6.5,
+  "spacing_turn": 28,
+  "spacing_ticks": 24,
   "guard_fraction": 0.45,
   "guard_ticks": 16,
   "guard_cycle": 100,
+  "guard_range": 4,
   "spore_ticks": 100,
   "slow_ticks": 50,
   "mobs": [
@@ -44,7 +51,7 @@
       "attributes": {
         "max_health": 30,
         "attack_damage": 3,
-        "movement_speed": 0.27,
+        "movement_speed": 0.3,
         "follow_range": 24.0,
         "armor": 3,
         "knockback_resistance": 0.1,
@@ -111,7 +118,7 @@
       "attributes": {
         "max_health": 24,
         "attack_damage": 3,
-        "movement_speed": 0.23,
+        "movement_speed": 0.24,
         "follow_range": 24.0,
         "armor": 1,
         "knockback_resistance": 0.1,
@@ -168,7 +175,7 @@
             2,
             12
           ],
-          "cooldown_ticks": 68,
+          "cooldown_ticks": 36,
           "weight": 2,
           "lunge": {
             "tick": 21,
@@ -219,7 +226,7 @@
             3,
             10
           ],
-          "cooldown_ticks": 90,
+          "cooldown_ticks": 80,
           "weight": 2,
           "lunge": {
             "tick": 31,
@@ -332,12 +339,12 @@
             0,
             2.6
           ],
-          "cooldown_ticks": 52,
+          "cooldown_ticks": 20,
           "weight": 2,
           "lunge": {
             "tick": 11,
             "forward_min": 0,
-            "forward_max": 0,
+            "forward_max": 0.42,
             "up": 0
           },
           "hit": {
@@ -377,7 +384,7 @@
             3,
             7
           ],
-          "cooldown_ticks": 78,
+          "cooldown_ticks": 70,
           "weight": 2,
           "lunge": {
             "tick": 23,
@@ -440,7 +447,7 @@
       "attributes": {
         "max_health": 40,
         "attack_damage": 3,
-        "movement_speed": 0.22,
+        "movement_speed": 0.245,
         "follow_range": 24.0,
         "armor": 5,
         "knockback_resistance": 0.1,
@@ -497,12 +504,12 @@
             0,
             2.6
           ],
-          "cooldown_ticks": 58,
+          "cooldown_ticks": 20,
           "weight": 2,
           "lunge": {
             "tick": 15,
             "forward_min": 0,
-            "forward_max": 0,
+            "forward_max": 0.42,
             "up": 0
           },
           "hit": {
@@ -542,7 +549,7 @@
             0,
             3
           ],
-          "cooldown_ticks": 78,
+          "cooldown_ticks": 44,
           "weight": 2,
           "lunge": {
             "tick": 23,
@@ -661,7 +668,7 @@
             0,
             2.2
           ],
-          "cooldown_ticks": 50,
+          "cooldown_ticks": 20,
           "weight": 2,
           "lunge": {
             "tick": 11,
@@ -706,7 +713,7 @@
             2,
             11
           ],
-          "cooldown_ticks": 70,
+          "cooldown_ticks": 34,
           "weight": 2,
           "lunge": {
             "tick": 19,
@@ -769,7 +776,7 @@
       "attributes": {
         "max_health": 32,
         "attack_damage": 3,
-        "movement_speed": 0.18,
+        "movement_speed": 0.235,
         "follow_range": 24.0,
         "armor": 2,
         "knockback_resistance": 0.1,
@@ -826,7 +833,7 @@
             0,
             2.5
           ],
-          "cooldown_ticks": 62,
+          "cooldown_ticks": 22,
           "weight": 2,
           "lunge": {
             "tick": 17,
@@ -871,7 +878,7 @@
             1,
             8
           ],
-          "cooldown_ticks": 86,
+          "cooldown_ticks": 64,
           "weight": 2,
           "lunge": {
             "tick": 29,
@@ -1004,7 +1011,7 @@
   },
   "chase": {
     "speed_modifier": 1.15,
-    "move_gap_ticks": 14,
+    "move_gap_ticks": 8,
     "cancelled_cooldown_ticks": 25
   }
 }

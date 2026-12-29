@@ -3,6 +3,8 @@
   "values": [
     "minecraft:eroded_badlands",
     "minecraft:badlands",
-    "minecraft:dark_forest"
+    "minecraft:dark_forest",
+    "yuanxian:ash_lava_channels",
+    "yuanxian:amethyst_sink_rift"
   ]
 }

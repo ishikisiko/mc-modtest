@@ -23,6 +23,8 @@ import net.minecraft.world.phys.Vec3;
 public final class NpcTactics {
     private static final ResourceLocation STEP = ResourceLocation.parse("yuanxian:tactics/step");
     private static final ResourceLocation ACTIVE = ResourceLocation.parse("yuanxian:tactics/active");
+    /** 跟步时略微下压，保持踩在地上。 */
+    private static final double GROUND_PULL = .05;
     private final NpcEntity npc;
     private final TargetTrail trail = new TargetTrail();
     private final ApproachSlots slots;
@@ -251,13 +253,16 @@ public final class NpcTactics {
             return;
         }
         double distance = npc.position().subtract(point).horizontalDistance();
+        String style = NpcSkillRuntime.rangedSpell(npc, false, 0) == null ? family() : "caster";
+        var rules = TacticalRules.get();
+        var band = rules.band(style, TacticalRules.rank(npc));
         if (visible && distance <= NpcCombatRules.get().escapeDistance()
                 && !slots.claim(target, 0, false, false, 0)) {
-            Footwork.halt(npc);
+            Vec3 wait = slots.waitingPoint(target, Math.max(rules.waitDistance(), band.getFirst()));
+            if (wait == null || !withinPursuit(wait)
+                    || !npc.getNavigation().moveTo(wait.x, wait.y, wait.z, speed * rules.waitSpeed())) Footwork.halt(npc);
             return;
         }
-        String style = NpcSkillRuntime.rangedSpell(npc, false, 0) == null ? family() : "caster";
-        var band = TacticalRules.get().band(style, TacticalRules.rank(npc));
         Vec3 heading = Footwork.direction(npc.position(), point);
         if (visible && distance > band.getLast()) {
             Vec3 stand = point.subtract(heading.scale((band.getFirst() + band.getLast()) * .5));
@@ -266,6 +271,25 @@ public final class NpcTactics {
                     && npc.getNavigation().moveTo(floor.x, floor.y, floor.z, speed)) return;
         }
         npc.getNavigation().moveTo(point.x, point.y, point.z, speed);
+    }
+
+    /** 普攻途中对手退开时迈步跟上，停在兵器的常用距离。朝向已随这一段锁定，绕到侧面的对手不追。 */
+    public void follow(float yaw) {
+        var target = npc.getTarget();
+        if (target == null || air.active() || !npc.onGround() || !Footwork.movable(npc)
+                || !npc.getSensing().hasLineOfSight(target)) return;
+        var rules = TacticalRules.get();
+        var band = rules.band(family(), TacticalRules.rank(npc));
+        double excess = target.position().subtract(npc.position()).horizontalDistance()
+                - (band.getFirst() + band.getLast()) * .5;
+        Vec3 heading = Footwork.direction(npc.position(), target.position());
+        if (excess <= 0 || heading.dot(Vec3.directionFromRotation(0, yaw)) < Math.cos(Math.toRadians(rules.followAngle())))
+            return;
+        Vec3 step = heading.scale(Math.min(excess, rules.followStep()));
+        Vec3 end = npc.position().add(step);
+        if (!withinPursuit(end) || !Footwork.clear(npc, npc.position(), end, Footwork.Medium.GROUND)) return;
+        npc.move(net.minecraft.world.entity.MoverType.SELF, step.add(0, -GROUND_PULL, 0));
+        npc.hasImpulse = true;
     }
 
     public void cancel() {

@@ -113,7 +113,7 @@ class VanillaMonsterSpawnModifierTest {
 
     @Test void invalidMultiplierCannotBecomeAValidModifier() {
         for (double multiplier : new double[]{0, -1, 1.01, Double.NaN, Double.POSITIVE_INFINITY})
-            assertThrows(IllegalArgumentException.class, () -> new VanillaMonsterSpawnModifier(multiplier));
+            assertThrows(IllegalArgumentException.class, () -> new VanillaMonsterSpawnModifier(multiplier, 0));
         assertTrue(VanillaMonsterSpawnModifier.CODEC.codec().parse(JsonOps.INSTANCE,
                 JsonParser.parseString("{\"multiplier\":1.01}")).error().isPresent());
         assertTrue(VanillaMonsterSpawnModifier.CODEC.codec().parse(JsonOps.INSTANCE,

@@ -27,7 +27,7 @@ attributes:
   source: tools/legacy_encounters/catalogue.json#mobs.ember_toad.attributes
   max_health: 40
   attack_damage: 4
-  movement_speed: 0.18
+  movement_speed: 0.235
   follow_range: 24
   armor: 3
   knockback_resistance: 0.2

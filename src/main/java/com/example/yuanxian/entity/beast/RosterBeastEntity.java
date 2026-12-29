@@ -3,6 +3,8 @@ package com.example.yuanxian.entity.beast;
 import com.example.yuanxian.wilderness.ExpeditionRules;
 import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
+import com.example.yuanxian.combat.runtime.CombatTargetLock;
+import com.example.yuanxian.entity.tactics.Footwork;
 import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.stats.DamageType;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
@@ -27,6 +29,8 @@ public abstract class RosterBeastEntity extends BeastEntity {
     private long lastSeen;
     private boolean turned;
     private boolean retreated;
+    private LivingEntity watched;
+    private Vec3 seen=Vec3.ZERO,drift=Vec3.ZERO,lead=Vec3.ZERO;
     private final List<Bolt> bolts=new ArrayList<>();
     private final List<Field> fields=new ArrayList<>();
     protected RosterBeastEntity(EntityType<? extends BeastEntity> type,Level level){super(type,level);xpReward=ExpeditionRules.get().mob(beastId().getPath()).get("experience").getAsInt();refreshDimensions();}
@@ -84,16 +88,34 @@ public abstract class RosterBeastEntity extends BeastEntity {
         if(t!=null){if(anchor==null){anchor=position();lastSeen=now;}if(hasLineOfSight(t))lastSeen=now;
             if(!t.isAlive()||!CombatActors.mayHarm(this,t)||position().distanceToSqr(anchor)>Math.pow(rules().number("pursuit_radius"),2)||now-lastSeen>rules().ticks("lost_target_ticks")){setTarget(null);getNavigation().stop();cancelCurrentMove(definition().chase().cancelledCooldownTicks());anchor=null;}}
         else anchor=null;
+        watch(getTarget());
         super.customServerAiStep();
         tickBolts();tickFields();
+    }
+    /** 记下目标近来每刻的平均水平位移，瞬移和换人时从头算。 */
+    private void watch(LivingEntity target) {
+        if (target != null) {
+            Vec3 step = target.position().subtract(seen).multiply(1, 0, 1);
+            drift = target != watched || step.lengthSqr() > 1 ? Vec3.ZERO : drift.lerp(step, .25);
+            seen = target.position();
+        }
+        watched = target;
+    }
+    /** 从锁向到飞抵的时间里目标还会走多远。照着走向提前一段，锁向后变向就能躲开。 */
+    private Vec3 lead(BeastMoveDefinition move) {
+        double flight = lockedAimPoint().distanceTo(position()) / rules().number("projectile_speed");
+        Vec3 ahead = drift.scale((move.activeTicks().first() - move.turnLockTick() + flight) * rules().number("projectile_lead"));
+        double limit = rules().number("projectile_lead_limit");
+        return ahead.lengthSqr() > limit * limit ? ahead.normalize().scale(limit) : ahead;
     }
     @Override protected void onMoveTick(BeastMoveDefinition move,int tick){
         String mode=rules().mode(beastId().getPath(),move.animation());
         int active=move.activeTicks().first();
+        if(tick==move.turnLockTick())lead=mode.equals("bolt")?lead(move):Vec3.ZERO;
         if(mode.equals("field")&&tick>=move.turnLockTick()&&tick<active&&tick%4==0)ring(lockedAimPoint(),rules().number("field_radius"),false);
         if(tick!=active)return;
         if(mode.equals("bolt")&&bolts.size()<3){
-            Vec3 start=getEyePosition();Vec3 aim=lockedAimPoint().add(0,.8,0);
+            Vec3 start=getEyePosition();Vec3 aim=lockedAimPoint().add(lead).add(0,.8,0);
             bolts.add(new Bolt(start,aim.subtract(start).normalize().scale(rules().number("projectile_speed")),move.damageMultiplier(),runningMoveSequence()));
             playSound(bird()?SoundEvents.SNOWBALL_THROW:SoundEvents.EVOKER_CAST_SPELL,.7F,1.1F);
         }else if(mode.equals("field")&&fields.size()<2){fields.add(new Field(lockedAimPoint(),move.damageMultiplier()));}
@@ -149,15 +171,45 @@ public abstract class RosterBeastEntity extends BeastEntity {
     @Override protected SoundEvent getDeathSound(){return fungus()?SoundEvents.WOOD_BREAK:bird()?SoundEvents.PARROT_DEATH:caster()?SoundEvents.EVOKER_DEATH:SoundEvents.FOX_DEATH;}
     @Override protected SoundEvent getAmbientSound(){return fungus()?SoundEvents.AZALEA_LEAVES_STEP:bird()?SoundEvents.PARROT_AMBIENT:caster()?SoundEvents.EVOKER_AMBIENT:SoundEvents.FOX_AMBIENT;}
     @Override protected void playWindupSound(BeastMoveDefinition move){playSound(caster()?SoundEvents.EVOKER_PREPARE_ATTACK:fungus()?SoundEvents.SPORE_BLOSSOM_BREAK:bird()?SoundEvents.PARROT_FLY:SoundEvents.FOX_AGGRO,.65F,.85F);}
+    /** 术士和寒翎雉保持距离作战，等招时左右换位，不站在原地。 */
     private final class SpacingGoal extends Goal {
+        private int walking;
+        private int side = 1;
         SpacingGoal(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));}
         public boolean canUse(){return (caster()||bird())&&getTarget()!=null&&!isMoveRunning();}
         public boolean requiresUpdateEveryTick(){return true;}
-        public void tick(){var t=getTarget();if(t==null||CombatReactionService.isStaggered(RosterBeastEntity.this))return;
-            long now=level().getGameTime();if(now%rules().ticks("decision_ticks")!=0)return;
-            getLookControl().setLookAt(t,30,30);
-            if (!tryStartMove(t) && distanceToSqr(t) > 81 && tactics().mayChase(t))
-                getNavigation().moveTo(t,1.0);
+        public void start() { walking = 0; }
+        public void tick() {
+            var target = getTarget();
+            if (target == null || CombatReactionService.isStaggered(RosterBeastEntity.this)) return;
+            getLookControl().setLookAt(target, 30, 30);
+            walking--;
+            if (level().getGameTime() % rules().ticks("decision_ticks") != 0 || tryStartMove(target)) return;
+            double gap = position().subtract(target.position()).horizontalDistance();
+            if (gap > rules().number("spacing_far") || !hasLineOfSight(target)) {
+                walking = 0;
+                if (tactics().mayChase(target)) chase(target);
+                return;
+            }
+            if (walking > 0 && !getNavigation().isDone()) return;
+            Vec3 spot = stand(target);
+            if (spot == null) { getNavigation().stop(); return; }
+            walking = rules().ticks("spacing_ticks");
+            getNavigation().moveTo(spot.x, spot.y, spot.z, definition().chase().speedModifier());
+        }
+        /** 在施法距离的圆弧上换一处看得见目标的位置。离得近时，这一步同时把距离拉开。 */
+        private Vec3 stand(LivingEntity target) {
+            if (random.nextInt(3) == 0) side = -side;
+            Vec3 out = Footwork.direction(target.position(), position());
+            for (int turn : new int[]{side, -side}) {
+                Vec3 spoke = out.yRot((float) Math.toRadians(turn * rules().number("spacing_turn")));
+                Vec3 at = Footwork.surface(RosterBeastEntity.this, target.position().add(spoke.scale(rules().number("spacing_hold"))), 2, 3);
+                if (at == null || !Footwork.fits(RosterBeastEntity.this, at, Footwork.Medium.GROUND)
+                        || !CombatTargetLock.clear(RosterBeastEntity.this, at.add(0, getEyeHeight(), 0), target.getEyePosition())) continue;
+                side = turn;
+                return at;
+            }
+            return null;
         }
     }
     private static final class Bolt{Vec3 pos;final Vec3 velocity;final double damage;final long action;int age;Bolt(Vec3 p,Vec3 v,double d,long action){pos=p;velocity=v;damage=d;this.action=action;}}

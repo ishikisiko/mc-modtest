@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 /** Reactive, bounded decision maker. Damage is exclusively the shared combat executor's job. */
 public final class NpcCombatGoal extends Goal {
     /** 被追着打超过这么久就不再逃。 */
-    private static final int CHASED_TICKS = 30, STAND_TICKS = 80;
+    private static final int CHASED_TICKS = 30, STAND_TICKS = 80, REGROUP_TICKS = 160;
     private static final double CHASED_RANGE = 3;
     private static final int[] ESCAPES = {0, 45, -45, 90, -90};
 
@@ -110,12 +110,14 @@ public final class NpcCombatGoal extends Goal {
     /** 重伤时先退。没有退路，或对方一直贴身追打，就返回 false 转身还手。 */
     private boolean retreat(LivingEntity target, Vec3 toward, NpcCombatRules rules, long now) {
         if (npc.distanceToSqr(target) >= rules.escapeDistance() * rules.escapeDistance()) {
+            // 会主动找人的修士脱战后立刻又锁定同一人，反复脱战只会站着发呆。拉开距离后直接回身再战。
+            if (npc.seeksFoes() && !npc.getMainHandItem().isEmpty()) return stand(now, REGROUP_TICKS);
             NpcCombatRuntime.disengage(npc);
             return true;
         }
         if (npc.distanceToSqr(target) > CHASED_RANGE * CHASED_RANGE) chasedSince = -1;
         else if (chasedSince < 0) chasedSince = now;
-        else if (now - chasedSince >= CHASED_TICKS) return stand(now);
+        else if (now - chasedSince >= CHASED_TICKS) return stand(now, STAND_TICKS);
         Vec3 away = new Vec3(-toward.x, 0, -toward.z).normalize();
         for (int turn : ESCAPES) {
             Vec3 heading = away.yRot((float) Math.toRadians(turn));
@@ -125,12 +127,12 @@ public final class NpcCombatGoal extends Goal {
             if (!npc.tactics().withinPursuit(point)) continue;
             if (npc.getNavigation().moveTo(point.x, point.y, point.z, rules.retreatSpeed())) return true;
         }
-        return stand(now);
+        return stand(now, STAND_TICKS);
     }
 
-    private boolean stand(long now) {
+    private boolean stand(long now, int ticks) {
         chasedSince = -1;
-        standUntil = now + STAND_TICKS;
+        standUntil = now + ticks;
         return false;
     }
 }

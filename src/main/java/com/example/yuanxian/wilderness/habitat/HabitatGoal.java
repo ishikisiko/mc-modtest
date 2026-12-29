@@ -40,7 +40,8 @@ final class HabitatGoal extends Goal {
     }
     private boolean retreating(HabitatRuntime.Context context, double distance) {
         double fraction = context.rules().number(context.leader() ? "leader_retreat_fraction" : "retreat_health_fraction");
-        return mob.getHealth() < mob.getMaxHealth()*fraction || distance > context.rules().integer("pursuit_radius");
+        // 伤重时退回据点，到了据点就守着还手。
+        return mob.getHealth() < mob.getMaxHealth()*fraction && distance > context.rules().integer("site_radius") || distance > context.rules().integer("pursuit_radius");
     }
     @Override public void stop(){mob.getNavigation().stop();}
 }

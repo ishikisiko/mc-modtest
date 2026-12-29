@@ -66,7 +66,7 @@ def outputs(root=ROOT):
     add('data/yuanxian/beast/index.json',index)
     for tag in ('undead','sensitive_to_smite','inverted_healing_and_harm'):
         add('data/minecraft/tags/entity_type/'+tag+'.json',{'replace':False,'values':owned})
-    guide=['---','navigation:','  title: 行尸与骸弓','  parent: topics/wilds.md','  position: 30','  icon: minecraft:bone','---','','# 行尸与骸弓','','行尸走得慢，近身时突然加速。骸弓边走边找位置，被贴近就后撤。观察起手，锁定方向后变向或跳开，在收招时反击。','','通用款与八洲特色款按夜间怪物规则低权重出现。特色款只在所属洲域出现；自然出生境界只决定一次，搬迁与重载不重抽。原版僵尸与骷髅继续保留。','','掉落沿用腐肉和骨头，不额外增加材料或配方。','']
+    guide=['---','navigation:','  title: 行尸与骸弓','  parent: topics/wilds.md','  position: 30','  icon: minecraft:bone','---','','# 行尸与骸弓','','行尸一路紧追，近身时突然加速。骸弓边走边找位置，被贴近就后撤。观察起手，锁定方向后变向或跳开，在收招时反击。','','通用款与八洲特色款按夜间怪物规则出现。特色款只在所属洲域出现；自然出生境界只决定一次，搬迁与重载不重抽。原版僵尸和骷髅仍会出现，数量比变体少。','','掉落沿用腐肉和骨头，不额外增加材料或配方。','']
     for family,title in (('corpse','行尸'),('archer','骸弓')):
         guide.extend(['## '+title+'的境界变化','','高境界保留低境界的全部招式。','','| 境界 | 变化 |','|---|---|',*('| '+a+' | '+b+' |' for a,b in c['arts_text'][family]),''])
     for v in c['variants']:
