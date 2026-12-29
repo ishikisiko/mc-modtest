@@ -390,7 +390,7 @@ def generate():
             'desc': [
                 '&e地点&r：新建修仙大陆的东荒野外·石莲山中央战台。',
                 link_line('所在地形见：', page_link('石莲山', qids['site_lotus_mountain']), '。'),
-                '&e触发与机制&r：生存或冒险玩家靠近战台后自动苏醒，每座世界击败一次即结束。平时岩甲护身，侧甲拍落后对应侧腹短时间暴露，承受 '
+                '&e触发与机制&r：生存或冒险玩家靠近战台后自动苏醒，击败后下个月初重新出现。平时岩甲护身，侧甲拍落后对应侧腹短时间暴露，承受 '
                 f'{fmt(lotus_boss["armor"]["weak_multiplier"])} 倍伤害。',
                 f'&e产出&r：击败获得 {lotus_boss["encounter"]["experience"]} 点经验，当前版本未配置额外物品掉落。',
                 '',
@@ -410,7 +410,7 @@ def generate():
             'desc': [
                 '&e地点&r：主世界山地与草甸新生成区块中的石谷巢穴；普通玩家可输入 /exploration guide tiger 查阅线索。',
                 f'&e招式与断角&r：裂山爪、撼岳扑、踏地惊雷、山君雷啸。气血低于 {fmt(tiger_boss["phase_health_fraction"] * 100)}% 进入二阶段，落雷压力提高且伤害乘 {fmt(tiger_boss["phase_two"]["damage_multiplier"])}。诱使扑击撞上洞府石柱会短暂低头露角，攻击头部或雷角可破角压制雷法。',
-                '&e说明&r：每座巢穴仅唤醒一只，断角与阶段状态随存档保存。当前未配置掉落物品或解锁奖励。',
+                '&e掉落&r：妖兽皮、妖兽骨各 3 份（受抢夺加成）和 1 颗筑基妖丹。每座巢穴同时只有一只，击败后下个月初重新出现；中途撤退会保留它的伤势和断角。',
                 '',
                 guide_ruins,
             ],
@@ -425,7 +425,7 @@ def generate():
             'desc': [
                 f'&e地点&r：东海·{biome_name(zh, "yuanxian:three_tidal_flats")}三条潮沟汇向湾口处。',
                 link_line('所在地形见：', page_link('三汊潮滩与赤砾风槽', qids['site_field_biomes']), '。'),
-                f'&e机制与弱点&r：进入遭遇范围触发，世界记录首次击败。以近身扫击和涨潮逼迫换位，满潮时可退上高岸；触动峡口旧水闸可提前回潮，回潮时鳃侧暴露，承受 {fmt(field["encounter"]["weak_point_multiplier"])} 倍伤害。',
+                f'&e机制与弱点&r：进入遭遇范围触发，击败后下个月初重新出现。以近身扫击和涨潮逼迫换位，满潮时可退上高岸；触动峡口旧水闸可提前回潮，回潮时鳃侧暴露，承受 {fmt(field["encounter"]["weak_point_multiplier"])} 倍伤害。',
                 f'&e掉落&r：{item_name(zh, "yuanxian:tide_dragon_scale")}（1–2 份，受抢夺加成）与{item_name(zh, "yuanxian:tidal_gorge_seal")}。',
                 '',
                 guide_exploration,
@@ -441,7 +441,7 @@ def generate():
             'desc': [
                 f'&e地点&r：西漠·{biome_name(zh, "yuanxian:red_gravel_windcuts")}宽谷与可绕行的裂沟处。',
                 link_line('所在地形见：', page_link('三汊潮滩与赤砾风槽', qids['site_field_biomes']), '。'),
-                f'&e机制与弱点&r：进入遭遇范围触发，世界记录首次击败。抡臂横扫并投掷关碑，落下的关碑可临时充当过沟桥梁；落碑后石猿背部榫窝暴露，承受 {fmt(field["encounter"]["weak_point_multiplier"])} 倍伤害。',
+                f'&e机制与弱点&r：进入遭遇范围触发，击败后下个月初重新出现。抡臂横扫并投掷关碑，落下的关碑可临时充当过沟桥梁；落碑后石猿背部榫窝暴露，承受 {fmt(field["encounter"]["weak_point_multiplier"])} 倍伤害。',
                 f'&e掉落&r：{item_name(zh, "yuanxian:stele_ape_marrow")}（1–2 份，受抢夺加成）与{item_name(zh, "yuanxian:old_pass_seal")}。',
                 '',
                 guide_exploration,

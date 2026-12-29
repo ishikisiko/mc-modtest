@@ -2,6 +2,7 @@ package com.example.yuanxian.worldplan.wonder;
 
 import com.example.yuanxian.block.ModBlocks;
 import com.example.yuanxian.boss.lair.LairProgress;
+import com.example.yuanxian.cultivation.time.CultivationCalendarSavedData;
 import com.example.yuanxian.entity.ModEntities;
 import com.example.yuanxian.entity.beast.FieldEncounterBoss;
 import com.example.yuanxian.entity.beast.FieldEncounterRules;
@@ -20,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
@@ -37,14 +39,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** The world's two encounter slots own the boss identity and temporary terrain phases. */
+/** The world's two encounter slots own the boss identity, its monthly renewal and temporary terrain phases. */
 public final class FieldArenaEncounter extends SavedData {
     private static final String SAVE_ID = "yuanxian_field_encounter";
     private static final FieldEncounterRules.Encounter RULES = FieldEncounterRules.bundled().encounter();
     private enum Phase { IDLE, FLOOD, REFLUX, BRIDGE }
 
     private static final class Slot {
-        LairProgress progress = new LairProgress("READY", null);
+        LairProgress progress = new LairProgress("READY", null, LairProgress.NEVER);
         BlockPos home;
         final ArrayDeque<BlockPos> incoming = new ArrayDeque<>();
         final LinkedHashMap<Long, BlockPos> water = new LinkedHashMap<>();
@@ -75,7 +77,8 @@ public final class FieldArenaEncounter extends SavedData {
             var saved = tag.getCompound(kind.name());
             var slot = result.slots.get(kind);
             slot.home = saved.contains("Home") ? BlockPos.of(saved.getLong("Home")) : null;
-            slot.progress = new LairProgress(saved.getString("State"), saved.hasUUID("Boss") ? saved.getUUID("Boss") : null);
+            slot.progress = new LairProgress(saved.getString("State"), saved.hasUUID("Boss") ? saved.getUUID("Boss") : null,
+                    saved.contains("ClearedMonth") ? saved.getLong("ClearedMonth") : LairProgress.NEVER);
         }
         return result;
     }
@@ -86,6 +89,7 @@ public final class FieldArenaEncounter extends SavedData {
             state.putString("State", slot.progress.state().name());
             if (slot.home != null) state.putLong("Home", slot.home.asLong());
             if (slot.progress.boss() != null) state.putUUID("Boss", slot.progress.boss());
+            if (slot.progress.state() == LairProgress.State.CLEARED) state.putLong("ClearedMonth", slot.progress.clearedMonth());
             tag.put(kind.name(), state);
         });
         return tag;
@@ -130,10 +134,11 @@ public final class FieldArenaEncounter extends SavedData {
         BlockPos home = site.home();
         if (slot.home != null && !slot.home.equals(home)) return;
         var receipts = BattleReceipts.get(level);
+        long month = CultivationCalendarSavedData.month(level);
         if (slot.progress.state() == LairProgress.State.ACTIVE) {
             var id = slot.progress.boss();
             if (receipts.status(id).equals("dead")) {
-                slot.progress.died(id);
+                slot.progress.died(id, month);
                 receipts.forget(id);
                 setDirty();
             } else if (receipts.status(id).equals("retry")) {
@@ -142,6 +147,7 @@ public final class FieldArenaEncounter extends SavedData {
                 setDirty();
             }
         }
+        if (slot.progress.renew(month)) setDirty();
         if (slot.progress.state() != LairProgress.State.READY || slot.phase != Phase.IDLE
                 || level.getDifficulty() == Difficulty.PEACEFUL
                 || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
@@ -160,7 +166,8 @@ public final class FieldArenaEncounter extends SavedData {
         if (!level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
                     BlockPos.containing(box.maxX, box.minY, box.maxZ))
                 || !level.getWorldBorder().isWithinBounds(box) || level.containsAnyLiquid(box)
-                || !level.noCollision(boss, box)) return;
+                || !level.noCollision(boss, box)
+                || !level.getEntitiesOfClass(Player.class, box, LotusGuardEntity::isFighter).isEmpty()) return;
         boss.bind(site);
         boss.addTag("yuanxian_field_boss");
         var id = boss.getUUID();

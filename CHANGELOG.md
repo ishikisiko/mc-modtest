@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.254.1
+
+- 伏莲兽、回潮螭、背碑石猿和雷角山君改为按月刷新，可以重复挑战。被击败后，到下个修仙月的月初重新出现，每月每处一只，全服共用。一个月默认两个游戏日。已有世界同样生效，以前打掉的会直接回来。
+- 首领现身时会避开站在原位的玩家。
+- 任务书和指南改正宗门借书的身份条件：分宗弟子升内门要炼气五层，并在每月大比里胜两名不同的同门；升长老要筑基，并通过长老考核。
+- 指南、任务书和「山君传闻」补上雷角山君的实际掉落：妖兽皮、妖兽骨和一颗筑基妖丹。任务书需随整合包单独更新。
+
 ## 0.254.0
 
 - 行尸和骸弓这些各州变体现在很常见：野外夜里的僵尸和骷髅，约四分之三是变体，原版只剩四分之一。十四个州域特色群系、热带草原、溶洞和繁茂洞穴以前完全没有变体，现在也有。僵尸和骷髅合计的数量不变，已有世界同样生效。

@@ -240,9 +240,7 @@ public final class WorldSimRuntime {
     }
 
     private static long settleSectMonth(MinecraftServer server, WorldSim sim) {
-        var scale = CultivationServerConfig.scale();
-        long month = CultivationCalendarSavedData.get(server.overworld()).elapsedCalendarTicks()
-                / scale.ticksPerDay() / scale.daysPerMonth();
+        long month = CultivationCalendarSavedData.month(server.overworld());
         if (sim.settleSectMonth(month)) saved.setDirty();
         return month;
     }

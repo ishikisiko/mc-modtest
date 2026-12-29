@@ -1,6 +1,7 @@
 package com.example.yuanxian.boss.lair;
 
 import com.example.yuanxian.block.ModBlockEntities;
+import com.example.yuanxian.cultivation.time.CultivationCalendarSavedData;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
 import com.example.yuanxian.ruins.BattleReceipts;
 import com.example.yuanxian.ruins.RuinRules.Pos;
@@ -15,9 +16,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** One saved boss slot per natural lair. Never interprets an unloaded entity as a defeat. */
+/** One saved boss slot per natural lair, renewed monthly. Never interprets an unloaded entity as a defeat. */
 public final class ThunderTigerLairBlockEntity extends BlockEntity {
-    private LairProgress progress = new LairProgress("DORMANT", null);
+    private LairProgress progress = new LairProgress("DORMANT", null, LairProgress.NEVER);
     public ThunderTigerLairBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.THUNDER_TIGER_LAIR.get(), pos, state);
     }
@@ -32,16 +33,18 @@ public final class ThunderTigerLairBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel server)) return;
         var rules = ThunderTigerLairRules.get();
         if (server.getGameTime() % rules.tickInterval() != 0
-                || progress.state() == LairProgress.State.DORMANT || progress.state() == LairProgress.State.CLEARED) return;
+                || progress.state() == LairProgress.State.DORMANT) return;
         var receipts = BattleReceipts.get(server);
+        long month = CultivationCalendarSavedData.month(server);
         if (progress.state() == LairProgress.State.ACTIVE) {
             UUID id = progress.boss();
             switch (receipts.status(id)) {
-                case "dead" -> { progress.died(id); receipts.forget(id); setChanged(); }
+                case "dead" -> { progress.died(id, month); receipts.forget(id); setChanged(); }
                 case "retry" -> { progress.retry(id); receipts.forget(id); setChanged(); }
                 default -> { /* Alive, unloaded or unknown identities retain the occupied slot. */ }
             }
         }
+        if (progress.renew(month)) setChanged();
         if (progress.state() != LairProgress.State.READY || server.getDifficulty() == Difficulty.PEACEFUL) return;
         BlockPos trigger = target(rules.trigger());
         boolean playerNear = server.players().stream().anyMatch(player -> player.isAlive() && !player.isSpectator()
@@ -94,9 +97,11 @@ public final class ThunderTigerLairBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.putString("LairState", progress.state().name());
         if (progress.boss() != null) tag.putUUID("Boss", progress.boss());
+        if (progress.state() == LairProgress.State.CLEARED) tag.putLong("ClearedMonth", progress.clearedMonth());
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        progress = new LairProgress(tag.getString("LairState"), tag.hasUUID("Boss") ? tag.getUUID("Boss") : null);
+        progress = new LairProgress(tag.getString("LairState"), tag.hasUUID("Boss") ? tag.getUUID("Boss") : null,
+                tag.contains("ClearedMonth") ? tag.getLong("ClearedMonth") : LairProgress.NEVER);
     }
 }

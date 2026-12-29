@@ -25,8 +25,8 @@ GUIDE = {
     "combat": ("抬肩将扫爪，伏低将扑击，雷纹亮起后避开落雷范围。躲过重招，再趁收招反击。", "A raised shoulder warns of claws; a crouch warns of a pounce. Leave glowing thunder marks, then punish the recovery."),
     "horn": ("诱导扑击撞向巢穴石柱，趁山君低头失衡攻击头部。打身体不能破角；断角会压制其雷法。", "Lure a pounce into the lair pillars, then strike the lowered head. Body hits cannot break the horn; breaking it suppresses lightning."),
     "phase": ("受重创后山君狂暴，扑击落点会追加延迟雷击。侧闪后先看清雷痕，再靠近。", "When badly wounded, the tiger enrages and leaves delayed lightning after its pounce. Watch the marks before closing in."),
-    "retreat": ("可以撤出巢穴再来。正常退出与重启会保留山君伤势和断角；已击杀的巢穴不会重新生成山君。", "You may retreat and return. Normal saves preserve wounds and the broken horn; a cleared lair will not respawn its tiger."),
-    "reward": ("本轮暂未配置山君掉落奖励。", "This encounter currently has no configured loot rewards."),
+    "retreat": ("可以撤出巢穴再来。正常退出与重启会保留山君伤势和断角；击杀后，山君在下个月初重新出现。", "You may retreat and return. Normal saves preserve wounds and the broken horn; a slain tiger returns with the next cultivation month."),
+    "reward": ("击败后掉落妖兽皮、妖兽骨和一颗筑基妖丹。", "It drops beast hides, beast bones and one Foundation beast core."),
 }
 
 

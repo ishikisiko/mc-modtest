@@ -51,6 +51,12 @@ public final class CultivationCalendarSavedData extends SavedData {
                 DATA_NAME);
     }
 
+    /** 从开档算起的第几个修仙月，宗门月结和野外首领刷新共用。 */
+    public static long month(ServerLevel level) {
+        var scale = CultivationServerConfig.scale();
+        return get(level.getServer().overworld()).elapsedCalendarTicks() / scale.ticksPerDay() / scale.daysPerMonth();
+    }
+
     private static CultivationCalendarSavedData load(
             CompoundTag tag, HolderLookup.Provider registries) {
         return new CultivationCalendarSavedData(tag);

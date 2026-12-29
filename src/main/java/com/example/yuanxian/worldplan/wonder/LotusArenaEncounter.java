@@ -1,6 +1,7 @@
 package com.example.yuanxian.worldplan.wonder;
 
 import com.example.yuanxian.boss.lair.LairProgress;
+import com.example.yuanxian.cultivation.time.CultivationCalendarSavedData;
 import com.example.yuanxian.entity.ModEntities;
 import com.example.yuanxian.entity.beast.LotusGuardEntity;
 import com.example.yuanxian.ruins.BattleReceipts;
@@ -12,21 +13,23 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** One persistent encounter at the uniquely planned arena. Unloading never vacates the slot. */
+/** One persistent encounter at the uniquely planned arena, renewed monthly. Unloading never vacates the slot. */
 public final class LotusArenaEncounter extends SavedData {
     private static final String SAVE_ID = "yuanxian_lotus_arena";
-    private LairProgress progress = new LairProgress("READY", null);
+    private LairProgress progress = new LairProgress("READY", null, LairProgress.NEVER);
     private BlockPos arena;
 
     private static LotusArenaEncounter load(CompoundTag tag, HolderLookup.Provider registries) {
         var encounter = new LotusArenaEncounter();
-        encounter.progress = new LairProgress(tag.getString("State"), tag.hasUUID("Boss") ? tag.getUUID("Boss") : null);
+        encounter.progress = new LairProgress(tag.getString("State"), tag.hasUUID("Boss") ? tag.getUUID("Boss") : null,
+                tag.contains("ClearedMonth") ? tag.getLong("ClearedMonth") : LairProgress.NEVER);
         if (tag.contains("Arena")) encounter.arena = BlockPos.of(tag.getLong("Arena"));
         return encounter;
     }
@@ -52,14 +55,16 @@ public final class LotusArenaEncounter extends SavedData {
     private void update(ServerLevel level, BlockPos home) {
         if (arena != null && !arena.equals(home)) return;
         var receipts = BattleReceipts.get(level);
+        long month = CultivationCalendarSavedData.month(level);
         if (progress.state() == LairProgress.State.ACTIVE) {
             var id = progress.boss();
             switch (receipts.status(id)) {
-                case "dead" -> { progress.died(id); receipts.forget(id); setDirty(); }
+                case "dead" -> { progress.died(id, month); receipts.forget(id); setDirty(); }
                 case "retry" -> { progress.retry(id); receipts.forget(id); setDirty(); }
                 default -> { }
             }
         }
+        if (progress.renew(month)) setDirty();
         if (progress.state() != LairProgress.State.READY || level.getDifficulty() == Difficulty.PEACEFUL
                 || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
 
@@ -97,12 +102,14 @@ public final class LotusArenaEncounter extends SavedData {
                 if (!level.hasChunkAt(at) || !level.getBlockState(at).isCollisionShapeFullBlock(level, at)) return false;
             }
         }
-        return level.getWorldBorder().isWithinBounds(box) && !level.containsAnyLiquid(box) && level.noCollision(boss, box);
+        return level.getWorldBorder().isWithinBounds(box) && !level.containsAnyLiquid(box) && level.noCollision(boss, box)
+            && level.getEntitiesOfClass(Player.class, box, LotusGuardEntity::isFighter).isEmpty();
     }
 
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putString("State", progress.state().name());
         if (progress.boss() != null) tag.putUUID("Boss", progress.boss());
+        if (progress.state() == LairProgress.State.CLEARED) tag.putLong("ClearedMonth", progress.clearedMonth());
         if (arena != null) tag.putLong("Arena", arena.asLong());
         return tag;
     }
