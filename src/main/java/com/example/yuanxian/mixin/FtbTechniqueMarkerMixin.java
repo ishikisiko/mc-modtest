@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
-/** 空任务默认全部打勾。仅在绘制图鉴节点时按本人学会的功法显示勾选，不改团队任务进度。 */
+/** 空任务默认全部打勾。贴士不打勾，功法图鉴按本人已学显示，不改团队进度。 */
 @Pseudo
 @Mixin(targets = "dev.ftb.mods.ftbquests.client.gui.quests.QuestButton", remap = false)
 abstract class FtbTechniqueMarkerMixin {
@@ -19,9 +19,13 @@ abstract class FtbTechniqueMarkerMixin {
             @At(value = "INVOKE", target = "Ldev/ftb/mods/ftbquests/quest/TeamData;isStarted(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z")
     })
     private boolean yuanxian$learned(@Coerce Object team, @Coerce Object quest, Operation<Boolean> original) {
-        if (quest instanceof FtbQuestIconAccess icon && icon.yuanxian$questTags().contains(TechniquePreview.ATLAS_TAG)) {
-            var id = icon.yuanxian$questIcon().get(ModDataComponents.TECHNIQUE.get());
-            return id != null && ClientCultivationState.latest().map(p -> p.learnedTechniques().containsKey(id)).orElse(false);
+        if (quest instanceof FtbQuestIconAccess icon) {
+            var tags = icon.yuanxian$questTags();
+            if (tags.contains(FtbQuestIconAccess.YUANXIAN_TIP)) return false;
+            if (tags.contains(TechniquePreview.ATLAS_TAG)) {
+                var id = icon.yuanxian$questIcon().get(ModDataComponents.TECHNIQUE.get());
+                return id != null && ClientCultivationState.latest().map(p -> p.learnedTechniques().containsKey(id)).orElse(false);
+            }
         }
         return original.call(team, quest);
     }

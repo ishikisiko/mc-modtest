@@ -6,6 +6,7 @@
   "client": [
     "PanelFontAccess",
     "FtbQuestIconAccess",
+    "FtbBlankPanelAccess",
     "FtbQuestTooltipMixin",
     "FtbQuestTitleMixin",
     "FtbTechniqueMarkerMixin",

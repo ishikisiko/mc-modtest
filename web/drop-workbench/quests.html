@@ -179,15 +179,16 @@ function paint(){
   nodes.forEach(n=>{const q=Q[n.dataset.q],d=done.has(q.id);n.classList.toggle('done',d);n.classList.toggle('open',!d&&(q.any?q.deps.some(x=>done.has(x)):q.deps.every(x=>done.has(x))));n.setAttribute('aria-pressed',q.id===cur);
     n.querySelector('.tick')?.remove();if(d)n.insertAdjacentHTML('beforeend','<svg class="tick" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1d2b2b"/><path d="M4.5 10.5 8.5 14.5 15.5 6" style="fill:none;stroke:currentColor;stroke-width:3"/></svg>')});
   lines.forEach((l,i)=>{const[a,b]=wires[i];l.classList.toggle('done',done.has(a));l.classList.toggle('near',b===cur)});
-  document.querySelector('.count').textContent=`完成 ${shown.quests.filter(q=>done.has(q.id)).length} / ${shown.quests.length}`;
+  document.querySelector('.count').textContent=shown.readOnly?'':`完成 ${shown.quests.filter(q=>done.has(q.id)).length} / ${shown.quests.length}`;
 }
 function task(id){
   cur=id;const q=Q[id],c=C[id],quests=c.quests,i=quests.indexOf(q),d=done.has(id);if(shown!==c)draw(c);
-  $('task').innerHTML=`<div class="top">${q.big}<div><h3>${q.title}</h3><p>${q.sub}</p></div></div>`
-   +`<p class="pre">${q.opt?'选做。':''}${q.deps.length?(q.any?'前面做完一个就行：':'前面先做：')+q.deps.map(x=>`<a href="#q/${x}">${Q[x].title}</a>`).join('、'):'没有前置。'}</p>`
-   +`<div class="goals"><div>${q.goals.map(g=>`<div class="goal">${g.icon}<div>${g.title}<small>${g.desc}</small></div></div>`).join('')}</div><button id="mark">${d?'取消完成':'标为完成'}</button></div>`+(q.gifts.length?`<p class="gifts">做完能领：${q.gifts.map(g=>`<span>${g}</span>`).join('')}</p>`:'')+`<div class="words">${q.body}</div>`;
+  const progress=c.readOnly?'':`<p class="pre">${q.opt?'选做。':''}${q.deps.length?(q.any?'前面做完一个就行：':'前面先做：')+q.deps.map(x=>`<a href="#q/${x}">${Q[x].title}</a>`).join('、'):'没有前置。'}</p>`
+   +`<div class="goals"><div>${q.goals.map(g=>`<div class="goal">${g.icon}<div>${g.title}<small>${g.desc}</small></div></div>`).join('')}</div><button id="mark">${d?'取消完成':'标为完成'}</button></div>`;
+  $('task').innerHTML=`<div class="top">${q.big}<div><h3>${q.title}</h3>${q.sub?`<p>${q.sub}</p>`:''}</div></div>`
+   +progress+(q.gifts.length?`<p class="gifts">做完能领：${q.gifts.map(g=>`<span>${g}</span>`).join('')}</p>`:'')+`<div class="words">${q.body}</div>`;
   $('task').scrollTop=0;
-  $('mark').onclick=()=>{done.has(id)?done.delete(id):done.add(id);$('mark').textContent=done.has(id)?'取消完成':'标为完成';paint()};
+  if(!c.readOnly)$('mark').onclick=()=>{done.has(id)?done.delete(id):done.add(id);$('mark').textContent=done.has(id)?'取消完成':'标为完成';paint()};
   for(const[b,s,t]of[['prev',-1,'上一个：'],['next',1,'下一个：']]){const o=quests[i+s];$(b).disabled=!o;$(b).textContent=o?t+o.title:'';$(b).onclick=()=>o&&(location.hash='q/'+o.id)}
   paint();
 }

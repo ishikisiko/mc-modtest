@@ -26,11 +26,11 @@ final class SpiritGroundParticles {
             var ground = SpiritGround.at(level.getBlockState(pos));
             if (ground == null || !level.isEmptyBlock(pos.above()) || ground.missing(level, pos) != 0) continue;
             int color = PanelContext.capture(minecraft, minecraft.font).elementColor(ground.element);
-            var dust = new DustParticleOptions(Vec3.fromRGB24(color).toVector3f(), 0.85f);
+            var dust = new DustParticleOptions(Vec3.fromRGB24(color).toVector3f().mul(1.45f), 1.05f);
             for (int i = 0; i < 3; i++) {
                 double phase = level.random.nextDouble() * Math.PI * 2;
                 level.addParticle(dust, pos.getX() + .5 + .27 * Math.cos(phase),
-                        pos.getY() + 1.08 + level.random.nextDouble() * .26,
+                        pos.getY() + 1.12 + level.random.nextDouble() * .38,
                         pos.getZ() + .5 + .27 * Math.sin(phase), 0, .035, 0);
             }
             if (++emitted == 3) break;

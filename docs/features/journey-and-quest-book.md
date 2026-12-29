@@ -69,6 +69,8 @@
 
 「功法从哪来」「生产与物流」「小贴士」三章直接编辑 `modpack/config/ftbquests/quests/`：文字在 `lang/zh_cn.snbt`，任务位置和前置在 `chapters/` 下各章的文件。也可以在游戏里用 `/ftbquests editing_mode` 修改这三章，再把改动拷回来。
 
+「小贴士」节点的 `tags` 包含 `yuanxian_tip`。任务和奖励留空。客户端用这个标记省去自动勾选和空任务栏，工作台也不显示完成按钮。
+
 「功法从哪来」的功法节点保留原来的兵器和材料图标，用 `tags` 中的 `yuanxian_technique/<功法路径>` 指定演示。一个节点可按阅读顺序列出多个标签，玩家按左右方向键切换。整合包的任务书配置需随分包单独更新。未安装 FTB 时，背包、交易和修炼面板仍使用相同的功法预览。
 
 「功法图鉴」由[图鉴生成器](../../tools/drop_workbench/quest_techniques.py)读取[功法目录](../../tools/drop_workbench/techniques.py)、功法注册数据和[共用简介](../../src/main/resources/assets/yuanxian/technique_briefs.json)。调整功法资源或排版后，运行 `python3 -m tools.drop_workbench.quest_techniques`，再加 `--check` 可检查成品是否一致。生成器写入 `chapters/technique_atlas.snbt` 和中文文件中编号以 `595804` 开头的条目。按 `requirements.minimum_realm` 分组，只收录 `grade` 为 1 或 2 的功法。秘籍图标通过 `components."yuanxian:technique"` 指向具体功法。节点设为选做，任务项留空。客户端只在绘制 `yuanxian_technique_atlas` 节点时读取玩家的已学列表，不改团队进度。

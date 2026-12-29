@@ -153,6 +153,7 @@ class Pages:
             else:
                 captions.append(dict(x=image['x'], y=image['y'], text=self.colored(text)))
         return dict(name=texts[key + '.title'], subtitle=texts[key + '.chapter_subtitle'][0], tree=bool(labels),
+                    readOnly=all('yuanxian_tip' in q.get('tags', []) for q in chapter['quests']),
                     captions=captions, quests=[self.quest(q, texts, labels) for q in chapter['quests']])
 
     def quest(self, quest, texts, labels):

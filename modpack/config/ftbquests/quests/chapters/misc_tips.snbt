@@ -1,5 +1,6 @@
 {
 	default_hide_dependency_lines: false
+	default_min_width: 256
 	default_quest_shape: "rsquare"
 	filename: "misc_tips"
 	group: "5958100000000004"
@@ -297,6 +298,9 @@
 			optional: true
 			shape: "circle"
 			size: 1.5d
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: -2.8d
 			y: -3.35d
@@ -309,6 +313,9 @@
 			id: "5958070100000002"
 			optional: true
 			shape: "circle"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: -3.93d
 			y: -1.15d
@@ -321,6 +328,9 @@
 			id: "5958070100000003"
 			optional: true
 			shape: "circle"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: -1.67d
 			y: -1.15d
@@ -333,6 +343,9 @@
 			id: "5958070100000004"
 			optional: true
 			shape: "rsquare"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 1.67d
 			y: -3.35d
@@ -345,6 +358,9 @@
 			id: "5958070100000005"
 			optional: true
 			shape: "rsquare"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 3.93d
 			y: -3.35d
@@ -357,6 +373,9 @@
 			id: "5958070100000006"
 			optional: true
 			shape: "rsquare"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 1.67d
 			y: -1.15d
@@ -369,6 +388,9 @@
 			id: "5958070100000007"
 			optional: true
 			shape: "rsquare"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 3.93d
 			y: -1.15d
@@ -382,6 +404,9 @@
 			optional: true
 			shape: "hexagon"
 			size: 1.5d
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: -3.93d
 			y: 1.7d
@@ -394,6 +419,9 @@
 			id: "5958070100000009"
 			optional: true
 			shape: "hexagon"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: -1.67d
 			y: 1.7d
@@ -406,6 +434,9 @@
 			id: "595807010000000A"
 			optional: true
 			shape: "hexagon"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: -3.93d
 			y: 3.93d
@@ -418,6 +449,9 @@
 			id: "595807010000000B"
 			optional: true
 			shape: "hexagon"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: -1.67d
 			y: 3.93d
@@ -430,6 +464,9 @@
 			id: "595807010000000C"
 			optional: true
 			shape: "diamond"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 1.67d
 			y: 1.7d
@@ -442,6 +479,9 @@
 			id: "595807010000000D"
 			optional: true
 			shape: "diamond"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 3.93d
 			y: 1.7d
@@ -454,6 +494,9 @@
 			id: "595807010000000E"
 			optional: true
 			shape: "diamond"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 0.93d
 			y: 3.93d
@@ -466,6 +509,9 @@
 			id: "595807010000000F"
 			optional: true
 			shape: "diamond"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 2.8d
 			y: 3.93d
@@ -478,6 +524,9 @@
 			id: "5958070100000010"
 			optional: true
 			shape: "diamond"
+			tags: [
+				"yuanxian_tip"
+			]
 			tasks: [ ]
 			x: 4.67d
 			y: 3.93d

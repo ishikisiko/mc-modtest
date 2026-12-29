@@ -3,6 +3,8 @@ package com.example.yuanxian.mixin;
 import com.example.yuanxian.client.combat.TechniqueDemo;
 import com.example.yuanxian.client.cultivation.panel.TechniquePreview;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,6 +15,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** 打开单条任务后，标题和左侧图标是直接绘制的，没有物品提示事件。 */
@@ -26,6 +29,27 @@ abstract class FtbQuestTitleMixin {
     @Unique private int yuanxian$height;
 
     @Shadow public abstract boolean canEdit();
+
+    @Unique private boolean yuanxian$readingTip() {
+        return yuanxian$viewed != null && yuanxian$viewed.yuanxian$questTags().contains(FtbQuestIconAccess.YUANXIAN_TIP)
+                && !canEdit();
+    }
+
+    // 保留 FTB 原生正文、书页链接和滚动。仅在阅读贴士时省去空任务栏、奖励栏和分隔线。
+    @WrapOperation(method = "addWidgets", at = @At(value = "INVOKE",
+            target = "Ldev/ftb/mods/ftblibrary/ui/BlankPanel;add(Ldev/ftb/mods/ftblibrary/ui/Widget;)V"))
+    private void yuanxian$tipContent(@Coerce Object parent, @Coerce Object widget, Operation<Void> original) {
+        if (yuanxian$readingTip() && parent instanceof FtbBlankPanelAccess panel && "ContentPanel".equals(panel.yuanxian$panelId())
+                && !(widget instanceof FtbBlankPanelAccess child && "TextPanel".equals(child.yuanxian$panelId()))) return;
+        original.call(parent, widget);
+    }
+
+    // 四个面板依次为内容、任务、奖励和正文。正文上方只给两侧导航按钮留位置。
+    @ModifyArg(method = "addWidgets", index = 1, at = @At(value = "INVOKE", ordinal = 3,
+            target = "Ldev/ftb/mods/ftblibrary/ui/BlankPanel;setPosAndSize(IIII)Ldev/ftb/mods/ftblibrary/ui/Widget;"))
+    private int yuanxian$tipTextY(int y) {
+        return yuanxian$readingTip() ? 14 : y;
+    }
 
     @Inject(method = "setViewedQuest", at = @At("HEAD"))
     private void yuanxian$updateTitle(@Coerce Object quest, CallbackInfo ci) {
