@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>源仙工作台</title><meta name="description" content="查阅源仙的装备、功法和学习条件，浏览并编辑怪物掉落，查看州城的游戏生成结果，核对任务书和指南。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237ed7b8' d='M8 18 32 5l24 13v28L32 59 8 46z'/%3E%3Cpath fill='%23172022' d='m32 12 17 10-17 10-17-10zm-3 26v13L15 43V30zm6 0 14-8v13l-14 8z'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/style.css"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/techniques.css"><script defer src="https://assets.ishiki333hhh.win/drop-workbench/app.js"></script><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/equipment.css">
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>源仙工作台</title><meta name="description" content="查阅源仙的装备、天命词条、功法和学习条件，浏览并编辑怪物掉落，查看州城的游戏生成结果，核对任务书和指南。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237ed7b8' d='M8 18 32 5l24 13v28L32 59 8 46z'/%3E%3Cpath fill='%23172022' d='m32 12 17 10-17 10-17-10zm-3 26v13L15 43V30zm6 0 14-8v13l-14 8z'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/style.css"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/techniques.css"><script defer src="https://assets.ishiki333hhh.win/drop-workbench/app.js"></script><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/equipment.css">
+<link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/fates.css">
+<script defer src="https://assets.ishiki333hhh.win/drop-workbench/fates.js"></script>
 <script defer src="https://assets.ishiki333hhh.win/drop-workbench/equipment.js"></script>
 <script defer src="https://assets.ishiki333hhh.win/drop-workbench/techniques.js"></script>
 <link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/elemental-player.css"></head>
@@ -10,6 +12,7 @@
     <a id="nav-drops" href="#drops" aria-current="page">怪物掉落</a>
     <a id="nav-techniques" href="#techniques">功法</a>
     <a id="nav-previews" href="#previews">招式预览</a>
+    <a id="nav-fates" href="#fates">天命词条</a>
     <a id="nav-equipment" href="#equipment">装备图鉴</a>
     <a id="nav-towns" href="#towns">城镇预览</a>
     <a id="nav-quests" href="#quests">任务书</a>
@@ -123,6 +126,37 @@
     </aside>
   </div>
 </template>
+<main id="fate-view" class="technique-workspace" hidden aria-label="天命词条"
+      data-index="https://assets.ishiki333hhh.win/drop-workbench/fates.json">
+  <header class="technique-heading">
+    <h1>天命词条</h1>
+    <p id="fate-status" role="status">正在读取天命词条</p>
+    <button type="button" id="fate-retry" class="quiet" hidden>重新加载</button>
+    <div id="fate-filters" class="field" hidden>
+      <input id="fate-search" type="search" placeholder="搜索名称、效果或 ID" aria-label="搜索天命词条" maxlength="80" autocomplete="off">
+      <select id="fate-tier" aria-label="天命品阶"><option value="">全部品阶</option></select>
+      <select id="fate-kind" aria-label="天命类别"><option value="">全部类别</option></select>
+      <select id="fate-pool" aria-label="抽取范围">
+        <option value="">不限抽取对象</option>
+        <option value="npc">NPC 也能抽取</option>
+        <option value="player">仅玩家抽取</option>
+      </select>
+      <button type="button" id="fate-reset" class="quiet">清除筛选</button>
+    </div>
+  </header>
+  <div id="fate-body" hidden>
+    <nav id="fate-list" aria-label="天命词条列表"></nav>
+    <div class="fate-reading">
+      <article id="fate-detail" class="technique-detail" aria-label="天命详情"></article>
+      <section class="fate-rules" aria-label="天命抽取规则">
+        <h3>抽取规则</h3>
+        <p id="fate-player-rule"></p>
+        <p id="fate-npc-rule"></p>
+      </section>
+    </div>
+  </div>
+  <p id="fate-empty" class="technique-empty" hidden>没有符合条件的天命词条。</p>
+</main>
 <main id="equipment-view" hidden aria-label="装备图鉴"
       data-index="https://assets.ishiki333hhh.win/drop-workbench/equipment/index.json"
       data-three="https://assets.ishiki333hhh.win/drop-workbench/three.min.js">

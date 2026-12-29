@@ -472,6 +472,7 @@
         get('town-view').hidden = section !== 'towns';
         get('quest-view').hidden = section !== 'quests';
         get('equipment-view').hidden = section !== 'equipment';
+        get('fate-view').hidden = section !== 'fates';
         for (const link of document.querySelectorAll('.workbench-nav a')) {
             if (link.hash === '#' + section) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
@@ -479,6 +480,7 @@
         if (section === 'towns') openTown();
         if (section === 'quests') openQuests();
         if (section === 'equipment') openEquipment();
+        if (section === 'fates') openFates();
         if (view.hidden) return;
         view.classList.toggle('preview-workspace', previewing);
         if (previewing) view.classList.remove('with-elemental-player');

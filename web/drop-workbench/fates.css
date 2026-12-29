@@ -1,0 +1,176 @@
+#fate-view {
+    width: min(1380px, 100%);
+    font-variant-numeric: tabular-nums;
+}
+#fate-view .technique-heading {
+    align-items: center;
+    flex-wrap: wrap;
+}
+#fate-filters {
+    margin-left: auto;
+    display: grid;
+    grid-template-columns: minmax(185px, 20vw) repeat(4, auto);
+    gap: 8px;
+}
+#fate-filters input {
+    min-width: 0;
+}
+#fate-body {
+    display: grid;
+    grid-template-columns: minmax(390px, .91fr) minmax(0, 1.09fr);
+    align-items: start;
+    gap: 18px;
+}
+#fate-list {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    overflow: hidden;
+}
+#fate-list section {
+    display: grid;
+    grid-template-columns: 16% 1fr;
+    align-items: center;
+    padding: 9px 12px 9px 0;
+}
+#fate-list section + section {
+    border-top: 1px solid var(--line);
+}
+#fate-list h2 {
+    color: var(--fate-color);
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+}
+#fate-list small {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 3px;
+}
+#fate-list section div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+}
+#fate-list a {
+    line-height: 1.4;
+    padding: 7px 2px;
+    text-align: center;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: #1c282c;
+}
+#fate-list a:hover {
+    background: #253438;
+}
+#fate-list a[aria-current="true"] {
+    background: color-mix(in srgb, var(--fate-color) 12%, var(--panel));
+    color: var(--fate-color);
+    border-color: var(--fate-color);
+}
+#fate-list a:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+}
+@media (max-height: 800px) {
+    #fate-list section {
+        padding-block: 7px;
+    }
+    #fate-list a {
+        padding-block: 5px;
+    }
+}
+.fate-reading {
+    position: sticky;
+    top: 16px;
+    min-width: 0;
+}
+#fate-detail {
+    border-top: 2px solid var(--fate-color);
+}
+#fate-detail header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px 14px;
+    flex-wrap: wrap;
+    color: #a5bbb5;
+    font-size: 13px;
+}
+#fate-detail header span:last-child {
+    margin-left: auto;
+}
+#fate-detail h2,
+#fate-detail strong {
+    color: var(--fate-color);
+}
+#fate-detail .mono {
+    margin-top: 5px;
+    color: #91a6a5;
+}
+#fate-detail > p {
+    line-height: 1.8;
+    margin: 15px 0;
+}
+#fate-detail > p:last-child {
+    margin-bottom: 0;
+}
+#fate-detail .technique-facts > div {
+    grid-template-columns: minmax(0, 44%) 1fr;
+}
+#fate-detail h3 a {
+    float: right;
+    color: var(--green);
+    font-size: 13px;
+    font-weight: normal;
+}
+#fate-detail h3 a:hover {
+    text-decoration: underline;
+}
+#fate-detail table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+#fate-detail th,
+#fate-detail td {
+    text-align: right;
+    padding: 8px 3px;
+    font-weight: 400;
+    border-bottom: 1px solid var(--line);
+}
+#fate-detail th {
+    color: #a6bdb6;
+}
+#fate-detail th:first-child {
+    text-align: left;
+}
+#fate-detail thead {
+    background: #141d20;
+}
+.fate-rules {
+    color: #9fb2b0;
+    font-size: 13px;
+    line-height: 1.75;
+    padding: 17px 12px 0;
+}
+.fate-rules h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+}
+.fate-rules p {
+    margin: 4px 0;
+}
+#fate-empty {
+    padding: 36px;
+    text-align: center;
+    background: var(--panel);
+    border-radius: 8px;
+}
+#fate-view [hidden] {
+    display: none;
+}

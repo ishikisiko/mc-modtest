@@ -217,6 +217,47 @@ class NativeLootAndCategoriesTest(unittest.TestCase):
         for id in ids:self.reader.table(id)
         self.assertEqual(set(),self.reader.unsupported)
 
+class FateDirectoryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools.drop_workbench.fates import build
+        cls.directory = build(ROOT)
+        cls.entries = {row['id']: row for row in cls.directory['fates']}
+
+    def test_costs_tiers_and_candidate_pools_come_from_enabled_definitions(self):
+        data = ROOT / 'src/main/resources/data/yuanxian'
+        expected = {}
+        for path in (data / 'yuanxian/innate_fate').glob('*.json'):
+            definition = json.loads(path.read_text())
+            if definition.get('enabled', True):
+                expected['yuanxian:' + path.stem] = (
+                    definition['tier'], definition['cost'], definition.get('npc_eligible', True))
+        self.assertEqual(expected, {key: (row['tier'], row['cost'], row['npc_eligible'])
+                                    for key, row in self.entries.items()})
+        self.assertEqual(len(expected), len(self.directory['fates']))
+        self.assertEqual(self.directory['npc_budget'], json.loads((data / 'fates/npc_rules.json').read_text())['point_budget'])
+        self.assertTrue(all(row['name'] and row['description'] for row in self.entries.values()))
+
+    def test_effect_units_and_special_tables(self):
+        def stats(name):
+            return dict(self.entries['yuanxian:' + name]['facts'])
+
+        self.assertEqual('-20%', stats('burning_star')['最大生命'])
+        self.assertEqual('0.2 秒', stats('innate_sword_heart')['精闪窗口'])
+        self.assertEqual('60 点', stats('alchemy_prodigy')['开局炼丹资质'])
+        self.assertEqual('×4', stats('clod')['炼丹／炼器正态方差倍率'])
+        self.assertEqual('24 格', stats('treasure_sense')['感知奖励箱的范围'])
+        sword = self.entries['yuanxian:primordial_sword_bone']
+        self.assertIn('追剑斩', sword['sections'][0]['title'])
+        self.assertEqual(['化神', '+25%', '14 格', '4 个', 72, '34 秒', '×3.6'], sword['sections'][1]['rows'][-1])
+        self.assertEqual('yuanxian:sacred_earth_heart',
+                         self.entries['yuanxian:sacred_earth_embryo']['sections'][0]['technique'])
+        choices = stats('school_insight')['可选流派'].split('、')
+        self.assertIn('剑', choices)
+        self.assertNotIn('通用', choices)
+        self.assertNotIn('御剑', choices)
+
+
 class TechniqueDirectoryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -260,6 +301,9 @@ class TechniqueDirectoryTest(unittest.TestCase):
         self.assertTrue(all(row['category'] == 'active' and row['source'] for row in spells))
         self.assertEqual('active', self.technique('taibai_jianjing')['group'])
         self.assertEqual('sword', self.technique('taibai_jianjing')['route'])
+        for name in ('yuqi_xingbing', 'yuqi_tongxuan'):
+            self.assertEqual('general', self.technique(name)['route'])
+            self.assertIsNone(self.technique(name)['school'])
         self.assertEqual('legacy', self.technique('fenying_bu')['group'])
         self.assertEqual('movement', self.technique('liuyun_bu')['group'])
         self.assertEqual('core', self.technique('sacred_earth_heart')['group'])
@@ -464,16 +508,18 @@ class TechniqueDirectoryTest(unittest.TestCase):
             page = (output / 'index.html').read_text()
             stamp = hashlib.sha256('任务书'.encode()).hexdigest()[:12]
             self.assertIn(f'id="quest-source" href="{base}quests/index.html?v={stamp}"', page)
-            for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css',
+            for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css', 'fates.js', 'fates.css', 'fates.json',
                          'elemental-viewer.js', 'elemental-player.css'):
                 digest = hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
-                self.assertIn(base + name + '?v=' + digest, page)
+                self.assertIn(f'"{base}{name}?v={digest}"', page)
             bundle = (output / 'elemental-viewer.js').read_text()
             for source in ('stage.js', 'revised.js'):
                 self.assertIn((ROOT / 'tools/realm_arts_preview' / source).read_text(), bundle)
             self.assertIn('export class ElementalPlayer', bundle)
             self.assertIn('export class PreviewGallery', bundle)
             self.assertIn('href="#previews"', page)
+            self.assertIn('href="#fates"', page)
+            self.assertEqual(self.directory['version'], json.loads((output / 'fates.json').read_text())['version'])
             directory = json.loads((output / 'techniques.json').read_text())
             self.assertEqual(self.entries.keys(), {entry['id'] for entry in directory['techniques']})
 

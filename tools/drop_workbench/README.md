@@ -1,6 +1,6 @@
 # 源仙工作台
 
-[怪物掉落](https://assets.ishiki333hhh.win/drop-workbench/)、[功法目录](https://assets.ishiki333hhh.win/drop-workbench/#techniques)、[招式预览](https://assets.ishiki333hhh.win/drop-workbench/#previews)、[装备图鉴](https://assets.ishiki333hhh.win/drop-workbench/#equipment)、城镇预览和[任务书](https://assets.ishiki333hhh.win/drop-workbench/#quests)共用工作台。浏览无需解锁，修改掉落前输入私密访问密码。
+[怪物掉落](https://assets.ishiki333hhh.win/drop-workbench/)、[功法目录](https://assets.ishiki333hhh.win/drop-workbench/#techniques)、[招式预览](https://assets.ishiki333hhh.win/drop-workbench/#previews)、[天命词条](https://assets.ishiki333hhh.win/drop-workbench/#fates)、[装备图鉴](https://assets.ishiki333hhh.win/drop-workbench/#equipment)、城镇预览和[任务书](https://assets.ishiki333hhh.win/drop-workbench/#quests)共用工作台。浏览无需解锁，修改掉落前输入私密访问密码。
 
 工作台选择当前 Minecraft 1.21.1 与源仙资源中的物品，编辑后自动写回正式源码仓库的 `src/main/resources/data/yuanxian/drops/monster_drops.json`。下一次编译将这份表打入模组；正在运行的游戏继续使用已加载的规则，游戏中的外置覆盖及热重载见[怪物掉落说明](../../docs/features/monster-drops.md)。
 
@@ -10,8 +10,9 @@
 
 ## 页面功能
 
+- [天命词条](https://assets.ishiki333hhh.win/drop-workbench/#fates)可以按品阶、类别和抽取对象筛选，支持搜索名称、效果和 ID。选中词条可查具体数值、主动技能和分境界加成，例如[太初剑骨](https://assets.ishiki333hhh.win/drop-workbench/#fates?id=yuanxian%3Aprimordial_sword_bone)。复制网址会保留筛选条件和所选词条。
 - [装备图鉴](https://assets.ishiki333hhh.win/drop-workbench/#equipment)可以按境界、套装、部位查装备，切换四档品质，旋转查看单件或整套防具。图鉴读取器谱、材阶、装备目录和注册属性，展示基础值，不计玩家修为、柄材、手工、附魔和炼灵加成。复制网址可以保留选中的装备、品质和筛选条件。
-- 「功法」分为心法、武技、[五行](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental)、身法和遗迹绝技。心法可按方向、栏位查找，武技按剑、枪、拳掌查找。五行可按金、木、水、火、土和招式类型筛选，例如[五系遁法](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental&kind=escape)。搜索、境界、品阶、系别和所选招式都能随网址分享。
+- 「功法」分为心法、武技、[五行](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental)、身法和遗迹绝技。心法可按方向、栏位查找，武技按剑、枪、拳掌和通用查找。五行可按金、木、水、火、土和招式类型筛选，例如[五系遁法](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental&kind=escape)。搜索、境界、品阶、系别和所选招式都能随网址分享。
 - 五行目录按法术流派的元素偏向分类。带五行属性的武技、心法、身法和遗迹绝技保留在各自的分类里。常用技的左键普攻和主动施放分开显示。同一门功法只计一次。
 - [招式预览](https://assets.ishiki333hhh.win/drop-workbench/#previews)可以按系切换招式。点右侧分段暂停回看，拖动画面旋转视角，双击复位。预览和功法详情可互相跳转，链接保留招式和施放方式，例如[水刃术左键连招](https://assets.ishiki333hhh.win/drop-workbench/#previews?id=yuanxian%3Ashuiren_shu)和[主动施放](https://assets.ishiki333hhh.win/drop-workbench/#previews?id=yuanxian%3Ashuiren_shu&mode=cast)。境界绝技使用演武场的动作和特效时间轴；其余法术和普攻按战斗配置演示，目标站位与飞行距离为示例。
 - 功法目录由当前游戏注册资源、战斗配置、资质和修习规则生成。五境绝技与游戏共用 `tools/realm_arts_preview/arts/` 的分段和倍率数据。切回「怪物掉落」时可继续使用原编辑页面。
@@ -32,6 +33,8 @@
 
 ## 生成网站与图片
 
+`catalogue` 从已启用的 `innate_fate` 注册条目、语言资源和配套规则生成 `fates.json`。玩家点数显示服务器配置的默认值，NPC 点数取自 `fates/npc_rules.json`。[设计表](../../docs/innate-fates-design.json)只提供类别、品阶名和配色。
+
 招式预览和功法目录共读 `techniques.json`。`preview_groups` 按分类和流派列出可播放的功法 ID，具体演示取自同一条功法的 `preview`。后续为已有流派补招时，只给已支持播放的功法导出演示数据。重新生成工作台即可更新目录、数量和前后切换顺序。没有可播放招式的流派不显示。
 
 需要 Python 3、NumPy、Pillow、markdown-it-py、JDK 21，以及精确版本的本地 Minecraft/NeoForm 依赖缓存。只运行模型层烘焙和离线渲染，不运行 Gradle，不创建世界或启动游戏。
@@ -45,6 +48,7 @@ python3 -m tools.drop_workbench.catalogue --out reports/drop-workbench/site
 python3 -m unittest tools.tests.test_drop_workbench -v
 node --check web/drop-workbench/app.js
 node --check web/drop-workbench/techniques.js
+node --check web/drop-workbench/fates.js
 node --check web/drop-workbench/equipment.js
 ```
 
@@ -56,7 +60,7 @@ node --check web/drop-workbench/equipment.js
 
 ## 自动更新
 
-`main` 上的物品、功法、生物、任务书、指南或工作台代码有改动后，工作台会在几分钟内自动更新，不需要手动生成。`yuanxian-workbench-update.timer` 每两分钟比对一次输入，没有变化就直接结束。
+`main` 上的物品、功法、天命、生物、任务书、指南或工作台代码有改动后，工作台会在几分钟内自动更新，不需要手动生成。`yuanxian-workbench-update.timer` 每两分钟比对一次输入，没有变化就直接结束。
 
 更新程序 `publish.py` 把 `main` 的当前提交导出到临时目录，依次运行上面的生成命令，约一分钟。工作区里没提交的改动不会进入网页。生成结果和线上一致时不发布；有变化时换上新网页，编辑接口继续运行，已打开的页面可以接着保存掉落。`serve.py`、`server.py` 或 `rules.py` 有改动时会重启一次接口。它与城镇预览共用一把锁，推送后依次生成。
 

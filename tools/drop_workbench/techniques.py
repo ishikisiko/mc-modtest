@@ -715,7 +715,7 @@ def build(root: Path):
     elements_by_id = {s['element']: s['symbol'] for s in elemental['schools']}
     routes = {
         'core': HEART_DIRECTIONS,
-        'active': {key: HEART_DIRECTIONS[key] for key in ('sword', 'spear', 'fist')},
+        'active': {key: HEART_DIRECTIONS[key] for key in ('sword', 'spear', 'fist', 'general')},
         'elemental': elements_by_id,
     }
     sources = manual_sources(data)
@@ -816,6 +816,9 @@ def build(root: Path):
                     }
             elif school and school.get('weapon_family'):
                 entry['route'] = school['weapon_family']
+            elif 'school' not in definition:
+                # 通用普攻功法没有所属流派，不参与流派悟性的加成。
+                entry['route'] = 'general'
             if id in timelines or entry['group'] == 'elemental':
                 # 炼气绝技除了入门的几本都不上货架，玄阶也走拍卖厅。
                 listed = max(grade, 3) if id in timelines and realm == 'yuanxian:qi_refining' else grade

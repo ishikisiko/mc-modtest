@@ -29,7 +29,7 @@ KEEP = 5
 
 ASSETS = 'src/main/resources/assets/yuanxian/'
 INPUTS = [
-    'tools', 'web/drop-workbench', 'guidebook', 'modpack/config/ftbquests', 'gradle.properties',
+    'tools', 'web/drop-workbench', 'docs/innate-fates-design.json', 'guidebook', 'modpack/config/ftbquests', 'gradle.properties',
     'blueprints/quest_realms', 'blueprints/wilderness/habitats.json', 'equipment/poses.json',
     'src/main/java/com/example/yuanxian', 'src/main/resources/data',
     *(ASSETS + name for name in ('beast', 'blockstates', 'font/brush.ttf', 'lang', 'models', 'npc', 'textures',

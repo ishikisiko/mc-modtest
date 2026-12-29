@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse,hashlib,json,re,shutil,zipfile
 from pathlib import Path
 from .categories import classify
+from .fates import build as build_fates
 from .loot import native_loot
 from .techniques import build as build_techniques
 from .variants import attach
@@ -42,6 +43,10 @@ def scene_groups(root):
 def write_frontend(root, out, asset_base=ASSETS):
     frontend = root / 'web/drop-workbench'
     html = (frontend / 'index.html').read_text()
+    techniques = build_techniques(root)
+    fates = {'version': techniques['version'], **build_fates(root)}
+    for name, content in [('techniques.json', techniques), ('fates.json', fates)]:
+        (out / name).write_text(json.dumps(content, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     # The same stage and pose functions also feed the game's PAL and effect exporter.
     stage = root / 'tools/realm_arts_preview'
     sources = [stage / 'stage.js', stage / 'revised.js',
@@ -49,20 +54,18 @@ def write_frontend(root, out, asset_base=ASSETS):
                frontend / 'preview-gallery.mjs']
     viewer = out / 'elemental-viewer.js'
     viewer.write_text('\n;\n'.join(file.read_text(encoding='utf-8') for file in sources), encoding='utf-8')
-    for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css', 'equipment.css', 'equipment.js',
-                 'three.min.js', 'elemental-player.css', viewer.name):
-        if name != viewer.name:
-            source = root / 'tools/web' if name == 'three.min.js' else frontend
-            shutil.copy2(source / name, out / name)
-        digest = hashlib.sha256((out / name).read_bytes()).hexdigest()[:12]
-        html = html.replace(ASSETS + name, asset_base.rstrip('/') + '/' + name + '?v=' + digest)
-    for entry in ('quests/index.html', 'equipment/index.json'):
+    static = ('app.js', 'style.css', 'techniques.js', 'techniques.css', 'equipment.css', 'equipment.js',
+              'fates.js', 'fates.css', 'three.min.js', 'elemental-player.css')
+    for name in static:
+        source = root / 'tools/web' if name == 'three.min.js' else frontend
+        shutil.copy2(source / name, out / name)
+    for entry in (*static, viewer.name, 'quests/index.html', 'equipment/index.json', 'fates.json'):
         if (out / entry).is_file():
             digest = hashlib.sha256((out / entry).read_bytes()).hexdigest()[:12]
-            html = html.replace(ASSETS + entry, asset_base.rstrip('/') + '/' + entry + '?v=' + digest)
+            # 匹配完整属性值，避免给 fates.js 加版本号时截断 fates.json。
+            url = asset_base.rstrip('/') + '/' + entry + '?v=' + digest
+            html = html.replace(f'"{ASSETS}{entry}"', f'"{url}"')
     (out / 'index.html').write_text(html)
-    techniques = json.dumps(build_techniques(root), ensure_ascii=False, separators=(',', ':'))
-    (out / 'techniques.json').write_text(techniques + '\n', encoding='utf-8')
     catalogue = out / 'catalogue.json'
     if catalogue.is_file():
         contents = json.loads(catalogue.read_text())
