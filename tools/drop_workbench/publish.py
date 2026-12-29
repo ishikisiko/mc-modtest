@@ -30,9 +30,10 @@ KEEP = 5
 ASSETS = 'src/main/resources/assets/yuanxian/'
 INPUTS = [
     'tools', 'web/drop-workbench', 'guidebook', 'modpack/config/ftbquests', 'gradle.properties',
-    'blueprints/quest_realms', 'blueprints/wilderness/habitats.json',
+    'blueprints/quest_realms', 'blueprints/wilderness/habitats.json', 'equipment/poses.json',
     'src/main/java/com/example/yuanxian', 'src/main/resources/data',
-    *(ASSETS + name for name in ('beast', 'blockstates', 'font/brush.ttf', 'lang', 'models', 'npc', 'textures')),
+    *(ASSETS + name for name in ('beast', 'blockstates', 'font/brush.ttf', 'lang', 'models', 'npc', 'textures',
+                                 'equipment', 'immortal_equipment')),
 ]
 
 
@@ -79,6 +80,7 @@ def build(commit, source):
     run(*catalogue)
     run('portraits', '--client', client)
     run('quests', '--cache', MINECRAFT)
+    run('equipment', '--client', client)
     run(*catalogue)
     return site
 

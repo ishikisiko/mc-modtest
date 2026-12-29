@@ -212,9 +212,10 @@ class Renderer:
 
     def obj_quads(self, data, textures):
         ns, path = split(data['model'])
-        if (ns, path) not in self.meshes:
-            self.meshes[ns, path] = self.load_obj(ns, path)
-        points, coords, faces, materials = self.meshes[ns, path]
+        key = (ns, path, data.get('mtl_override'))
+        if key not in self.meshes:
+            self.meshes[key] = self.load_obj(*key)
+        points, coords, faces, materials = self.meshes[key]
         result = []
         for name, face in faces:
             texture = texture_ref(textures, materials.get(name))
@@ -229,7 +230,7 @@ class Renderer:
                 result.append((vertices[fan], uv[fan], texture, None, None, data.get('shade_quads', True)))
         return result
 
-    def load_obj(self, ns, path):
+    def load_obj(self, ns, path, override=None):
         raw = self.resources.read(f'assets/{ns}/{path}')
         if raw is None:
             raise FileNotFoundError(path)
@@ -245,7 +246,8 @@ class Renderer:
             elif word == 'f':
                 faces.append((current, [[int(x) if x else 0 for x in corner.split('/')] for corner in rest]))
             elif word == 'mtllib':
-                library = 'assets/%s/%s' % split(rest[0]) if ':' in rest[0] else f'assets/{ns}/{Path(path).parent / rest[0]}'
+                ref = override or rest[0]
+                library = 'assets/%s/%s' % split(ref) if ':' in ref else f'assets/{ns}/{Path(path).parent / ref}'
                 name = None
                 for row in (self.resources.read(library) or b'').decode().splitlines():
                     key, *values = row.split() or ['']

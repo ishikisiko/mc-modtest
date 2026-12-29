@@ -1,6 +1,6 @@
 # 装备品质数值与工作台装备页计划
 
-用户在 2026-12-29 逐轮定稿，已同意护甲、武器、工具一起实装。本文的数值是定稿；实现方式和页面布局由实施者决定。
+0.249.0 已按下表调整护甲、武器和工具的品质数值。[工作台装备图鉴](https://assets.ishiki333hhh.win/drop-workbench/#equipment)可查看单件、整套穿戴和各档品质的基础属性。下文保留 2026-12-29 定稿时的对照和实现要求。
 
 ## 现状（0.248.4 代码核对）
 
@@ -92,7 +92,7 @@
 - `FoundryEquipment.refresh` 用 `stack.getAttributeModifiers()` 读出现有属性再写回组件。如果品质加成在读取属性时动态追加，这里会把它固化进去，再读一次就会重复，需要排除。
 - `MaterialGrades.copyAttributes` 在覆锻、补铸时覆盖同 ID 的属性，要确认品质加成不会丢失或叠加。洗去炼灵（`ForgedEquipment.wash`）同理。
 - 当前境界取 `MaterialGrades.current(stack)`，能包含覆锻和补铸；没有材阶的单品取器谱的 `quality_tier`。
-- 工具加成在 `WorkshopTool.qualityMiningSpeed`，数值来自 `forging/rules.json` 的 `tool_mining_speed_bonus`。
+- 工具加成在 `WorkshopTool.qualityMiningSpeed`，数值来自 `forging/rules.json` 的 `quality_steps`，与武器共用 `attack_and_mining`。
 - 加值写进配置，游戏、任务书和工作台读同一份。
 
 ## 工作台新增装备展示页

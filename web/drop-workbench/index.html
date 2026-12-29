@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>源仙工作台</title><meta name="description" content="查阅源仙的功法和学习条件，浏览并编辑怪物掉落，查看州城的游戏生成结果，核对任务书和指南。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237ed7b8' d='M8 18 32 5l24 13v28L32 59 8 46z'/%3E%3Cpath fill='%23172022' d='m32 12 17 10-17 10-17-10zm-3 26v13L15 43V30zm6 0 14-8v13l-14 8z'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/style.css"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/techniques.css"><script defer src="https://assets.ishiki333hhh.win/drop-workbench/app.js"></script><script defer src="https://assets.ishiki333hhh.win/drop-workbench/techniques.js"></script>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>源仙工作台</title><meta name="description" content="查阅源仙的装备、功法和学习条件，浏览并编辑怪物掉落，查看州城的游戏生成结果，核对任务书和指南。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237ed7b8' d='M8 18 32 5l24 13v28L32 59 8 46z'/%3E%3Cpath fill='%23172022' d='m32 12 17 10-17 10-17-10zm-3 26v13L15 43V30zm6 0 14-8v13l-14 8z'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/style.css"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/techniques.css"><script defer src="https://assets.ishiki333hhh.win/drop-workbench/app.js"></script><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/equipment.css">
+<script defer src="https://assets.ishiki333hhh.win/drop-workbench/equipment.js"></script>
+<script defer src="https://assets.ishiki333hhh.win/drop-workbench/techniques.js"></script>
 <link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/elemental-player.css"></head>
 <body>
 <header class="topbar">
@@ -8,6 +10,7 @@
     <a id="nav-drops" href="#drops" aria-current="page">怪物掉落</a>
     <a id="nav-techniques" href="#techniques">功法</a>
     <a id="nav-previews" href="#previews">招式预览</a>
+    <a id="nav-equipment" href="#equipment">装备图鉴</a>
     <a id="nav-towns" href="#towns">城镇预览</a>
     <a id="nav-quests" href="#quests">任务书</a>
   </nav>
@@ -120,6 +123,45 @@
     </aside>
   </div>
 </template>
+<main id="equipment-view" hidden aria-label="装备图鉴"
+      data-index="https://assets.ishiki333hhh.win/drop-workbench/equipment/index.json"
+      data-three="https://assets.ishiki333hhh.win/drop-workbench/three.min.js">
+  <div class="gear-heading">
+    <h1>装备图鉴</h1>
+    <span id="gear-status" role="status">正在读取装备</span>
+    <button id="gear-retry" class="quiet" hidden>重新加载</button>
+    <div id="gear-quality" role="group" aria-label="装备品质"></div>
+  </div>
+  <div id="gear-body" hidden>
+    <aside class="gear-library">
+      <div id="gear-categories" role="group" aria-label="装备类型">
+        <button data-category="">全部</button><button data-category="weapon">武器</button>
+        <button data-category="armor">护甲</button><button data-category="tool">工具</button>
+      </div>
+      <input id="gear-search" aria-label="搜索装备" type="search" placeholder="搜索名称、部位或词条" maxlength="80" autocomplete="off">
+      <div class="gear-filters">
+        <select id="gear-realm" aria-label="选择境界"></select>
+        <select id="gear-set" aria-label="选择套装"></select>
+      </div>
+      <div class="gear-results"><span id="gear-count"></span><button id="gear-reset">清除筛选</button></div>
+      <div id="gear-list" aria-label="装备列表"></div>
+    </aside>
+    <div id="gear-empty" hidden>没有符合条件的装备。<button class="quiet">清除筛选</button></div>
+    <section class="gear-preview" aria-label="装备外观">
+      <div id="gear-stage">
+        <div id="gear-mode" role="group" aria-label="护甲预览方式">
+          <button data-mode="set">整套穿戴</button><button data-mode="item">单件</button>
+        </div>
+        <button id="gear-center" title="还原视角">复位</button>
+        <canvas id="gear-canvas" tabindex="0" aria-label="三维模型，可拖动旋转或按方向键调整视角"></canvas>
+        <img id="gear-fallback" hidden alt="">
+        <span id="gear-hint" role="status"></span>
+      </div>
+      <div id="gear-family"></div>
+    </section>
+    <section id="gear-detail" aria-label="装备属性"></section>
+  </div>
+</main>
 <main id="town-view" aria-label="城镇预览" hidden>
   <div class="town-heading">
     <h1>城镇预览</h1>

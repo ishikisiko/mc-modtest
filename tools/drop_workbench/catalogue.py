@@ -49,16 +49,17 @@ def write_frontend(root, out, asset_base=ASSETS):
                frontend / 'preview-gallery.mjs']
     viewer = out / 'elemental-viewer.js'
     viewer.write_text('\n;\n'.join(file.read_text(encoding='utf-8') for file in sources), encoding='utf-8')
-    for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css', 'elemental-player.css', viewer.name):
+    for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css', 'equipment.css', 'equipment.js',
+                 'three.min.js', 'elemental-player.css', viewer.name):
         if name != viewer.name:
-            shutil.copy2(frontend / name, out / name)
+            source = root / 'tools/web' if name == 'three.min.js' else frontend
+            shutil.copy2(source / name, out / name)
         digest = hashlib.sha256((out / name).read_bytes()).hexdigest()[:12]
         html = html.replace(ASSETS + name, asset_base.rstrip('/') + '/' + name + '?v=' + digest)
-    # 任务书由 quests.py 单独生成，这里只换上带摘要的地址。
-    quests = out / 'quests/index.html'
-    if quests.is_file():
-        digest = hashlib.sha256(quests.read_bytes()).hexdigest()[:12]
-        html = html.replace(ASSETS + 'quests/index.html', asset_base.rstrip('/') + '/quests/index.html?v=' + digest)
+    for entry in ('quests/index.html', 'equipment/index.json'):
+        if (out / entry).is_file():
+            digest = hashlib.sha256((out / entry).read_bytes()).hexdigest()[:12]
+            html = html.replace(ASSETS + entry, asset_base.rstrip('/') + '/' + entry + '?v=' + digest)
     (out / 'index.html').write_text(html)
     techniques = json.dumps(build_techniques(root), ensure_ascii=False, separators=(',', ':'))
     (out / 'techniques.json').write_text(techniques + '\n', encoding='utf-8')

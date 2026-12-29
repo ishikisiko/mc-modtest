@@ -199,7 +199,7 @@ above and link the relevant contract. Update only affected documentation.
 
 野外行旅与观光：[二十九种小结构、树屋与破庙铺位、冰封旧渡和熔沟铁索桥的选址、个人奖励箱和功法残卷](../features/wilderness-landmarks.md)。
 
-怪物掉落：[默认随模组更新、显式外置覆盖、管理员热重载、场景条件与查询导出](../features/monster-drops.md)。[源仙工作台](../../tools/drop_workbench/README.md)可编辑统一掉落表、按类别查阅功法效果与学习条件，也可[分段回看招式](https://assets.ishiki333hhh.win/drop-workbench/#previews)。
+怪物掉落：[默认随模组更新、显式外置覆盖、管理员热重载、场景条件与查询导出](../features/monster-drops.md)。[源仙工作台](../../tools/drop_workbench/README.md)可编辑统一掉落表、查阅功法效果与学习条件、[分段回看招式](https://assets.ishiki333hhh.win/drop-workbench/#previews)，也可在[装备图鉴](https://assets.ishiki333hhh.win/drop-workbench/#equipment)里查看模型和各档品质的属性。
 
 源仙名称与指令：[正式显示名、统一名称输入、完整与快捷命令入口及权限](../features/yuanxian-name.md)。
 
