@@ -342,6 +342,8 @@ class DemoEvidence:
     def flight(self):
         self.configure()
         u = self.s.username
+        self.rc(f'yuanxian cultivation setrealm {u} yuanxian:golden_core yuanxian:golden_early')
+        self.rc(f'yuanxian cultivation qi fill {u}')
         self.rc(f'tp {u} 12.5 -60 .5 0 0')
         self.rc('fill 4 -60 50 20 -42 50 minecraft:stone')
         self.rc(f'item replace entity {u} hotbar.0 with yuanxian:azure_cloud_flying_sword')
@@ -351,7 +353,7 @@ class DemoEvidence:
         self.start_video('flight')
         self.right()
         started = self.poll(self.flight_status, lambda s: s['active'], label='mapped flight mount')
-        self.check('flight_azure_identity', started['tier'] == 'azure' and started['escrow'], started)
+        self.check('flight_azure_identity', started['tier'] == 'qingxiao' and started['escrow'], started)
         self.hold(['space'], 1.6)
         raised = self.flight_status()
         self.check('flight_real_ascent', raised['position'][1] > started['position'][1] + 3, [started, raised])
@@ -702,7 +704,7 @@ class DemoEvidence:
         self.close_menu()
         self.configure()
         self.rc(f'tp {u} 12.5 -60 .5 0 0')
-        self.rc(f'item replace entity {u} hotbar.0 with yuanxian:azure_cloud_flying_sword')
+        self.rc(f'item replace entity {u} hotbar.0 with yuanxian:rideable_flying_sword')
         self.key('1')
         self.right()
         self.poll(self.flight_status, lambda s: s['active'], label='flight before restart')
@@ -713,7 +715,7 @@ class DemoEvidence:
         self.stop()
         self.start(reuse=True)
         self.poll(self.flight_status, lambda s: not s['active'], 35, 'rejoined emergency landing completes')
-        self.check('restart_flight_item_returned_once', self.count('yuanxian:azure_cloud_flying_sword') == 1
+        self.check('restart_flight_item_returned_once', self.count('yuanxian:rideable_flying_sword') == 1
                    and not self.flight_status()['escrow'], self.inventory())
         self.check('restart_flight_has_no_fall_damage', self.hp() == health, {'before': health, 'after': self.hp()})
         self.capture('flight-after-restart')
@@ -740,7 +742,7 @@ class DemoEvidence:
             self.capture('two-player-desk-owner')
             self.close_menu()
             self.rc(f'tp {u} 12.5 -60 .5 0 0')
-            self.rc(f'item replace entity {u} hotbar.0 with yuanxian:azure_cloud_flying_sword')
+            self.rc(f'item replace entity {u} hotbar.0 with yuanxian:rideable_flying_sword')
             self.key('1')
             self.right()
             self.poll(self.flight_status, lambda s: s['active'], label='owner mounts with guest present')

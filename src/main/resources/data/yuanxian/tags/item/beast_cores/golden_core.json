@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "yuanxian:beast_core_metal_golden_core_common",
+    "yuanxian:beast_core_metal_golden_core_uncommon",
+    "yuanxian:beast_core_metal_golden_core_rare",
+    "yuanxian:beast_core_metal_golden_core_legendary",
+    "yuanxian:beast_core_wood_golden_core_common",
+    "yuanxian:beast_core_wood_golden_core_uncommon",
+    "yuanxian:beast_core_wood_golden_core_rare",
+    "yuanxian:beast_core_wood_golden_core_legendary",
+    "yuanxian:beast_core_water_golden_core_common",
+    "yuanxian:beast_core_water_golden_core_uncommon",
+    "yuanxian:beast_core_water_golden_core_rare",
+    "yuanxian:beast_core_water_golden_core_legendary",
+    "yuanxian:beast_core_fire_golden_core_common",
+    "yuanxian:beast_core_fire_golden_core_uncommon",
+    "yuanxian:beast_core_fire_golden_core_rare",
+    "yuanxian:beast_core_fire_golden_core_legendary",
+    "yuanxian:beast_core_earth_golden_core_common",
+    "yuanxian:beast_core_earth_golden_core_uncommon",
+    "yuanxian:beast_core_earth_golden_core_rare",
+    "yuanxian:beast_core_earth_golden_core_legendary"
+  ]
+}

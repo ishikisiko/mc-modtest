@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "yuanxian:beast_core_metal_spirit_transformation_common",
+    "yuanxian:beast_core_metal_spirit_transformation_uncommon",
+    "yuanxian:beast_core_metal_spirit_transformation_rare",
+    "yuanxian:beast_core_metal_spirit_transformation_legendary",
+    "yuanxian:beast_core_wood_spirit_transformation_common",
+    "yuanxian:beast_core_wood_spirit_transformation_uncommon",
+    "yuanxian:beast_core_wood_spirit_transformation_rare",
+    "yuanxian:beast_core_wood_spirit_transformation_legendary",
+    "yuanxian:beast_core_water_spirit_transformation_common",
+    "yuanxian:beast_core_water_spirit_transformation_uncommon",
+    "yuanxian:beast_core_water_spirit_transformation_rare",
+    "yuanxian:beast_core_water_spirit_transformation_legendary",
+    "yuanxian:beast_core_fire_spirit_transformation_common",
+    "yuanxian:beast_core_fire_spirit_transformation_uncommon",
+    "yuanxian:beast_core_fire_spirit_transformation_rare",
+    "yuanxian:beast_core_fire_spirit_transformation_legendary",
+    "yuanxian:beast_core_earth_spirit_transformation_common",
+    "yuanxian:beast_core_earth_spirit_transformation_uncommon",
+    "yuanxian:beast_core_earth_spirit_transformation_rare",
+    "yuanxian:beast_core_earth_spirit_transformation_legendary"
+  ]
+}

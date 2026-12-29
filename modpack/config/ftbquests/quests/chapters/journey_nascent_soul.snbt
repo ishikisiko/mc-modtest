@@ -248,8 +248,22 @@
 			y: 1.06d
 		}
 		{
+			click_action: "open_quest:59580A0100000012"
+			height: 0.375d
+			id: "59580A0300000012"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 18.2d
+			y: 5.75d
+		}
+		{
 			height: 0.36d
-			id: "59580A0300000091"
+			id: "59580A0300000092"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -262,7 +276,7 @@
 		}
 		{
 			height: 0.36d
-			id: "59580A0300000092"
+			id: "59580A0300000093"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -962,6 +976,39 @@
 			]
 			x: 28.08d
 			y: 0d
+		}
+		{
+			dep_control_pts: {
+				59580A010000000B: [
+					16.4186d
+					2.7286d
+					16.4186d
+					5.4886d
+				]
+			}
+			dependencies: [
+				"59580A010000000B"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:xinghe_flying_sword"
+			}
+			id: "59580A0100000012"
+			optional: true
+			shape: "rsquare"
+			tasks: [
+				{
+					id: "59580A0200000012"
+					item: {
+						count: 1
+						id: "yuanxian:xinghe_flying_sword"
+					}
+					type: "item"
+				}
+			]
+			x: 18.2d
+			y: 5.06d
 		}
 	]
 }

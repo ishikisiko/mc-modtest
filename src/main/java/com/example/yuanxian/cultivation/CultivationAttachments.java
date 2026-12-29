@@ -68,6 +68,11 @@ public final class CultivationAttachments {
                     .builder(() -> com.example.yuanxian.aptitude.AptitudeState.EMPTY)
                     .serialize(com.example.yuanxian.aptitude.AptitudeState.CODEC).copyOnDeath().build());
 
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<com.example.yuanxian.tempering.BodyTempering>> BODY_TEMPERING =
+            ATTACHMENT_TYPES.register("body_tempering", () -> AttachmentType
+                    .builder(() -> com.example.yuanxian.tempering.BodyTempering.NONE)
+                    .serialize(com.example.yuanxian.tempering.BodyTempering.CODEC).copyOnDeath().build());
+
     private CultivationAttachments() {
     }
 

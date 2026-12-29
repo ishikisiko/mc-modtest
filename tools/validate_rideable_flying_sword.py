@@ -28,8 +28,10 @@ REQUIRED_FILES = (
     ASSETS / "textures" / "item" / "rideable_flying_sword.png",
     ASSETS / "models" / "item" / "azure_cloud_flying_sword.json",
     ASSETS / "textures" / "item" / "flying_sword_palette.png",
+    ASSETS / "textures" / "item" / "flying_sword_high_palette.png",
     ROOT / "src/main/resources/data/yuanxian/flying_sword/rules.json",
     JAVA / "entity" / "flight" / "FlyingSwordEvents.java",
+    JAVA / "entity" / "flight" / "FlyingSwordLaunch.java",
     JAVA / "entity" / "flight" / "FlyingSwordInventory.java",
 )
 
@@ -73,7 +75,7 @@ def validate() -> list[str]:
     entities = read(JAVA / "entity" / "ModEntities.java")
     items = read(JAVA / "item" / "ModItems.java")
     entity = read(JAVA / "entity" / "RideableFlyingSwordEntity.java")
-    item = read(JAVA / "item" / "RideableFlyingSwordItem.java")
+    launch = read(JAVA / "entity" / "flight" / "FlyingSwordLaunch.java")
     payload = read(JAVA / "network" / "FlyingSwordInputPayload.java")
     handler = read(JAVA / "network" / "ModPayloads.java")
     client_input = read(JAVA / "client" / "FlyingSwordClientInput.java")
@@ -102,7 +104,7 @@ def validate() -> list[str]:
         require(fall_body, "return false;", "vehicle_fall_damage_blocked", errors)
         if "super.causeFallDamage" in fall_body:
             errors.append("vehicle_fall_damage_must_not_propagate_to_passenger")
-    require(item, "noBlockCollision", "collision_free_spawn", errors)
+    require(launch, "noBlockCollision", "collision_free_spawn", errors)
     if "getControllingPassenger(" in entity:
         errors.append("client_vehicle_coordinate_path_enabled:getControllingPassenger")
 
@@ -121,8 +123,8 @@ def validate() -> list[str]:
     require(renderer, "Axis.YP.rotationDegrees(-entityYaw)", "yaw_follows_entity", errors)
     require(renderer, "entity.visualStack()", "server_synced_tier_model", errors)
     require(entity, "shouldRiderSit() { return false; }", "standing_stance", errors)
-    require(item, "TribulationManager.isActive(p)", "tribulation_launch_block", errors)
-    require(item, "FlyingSwordInventory.take(p, stack)", "single_source_escrow", errors)
+    require(launch, "TribulationManager.isActive(p)", "tribulation_launch_block", errors)
+    require(launch, "FlyingSwordInventory.take(p, stack, tier)", "single_source_escrow", errors)
     require(entity, "FlyingSwordAuthority.controls", "entity_revalidates_input", errors)
     for path in (JAVA / "entity" / "flight").glob("*.java"):
         if "import net.minecraft.client" in read(path): errors.append(f"client_import_in_common:{path}")
@@ -134,21 +136,22 @@ def validate() -> list[str]:
         if "import net.minecraft.client" in text or "import com.example.yuanxian.client" in text:
             errors.append(f"client_import_in_common:{path.relative_to(ROOT)}")
 
-    from gen_flying_swords import RETIRED_RECIPE, XUANTIE_NAME, outputs
-    if RETIRED_RECIPE.exists():
-        errors.append(f"retired_recipe:{RETIRED_RECIPE.relative_to(ROOT)}")
+    from gen_flying_swords import RETIRED_RECIPES, SWORDS, XUANTIE_NAME, outputs
+    for path in RETIRED_RECIPES:
+        if path.exists():
+            errors.append(f"retired_recipe:{path.relative_to(ROOT)}")
     for path, data in outputs().items():
         if not path.exists() or path.read_bytes() != data:
             errors.append(f"generated_asset_drift:{path.relative_to(ROOT)}")
-    for name in ("rideable_flying_sword", "azure_cloud_flying_sword"):
-        model = json.loads(read(ASSETS / "models" / "item" / f"{name}.json"))
-        if len(model.get("elements", [])) < 10: errors.append(f"missing_solid_model:{name}")
-        for element in model.get("elements", []):
-            if any(not (-16 <= a < b <= 32) for a,b in zip(element["from"], element["to"])):
-                errors.append(f"invalid_model_volume:{name}")
+    for name in SWORDS:
+        geometry = read(ASSETS / "models" / "item" / f"{name}.obj").splitlines()
+        if sum(line.startswith("f ") for line in geometry) < 60: errors.append(f"missing_solid_model:{name}")
+        points = [[float(v) for v in line.split()[1:]] for line in geometry if line.startswith("v ")]
+        if any(max(axis) - min(axis) < .05 for axis in zip(*points)): errors.append(f"invalid_model_volume:{name}")
     lang = json.loads(read(ASSETS / "lang" / "zh_cn.json"))
     if lang.get("item.yuanxian.rideable_flying_sword") != XUANTIE_NAME: errors.append("missing_xuantie_name")
-    if lang.get("item.yuanxian.azure_cloud_flying_sword") != "青霄飞剑": errors.append("missing_azure_name")
+    for name, title in (("azure_cloud", "青霄飞剑"), ("xinghe", "星河飞剑"), ("taixu", "太虚飞剑")):
+        if lang.get(f"item.yuanxian.{name}_flying_sword") != title: errors.append(f"missing_name:{name}")
 
     for locale in ("en_us", "zh_cn"):
         lang = json.loads(read(ASSETS / "lang" / f"{locale}.json"))

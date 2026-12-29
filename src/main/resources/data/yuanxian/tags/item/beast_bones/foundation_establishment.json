@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "yuanxian:beast_bone_foundation_establishment_common",
+    "yuanxian:beast_bone_foundation_establishment_uncommon",
+    "yuanxian:beast_bone_foundation_establishment_rare",
+    "yuanxian:beast_bone_foundation_establishment_legendary"
+  ]
+}

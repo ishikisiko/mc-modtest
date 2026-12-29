@@ -1,31 +1,76 @@
 package com.example.yuanxian.entity.flight;
 
 import com.google.gson.Gson;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
-/** One data owner. Rules are frozen for a flight; resource reload applies to the next launch. */
-public record FlyingSwordRules(boolean require_awakened, String minimum_realm,
-        double cruise_speed, double boost_speed, double vertical_speed, double landing_speed,
-        double empty_horizontal_speed, double response, double drag,
-        long takeoff_cost, long cruise_cost, long boost_cost, int billing_ticks, long low_qi,
-        int takeoff_ticks, int input_timeout_ticks, int empty_steering_ticks) {
-    public FlyingSwordRules {
-        if (ResourceLocation.tryParse(minimum_realm) == null
-                || !positive(cruise_speed, 1) || !positive(boost_speed, 1.2) || boost_speed < cruise_speed
-                || !positive(vertical_speed, .5) || !positive(landing_speed, .4)
-                || !positive(empty_horizontal_speed, .15) || !positive(response, 1) || !positive(drag, .99)
-                || takeoff_cost < 1 || cruise_cost < 1 || boost_cost < cruise_cost
-                || billing_ticks < 1 || billing_ticks > 100 || low_qi < boost_cost
-                || takeoff_ticks < 1 || input_timeout_ticks < 1 || input_timeout_ticks > 20
-                || empty_steering_ticks < 0 || empty_steering_ticks > 200)
-            throw new IllegalArgumentException("御剑规则非法");
+/** 四档飞剑和祭炼的数值。起飞时连同祭炼和附魔算成一份 {@link Flight}，飞行途中不再变。 */
+public record FlyingSwordRules(double landingSpeed, double emptyHorizontalSpeed, double drag, double speedCap,
+        int billingTicks, int takeoffTicks, int inputTimeoutTicks, int emptySteeringTicks,
+        List<Sword> swords, Refining refining) {
+    /** 速度按每刻的格数写，耗灵按每个账期写，可以是小数。 */
+    public record Sword(String realm, double cruise, double boost, double vertical, double response,
+            int takeoffCost, double cruiseCost, double boostCost, int lowQi, int slots, int stones,
+            String ingot, int ingots) {
+        public Sword {
+            if (realm == null || !positive(cruise, 1.2) || !positive(boost, 1.8) || boost < cruise
+                    || !positive(vertical, .6) || !positive(response, 1) || takeoffCost < 1 || !(cruiseCost > 0)
+                    || boostCost < cruiseCost || lowQi < boostCost || slots < 1 || stones < 1
+                    || ingot != null && ingots < 1)
+                throw new IllegalArgumentException("飞剑数值非法：" + realm);
+        }
     }
+
+    public record Refining(int maxLevel, int materials, double speed, double vertical, double turning, double saving) {
+        public Refining {
+            if (maxLevel < 1 || maxLevel > 16 || materials < 1 || !positive(speed, .2) || !positive(vertical, .2)
+                    || !positive(turning, .2) || !(saving > 0 && saving * maxLevel < 1))
+                throw new IllegalArgumentException("飞剑祭炼数值非法");
+        }
+    }
+
+    public record Flight(double cruise, double boost, double vertical, double response,
+            double cruiseCost, double boostCost, int lowQi) { }
+
+    public FlyingSwordRules {
+        swords = List.copyOf(swords);
+        if (swords.size() != SwordTier.values().length || !positive(landingSpeed, .4) || !positive(drag, .99)
+                || !positive(emptyHorizontalSpeed, .15) || !positive(speedCap, 2)
+                || billingTicks < 1 || billingTicks > 100 || takeoffTicks < 1
+                || inputTimeoutTicks < 1 || inputTimeoutTicks > 20
+                || emptySteeringTicks < 0 || emptySteeringTicks > 200)
+            throw new IllegalArgumentException("御剑规则非法");
+        for (int i = 1; i < swords.size(); i++)
+            if (swords.get(i).cruise() <= swords.get(i - 1).cruise() || swords.get(i).ingot() == null)
+                throw new IllegalArgumentException("飞剑后一档必须更快，并写明升档主材");
+    }
+
     private static boolean positive(double value, double max) { return Double.isFinite(value) && value > 0 && value <= max; }
-    public static FlyingSwordRules load(ServerPlayer player) {
-        var id = ResourceLocation.fromNamespaceAndPath("yuanxian", "flying_sword/rules.json");
-        try (var reader = player.getServer().getResourceManager().getResource(id).orElseThrow().openAsReader()) {
-            return new Gson().fromJson(reader, FlyingSwordRules.class);
-        } catch (java.io.IOException e) { throw new IllegalStateException("无法读取御剑规则", e); }
+
+    private static final class Holder {
+        static final FlyingSwordRules DATA = load();
+    }
+
+    public static FlyingSwordRules get() { return Holder.DATA; }
+
+    private static FlyingSwordRules load() {
+        try (var stream = FlyingSwordRules.class.getResourceAsStream("/data/yuanxian/flying_sword/rules.json")) {
+            if (stream == null) throw new IllegalStateException("缺少御剑规则");
+            return new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), FlyingSwordRules.class);
+        } catch (IOException failure) {
+            throw new IllegalStateException("无法读取御剑规则", failure);
+        }
+    }
+
+    public Flight flight(SwordTier tier, SwordRefinement levels, int sealDiscount) {
+        var sword = swords.get(tier.ordinal());
+        double speed = 1 + refining.speed * levels.feather();
+        double cost = (1 - refining.saving * levels.scale()) * (1 - sealDiscount / 100.0);
+        return new Flight(Math.min(speedCap, sword.cruise * speed), Math.min(speedCap, sword.boost * speed),
+                sword.vertical * (1 + refining.vertical * levels.wing()),
+                Math.min(1, sword.response * (1 + refining.turning * levels.wing())),
+                sword.cruiseCost * cost, sword.boostCost * cost, sword.lowQi);
     }
 }

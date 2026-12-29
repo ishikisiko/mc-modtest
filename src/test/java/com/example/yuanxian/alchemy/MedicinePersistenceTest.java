@@ -1,5 +1,6 @@
 package com.example.yuanxian.alchemy;
 
+import com.example.yuanxian.tempering.BodyTempering;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,9 +21,9 @@ class MedicinePersistenceTest {
             assertEquals(state, MedicineRuntime.read(doses, rules, "qingzhang"));
             var corrupt = doses.getCompound("qingzhang");
             corrupt.putInt("effect_ticks", Integer.MAX_VALUE);
-            assertEquals(durations[q-1], MedicineRuntime.read(doses, rules, "qingzhang").effectTicks());
+            assertEquals(BodyTempering.longest(durations[q-1]), MedicineRuntime.read(doses, rules, "qingzhang").effectTicks());
             corrupt.remove("quality");
-            assertEquals(600, MedicineRuntime.read(doses, rules, "qingzhang").effectTicks());
+            assertEquals(BodyTempering.longest(600), MedicineRuntime.read(doses, rules, "qingzhang").effectTicks());
         }
         // Existing active doses keep their remaining time; upgrading never refills a dose.
         var old=new MedicineState(0,"qingzhang",350,0,4);

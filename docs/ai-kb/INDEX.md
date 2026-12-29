@@ -35,7 +35,7 @@ impact-based checks in the workflow.
 | 23 | [Ganlan Stilted-House Reference Slice](23_ganlan_reference_slice.md) | Second implemented external-reference-driven generated output: `candidate_005` Ganlan / 干栏式 grammar becomes original `ganlan_stilted_house_001..002` resources with raised living floor, support posts, open underside, veranda entry, deep-eave gable roof, wet-ground context, and an owner-accepted narrow visual slice; see-also change spec `add-ganlan-stilted-house`, `settlement-group`, `form-registry`, `resource-export`, and `validation`. |
 | 24 | [Pagoda Landmark Rebuild](24_pagoda_landmark_rebuild.md) | Rebuilt `pagoda_001..003` as deterministic five/five/seven-storey cultivation landmarks with independent storey eaves, stepped taper, bounded ground colonnades, pyramidal crowns, taller finials, expanded footprint mirrors, and pending owner visual verdict; see-also `vertical-landmark`, `cultivation-massing-grammar`, and `validation`. |
 | 26 | [Custom Entities](26_custom_entities.md) | First complete custom-entity slice: vanilla-route `yuanxian:simple_fox`, Entity Contract, side-safe renderer, spawn egg/data resources, paired natural spawning, deterministic 48x32 UV evidence, validators, and manual visual handoff; see-also change `add-simple-fox-entity`. |
-| 27 | [Rideable Flying Sword](27_rideable_flying_sword.md) | Functional `yuanxian:rideable_flying_sword` item and transient one-player vehicle: server-authoritative six-key input, owner binding, collision flight, cleanup, item-model rendering, dedicated-server gate, and manual gameplay handoff; see-also change `add-rideable-flying-sword`. |
+| 27 | [Rideable Flying Sword](27_rideable_flying_sword.md) | 四档飞剑、升档、祭炼、唤剑判定与服务器权威的单人载具：输入、归属、碰撞飞行、物品暂存归还和模型归属。 |
 | 28 | [Cultivation Core Foundation](28_cultivation_core.md) | Historical v1 foundation and current shared invariants: synced definition registries, immutable player profiles, Data Attachment persistence, owning-client snapshots, administrator commands, validation, and explicit manual lifecycle handoff; profile v3 and playable-loop behavior are in note 30, profile v4, the school and heritage registries, the core-technique command, and (0.38.0) the technique `study` field and `manual`/`miji` command in note 41. |
 | 29 | [Cultivation Initiation Ritual](29_cultivation_initiation_ritual.md) | Implemented two-step initiation: deterministic datapack-weighted spiritual-root awakening followed by definition-gated `basic_breathing` inheritance, exposed through two independent steles and eight English/pinyin command routes, with root-first awakening/fate UI on testing-stele use (note 48); see-also `cultivation-initiation-ritual` and the affected cultivation baseline specs. |
 | 30 | [Cultivation Playable Loop](30_cultivation_playable_loop.md) | 0.100.1 人物盘坐调息、旁观者 epoch 同步、连续膝肘与装备变形。 First playable loop: spirit-stone ore, profile v3 affinity/lifespan, shared calendar, server-authoritative key and H-tab controls, ten-tick progress followed by affinity-paced stability consolidation, direct stone costs, and deterministic half-retention advancement through Golden Core late (0.48.0; full chain, data-driven terminal and statistics aliases), plus (0.38.0) the STUDY meditation mode for technique manuals; see-also the five foundation changes and `revise-cultivation-affinity-meditation-ui`. |
@@ -163,6 +163,8 @@ above and link the relevant contract. Update only affected documentation.
 
 凝元果树与完整木材家族：[三境野树与守兽、取芽、育苗、嫁接、采果及木材件](../features/ningyuan-tree.md)，灵土入口见 KB51。
 
+淬体：[药浴、四处十五层、加成接入点与浴桶资源归属](../features/body-tempering.md)。
+
 五行法修基础：[五系独立招式、成长、秘籍与技能栏](../features/elemental-arts.md)。
 
 境界绝技：[炼气与筑基十八招](../../guidebook/getting_started/early_realm_arts.md)，[金丹十六招](../../guidebook/getting_started/golden_core_arts.md)，[元婴与化神三十二招](../../guidebook/getting_started/ascendant_arts.md)。
@@ -171,7 +173,7 @@ above and link the relevant contract. Update only affected documentation.
 
 四组遗迹传承：[游剑妖、照影妖、吞火蟾、守碑石灵与秘籍、器物、原生遗迹](../features/legacy-encounters.md)。
 
-御剑、符箓与渡劫：[耗灵飞行与青霄飞剑](../features/flying-sword-demo.md)、[制符资质、拓符阵、归府符、回城符与闪回符](../features/talismans.md)、[正式金丹雷劫](../features/tribulation.md)。飞剑入口亦见 KB27，资质见 KB50，金丹突破见 KB30。
+御剑、符箓与渡劫：[四档飞剑、祭炼与耗灵飞行](../features/flying-sword-demo.md)、[制符资质、拓符阵、归府符、回城符与闪回符](../features/talismans.md)、[正式金丹雷劫](../features/tribulation.md)。飞剑入口亦见 KB27，资质见 KB50，金丹突破见 KB30。
 
 委托秘境：[六张地图的空间、作者输入与预览](../features/quest-realms-maps.md)、[五关战斗与一关纯解谜的完整玩法设计](../features/quest-realms-gameplay.md)、[保留的书院复玩方案与纯战斗候选](../features/quest-realms-candidates.md)、[山寨清剿与兽巢讨伐的完整关卡模型](../features/combat-quest-models.md)。两张纯战斗图从0.131.0起接入[江湖榜远征、地区境界、光照与有限刷怪](../features/combat-quest-runtime.md)，其余六图尚未接入。[0.131.0原生检查记录](../testing/2026-11-14-combat-quest-runtime.md)记录固定源与失败修复。既有主世界战斗遗迹见KB53。
 

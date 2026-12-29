@@ -1,0 +1,504 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south",
+        "corner": "0"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "0",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "0",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "1"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "1",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "1",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "2"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "2",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "2",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "3"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "3",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "corner": "3",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "0"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "0",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "0",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "1"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "1",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "1",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "2"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "2",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "2",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "3"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "3",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "corner": "3",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "0"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "0",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "0",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "1"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "1",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "1",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "2"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "2",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "2",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "3"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "3",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "corner": "3",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "0"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "0",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "0",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "1"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "1",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "1",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "2"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "2",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "2",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "3"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/tub_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "3",
+        "bath": "water|skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/water_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "corner": "3",
+        "bath": "skin|bone|sinew|organ"
+      },
+      "apply": {
+        "model": "yuanxian:block/bath_tub/herbs_3",
+        "y": 270
+      }
+    }
+  ]
+}

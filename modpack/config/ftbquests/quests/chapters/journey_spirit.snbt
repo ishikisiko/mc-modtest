@@ -220,8 +220,22 @@
 			y: 2.67d
 		}
 		{
+			click_action: "open_quest:59580B0100000010"
+			height: 0.375d
+			id: "59580B0300000010"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.7d
+			x: 26.78d
+			y: 5.75d
+		}
+		{
 			height: 0.36d
-			id: "59580B030000008F"
+			id: "59580B0300000090"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -234,7 +248,7 @@
 		}
 		{
 			height: 0.36d
-			id: "59580B0300000090"
+			id: "59580B0300000091"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -893,6 +907,39 @@
 			]
 			x: 28.08d
 			y: 1.61d
+		}
+		{
+			dep_control_pts: {
+				59580B0100000009: [
+					24.9986d
+					3.6486d
+					24.9986d
+					5.4886d
+				]
+			}
+			dependencies: [
+				"59580B0100000009"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:taixu_flying_sword"
+			}
+			id: "59580B0100000010"
+			optional: true
+			shape: "rsquare"
+			tasks: [
+				{
+					id: "59580B0200000010"
+					item: {
+						count: 1
+						id: "yuanxian:taixu_flying_sword"
+					}
+					type: "item"
+				}
+			]
+			x: 26.78d
+			y: 5.06d
 		}
 	]
 }

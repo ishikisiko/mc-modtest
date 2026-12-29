@@ -9,15 +9,15 @@ public final class FlyingSwordInventory {
     private static final String KEY = "yuanxian:flying_sword_escrow";
     private FlyingSwordInventory() { }
     public static boolean occupied(ServerPlayer p) { return p.getPersistentData().contains(KEY); }
-    public static void take(ServerPlayer p, ItemStack stack) {
+    public static void take(ServerPlayer p, ItemStack stack, SwordTier tier) {
         if (occupied(p) || stack.isEmpty()) throw new IllegalStateException("飞剑已封存或物品为空");
         p.getPersistentData().put(KEY, stack.copyWithCount(1).save(p.registryAccess()));
-        rememberLanding(p, stack.is(com.example.yuanxian.item.ModItems.AZURE_CLOUD_FLYING_SWORD.get()));
+        rememberLanding(p, tier);
         stack.shrink(1);
     }
-    public static void rememberLanding(ServerPlayer p, boolean azure) {
+    public static void rememberLanding(ServerPlayer p, SwordTier tier) {
         var tag = new net.minecraft.nbt.CompoundTag();
-        tag.putString("dimension", p.level().dimension().location().toString()); tag.putBoolean("azure", azure);
+        tag.putString("dimension", p.level().dimension().location().toString()); tag.putInt("tier", tier.ordinal());
         p.getPersistentData().put(LANDING, tag);
     }
     public static void clearLanding(ServerPlayer p) { p.getPersistentData().remove(LANDING); }

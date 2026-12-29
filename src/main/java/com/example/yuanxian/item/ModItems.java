@@ -215,10 +215,16 @@ public final class ModItems {
     }
 
     public static final DeferredItem<RideableFlyingSwordItem> AZURE_CLOUD_FLYING_SWORD =
-            ITEMS.registerItem("azure_cloud_flying_sword", props -> new RideableFlyingSwordItem(props.stacksTo(1), true));
+            ITEMS.registerItem("azure_cloud_flying_sword", props -> new RideableFlyingSwordItem(props.stacksTo(1), com.example.yuanxian.entity.flight.SwordTier.QINGXIAO));
     public static final DeferredItem<RideableFlyingSwordItem> RIDEABLE_FLYING_SWORD =
             ITEMS.registerItem("rideable_flying_sword",
-                    props -> new RideableFlyingSwordItem(props.stacksTo(1)));
+                    props -> new RideableFlyingSwordItem(props.stacksTo(1), com.example.yuanxian.entity.flight.SwordTier.XUANTIE));
+    public static final DeferredItem<RideableFlyingSwordItem> XINGHE_FLYING_SWORD =
+            ITEMS.registerItem("xinghe_flying_sword",
+                    props -> new RideableFlyingSwordItem(props.stacksTo(1), com.example.yuanxian.entity.flight.SwordTier.XINGHE));
+    public static final DeferredItem<RideableFlyingSwordItem> TAIXU_FLYING_SWORD =
+            ITEMS.registerItem("taixu_flying_sword",
+                    props -> new RideableFlyingSwordItem(props.stacksTo(1), com.example.yuanxian.entity.flight.SwordTier.TAIXU));
 
     public static final DeferredItem<CompanionSwordItem> PRIMORDIAL_COMPANION_SWORD =
             ITEMS.registerItem("primordial_companion_sword", props -> new CompanionSwordItem(props
@@ -592,6 +598,7 @@ public final class ModItems {
                         output.accept(RARE_TREASURE_CHEST.get());
                         output.accept(LEGENDARY_TREASURE_CHEST.get());
                         output.accept(DRYING_RACK_ITEM.get());
+                        output.accept(com.example.yuanxian.tempering.TubContent.TUB_ITEM.get());
                         output.accept(CULTIVATION_HANDBOOK.get());
                         com.example.yuanxian.worldplan.landmark.LandmarkItems.creative(output);
                         var aptitudeRules = com.example.yuanxian.aptitude.AptitudeRules.get();
@@ -635,6 +642,8 @@ public final class ModItems {
                         output.accept(CULTIVATOR_SPAWN_EGG.get());
                         output.accept(RIDEABLE_FLYING_SWORD.get());
                         output.accept(AZURE_CLOUD_FLYING_SWORD.get());
+                        output.accept(XINGHE_FLYING_SWORD.get());
+                        output.accept(TAIXU_FLYING_SWORD.get());
                         output.accept(QINGFENG_SWORD.get());
                         output.accept(XUANYUE_ZHENSHAN_SWORD.get());
                         output.accept(CHILIAN_LIHUO_SWORD.get());

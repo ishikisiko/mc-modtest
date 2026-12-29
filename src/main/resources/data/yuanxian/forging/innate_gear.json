@@ -377,13 +377,29 @@
     {"name": "护住阴湿","text": "原水源旁的幼苗可获 5 秒保湿，原生规则仍决定触发长一阶段。保湿只保留水分条件。幼苗仍须满足真实土壤、光照和原生阶段更新。","signal": "SPECIAL","effect": "CUSTOM","value": 100,"check": "ANY"}
   ],
   "yuanxian:azure_cloud_flying_sword": [
-    {"name": "巡航导流","text": "稳定巡航时，每次账期费用乘 0.88，加上上期不足 1 点的费用。按合计向下取整实扣，未扣的余数结转下一期。","signal": "SPECIAL","effect": "CUSTOM","value": 0.12,"check": "ANY"},
-    {"name": "浮光","text": "每完成一个真实付费的巡航账期积一层浮光，最多 3 层，安全落地或离手清空。账期实扣高于 0 时才能加层；每个账期至多积一层。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"},
-    {"name": "护体","text": "飞行中受到合格投射伤害时自动清浮光，按每层抵 0.8 点生命伤害。以原减免后的候选投射伤害为基数，以实际待扣量为上限，处理后清空这次使用的浮光。","signal": "SPECIAL","effect": "CUSTOM","value": 0.8,"check": "ANY"}
+    {"name": "浮光","text": "巡航时每秒积一层，最多 3 层。被箭矢或飞弹打中时全部消耗，每层挡下生命上限 2% 的伤害。","signal": "SPECIAL","effect": "CUSTOM","value": 0.02,"check": "ANY","layers": 3},
+    {"name": "踏水","text": "水面上也能唤剑、收剑，碰到水不会迫降。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "巡航保底","text": "灵力见底后开始缓降，每秒最多只扣 1 点灵力。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "临地防护","text": "因缺灵力缓降，落地后获得 2 点护盾，持续 3 秒，每 20 秒一次。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 60,"cooldown": 400}
+  ],
+  "yuanxian:xinghe_flying_sword": [
+    {"name": "临空","text": "人在半空也能唤剑。空中收剑时，会凌虚步或御空诀就直接接着飞。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "浮光","text": "巡航时每秒积一层，最多 3 层。被箭矢或飞弹打中时全部消耗，每层挡下生命上限 2% 的伤害。","signal": "SPECIAL","effect": "CUSTOM","value": 0.02,"check": "ANY","layers": 3},
+    {"name": "踏水","text": "水面上也能唤剑、收剑，碰到水不会迫降。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "巡航保底","text": "灵力见底后开始缓降，每秒最多只扣 1 点灵力。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "临地防护","text": "因缺灵力缓降，落地后获得 2 点护盾，持续 3 秒，每 20 秒一次。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 60,"cooldown": 400}
+  ],
+  "yuanxian:taixu_flying_sword": [
+    {"name": "接引","text": "御空的余量用完时，背包里的飞剑自己飞到脚下。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "临空","text": "人在半空也能唤剑。空中收剑时，会凌虚步或御空诀就直接接着飞。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "浮光","text": "巡航时每秒积一层，最多 3 层。被箭矢或飞弹打中时全部消耗，每层挡下生命上限 2% 的伤害。","signal": "SPECIAL","effect": "CUSTOM","value": 0.02,"check": "ANY","layers": 3},
+    {"name": "踏水","text": "水面上也能唤剑、收剑，碰到水不会迫降。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "巡航保底","text": "灵力见底后开始缓降，每秒最多只扣 1 点灵力。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "临地防护","text": "因缺灵力缓降，落地后获得 2 点护盾，持续 3 秒，每 20 秒一次。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 60,"cooldown": 400}
   ],
   "yuanxian:rideable_flying_sword": [
-    {"name": "巡航保底","text": "开始低灵力状态后，原耗灵每 20 刻最多扣 1，仍按原流程寻找落点。仍按剩余灵力实扣，耗尽时继续按飞剑原有缓降和寻找落点机制处理。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
-    {"name": "临地防护","text": "在实际落地回收后，若曾因缺灵缓降，获得持续 3 秒的 2 点护盾，每 20 秒一次。由实际落地并回收的回执确认生成，20 秒冷却从这次生成起算。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 60,"cooldown": 400}
+    {"name": "巡航保底","text": "灵力见底后开始缓降，每秒最多只扣 1 点灵力。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "临地防护","text": "因缺灵力缓降，落地后获得 2 点护盾，持续 3 秒，每 20 秒一次。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 60,"cooldown": 400}
   ],
   "yuanxian:zhenyue_ruler": [
     {"name": "稳住区域","text": "已有立尺场中合法盟友获得 10 个百分点击退抗性。区域有效时逐次读取范围与敌我关系，出圈时去掉这项抗性。","signal": "SPECIAL","effect": "CUSTOM","value": 0.1,"check": "ANY"},

@@ -16,9 +16,13 @@ final class InnateGearRulesTest {
         int at = page.indexOf(begin)+begin.length();
         var catalogue = JsonParser.parseString(page.substring(at, page.indexOf("</script>",at))).getAsJsonObject();
         var rules = InnateGearRules.entries();
-        assertEquals(catalogue.getAsJsonArray("entries").size(), rules.size());
+        // 飞剑后来另分四档，专长按飞剑自己的规则写，不在那份兵器工具页里。
+        assertEquals(java.util.stream.StreamSupport.stream(catalogue.getAsJsonArray("entries").spliterator(), false)
+                        .filter(node -> !flyingSword(node.getAsJsonArray().get(0).getAsString())).count(),
+                rules.keySet().stream().filter(key -> !flyingSword(key.getPath())).count());
         for (var node : catalogue.getAsJsonArray("entries")) {
             var row = node.getAsJsonArray();
+            if (flyingSword(row.get(0).getAsString())) continue;
             var key = ResourceLocation.fromNamespaceAndPath("yuanxian",row.get(0).getAsString());
             var traits = rules.get(key);
             assertNotNull(traits, key.toString());
@@ -28,6 +32,8 @@ final class InnateGearRulesTest {
             assertEquals(expected,actual,key.toString());
         }
     }
+
+    private static boolean flyingSword(String id) { return id.endsWith("_flying_sword"); }
 
     @Test void ironSwordKeepsTheApprovedWindowAndReuseInterval() {
         var sword = InnateGearRules.traits(ResourceLocation.parse("yuanxian:xuantie_sword"));

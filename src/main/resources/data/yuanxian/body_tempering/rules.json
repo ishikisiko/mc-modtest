@@ -1,0 +1,19 @@
+{
+  "realms": ["qi_refining", "foundation_establishment", "golden_core", "nascent_soul", "spirit_transformation"],
+  "layersPerRealm": 3,
+  "seconds": 60,
+  "herbs": 2,
+  "stones": [3, 8, 40, 100, 400],
+  "health": [2, 4, 6, 12, 24],
+  "resistance": 0.15,
+  "poise": 0.5,
+  "dodge": 0.15,
+  "medicine": 0.3,
+  "airFrom": 7,
+  "airTicks": 2,
+  "bosses": [
+    {"part": "SKIN", "layer": 3, "item": "yuanxian:lotus_guard_plate"},
+    {"part": "SKIN", "layer": 9, "item": "yuanxian:tide_dragon_scale"},
+    {"part": "BONE", "layer": 9, "item": "yuanxian:stele_ape_marrow"}
+  ]
+}

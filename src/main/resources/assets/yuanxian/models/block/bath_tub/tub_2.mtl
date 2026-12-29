@@ -1,0 +1,281 @@
+newmtl m0
+Kd 0.4353 0.2667 0.1333
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m1
+Kd 0.3523 0.231 0.119
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m2
+Kd 0.2539 0.1556 0.0778
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m3
+Kd 0.4598 0.334 0.1807
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m4
+Kd 0.4781 0.3136 0.1614
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m5
+Kd 0.3446 0.2111 0.1056
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m6
+Kd 0.624 0.4533 0.2453
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m7
+Kd 0.4142 0.277 0.1471
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m8
+Kd 0.4971 0.3324 0.1765
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m9
+Kd 0.6627 0.4431 0.2353
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m10
+Kd 0.3314 0.2216 0.1176
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m11
+Kd 0.2721 0.1667 0.0833
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m12
+Kd 0.3265 0.2 0.1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m13
+Kd 0.2176 0.1333 0.0667
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m14
+Kd 0.4926 0.3578 0.1936
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m15
+Kd 0.5912 0.4294 0.2324
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m16
+Kd 0.7882 0.5725 0.3098
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m17
+Kd 0.3941 0.2863 0.1549
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m18
+Kd 0.4278 0.2806 0.1444
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m19
+Kd 0.6039 0.3961 0.2039
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m20
+Kd 0.302 0.198 0.102
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m21
+Kd 0.3083 0.1889 0.0944
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/grain
+
+newmtl m22
+Kd 0.5583 0.4056 0.2194
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m23
+Kd 0.6667 0.5556 0.375
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m24
+Kd 0.9412 0.7843 0.5294
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m25
+Kd 0.4706 0.3922 0.2647
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m26
+Kd 0.2574 0.2451 0.2304
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m27
+Kd 0.3088 0.2941 0.2765
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m28
+Kd 0.4118 0.3922 0.3686
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m29
+Kd 0.2059 0.1961 0.1843
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m30
+Kd 0.299 0.2868 0.2696
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m31
+Kd 0.3588 0.3441 0.3235
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m32
+Kd 0.4784 0.4588 0.4314
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m33
+Kd 0.2392 0.2294 0.2157
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m34
+Kd 0.3186 0.3039 0.2843
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m35
+Kd 0.3824 0.3647 0.3412
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m36
+Kd 0.5098 0.4863 0.4549
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m37
+Kd 0.2549 0.2431 0.2275
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m38
+Kd 0.3441 0.3294 0.3118
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m39
+Kd 0.2868 0.2745 0.2598
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m40
+Kd 0.4588 0.4392 0.4157
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m41
+Kd 0.2294 0.2196 0.2078
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m42
+Kd 0.3206 0.3059 0.2882
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m43
+Kd 0.2672 0.2549 0.2402
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m44
+Kd 0.4275 0.4078 0.3843
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m45
+Kd 0.2137 0.2039 0.1922
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m46
+Kd 0.1327 0.0984 0.0869
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain

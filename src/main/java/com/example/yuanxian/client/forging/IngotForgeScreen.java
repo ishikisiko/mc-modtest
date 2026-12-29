@@ -7,24 +7,35 @@ import com.example.yuanxian.client.workstation.MachineArt.Face;
 import com.example.yuanxian.client.workstation.MachineArt.Part;
 import com.example.yuanxian.client.workstation.MachineControl;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
+import com.example.yuanxian.entity.flight.FlyingSwordRules;
+import com.example.yuanxian.entity.flight.SwordRefinement;
+import com.example.yuanxian.entity.flight.SwordRefinement.Line;
+import com.example.yuanxian.entity.flight.SwordTier;
 import com.example.yuanxian.forging.ForgingIngredients;
 import com.example.yuanxian.forging.IngotForgeMenu;
 import com.example.yuanxian.forging.IngotRecipes;
+import com.example.yuanxian.forging.SwordForge;
 import com.example.yuanxian.forging.WeaponUpgrade;
 import com.example.yuanxian.forging.MaterialGrades;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
+import com.example.yuanxian.item.RideableFlyingSwordItem;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Inventory;
 
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     private static final int INK = 0xff353b32;
@@ -34,7 +45,11 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     private IngotRecipes.Operation operation = IngotRecipes.Operation.MELT;
     private List<IngotRecipes.Recipe> visibleRecipes;
     private EditBox search;
+    private static final int LACK = 0xff9a3326;
     private Button start, book, upgradeView, recast, refine, regrade;
+    private Button swordUpgrade, swordRefine;
+    private final List<Button> swordLines = new ArrayList<>();
+    private Line line = Line.FEATHER;
     private final List<Button> modes = new ArrayList<>();
     private boolean choosingMode;
     private Button previous;
@@ -140,6 +155,16 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                 b -> send(IngotForgeMenu.REGRADE_BUTTON));
         refine = control(Part.RUNE, 166, 114, 85, 19, Component.translatable(TEXT + "upgrades.refine"),
                 b -> send(IngotForgeMenu.REFINE_BUTTON));
+        swordUpgrade = control(Part.CRUCIBLE, 12, 116, 86, 19, Component.translatable(TEXT + "sword.upgrade"),
+                b -> send(IngotForgeMenu.SWORD_UPGRADE));
+        swordLines.clear();
+        for (var choice : Line.values()) {
+            var button = new MachineControl(leftPos + 162, topPos + 37 + 15 * choice.ordinal(), 66, 14, Part.RUNE,
+                    Component.empty(), b -> { line = choice; submitted = false; }, () -> line == choice);
+            swordLines.add(addRenderableWidget(button));
+        }
+        swordRefine = control(Part.HAMMER, 162, 121, 66, 17, Component.translatable(TEXT + "sword.refine"),
+                b -> send(IngotForgeMenu.SWORD_REFINE + line.ordinal()));
         updateButtons();
     }
 
@@ -223,7 +248,20 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
         book.visible = start.visible = !upgrades;
         search.setVisible(!upgrades && operation == IngotRecipes.Operation.PATTERN);
         upgradeView.setMessage(Component.translatable(TEXT + (upgrades ? "upgrades.back" : "upgrades.open")));
-        regrade.visible = upgrades;
+        var sword = upgrades ? SwordTier.of(menu.weapon()) : null;
+        regrade.visible = upgrades && sword == null;
+        swordUpgrade.visible = sword != null && sword.next() != null;
+        swordRefine.visible = sword != null;
+        for (var choice : Line.values()) {
+            var button = swordLines.get(choice.ordinal());
+            button.visible = sword != null;
+            if (sword != null) button.setMessage(Component.translatable(TEXT + "sword." + choice.key())
+                    .append(" " + SwordRefinement.of(menu.weapon()).level(choice)));
+        }
+        if (sword != null) {
+            swordUpgrade.active = menu.output().isEmpty();
+            swordRefine.active = SwordForge.canRefine(menu.weapon(), line);
+        }
         recast.visible = refine.visible = upgrades && WeaponUpgrade.supported(menu.weapon());
         if (upgrades) {
             previous.visible = next.visible = false;
@@ -298,6 +336,12 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                     Component.translatable(TEXT + "upgrades.insert"), 13, 45, INK, false);
             return;
         }
+        var sword = SwordTier.of(menu.weapon());
+        if (sword != null) {
+            renderSwordUpgrade(graphics, sword);
+            renderSwordRefining(graphics, sword);
+            return;
+        }
         var grade = MaterialGrades.current(menu.weapon());
         if (grade != null) {
             var next = grade.next();
@@ -330,6 +374,89 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
         } else {
             graphics.drawString(font, Component.translatable(TEXT + "upgrades.refined"), 166, 42, INK, false);
         }
+    }
+
+    private void renderSwordUpgrade(GuiGraphics graphics, SwordTier sword) {
+        var next = sword.next();
+        if (next == null) {
+            graphics.drawString(font, Component.translatable(TEXT + "sword.highest"), 12, 29, INK, false);
+            return;
+        }
+        graphics.drawString(font, Component.translatable(TEXT + "sword.next", next.item().getDescription()), 12, 27, INK, false);
+        renderCosts(graphics, SwordForge.upgradeCosts(next), 12, 38);
+        graphics.drawString(font, Component.translatable(TEXT + "realm",
+                Component.translatable("cultivation.realm.yuanxian." + next.rules().realm())), 12, 49, INK, false);
+        var station = SwordForge.station(next);
+        if (station != Tier.NONE) graphics.drawString(font,
+                Component.translatable(TEXT + "station", station.label()), 58, 68, INK, false);
+        var levels = SwordRefinement.of(menu.weapon());
+        var from = FlyingSwordRules.get().flight(sword, levels, 0);
+        var to = FlyingSwordRules.get().flight(next, levels, 0);
+        double[][] rows = {{from.cruise(), to.cruise()}, {from.boost(), to.boost()}, {from.vertical(), to.vertical()}};
+        String[] names = {"cruise", "boost", "vertical"};
+        for (int i = 0; i < rows.length; i++) {
+            graphics.drawString(font, Component.translatable(TEXT + "sword." + names[i],
+                    RideableFlyingSwordItem.number(rows[i][0] * 20), RideableFlyingSwordItem.number(rows[i][1] * 20)),
+                    12, 85 + 10 * i, INK, false);
+        }
+    }
+
+    private void renderSwordRefining(GuiGraphics graphics, SwordTier sword) {
+        var levels = SwordRefinement.of(menu.weapon());
+        graphics.drawString(font, Component.translatable(TEXT + "sword.slots", levels.total(),
+                SwordRefinement.slots(menu.weapon())), 164, 26, INK, false);
+        for (var choice : Line.values())
+            graphics.drawString(font, effect(choice, levels.level(choice)), 232, 40 + 15 * choice.ordinal(), INK, false);
+        if (!SwordForge.canRefine(menu.weapon(), line)) return;
+        graphics.drawString(font, Component.translatable(TEXT + "sword.after").append(effect(line, levels.level(line) + 1)),
+                164, 83, INK, false);
+        renderCosts(graphics, SwordRefinement.costs(sword, line), 164, 93);
+    }
+
+    private static Component effect(Line line, int level) {
+        var rules = FlyingSwordRules.get().refining();
+        double step = switch (line) {
+            case FEATHER -> rules.speed();
+            case WING -> rules.vertical();
+            case SCALE -> rules.saving();
+        };
+        return Component.translatable(TEXT + "sword.effect." + line.key(), Math.round(step * level * 100));
+    }
+
+    /** 缺的材料标红。 */
+    private void renderCosts(GuiGraphics graphics, Map<String, Integer> costs, int x, int y) {
+        for (var cost : ordered(costs)) {
+            boolean enough = ForgingIngredients.available(cost.getKey(), minecraft.player.getInventory().items)
+                    .compareTo(java.math.BigInteger.valueOf(cost.getValue())) >= 0;
+            graphics.drawString(font, ForgingIngredients.description(cost.getKey()).copy().append(" ×" + cost.getValue()),
+                    x, y, enough ? INK : LACK, false);
+            y += 9;
+        }
+    }
+
+    private static List<Map.Entry<String, Integer>> ordered(Map<String, Integer> costs) {
+        return costs.entrySet().stream().sorted(Map.Entry.comparingByValue()).toList();
+    }
+
+    /** 祭炼要的特产不止一种，悬停时列出全部。 */
+    private void renderSwordTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        var sword = menu.upgrades() ? SwordTier.of(menu.weapon()) : null;
+        if (sword == null || !SwordForge.canRefine(menu.weapon(), line)
+                || mouseX < leftPos + 162 || mouseX >= leftPos + 272 || mouseY < topPos + 92 || mouseY >= topPos + 119) return;
+        var costs = ordered(SwordRefinement.costs(sword, line));
+        var key = costs.get(Math.min(costs.size() - 1, (mouseY - topPos - 92) / 9)).getKey();
+        if (!key.startsWith("#yuanxian:sword_refining/")) return;
+        var lines = new ArrayList<Component>(members(key));
+        if (SwordRefinement.prime(sword, line) != null) {
+            lines.add(Component.translatable(TEXT + "sword.prime"));
+            lines.addAll(members("#yuanxian:sword_refining/scale_prime"));
+        }
+        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+    }
+
+    private static List<Component> members(String tag) {
+        return BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, ResourceLocation.parse(tag.substring(1))))
+                .stream().flatMap(set -> set.stream()).map(item -> item.value().getDescription()).toList();
     }
 
     private void renderOffer(GuiGraphics graphics, WeaponUpgrade.Offer offer, int x, int y) {
@@ -401,6 +528,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         super.render(graphics, mouseX, mouseY, partial);
         renderTooltip(graphics, mouseX, mouseY);
+        renderSwordTooltip(graphics, mouseX, mouseY);
         var recipe = menu.upgrades() || choosingMode ? null : selected();
         if (recipe == null || recipe.costs().size() <= 3 || mouseY < topPos + 85 || mouseY >= topPos + 104) return;
         int index = Math.floorDiv(mouseX - leftPos - 164, 19);

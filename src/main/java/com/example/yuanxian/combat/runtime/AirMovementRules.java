@@ -120,14 +120,16 @@ public record AirMovementRules(Step step, Wing floatFlight, Wing skyFlight, Flig
 
     public static boolean isManual(ResourceLocation id) { return id != null && MANUALS.contains(id); }
 
-    public record Skill(ResourceLocation book, int stage, int stepStage) {
+    /** body 是淬筋给的刻数：会飞时加在飞行余量上，只会踏空步时加在滞空上。 */
+    public record Skill(ResourceLocation book, int stage, int stepStage, int body) {
+        public Skill(ResourceLocation book, int stage, int stepStage) { this(book, stage, stepStage, 0); }
         public boolean sky() { return SKY.equals(book); }
         public boolean flies() { return !STEP.equals(book); }
         public Wing wing() { return sky() ? get().skyFlight : get().floatFlight; }
         public int steps() { return get().step.count().get(stepStage); }
         public boolean softLanding() { return stepStage >= get().step.softLandingStage(); }
-        public int suspend() { return stepStage >= get().step.suspendStage() ? get().step.suspendTicks() : 0; }
-        public int capacity() { return flies() ? wing().seconds().get(stage) * 20 : 0; }
+        public int suspend() { return (stepStage >= get().step.suspendStage() ? get().step.suspendTicks() : 0) + (flies() ? 0 : body); }
+        public int capacity() { return flies() ? wing().seconds().get(stage) * 20 + body : 0; }
         public double speed(boolean rush) { return (rush ? wing().sprint() : wing().speed()).get(stage); }
         public double dash() { return wing().dash().get(stage); }
         public double pursuit() { return wing().pursuit().get(stage); }
@@ -147,7 +149,7 @@ public record AirMovementRules(Step step, Wing floatFlight, Wing skyFlight, Flig
             var def = ModCultivationRegistries.technique(player.registryAccess(), book).orElse(null);
             if (def == null || def.category() != TechniqueCategory.MOVEMENT || !CombatCaster.eligible(player, profile, def)) break;
             int stage = TechniqueCombatGrowth.of(profile, book, def).stage();
-            best = new Skill(book, stage, best == null ? stage : best.stepStage());
+            best = new Skill(book, stage, best == null ? stage : best.stepStage(), com.example.yuanxian.tempering.BodyTempering.of(player).airTicks());
         }
         return best;
     }

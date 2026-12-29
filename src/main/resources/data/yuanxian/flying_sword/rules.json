@@ -1,19 +1,47 @@
 {
-  "require_awakened": true,
-  "minimum_realm": "yuanxian:foundation_establishment",
-  "cruise_speed": 0.52,
-  "boost_speed": 0.94,
-  "vertical_speed": 0.24,
-  "landing_speed": 0.18,
-  "empty_horizontal_speed": 0.1,
-  "response": 0.19,
+  "landingSpeed": 0.18,
+  "emptyHorizontalSpeed": 0.1,
   "drag": 0.76,
-  "takeoff_cost": 4,
-  "cruise_cost": 1,
-  "boost_cost": 3,
-  "billing_ticks": 20,
-  "low_qi": 15,
-  "takeoff_ticks": 12,
-  "input_timeout_ticks": 5,
-  "empty_steering_ticks": 80
+  "speedCap": 1.8,
+  "billingTicks": 20,
+  "takeoffTicks": 12,
+  "inputTimeoutTicks": 5,
+  "emptySteeringTicks": 80,
+  "swords": [
+    {
+      "realm": "foundation_establishment",
+      "cruise": 0.52, "boost": 0.94, "vertical": 0.24, "response": 0.19,
+      "takeoffCost": 4, "cruiseCost": 1, "boostCost": 3, "lowQi": 15,
+      "slots": 2, "stones": 8
+    },
+    {
+      "realm": "golden_core",
+      "cruise": 0.65, "boost": 1.1, "vertical": 0.3, "response": 0.2,
+      "takeoffCost": 6, "cruiseCost": 1.3, "boostCost": 5, "lowQi": 25,
+      "slots": 4, "stones": 40,
+      "ingot": "#yuanxian:forging_materials/golden_set_ingots", "ingots": 4
+    },
+    {
+      "realm": "nascent_soul",
+      "cruise": 0.8, "boost": 1.3, "vertical": 0.375, "response": 0.21,
+      "takeoffCost": 10, "cruiseCost": 2, "boostCost": 8, "lowQi": 40,
+      "slots": 6, "stones": 100,
+      "ingot": "yuanxian:yuanying_xinghe_ingot", "ingots": 4
+    },
+    {
+      "realm": "spirit_transformation",
+      "cruise": 1.0, "boost": 1.5, "vertical": 0.45, "response": 0.22,
+      "takeoffCost": 16, "cruiseCost": 3, "boostCost": 12, "lowQi": 60,
+      "slots": 8, "stones": 400,
+      "ingot": "yuanxian:huashen_taixu_ingot", "ingots": 4
+    }
+  ],
+  "refining": {
+    "maxLevel": 5,
+    "materials": 3,
+    "speed": 0.03,
+    "vertical": 0.08,
+    "turning": 0.06,
+    "saving": 0.05
+  }
 }

@@ -1,0 +1,82 @@
+{
+  "loader": "neoforge:obj",
+  "model": "yuanxian:models/item/taixu_flying_sword.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": false,
+  "emissive_ambient": false,
+  "gui_light": "side",
+  "textures": {
+    "particle": "yuanxian:item/taixu_flying_sword_model"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        0,
+        -35
+      ],
+      "translation": [
+        -0.18068222792155852,
+        -0.8628827270294159,
+        -0.2099336346596682
+      ],
+      "scale": [
+        0.46976261836232336,
+        0.46976261836232336,
+        0.46976261836232336
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        15
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    }
+  }
+}

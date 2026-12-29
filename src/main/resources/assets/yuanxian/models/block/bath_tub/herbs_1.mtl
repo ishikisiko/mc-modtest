@@ -1,0 +1,47 @@
+newmtl m0
+Kd 0.6923 0.5402 0.2235
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m1
+Kd 0.5101 0.398 0.1647
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m2
+Kd 0.8745 0.6824 0.2824
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m3
+Kd 0.4373 0.3412 0.1412
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m4
+Kd 0.4926 0.2132 0.1814
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m5
+Kd 0.624 0.2701 0.2297
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m6
+Kd 0.7882 0.3412 0.2902
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain
+
+newmtl m7
+Kd 0.3941 0.1706 0.1451
+Ka 0 0 0
+d 1
+map_Kd yuanxian:block/bath_tub/plain

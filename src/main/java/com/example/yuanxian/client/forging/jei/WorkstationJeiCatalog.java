@@ -4,10 +4,13 @@ import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
 import com.example.yuanxian.client.forging.jei.WorkstationJeiCategory.Station;
 import com.example.yuanxian.enchanting.EnchantingRules;
+import com.example.yuanxian.entity.flight.SwordRefinement;
+import com.example.yuanxian.entity.flight.SwordTier;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.forging.FoundryRules;
 import com.example.yuanxian.forging.IngotRecipes;
 import com.example.yuanxian.forging.MaterialGrades;
+import com.example.yuanxian.forging.SwordForge;
 import com.example.yuanxian.forging.WeaponUpgrade;
 import com.example.yuanxian.forging.WorkshopRules;
 import com.example.yuanxian.forging.array.DingCrafting;
@@ -20,10 +23,14 @@ import com.example.yuanxian.storagebag.StorageBagRules;
 import com.example.yuanxian.talisman.TalismanContent;
 import com.example.yuanxian.talisman.TalismanRules;
 import com.example.yuanxian.talisman.array.TalismanArrayLayout;
+import com.example.yuanxian.tempering.BodyTempering;
+import com.example.yuanxian.tempering.TemperingRules;
+import com.example.yuanxian.tempering.TubMenu;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -36,6 +43,7 @@ final class WorkstationJeiCatalog {
     private static final String ASSEMBLY = "yuanxian:assembly_table";
     private static final String DESK = "yuanxian:talisman_desk";
     private static final String PRESS = "yuanxian:talisman_array_core";
+    private static final String TUB = "yuanxian:bath_tub";
     static final List<Station> STATIONS = stations();
 
     private WorkstationJeiCatalog() {}
@@ -65,6 +73,7 @@ final class WorkstationJeiCatalog {
                 WorkstationJeiCatalog::kitchen));
         stations.add(new Station("storage_bags", "储物袋炼制", List.of(DING, ARRAY), WorkstationJeiCatalog::bags));
         stations.add(new Station("array_stones", "炼制阵石", List.of(DING), WorkstationJeiCatalog::stones));
+        stations.add(new Station("body_tempering", "淬体", List.of(TUB), WorkstationJeiCatalog::baths));
         return List.copyOf(stations);
     }
 
@@ -198,7 +207,51 @@ final class WorkstationJeiCatalog {
                         stack(item), ASSEMBLY, "", List.of(text("选用一种不同的柄材。原工艺、强化与磨损比例保留，旧柄返还。")), handles));
             }
         }
+        addSwords(entries);
         return List.copyOf(entries);
+    }
+
+    /** 每处每个大境界两条：前几层，和要不凡以上皮骨的最后一层。 */
+    private static List<WorkstationJeiRecipe> baths() {
+        var rules = TemperingRules.get();
+        var entries = new ArrayList<WorkstationJeiRecipe>();
+        for (var part : BodyTempering.Part.values()) {
+            for (int realm = 0; realm < rules.realms().size(); realm++) {
+                int last = (realm + 1) * rules.layersPerRealm(), first = last - rules.layersPerRealm() + 1;
+                for (int layer : new int[] {first, last}) {
+                    var costs = new LinkedHashMap<String, Integer>();
+                    costs.put(TemperingRules.herb(part), rules.herbs());
+                    costs.put(rules.carcass(part, layer), 1);
+                    costs.put(TubMenu.STONES, rules.stones(layer));
+                    var notes = new ArrayList<Component>();
+                    notes.add(text("所需境界 ").append(realm(ResourceLocation.fromNamespaceAndPath("yuanxian", rules.realms().get(realm)))));
+                    notes.add(text("浴桶添一桶水，坐 " + rules.seconds() + " 秒练成一层"));
+                    if (rules.boss(part, layer) != null)
+                        notes.add(stack(rules.boss(part, layer)).getHoverName().copy().append(" 1 份可代替药材和皮骨"));
+                    entries.add(new WorkstationJeiRecipe(part.key() + "/" + layer, text("淬").append(TubMenu.name(part))
+                            .append(layer == last ? "　第 " + last + " 层" : "　第 " + first + " 至 " + (last - 1) + " 层"),
+                            costs, ItemStack.EMPTY, TUB, "", notes));
+                }
+            }
+        }
+        return List.copyOf(entries);
+    }
+
+    private static void addSwords(List<WorkstationJeiRecipe> entries) {
+        for (var sword : SwordTier.values()) {
+            String item = BuiltInRegistries.ITEM.getKey(sword.item()).toString();
+            var next = sword.next();
+            if (next != null) entries.add(entry("sword/" + path(item), "飞剑升档", withInput(item, SwordForge.upgradeCosts(next)),
+                    new ItemStack(next.item()), furnace(SwordForge.station(next)),
+                    text("所需境界 ").append(realm(next.realm())).append(" · ").append(tier(SwordForge.station(next))),
+                    text("在「装备改造」里进行，品质、附魔和祭炼都保留。")));
+            for (var line : SwordRefinement.Line.values()) {
+                entries.add(entry("sword/" + path(item) + "/" + line.key(), "飞剑祭炼",
+                        withInput(item, SwordRefinement.costs(sword, line)), new ItemStack(sword.item()), DING,
+                        Component.translatable("screen.yuanxian.ingot_forge.sword." + line.key()).append(" +1 层"),
+                        text("在「装备改造」里进行。练歪了去魔域的地火玄鼎洗掉。")));
+            }
+        }
     }
 
     private static void addUpgrade(List<WorkstationJeiRecipe> entries, String item, int action) {

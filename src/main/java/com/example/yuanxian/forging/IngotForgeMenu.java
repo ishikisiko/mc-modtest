@@ -2,6 +2,9 @@ package com.example.yuanxian.forging;
 
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.CultivationService;
+import com.example.yuanxian.entity.flight.SwordRefinement;
+import com.example.yuanxian.entity.flight.SwordRefinement.Line;
+import com.example.yuanxian.entity.flight.SwordTier;
 import com.example.yuanxian.forging.array.ForgingArrayBlockEntity;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
@@ -25,6 +28,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
     public static final int OUTPUT_X = 275, OUTPUT_Y = 126, INVENTORY_X = 77, INVENTORY_Y = 159;
     public static final String TEXT = "screen.yuanxian.ingot_forge.";
     public static final int UPGRADE_VIEW = 2000, RECAST_BUTTON = 2001, REFINE_BUTTON = 2002, REGRADE_BUTTON = 2003;
+    public static final int SWORD_UPGRADE = 2010, SWORD_REFINE = 2011;
     private static final int WEAPON_SLOT = 1, PLAYER_START = 2;
 
     private enum Status { READY, COMPLETE, TAKE_RESULT, NEED_REALM, NEED_ARRAY, BUSY, MISSING, NEED_TIER,
@@ -106,7 +110,9 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
                 case REGRADE_BUTTON -> beginRegrade(server);
                 case RECAST_BUTTON -> upgrade(server, WeaponUpgrade.RECAST);
                 case REFINE_BUTTON -> upgrade(server, WeaponUpgrade.REFINE);
-                default -> false;
+                case SWORD_UPGRADE -> upgradeSword(server);
+                default -> button >= SWORD_REFINE && button < SWORD_REFINE + Line.values().length
+                        && refineSword(server, Line.values()[button - SWORD_REFINE]);
             };
         }
         var recipes = IngotRecipes.all();
@@ -125,7 +131,37 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
     }
 
     private static boolean upgradeable(ItemStack stack) {
-        return MaterialGrades.piece(stack) != null || WeaponUpgrade.supported(stack);
+        return MaterialGrades.piece(stack) != null || WeaponUpgrade.supported(stack) || SwordTier.of(stack) != null;
+    }
+
+    private boolean upgradeSword(ServerPlayer player) {
+        if (!output().isEmpty()) return finish(Status.TAKE_RESULT);
+        var next = SwordForge.next(weapon());
+        if (next == null) return finish(Status.NO_UPGRADE);
+        var blocked = stationStatus(SwordForge.station(next));
+        if (blocked != Status.READY) return finish(blocked);
+        if (!reachedRealm(player, next.realm())) return finish(Status.NEED_REALM);
+        var upgraded = SwordForge.upgrade(weapon());
+        if (!pay(player, SwordForge.upgradeCosts(next))) return finish(Status.MISSING);
+        result.setItem(WEAPON_SLOT, ItemStack.EMPTY);
+        result.setItem(0, upgraded);
+        return finish(Status.COMPLETE);
+    }
+
+    /** 祭炼一次只加一层，剑留在原处，方便接着炼。 */
+    private boolean refineSword(ServerPlayer player, Line line) {
+        if (!SwordForge.canRefine(weapon(), line)) return finish(Status.NO_UPGRADE);
+        var blocked = stationStatus(Tier.NONE);
+        if (blocked != Status.READY) return finish(blocked);
+        var tier = SwordTier.of(weapon());
+        var refined = SwordForge.refine(weapon(), line);
+        var prime = SwordRefinement.prime(tier, line);
+        if (!pay(player, SwordRefinement.costs(tier, line)) && (prime == null || !pay(player, prime)))
+            return finish(Status.MISSING);
+        result.setItem(WEAPON_SLOT, refined);
+        player.level().playSound(null, station.getBlockPos(), net.minecraft.sounds.SoundEvents.ANVIL_USE,
+                net.minecraft.sounds.SoundSource.BLOCKS, .5F, 1.2F);
+        return finish(Status.READY);
     }
 
     public int remaining() { return remaining.get(); }
@@ -218,8 +254,10 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
     }
 
     public static boolean reachedRealm(ServerPlayer player, IngotRecipes.Recipe recipe) {
-        ResourceLocation required = recipe.realm().orElse(null);
-        if (required == null) return true;
+        return recipe.realm().map(required -> reachedRealm(player, required)).orElse(true);
+    }
+
+    private static boolean reachedRealm(ServerPlayer player, ResourceLocation required) {
         var realms = player.registryAccess().registry(ModCultivationRegistries.REALMS).orElse(null);
         if (realms == null) return false;
         var profile = CultivationService.getProfile(player);

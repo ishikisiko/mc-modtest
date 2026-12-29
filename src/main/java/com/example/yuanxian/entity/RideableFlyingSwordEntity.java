@@ -3,7 +3,8 @@ package com.example.yuanxian.entity;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.entity.flight.*;
-import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.combat.runtime.AirMovement;
+import com.example.yuanxian.equipment.traits.InnateGearRules;
 import com.example.yuanxian.kitchen.KitchenRuntime;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -32,21 +33,22 @@ public final class RideableFlyingSwordEntity extends Entity {
     private static final String PLAYER_BINDING_TAG = YuanxianMod.MOD_ID + ":rideable_flying_sword";
     private static final double MAX_OWNER_DISTANCE_SQR = 64.0 * 64.0;
     private static final double COLLISION_EPSILON = 1.0E-7;
-    private static final EntityDataAccessor<Boolean> AZURE = SynchedEntityData.defineId(RideableFlyingSwordEntity.class, EntityDataSerializers.BOOLEAN);
+    /** 剑身厚度：骑手的脚比飞剑原点高这么多。 */
+    public static final double RIDER_HEIGHT = .27;
+    private static final double AIR_RECALL_HEIGHT = 2.5;
+    private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(RideableFlyingSwordEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(RideableFlyingSwordEntity.class, EntityDataSerializers.INT);
-    private FlyingSwordRules rules;
+    private final FlyingSwordRules rules = FlyingSwordRules.get();
+    private FlyingSwordRules.Flight flight;
     private boolean landing;
     private int flightTicks;
     private int roadSpeedLevel;
     private long roadSpeedUntil;
     private int emptyTicks;
     private long prepaidTicks;
-    private int cruiseMealRemainder;
-    private int sealDiscount;
-    private int sealRemainder;
+    private double owed;
     private boolean warned;
     private boolean lowPowerDescent;
-    private int cruiseCostRemainder;
     private int lightLayers;
 
     private UUID ownerUuid;
@@ -63,27 +65,39 @@ public final class RideableFlyingSwordEntity extends Entity {
         setNoGravity(true);
     }
 
-    public void initializeFlight(ServerPlayer owner, boolean azure, FlyingSwordRules rules) {
-        initializeFlight(owner, azure, rules, 0);
-    }
-
-    public void initializeFlight(ServerPlayer owner, boolean azure, FlyingSwordRules rules, int sealDiscount) {
-        this.rules = rules;
-        this.sealDiscount = sealDiscount;
-        entityData.set(AZURE, azure);
+    public void initializeFlight(ServerPlayer owner, SwordTier tier, FlyingSwordRules.Flight flight) {
+        this.flight = flight;
+        entityData.set(TIER, tier.ordinal());
         bindTo(owner);
     }
-    public ItemStack visualStack() { return new ItemStack(entityData.get(AZURE) ? ModItems.AZURE_CLOUD_FLYING_SWORD.get() : ModItems.RIDEABLE_FLYING_SWORD.get()); }
+    /** 半空接住人：省去起飞的爬升，保留水平去势。 */
+    public void catchRider(Vec3 momentum) {
+        flightTicks = rules.takeoffTicks();
+        double speed = momentum.horizontalDistance(), scale = speed > flight.cruise() ? flight.cruise() / speed : 1;
+        setDeltaMovement(momentum.x * scale, Math.clamp(momentum.y, -.3, .3), momentum.z * scale);
+    }
+    public ItemStack visualStack() { return new ItemStack(tier().item()); }
     public FlyingSwordFlight.Phase phase() { return FlyingSwordFlight.Phase.values()[entityData.get(PHASE)]; }
     public boolean isLanding() { return landing || emptyTicks > 0; }
-    public boolean azure() { return entityData.get(AZURE); }
-    public void requestLanding() { landing = true; }
+    public SwordTier tier() { return SwordTier.of(entityData.get(TIER)); }
+    /** 星河以上离地还高时，收剑直接转入御空；接不上就照常缓降。 */
+    public void requestLanding() {
+        if (tier().midair() && !isLanding() && getFirstPassenger() instanceof ServerPlayer rider && AirMovement.canTakeOff(rider)
+                && level().noBlockCollision(this, getBoundingBox().expandTowards(0, -AIR_RECALL_HEIGHT, 0))) {
+            var momentum = getDeltaMovement();
+            FlyingSwordInventory.clearLanding(rider);
+            discard();
+            AirMovement.takeOff(rider, momentum);
+            return;
+        }
+        landing = true;
+    }
     public void grantRoadSpeed(int rank, long until) {
         roadSpeedLevel = rank;
         roadSpeedUntil = until;
     }
     public void emergencyRecovery() {
-        landing = true; emptyTicks = rules.empty_steering_ticks()+1;
+        landing = true; emptyTicks = rules.emptySteeringTicks()+1;
         entityData.set(PHASE, FlyingSwordFlight.Phase.EMPTY_DESCENT.ordinal());
     }
 
@@ -165,61 +179,32 @@ public final class RideableFlyingSwordEntity extends Entity {
         }
 
         removeUnauthorizedPassengers(owner);
-        if (!hasPassenger(owner) || rules == null) { discard(); return; }
+        if (!hasPassenger(owner) || flight == null) { discard(); return; }
         owner.resetFallDistance();
         setYRot(owner.getYRot());
         byte activeFlags = isInputFresh(serverLevel.getGameTime()) ? inputFlags : 0;
         long qi = CultivationService.getProfile(owner).currentSpiritualPower();
         boolean creative = owner.isCreative();
-        if (!creative && qi <= rules.low_qi() && !warned) {
-            owner.displayClientMessage(Component.literal("灵力不足，已禁催剑；请尽快落地。"), true); warned = true;
+        if (!creative && qi <= flight.lowQi() && !warned) {
+            owner.displayClientMessage(Component.translatable("message.yuanxian.flying_sword.low_qi"), true); warned = true;
         }
-        if (isInWaterOrBubble() || isInLava()) landing = true;
+        boolean wet = isInWaterOrBubble();
+        if (isInLava() || wet && !tier().skims()) landing = true;
         FlyingSwordFlight.Phase phase = emptyTicks > 0 ? FlyingSwordFlight.Phase.EMPTY_DESCENT
-                : FlyingSwordFlight.phase(landing, qi, creative, activeFlags, flightTicks++, rules);
-        if (!creative && qi <= rules.low_qi() && (phase == FlyingSwordFlight.Phase.LANDING
+                : FlyingSwordFlight.phase(landing, qi, creative, activeFlags, flightTicks++, flight);
+        if (!creative && qi <= flight.lowQi() && (phase == FlyingSwordFlight.Phase.LANDING
                 || phase == FlyingSwordFlight.Phase.EMPTY_DESCENT)) lowPowerDescent = true;
         // Prepaid billing is charged on entry and every billing interval. Boost must pay its premium immediately.
-        long rate = FlyingSwordFlight.cost(phase, rules);
         if (!creative && phase != FlyingSwordFlight.Phase.EMPTY_DESCENT
                 && (prepaidTicks <= 0 || phase == FlyingSwordFlight.Phase.BOOST && phase() != phase)) {
-            if (phase == FlyingSwordFlight.Phase.CRUISE) {
-                int percent = KitchenRuntime.percent(owner, "kitchen_honey_apples");
-                if (percent > 0) {
-                    long partial = (rate % 100) * percent + cruiseMealRemainder;
-                    rate -= rate / 100 * percent + partial / 100;
-                    cruiseMealRemainder = (int) (partial % 100);
-                } else {
-                    cruiseMealRemainder = 0;
-                }
-            }
-            if (sealDiscount > 0) {
-                long partial = (rate % 100) * sealDiscount + sealRemainder;
-                rate -= rate / 100 * sealDiscount + partial / 100;
-                sealRemainder = (int) (partial % 100);
-            }
-            if (azure() && phase == FlyingSwordFlight.Phase.CRUISE) {
-                int factor = (int) Math.round((1 - com.example.yuanxian.equipment.traits.InnateGearRules.special("azure_cloud_flying_sword", 0).value()) * 100);
-                long partial = rate % 100 * factor + cruiseCostRemainder;
-                rate = rate / 100 * factor + partial / 100;
-                cruiseCostRemainder = (int) (partial % 100);
-            } else if (!azure() && lowPowerDescent) {
-                rate = Math.min(rate, (long) com.example.yuanxian.equipment.traits.InnateGearRules.special("rideable_flying_sword", 0).value());
-            }
-            boolean paid = rate > 0 && CultivationService.spendSpiritualPower(owner, rate);
-            if (rate > 0 && !paid) {
+            if (!charge(owner, phase)) {
                 landing = true;
                 lowPowerDescent = true;
-                // Spend the remaining qi once, then enter irreversible emergency descent.
-                long left = CultivationService.getProfile(owner).currentSpiritualPower();
-                if (left > 0) CultivationService.spendSpiritualPower(owner, left);
                 phase = FlyingSwordFlight.Phase.EMPTY_DESCENT;
+            } else if (tier().skims() && phase == FlyingSwordFlight.Phase.CRUISE) {
+                lightLayers = Math.min(floatingLight().layers(), lightLayers + 1);
             }
-            if (paid && azure() && phase == FlyingSwordFlight.Phase.CRUISE) {
-                int cap = (int) com.example.yuanxian.equipment.traits.InnateGearRules.special("azure_cloud_flying_sword", 1).value();
-                lightLayers = Math.min(cap, lightLayers + 1);
-            }
-            prepaidTicks = rules.billing_ticks();
+            prepaidTicks = rules.billingTicks();
         }
         if (!creative && CultivationService.getProfile(owner).currentSpiritualPower() <= 0)
             phase = FlyingSwordFlight.Phase.EMPTY_DESCENT;
@@ -228,27 +213,45 @@ public final class RideableFlyingSwordEntity extends Entity {
         // Once emergency descent started a pill cannot turn it into a free new launch.
         if (emptyTicks > 0) phase = FlyingSwordFlight.Phase.EMPTY_DESCENT;
         entityData.set(PHASE, phase.ordinal());
-        moveFromInput(owner, activeFlags);
-        if (onGround() && (landing || phase == FlyingSwordFlight.Phase.EMPTY_DESCENT)) {
+        moveFromInput(owner, activeFlags, wet);
+        if ((onGround() || wet) && landing) {
             finishInnateLanding(owner);
             owner.resetFallDistance(); FlyingSwordInventory.clearLanding(owner); discard();
         }
     }
 
+    /** 耗灵可以是小数，不足一点的先记账。灵力不够时把剩下的一次扣完，转入不可逆的缓降。 */
+    private boolean charge(ServerPlayer owner, FlyingSwordFlight.Phase phase) {
+        double cost = FlyingSwordFlight.cost(phase, flight);
+        if (phase == FlyingSwordFlight.Phase.CRUISE) cost *= 1 - KitchenRuntime.percent(owner, "kitchen_honey_apples") / 100.0;
+        if (lowPowerDescent) cost = Math.min(cost, InnateGearRules.special("rideable_flying_sword", 0).value());
+        owed += cost;
+        long due = (long) (owed + 1e-6);
+        if (due > 0 && !CultivationService.spendSpiritualPower(owner, due)) {
+            long left = CultivationService.getProfile(owner).currentSpiritualPower();
+            if (left > 0) CultivationService.spendSpiritualPower(owner, left);
+            return false;
+        }
+        owed = Math.max(0, owed - due);
+        return true;
+    }
+
+    private static InnateGearRules.Trait floatingLight() { return InnateGearRules.special("azure_cloud_flying_sword", 0); }
+
     public float protectRider(net.minecraft.world.entity.LivingEntity owner, DamageSource source, float damage) {
-        if (!azure() || lightLayers == 0 || damage <= 0 || !hasPassenger(owner)
+        if (lightLayers == 0 || damage <= 0 || !hasPassenger(owner)
                 || !source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) return damage;
-        double blocked = lightLayers * com.example.yuanxian.equipment.traits.InnateGearRules.special("azure_cloud_flying_sword", 2).value();
+        double blocked = lightLayers * floatingLight().value() * owner.getMaxHealth();
         lightLayers = 0;
         return (float) Math.max(0, damage - blocked);
     }
 
     private void finishInnateLanding(ServerPlayer owner) {
-        if (azure() || !lowPowerDescent || owner.isCreative()) return;
+        if (!lowPowerDescent || owner.isCreative()) return;
         long now = owner.getServer().overworld().getGameTime();
         var data = owner.getPersistentData();
         if (data.getLong(LANDING_GUARD) > now) return;
-        var rule = com.example.yuanxian.equipment.traits.InnateGearRules.special("rideable_flying_sword", 1);
+        var rule = InnateGearRules.special("rideable_flying_sword", 1);
         if (com.example.yuanxian.combat.foundation.ShieldRuntime.grant(owner,
                 net.minecraft.resources.ResourceLocation.parse("yuanxian:innate_gear/rideable_flying_sword/1"),
                 (float) rule.value(), rule.duration())) data.putLong(LANDING_GUARD, now + rule.cooldown());
@@ -310,7 +313,7 @@ public final class RideableFlyingSwordEntity extends Entity {
     }
 
     private boolean isInputFresh(long gameTime) {
-        return FlyingSwordFlight.fresh(gameTime, lastInputTick, rules.input_timeout_ticks());
+        return FlyingSwordFlight.fresh(gameTime, lastInputTick, rules.inputTimeoutTicks());
     }
 
     private void removeUnauthorizedPassengers(ServerPlayer owner) {
@@ -321,19 +324,25 @@ public final class RideableFlyingSwordEntity extends Entity {
         }
     }
 
-    private void moveFromInput(ServerPlayer owner, byte flags) {
+    private void moveFromInput(ServerPlayer owner, byte flags, boolean wet) {
         Vec3 v = getDeltaMovement();
         int roadLevel = level().getGameTime() < roadSpeedUntil ? roadSpeedLevel : 0;
         var motion = FlyingSwordFlight.step(new FlyingSwordFlight.Motion(v.x,v.y,v.z), flags, owner.getYRot(),
-                phase(), emptyTicks, rules, roadLevel);
-        Vec3 nextVelocity = new Vec3(motion.x(),motion.y(),motion.z());
+                phase(), emptyTicks, flight, roadLevel);
+        double rise = motion.y();
+        if (tier().skims() && !isLanding()) {
+            // 踏水：泡进水里就往上浮，贴着水面时不再下沉。
+            if (wet) rise = Math.max(rise, .12);
+            else if (rise < 0 && level().containsAnyLiquid(getBoundingBox().move(0, rise, 0))) rise = 0;
+        }
+        Vec3 nextVelocity = new Vec3(motion.x(), rise, motion.z());
         // Stop before unknown chunks or the world border; never request chunk loading from flight.
         var swept = getBoundingBox().expandTowards(nextVelocity).inflate(.05);
         if (!level().hasChunksAt(net.minecraft.core.BlockPos.containing(swept.minX,swept.minY,swept.minZ),
                 net.minecraft.core.BlockPos.containing(swept.maxX,swept.maxY,swept.maxZ))
                 || !level().getWorldBorder().isWithinBounds(swept)) {
             landing = true;
-            nextVelocity = new Vec3(0, -rules.landing_speed(), 0);
+            nextVelocity = new Vec3(0, -rules.landingSpeed(), 0);
         }
         Vec3 beforeMove = position();
         setDeltaMovement(nextVelocity);
@@ -400,7 +409,7 @@ public final class RideableFlyingSwordEntity extends Entity {
 
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction move) {
-        if (hasPassenger(passenger)) move.accept(passenger, getX(), getY()+.27, getZ());
+        if (hasPassenger(passenger)) move.accept(passenger, getX(), getY() + RIDER_HEIGHT, getZ());
     }
 
     @Override
@@ -408,7 +417,7 @@ public final class RideableFlyingSwordEntity extends Entity {
 
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
-        builder.define(AZURE, false);
+        builder.define(TIER, 0);
         builder.define(PHASE, FlyingSwordFlight.Phase.TAKEOFF.ordinal());
     }
 

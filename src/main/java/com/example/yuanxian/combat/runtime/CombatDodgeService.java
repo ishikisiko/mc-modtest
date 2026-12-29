@@ -216,7 +216,8 @@ public final class CombatDodgeService {
         actor.setSprinting(false);
         int protection = movement.invulnerableTicks();
         int duration = durationTicks(protection);
-        int cooldown = rescue ? 0 : movement.cooldownTicks();
+        int cooldown = rescue ? 0 : actor instanceof ServerPlayer player
+                ? com.example.yuanxian.tempering.BodyTempering.of(player).dodgeCooldown(movement.cooldownTicks()) : movement.cooldownTicks();
         WindStepRuntime.onSuccessfulDodge(actor, !grounded, cooldown);
         if (rescue) {
             HURT_AT.remove(actor.getUUID());

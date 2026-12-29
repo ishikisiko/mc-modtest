@@ -109,7 +109,9 @@ final class MarketFoodItem extends Item {
         if (grade.seconds() > 0) {
             int amplifier = food.meal() ? tier - 1 : Math.max(0, grade.level() - 1);
             var effect = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(food.effect())).orElseThrow();
-            eater.addEffect(new MobEffectInstance(effect, grade.seconds() * 20, amplifier));
+            int duration = grade.seconds() * 20;
+            if (eater instanceof ServerPlayer player) duration = com.example.yuanxian.tempering.BodyTempering.of(player).digest(duration);
+            eater.addEffect(new MobEffectInstance(effect, duration, amplifier));
         }
         return result;
     }

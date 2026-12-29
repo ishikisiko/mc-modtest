@@ -232,7 +232,7 @@ def add_seal_runes(namespace, cfg, data, out, translations):
         "workshop_tools": sorted({item for group in tools.values() for item in group}),
         "harvest_tools": ["#minecraft:pickaxes", "#minecraft:axes", "#minecraft:hoes"],
         "hammer": [f"{namespace}:{h['id']}" for h in hammers],
-        "flight": [f"{namespace}:rideable_flying_sword", f"{namespace}:azure_cloud_flying_sword"],
+        "flight": [f"{namespace}:{name}_flying_sword" for name in ("rideable", "azure_cloud", "xinghe", "taixu")],
     }
     armor = {"head": "head", "chest": "chest", "legs": "leg", "feet": "foot"}
     groups.update({slot: [f"#minecraft:enchantable/{tag}_armor"] for slot, tag in armor.items()})

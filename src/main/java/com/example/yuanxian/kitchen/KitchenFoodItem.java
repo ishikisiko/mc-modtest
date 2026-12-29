@@ -31,7 +31,7 @@ public final class KitchenFoodItem extends Item {
 
     public static void serve(ServerPlayer player, KitchenRules.Meal meal, int tier) {
         player.addEffect(new MobEffectInstance(KitchenContent.effect(meal.id()),
-                KitchenRules.get().heat(tier).duration(), tier - 1));
+                com.example.yuanxian.tempering.BodyTempering.of(player).digest(KitchenRules.get().heat(tier).duration()), tier - 1));
     }
 
     public static Component effectText(KitchenRules.Meal meal, int tier) {

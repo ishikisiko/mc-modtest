@@ -7,7 +7,7 @@ import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** A read-only explanation of a real workstation operation. */
+/** A read-only explanation of a real workstation operation. 淬体这类不出物品的工序，output 为空。 */
 record WorkstationJeiRecipe(String id, Component operation, Map<String, Integer> costs,
                             ItemStack output, String station, String learningItem, List<Component> notes,
                             List<ItemStack> alternativeInputs, List<ItemStack> coProducts) {
@@ -25,6 +25,6 @@ record WorkstationJeiRecipe(String id, Component operation, Map<String, Integer>
         notes = List.copyOf(notes);
         alternativeInputs = List.copyOf(alternativeInputs);
         coProducts = List.copyOf(coProducts);
-        if (costs.isEmpty() || output.isEmpty()) throw new IllegalArgumentException("Empty workstation recipe " + id);
+        if (costs.isEmpty()) throw new IllegalArgumentException("Empty workstation recipe " + id);
     }
 }

@@ -73,7 +73,7 @@ final class WorkstationJeiCategory implements IRecipeCategory<WorkstationJeiReci
                 5 + index % 4 * 18, 20 + index / 4 * 18).setStandardSlotBackground().addItemStacks(recipe.alternativeInputs());
         builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 93, 29)
                 .addItemStack(ForgingJeiCategory.stack(recipe.station()));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 151, 28).setOutputSlotBackground()
+        if (!recipe.output().isEmpty()) builder.addSlot(RecipeIngredientRole.OUTPUT, 151, 28).setOutputSlotBackground()
                 .addItemStack(recipe.output());
         for (int i = 0; i < recipe.coProducts().size(); i++)
             builder.addSlot(RecipeIngredientRole.OUTPUT, 151-i*19, 52).setStandardSlotBackground()
@@ -89,7 +89,7 @@ final class WorkstationJeiCategory implements IRecipeCategory<WorkstationJeiReci
     public void draw(WorkstationJeiRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double x, double y) {
         var font = Minecraft.getInstance().font;
         graphics.drawString(font, recipe.operation(), 5, 4, 0x404040, false);
-        arrow.draw(graphics, 118, 29);
+        if (!recipe.output().isEmpty()) arrow.draw(graphics, 118, 29);
         if (!recipe.learningItem().isEmpty())
             graphics.drawString(font, "研读条件", 103, 59, 0x404040, false);
         int lineY = 78;

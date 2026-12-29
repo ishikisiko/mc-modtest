@@ -1,0 +1,118 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "water": "minecraft:block/water_still",
+    "particle": "yuanxian:block/bath_tub/particle"
+  },
+  "elements": [
+    {
+      "from": [
+        2.337,
+        14.5,
+        10.17
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#water",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        3.644,
+        14.5,
+        7.76
+      ],
+      "to": [
+        16,
+        15,
+        10.17
+      ],
+      "faces": {
+        "up": {
+          "texture": "#water",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        5.102,
+        14.5,
+        5.91
+      ],
+      "to": [
+        16,
+        15,
+        7.76
+      ],
+      "faces": {
+        "up": {
+          "texture": "#water",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        6.788,
+        14.5,
+        4.34
+      ],
+      "to": [
+        16,
+        15,
+        5.91
+      ],
+      "faces": {
+        "up": {
+          "texture": "#water",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        8.879,
+        14.5,
+        2.97
+      ],
+      "to": [
+        16,
+        15,
+        4.34
+      ],
+      "faces": {
+        "up": {
+          "texture": "#water",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        11.891,
+        14.5,
+        1.8
+      ],
+      "to": [
+        16,
+        15,
+        2.97
+      ],
+      "faces": {
+        "up": {
+          "texture": "#water",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

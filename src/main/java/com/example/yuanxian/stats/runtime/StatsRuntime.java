@@ -62,6 +62,7 @@ public final class StatsRuntime {
     private static final ResourceLocation HEART_ARMOR_TOUGHNESS = id("stats.heart_armor_toughness");
     private static final ResourceLocation HEART_KNOCKBACK_RESISTANCE = id("stats.heart_knockback_resistance");
     private static final ResourceLocation HEART_PHYSICAL_RESISTANCE = id("stats.heart_physical_resistance");
+    private static final ResourceLocation BODY_TEMPERING = id("stats.body_tempering");
     private static final ResourceLocation FOUNDATION_HEALTH=id("stats.foundation_health"), FOUNDATION_ATTACK=id("stats.foundation_attack");
     private static final String REALM_TAG = "yuanxian:stats_realm";
     private static final Logger LOGGER = LoggerFactory.getLogger(StatsRuntime.class);
@@ -183,6 +184,7 @@ public final class StatsRuntime {
             healthAddition = body.health() - reference.health();
             attackAddition = body.attack() - reference.attack();
             defenseAddition = body.defense();
+            applyTempering(player);
         }
         float oldMax = entity.getMaxHealth();
         float oldHealth = entity.getHealth();
@@ -203,6 +205,15 @@ public final class StatsRuntime {
         }
         if(entity instanceof com.example.yuanxian.entity.npc.NpcEntity npc)
             com.example.yuanxian.cultivation.fate.FateRuntime.refresh(npc);
+    }
+
+    /** 淬体的五行抗性和生命上限。 */
+    private static void applyTempering(ServerPlayer player) {
+        var body = com.example.yuanxian.tempering.BodyTempering.of(player);
+        RealmAttributeModifiers.replace(player.getAttribute(Attributes.MAX_HEALTH), BODY_TEMPERING, body.health());
+        for (var resistance : List.of(ModStatsAttributes.METAL_RESISTANCE, ModStatsAttributes.WOOD_RESISTANCE,
+                ModStatsAttributes.WATER_RESISTANCE, ModStatsAttributes.FIRE_RESISTANCE, ModStatsAttributes.EARTH_RESISTANCE))
+            RealmAttributeModifiers.replace(player.getAttribute(resistance), BODY_TEMPERING, body.resistance());
     }
 
     public static void applyHeartModifiers(LivingEntity entity) {

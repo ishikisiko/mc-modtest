@@ -249,9 +249,19 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/tribulation.md\",\"tooltip\":\"打开「筑基、金丹与化神雷劫」\"}"
 	]
-	image.5958010300000099.title: "&7出门看看"
-	image.595801030000009A.title: "&7备料开工"
-	image.595801030000009B.title: "&7圆的修行，菱形去处，六角打架，齿轮造机器，方的备材料。灰字选做。"
+	image.595801030000005A.title: "&7浴桶"
+	quest.595801010000005A.title: "浴桶"
+	quest.595801010000005A.quest_subtitle: "选做 · 泡药浴练肉身"
+	quest.595801010000005A.quest_desc: [
+		"工作台里用 5 块木板、2 枚铜锭做。它占 2×2 格，摆好后拿水桶右键添水。"
+		"空手右键浴桶，选皮、骨、筋、脏里的一处，放 2 份特产和 1 份炼气兽皮或兽骨，坐满 60 秒练成一层。"
+		"四处各练 3 层成铜身，生命上限加 2。以后每升一个大境界再开 3 层。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/body_tempering.md\",\"tooltip\":\"打开「淬体」\"}"
+	]
+	image.595801030000009A.title: "&7出门看看"
+	image.595801030000009B.title: "&7备料开工"
+	image.595801030000009C.title: "&7圆的修行，菱形去处，六角打架，齿轮造机器，方的备材料。灰字选做。"
 	chapter.5958020000000000.title: "功法从哪来"
 	chapter.5958020000000000.chapter_subtitle: [
 		"左半入门第一本，右半进阶来源。"
@@ -3293,9 +3303,19 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
 	]
-	image.5958090300000097.title: "&7东海"
-	image.5958090300000098.title: "&7西漠"
-	image.5958090300000099.title: "&7末地"
+	image.5958090300000018.title: "&7青霄飞剑"
+	quest.5958090100000018.title: "青霄飞剑"
+	quest.5958090100000018.quest_subtitle: "选做 · 金丹飞剑"
+	quest.5958090100000018.quest_desc: [
+		"凝火鼎里点「装备改造」，放入玄铁飞剑，再用 4 枚金丹套装锭炼成。品质、附魔和祭炼都带过去。"
+		"比玄铁飞剑快四分之一，水面上也能起落。"
+		"特产和妖丹有富余，就在普通炼器鼎里祭炼。剑翎加速度，剑翼加升降，剑鳞省灵力。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/flying_swords.md\",\"tooltip\":\"打开「御剑飞行」\"}"
+	]
+	image.5958090300000098.title: "&7东海"
+	image.5958090300000099.title: "&7西漠"
+	image.595809030000009A.title: "&7末地"
 	chapter.59580A0000000000.title: "南疆魔域 · 元婴"
 	chapter.59580A0000000000.chapter_subtitle: [
 		"南疆挖木珀，魔域取陨铁和妖丹，把工坊推到 512W，凑齐化神丹。"
@@ -3462,8 +3482,17 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/tribulation.md\",\"tooltip\":\"打开「筑基、金丹与化神雷劫」\"}"
 	]
-	image.59580A0300000091.title: "&7南疆"
-	image.59580A0300000092.title: "&7魔域"
+	image.59580A0300000012.title: "&7星河飞剑"
+	quest.59580A0100000012.title: "星河飞剑"
+	quest.59580A0100000012.quest_subtitle: "选做 · 元婴飞剑"
+	quest.59580A0100000012.quest_desc: [
+		"镇星鼎里点「装备改造」，放入青霄飞剑，再用 4 枚凝星夜河锭炼成。"
+		"人在半空也能唤剑。会凌虚步的话，空中收剑能直接接着飞。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/flying_swords.md\",\"tooltip\":\"打开「御剑飞行」\"}"
+	]
+	image.59580A0300000092.title: "&7南疆"
+	image.59580A0300000093.title: "&7魔域"
 	chapter.59580B0000000000.title: "中州 · 化神"
 	chapter.59580B0000000000.chapter_subtitle: [
 		"工坊炼出最后三种锭，登上通天之阶，和晏登真、烛九阴在天上打。"
@@ -3609,6 +3638,15 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/movement.md\",\"tooltip\":\"打开「闪身、护身与韧性」\"}"
 	]
-	image.59580B030000008F.title: "&7登天"
-	image.59580B0300000090.title: "&7收官的几炉"
+	image.59580B0300000010.title: "&7太虚飞剑"
+	quest.59580B0100000010.title: "太虚飞剑"
+	quest.59580B0100000010.quest_subtitle: "选做 · 化神飞剑"
+	quest.59580B0100000010.quest_desc: [
+		"镇星鼎里点「装备改造」，放入星河飞剑，再用 4 枚无相凝虚锭炼成。"
+		"御空的余量用完时，它会从背包里飞出来接住你。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/flying_swords.md\",\"tooltip\":\"打开「御剑飞行」\"}"
+	]
+	image.59580B0300000090.title: "&7登天"
+	image.59580B0300000091.title: "&7收官的几炉"
 }

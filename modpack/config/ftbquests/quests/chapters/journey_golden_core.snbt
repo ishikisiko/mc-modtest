@@ -332,17 +332,18 @@
 			y: 1.06d
 		}
 		{
-			height: 0.36d
-			id: "5958090300000097"
+			click_action: "open_quest:5958090100000018"
+			height: 0.375d
+			id: "5958090300000018"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 0.92d
-			x: -0.52d
-			y: -3.22d
+			width: 1.7d
+			x: 4.16d
+			y: -4.14d
 		}
 		{
 			height: 0.36d
@@ -355,11 +356,24 @@
 			text_v_align: "middle"
 			width: 0.92d
 			x: -0.52d
-			y: 5.29d
+			y: -3.22d
 		}
 		{
 			height: 0.36d
 			id: "5958090300000099"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 0.92d
+			x: -0.52d
+			y: 5.29d
+		}
+		{
+			height: 0.36d
+			id: "595809030000009A"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -1374,6 +1388,39 @@
 			]
 			x: 28.08d
 			y: 0d
+		}
+		{
+			dep_control_pts: {
+				5958090100000001: [
+					2.5086d
+					0.4286d
+					2.5086d
+					-4.4014d
+				]
+			}
+			dependencies: [
+				"5958090100000001"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:azure_cloud_flying_sword"
+			}
+			id: "5958090100000018"
+			optional: true
+			shape: "rsquare"
+			tasks: [
+				{
+					id: "5958090200000018"
+					item: {
+						count: 1
+						id: "yuanxian:azure_cloud_flying_sword"
+					}
+					type: "item"
+				}
+			]
+			x: 4.16d
+			y: -4.83d
 		}
 	]
 }

@@ -360,17 +360,18 @@
 			y: 1.06d
 		}
 		{
-			height: 0.36d
-			id: "5958010300000099"
+			click_action: "open_quest:595801010000005A"
+			height: 0.375d
+			id: "595801030000005A"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
 			text_on_image: true
 			text_shadow: true
 			text_v_align: "middle"
-			width: 1.64d
-			x: -0.65d
-			y: -3.22d
+			width: 0.95d
+			x: 14.04d
+			y: -1.61d
 		}
 		{
 			height: 0.36d
@@ -383,11 +384,24 @@
 			text_v_align: "middle"
 			width: 1.64d
 			x: -0.65d
-			y: 3.335d
+			y: -3.22d
 		}
 		{
 			height: 0.36d
 			id: "595801030000009B"
+			image: "#01000000"
+			rotation: 0d
+			text_h_align: "middle"
+			text_on_image: true
+			text_shadow: true
+			text_v_align: "middle"
+			width: 1.64d
+			x: -0.65d
+			y: 3.335d
+		}
+		{
+			height: 0.36d
+			id: "595801030000009C"
 			image: "#01000000"
 			rotation: 0d
 			text_h_align: "middle"
@@ -1450,6 +1464,49 @@
 			]
 			x: 29.38d
 			y: 0d
+		}
+		{
+			dep_control_pts: {
+				595801010000004A: [
+					14.2086d
+					0.4286d
+					14.2086d
+					-1.8714d
+				]
+			}
+			dependencies: [
+				"595801010000004A"
+			]
+			disable_toast: false
+			icon: {
+				count: 1
+				id: "yuanxian:bath_tub"
+			}
+			id: "595801010000005A"
+			optional: true
+			rewards: [
+				{
+					id: "595801040000005A"
+					item: {
+						count: 1
+						id: "minecraft:water_bucket"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					id: "595801020000005A"
+					item: {
+						count: 1
+						id: "yuanxian:bath_tub"
+					}
+					type: "item"
+				}
+			]
+			x: 14.04d
+			y: -2.3d
 		}
 	]
 }

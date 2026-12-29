@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "yuanxian:beast_hide_qi_refining_common",
+    "yuanxian:beast_hide_qi_refining_uncommon",
+    "yuanxian:beast_hide_qi_refining_rare",
+    "yuanxian:beast_hide_qi_refining_legendary"
+  ]
+}

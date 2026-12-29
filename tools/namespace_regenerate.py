@@ -11,7 +11,7 @@ STATIC=[
  'gen_aptitude_resources','gen_advanced_arts','gen_advanced_art_icons','gen_elemental_arts','gen_technique_catalogue',
  'gen_technique_scroll_assets','gen_flying_swords','gen_ningyuan_tree','gen_blood_spirit_ingot','gen_player_economy_assets',
  'gen_tribulation','gen_sword_qi_decoration','gen_thunder_tiger_support','gen_wilderness_roster','gen_undead_roster',
- 'gen_legacy_encounters','gen_technique_growth']
+ 'gen_legacy_encounters','gen_technique_growth','gen_body_refining']
 def main():
  parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,required=True);parser.add_argument('--start',type=int,default=0);args=parser.parse_args();out=args.out;out.mkdir(parents=True,exist_ok=False)
  commands=[[sys.executable,'-m',f'tools.{name}'] for name in STATIC]

@@ -18,6 +18,7 @@ import com.example.yuanxian.cultivation.meditation.MeditationManager;
 import com.example.yuanxian.cultivation.tribulation.TribulationManager;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.FinalBossEntity;
+import com.example.yuanxian.entity.flight.FlyingSwordLaunch;
 import com.example.yuanxian.network.FlyingSwordInputFlags;
 import java.util.HashMap;
 import java.util.Map;
@@ -110,6 +111,24 @@ public final class AirMovement {
     public static boolean flying(ServerPlayer player) {
         var air = state(player);
         return air != null && air.mode == Mode.FLY;
+    }
+
+    /** 半空收剑能不能直接接着飞：要会凌虚步或御空诀，余量和灵力都还有。 */
+    public static boolean canTakeOff(ServerPlayer player) {
+        var air = state(player);
+        return air != null && CombatCaster.active(player) && air.reserve.skill.flies() && !air.reserve.knocked
+                && air.reserve.ticks >= FLIGHT.minStartTicks() && CombatCaster.power(player) > 0;
+    }
+
+    /** 收剑后带着原来的去势转入御空。 */
+    public static void takeOff(ServerPlayer player, Vec3 momentum) {
+        var air = state(player);
+        air.clearMovement();
+        air.mode = Mode.FLY;
+        air.usedFlight = true;
+        air.velocity = new Vec3(momentum.x, 0, momentum.z);
+        air.play(air.reserve.skill.sky() ? Pose.AIR_STEP_HIGH : Pose.FLOAT_RISE, 10);
+        air.ring();
     }
 
     public static boolean controlled(ServerPlayer player) {
@@ -250,13 +269,19 @@ public final class AirMovement {
         if (!locked && !traveling && !art && glide == null && strike == null && recovery == 0)
             jump(tap, now);
         else hold = 0;
-        if (mode == Mode.FREE && usedFlight && reserve.ticks <= 0 && strike == null) drift();
+        if (mode == Mode.FREE && usedFlight && reserve.ticks <= 0 && strike == null) exhaust();
         if (mode == Mode.FLY) {
             rush = !art && !basic && glide == null && strike == null && has(keys, FORWARD)
                     && (has(keys, BOOST) || doubleSprint);
             if (art || basic) doubleSprint = false;
             drain(cast);
         } else rush = false;
+        if (player.isPassenger()) {
+            clearMovement();
+            pose = Pose.NONE;
+            poseTicks = 0;
+            return;
+        }
 
         if (glide != null) {
             advanceStride();
@@ -378,7 +403,12 @@ public final class AirMovement {
             if (reserve.ticks <= 0) finishingCast = cast;
         }
         if (reserve.ticks > 0 || cast != null && finishingCast == cast) return;
-        drift();
+        exhaust();
+    }
+
+    /** 余量用完：带着太虚飞剑就由它接住，否则缓降。 */
+    private void exhaust() {
+        if (!FlyingSwordLaunch.catchFalling(player)) drift();
     }
 
     private void drift() {

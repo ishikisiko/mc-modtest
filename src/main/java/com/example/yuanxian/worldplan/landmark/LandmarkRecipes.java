@@ -7,6 +7,7 @@ import com.example.yuanxian.cultivation.growth.TechniqueTrainingData;
 import com.example.yuanxian.exploration.treasure.TechniqueFragmentItem;
 import com.example.yuanxian.forging.ForgedEquipment;
 import com.example.yuanxian.forging.FoundryEquipment;
+import com.example.yuanxian.forging.SwordForge;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.item.ModItems;
 import java.util.Set;
@@ -36,7 +37,8 @@ public final class LandmarkRecipes {
             case LINGYUE -> stack.is(ModItems.TECHNIQUE_FRAGMENT.get());
             case BEIYUAN -> slot == 2 ? stack.is(Items.COAL) || stack.is(Items.CHARCOAL) : WarmMealItem.meal(stack) != null;
             case NANJIANG -> PILLS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()));
-            case MOYU -> FoundryEquipment.valid(stack) && stack.has(ModDataComponents.FORGE_MARK.get());
+            case MOYU -> FoundryEquipment.valid(stack) && stack.has(ModDataComponents.FORGE_MARK.get())
+                    || !SwordForge.wash(stack).isEmpty();
             default -> false;
         };
     }
@@ -52,7 +54,9 @@ public final class LandmarkRecipes {
         }
         ItemStack a = inputs.getItem(0);
         if (kind == LandmarkKind.MOYU) {
-            if (a.isEmpty()) return reject("放入已炼灵或带辅助火的装备。");
+            if (a.isEmpty()) return reject("放入炼过灵、带辅助火的装备，或祭炼过的飞剑。");
+            var sword = SwordForge.wash(a);
+            if (!sword.isEmpty()) return new Quote(sword,RULES.traitStones,0,"");
             var result = ForgedEquipment.wash(a,fire);
             if (result.isEmpty()) return reject(fire ? "这件装备没有辅助火。" : "这件装备没有炼灵专长。");
             if (result.getDamageValue() >= result.getMaxDamage()) return reject("耐久不足，请先修理装备。");

@@ -50,7 +50,7 @@ def language(root):
         'status.6': '背包或灵石袋中的材料不足',
         'status.7': '当前鼎的档位不足，请查看配方要求',
         'status.8': '请先取回装备', 'status.9': '这件装备无法执行该工序',
-        'upgrades.open': '装备改造', 'upgrades.insert': '放入套装兵器、工具或防具',
+        'upgrades.open': '装备改造', 'upgrades.insert': '放入套装兵器、工具、防具或飞剑',
     }
     names.update({f'screen.yuanxian.ingot_forge.{key}': text for key, text in menu.items()})
     names.update({f'block.yuanxian.{key}': title for key, title in EXTRA_BLOCKS.items()})

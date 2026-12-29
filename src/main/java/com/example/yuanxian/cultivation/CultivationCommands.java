@@ -65,6 +65,8 @@ public final class CultivationCommands {
                 .then(stabilityCommand("shezhiwendingdu"))
                 .then(powerCommand("setpower"))
                 .then(powerCommand("shezhilingli"))
+                .then(bodyCommand("body"))
+                .then(bodyCommand("cuiti"))
                 .then(qiCommand("qi"))
                 .then(qiCommand("lingli"))
                 .then(setRootCommand("setroot"))
@@ -157,6 +159,25 @@ public final class CultivationCommands {
                                             CultivationService.setProgress(
                                                     target, LongArgumentType.getLong(context, "amount")));
                                 })));
+    }
+
+    /** 直接设定淬体层数，方便试高层的效果。 */
+    private static LiteralArgumentBuilder<CommandSourceStack> bodyCommand(String literal) {
+        var target = Commands.argument("target", EntityArgument.player());
+        for (var part : com.example.yuanxian.tempering.BodyTempering.Part.values()) {
+            target.then(Commands.literal(part.key())
+                    .then(Commands.argument("layer", IntegerArgumentType.integer(0, com.example.yuanxian.tempering.TemperingRules.get().maximum()))
+                            .executes(context -> {
+                                ServerPlayer player = EntityArgument.getPlayer(context, "target");
+                                var body = com.example.yuanxian.tempering.BodyTempering.of(player)
+                                        .with(part, IntegerArgumentType.getInteger(context, "layer"));
+                                com.example.yuanxian.tempering.BodyTempering.set(player, body);
+                                context.getSource().sendSuccess(() -> Component.literal("皮 " + body.skin() + "　骨 " + body.bone()
+                                        + "　筋 " + body.sinew() + "　脏 " + body.organ()), true);
+                                return 1;
+                            })));
+        }
+        return Commands.literal(literal).then(target);
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> stabilityCommand(String literal) {

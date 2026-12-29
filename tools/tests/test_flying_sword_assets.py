@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from gen_flying_swords import RETIRED_RECIPE, model, outputs
+from gen_flying_swords import HIGH_COLORS, RETIRED_RECIPES, SWORDS, loose_blades, model, outputs, star_fins
 
 class FlyingSwordAssetsTest(unittest.TestCase):
     def test_outputs_match_committed_resources(self):
@@ -41,16 +41,25 @@ class FlyingSwordAssetsTest(unittest.TestCase):
         self.assertLessEqual(visual['wind_volume'],.15)
         self.assertGreater(visual['trail_interval_ticks'],0)
         self.assertGreater(visual['wind_interval_ticks'],0)
-    def test_upgrade_consumes_existing_basic_sword(self):
-        recipes={p.stem:json.loads(data) for p,data in outputs().items() if p.parent.name=='recipe'}
-        upgrade=recipes['azure_cloud_flying_sword']
-        self.assertIn({'item':'yuanxian:rideable_flying_sword'},upgrade['key'].values())
-        self.assertEqual(1,upgrade['result']['count'])
-        self.assertNotIn('rideable_flying_sword', recipes)
-        self.assertFalse(RETIRED_RECIPE.exists())
+    def test_high_tiers_add_solid_parts_on_both_sides(self):
+        for parts in (star_fins(),loose_blades()):
+            self.assertTrue(any(p['to'][0]<6 for p in parts))
+            self.assertTrue(any(p['from'][0]>10 for p in parts))
+            for part in parts:
+                self.assertTrue(all(b>a for a,b in zip(part['from'],part['to'])))
+                uv=part['faces']['up']['uv']
+                self.assertEqual(int(uv[0]),int(uv[2]))
+                self.assertLess(uv[2],len(HIGH_COLORS))
+    def test_upgrades_follow_the_forge_rules_and_leave_no_crafting_recipe(self):
+        root=Path(__file__).resolve().parents[2]
+        rules=json.loads((root/'src/main/resources/data/yuanxian/flying_sword/rules.json').read_text())
+        self.assertEqual(len(SWORDS),len(rules['swords']))
+        self.assertNotIn('ingot',rules['swords'][0])
+        self.assertEqual([4,4,4],[sword['ingots'] for sword in rules['swords'][1:]])
+        self.assertFalse(any(path.exists() for path in RETIRED_RECIPES))
 
     def test_the_xuantie_recipe_and_pattern_have_survival_sources(self):
-        data=RETIRED_RECIPE.parents[1]
+        data=RETIRED_RECIPES[0].parents[1]
         workshop=json.loads((data/'forging/workshop.json').read_text())
         forging=json.loads((data/'forging/rules.json').read_text())
         commerce=json.loads((data/'world_sim/commerce_rules.json').read_text())

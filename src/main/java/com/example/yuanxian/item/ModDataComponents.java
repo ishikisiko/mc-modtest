@@ -48,6 +48,12 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("material_grade", builder -> builder
                     .persistent(Codec.intRange(1, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** 飞剑三条祭炼线的层数。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.example.yuanxian.entity.flight.SwordRefinement>> SWORD_REFINEMENT =
+            DATA_COMPONENTS.registerComponentType("sword_refinement", builder -> builder
+                    .persistent(com.example.yuanxian.entity.flight.SwordRefinement.CODEC)
+                    .networkSynchronized(com.example.yuanxian.entity.flight.SwordRefinement.STREAM_CODEC));
+
     /** The technique a manual teaches. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> TECHNIQUE =
             DATA_COMPONENTS.registerComponentType("technique", builder -> builder

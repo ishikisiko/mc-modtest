@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "yuanxian:beast_core_metal_foundation_establishment_common",
+    "yuanxian:beast_core_metal_foundation_establishment_uncommon",
+    "yuanxian:beast_core_metal_foundation_establishment_rare",
+    "yuanxian:beast_core_metal_foundation_establishment_legendary",
+    "yuanxian:beast_core_wood_foundation_establishment_common",
+    "yuanxian:beast_core_wood_foundation_establishment_uncommon",
+    "yuanxian:beast_core_wood_foundation_establishment_rare",
+    "yuanxian:beast_core_wood_foundation_establishment_legendary",
+    "yuanxian:beast_core_water_foundation_establishment_common",
+    "yuanxian:beast_core_water_foundation_establishment_uncommon",
+    "yuanxian:beast_core_water_foundation_establishment_rare",
+    "yuanxian:beast_core_water_foundation_establishment_legendary",
+    "yuanxian:beast_core_fire_foundation_establishment_common",
+    "yuanxian:beast_core_fire_foundation_establishment_uncommon",
+    "yuanxian:beast_core_fire_foundation_establishment_rare",
+    "yuanxian:beast_core_fire_foundation_establishment_legendary",
+    "yuanxian:beast_core_earth_foundation_establishment_common",
+    "yuanxian:beast_core_earth_foundation_establishment_uncommon",
+    "yuanxian:beast_core_earth_foundation_establishment_rare",
+    "yuanxian:beast_core_earth_foundation_establishment_legendary"
+  ]
+}

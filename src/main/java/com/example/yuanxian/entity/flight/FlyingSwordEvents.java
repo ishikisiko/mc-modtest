@@ -24,10 +24,10 @@ public final class FlyingSwordEvents {
             FlyingSwordInventory.clearLanding(p);
             if (pending.isEmpty() || !pending.getString("dimension").equals(p.level().dimension().location().toString())
                     || !p.isAlive() || p.isSpectator() || p.onGround()) return;
-            recoverLanding(p, pending.getBoolean("azure"));
+            recoverLanding(p, SwordTier.of(pending.getInt("tier")));
         }
     }
-    private static void recoverLanding(ServerPlayer p, boolean azure) {
+    private static void recoverLanding(ServerPlayer p, SwordTier tier) {
         var level=p.serverLevel();
         var sword=com.example.yuanxian.entity.ModEntities.RIDEABLE_FLYING_SWORD.get().create(level);
         if (sword != null) {
@@ -35,9 +35,9 @@ public final class FlyingSwordEvents {
             var box=sword.getBoundingBox();
             if (level.hasChunksAt(net.minecraft.core.BlockPos.containing(box.minX,box.minY,box.minZ),
                     net.minecraft.core.BlockPos.containing(box.maxX,box.maxY,box.maxZ)) && level.noBlockCollision(sword,box)) {
-                sword.initializeFlight(p,azure,FlyingSwordRules.load(p)); sword.emergencyRecovery();
+                sword.initializeFlight(p, tier, FlyingSwordRules.get().flight(tier, SwordRefinement.NONE, 0)); sword.emergencyRecovery();
                 if(level.addFreshEntity(sword) && p.startRiding(sword,true)) {
-                    FlyingSwordInventory.rememberLanding(p,azure); p.resetFallDistance(); return;
+                    FlyingSwordInventory.rememberLanding(p, tier); p.resetFallDistance(); return;
                 }
             }
             sword.discard();
@@ -77,7 +77,7 @@ public final class FlyingSwordEvents {
         var sword = p.getVehicle() instanceof RideableFlyingSwordEntity s ? s : null;
         json.addProperty("owner",p.getUUID().toString());json.addProperty("active",sword!=null);
         json.addProperty("phase",sword==null?"NONE":sword.phase().name());
-        json.addProperty("tier",sword==null?"NONE":sword.azure()?"azure":"basic");
+        json.addProperty("tier",sword==null?"NONE":sword.tier().name().toLowerCase(java.util.Locale.ROOT));
         json.addProperty("qi",CultivationService.getProfile(p).currentSpiritualPower());
         var position=sword==null?p.position():sword.position();var velocity=sword==null?p.getDeltaMovement():sword.getDeltaMovement();
         var positionJson=new com.google.gson.JsonArray();positionJson.add(position.x);positionJson.add(position.y);positionJson.add(position.z);

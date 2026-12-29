@@ -6,6 +6,7 @@ import com.example.yuanxian.cultivation.fate.FateService;
 import com.example.yuanxian.cultivation.fate.PillAegisEffects;
 import com.example.yuanxian.cultivation.nascent.NascentRules;
 import com.example.yuanxian.network.MedicineEffectsPayload;
+import com.example.yuanxian.tempering.BodyTempering;
 import com.example.yuanxian.wilderness.ExpeditionCombat;
 import com.example.yuanxian.wilderness.ExpeditionRules;
 import net.minecraft.nbt.CompoundTag;
@@ -48,7 +49,7 @@ public final class MedicineRuntime {
         if (quality < 1 || quality > 4) quality = 1;
         String pill = tag.getString("active_pill");
         if (!AlchemyRules.medicineFamily(pill).equals(id)) pill = id;
-        int remaining = bound(tag.getInt("effect_ticks"), durationTicks(rules, pill, quality));
+        int remaining = bound(tag.getInt("effect_ticks"), BodyTempering.longest(durationTicks(rules, pill, quality)));
         if (remaining == 0) return new MedicineState(cooldown, "", 0, 0);
         int elapsed = id.equals("yangyuan")
                 ? bound(tag.getInt("healing_elapsed"), rules.effects().healingInterval() - 1) : 0;
@@ -126,7 +127,8 @@ public final class MedicineRuntime {
             com.example.yuanxian.combat.foundation.HealingRuntime.heal(player, (float) rules.effects().amount(id, quality),
                     net.minecraft.resources.ResourceLocation.parse("yuanxian:healing/medicine"));
         }
-        applyDose(player, family, MedicineState.EMPTY.begin(id, rules.cooldownTicks(), durationTicks(rules, id, quality), quality));
+        int duration = BodyTempering.of(player).digest(durationTicks(rules, id, quality));
+        applyDose(player, family, MedicineState.EMPTY.begin(id, rules.cooldownTicks(), duration, quality));
         ExpeditionCombat.refresh(player);
         return true;
     }

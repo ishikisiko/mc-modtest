@@ -49,7 +49,8 @@ class EquipmentInfusionTest {
                     var id=ResourceLocation.parse(recipe.output());
                     if(!items.containsKey(id)){
                         if(id.equals(ModItems.RIDEABLE_FLYING_SWORD.getId())){
-                            Registry.register(items,id,new RideableFlyingSwordItem(new Item.Properties().stacksTo(1)));
+                            Registry.register(items,id,new RideableFlyingSwordItem(new Item.Properties().stacksTo(1),
+                                    com.example.yuanxian.entity.flight.SwordTier.XUANTIE));
                             continue;
                         }
                         var kind = WorkshopRules.get().forOutput(id.toString()).map(WorkshopRules.Craft::kind).orElse("");

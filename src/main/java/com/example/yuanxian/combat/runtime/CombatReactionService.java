@@ -84,7 +84,8 @@ public final class CombatReactionService {
         var rules = PoiseRules.get();
         var tier = target instanceof NpcEntity ? rules.tiers().get("cultivator") : rules.tier(EntityType.getKey(target.getType()));
         boolean boss = tier == rules.tiers().get("boss");
-        double base = (target instanceof Player ? rules.player() : tier.capacity()) * growth(target, rules);
+        double base = (target instanceof Player player
+                ? rules.player() * (1 + com.example.yuanxian.tempering.BodyTempering.of(player).poise()) : tier.capacity()) * growth(target, rules);
         boolean slowMove = heavy(target, rules);
         double capacity = slowMove ? base * rules.heavyFactor() : base;
         boolean resists = StaggerResistant.resists(target) || CombatSessionManager.braced(target)
