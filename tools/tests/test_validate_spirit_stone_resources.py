@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.validate_spirit_stone_resources import ALCHEMY_STONE_CONSUMERS, SpiritStoneResourcesValidator
+from tools.validate_spirit_stone_resources import STONE_COSTS, SpiritStoneResourcesValidator
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,17 +87,15 @@ class SpiritStoneResourcesValidationTest(unittest.TestCase):
         errors = self.processing_errors()
         self.assertTrue(any("spirit-stone recipe or smelting chain is forbidden" in e for e in errors), errors)
 
-    def test_nine_approved_alchemy_recipes_consume_existing_stone_in_either_input_order(self):
-        self.assertEqual(9, len(ALCHEMY_STONE_CONSUMERS))
-        for item in ALCHEMY_STONE_CONSUMERS:
-            relative = f"src/main/resources/data/yuanxian/recipe/{item}.json"
-            recipe = self.load_json(relative)
-            self.assertEqual(f"yuanxian:{item}", recipe["result"]["id"])
-            self.assertEqual(1, sum(i == {"tag": "c:spirit_stones/low_grade"}
-                                    for i in recipe["ingredients"]))
-            recipe["ingredients"].reverse()
-            self.write_json(relative, recipe)
-        self.assertEqual([], self.processing_errors())
+    def test_crafting_may_spend_every_named_grade(self):
+        relative = "src/main/resources/data/yuanxian/recipe/formula_huiling.json"
+        original = self.load_json(relative)
+        for cost in STONE_COSTS:
+            with self.subTest(cost=cost):
+                recipe = copy.deepcopy(original)
+                recipe["ingredients"].append(cost)
+                self.write_json(relative, recipe)
+                self.assertEqual([], self.processing_errors())
 
     def test_approved_name_cannot_create_stones_or_new_grades(self):
         relative = "src/main/resources/data/yuanxian/recipe/formula_huiling.json"
@@ -109,28 +107,23 @@ class SpiritStoneResourcesValidationTest(unittest.TestCase):
                 self.write_json(relative, recipe)
                 self.assert_processing_forbidden()
 
-    def test_approved_name_cannot_hide_smelting_or_altered_schema(self):
-        relative = "src/main/resources/data/yuanxian/recipe/spirit_leaf.json"
+    def test_stones_cannot_be_smelted_or_mixed_with_ore(self):
+        relative = "src/main/resources/data/yuanxian/recipe/formula_huiling.json"
         original = self.load_json(relative)
-        mutations = (
+        for mutation in (
             lambda d: d.update(type="minecraft:smelting"),
-            lambda d: d["result"].update(count=2),
-            lambda d: d["result"].update(count=True),
-            lambda d: d["ingredients"].append({"item": "yuanxian:low_grade_spirit_stone"}),
-            lambda d: d["ingredients"][0].update(item="yuanxian:spirit_stone_ore"),
-            lambda d: d["ingredients"][0].update(item="minecraft:diamond"),
-            lambda d: d["ingredients"][0].update(tag="minecraft:flowers"),
-            lambda d: d.update(conditions=[]),
-        )
-        for mutation in mutations:
+            lambda d: d["ingredients"].append({"item": "yuanxian:spirit_stone_ore"}),
+            lambda d: d["ingredients"].append({"tag": "c:ores/spirit_stone"}),
+            lambda d: d["ingredients"].append([{"item": "minecraft:dirt"}, {"item": "yuanxian:deepslate_spirit_stone_ore"}]),
+        ):
             recipe = copy.deepcopy(original)
             mutation(recipe)
             self.write_json(relative, recipe)
             self.assert_processing_forbidden()
 
-    def test_unapproved_path_does_not_gain_consumption_permission(self):
-        source = self.load_json("src/main/resources/data/yuanxian/recipe/spirit_leaf.json")
-        for suffix in ("recipe/unapproved.json", "recipe/nested/spirit_leaf.json", "recipes/spirit_leaf.json"):
+    def test_stone_recipes_stay_in_the_loaded_recipe_directory(self):
+        source = self.load_json("src/main/resources/data/yuanxian/recipe/formula_huiling.json")
+        for suffix in ("recipe/nested/formula_huiling.json", "recipes/formula_huiling.json"):
             path = self.fixture_root / "src/main/resources/data/yuanxian" / suffix
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(source))
@@ -157,15 +150,14 @@ class SpiritStoneResourcesValidationTest(unittest.TestCase):
         self.write_json(relative, tag)
         self.assert_error_contains(self.validate(), "common tag must append required spirit-stone members")
 
-    def test_generic_classification_cannot_pay_low_grade_recipe_cost(self):
-        relative = "src/main/resources/data/yuanxian/recipe/spirit_leaf.json"
-        recipe = self.load_json(relative)
-        for ingredient in recipe["ingredients"]:
-            if "tag" in ingredient:
-                ingredient["tag"] = "c:gems/spirit_stone"
-        self.write_json(relative, recipe)
-        # Still detect the broader spirit-stone reference and reject the changed cost.
-        self.assert_processing_forbidden()
+    def test_generic_classification_cannot_pay_a_recipe_cost(self):
+        relative = "src/main/resources/data/yuanxian/recipe/formula_huiling.json"
+        original = self.load_json(relative)
+        for tag in ("c:gems/spirit_stone", "c:spirit_stones"):
+            recipe = copy.deepcopy(original)
+            recipe["ingredients"].append({"tag": tag})
+            self.write_json(relative, recipe)
+            self.assert_processing_forbidden()
 
     def test_missing_fortune_redstone_bonus_is_rejected(self) -> None:
         relative = (

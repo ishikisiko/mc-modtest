@@ -26,29 +26,11 @@ STONE_ITEM = "low_grade_spirit_stone"
 ORES = ("spirit_stone_ore", "deepslate_spirit_stone_ore")
 ORE_IDS = tuple(f"yuanxian:{ore}" for ore in ORES)
 
-# These later-capability recipes consume an existing plain stone; none creates stones or processes ore.
-ALCHEMY_STONE_CONSUMERS = {
-    "spirit_leaf": ("minecraft:fern",),
-    "dew_blossom": ("minecraft:blue_orchid",),
-    "sunroot": ("minecraft:carrot",),
-    "blood_berry": ("minecraft:sweet_berries",),
-    "cloud_fungus": ("minecraft:brown_mushroom",),
-    "calm_lotus": ("minecraft:lily_pad",),
-    "formula_huiling": ("minecraft:paper", "yuanxian:spirit_leaf", "yuanxian:dew_blossom"),
-    "formula_yangyuan": ("minecraft:paper", "yuanxian:sunroot", "yuanxian:blood_berry"),
-    "formula_ningshen": ("minecraft:paper", "yuanxian:cloud_fungus", "yuanxian:calm_lotus"),
-}
-
-
-STONE_TAG = "c:spirit_stones/low_grade"
-STONE_CONSUMERS = {
-    **ALCHEMY_STONE_CONSUMERS,
-    "spirit_soil": ("minecraft:dirt",),
-    "spirit_stone_bag": ("minecraft:leather", "minecraft:leather", "minecraft:string"),
-    "forging_table": ("minecraft:smithing_table",),
-    "pattern_qingfeng_sword": ("minecraft:book", "minecraft:quartz"),
-    "pattern_lingxiao_spear": ("minecraft:book", "minecraft:iron_ingot"),
-}
+STONE_GRADES = ("low", "medium", "high")
+CRAFTING_TYPES = ("minecraft:crafting_shaped", "minecraft:crafting_shapeless")
+# 灵石只能当工作台材料花掉，并且要写明品级。笼统的宝石标签会把高品灵石当一颗下品收走。
+STONE_COSTS = tuple({"item": f"yuanxian:{grade}_grade_spirit_stone"} for grade in STONE_GRADES) + tuple(
+    {"tag": f"c:spirit_stones/{grade}_grade"} for grade in STONE_GRADES)
 COMMON_TAGS = {
     "item/spirit_stones/low_grade": ["yuanxian:low_grade_spirit_stone"],
     "item/spirit_stones/medium_grade": ["yuanxian:medium_grade_spirit_stone"],
@@ -150,50 +132,30 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def _approved_alchemy_consumption(relative: Path, recipe: Any) -> bool:
-    """Authorize fixed consumption recipes, including their bounded grade tag, independent of generators."""
-    if relative.parent != DATA_ROOT / "recipe" or relative.suffix != ".json":
+def _mentions_stone(value: Any) -> bool:
+    text = json.dumps(value, ensure_ascii=False).lower()
+    return any(name in text for name in ("grade_spirit_stone", "c:gems/spirit_stone", "c:spirit_stones",
+                                         "c:ores/spirit_stone", *ORE_IDS, *FORBIDDEN_ITEM_IDS))
+
+
+def _ingredients(value: Any):
+    if isinstance(value, dict):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from _ingredients(item)
+
+
+def _only_spends_stones(relative: Path, recipe: Any) -> bool:
+    """工作台配方可以消耗灵石，不能产出灵石，也不能加工灵石矿。各配方的用量由各自的生成器核对。"""
+    if relative.parent != DATA_ROOT / "recipe" or not isinstance(recipe, dict):
         return False
-    item = relative.stem
-    # These upgrade recipes create an array component, never currency. The authored
-    # gathering catalogue owns their material quantities and exact shape.
-    if item in {f'{grade}_grade_gathering_{kind}' for grade in ('medium', 'high') for kind in ('core', 'node')}:
-        from tools.gen_gathering_assets import tier_outputs
-        from tools.gathering import architecture
-        grade = item.split('_')[0]
-        authored = json.loads((ROOT / 'tools/gathering/visual.json').read_text())['tiers'][grade]
-        # Match the owning generator's preparation before asking it for a recipe.
-        authored['node_boxes'], authored['collision_boxes'] = architecture.node(grade)
-        expected = tier_outputs(ROOT, grade, authored)[ROOT / relative]
-        return recipe == json.loads(expected)
-    expected_inputs = STONE_CONSUMERS.get(item)
-    if item in ("alchemy_array_fuel", "spirit_gathering_core"):
-        pattern, key = (
-            ([" C ", "CSC", " C "], {"C":{"item":"yuanxian:alchemy_array_casing"},"S":{"tag":STONE_TAG}})
-            if item == "alchemy_array_fuel" else
-            (["SCS", "CLC", "SCS"], {"S":{"item":"minecraft:stone_bricks"},"C":{"item":"minecraft:copper_ingot"},"L":{"tag":STONE_TAG}})
-        )
-        return recipe == {"type":"minecraft:crafting_shaped", "category":"misc", "pattern":pattern, "key":key,
-                          "result":{"id":"yuanxian:"+item,"count":1}}
-    if item == "demon_lure_pearl":
-        return recipe == {
-            "type": "minecraft:crafting_shaped", "category": "misc", "pattern": [" S ", "BEB", " S "],
-            "key": {"S": {"tag": STONE_TAG}, "B": {"item": "minecraft:bone"}, "E": {"item": "minecraft:ender_pearl"}},
-            "result": {"id": "yuanxian:demon_lure_pearl", "count": 1},
-        }
-    if expected_inputs is None or not isinstance(recipe, dict):
+    if recipe.get("type") not in CRAFTING_TYPES or _mentions_stone(recipe.get("result")):
         return False
-    if set(recipe) != {"type", "category", "ingredients", "result"}:
-        return False
-    if recipe["type"] != "minecraft:crafting_shapeless" or recipe["category"] != "misc":
-        return False
-    result = recipe["result"]
-    if (not isinstance(result, dict) or set(result) != {"id", "count"}
-            or result["id"] != f"yuanxian:{item}" or type(result["count"]) is not int or result["count"] != 1):
-        return False
-    ingredients = recipe["ingredients"]
-    expected = [{"item": value} for value in expected_inputs] + [{"tag": STONE_TAG}]
-    return isinstance(ingredients, list) and sorted(map(json.dumps, ingredients)) == sorted(map(json.dumps, expected))
+    inputs = recipe.get("ingredients") if recipe["type"].endswith("shapeless") else list(recipe.get("key", {}).values())
+    others = {key: value for key, value in recipe.items() if key not in ("ingredients", "key")}
+    return not _mentions_stone(others) and all(
+        item in STONE_COSTS for item in _ingredients(inputs) if _mentions_stone(item))
 
 
 def _strip_java_comments(source: str) -> str:
@@ -783,13 +745,9 @@ class SpiritStoneResourcesValidator:
                     self.error(path, f"cannot inspect recipe JSON: {exc}")
                     continue
                 # Decode references before inspecting them, so escaped JSON ids cannot hide processing.
-                lowered = json.dumps(recipe, ensure_ascii=False).lower()
-                stone_related = "spirit_stone" in path.name.lower() or any(
-                    identifier in lowered for identifier in (STONE_TAG, "c:gems/spirit_stone", "c:spirit_stones", f"yuanxian:{STONE_ITEM}", *ORE_IDS, *FORBIDDEN_ITEM_IDS)
-                )
-                if stone_related and not _approved_alchemy_consumption(path.relative_to(self.root), recipe):
-                    self.error(path, "spirit-stone recipe or smelting chain is forbidden in this slice; "
-                               "only the declared exact stone consumption recipes are allowed")
+                if _mentions_stone(recipe) and not _only_spends_stones(path.relative_to(self.root), recipe):
+                    self.error(path, "spirit-stone recipe or smelting chain is forbidden; crafting may only spend "
+                               "stones of a named grade")
 
         for forbidden in FORBIDDEN_ITEM_IDS:
             for base in (self.root / ASSET_ROOT, self.root / DATA_ROOT):

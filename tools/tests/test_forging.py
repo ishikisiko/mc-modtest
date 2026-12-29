@@ -54,7 +54,11 @@ class ForgingResourcesTest(unittest.TestCase):
                 self.assertEqual('yuanxian:pattern_'+recipe['id'],recipe['pattern'])
             else:
                 self.assertIn('"'+recipe['output'].split(':')[1]+'"',registered)
-                self.assertIn('"'+recipe['pattern'].split(':')[1]+'"',registered)
+                if crafts[recipe['id']]['kind']=='gauntlet':
+                    # 拳套器谱和其他兵器一样，由锻造规则批量注册。
+                    self.assertIn('WorkshopItems.registerAdditionalPatterns(ITEMS)',registered)
+                    self.assertEqual('yuanxian:pattern_'+recipe['id'],recipe['pattern'])
+                else:self.assertIn('"'+recipe['pattern'].split(':')[1]+'"',registered)
             path=ROOT/'src/main/resources/data/yuanxian/recipe'/f"{recipe['pattern'].split(':')[1]}.json"
             if recipe['output'] in merchant_patterns:
                 self.assertFalse(path.exists())
@@ -77,6 +81,10 @@ class ForgingResourcesTest(unittest.TestCase):
                 self.assertTrue(crafts[recipe['id']]['requires_pattern'])
                 self.assertEqual({'head':5,'chest':8,'legs':7,'feet':4}[piece['slot']], recipe['costs'][ingot])
                 self.assertEqual(ingot,recipe['infusion_material'])
+            elif crafts[recipe['id']]['kind']=='gauntlet':
+                # 拳套器谱在铸锭炉制作，没有工作台配方。
+                self.assertFalse(path.exists())
+                self.assertTrue(crafts[recipe['id']]['requires_pattern'])
             else:
                 self.assertEqual(recipe['pattern'],json.loads(path.read_text())['result']['id'])
             for trait in recipe['traits']:
@@ -153,13 +161,15 @@ class MaterialResourcesTest(unittest.TestCase):
         copper=ROOT/'src/main/resources/data/c/tags/item/ingots/copper.json'
         self.assertNotIn('yuanxian:chitong_ingot',json.loads(copper.read_text())['values'] if copper.exists() else [])
         ids={'yuanxian:'+m['id'] for m in materials.load()}
-        allowed={'xuantie_ingot_from_smelting.json','xuantie_ingot_from_blasting.json'}
+        # 玄铁砂是工坊精矿的高炉出锭方。
+        allowed={'xuantie_ingot_from_smelting.json':'raw_xuantie','xuantie_ingot_from_blasting.json':'raw_xuantie',
+                 'xuantie_ingot_sand.json':'xuantie_concentrate'}
         for path in (ROOT/'src/main/resources/data/yuanxian/recipe').glob('*.json'):
             recipe=json.loads(path.read_text());result=recipe.get('result',{})
             if isinstance(result,dict) and result.get('id') in ids:
                 self.assertIn(path.name,allowed)
                 self.assertEqual({'id':'yuanxian:xuantie_ingot','count':1},result)
-                self.assertEqual({'item':'yuanxian:raw_xuantie'},recipe['ingredient'])
+                self.assertEqual({'item':'yuanxian:'+allowed[path.name]},recipe['ingredient'])
 
     def test_repair_uses_main_material_and_base_weapon_costs_are_unchanged(self):
         rules=json.loads((ROOT/'src/main/resources/data/yuanxian/forging/rules.json').read_text())

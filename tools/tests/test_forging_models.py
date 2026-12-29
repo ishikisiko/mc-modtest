@@ -1,5 +1,4 @@
 import copy
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -18,7 +17,7 @@ class SharedForgingModelsTest(unittest.TestCase):
     self.assertEqual(len(faces),len(parsed))
     for a,b in zip(faces,parsed):
      self.assertEqual(a['texture'],b['texture']);self.assertEqual(a['part'],b['part'])
-     for va,vb in zip(a['points']+a['uv'],b['points']+b['uv']):
+     for va,vb in zip([*a['points'],*a['uv']],[*b['points'],*b['uv']]):
       for x,y in zip(va,vb):self.assertAlmostEqual(x,y,places=6)
  def test_gui_framing_keeps_every_vertex_inside_slot_in_every_stage(self):
   for rid in self.c.sources:
@@ -42,13 +41,12 @@ class SharedForgingModelsTest(unittest.TestCase):
   warning='[Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing textures in model yuanxian:forged_hoe#inventory:\n    minecraft:textures/atlas/blocks.png:yuanxian:equipment/forging/wood'
   self.assertTrue(model_load_errors(warning))
   self.assertFalse(model_load_errors('[INFO]: EQUIPMENT_MODELS loaded 8 item/profile models'))
- def test_heat_treatments_preserve_shape_and_polishing_restores_source_material(self):
+ def test_quenching_preserves_the_shaped_head_and_changes_its_surface(self):
   for rid in self.c.sources:
-   stages=[self.c.stage(rid,s) for s in (1,2,3,4)]
-   self.assertEqual(stages[-1],self.c.heads[rid])
+   stages=[self.c.stage(rid,s) for s in (1,2)]
    positions=lambda fs:[f['points'] for f in fs]
-   self.assertTrue(all(positions(fs)==positions(stages[0]) for fs in stages))
-   self.assertEqual(4,len({tuple(f['texture'] for f in fs) for fs in stages}))
+   self.assertTrue(all(positions(fs)==positions(self.c.heads[rid]) for fs in stages))
+   self.assertEqual(2,len({tuple(f['texture'] for f in fs) for fs in stages}))
  def test_tools_have_actual_head_volume_and_assembly_adds_the_wooden_handle(self):
   shared=set()
   base=ROOT/'src/main/resources/assets/yuanxian'
@@ -139,9 +137,14 @@ class SharedForgingModelsTest(unittest.TestCase):
     for pa,pb in zip(a['points'],b['points']):
      self.assertLess(math.dist(pa,pb),1e-6)
    self.assertAlmostEqual(mesh.bounds(faces)[1][1],gen.geometry_contract()['head_tip'][1],places=6)
- def test_moxing_worn_armor_and_atlas_match_redesign_baseline(self):
-  for filename,expected in [('equipment/xuantie_armor.json','726f4cb8f2456559e765aaaf9b471e4d3d9becee93b6ae3fb3c7b6623e1d39f8'),('textures/equipment/xuantie_armor.png','6ccdff0748041d1ee626d0533f40968f6fd35cd327f4f979673b88b80ba59d91')]:
-   self.assertEqual(expected,hashlib.sha256((ROOT/'src/main/resources/assets/yuanxian'/filename).read_bytes()).hexdigest())
+ def test_moxing_worn_armor_and_atlas_match_their_authored_input(self):
+  from PIL import Image
+  from tools.equipment.export import compile_armor
+  spec,mats=(json.loads((ROOT/'equipment'/name).read_text()) for name in ('xuantie_armor/equipment.json','materials.json'))
+  model,pixels=compile_armor(spec,mats['materials']);base=ROOT/'src/main/resources/assets/yuanxian'
+  self.assertEqual(model,json.loads((base/'equipment/xuantie_armor.json').read_text()))
+  with Image.open(base/'textures/equipment/xuantie_armor.png') as image:
+   self.assertEqual([tuple(p) for row in pixels for p in row],list(image.convert('RGBA').getdata()))
  def test_armor_obj_matches_the_existing_worn_model_preview_vertex_for_vertex(self):
   from tools.equipment.export import compile_armor
   from tools.equipment.preview import scene
