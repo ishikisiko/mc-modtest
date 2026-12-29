@@ -52,7 +52,8 @@ final class NpcPostPacing {
         for (int i = 0; i < 6; i++) {
             BlockPos to = post.offset(npc.getRandom().nextIntBetweenInclusive(-REACH, REACH), 0,
                     npc.getRandom().nextIntBetweenInclusive(-REACH, REACH));
-            if (to.distSqr(post) > REACH * REACH + 1 || to.equals(npc.blockPosition()) || !standing(level, to)) continue;
+            if (to.distSqr(post) > REACH * REACH + 1 || to.equals(npc.blockPosition()) || !standing(level, to)
+                    || !NpcSpacing.free(npc, to)) continue;
             if (walk(level, to, post, speed, now)) return true;
         }
         restUntil = now + npc.getRandom().nextIntBetweenInclusive(50, 150);
@@ -63,7 +64,9 @@ final class NpcPostPacing {
         if (!walking) return;
         walking = false;
         npc.getNavigation().stop();
-        ((NpcLifeNavigation) npc.getNavigation()).setStreetSearchRange(0);
+        var navigation = (NpcLifeNavigation) npc.getNavigation();
+        navigation.setStreetSearchRange(0);
+        navigation.setGivesWay(true);
     }
 
     private boolean walk(ServerLevel level, BlockPos to, BlockPos post, double speed, long now) {
@@ -80,6 +83,7 @@ final class NpcPostPacing {
             navigation.setStreetSearchRange(0);
             return false;
         }
+        navigation.setGivesWay(false);
         walking = true;
         legDeadline = now + 80;
         return true;

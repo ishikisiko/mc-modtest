@@ -3,9 +3,11 @@ package com.example.yuanxian.sim.runtime.avatar;
 import com.example.yuanxian.entity.npc.NpcCombatRuntime;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.sect.SectRoutes;
+import com.example.yuanxian.sim.runtime.life.NpcSpacing;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +16,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 宗门弟子的起居：白天在比试台、书阁、丹房和庭院之间走动，到了就在附近踱步，夜里回住处。
+ * 宗门弟子的起居：白天在比试台、书阁、丹房和庭院之间走动，到了就在附近找空位踱步，夜里回住处。
  * 执事只在山门附近巡走，有人靠近便回岗位。只负责走路，不改命簿，也不加载区块。
  */
 final class SectRoutineGoal extends Goal {
@@ -22,6 +24,9 @@ final class SectRoutineGoal extends Goal {
     /** 每段寻路的长度。太长会超出原版寻路的节点预算。 */
     private static final int LEG = 8;
     private static final int REJOIN_RANGE = 28;
+    /** 弟子离去处还有这么多格就算到了，各自去找空位。 */
+    private static final int ARRIVE = 3;
+    private static final int SIDESTEP_TICKS = 60;
     private static final double GREET_RANGE = 6;
     private static final int NEAR_PLAYER = 48;
     private static final double WALK = 0.65, RETURN = 0.85;
@@ -39,7 +44,7 @@ final class SectRoutineGoal extends Goal {
     private double pace = WALK;
     private int failures;
     private boolean strolling;
-    private long nextThink, restUntil, dwellUntil, legDeadline;
+    private long nextThink, restUntil, dwellUntil, legDeadline, nextSidestep;
 
     SectRoutineGoal(NpcEntity npc, int sectId, SectRoutes routes, BlockPos base, BlockPos home, String kind, boolean steward) {
         this.npc = npc;
@@ -71,6 +76,7 @@ final class SectRoutineGoal extends Goal {
 
     @Override public void stop() {
         npc.getNavigation().stop();
+        npc.headFor(null);
         route = List.of();
         strolling = false;
     }
@@ -101,7 +107,7 @@ final class SectRoutineGoal extends Goal {
             }
         } else if (now >= dwellUntil) {
             dwellUntil = now + dwell();
-            choose(level, sectId, routes, base, home, npc.getRandom()::nextInt).ifPresent(stop -> {
+            choose(level, sectId, npc, routes, base, home, npc.getRandom()::nextInt).ifPresent(stop -> {
                 BlockPos cell = stop.cell().offset(base);
                 if (cell.equals(home)) return;
                 home = cell;
@@ -117,9 +123,9 @@ final class SectRoutineGoal extends Goal {
 
     interface Dice { int next(int bound); }
 
-    /** 只在正在运算的区块里挑去处，靠近玩家的更容易选中。夜里能回住处就回住处。 */
-    static java.util.Optional<SectRoutes.Stop> choose(ServerLevel level, int sectId, SectRoutes routes, BlockPos base,
-                                                      BlockPos current, Dice dice) {
+    /** 只在正在运算的区块里挑去处，靠近玩家的更容易选中，人多的地方少去。夜里能回住处就回住处。 */
+    static java.util.Optional<SectRoutes.Stop> choose(ServerLevel level, int sectId, @Nullable NpcEntity self, SectRoutes routes,
+                                                      BlockPos base, @Nullable BlockPos current, Dice dice) {
         boolean night = level.isNight();
         boolean court = WorldSimAvatars.tournamentAt(sectId);
         List<SectRoutes.Stop> open = new ArrayList<>();
@@ -130,6 +136,7 @@ final class SectRoutineGoal extends Goal {
             int weight = weight(stop.kind(), night);
             if (cell.equals(current)) weight = night ? weight * 4 : 0;
             if (level.hasNearbyAlivePlayer(cell.getX(), cell.getY(), cell.getZ(), NEAR_PLAYER)) weight *= 3;
+            weight = weight * 12 / (1 + WorldSimAvatars.visitors(sectId, self, cell, radius(stop.kind()) + 2));
             open.add(stop);
             weights.add(weight);
         }
@@ -185,6 +192,7 @@ final class SectRoutineGoal extends Goal {
         legDeadline = 0;
         strolling = false;
         pace = speed;
+        npc.headFor(to);
     }
 
     private void follow(ServerLevel level, long now) {
@@ -195,11 +203,17 @@ final class SectRoutineGoal extends Goal {
                 break;
             }
         }
-        if (step >= route.size() - 1 && near(route.getLast(), 1.6)) {
+        if (step >= route.size() - 1 - (post == null ? ARRIVE : 0) && near(route.get(step), 1.6)) {
             route = List.of();
             npc.getNavigation().stop();
-            restUntil = now + pause();
+            npc.headFor(null);
             dwellUntil = now + dwell();
+            if (post != null) {
+                restUntil = now + pause();
+            } else {
+                restUntil = now;
+                stroll(level, now);
+            }
             return;
         }
         if (!npc.getNavigation().isDone() && now < legDeadline) return;
@@ -215,6 +229,8 @@ final class SectRoutineGoal extends Goal {
         for (int ahead = Math.min(route.size() - 1, step + LEG); ahead >= nearest; ahead -= 3) {
             BlockPos cell = route.get(ahead);
             if (!level.isPositionEntityTicking(cell)) continue;
+            // 这一段不停在别人身上；没有更近的选择时照常走。
+            if (ahead - 3 >= nearest && !NpcSpacing.free(npc, cell)) continue;
             Path path = npc.getNavigation().createPath(cell, 0);
             if (path != null && path.canReach() && npc.getNavigation().moveTo(path, pace)) {
                 legDeadline = now + 160;
@@ -229,6 +245,7 @@ final class SectRoutineGoal extends Goal {
         route = List.of();
         failures = 0;
         npc.getNavigation().stop();
+        npc.headFor(null);
         restUntil = now + 200;
         if (post == null) {
             home = npc.blockPosition();
@@ -243,22 +260,30 @@ final class SectRoutineGoal extends Goal {
         if (strolling) {
             if (!npc.getNavigation().isDone() && now < legDeadline) return;
             npc.getNavigation().stop();
+            npc.headFor(null);
             strolling = false;
             restUntil = now + pause();
             return;
         }
-        if (now < restUntil || !npc.onGround()) return;
+        if (!npc.onGround()) return;
+        if (now < restUntil) {
+            // 歇着时和人挤在一起，不等歇完就挪开。
+            if (now < nextSidestep || !NpcSpacing.crowded(npc)) return;
+            nextSidestep = now + SIDESTEP_TICKS;
+        }
         int radius = radius(kind);
         var random = npc.getRandom();
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 16; i++) {
             BlockPos to = home.offset(random.nextIntBetweenInclusive(-radius, radius), 0,
                     random.nextIntBetweenInclusive(-radius, radius));
             if (to.distSqr(npc.blockPosition()) < 6 || to.distSqr(home) > radius * radius) continue;
             for (int dy : new int[]{0, 1, -1}) {
-                if (clear(level, to.above(dy)) && walk(level, to.above(dy), now)) return;
+                if (clear(level, to.above(dy)) && NpcSpacing.free(npc, to.above(dy)) && walk(level, to.above(dy), now)) return;
             }
         }
         restUntil = now + pause();
+        // 这里已经站满，早些换个去处。
+        if (post == null && NpcSpacing.crowded(npc)) dwellUntil = Math.min(dwellUntil, now + SIDESTEP_TICKS);
     }
 
     private boolean walk(ServerLevel level, BlockPos to, long now) {
@@ -272,6 +297,7 @@ final class SectRoutineGoal extends Goal {
         }
         if (!npc.getNavigation().moveTo(path, WALK)) return false;
         strolling = true;
+        npc.headFor(to);
         legDeadline = now + 240;
         return true;
     }

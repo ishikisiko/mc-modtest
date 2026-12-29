@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.253.1
+
+- 宗门弟子不再走到同一格站着。到了去处会各自找空位，彼此至少隔一格；人多的去处少有人再去，挤在一起时会有人先挪开。
+- 弟子和城里居民走路时会绕开站着的人，迎面相遇由一方让路，同向时放慢跟在后面。单格宽的门洞和窄廊没有绕行空间，仍可能擦身而过。
+
 ## 0.253.0
 
 - 空手右键自己的洞天石坪，可打开「离岛后继续运转」。开关默认关闭。开启后，只要世界在运行，岛主下线后中央平地上的药材、炉子和空间法阵也会继续工作。重启后自动恢复。服主可以限制同时运转的岛数。

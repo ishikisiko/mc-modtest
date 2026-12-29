@@ -78,7 +78,7 @@ final class NpcHouseholdStroll {
                     || !outdoor(level, end, anchor, rules.radius())) continue;
             var ground = level.getBlockState(end.below());
             if ((!ground.is(paving) && !StreetMaterials.PAVING.contains(ground.getBlock()))
-                    || !ground.isFaceSturdy(level, end.below(), Direction.UP)) continue;
+                    || !ground.isFaceSturdy(level, end.below(), Direction.UP) || !NpcSpacing.free(npc, end)) continue;
             Path path = navigation.createPath(end, 0);
             if (validPath(level, path, anchor, rules) && navigation.moveTo(path, lifeRules.walkSpeed())) {
                 leg = path;

@@ -125,6 +125,8 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
     private Goal courtyardDoorGoal;
     private net.minecraft.core.BlockPos rogueAnchor;
     private String rogueDimension = "";
+    /** 起居走动时准备去站的格子，供旁人另选位置。只在服务器内存里。 */
+    @Nullable private net.minecraft.core.BlockPos headedFor;
     private long conversationUntil;
     /** 正在与这名修士交谈的玩家。读对话页时修士留在原地，玩家走开或告辞后才放行。 */
     private ServerPlayer conversationPartner;
@@ -132,6 +134,8 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
 
     public boolean isTemporaryRogue() { return this instanceof CultivatorEntity && !isLedgerAvatar(); }
     public net.minecraft.core.BlockPos rogueAnchor() { return rogueAnchor; }
+    @Nullable public net.minecraft.core.BlockPos headedFor() { return headedFor; }
+    public void headFor(@Nullable net.minecraft.core.BlockPos cell) { headedFor = cell; }
     public long combatEpoch() { return combatEpoch; }
     public void pauseConversation(int ticks) { conversationUntil = level().getGameTime() + ticks; }
     public void pauseConversation(int ticks, ServerPlayer player, int sessionTicks) {

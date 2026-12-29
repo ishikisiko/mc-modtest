@@ -1,10 +1,14 @@
 package com.example.yuanxian.sim.runtime.life;
 
+import com.example.yuanxian.entity.npc.NpcEntity;
+import it.unimi.dsi.fastutil.longs.Long2FloatMap;
+import it.unimi.dsi.fastutil.longs.Long2FloatMaps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -16,11 +20,20 @@ import net.minecraft.world.phys.Vec3;
 
 /** Ground navigation for resident bodies, including the full collision sweep between floors. */
 public final class NpcLifeNavigation extends GroundPathNavigation {
+    private static final int TRAFFIC_TICKS = 5, DETOUR_TICKS = 40;
+    private static final double FOLLOW_PACE = .5;
+
     private int streetSearchRange;
+    private boolean givesWay = true;
+    private boolean following;
+    private long nextDetour;
 
     public NpcLifeNavigation(Mob mob, Level level) { super(mob, level); }
 
     void setStreetSearchRange(int range) { streetSearchRange = range; }
+
+    /** 守岗位的人只在小范围里走，绕行可能让其离岗，因此不让路。 */
+    void setGivesWay(boolean value) { givesWay = value; }
 
     @Override public Path createPath(BlockPos target, int accuracy) {
         // Block changes may ask vanilla to recompute an active path. Keep that search local too.
@@ -50,16 +63,52 @@ public final class NpcLifeNavigation extends GroundPathNavigation {
             mob.getMoveControl().setWantedPosition(next.x, getGroundY(next), next.z, speedModifier);
             return;
         }
+        if ((tick + mob.getId()) % TRAFFIC_TICKS == 0) following = watchTraffic();
+        double pace = speedModifier;
+        if (following) speedModifier = pace * FOLLOW_PACE;
         super.tick();
+        speedModifier = pace;
+    }
+
+    /** 前面有人挡路就重新寻路绕开；返回 true 表示正跟在同向的人身后，应当放慢。 */
+    private boolean watchTraffic() {
+        if (isDone() || !givesWay || !(mob instanceof NpcEntity npc) || NpcSpacing.fighting(npc)) return false;
+        return switch (NpcSpacing.ahead(npc, path)) {
+            case CLEAR -> false;
+            case FOLLOW -> true;
+            case BLOCKED -> {
+                detour();
+                yield false;
+            }
+        };
+    }
+
+    /** 窄处绕不开时会得到原来的走法，隔一阵才再试，免得反复从头走同一条路。 */
+    private void detour() {
+        long now = level.getGameTime();
+        if (now < nextDetour || !mob.onGround()) return;
+        nextDetour = now + DETOUR_TICKS;
+        Path old = path;
+        recomputePath();
+        if (path == null || old.canReach() && !path.canReach()) path = old;
     }
 
     private static final class CollisionWalkNodeEvaluator extends WalkNodeEvaluator {
+        private Long2FloatMap crowd = Long2FloatMaps.EMPTY_MAP;
+
+        @Override public void prepare(PathNavigationRegion region, Mob mob) {
+            super.prepare(region, mob);
+            crowd = mob instanceof NpcEntity npc ? NpcSpacing.crowd(npc) : Long2FloatMaps.EMPTY_MAP;
+        }
+
         @Override public int getNeighbors(Node[] neighbors, Node from) {
             int count = super.getNeighbors(neighbors, from), accepted = 0;
             for (int i = 0; i < count; i++) {
                 Node to = neighbors[i];
-                if (clearStep(currentContext.level(), from, to, mob.getBbWidth(), mob.getBbHeight(), canOpenDoors()))
-                    neighbors[accepted++] = to;
+                if (!clearStep(currentContext.level(), from, to, mob.getBbWidth(), mob.getBbHeight(), canOpenDoors())) continue;
+                // 负代价表示不可进入，不能被抬成可通行。
+                if (to.costMalus >= 0) to.costMalus = Math.max(to.costMalus, crowd.get(BlockPos.asLong(to.x, to.y, to.z)));
+                neighbors[accepted++] = to;
             }
             return accepted;
         }

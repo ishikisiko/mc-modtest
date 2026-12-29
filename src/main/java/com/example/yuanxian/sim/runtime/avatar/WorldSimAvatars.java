@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -400,6 +401,7 @@ public final class WorldSimAvatars {
                 if (routes != null) {
                     NpcEntity entity = AVATARS.get(p.id()).entity();
                     entity.enableRoutine(new SectRoutineGoal(entity, sectId, routes, base, place.home(), place.kind(), steward));
+                    entity.headFor(place.home());
                 }
                 occupied.add(cell);
                 spawned++;
@@ -410,6 +412,17 @@ public final class WorldSimAvatars {
         }
     }
 
+    /** 已在某处或正要过去的同宗人数，不含 {@code self}。 */
+    static int visitors(int sectId, @Nullable NpcEntity self, BlockPos stop, int reach) {
+        int count = 0;
+        for (Avatar a : AVATARS.values()) {
+            if (!a.legacySect() || a.sectId() != sectId || a.entity() == self) continue;
+            BlockPos at = a.entity().headedFor() != null ? a.entity().headedFor() : a.entity().blockPosition();
+            if (at.distSqr(stop) <= reach * reach) count++;
+        }
+        return count;
+    }
+
     /** 现身的格子，以及之后踱步所围绕的去处。 */
     private record Placement(BlockPos cell, BlockPos home, String kind) { }
 
@@ -418,7 +431,7 @@ public final class WorldSimAvatars {
                                    List<BlockPos> courtyard, List<BlockPos> occupied) {
         var random = level.getRandom();
         var stop = routes == null ? null
-                : SectRoutineGoal.choose(level, sectId, routes, base, null, random::nextInt).orElse(null);
+                : SectRoutineGoal.choose(level, sectId, null, routes, base, null, random::nextInt).orElse(null);
         if (stop != null) {
             var path = routes.approach(stop);
             for (int i = path.size() - 1; i >= Math.max(0, path.size() - 10); i--) {
