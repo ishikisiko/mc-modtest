@@ -22,6 +22,7 @@ TOOLS=HERE.parents[1]
 sys.path[:0]=[str(TOOLS.parent),str(TOOLS)]
 from buildgen.nbtread import read_gzipped_nbt
 from province_capitals.renovation import runtime, defences
+from province_capitals.renovation.houses import construction, sites
 from province_capitals.renovation.landmarks import REGIONS, emit as emit_landmarks
 from province_capitals.renovation.terrain import FRAME, STONE
 from province_capitals.web_review.export import visible_runs, texture, checked, export_city, save_atlas
@@ -198,7 +199,13 @@ def main():
             def draw_candidate(world,*args):
                 draw_study(world,*args,designs)
                 install(world,cells)
-            with patch.object(defences,'DESIGN',tmp), patch.object(runtime,'draw',draw_candidate):
+            def remaining_plans(city, read):
+                # 改稿已经建好这几座门楼，住宅翻修只处理其余地块。
+                for plan in sites.plans(city, read):
+                    if plan.get('gate') not in designs:
+                        yield plan
+            with (patch.object(defences, 'DESIGN', tmp), patch.object(runtime, 'draw', draw_candidate),
+                  patch.object(construction, 'plans', remaining_plans)):
                 runtime.export(args.donors,region,tmp/'candidate',housing=release)
             after=json.loads(candidate.read(path))
             definition=dict(city_id=after['city_id'],region_id=region,resource_version='v4')
