@@ -20,13 +20,15 @@ CITY_INPUTS = [
     'blueprints/province_capitals/blueprint_plan/road_surfaces.json',
     'blueprints/province_capitals/regional/v2/cities', 'blueprints/capital_waystones/sites.json',
     'blueprints/qianji', 'src/main/resources/data/yuanxian/orchard/wangquan.json',
-    'blueprints/lord_manors/native_trees.json', 'blueprints/lord_manors/town_materials.json',
+    # 住宅取用府邸实采树形时，还会校验采集配置、施工规则和各城图纸。
+    'blueprints/lord_manors',
     'blueprints/worldplan/rules_v11.json', 'config/roads/prototype.json', 'gradle.properties',
     *(DESIGN + file for file in ('gates/gates.json', 'donghuang-enclosure.zip', 'town-studies.zip', 'landmarks.zip')),
 ]
 PATHS = [
     # 改稿由当前源码施工，州城和府邸的生成器有改动就重新发布。
-    'tools/province_capitals', 'tools/lord_manors', 'tools/npcgen/street_roles.py',
+    'tools/province_capitals', 'tools/lord_manors', 'tools/npcgen/street_roles.py', 'tools/npcgen/street.py',
+    'tools/wilderness_landmarks/geometry.py', 'tools/worldplan/decoration.py',
     'tools/buildgen', 'tools/runtime_resources', 'tools/architecture_kit', 'tools/residence_study',
     'tools/qianji', 'tools/gen_town_maps.py', 'tools/gen_meridian_figure.py', 'tools/road_port_sources.py',
     'tools/combat_preview/item_model.py','tools/combat_preview/env.py','tools/combat_preview/sheets.py','tools/combat_data.py',
