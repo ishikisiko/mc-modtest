@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.260.1
+
+- 新区块生成野生凝元果树的尝试概率从 1/18 降至 1/72，树根之间至少相隔 64 格。一境野树由妖狼镇守，二、三境仍由荆背獾和松烟双尾狐镇守。自家果园不受影响。
+- 昼夜冰渊的玻璃换成了带有霜纹的半透明澄冰，能透过冰面看见烛九阴。邀战时裂谷中央的冰层会破开。
+- H 面板的螺钿漆和铜镜地图都用青色点划线标出州界。关闭官道图层时仍能看到州界。
+
 ## 0.260.0
 
 - 太初剑骨改用《驭剑令》。认主的伴生灵剑放在快捷栏即可独自迎敌。锁定后可派剑追击，换锁不影响已经派出的剑，再按一次召回。
