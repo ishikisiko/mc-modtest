@@ -1,5 +1,7 @@
 """Phase-local secondary poses. Server movement owns translation, duration and contact."""
 from . import anim
+from .field_rig import rotations
+from .field_wings import raptor_wings
 
 
 def _pose(**bones):
@@ -12,14 +14,24 @@ def _clip(name, pose):
     ])
 
 
-def _bank(sign):
-    inside = "1" if sign > 0 else "_neg_1"
-    outside = "_neg_1" if sign > 0 else "1"
-    folded = _pose(body=(3, 0, 27 * sign), head=(-5, 14 * sign, -17 * sign))
-    folded["wing" + inside] = {"rotation": (0, -42 * sign, 24 * sign)}
-    folded["wingtip" + inside] = {"rotation": (0, -31 * sign, 0)}
-    folded["wing" + outside] = {"rotation": (-7, 5 * sign, 10 * sign)}
-    return _clip("bank_left" if sign > 0 else "bank_right", folded)
+def _flight(name, keys, bank=0):
+    # These phases replace cyclic flight. Keep the feet tucked and let the
+    # inside wrist fold after the shoulders have rolled into a turn.
+    frames = [anim.Key(0, {})]
+    for t, pitch, shoulder, wrist, tip in keys:
+        angles = {"body": (pitch, 0, 27 * bank), "head": (-pitch * .7, 14 * bank, -17 * bank),
+                  "tail": (pitch * .6, -12 * bank, 0)}
+        raptor_wings(angles, 0, shoulder, wrist, tip)
+        if bank:
+            side = "1" if bank > 0 else "_neg_1"
+            angles["wing" + side] = (0, -42 * bank, (shoulder + 24) * bank)
+            angles["wingtip" + side] = (0, -31 * bank, wrist * bank)
+        for side in ("_neg_1", "1"):
+            angles["foot" + side] = (38, 0, 0)
+            angles["shin_foot" + side] = (27, 0, 0)
+        frames.append(anim.Key(t, rotations(angles)))
+    frames.append(anim.Key(1, {}))
+    return anim.Clip("tactic_" + name, 1, False, frames)
 
 
 def _dragon():
@@ -53,14 +65,14 @@ def clips(server):
                                   front_left_upper=(-27, 0, 0), front_right_upper=(-18, 0, 0),
                                   hind_left_upper=(21, 0, 0), hind_right_upper=(27, 0, 0)))
     elif name == "windcut_vulture":
-        yield _clip("glide", _pose(body=(6, 0, 0), head=(-8, 0, 0), wing1=(0, 0, -12), wing_neg_1=(0, 0, 12)))
-        yield _bank(1)
-        yield _bank(-1)
-        spread = _pose(body=(-17, 0, 0), head=(11, 0, 0), wing1=(0, 0, -20), wing_neg_1=(0, 0, 20))
-        beat = _pose(body=(-12, 0, 0), head=(9, 0, 0), wing1=(0, 0, 32), wing_neg_1=(0, 0, -32))
-        yield anim.Clip("tactic_rise", 1, False, [
-            anim.Key(0, {}), anim.Key(.2, spread), anim.Key(.42, beat),
-            anim.Key(.62, spread), anim.Key(.82, beat), anim.Key(1, {}),
+        yield _flight("glide", [(.29, 4, -15, 7, 5), (.66, 7, -9, -6, 2), (.86, 5, -3, -5, -6)])
+        turn = [(.24, 3, -17, 4, 5), (.47, 4, -9, -14, 3), (.72, 1, 6, -7, -12), (.88, -3, 4, 8, -3)]
+        yield _flight("bank_left", turn, 1)
+        yield _flight("bank_right", turn, -1)
+        yield _flight("rise", [
+            (.15, -14, -35, -8, 4), (.26, -17, -14, -17, -7), (.39, -12, 29, 8, -11),
+            (.5, -9, 5, 17, 8), (.62, -16, -29, -6, 12), (.73, -15, -10, -18, -4),
+            (.84, -12, 26, 11, -7), (.93, -5, 9, 7, 11),
         ])
     elif name == "tide_dragon":
         yield from _dragon()
@@ -95,7 +107,10 @@ def clips(server):
         yield _clip("bound", _pose(body=(-12, 0, 0), leg_front_left=(-27, 0, 0), leg_front_right=(-27, 0, 0),
                                   leg_back_left=(39, 0, 0), leg_back_right=(39, 0, 0)))
     elif name == "oak_canopy_owl":
-        yield _clip("rise", _pose(body=(-17, 0, 0), head=(12, 0, 0), wing1=(0, 0, -21), wing_neg_1=(0, 0, 21)))
+        yield _flight("rise", [
+            (.19, -11, -46, -7, 2), (.34, -17, -19, -22, -9), (.52, -12, 27, 2, -13),
+            (.68, -7, 12, 19, 6), (.85, 8, -27, -9, 8),
+        ])
     elif name == "hanging_root_fiend":
         yield _clip("climb", _pose(body=(11, 0, 0), arml=(-65, 0, 12), armr=(-38, 0, -12)))
     elif name == "buttress_root_mantis":

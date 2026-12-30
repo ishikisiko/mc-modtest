@@ -64,7 +64,21 @@
     {
       "name": "jaw",
       "parent": "head",
-      "pivot": [0.0, 2.7772, 0.272],
+      "pivot": [0.0, 2.4572, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "gill_left",
+      "parent": "body",
+      "pivot": [-6.448, -0.352, -7.92],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "gill_right",
+      "parent": "body",
+      "pivot": [6.448, -0.352, -7.92],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     }

@@ -24,14 +24,14 @@ def pincers(rig, key, load, hit, release):
         # joint uncurls. A single rigid rotation would strike behind the head.
         joints = ("stinger", "tail_1", "tail_2", "tail_3", "tail_4", "tail_5", "barb")
         wind = (-18, 3, 8, 7, 5, -5, -19)
-        lash = (90, -13, -11, -16, -12, -29, 6) if sting else (7, -2, 3, -5, 4, 6, 12)
+        lash = (110, -14, -24, -21, -33, -27, -21) if sting else (7, -2, 3, -5, 4, 6, 12)
         for i, bone in enumerate(joints):
             a[bone] = (wind[i] * load + lash[i] * hit + release * (i - 2), 3 * load - 2 * release, 0)
     if sting:
         for s, side in SIDES:
             a["claw_" + side] = (7 * hit, -s * (11 * load + 17 * hit), s * 5 * hit)
     pose = rotations(a)
-    translate(pose, "body", y=-0.89 * load + 0.46 * hit, z=-1.52 * hit)
+    translate(pose, "body", y=-0.89 * load + 0.46 * hit, z=1.44 * load - 3.15 * hit)
     return pose
 
 
@@ -79,8 +79,19 @@ def boss(rig, key, load, hit, release):
 
 def counter(rig, load, hit, release):
     a = {"body": (-8 * load + 7 * hit, 0, -3 * release), "head": (15 * hit - 6 * load, 0, 0)}
+    if rig.name == "springcup_snail":
+        a = {"shell": (-9 * load + 6 * hit, 0, 4 * release), "head": (-7 * load + 5 * hit, 0, 0)}
+    if rig.name in ("green_spotted_gecko", "ice_burrow_otter"):
+        a.update(
+            body=(-3 * load + 2 * hit, 0, -2 * release),
+            head=(5 * hit - 6 * load, 0, 0),
+            tail=(9 * load + 5 * hit, -24 * load + 22 * hit, 0),
+            tailtip=(4 * load, 26 * release, 0),
+        )
     for s, side in SIDES:
-        if rig.name == "emberback_beetle":
+        if rig.name == "springcup_snail":
+            a["eye_" + side] = (33 * load - 9 * release, s * 12 * hit, 0)
+        elif rig.name == "emberback_beetle":
             a["cover_" + side] = (-7 * load, 0, -s * (36 * load + 7 * hit))
             a["feel_" + side] = (24 * load - 13 * hit, s * 18 * hit, 0)
         elif rig.name in WADERS:
@@ -104,7 +115,7 @@ def enemy(rig, key, original, load, hit, release):
         a["tail"] = (-12 * load + 19 * hit, 0, 0)
     elif n == "tidal_hammer_shrimp":
         a.update(
-            hammer_right=(-39 * load + 19 * hit - 7 * release, 6 * hit, 0),
+            hammer_right=(-39 * load + 7 * hit - 7 * release, 6 * hit, 0),
             hammer_left=(8 * load - 6 * hit, 0, 0),
             tail=(19 * load + 3 * hit, 0, 0),
             fan=(16 * load + 8 * hit, 0, 0),
@@ -150,6 +161,11 @@ def enemy(rig, key, original, load, hit, release):
     elif n == "reed_mat_snapper":
         a.update(reed_left=(17 * release - 14 * load, 0, 0), reed_right=(20 * release - 17 * load, 0, 0))
     pose = original | rotations(a)
+    if n == "tidal_hammer_shrimp":
+        pose["body"] = dict(original.get("body", {}))
+        pose["clubr"] = dict(original.get("clubr", {}))
+        translate(pose, "clubr", y=0.39 * hit, z=-2.31 * hit)
+        translate(pose, "body", z=0.76 * load - 1.52 * hit)
     if n == "reed_mat_snapper" and "head" in original:
         pose["head"] = dict(original["head"])
         x, y, z = pose["head"].get("position", (0, 0, 0))
@@ -199,7 +215,21 @@ def attack(model, move):
             pose = enemy(rig, key, original, *weights)
         else:
             pose = boss(rig, key, *weights)
-        if key in ("claw", "sting", "ward") and rig.legs:
+        # Brace planted limbs when the body torques. Leaping predators retain
+        # their airborne leg keys; on a boar only the driving forehoof lifts.
+        if rig.name == "ochre_tusk_boar":
+            hoof = pose.get("hoof_neg_11")
+            plant(model, pose)
+            if hoof and weights[1] > 0.5:
+                pose["hoof_neg_11"] = hoof
+                pose["shin_hoof_neg_11"] = {"rotation": (-12 * weights[1], 0, 0)}
+                pose["sole_hoof_neg_11"] = {"rotation": (21 * weights[1], 0, 0)}
+        elif key in ("claw", "sting", "ward") or rig.name in (
+            "stele_ape",
+            "tidal_hammer_shrimp",
+            "reed_mat_snapper",
+            "lava_channel_golem",
+        ):
             plant(model, pose)
         frames.append(anim.Key(t / 20, pose, "linear" if t == first else "catmullrom"))
     return anim.Clip(key, ticks / 20, False, frames)

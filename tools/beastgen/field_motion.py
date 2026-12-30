@@ -96,8 +96,10 @@ def swim(model, phase, strength):
             fluke=(0, 26 * strength * sin(a - 2.32), 0),
             jaw=(5 + 5 * cos(a), 0, 0),
         )
-        for s, suffix in [(-1, "_neg_1"), (1, "1")]:
+        for s, side in SIDES:
+            suffix = "_neg_1" if s < 0 else "1"
             angles["fin" + suffix] = (9 * sin(a), s * (14 * sin(a - 0.45) - 14), s * 23 * cos(a))
+            angles["gill_" + side] = (0, s * (7 + 7 * cos(a - 1.07)), 0)
     elif n == "icecrack_blind_eel":
         angles.update(fluke=(3 * cos(a), 24 * strength * sin(a - 3.24), 0), jaw=(4 + 4 * sin(a), 0, 0))
         for s, side in SIDES:
@@ -107,6 +109,7 @@ def swim(model, phase, strength):
             body=(1.2 * sin(a), 0.8 * wave, 0), head=(-3 * cos(a), 3 * wave, 0), jaw=(4 + 3 * cos(a), 0, 0)
         )
     elif n == "tidal_hammer_shrimp":
+        shell_motion(angles, n, a, strength)
         angles.update(tail=(9 + 10 * wave, 4 * sin(a), 0), fan=(-7 + 18 * sin(a - 2.1), 9 * wave, 0))
         for i in range(1, 4):
             angles[f"abdomen_{i}"] = (6 * sin(a - 0.5 * i), 0, 0)

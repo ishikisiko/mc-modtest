@@ -90,29 +90,65 @@ def eel(r):
 def reef_fish(r):
     r.torso((0, 0.49, 0.023))
     r.grain = {0: "scale", 1: "scale", 4: "feather", 6: "feather", 7: "horn"}
-    r.split("tail", "fluke", (0, 0.345, -0.858), [1, 2])
-    r.split("body", "jaw", (0, 0.254, 0.523), [3])
-    r.bones["jaw"]["parent"] = "head"
-    r.box("body", 0, (0, 0.458, -0.522), (0.731, 0.58, 0.506), taper=0.8)
-    r.box("body", 1, (0, 0.687, -0.432), (0.697, 0.21, 0.509), taper=0.73)
-    r.box("fluke", 6, (0, 0.099, -1.134), (0.14, 0.219, 0.249), (-22, 0, 0), taper=0.82)
+    # Leave the eye sockets and move pivots intact. The whole silhouette now
+    # narrows behind the gills, leaving the flexible caudal peduncle exposed.
+    r.take("body", range(4))
+    r.take("head", [0])
+    r.take("tail", range(3))
+    r.take("crest", range(15))
+    r.joint("fluke", "tail", (0, 0.345, -0.858))
+    r.joint("jaw", "head", (0, 0.274, 0.54))
+    r.box("body", 0, (0, 0.319, 0.036), (0.581, 0.437, 0.848), (-4, 0, 0), taper=1.59)
+    r.box("body", 1, (0, 0.627, 0.025), (0.952, 0.421, 1.022), (-6, 0, 0), taper=0.692)
+    r.box("body", 0, (0, 0.807, -0.08), (0.574, 0.159, 0.827), (-7, 0, 0), taper=0.54)
+    r.beam("body", 0, (0, 0.461, -0.152), (0, 0.461, -0.627), 0.87, 0.731, taper=0.51)
+    r.beam("tail", 1, (0, 0.418, -0.477), (0, 0.362, -0.944), 0.406, 0.457, taper=0.49)
+    for i in range(-2, 3):
+        y = 0.35 + 0.14 * i
+        end = (0, y, -1.306 + abs(i) * 0.034)
+        r.beam("fluke", 4 if abs(i) < 2 else 6, (0, 0.386 + 0.051 * i, -0.867), end, 0.105, 0.119, taper=1.19)
+        r.box("fluke", 5, end, (0.077, 0.122, 0.055), (16 * i, 0, 0), fine=True)
+    r.box("head", 2, (0, 0.32, 0.614), (0.563, 0.223, 0.489), (-6, 0, 0), taper=1.37)
+    r.box("jaw", 0, (0, 0.223, 0.718), (0.627, 0.181, 0.467), (-11, 0, 0), taper=1.19)
+    r.box("jaw", 5, (0, 0.298, 0.95), (0.689, 0.097, 0.129), (-17, 0, 0), taper=0.91)
+    r.box("head", 1, (0, 0.517, 0.702), (0.872, 0.267, 0.531), (7, 0, 0), taper=0.86)
     r.box("head", 0, (0, 0.675, 0.566), (0.699, 0.205, 0.473), (15, 0, 0), taper=0.79)
+    # Forked coral and pale tips rise above the dorsal line in profile.
+    for i in range(5):
+        z = 0.32 - 0.178 * i
+        sign = (-1) ** i
+        branch = (sign * 0.071, 1.019 - 0.039 * i, z - 0.084)
+        tip = (sign * 0.104, 1.339 - 0.064 * i, z - 0.215)
+        fork = (sign * 0.246, 1.216 - 0.048 * i, z - 0.073)
+        r.beam("crest", 4, (0, 0.683, z), branch, 0.168, 0.196, taper=0.69)
+        r.beam("crest", 6 if i % 2 else 7, branch, tip, 0.122, 0.138, taper=0.66)
+        r.beam("crest", 6, branch, fork, 0.101, 0.107, taper=0.55)
+        r.box("crest", 5, tip, (0.087, 0.066, 0.098), (-19, 0, 0), fine=True)
     for s, side in SIDES:
         r.box("head", 1, (s * 0.348, 0.697, 0.854), (0.237, 0.129, 0.324), (17, 0, s * 13), taper=0.83)
         r.box("head", 5, (s * 0.249, 0.4, 0.968), (0.301, 0.079, 0.089), (0, s * 8, s * 7), fine=True)
-        r.box("body", 1, (s * 0.468, 0.519, 0.291), (0.163, 0.435, 0.44), (-12, 0, s * 11), taper=0.79)
+        gill = r.joint("gill_" + side, "body", (s * 0.403, 0.512, 0.518))
+        r.box(gill, 0, (s * 0.419, 0.519, 0.41), (0.164, 0.478, 0.451), (15, -s * 19, s * 11), taper=0.68)
+        r.box(gill, 1, (s * 0.481, 0.535, 0.422), (0.074, 0.243, 0.29), (31, -s * 19, s * 11), taper=0.77)
+        fin = "fin_neg_1" if s < 0 else "fin1"
+        r.take(fin, range(8))
+        for i in range(5):
+            base = (s * 0.417, 0.414 - 0.031 * i, 0.209 - 0.067 * i)
+            tip = (s * (1.041 - 0.079 * i), 0.37 - 0.057 * i, 0.067 - 0.15 * i)
+            r.beam(fin, 6 if i % 2 else 4, base, tip, 0.092, 0.152, taper=0.81)
+            r.box(fin, 5, tip, (0.124, 0.079, 0.113), (0, s * 19, -s * 11), taper=0.73, fine=True)
         for i in range(3):
             r.beam(
                 "body",
                 6,
-                (s * 0.366, 0.656, 0.112 - i * 0.184),
-                (s * (0.523 - 0.051 * i), 0.927 - i * 0.056, -0.068 - i * 0.211),
+                (s * 0.294, 0.626, 0.112 - i * 0.184),
+                (s * (0.523 - 0.051 * i), 0.901 - i * 0.056, -0.068 - i * 0.211),
                 0.093,
                 0.116,
                 taper=0.23,
                 fine=True,
             )
-        r.beam("body", 4, (s * 0.238, 0.179, 0.195), (s * 0.343, 0.071, -0.23), 0.123, 0.092, taper=0.51)
+        r.beam("body", 4, (s * 0.238, 0.179, 0.195), (s * 0.343, 0.033, -0.23), 0.123, 0.092, taper=0.51)
 
 
 def dragon(r):

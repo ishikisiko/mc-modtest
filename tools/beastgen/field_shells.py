@@ -39,20 +39,33 @@ def pincers(rig, crab):
         x, y, z = wrist
         if crab:
             # The lower jaw continues the palm. The narrower upper jaw closes on it.
-            rig.box(palm, 4, (x, y, z + 0.23), (0.65, 0.58, 0.72), (-7, -sign * 11, 0), taper=0.86)
+            rig.box(palm, 4, (x, y, z + 0.23), (0.65, 0.58, 0.72), (-7, -sign * 11, 0), taper=0.80)
             rig.box(
                 palm,
                 1,
-                (x + sign * 0.04, y + 0.25, z + 0.14),
-                (0.53, 0.18, 0.62),
-                (-8, -sign * 9, 0),
-                taper=0.79,
+                (x + sign * 0.017, y + 0.284, z + 0.139),
+                (0.472, 0.145, 0.469),
+                (-7, -sign * 11, 0),
+                taper=0.66,
+            )
+            rig.box(
+                palm,
+                4,
+                (x + sign * 0.258, y + 0.024, z + 0.27),
+                (0.145, 0.27, 0.432),
+                (-24, -sign * 11, sign * 10),
+                taper=0.69,
             )
             rig.beam(
-                palm, 4, (x, y - 0.14, z + 0.43), (x - sign * 0.20, y - 0.12, z + 1.00), 0.28, 0.26, taper=0.62
+                palm, 4, (x, y - 0.14, z + 0.43), (x - sign * 0.20, y - 0.12, z + 0.944), 0.302, 0.27, taper=0.60
             )
             rig.beam(
-                palm, 2, (x - sign * 0.18, y - 0.11, z + 0.96), (x - sign * 0.25, y, z + 1.14), 0.15, taper=0.51
+                palm,
+                2,
+                (x - sign * 0.202, y - 0.118, z + 0.963),
+                (x - sign * 0.25, y, z + 1.14),
+                0.145,
+                taper=0.44,
             )
             jaw = rig.joint("pincer_" + side, palm, (x, y + 0.11, z + 0.4))
             rig.beam(
@@ -70,8 +83,10 @@ def pincers(rig, crab):
                 rig.box(
                     palm,
                     1,
-                    (x - sign * (0.06 + 0.06 * i), y, z + 0.64 + 0.17 * i),
-                    (0.10, 0.11, 0.10),
+                    (x - sign * (0.074 + 0.06 * i), y - 0.009, z + 0.624 + 0.163 * i),
+                    (0.114, 0.121, 0.112),
+                    (-17, -sign * 14, 0),
+                    taper=0.58,
                     fine=True,
                 )
         else:
@@ -204,7 +219,11 @@ def shrimp(r):
     r.torso((0, 0.52, 0.16))
     r.grain = {0: "shell", 2: "shell", 3: "shell", 5: "horn"}
     r.steps(0.165, 0.106)
-    r.take("body", [*range(6, 14), *range(17, 25)])
+    r.take("body", [0, 1, 2, *range(6, 14), *range(17, 25)])
+    r.box("body", 1, (0, 0.306, 0.185), (0.454, 0.162, 0.769), (-4, 0, 0), taper=1.26)
+    r.box("body", 0, (0, 0.518, 0.216), (0.58, 0.374, 0.795), (6, 0, 0), taper=1.21)
+    r.box("body", 2, (0, 0.724, 0.215), (0.783, 0.256, 0.78), (-8, 0, 0), taper=0.69)
+    r.box("body", 0, (0, 0.846, 0.253), (0.253, 0.097, 0.521), (-9, 0, 0), taper=0.55)
     r.box("body", 2, (0, 0.703, 0.60), (0.57, 0.25, 0.24), taper=0.7)
     r.box("body", 4, (0, 0.505, 0.666), (0.39, 0.122, 0.11))
     r.beam("body", 2, (0, 0.79, 0.48), (0, 0.81, 0.96), 0.116, taper=0.25)
@@ -220,10 +239,17 @@ def shrimp(r):
         r.box("body", 4, (0.36 * s, 0.616, 0.35), (0.073, 0.28, 0.48), (0, 0, -s * 7), taper=0.7)
         r.box("body", 2, (0.378 * s, 0.692, 0.29), (0.079, 0.206, 0.42), (0, 0, -s * 7), taper=0.82)
         club = "clubl" if s < 0 else "clubr"
-        mallet = r.split(club, "hammer_" + side, (s * 0.56, 0.418, 0.57), [2, 3])
-        r.box(mallet, 5, (s * 0.618, 0.53, 1.02), (0.321, 0.28, 0.091), taper=0.87)
-        r.box(mallet, 3, (s * 0.628, 0.581, 1.072), (0.243, 0.198, 0.061), taper=0.9)
-        r.box(mallet, 1, (s * 0.781, 0.604, 0.792), (0.048, 0.115, 0.278), (-11, 0, 0), fine=True)
+        # The cutting edge curls down from the enlarged striking knuckle.
+        r.take(club, [2, 3])
+        mallet = r.joint("hammer_" + side, club, (s * 0.56, 0.418, 0.57))
+        r.box(mallet, 3, (s * 0.624, 0.567, 0.752), (0.281, 0.369, 0.407), (-21, s * 4, 0), taper=1.16)
+        r.box(mallet, 2, (s * 0.62, 0.711, 0.70), (0.31, 0.207, 0.363), (-24, s * 4, 0), taper=0.59)
+        r.box(mallet, 3, (s * 0.638, 0.652, 0.926), (0.398, 0.266, 0.295), (17, 0, 0), taper=0.68)
+        r.box(mallet, 5, (s * 0.638, 0.471, 0.988), (0.228, 0.228, 0.172), (-14, 0, 0), taper=1.323)
+        r.beam(mallet, 1, (s * 0.638, 0.4, 0.982), (s * 0.62, 0.315, 0.887), 0.141, 0.165, taper=0.41)
+        r.box(
+            mallet, 5, (s * 0.787, 0.648, 0.794), (0.067, 0.089, 0.186), (-22, s * 4, 0), taper=0.77, fine=True
+        )
     walking_fan(
         r,
         [

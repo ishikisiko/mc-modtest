@@ -1,5 +1,7 @@
 """Wing spars, vanes, contour feathers and perching feet in authored model space."""
 
+from math import cos, radians, sin
+
 from .field_rig import SIDES
 
 RAPTORS = {"windcut_vulture", "oak_canopy_owl"}
@@ -31,7 +33,11 @@ def raptor(r, owl):
         r.torso((0, 0.78, 0))
         r.grain = {0: "feather", 1: "feather", 2: "feather", 3: "down", 5: "horn"}
         r.steps(0.168, 0.107)
-        r.take("body", [2, *range(4, 21)])
+        r.take("body", range(21))
+        r.take("head", [2, 4, 5, 6, 7])
+        r.box("body", 0, (0, 0.624, 0.027), (0.511, 0.522, 0.823), (8, 0, 0), taper=1.38)
+        r.box("body", 1, (0, 1.012, -0.006), (0.769, 0.413, 0.872), (-9, 0, 0), taper=0.71)
+        r.box("body", 3, (0, 0.921, 0.434), (0.493, 0.379, 0.405), (11, 0, 0), taper=1.23)
         r.box("body", 2, (0, 0.506, 0.295), (0.479, 0.412, 0.538), (14, 0, 0), taper=1.28)
         r.box("body", 0, (0, 0.418, 0.073), (0.483, 0.19, 0.579), (8, 0, 0), taper=1.21)
         r.joint("tail", "body", (0, 0.625, -0.389))
@@ -52,11 +58,13 @@ def raptor(r, owl):
                 fine=True,
             )
         r.box("head", 4, (0, 1.283, 0.643), (0.386, 0.242, 0.393), (8, 0, 0), taper=0.78)
-        r.box("head", 6, (0, 0.952, 1.13), (0.144, 0.123, 0.135), (-17, 0, 0), taper=1.24)
+        r.box("head", 5, (0, 1.059, 1.114), (0.19, 0.209, 0.174), (-18, 0, 0), taper=1.21)
+        r.beam("head", 6, (0, 0.99, 1.105), (0, 0.901, 1.037), 0.133, 0.123, taper=0.48)
         r.box("body", 3, (0, 1.092, 0.473), (0.752, 0.161, 0.532), (13, 0, 0), taper=0.86)
         for s, _ in SIDES:
             r.box("head", 2, (s * 0.191, 1.286, 0.74), (0.067, 0.07, 0.242), (16, 0, 0), taper=0.86)
-            r.box("head", 7, (s * 0.19, 1.217, 0.788), (0.042, 0.066, 0.098), (0, s * 11, 0))
+            r.box("head", 7, (s * 0.174, 1.212, 0.779), (0.06, 0.079, 0.114), (0, -s * 11, 0))
+            r.box("head", 6, (s * 0.204, 1.209, 0.794), (0.018, 0.051, 0.043), (0, -s * 11, 0))
             r.beam(
                 "body",
                 3,
@@ -71,6 +79,7 @@ def raptor(r, owl):
             r.beam("body", 3, (s * 0.284, 1.079, 0.531), (s * 0.227, 0.74, 0.719), 0.192, 0.147, taper=0.3)
             r.beam("body", 1, (s * 0.266, 0.925, 0.361), (s * 0.344, 0.597, 0.476), 0.159, 0.212, taper=0.56)
             r.box("body", 2, (s * 0.271, 0.653, -0.243), (0.224, 0.349, 0.761), (-9, 0, s * 6), taper=0.68)
+            r.beam("body", 0, (s * 0.228, 0.795, 0.096), (s * 0.296, 0.418, -0.25), 0.173, 0.231, taper=0.51)
     for s, side in SIDES:
         raptor_side(r, owl, s, side)
 
@@ -94,7 +103,7 @@ def raptor_side(r, owl, s, side):
     mid, light, dark, edge = (2, 3, 0, 1) if owl else (2, 1, 6, 0)
     r.beam(inner, mid, at(-0.052, 0, 0.012), at(0.98, 0.138, 0.083), 0.242 * scale, 0.494 * scale, taper=0.78)
     feather(inner, mid, (0.462, 0.069, -0.16), (1.021, 0.149, 0.744), 5, -5, 7)
-    feather(inner, light, (0.412, 0.154, 0.059), (0.935, 0.121, 0.47), 4, -4, 7)
+    feather(inner, light, (0.412, 0.154, 0.088), (0.935, 0.121, 0.353), 4, -4, 7)
     for i in range(5):
         x = 0.115 + i * 0.187
         feather(
@@ -106,30 +115,40 @@ def raptor_side(r, owl, s, side):
             -8 + i * 3,
             7,
         )
-        feather(inner, light, (x, 0.096 + 0.025 * i, -0.177), (0.193, 0.063, 0.347), -14, -5, 7, fine=True)
+        feather(
+            inner,
+            light,
+            (x, 0.104 + 0.025 * i, -0.148 - 0.028 * (i % 2)),
+            (0.166, 0.063, 0.406),
+            -11,
+            -5,
+            7,
+            fine=True,
+        )
     feather(wrist, mid, (1.172, 0.12, -0.031), (0.681, 0.153, 0.58), 0, 15, -2)
     feather(wrist, light, (1.141, 0.195, 0.107), (0.559, 0.081, 0.258), 0, 15, -2)
     for i in range(6):
         bone = wrist if i < 2 else primary
-        x = 1.006 + 0.167 * i
-        z = -0.294 + 0.027 * i
-        length = 0.752 + (0.028 * i if owl else 0.079 * i)
-        yaw = -5 - i * (5 if owl else 7)
-        feather(
+        # The owl's broad tips overlap. The vulture's outer primaries spread
+        # apart and taper at the free end while staying joined at the wrist.
+        yaw = -5 - i * (6 if owl else 10)
+        length = 0.719 + (0.022 if owl else 0.036) * i
+        dx, dz = -sin(radians(yaw)) * length, -cos(radians(yaw)) * length
+        x, y, z = 0.991 + 0.114 * i, 0.076 - 0.011 * i, 0.069 + 0.016 * i
+        r.box(
             bone,
             edge if i < 2 else dark,
-            (x, 0.063 - i * 0.017, z),
-            (0.236 - i * 0.01, 0.092, length),
-            -6 + i * 2,
-            yaw,
-            -4,
+            at(x + dx * 0.5, y, z + dz * 0.5),
+            (scale * 0.241, scale * length, scale * 0.094),
+            (-95 + i, s * yaw, -s * 4),
+            taper=0.92 if owl else 0.61,
         )
         feather(
             bone,
             mid,
-            (x - 0.047, 0.13 - i * 0.014, z + 0.145),
-            (0.196, 0.068, length * 0.54),
-            -5 + i * 2,
+            (x + dx * 0.245, y + 0.052, z + dz * 0.245),
+            (0.211, 0.083, length * 0.548),
+            -5 + i,
             yaw,
             -4,
             fine=True,
@@ -138,7 +157,7 @@ def raptor_side(r, owl, s, side):
             feather(
                 bone,
                 edge if i % 2 == 0 else 3,
-                (x + 0.056, 0.099 - i * 0.016, z - 0.19),
+                (x + dx * 0.762, y + 0.037, z + dz * 0.762),
                 (0.174, 0.06, 0.12),
                 -6 + i * 2,
                 yaw,
