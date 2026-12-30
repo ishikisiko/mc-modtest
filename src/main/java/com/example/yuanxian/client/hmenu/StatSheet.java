@@ -219,7 +219,7 @@ final class StatSheet {
     }
 
     static Tip poiseTip(PanelContext c, PoiseRules.PlayerCapacity poise) {
-        var tip = Tip.of("韧性", "耗尽时会失衡，打断当前招式").icon("rock");
+        var tip = Tip.of("韧性", "耗尽时会失衡").icon("rock");
         tip.pair(c.stageName(c.profile().realmId(), c.profile().stageId()).getString(), number(poise.base()));
         if (poise.boneBonus() > 0)
             tip.pair("炼骨 " + percent(poise.boneBonus()), signed(poise.base() * poise.boneBonus()));

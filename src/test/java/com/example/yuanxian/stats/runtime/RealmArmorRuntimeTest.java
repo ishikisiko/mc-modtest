@@ -2,16 +2,29 @@ package com.example.yuanxian.stats.runtime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import com.example.yuanxian.stats.StatsRules;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class RealmArmorRuntimeTest {
     private static final String ASSIGNMENT = "yuanxian:stats_realm";
+
+    @BeforeAll
+    static void bootstrap() {
+        if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     @AfterEach
     void clear() {
