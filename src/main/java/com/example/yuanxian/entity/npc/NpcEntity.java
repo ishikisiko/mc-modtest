@@ -1,5 +1,7 @@
 package com.example.yuanxian.entity.npc;
 
+import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.FieldAmbientBeast;
 import com.example.yuanxian.entity.tactics.MotionCue;
 import com.example.yuanxian.portrait.NpcColours;
 import com.example.yuanxian.sim.runtime.life.NpcLifeGoal;
@@ -19,7 +21,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -30,6 +35,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -267,10 +273,26 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
     }
 
     private boolean wildOpponent(LivingEntity candidate) {
-        boolean rival = candidate instanceof Player ? wildFaction.huntsPlayers()
-                : candidate instanceof NpcEntity other && wildFaction.targets(other.wildFaction);
+        boolean rival = switch (candidate) {
+            case Player player -> wildFaction.huntsPlayers();
+            case NpcEntity other -> wildFaction.targets(other.wildFaction);
+            case Mob mob -> wildFaction.huntsMonsters() && hostileMonster(mob);
+            default -> false;
+        };
         return rival && !candidate.isInvulnerable()
                 && com.example.yuanxian.combat.runtime.CombatActors.mayHarm(this, candidate);
+    }
+
+    private boolean hostileMonster(Mob mob) {
+        // 各州野生动物也继承了 Monster，需按注册分类区分。
+        if (!(mob instanceof Enemy) || mob.getType().getCategory() != MobCategory.MONSTER
+                || !mob.isAttackable()) return false;
+        // 玩家召来的尸将和有专属对手的守场者沿用各自的交战限制。
+        if (mob instanceof BeastEntity beast && !beast.canAttack(this)) return false;
+        if (mob instanceof NeutralMob || mob instanceof FieldAmbientBeast field && field.retaliatesOnly()) {
+            return mob.getTarget() != null;
+        }
+        return true;
     }
 
     final boolean seeksFoes() { return wildFaction != null; }
@@ -363,7 +385,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
         if (isLedgerAvatar() && !NpcCombatRuntime.managed(this)) return false;
         if (source.getEntity() instanceof LivingEntity attacker
                 && attacker != this && !com.example.yuanxian.combat.runtime.CombatActors.mayHarm(attacker, this)) return false;
-        if (!level().isClientSide() && source.getDirectEntity() instanceof net.minecraft.world.entity.Mob mob && source.getEntity() == mob) {
+        if (!level().isClientSide() && source.getDirectEntity() instanceof Mob mob && source.getEntity() == mob) {
             meleeAttacker = mob.getId();
             meleeTick = level().getGameTime();
         }
@@ -374,7 +396,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
 
     /** 贴身的原版怪物将在 {@code ticks} 刻内出手。原版近战每 20 刻一次，刚贴上来时随时会打。 */
     boolean meleeNear(LivingEntity target, int ticks) {
-        return target instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == this && mob.isWithinMeleeAttackRange(this)
+        return target instanceof Mob mob && mob.getTarget() == this && mob.isWithinMeleeAttackRange(this)
                 && (meleeAttacker != mob.getId() || level().getGameTime() - meleeTick >= 20 - ticks);
     }
 
@@ -451,7 +473,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
                     net.minecraft.network.chat.Component.translatable("entity.yuanxian.cultivator.in_combat"), true);
             return InteractionResult.CONSUME;
         }
-        if (this instanceof net.minecraft.world.entity.monster.Enemy || hand != InteractionHand.MAIN_HAND)
+        if (this instanceof Enemy || hand != InteractionHand.MAIN_HAND)
             return super.mobInteract(player, hand);
         if (player instanceof ServerPlayer serverPlayer) {
             com.example.yuanxian.npc.NpcDialogue.open(serverPlayer, this);

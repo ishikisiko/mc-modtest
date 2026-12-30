@@ -1,6 +1,6 @@
 package com.example.yuanxian.entity.npc;
 
-/** 只有参加野外遭遇的三方才会主动寻找对手。 */
+/** 野外三方相互敌对。散修还会主动攻击怪物，邪修和劫修还会袭击玩家。 */
 enum WildFaction {
     ROGUE, EVIL, REAVER;
 
@@ -10,5 +10,9 @@ enum WildFaction {
 
     boolean huntsPlayers() {
         return this != ROGUE;
+    }
+
+    boolean huntsMonsters() {
+        return this == ROGUE;
     }
 }

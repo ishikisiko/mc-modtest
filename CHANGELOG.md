@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.259.2
+
+- 野外散修看到附近的僵尸、骷髅、行尸和敌对妖兽等怪物时会主动出手。散修仍对玩家保持中立。
+
 ## 0.259.1
 
 - 修复分包安装时按 H 打开修仙面板会崩溃：菜单字体和图标改从外置资源包读取。

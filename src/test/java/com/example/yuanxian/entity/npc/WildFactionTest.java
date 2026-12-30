@@ -22,4 +22,10 @@ class WildFactionTest {
         assertTrue(WildFaction.EVIL.huntsPlayers());
         assertTrue(WildFaction.REAVER.huntsPlayers());
     }
+
+    @Test void onlyWildRoguesHuntMonsters() {
+        assertTrue(WildFaction.ROGUE.huntsMonsters());
+        assertFalse(WildFaction.EVIL.huntsMonsters());
+        assertFalse(WildFaction.REAVER.huntsMonsters());
+    }
 }

@@ -32,8 +32,10 @@ public final class FieldAmbientBeast extends BeastEntity {
 
     @Override protected ResourceLocation beastId() { return EntityType.getKey(getType()); }
 
+    public boolean retaliatesOnly() { return beastId().getPath().equals(CRAB); }
+
     @Override protected void registerGoals() {
-        if (!beastId().getPath().equals(CRAB)) {
+        if (!retaliatesOnly()) {
             super.registerGoals();
             return;
         }
