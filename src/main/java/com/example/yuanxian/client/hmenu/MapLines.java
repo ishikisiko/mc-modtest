@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 
 /** 舆图上的海岸、州界和官道。线形存在显存里，缩放时只改线宽。 */
 final class MapLines implements AutoCloseable {
-    private static final double[] DASH = {9, 5, 2, 5}, SOLID = {0, 0, 0, 0};
+    private static final double[] BORDER = {12, 5, 3, 5}, SOLID = {0, 0, 0, 0};
     private static ShaderInstance shader;
     private static MapLines current;
 
@@ -92,7 +92,9 @@ final class MapLines implements AutoCloseable {
     /** 画在打好光的底图上。x0、y0、w、h 是窗口在设计稿里的范围。 */
     static void draw(Skin skin, Stage.View view, double x0, double y0, double w, double h, int material, double lightX, double lightY) {
         if (shader == null || current == null) return;
-        set("View", view.x(), view.z(), view.k(), 0);
+        // 两种底板的浮雕高度不同，遮挡判断以各自的底板为基准。
+        double surface = Layers.FLAT_HEIGHT + (skin.lacquer() ? 0 : BronzeSkin.MAP_RELIEF);
+        set("View", view.x(), view.z(), view.k(), surface / 255);
         set("Frame", x0, y0, w, h);
         shader.safeGetUniform("Centre").set((float) skin.mapX, (float) skin.mapY);
         shader.safeGetUniform("Light").set((float) lightX, (float) lightY);
@@ -100,10 +102,12 @@ final class MapLines implements AutoCloseable {
         shader.safeGetUniform("Fade").set(skin.lacquer() ? 85f : .01f);
         RenderSystem.setShaderTexture(0, material);
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         double wide = Math.min(1.7, Math.sqrt(view.k() / MapPage.K0));
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        line(current.borders, 5 * Math.clamp(wide, 1, 1.3), skin.lacquer() ? "#a3e4e2" : "#b9f5e1",
+                .96, AtlasRelief.CORE, BORDER);
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         line(current.coast, 1.7, "#f0cf8c", .75, 7180, SOLID);
-        line(current.borders, 1.5, "#e2c48c", .42, 7180, DASH);
         line(current.ring, 1.5, "#f0cf8c", .7, 1e9, SOLID);
         if (view.roads()) {
             line(current.trunk, 2.6 * wide, skin.road, .95, 7180, SOLID);

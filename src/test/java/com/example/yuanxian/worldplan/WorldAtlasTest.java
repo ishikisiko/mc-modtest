@@ -44,6 +44,32 @@ class WorldAtlasTest {
             }
             assertTrue(land>500,"land "+land);assertTrue(sea>200,"sea "+sea);assertTrue(heights.size()>40,"heights "+heights.size());
             assertFalse(relief.coast.isEmpty());
+            assertFalse(relief.borders.isEmpty());
         }
+    }
+
+    @Test void threeBordersMeetAtOnePointAndCrossWaterWithoutTracingTheOuterRim() {
+        int n = WorldAtlas.RESOLUTION;
+        byte[] cells = new byte[n * n];
+        for (int z = 0; z < n; z++) for (int x = 0; x < n; x++) {
+            if (Math.hypot(x - 127.5, z - 127.5) > 100) continue;
+            int region = x < 128 ? 1 : z < 128 ? 2 : 3;
+            cells[z * n + x] = (byte) (region | (z < 100 ? 128 : 0));
+        }
+        var regions = List.of(new WorldAtlas.Region("a", "甲", -500, 0),
+                new WorldAtlas.Region("b", "乙", 500, -500), new WorldAtlas.Region("c", "丙", 500, 500));
+        var atlas = new WorldAtlas(WorldAtlas.Status.READY, "b".repeat(64), n, 1275, 1000,
+                regions, Base64.getEncoder().encodeToString(cells));
+        var lines = new AtlasRelief(atlas).borders;
+        assertEquals(3, lines.size());
+        var tips = new HashSet<String>();
+        for (float[] line : lines) {
+            int last = line.length - 2;
+            int inner = Math.hypot(line[0], line[1]) < .01 ? 0 : last;
+            assertEquals(0, Math.hypot(line[inner], line[inner + 1]), .01);
+            int outer = last - inner;
+            tips.add(Math.round(line[outer]) + "," + Math.round(line[outer + 1]));
+        }
+        assertEquals(Set.of("0,-7200", "0,7200", "7200,0"), tips);
     }
 }

@@ -14,7 +14,7 @@ H 打开 `client/hmenu/HMenuScreen`，六页：自身、功法、天下、地图
 - **坐标**：设计稿 1920×1080，按窗口较短的一边等比缩放并居中，不跟随原版界面尺寸。
 - **一页怎么画**：`MenuPage.build` 只读客户端快照，把内容写进 `Board`，每半秒和每次操作后重来。铸在底上的部分按值比较，变了才由 `Stage` 在后台线程用 `Layers` 重画成两张贴图，再交给 `hmenu_lacquer` / `hmenu_bronze` 着色器打光。文字、物品、立绘和会动的标记每帧直接画。
 - **悬停说明**：`Tip` 统一样式。功法说明里播放 `TechniqueDemo`；属性说明由 `StatSheet` 逐项列出来源并求和。新加能看的东西时，给 `Board.spot` / `circle` 配上 `tip`。
-- **地图**：`AtlasRelief` 在后台把服务器同步的舆图算成高度、海岸和道路，`Terrain` 保存贴图，`MapLines` 画线。城内底图仍是 `textures/gui/town_map/<城>.png`，三个通道是高度、地面和屋顶，由 `tools/gen_town_maps.py` 生成。
+- **地图**：`AtlasRelief` 在后台把服务器同步的舆图算成高度、海岸、州界和道路，`Terrain` 保存贴图。`AtlasGeometry` 按相邻栅格的州属连接公共边，保留水上的州界和多州交点。螺钿漆和铜镜共用 `MapLines`，按各自的底板高度避开控件。州界随舆图缩放和平移，关闭官道时仍显示。城内底图仍是 `textures/gui/town_map/<城>.png`，三个通道是高度、地面和屋顶，由 `tools/gen_town_maps.py` 生成。
 - **行迹**：山脊线只在 `TrailPage.ridge` 定义一次，节点、道路和着色器都用它。进度从修炼档案推算，不另存。
 - **手册**：`Manual` 读取 GuideME 已解析的页面，按面板字号重新排版。改 `guidebook/` 即可，两处一起变。
 - **阡镇**：尚在开发，H 菜单、登录提示和手册里都没有入口。角色若还留在个人秘境，行迹页的委托远征里会出现「返回原世界」。

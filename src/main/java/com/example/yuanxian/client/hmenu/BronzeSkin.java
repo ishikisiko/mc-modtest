@@ -13,6 +13,7 @@ import java.awt.geom.Path2D;
 
 /** 铜镜：铸在青铜上的弦纹、栉齿和乳钉，图标错金银。 */
 final class BronzeSkin extends Skin {
+    static final int MAP_RELIEF = -20;
     private static final Icon IDLE = Icon.PLAIN.faded(.5).in("#b3ada2");
 
     BronzeSkin() {
@@ -40,7 +41,7 @@ final class BronzeSkin extends Skin {
                 g.icon(NAV[i], navX, y, 50, Icon.PLAIN.raised(.2));
             } else g.icon(NAV[i], navX, y, 46, IDLE);
         }
-        if (page == 3) g.relief(round(66, 66, 1146, 948, 10), -20, 2);
+        if (page == 3) g.relief(round(66, 66, 1146, 948, 10), MAP_RELIEF, 2);
     }
 
     private static void plate(Layers g) {

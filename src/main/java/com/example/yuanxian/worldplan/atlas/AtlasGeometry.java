@@ -4,7 +4,9 @@ import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** 从舆图栅格取出的世界坐标轮廓。放大时按矢量重画，线条不会变糊。 */
 public final class AtlasGeometry {
@@ -43,7 +45,7 @@ public final class AtlasGeometry {
         for (int i = 0; i < depth.length; i++) depth[i] = -smooth[i];
         for (int level : DEEP) deep.add(closed(loops(depth, -level, unit * 48)));
         for (int level : RELIEF) relief.add(closed(loops(smooth, level, unit * 18)));
-        borders = borders(cells, atlas.regions().size());
+        borders = borders(cells);
         trunk = roads(atlas.detail(), true);
         spurs = roads(atlas.detail(), false);
         findPeaks();
@@ -163,40 +165,63 @@ public final class AtlasGeometry {
         return path;
     }
 
-    /** 相邻两州只画一次共同边界，朝外域的一侧不画。 */
-    private Path2D borders(byte[] cells, int regions) {
-        var path = new Path2D.Double();
-        for (int id = 1; id <= regions; id++) {
-            float[] mask = new float[n * n];
-            for (int i = 0; i < mask.length; i++) mask[i] = (cells[i] & 127) == id ? 1 : 0;
-            for (double[] line : loops(blur(mask, 2), .5, 0)) {
-                var run = new ArrayList<double[]>();
-                for (int i = 0; i < line.length; i += 2) {
-                    if (shared(cells, id, line[i], line[i + 1])) {
-                        run.add(new double[]{line[i], line[i + 1]});
-                    } else {
-                        if (run.size() > 4) open(path, run);
-                        run.clear();
-                    }
-                }
-                if (run.size() > 4) open(path, run);
-            }
+    /** 每条公共边只取一次。用格角连接线段，让三州交界处的各条线共用同一个端点。 */
+    private Path2D borders(byte[] cells) {
+        var edges = new LinkedHashMap<Integer, List<Integer>>();
+        int stride = n + 1;
+        for (int z = 0; z < n; z++) for (int x = 0; x < n; x++) {
+            int at = z * n + x, id = cells[at] & 127;
+            if (id == 0) continue;
+            int corner = (z + 1) * stride + x + 1;
+            if (x + 1 < n) borderEdge(edges, id, cells[at + 1] & 127, corner - stride, corner);
+            if (z + 1 < n) borderEdge(edges, id, cells[at + n] & 127, corner - 1, corner);
         }
+
+        var path = new Path2D.Double();
+        // 先从端点和岔口出发，再走完没有端点的闭环。线段用完就从两端删除。
+        int[] degree = new int[stride * stride];
+        edges.forEach((vertex, adjacent) -> degree[vertex] = adjacent.size());
+        for (int start : edges.keySet()) if (degree[start] != 2) traceBorder(path, edges, start, degree);
+        for (int start : edges.keySet()) traceBorder(path, edges, start, degree);
         return path;
     }
 
-    private boolean shared(byte[] cells, int id, double x, double z) {
-        int cx = (int) Math.round((x + radius) / (2 * radius) * (n - 1)), cz = (int) Math.round((z + radius) / (2 * radius) * (n - 1));
-        boolean found = false;
-        for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
-            int nx = cx + dx, nz = cz + dz;
-            if (nx < 0 || nz < 0 || nx >= n || nz >= n) return false;
-            int other = cells[nz * n + nx] & 127;
-            if (other == id) continue;
-            if (other < id) return false;
-            found = true;
+    private static void borderEdge(Map<Integer, List<Integer>> edges, int id, int other, int a, int b) {
+        if (other == 0 || id == other) return;
+        edges.computeIfAbsent(a, k -> new ArrayList<>(2)).add(b);
+        edges.computeIfAbsent(b, k -> new ArrayList<>(2)).add(a);
+    }
+
+    private void traceBorder(Path2D path, Map<Integer, List<Integer>> edges, int start, int[] degree) {
+        while (!edges.get(start).isEmpty()) {
+            var points = new ArrayList<double[]>();
+            int vertex = start;
+            points.add(borderPoint(vertex, degree[vertex]));
+            do {
+                int next = edges.get(vertex).removeLast();
+                edges.get(next).remove(Integer.valueOf(vertex));
+                vertex = next;
+                points.add(borderPoint(vertex, degree[vertex]));
+            } while (vertex != start && degree[vertex] == 2);
+            // 只平滑折线中段，三岔口与最外侧端点始终固定。
+            double[] previous = points.getFirst();
+            for (int i = 1; i + 1 < points.size(); i++) {
+                double[] here = points.get(i), next = points.get(i + 1);
+                points.set(i, new double[]{(previous[0] + 2 * here[0] + next[0]) / 4,
+                        (previous[1] + 2 * here[1] + next[1]) / 4});
+                previous = here;
+            }
+            open(path, points);
         }
-        return found;
+    }
+
+    private double[] borderPoint(int vertex, int degree) {
+        double x = world(vertex % (n + 1) - .5), z = world(vertex / (n + 1) - .5);
+        double distance = Math.hypot(x, z);
+        if (degree == 1 && distance > 0 && Math.abs(distance - core) <= 2 * radius / (n - 1)) {
+            return new double[]{x * core / distance, z * core / distance};
+        }
+        return new double[]{x, z};
     }
 
     private void findPeaks() {

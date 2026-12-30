@@ -20,6 +20,7 @@ import java.util.function.Consumer;
  */
 final class Layers {
     static final int WIDTH = 1920, HEIGHT = 1080;
+    static final int FLAT_HEIGHT = 128;
     enum Plane { SHELL, WIRE, GLOW }
 
     /** 图标的画法。height 为正凸起，为负凹下；alpha 只减弱材质，不影响着色。 */
@@ -61,7 +62,7 @@ final class Layers {
     void clear() {
         for (int i = 0; i < 5; i++) {
             brushes[i].setComposite(AlphaComposite.Src);
-            brushes[i].setColor(i == 3 ? new Color(128, 128, 128) : Color.BLACK);
+            brushes[i].setColor(i == 3 ? grey(FLAT_HEIGHT) : Color.BLACK);
             brushes[i].fillRect(-1, -1, WIDTH + 2, HEIGHT + 2);
             brushes[i].setComposite(AlphaComposite.SrcOver);
         }
@@ -89,7 +90,7 @@ final class Layers {
 
     /** 凸起或凹下的一块。amount 为正是凸，bevel 是倒角宽。 */
     void relief(Shape shape, double amount, double bevel) {
-        relief.setColor(grey(128 + amount));
+        relief.setColor(grey(FLAT_HEIGHT + amount));
         relief.setComposite(over(.30));
         for (double k : BEVEL) {
             relief.setStroke(pen(bevel * k));
@@ -100,7 +101,7 @@ final class Layers {
     }
 
     void groove(Shape shape, double width, double amount, double bevel) {
-        relief.setColor(grey(128 + amount));
+        relief.setColor(grey(FLAT_HEIGHT + amount));
         relief.setComposite(over(.30));
         for (double k : BEVEL) {
             relief.setStroke(pen(width + bevel * (k + .1)));
