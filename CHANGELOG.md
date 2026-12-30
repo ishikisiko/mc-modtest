@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.261.0
+
+- 调整八州野外 34 种生物的模型、像素材质和动作。泥甲潮蟹、钩颚砂蝎和潮沟锤虾的八条步足会交替抬起和落地。潮蟹会开合钳指，砂蝎会甩出分节的尾刺，锤虾蓄力后挥动前肢。
+- 断风鹫和栎冠伏鸮在空中停留时会持续拍翼，转向时翼尖跟随肩部和腕部弯折，落地后收翅。其他生物也按各自的体形调整了行走、游动、攀爬和出招动作。
+- 近景和远景共用动作骨架。生物碰撞范围、攻击判定和命中时点保持原样。
+
 ## 0.260.1
 
 - 新区块生成野生凝元果树的尝试概率从 1/18 降至 1/72，树根之间至少相隔 64 格。一境野树由妖狼镇守，二、三境仍由荆背獾和松烟双尾狐镇守。自家果园不受影响。
