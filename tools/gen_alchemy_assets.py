@@ -24,7 +24,6 @@ FRUITS = {
     for tier, suffix in enumerate(("", "_2", "_3"), 1)
     for grade in ("low", "high")
 }
-REMOVED_RECIPES = (*HERBS, *FRUITS)
 BASIC_MEDICINES = ("huiling", "yangyuan", "ningshen")
 MEDICINES = (*BASIC_MEDICINES, *(f"{kind}_{tier}" for tier in (2, 3) for kind in BASIC_MEDICINES))
 ITEM_IDS = ("alchemy_furnace", *HERBS, *(f"formula_{x}" for x in MEDICINES), *(f"pill_{x}" for x in MEDICINES))
@@ -33,6 +32,9 @@ FOUNDATION_ITEMS = (*FRUITS, "pill_zhuji", "pill_buji", *("formula_"+x for x in 
 REALM_FORMULAS = ("ningying", "xuying", "ningjin", "huashen")
 STAGE_FORMULAS = ("stage_qi", "stage_foundation", "stage_golden", "stage_nascent", "stage_spirit")
 REALM_ITEMS = tuple(f"{prefix}_{kind}" for kind in (*REALM_FORMULAS, *STAGE_FORMULAS) for prefix in ("pill", "formula"))
+BENCH_FORMULAS = (*BASIC_MEDICINES, "stage_qi")
+REMOVED_RECIPES = (*HERBS, *FRUITS, *(f"formula_{kind}" for kind in
+    (*MEDICINES, *FOUNDATION_FORMULAS, *REALM_FORMULAS, *STAGE_FORMULAS) if kind not in BENCH_FORMULAS))
 RELICS = ("five_color_golden_lotus",)
 ITEM_IDS += FOUNDATION_ITEMS + REALM_ITEMS + RELICS
 NAMES = {
@@ -68,7 +70,7 @@ LANG = {
     **{f"item.yuanxian.pill_{kind}.stages": (stages, stages) for kind, (_, stages) in STAGE_PILLS.items()},
     "message.yuanxian.alchemy.stage_pill_required": ("手持%s，长按右键服用后开始突破。", "手持%s，长按右键服用后开始突破。"),
     "message.yuanxian.alchemy.stage_pill_busy": ("请先结束当前修炼或突破。", "请先结束当前修炼或突破。"),
-    "message.yuanxian.alchemy.stage_pill_restore": ("补满修为后按 %s 恢复原境界。", "补满修为后按 %s 恢复原境界。"),
+    "message.yuanxian.alchemy.stage_pill_restore": ("打坐补满修为即可恢复原境界。", "打坐补满修为即可恢复原境界。"),
     "message.yuanxian.alchemy.stage_pill_inapplicable": ("此丹不适用于当前阶段。", "此丹不适用于当前阶段。"),
     "message.yuanxian.alchemy.stage_pill_changed": ("服用期间物品或所在维度发生变化，请重新服丹。", "服用期间物品或所在维度发生变化，请重新服丹。"),
     "tooltip.yuanxian.alchemy.stage_pill_use": ("长按右键服用，随后静止冲关。冲关中断会消耗丹药。", "长按右键服用，随后静止冲关。冲关中断会消耗丹药。"),
@@ -376,22 +378,9 @@ def outputs(root=ROOT):
         result[assets/f"models/item/{item}.json"]=encode({"parent":"minecraft:item/generated","textures":{"layer0":f"yuanxian:item/{item}"}})
     def shapeless(item,ingredients):
         result[data/f"yuanxian/recipe/{item}.json"]=encode({"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"tag":i[1:]} if i.startswith("#") else {"item":i} for i in ingredients],"result":{"id":"yuanxian:"+item,"count":1}})
-    for kind in MEDICINES:
+    for kind in BENCH_FORMULAS:
         shapeless("formula_" + kind,
                   ["minecraft:paper", *recipe(kind, root)["ingredients"], "#c:spirit_stones/low_grade"])
-    # Each acquisition signature must be unique: vanilla crafting cannot select
-    # between different formula outputs with exactly the same ingredient multiset.
-    formula_materials = {
-        "zhuji_low": ("minecraft:paper", "#c:spirit_stones/low_grade"),
-        "zhuji_middle": ("minecraft:paper", "yuanxian:medium_grade_spirit_stone"),
-        "zhuji_high": ("minecraft:paper", "yuanxian:medium_grade_spirit_stone"),
-        "buji_middle": ("minecraft:book", "yuanxian:medium_grade_spirit_stone"),
-        "buji_high": ("minecraft:book", "yuanxian:high_grade_spirit_stone"),
-    }
-    for kind in (*FOUNDATION_FORMULAS, *REALM_FORMULAS, *STAGE_FORMULAS):
-        default_sheet = "minecraft:paper" if kind == "stage_qi" else "minecraft:book"
-        sheet, stone = formula_materials.get(kind, (default_sheet, "#c:spirit_stones/low_grade"))
-        shapeless("formula_" + kind, [sheet, *recipe(kind, root)["ingredients"], stone])
     result[data/"yuanxian/recipe/alchemy_furnace.json"]=encode({"type":"minecraft:crafting_shaped","category":"misc","pattern":["CIC","CFC","C C"],"key":{"C":{"item":"minecraft:copper_ingot"},"I":{"item":"minecraft:iron_ingot"},"F":{"item":"minecraft:furnace"}},"result":{"id":"yuanxian:alchemy_furnace","count":1}})
     result[data/"yuanxian/loot_table/blocks/alchemy_furnace.json"]=encode({"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"yuanxian:alchemy_furnace"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}],"random_sequence":"yuanxian:blocks/alchemy_furnace"})
     return result

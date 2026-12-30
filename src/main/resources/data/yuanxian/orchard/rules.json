@@ -1,10 +1,11 @@
 {
-  "schema": 3,
+  "schema": 4,
   "tiers": [
     {
       "sapling_tick_chance": 7,
       "fertile_sapling_tick_chance": 4,
       "bonemeal_success": 0.45,
+      "mature_fruit_chance": 0.3,
       "low_item": "yuanxian:ningyuan_fruit_low",
       "high_item": "yuanxian:ningyuan_fruit_high",
       "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal"]
@@ -13,6 +14,7 @@
       "sapling_tick_chance": 12,
       "fertile_sapling_tick_chance": 7,
       "bonemeal_success": 0.3,
+      "mature_fruit_chance": 0,
       "low_item": "yuanxian:ningyuan_fruit_low_2",
       "high_item": "yuanxian:ningyuan_fruit_high_2",
       "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal", "yuanxian:calm_lotus", "yuanxian:medium_grade_spirit_stone"],
@@ -22,6 +24,7 @@
       "sapling_tick_chance": 18,
       "fertile_sapling_tick_chance": 10,
       "bonemeal_success": 0.2,
+      "mature_fruit_chance": 0,
       "low_item": "yuanxian:ningyuan_fruit_low_3",
       "high_item": "yuanxian:ningyuan_fruit_high_3",
       "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal", "yuanxian:calm_lotus", "yuanxian:star_dew_grass", "yuanxian:high_grade_spirit_stone"],
@@ -30,7 +33,8 @@
   ],
   "growth": {
     "minimum_light": 9,
-    "fruit_tick_chance": 8,
+    "fruit_tick_chance": 13,
+    "basic_herb_bonemeal_success": 0.25,
     "new_cluster_tick_chance": 48
   },
   "harvest": {
@@ -38,7 +42,6 @@
   },
   "worldgen": {
     "rarity": 18,
-    "mature_fruit_chance": 0.6,
     "biomes": [
       "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest",
       "minecraft:old_growth_birch_forest", "minecraft:meadow", "minecraft:plains",

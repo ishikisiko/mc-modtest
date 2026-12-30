@@ -6,10 +6,7 @@
     "bronze": {
       "radius": 3,
       "height": 6,
-      "recipes": [
-        "stage_qi",
-        "stage_foundation"
-      ],
+      "quality_bonus": 2,
       "cells": [
         {
           "x": 0,
@@ -600,13 +597,7 @@
     "return_flame": {
       "radius": 5,
       "height": 9,
-      "recipes": [
-        "huiling_2",
-        "yangyuan_2",
-        "ningshen_2",
-        "ningjin",
-        "stage_golden"
-      ],
+      "quality_bonus": 3,
       "cells": [
         {
           "x": 0,
@@ -2373,16 +2364,7 @@
     "condensing": {
       "radius": 7,
       "height": 14,
-      "recipes": [
-        "huiling_3",
-        "yangyuan_3",
-        "ningshen_3",
-        "ningying",
-        "xuying",
-        "huashen",
-        "stage_nascent",
-        "stage_spirit"
-      ],
+      "quality_bonus": 4,
       "cells": [
         {
           "x": 0,

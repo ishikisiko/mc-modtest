@@ -25,12 +25,14 @@ class MeditationIntentPayloadTest {
                         MeditationIntentAction.START_NORMAL,
                         MeditationIntentAction.START_SPIRIT,
                         MeditationIntentAction.STOP,
-                        MeditationIntentAction.START_BREAKTHROUGH,
-                        MeditationIntentAction.TRIAL_FOUNDATION_HEAVEN, MeditationIntentAction.TRIAL_GOLDEN_LOW,
+                        MeditationIntentAction.TRIAL_GOLDEN_LOW,
                         MeditationIntentAction.TRIAL_GOLDEN_MIDDLE, MeditationIntentAction.TRIAL_GOLDEN_HIGH,
                         MeditationIntentAction.NASCENT_REFINE, MeditationIntentAction.NASCENT_DUEL,
                         MeditationIntentAction.NASCENT_REFORM, MeditationIntentAction.SPIRIT_LOW,
-                        MeditationIntentAction.SPIRIT_MIDDLE, MeditationIntentAction.SPIRIT_HIGH),
+                        MeditationIntentAction.SPIRIT_MIDDLE, MeditationIntentAction.SPIRIT_HIGH,
+                        MeditationIntentAction.AWAKEN, MeditationIntentAction.RESUME_FATES,
+                        MeditationIntentAction.RESTORE_STAGE, MeditationIntentAction.NASCENT_PILL,
+                        MeditationIntentAction.NASCENT_SHATTER),
                 List.of(MeditationIntentAction.values()));
     }
 
@@ -50,14 +52,16 @@ class MeditationIntentPayloadTest {
     }
 
     @Test
-    void codecRejectsUnknownAction() {
-        RegistryFriendlyByteBuf buffer = buffer();
-        try {
-            buffer.writeByte(255);
-            assertThrows(IllegalArgumentException.class,
-                    () -> MeditationIntentPayload.STREAM_CODEC.decode(buffer));
-        } finally {
-            buffer.release();
+    void codecRejectsRetiredBreakthroughAndHeavenlyTrialIdsAndUnknownActions() {
+        for (int id : List.of(3, 4, 255)) {
+            RegistryFriendlyByteBuf buffer = buffer();
+            try {
+                buffer.writeByte(id);
+                assertThrows(IllegalArgumentException.class,
+                        () -> MeditationIntentPayload.STREAM_CODEC.decode(buffer));
+            } finally {
+                buffer.release();
+            }
         }
     }
 

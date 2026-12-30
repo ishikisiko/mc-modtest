@@ -102,9 +102,13 @@ class OrchardEvidence(Evidence):
             self.rc(command)
         self.look((x+.5,y+.65,z+.5))
     def grow_crop(self,p=FRUIT):
-        self.held('minecraft:bone_meal',2);self.look((p[0]+.5,p[1]+.65,p[2]+.5))
-        self.use('bone_meal_stage_one');self.use('bone_meal_stage_two')
-        self.check('mature_after_two_mapped_bonemeals',self.is_block(p,'yuanxian:ningyuan_fruit_cluster[age=2]'),self.count('minecraft:bone_meal'))
+        self.look((p[0]+.5,p[1]+.65,p[2]+.5))
+        self.rc('gamerule randomTickSpeed 1200')
+        try:
+            self.poll(lambda: self.is_block(p, 'yuanxian:ningyuan_fruit_cluster[age=2]'),
+                      bool, 45, 'fruit ripens under accelerated random ticks')
+        finally:
+            self.rc('gamerule randomTickSpeed 0')
     def setup(self):
         u=self.s.username
         for command in (*scene.world_rules(),f'gamemode survival {u}',f'clear {u}',
@@ -132,6 +136,11 @@ class OrchardEvidence(Evidence):
         self.crop_fixture();self.held('yuanxian:ningyuan_fertilizer',2);self.use('fertilize_bud')
         self.check('fertilizer_spends_once',self.is_block(FRUIT,'yuanxian:ningyuan_fruit_cluster[age=0,enriched=true]') and self.count('yuanxian:ningyuan_fertilizer')==1,self.inventory())
         self.use('reject_second_fertilizer');self.check('duplicate_fertilizer_not_consumed',self.count('yuanxian:ningyuan_fertilizer')==1,self.inventory())
+        self.held('minecraft:bone_meal', 2)
+        self.use('reject_bone_meal_on_bud')
+        self.check('bone_meal_leaves_enriched_bud_unchanged',
+                   self.is_block(FRUIT, 'yuanxian:ningyuan_fruit_cluster[age=0,enriched=true]')
+                   and self.count('minecraft:bone_meal') == 2, self.inventory())
         self.grow_crop();self.capture('high-fruit.png')
         self.held('yuanxian:ningyuan_fertilizer',1);self.use('reject_fertilizer_on_ripe_fruit')
         self.check('ripe_fruit_rejects_fertilizer',self.count('yuanxian:ningyuan_fertilizer')==1,self.inventory())
@@ -141,7 +150,7 @@ class OrchardEvidence(Evidence):
         self.check('duplicate_harvest_grants_nothing',self.count('yuanxian:ningyuan_fruit_high')==self.rules['harvest']['count'],self.inventory())
         self.grow_crop();self.held();self.use('next_cycle_low_harvest');self.collect(FRUIT)
         self.check('next_harvest_is_low_grade',self.count('yuanxian:ningyuan_fruit_low')==self.rules['harvest']['count'],self.inventory())
-        self.held('minecraft:bone_meal',1);self.look((.5,-57.35,3.5));self.use('grow_before_late_fertilizer')
+        self.crop_fixture(age=1)
         self.held('yuanxian:ningyuan_fertilizer',1);self.use('reject_fertilizer_during_growth')
         self.check('growing_fruit_rejects_fertilizer',self.count('yuanxian:ningyuan_fertilizer')==1 and self.is_block(FRUIT,'yuanxian:ningyuan_fruit_cluster[age=1,enriched=false]'),self.inventory())
         self.done('fruit_cycle')
@@ -221,15 +230,15 @@ class OrchardEvidence(Evidence):
         self.check('chest_boat_stores_native_inventory',any(i['id']=='minecraft:bone_meal' and i['count']==3 for i in data.get('Items',[])),data)
         self.done('signs_and_boats')
     def persistence(self):
-        self.crop_fixture();self.held('yuanxian:ningyuan_fertilizer');self.use('enrich_before_restart');self.held('minecraft:bone_meal');self.use('grow_before_restart')
-        self.check('saved_crop_fixture_is_growing_and_enriched',self.is_block(FRUIT,'yuanxian:ningyuan_fruit_cluster[age=1,enriched=true]'),'mapped preparation')
+        self.crop_fixture(age=1, enriched=True)
+        self.check('saved_crop_fixture_is_growing_and_enriched',self.is_block(FRUIT,'yuanxian:ningyuan_fruit_cluster[age=1,enriched=true]'),'saved-state fixture')
         self.rc('save-all flush');self.stop();self.start(reuse=True)
         self.check('fruit_cycle_survives_restart',self.is_block(FRUIT,'yuanxian:ningyuan_fruit_cluster[age=1,enriched=true]'),'saved blockstate')
         for p in [(5,-60,14),(8,-58,14)]:
             data=read_data(self.rc(f'data get block {pos(p)}'));self.check('sign_text_survives_restart_'+str(p),'0760' in str(data),data)
         data=read_data(self.rc('data get entity @e[type=minecraft:chest_boat,limit=1]'))
         self.check('chest_boat_identity_and_inventory_survive_restart',data.get('Type')=='yuanxian:ningyuan' and any(i['id']=='minecraft:bone_meal' and i['count']==3 for i in data.get('Items',[])),data)
-        self.held('minecraft:bone_meal');self.look((.5,-57.35,3.5));self.use('finish_saved_crop');self.held();self.use('harvest_saved_high_crop');self.collect(FRUIT)
+        self.grow_crop();self.held();self.use('harvest_saved_high_crop');self.collect(FRUIT)
         self.check('resumed_crop_produces_one_high_fruit',self.count('yuanxian:ningyuan_fruit_high')==self.rules['harvest']['count'],self.inventory())
         self.done('persistence')
     def visuals(self):

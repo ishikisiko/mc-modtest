@@ -50,7 +50,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity implements Cont
         for(int i=0;i<recipes.size();i++)if(recipes.get(i).id().equals(selectedRecipe))return i+1;return 0;
     }
     private AlchemyRules.Recipe matching(){
-        return AlchemyRules.get().recipe(selectedRecipe).filter(r->r.matchesStacks(java.util.List.of(items.get(0),items.get(1),items.get(2)))).orElse(null);
+        return AlchemyRules.get().recipe(selectedRecipe).filter(AlchemyRules.Recipe::allowsSingle).filter(r->r.matchesStacks(java.util.List.of(items.get(0),items.get(1),items.get(2)))).orElse(null);
     }
     private boolean actor(ServerPlayer p,AlchemyMenu menu){
         return level!=null&&!level.isClientSide()&&p.level()==level&&p.isAlive()&&!p.isSpectator()
@@ -60,6 +60,10 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity implements Cont
         var recipes=AlchemyRules.get().recipes();
         if(!actor(player,menu)||active()||index<0||index>=recipes.size())return false;
         var recipe=recipes.get(index);if(!AlchemyKnowledge.knows(player,recipe.id()))return false;
+        if (!recipe.allowsSingle()) {
+            player.displayClientMessage(Component.literal("此方需要" + recipe.furnaceName() + "。"), true);
+            return false;
+        }
         var payment=com.example.yuanxian.spiritstone.SpiritStoneSources.open(player);
         var plan=AlchemyAutofill.plan(payment.copies(),java.util.List.of(items.get(0),items.get(1),items.get(3),items.get(2)),
             recipe.refillItems(),recipe.refillCounts(),36);
@@ -113,7 +117,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity implements Cont
                 lastSuccess=batch.successfulCount();lastFailures=batch.failures();lastScore=batch.score();
                 var brewer=((net.minecraft.server.level.ServerLevel)level).getServer().getPlayerList().getPlayer(brewerId);
                 if(lastSuccess>0&&com.example.yuanxian.aptitude.AptitudeRuntime.nearStation(brewer,level,worldPosition))
-                    com.example.yuanxian.aptitude.AptitudeRuntime.crafted(brewer,"alchemy",r.id(),batch.bestQuality(),results.getLast());
+                    com.example.yuanxian.aptitude.AptitudeRuntime.alchemyCompleted(brewer, r, results.getLast());
                 if(brewer!=null)brewer.displayClientMessage(Component.literal("本炉炼成 "+lastSuccess+" 颗，失败 "+lastFailures+" 颗。"),false);
                 clearBatch();captureInputChanges();completed=true;status=lastSuccess==0?7:6;
                 // Updating a block attachment calls setChanged(), which also checks our ingredient snapshot.

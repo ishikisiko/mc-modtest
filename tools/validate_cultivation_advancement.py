@@ -141,7 +141,7 @@ class CultivationAdvancementValidator:
         if "START_NORMAL" not in action_text or "START_SPIRIT" not in action_text:
             self.error(JAVA / "cultivation/network", "missing extended meditation intent action definition")
         else:
-            required_starts = {"START_NORMAL", "START_SPIRIT", "START_BREAKTHROUGH"}
+            required_starts = {"START_NORMAL", "START_SPIRIT"}
             starts = set(re.findall(r"\bSTART_[A-Z_]+\b", action_text))
             if starts != required_starts:
                 self.error(
@@ -163,7 +163,6 @@ class CultivationAdvancementValidator:
             ("GLFW_KEY_SEMICOLON", "START_NORMAL"),
             ("GLFW_KEY_APOSTROPHE", "START_SPIRIT"),
             ("GLFW_KEY_PERIOD", "STOP"),
-            ("GLFW_KEY_COMMA", "START_BREAKTHROUGH"),
         ):
             if key not in client:
                 self.error(JAVA / "client/cultivation", f"missing configurable advancement control {key}")
@@ -171,8 +170,14 @@ class CultivationAdvancementValidator:
                 self.error(JAVA / "client/cultivation", f"client controls omit {action}")
         screen_path = JAVA / "client/hmenu/HMenuScreen.java"
         screen = "\n".join(self.read_tree(JAVA / "client/hmenu").values())
-        if "START_BREAKTHROUGH" not in screen:
-            self.error(screen_path, "H panel must expose the advancement action")
+        if "key.yuanxian.start_advancement" in client or "START_ADVANCEMENT" in client:
+            self.error(JAVA / "client/cultivation", "retired breakthrough key must not be registered")
+        for action in ("RESTORE_STAGE", "TRIAL_GOLDEN_LOW", "TRIAL_GOLDEN_MIDDLE", "TRIAL_GOLDEN_HIGH",
+                       "NASCENT_PILL", "NASCENT_REFINE", "NASCENT_DUEL", "SPIRIT_LOW", "SPIRIT_MIDDLE", "SPIRIT_HIGH"):
+            if f"MeditationIntentAction.{action}" not in screen:
+                self.error(screen_path, f"H panel must expose {action}")
+        if "TRIAL_FOUNDATION_HEAVEN" in screen + action_text or "NASCENT_SHATTER" in screen:
+            self.error(screen_path, "H panel must not start a heavenly trial or confirm a duel")
         if "ClientCultivationIntentSender.send(" not in screen:
             self.error(screen_path, "H advancement button must reuse the bounded intent sender")
 
@@ -187,13 +192,15 @@ class CultivationAdvancementValidator:
             except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                 self.error(path, f"invalid language JSON: {exc}")
                 continue
-            key = "screen.yuanxian.cultivation.button.advancement"
-            if not isinstance(language.get(key), str) or not language[key].strip():
-                self.error(path, f"missing non-empty advancement UI key {key}")
+            if "key.yuanxian.start_advancement" in language:
+                self.error(path, "retired breakthrough key must not appear in language assets")
+            for key in ("key.yuanxian.open_cultivation_profile", "message.yuanxian.alchemy.stage_pill_restore"):
+                if not isinstance(language.get(key), str) or not language[key].strip():
+                    self.error(path, f"missing non-empty advancement UI key {key}")
 
     def _advancement_sources(self, sources: dict[Path, str]) -> dict[Path, str]:
         needles = (
-            "START_BREAKTHROUGH",
+            "RESTORE_STAGE",
             "interruptionStabilityLoss",
             "requiredStability",
             "stabilityCost",

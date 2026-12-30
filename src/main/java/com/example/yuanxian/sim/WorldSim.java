@@ -33,6 +33,7 @@ import com.example.yuanxian.sim.model.PlayerMember;
 import com.example.yuanxian.sim.commerce.SupplyRules;
 import com.example.yuanxian.sim.commerce.TownSupplyEngine;
 import com.example.yuanxian.sim.economy.SectSupplyEngine;
+import com.example.yuanxian.sim.sect.PromotionBook;
 import com.example.yuanxian.sim.model.Relation;
 import com.example.yuanxian.sim.model.Sect;
 import com.example.yuanxian.sim.model.SectRelation;
@@ -287,10 +288,11 @@ public final class WorldSim {
     public int townSupplyTier(String player) { return SupplyRules.townTier(townSupplyPoints(player)); }
 
     public int townSupplyRemaining(String player, SupplyRules.Offer offer, long day) {
-        return TownSupplyEngine.remaining(ctx.state.playerMembers.get(player), offer.goods().item(), offer, day);
+        return TownSupplyEngine.remaining(ctx.state.playerMembers.get(player), offer.townQuotaKey(), offer, day);
     }
 
-    public boolean buyTownSupply(String player, int person, long epoch, int index, int count, long day, BooleanSupplier commit) {
+    public boolean buyTownSupply(String player, int person, long epoch, int index, SupplyRules.Offer expected,
+                                 int count, String coreRealm, BooleanSupplier commit) {
         var resident = ctx.state.life.residents.get(person);
         if (ctx.state.scheduler.paused() || resident == null || resident.epoch != epoch || !resident.embodied
                 || !resident.activity.equals("work") || !resident.phase.equals("working")
@@ -305,7 +307,9 @@ public final class WorldSim {
         var offers = SupplyRules.get().townOffers(site.regionId(), resident.role, tier);
         if (index < 0 || index >= offers.size()) return false;
         var offer = offers.get(index);
-        return tier >= offer.tier() && buySupply(player, offer.goods().item(), offer, day, count, commit);
+        if (!offer.sameListing(expected) || !offer.accessible(tier, jianghuReputation(player))
+                || !java.util.Objects.equals(coreRealm, offer.requiredCore(tier))) return false;
+        return buySupply(player, offer.townQuotaKey(), offer, commerceDay(), count, commit);
     }
 
     private boolean buySupply(String player, String key, SupplyRules.Offer offer, long day, int count,
@@ -364,10 +368,13 @@ public final class WorldSim {
     public java.util.List<SupplyRules.Offer> sectSupplyOffers(String player, int sect) {
         var s = ctx.sect(sect);
         if (s == null || !s.active()) return java.util.List.of();
-        return SupplyRules.get().sectOffers(s.tierId, s.homeRegionId, sectSupplyAccount(player, sect).tier());
+        var account = sectSupplyAccount(player, sect);
+        return SupplyRules.get().sectOffers(s.tierId, s.homeRegionId, account.tier(), account.member());
     }
 
     private static String sectSupplyKey(int sect, SupplyRules.Offer offer) {
+        // 同宗的破境丹共用各品质限额；换身份只改变价格与门槛，不刷新回执。
+        if (SupplyRules.get().restrictedSectGoods(offer.goods())) return sect + ":" + offer.townQuotaKey();
         return sect + ":" + offer.tier() + ":" + offer.goods().stockKey();
     }
 
@@ -1266,6 +1273,21 @@ public final class WorldSim {
         boolean changed = com.example.yuanxian.sim.engine.SectBenefits.observeMonth(ctx, month);
         return SectSupplyEngine.refresh(ctx) || changed;
     }
+
+    public Optional<PromotionBook> pendingPromotionBook(String playerId) {
+        var member = ctx.state.playerMembers.get(playerId);
+        return member == null || member.promotionBooks.isEmpty()
+                ? Optional.empty() : Optional.of(member.promotionBooks.getFirst());
+    }
+
+    public boolean claimPromotionBook(String playerId, PromotionBook expected, BooleanSupplier commit) {
+        var member = ctx.state.playerMembers.get(playerId);
+        if (member == null || member.promotionBooks.isEmpty()
+                || !member.promotionBooks.getFirst().equals(expected) || !commit.getAsBoolean()) return false;
+        member.promotionBooks.removeFirst();
+        return true;
+    }
+
     public java.util.Map<String, java.math.BigInteger> pendingStipend(String playerId) {
         return com.example.yuanxian.sim.engine.SectBenefits.pending(ctx, playerId);
     }

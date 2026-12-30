@@ -296,8 +296,25 @@ def lantern_model(hanging=False):
     else:elements.extend([box((6.8,12.5,7.5),(7.5,15,8.5),'bronze'),box((8.5,12.5,7.5),(9.2,15,8.5),'bronze'),box((6.8,14.5,7.5),(9.2,15.2,8.5),'bronze')])
     result=model(elements);result['textures']['particle']='yuanxian:block/ningyuan_bronze';return result
 
+def validate_growth(rules):
+    tiers = rules['tiers']
+    if rules['schema'] != 4 or len(tiers) != 3 or 'mature_fruit_chance' in rules['worldgen']:
+        raise ValueError('野生凝元果成熟概率须分三境配置')
+    growth = rules['growth']
+    for chance in [growth['basic_herb_bonemeal_success'],
+                   *(tier[key] for tier in tiers for key in ('bonemeal_success', 'mature_fruit_chance'))]:
+        if type(chance) not in (int, float) or not 0 <= chance <= 1:
+            raise ValueError('生长概率应在 0 到 1 之间')
+    if any(tier['mature_fruit_chance'] for tier in tiers[1:]):
+        raise ValueError('二、三境野树生成时只能挂花芽或未熟果')
+    # Two advances, three random positions per 16³ section each game tick.
+    interval = growth['fruit_tick_chance']
+    if type(interval) is not int or not 24000 <= 2 * interval * 4096 / 3 <= 48000:
+        raise ValueError('默认随机刻速度下，挂果枝平均一至两个游戏日成熟')
+
 def outputs(rename_namespace_from=None):
     rules=json.loads((ROOT/RES/'data/yuanxian/orchard/rules.json').read_text());out={}
+    validate_growth(rules)
     def put(path,value):out[path]=encoded(value)
     def rename(s):
         return s.replace('minecraft:block/stripped_oak','yuanxian:block/stripped_ningyuan').replace('minecraft:block/potted_oak','yuanxian:block/potted_ningyuan').replace('minecraft:block/oak','yuanxian:block/ningyuan').replace('minecraft:block/iron_bars','yuanxian:block/ningyuan_lattice').replace('"block/iron_bars"','"yuanxian:block/ningyuan_lattice"')
@@ -487,7 +504,7 @@ def tags(put,rename_namespace_from=None):
       'minecraft:mineable/axe':LOGS+['ningyuan_root','ningyuan_planks','ningyuan_stairs','ningyuan_slab','ningyuan_fence','ningyuan_fence_gate','ningyuan_door','ningyuan_trapdoor','ningyuan_button','ningyuan_pressure_plate','ningyuan_sign','ningyuan_wall_sign','ningyuan_hanging_sign','ningyuan_wall_hanging_sign','ningyuan_lattice'],
       'minecraft:mineable/pickaxe':['jade_tree_pool_border','ningyuan_fruit_lantern'],
       'minecraft:flower_pots':['potted_ningyuan_sapling'], 'minecraft:slabs':['jade_tree_pool_border'],
-      'minecraft:bee_growables':['ningyuan_fruit_cluster'],
+      'minecraft:bee_growables':[],
       'minecraft:replaceable_by_trees':[],
     }
     item_only={'minecraft:boats':['ningyuan_boat'],'minecraft:chest_boats':['ningyuan_chest_boat'],
@@ -503,5 +520,7 @@ def tags(put,rename_namespace_from=None):
             old=tag_values(previous['values'],rename_namespace_from)
             if key=='minecraft:replaceable_by_trees':
                 old=[v for v in old if v not in ('yuanxian:ningyuan_sapling','yuanxian:ningyuan_leaves','yuanxian:ningyuan_fruit_cluster')]
+            if key=='minecraft:bee_growables':
+                old=[v for v in old if v!='yuanxian:ningyuan_fruit_cluster']
             previous['values']=list(dict.fromkeys(old+additions))
             put(target,previous)

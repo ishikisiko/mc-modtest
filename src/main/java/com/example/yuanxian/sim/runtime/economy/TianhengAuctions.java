@@ -168,6 +168,8 @@ public final class TianhengAuctions {
     }
 
     private static List<Bidder> invite(WorldSim sim, RegistryAccess registry, Run run, Lot lot) {
+        // 商铺账本只记录材料 ID 和数量，无法接收带资质与阶数组件的拍品。
+        if (lot.goods.kind().equals("aptitude")) return List.of();
         LifeSite site = sim.lifeSite(run.site).orElseThrow();
         var entrance = site.place(TianhengMarkets.AUCTION).orElseThrow();
         var roster = sim.lifeResidents().stream().filter(r -> r.siteId().equals(site.id()))
@@ -387,7 +389,8 @@ public final class TianhengAuctions {
 
     static boolean bidNpc(WorldSim sim, RegistryAccess registry, TianhengAuctionData data, String site,
                           Lot lot, int person, long now) {
-        if (lot.settled || lot.npc == person || lot.npc != 0 && !lot.goods.kind().equals("manual")) return false;
+        if (lot.settled || lot.goods.kind().equals("aptitude") || lot.npc == person
+                || lot.npc != 0 && !lot.goods.kind().equals("manual")) return false;
         int price = next(lot);
         var purchase = TianhengNpcBidders.purchase(site, person, lot.goods);
         if (!TianhengNpcBidders.eligible(sim, registry, purchase, price)

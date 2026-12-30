@@ -37,13 +37,13 @@ final class TrailPage extends MenuPage {
             step("炼气四层", "friend", 0, "服下开脉丹，站着别动 10 秒。", "pill_stage_qi", "alchemy", false, "qi_refining_4"),
             step("炼气七层", "friend", 0, "再服一颗开脉丹。", "pill_stage_qi", "alchemy", false, "qi_refining_7"),
             step("炼气九层", "sit", 0, "修到炼气最后一层。", "medium_grade_spirit_stone", "cultivation_loop", false, "qi_refining_9"),
-            step("筑基", "wd", 1, "服筑基丹，或者到露天平地渡天道筑基雷劫。", "pill_zhuji", "foundation_pills", true, "foundation_early"),
-            step("筑基中期", "friend", 1, "服下拓基丹。", "pill_stage_foundation", "foundation_pills", false, "foundation_middle"),
-            step("筑基后期", "friend", 1, "再服一颗拓基丹。", "pill_stage_foundation", "foundation_pills", false, "foundation_late"),
-            step("结丹", "pill", 2, "备一颗凝金丹，到露天平地渡金丹雷劫。上品要扛 12 道。", "pill_ningjin", "tribulation", true, "golden_early"),
+            step("筑基", "wd", 1, "长按右键服筑基丹。想渡天道雷劫，拿中品以上筑基丹到露天平地，潜行长按右键 1 秒。", "pill_zhuji", "foundation_pills", true, "foundation_early"),
+            step("筑基中期", "friend", 1, "服下拓基丹。自己炼需要青铜丹炉阵。", "pill_stage_foundation", "alchemy", false, "foundation_middle"),
+            step("筑基后期", "friend", 1, "再服一颗拓基丹。", "pill_stage_foundation", "alchemy", false, "foundation_late"),
+            step("结丹", "pill", 2, "备一颗凝金丹，到露天平地，在「自身 → 突破」选择金丹品级。上品要扛 12 道雷。", "pill_ningjin", "tribulation", true, "golden_early"),
             step("金丹中期", "friend", 2, "服下淬金丹。", "pill_stage_golden", "cultivation_loop", false, "golden_middle"),
             step("金丹后期", "friend", 2, "修为和稳定度都满之后，手持淬金丹长按右键，站着别动。", "pill_stage_golden", "cultivation_loop", false, "golden_late"),
-            step("结婴", "cave", 3, "服凝婴丹、炼化妖丹、斩心魔，三条路选一条。", "pill_ningying beast_core_wood_golden_core_rare", "cultivation_loop", true, "nascent_early"),
+            step("结婴", "cave", 3, "在「自身 → 突破」选择服凝婴丹、炼化妖丹或斩心魔。前两种要把丹拿在主手。", "pill_ningying beast_core_wood_golden_core_rare", "cultivation_loop", true, "nascent_early"),
             step("元婴中期", "friend", 3, "服下育婴丹。", "pill_stage_nascent", "cultivation_loop", false, "nascent_middle"),
             step("元婴后期", "friend", 3, "再服一颗育婴丹。", "pill_stage_nascent", "cultivation_loop", false, "nascent_late"),
             step("化神", "s4", 4, "带着完整元婴，备一颗化神丹，到露天平地渡化神雷劫。", "pill_huashen", "tribulation", true, "spirit_early"),
@@ -287,7 +287,7 @@ final class TrailPage extends MenuPage {
         double tx = x + step.items.size() * 112 + 14, room = 420 - (tx - x);
         b.text(tx, 678, stack(step.items.getFirst()).getHoverName().getString(), 27).shrink(room);
         if (step.items.size() > 1) b.dim(tx, 714, "或 " + stack(step.items.get(1)).getHoverName().getString(), 21).shrink(room);
-        else if (step.items.getFirst().startsWith("pill")) b.dim(tx, 714, "药铺能买", 21);
+        else if (step.items.getFirst().startsWith("pill")) b.dim(tx, 714, "自炼或向商行限购", 21);
         String[] place = PLACES[step.ridge];
         b.icon("map", x + 26, 806, 42);
         b.text(x + 70, 806, place[0], 27).middle();

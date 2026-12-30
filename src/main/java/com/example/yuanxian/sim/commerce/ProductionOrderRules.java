@@ -15,7 +15,7 @@ public record ProductionOrderRules(
         Map<String, Equipment> equipment, Map<String, Pill> pills, Map<String, Integer> materials,
         List<Integer> equipmentQuality, List<Integer> pillQuality, int equipmentOrderRate,
         int pharmacyOrderRate, int pillRetailRate, int maxChoices, int specialEvery,
-        Map<String, List<Integer>> pillTerms) {
+        Map<String, List<Integer>> pillTerms, AptitudeBonus aptitudeBonus) {
     public static final List<String> WEAPONS = List.of("sword", "spear", "gauntlet");
     public static final List<String> ARMOR = List.of("helmet", "chestplate", "leggings", "boots");
     private static final String DATA = "/data/yuanxian/world_sim/";
@@ -23,6 +23,15 @@ public record ProductionOrderRules(
     public record Equipment(int realm, String kind, String set, int base) { }
     public record Pill(int realm, int base, String kind) { }
     public record Terms(int quantity, int days, int retailLimit, int retailDays) { }
+    public record AptitudeBonus(List<Integer> chanceByQuality, int researchPercent) {
+        public AptitudeBonus {
+            chanceByQuality = List.copyOf(chanceByQuality);
+            if (chanceByQuality.size() != 4 || chanceByQuality.getFirst() != 0
+                    || chanceByQuality.stream().anyMatch(percent -> percent < 0 || percent > 100)
+                    || researchPercent < 0 || researchPercent > 100)
+                throw new IllegalArgumentException("订单资质奖励概率无效");
+        }
+    }
 
     public ProductionOrderRules {
         equipment = Map.copyOf(equipment);
@@ -31,7 +40,7 @@ public record ProductionOrderRules(
         equipmentQuality = List.copyOf(equipmentQuality);
         pillQuality = List.copyOf(pillQuality);
         pillTerms = Map.copyOf(pillTerms);
-        if (equipment.isEmpty() || pills.isEmpty() || materials.isEmpty()
+        if (equipment.isEmpty() || pills.isEmpty() || materials.isEmpty() || aptitudeBonus == null
                 || equipmentQuality.size() != 4 || pillQuality.size() != 4
                 || equipmentOrderRate < 100 || pharmacyOrderRate < 100 || pillRetailRate < 100
                 || maxChoices < 2 || maxChoices > 3 || specialEvery < 2) {

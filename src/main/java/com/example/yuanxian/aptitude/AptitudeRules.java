@@ -1,5 +1,6 @@
 package com.example.yuanxian.aptitude;
 
+import com.example.yuanxian.cultivation.crafting.CraftingQualityRules;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
@@ -31,6 +32,14 @@ public final class AptitudeRules {
         data.getAsJsonObject("growth").entrySet().forEach(e -> {
             if (e.getValue().getAsInt() <= 0) throw new IllegalArgumentException("Invalid aptitude growth: " + e.getKey());
         });
+        if (growth("research_quality") > 4 || growth("teaching_min_standing") > 100)
+            throw new IllegalArgumentException("Invalid aptitude training requirement");
+        for (String key : List.of("orchard_fruit_percent", "land_fruit_percent")) {
+            var value = data.getAsJsonObject("growth").get(key);
+            if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()
+                    || value.getAsDouble() != growth(key) || growth(key) > 100)
+                throw new IllegalArgumentException("Invalid aptitude fruit percentage: " + key);
+        }
     }
     private static final class Holder {
         static final AptitudeRules INSTANCE = load();
@@ -74,6 +83,29 @@ public final class AptitudeRules {
         return 1 + maximumBonus() * points / (points + halfBonusPoints());
     }
     public long practiceRequired(int points) { return growth("practice_base") + (long) points * growth("practice_per_point"); }
+    public int teachingCost(int points) {
+        if (points < 0) throw new IllegalArgumentException("Negative aptitude");
+        long steps = points / growth("teaching_cost_step");
+        return (int) Math.min(Integer.MAX_VALUE, growth("teaching_cost") + steps * growth("teaching_cost_increment"));
+    }
+    public boolean canStudyWith(int standing, int reputation) {
+        return standing >= growth("teaching_min_standing") || reputation >= growth("teaching_min_reputation");
+    }
+    public int craftPractice(String qualityTier, int quality) {
+        int realm = 1;
+        for (var tier : CraftingQualityRules.get().tiers()) {
+            if (tier.id().equals(qualityTier)) return craftPractice(realm, quality);
+            realm++;
+        }
+        throw new IllegalArgumentException("Unknown crafting tier " + qualityTier);
+    }
+    /** 生活符没有境界要求，与炼气配方使用相同的基础经验。 */
+    public int craftPractice(int realm, int quality) {
+        if (realm < 0 || realm > CraftingQualityRules.get().tiers().size() || quality < 1 || quality > 4)
+            throw new IllegalArgumentException("Invalid practice result");
+        return growth("practice_craft") + Math.max(0, realm - 1) * growth("practice_per_realm")
+                + (quality - 1) * growth("practice_per_quality");
+    }
     public static int add(int value, int amount) {
         if (value < 0 || amount < 0) throw new IllegalArgumentException("Negative aptitude points");
         return (int) Math.min(Integer.MAX_VALUE, (long) value + amount);

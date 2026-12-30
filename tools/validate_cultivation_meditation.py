@@ -252,9 +252,9 @@ class CultivationMeditationValidator:
         action_path = JAVA / "cultivation/network/MeditationIntentAction.java"
         action_source = self.read(action_path)
         expected_actions = {
-            "START_NORMAL", "START_SPIRIT", "STOP", "START_BREAKTHROUGH",
-            "TRIAL_FOUNDATION_HEAVEN", "TRIAL_GOLDEN_LOW", "TRIAL_GOLDEN_MIDDLE", "TRIAL_GOLDEN_HIGH",
-            "NASCENT_REFINE", "NASCENT_DUEL", "NASCENT_REFORM",
+            "START_NORMAL", "START_SPIRIT", "STOP", "RESTORE_STAGE",
+            "TRIAL_GOLDEN_LOW", "TRIAL_GOLDEN_MIDDLE", "TRIAL_GOLDEN_HIGH",
+            "NASCENT_PILL", "NASCENT_REFINE", "NASCENT_DUEL", "NASCENT_REFORM", "NASCENT_SHATTER",
             "SPIRIT_LOW", "SPIRIT_MIDDLE", "SPIRIT_HIGH", "AWAKEN", "RESUME_FATES",
         }
         actual_actions: set[str] = set()
@@ -359,7 +359,7 @@ class CultivationMeditationValidator:
             occurrences = len(re.findall(rf"\bMeditationIntentAction\.{action}\b", self_page))
             if occurrences != 1:
                 self.error(self_path, f"H meditation controls must bind exactly one button to {action}, got {occurrences}")
-        if re.search(r"\bSTART_BREAKTHROUGH\b", self_page):
+        if re.search(r"\bMeditationIntentAction\.(?:TRIAL_GOLDEN_\w+|NASCENT_\w+|SPIRIT_(?:LOW|MIDDLE|HIGH))\b", self_page):
             self.error(self_path, "H meditation controls must not start a breakthrough")
         if "ClientCultivationIntentSender.send(" not in self_page:
             self.error(self_path, "H action buttons must reuse the bounded intent sender")

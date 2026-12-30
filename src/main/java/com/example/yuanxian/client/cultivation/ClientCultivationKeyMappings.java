@@ -31,11 +31,6 @@ public final class ClientCultivationKeyMappings {
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_PERIOD,
             "key.categories.yuanxian");
-    public static final KeyMapping START_ADVANCEMENT = new KeyMapping(
-            "key.yuanxian.start_advancement",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_COMMA,
-            "key.categories.yuanxian");
 
     public ClientCultivationKeyMappings(IEventBus modEventBus) {
         ClientCultivationEvents.initialize();
@@ -47,6 +42,5 @@ public final class ClientCultivationKeyMappings {
         event.register(START_NORMAL_MEDITATION);
         event.register(START_SPIRIT_MEDITATION);
         event.register(STOP_MEDITATION);
-        event.register(START_ADVANCEMENT);
     }
 }

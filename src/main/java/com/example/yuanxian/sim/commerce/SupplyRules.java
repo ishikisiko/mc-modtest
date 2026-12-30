@@ -1,6 +1,8 @@
 package com.example.yuanxian.sim.commerce;
 
 import com.example.yuanxian.sim.data.SimResources;
+import com.example.yuanxian.aptitude.AptitudeRules;
+import com.example.yuanxian.drops.BeastMaterialRules;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.GsonBuilder;
 import java.io.InputStreamReader;
@@ -13,9 +15,11 @@ import java.util.Map;
 
 /** Authored supply thresholds, catalogue and commercial terms. */
 public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
+                          Map<String, BattleRoute> townBreakthroughs,
                           Map<String, List<Map<String, List<Goods>>>> townSpecialGoods,
                           Books bookCommissions, Map<String, List<Tier>> sectTiers,
                           Procurement sectProcurement, Map<String, List<Shelf>> sectLinlangTiers,
+                          Map<String, SectTraining> sectTraining,
                           Map<String, List<List<Goods>>> sectRegionalGoods, Map<String, Map<String, List<Integer>>> sectGuestManuals,
                           Map<String, List<String>> tribute, List<String> coreVolumes, int quotaDays,
                           Map<String, HallPerks> sectHallPerks, int hallDiscountPercent, int hallEarlyPercent,
@@ -50,11 +54,37 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
             };
         }
     }
-    public record Goods(String item, int quality, int limit, boolean once, int price, int contribution) {
-        public String stockKey() { return quality == 0 ? item : item + "#" + quality; }
+    public record Goods(String item, int quality, int limit, boolean once, int price, int contribution,
+                        String aptitude, int aptitudeTier) {
+        public Goods(String item, int quality, int limit, boolean once, int price, int contribution) {
+            this(item, quality, limit, once, price, contribution, null, 0);
+        }
+        public String trainingKind() {
+            return switch (item) {
+                case "yuanxian:aptitude_treatise" -> "book";
+                case "yuanxian:aptitude_fruit" -> "fruit";
+                case "yuanxian:research_notes" -> "research";
+                default -> "";
+            };
+        }
+        public String stockKey() {
+            if (aptitude != null) return item + "/" + aptitude + "/" + aptitudeTier;
+            return quality == 0 ? item : item + "#" + quality;
+        }
+        private boolean validTraining() {
+            if (trainingKind().isEmpty()) return aptitude == null && aptitudeTier == 0;
+            var rules = AptitudeRules.get();
+            if (aptitude == null || aptitudeTier < 1 || aptitudeTier > rules.growth("item_tiers") || quality != 0) return false;
+            return switch (trainingKind()) {
+                case "book" -> rules.weapons().contains(aptitude) || rules.crafts().contains(aptitude);
+                case "fruit" -> rules.elements().contains(aptitude);
+                case "research" -> rules.crafts().contains(aptitude);
+                default -> false;
+            };
+        }
         void validate(ProductionOrderRules orders) {
             if (!item.matches("yuanxian:[a-z0-9_]+") || quality < 0 || quality > 4 || limit < 1 || limit > 32
-                    || price < 1 || contribution < 1 || once && limit != 1
+                    || price < 1 || price > CommerceRules.MAX_PRICE || contribution < 1 || once && limit != 1 || !validTraining()
                     || orders.pills().containsKey(item) != (quality > 0))
                 throw new IllegalArgumentException("Invalid supply goods " + this);
             if (orders.materials().containsKey(item) || orders.equipment().containsKey(item) || orders.pills().containsKey(item)) {
@@ -66,10 +96,28 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
         }
     }
     public record Shelf(List<Goods> goods, int regional) { }
+    public record SectTraining(int guestTier, int inner, int elder) { }
     public record HallManual(String technique, String name, int cost) { }
     public record HallPerks(int discountTier, int extraTier, int earlyTier, int earlyVolume, int lastTier) { }
     public record Barter(Goods goods, String item, int count, int tier) { }
-    public record Offer(int tier, Goods goods, int limit) { }
+    public record BattleRoute(int reputation, String coreRealm) { }
+    public record Offer(int tier, Goods goods, int limit, BattleRoute battle) {
+        public Offer(int tier, Goods goods, int limit) { this(tier, goods, limit, null); }
+        public String townQuotaKey() {
+            return goods.aptitude() == null ? goods.item() : goods.stockKey();
+        }
+        /** The rolling allowance can change as the player fills orders in this menu. */
+        public boolean sameListing(Offer other) {
+            return other != null && tier == other.tier && goods.equals(other.goods)
+                    && java.util.Objects.equals(battle, other.battle);
+        }
+        public boolean accessible(int playerTier, int reputation) {
+            return playerTier >= tier || battle != null && reputation >= battle.reputation();
+        }
+        public String requiredCore(int playerTier) {
+            return playerTier >= tier || battle == null ? null : battle.coreRealm();
+        }
+    }
 
     private static final class Bundled {
         private static final SupplyRules RULES = load();
@@ -100,17 +148,39 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
                 || quotaDays != 7)
             throw new IllegalArgumentException("Invalid town supply rules");
         validateTiers(townTiers);
+        for (int realm = 0; realm < REALMS.size(); realm++)
+            for (int quality = 1; quality <= 4; quality++) index(townTiers, realm, quality, 0);
+        townBreakthroughs.forEach((item, route) -> {
+            if (!orders.pills().containsKey(item) || route.reputation() <= 0
+                    || route.coreRealm() != null && BeastMaterialRules.bundled().variants().stream()
+                    .noneMatch(v -> v.family().equals("beast_core") && v.realm().equals(route.coreRealm())))
+                throw new IllegalArgumentException("Invalid town breakthrough route " + item);
+        });
         townSpecialGoods.forEach((region, shelves) -> {
             if (ProductionOrderRules.realm(region) < 0 || shelves.size() != 4)
                 throw new IllegalArgumentException("Invalid supply region " + region);
             for (var shelf : shelves) {
                 if (!shelf.keySet().equals(java.util.Set.of("herbalist", "smith")))
                     throw new IllegalArgumentException("Invalid supply shelf " + region);
-                shelf.values().forEach(goods -> goods.forEach(item -> item.validate(orders)));
+            }
+            for (String role : List.of("herbalist", "smith")) {
+                var offers = townOffers(region, role, 0);
+                if (offers.size() > MAX_TOWN_OFFERS)
+                    throw new IllegalArgumentException("Town supply exceeds menu limit " + region + "/" + role);
+                for (var offer : offers) {
+                    var item = offer.goods();
+                    if (BeastMaterialRules.bundled().find(item.item()).filter(v -> v.price() >= item.price()).isPresent())
+                        throw new IllegalArgumentException("Town supply below recycling price " + item.item());
+                }
             }
         });
         sectTiers.forEach((id, tiers) -> {
             validateTiers(tiers);
+            var training = sectTraining.get(id);
+            if (training == null || training.guestTier() < 1 || training.guestTier() > tiers.size()
+                    || training.inner() < 1 || training.elder() < training.inner()
+                    || training.elder() > AptitudeRules.get().growth("item_tiers"))
+                throw new IllegalArgumentException("宗门资质奖励或客卿档位无效：" + id);
             var terms = sectProcurement.terms(id);
             if (tiers.size() != switch (id) { case "branch" -> 4; case "headquarters" -> 8; default -> 12; }
                     || terms.size() != 6 || terms.stream().anyMatch(n -> n <= 0)
@@ -169,18 +239,29 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
         if (realm < 0 || !List.of("herbalist", "smith").contains(role)) return List.of();
         var result = new ArrayList<Offer>();
         for (int quality = 1; quality <= 4; quality++) {
-            int tier = tierOf(realm, quality);
+            int tier = index(townTiers, realm, quality, 0);
             for (var goods : townSpecialGoods.get(region).get(quality - 1).get(role)) {
                 int limit = goods.limit();
-                if (!goods.once() && (playerTier == 20 || realm < 4 && playerTier >= tierOf(realm + 1, 4)))
+                var route = townBreakthroughs.get(goods.item());
+                if (route == null && goods.aptitude() == null && !goods.once()
+                        && (playerTier == 20 || realm < 4 && playerTier >= index(townTiers, realm + 1, 4, 0)))
                     limit *= 2;
-                result.add(new Offer(tier, goods, limit));
+                result.add(new Offer(tier, goods, limit, goods.quality() == 1 ? route : null));
             }
         }
         return List.copyOf(result);
     }
 
+    public boolean restrictedSectGoods(Goods goods) {
+        return goods.aptitude() != null || townBreakthroughs.containsKey(goods.item())
+                || goods.item().startsWith("yuanxian:formula_");
+    }
+
     public List<Offer> sectOffers(String sect, String region, int playerTier) {
+        return sectOffers(sect, region, playerTier, true);
+    }
+
+    public List<Offer> sectOffers(String sect, String region, int playerTier, boolean member) {
         var result = new ArrayList<Offer>();
         var specs = sectTiers.get(sect);
         for (int i = 0; i < specs.size(); i++) {
@@ -194,8 +275,10 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
                 group.forEach(g -> goods.putIfAbsent(g.stockKey(), g));
             }
             for (var g : goods.values()) {
-                int limit = g.limit() * (!g.once() && (playerTier >= 7 && tier <= 6 || playerTier == 12) ? 2 : 1);
-                result.add(new Offer(tier, g, limit));
+                boolean restricted = restrictedSectGoods(g);
+                int required = restricted && !member ? Math.max(tier, sectTraining.get(sect).guestTier()) : tier;
+                boolean extra = !restricted && !g.once() && (playerTier >= 7 && tier <= 6 || playerTier == 12);
+                result.add(new Offer(required, g, extra ? g.limit() * 2 : g.limit()));
             }
         }
         return List.copyOf(result);

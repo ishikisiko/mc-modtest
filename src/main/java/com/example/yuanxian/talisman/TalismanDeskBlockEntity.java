@@ -113,7 +113,7 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
             if (batch.pulses() == batch.required()) {
                 FirstCraftOutput.draw(this, batch.owner(), result, items.get(2));
                 if (items.get(2).isEmpty()) items.set(2, result); else items.get(2).grow(result.getCount());
-                com.example.yuanxian.aptitude.AptitudeRuntime.crafted(p, "talisman", Integer.toString(batch.recipe()), batch.quality(), result);
+                com.example.yuanxian.aptitude.AptitudeRuntime.talismanCompleted(p, batch.recipe(), result);
                 batch = null; needsRelease = true; session.stop(); status = 8;
             }
         });

@@ -2,6 +2,7 @@ package com.example.yuanxian.client.cultivation;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.nascent.NascentTrial;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -23,10 +24,24 @@ public final class MeditationProgressLayer {
         var mc = Minecraft.getInstance();
         if (mc.screen != null || mc.options.hideGui || mc.player == null || mc.level == null
                 || !mc.player.isAlive() || mc.getCameraEntity() != mc.player || mc.getDebugOverlay().showDebugScreen()) return;
+        var nascent = ClientCultivationEvents.nascent();
+        String action = nascent.phase() == NascentTrial.Phase.READY
+                ? "自行碎丹（剩余 " + (nascent.remaining() + 19) / 20 + " 秒）"
+                : switch (ClientCultivationEvents.spiritAction()) {
+                    case BLOCK -> "挡雷";
+                    case SCATTER -> "散婴";
+                    case UNITE -> "静坐合神";
+                    case NONE -> "";
+                };
+        if (!action.isEmpty()) {
+            var hint = Component.literal("双手空着，对空按 ").append(Component.keybind("key.use")).append(" " + action);
+            graphics.drawCenteredString(mc.font, hint, graphics.guiWidth() / 2, graphics.guiHeight() / 2 - 26, 0xFFF2ECD5);
+            return;
+        }
         var status = ClientCultivationState.meditation().orElse(null);
         if (status == null || !status.state().active() || status.studying() || status.practice().isPresent()) return;
         if (status.state().advancing()) {
-            draw(graphics, "冲关", status.advancementDurationTicks() - status.advancementTicksRemaining(),
+            draw(graphics, "突破", status.advancementDurationTicks() - status.advancementTicksRemaining(),
                     status.advancementDurationTicks(), true, 0xFFBA9F62);
             return;
         }

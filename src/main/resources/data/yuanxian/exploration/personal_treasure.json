@@ -7,43 +7,72 @@
     "rare":      { "fragment_percent": 70,  "heaven_percent": 35, "stones_min": 5, "stones_max": 12, "supply_rolls": 2, "premium_rolls": 0 },
     "legendary": { "fragment_percent": 100, "heaven_percent": 65, "stones_min": 10, "stones_max": 20, "supply_rolls": 1, "premium_rolls": 1 }
   },
+  "progression": {
+    "landmark/common":    {"training_percent": 4,   "training": ["craft", "weapon", "fruit"], "max_tier": 2},
+    "landmark/rare":      {"training_percent": 8,   "training": ["craft", "weapon", "fruit"], "max_tier": 2},
+    "landmark/legendary": {"training_percent": 15,  "training": ["craft", "weapon", "fruit"], "max_tier": 2},
+    "martial/common":     {"training_percent": 10,  "training": ["weapon", "fruit"]},
+    "martial/rare":       {"training_percent": 55,  "training": ["weapon", "fruit"], "formula_percent": 10},
+    "martial/legendary":  {"training_percent": 75,  "training": ["weapon", "fruit"], "formula_percent": 25},
+    "tomb/common":        {"training_percent": 10,  "training": ["craft", "research"]},
+    "tomb/rare":          {"training_percent": 55,  "training": ["craft", "research"], "formula_percent": 25},
+    "tomb/legendary":     {"training_percent": 75,  "training": ["craft", "research"], "formula_percent": 40},
+    "tomb/alchemy":       {"training_percent": 100, "training": ["alchemy"], "book_count": 3, "formula_percent": 100},
+    "tomb/library":       {"training_percent": 100, "training": ["research"], "formula_percent": 50}
+  },
   "provinces": {
     "donghuang": {
+      "aptitude_tier": 1,
+      "formulas": ["zhuji_low", "zhuji_middle", "pozhang", "dingshen", "humai", "yuyan", "qingshen", "qingzhang"],
       "stone_percent": 100,
       "supplies": ["yuanxian:spirit_leaf", "yuanxian:pill_ningshen", "minecraft:cooked_salmon"],
       "premium": ["yuanxian:pill_huiling", "yuanxian:kitchen_beef_noodles"]
     },
     "lingyue": {
+      "aptitude_tier": 2,
+      "formulas": ["stage_foundation", "ningjin", "zhuji_high", "buji_middle", "buji_high", "huiling_2", "yangyuan_2", "ningshen_2"],
       "stone_percent": 250,
       "supplies": ["yuanxian:pill_qingshen", "yuanxian:kitchen_beef_stew", "minecraft:iron_ingot"],
       "premium": ["yuanxian:chitong_ingot", "yuanxian:kitchen_honey_apples"]
     },
     "beiyuan": {
+      "aptitude_tier": 2,
+      "formulas": ["stage_foundation", "ningjin", "zhuji_high", "buji_middle", "buji_high", "huiling_2", "yangyuan_2", "ningshen_2"],
       "stone_percent": 600,
       "supplies": ["yuanxian:kitchen_dew_lamb", "yuanxian:pill_humai", "yuanxian:kitchen_ginger"],
       "premium": ["yuanxian:talisman_ward", "yuanxian:pill_huiling"]
     },
     "donghai": {
+      "aptitude_tier": 3,
+      "formulas": ["stage_golden", "ningjin", "huiling_3", "yangyuan_3", "ningshen_3"],
       "stone_percent": 1600,
       "supplies": ["yuanxian:kitchen_cod_cakes", "minecraft:cooked_salmon", "minecraft:prismarine_shard"],
       "premium": ["yuanxian:kitchen_salmon_soup"]
     },
     "ximo": {
+      "aptitude_tier": 3,
+      "formulas": ["stage_golden", "ningjin", "huiling_3", "yangyuan_3", "ningshen_3"],
       "stone_percent": 1600,
       "supplies": ["yuanxian:kitchen_beef_noodles", "yuanxian:chitong_ingot", "yuanxian:kitchen_beef_stew"],
       "premium": ["yuanxian:pill_yuyan", "yuanxian:talisman_ward"]
     },
     "nanjiang": {
+      "aptitude_tier": 4,
+      "formulas": ["ningying", "xuying", "stage_nascent"],
       "stone_percent": 4000,
       "supplies": ["yuanxian:pill_qingzhang", "yuanxian:dew_blossom", "yuanxian:kitchen_dew_lamb"],
       "premium": ["yuanxian:pill_dingshen", "yuanxian:kitchen_honey_apples"]
     },
     "moyu": {
+      "aptitude_tier": 4,
+      "formulas": ["ningying", "xuying", "stage_nascent"],
       "stone_percent": 4000,
       "supplies": ["yuanxian:pill_yuyan", "minecraft:amethyst_shard", "minecraft:magma_cream"],
       "premium": ["yuanxian:pill_dingshen", "yuanxian:talisman_ward"]
     },
     "zhongzhou": {
+      "aptitude_tier": 4,
+      "formulas": ["huashen", "stage_spirit"],
       "stone_percent": 10000,
       "supplies": ["yuanxian:kitchen_spirit_mushrooms", "yuanxian:talisman_home", "yuanxian:kitchen_honey_apples"],
       "premium": ["yuanxian:talisman_recall", "yuanxian:pill_huiling"]

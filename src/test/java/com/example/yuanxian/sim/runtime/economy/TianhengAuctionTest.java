@@ -8,11 +8,14 @@ import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
+import com.example.yuanxian.sim.commerce.ProductionOrderRules;
+import com.example.yuanxian.sim.commerce.SupplyRules;
 import com.example.yuanxian.sim.runtime.WorldSimSavedData;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +24,7 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.neoforged.fml.loading.LoadingModList;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -102,6 +106,61 @@ class TianhengAuctionTest {
         } finally {
             buf.release();
         }
+    }
+
+    @Test void aptitudeRotationUsesTheRegionalShelfPriceAndTier() {
+        int interval = TianhengMarkets.rules().aptitudeAuctionDays();
+        assertEquals(3, interval);
+        assertTrue(TianhengMarkets.aptitudeLot("donghuang", 0, 0).isEmpty());
+        for (var region : TianhengMarkets.rules().regions().keySet()) {
+            int realm = ProductionOrderRules.realm(region);
+            if (realm == 0) continue;
+            var keys = new java.util.HashSet<String>();
+            for (int i = 0; i < 14; i++) {
+                long day = (long) i * interval;
+                var goods = TianhengMarkets.aptitudeLot(region, 0, day).orElseThrow();
+                assertTrue(keys.add(goods.stockKey()));
+                assertEquals(Math.min(4, realm + 1), goods.aptitudeTier());
+                assertFalse(goods.trainingKind().isEmpty());
+                assertTrue(TianhengMarkets.aptitudeLot(region, 0, day + 1).isEmpty());
+                var lot = new TianhengMarkets.Goods(goods.stockKey(), "测试", "", "aptitude", new ItemStack(Items.BOOK), goods.price());
+                assertEquals(SupplyRules.tierOf(realm, 3), TianhengMarkets.required(RegistryAccess.EMPTY, region, lot));
+                assertFalse(ProductionOrderRules.get().materials().containsKey(goods.item()));
+                assertFalse(ProductionOrderRules.get().pills().containsKey(goods.item()));
+                assertFalse(ProductionOrderRules.get().equipment().containsKey(goods.item()));
+            }
+            assertEquals(TianhengMarkets.aptitudeLot(region, 0, 0), TianhengMarkets.aptitudeLot(region, 0, 14L * interval));
+        }
+    }
+
+    @Test void aPlayerOnlyLotPreservesItsComponentsAndSettlesOnceAcrossReload() {
+        var data = new TianhengAuctionData();
+        var winner = UUID.randomUUID();
+        // 单测只有原版物品注册表，用带同格式组件的书验证拍卖存档和回执。
+        var stack = new ItemStack(Items.BOOK);
+        var payload = new CompoundTag();
+        payload.putString("aptitude", "alchemy");
+        payload.putInt("tier", 3);
+        var root = new CompoundTag();
+        root.put("yuanxian_aptitude", payload);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(root));
+        var goods = new java.util.ArrayList<>(catalogue());
+        goods.set(0, new TianhengMarkets.Goods("sample", "测试", "", "aptitude", stack, 1125));
+        var run = data.prepare(SECOND_CITY, 0, 0, null, null, goods);
+        assertTrue(data.start(run, 0, false, 200, List.of()));
+        var lot = run.lots.getFirst();
+        assertFalse(TianhengAuctions.bidNpc(null, RegistryAccess.EMPTY, data, SECOND_CITY, lot, 17, 201));
+        lot.price = lot.goods.price();
+        lot.player = winner;
+        TianhengAuctions.settleLot(null, data, SECOND_CITY, lot);
+        data.stop(run);
+        var loaded = TianhengAuctionData.load(data.save(new CompoundTag(), RegistryAccess.EMPTY), RegistryAccess.EMPTY);
+        var settled = loaded.regular(SECOND_CITY).lots.getFirst();
+        TianhengAuctions.settleLot(null, loaded, SECOND_CITY, settled);
+        var awards = loaded.receipt(SECOND_CITY, winner, false).awards;
+        assertEquals(1, awards.size());
+        assertTrue(ItemStack.isSameItemSameComponents(stack, awards.getFirst()));
+        assertEquals(BigInteger.valueOf(1125), loaded.proceeds.get(SECOND_CITY));
     }
 
     @Test void anOpeningBidAndSubsequentIncrementsUseTheAdvertisedPrice() {

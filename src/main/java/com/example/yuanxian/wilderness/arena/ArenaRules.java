@@ -1,5 +1,6 @@
 package com.example.yuanxian.wilderness.arena;
 
+import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.FieldNamingPolicy;
@@ -48,9 +49,22 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
 
     public record Change(BlockPos at, int rest, int active) {}
 
+    public record Treatise(String family, int tier) {
+        public Treatise {
+            var rules = AptitudeRules.get();
+            if (family == null || !("challenger".equals(family) || rules.weapons().contains(family))
+                    || tier < 1 || tier > rules.growth("item_tiers"))
+                throw new IllegalArgumentException("首领通论的流派或品阶无效");
+        }
+
+        String forChallenger(String weapon) {
+            return family.equals("challenger") ? weapon : family;
+        }
+    }
+
     public record Form(String id, String title, String region, String biome, Landform landform,
                        BlockPos entry, BlockPos home, BlockPos start, BlockPos airEntry, int[] trigger, String hint,
-                       List<Tree> trees, ResourceLocation reward, List<String> palette,
+                       List<Tree> trees, ResourceLocation reward, Treatise treatise, List<String> palette,
                        List<Column> columns, List<Change> changes) {
         public Form {
             trees = List.copyOf(trees);
@@ -58,7 +72,7 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
             columns = List.copyOf(columns);
             changes = List.copyOf(changes);
             if ((landform == Landform.PEAK) != (airEntry != null)) throw new IllegalArgumentException("峰侧空战入口无效");
-            if (trigger.length != 6 || reward == null || palette.isEmpty() || !palette.getFirst().equals("minecraft:air")
+            if (trigger.length != 6 || reward == null || treatise == null || palette.isEmpty() || !palette.getFirst().equals("minecraft:air")
                     || !id.matches("[a-z0-9_]+") || (landform == Landform.PEAK) != columns.isEmpty())
                 throw new IllegalArgumentException("首领场地定义无效：" + id);
             Set<Long> used = new HashSet<>();

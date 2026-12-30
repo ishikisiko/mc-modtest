@@ -21,6 +21,45 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TreasureRewardsTest {
     private static final TreasureRules RULES = TreasureRules.INSTANCE;
+    @Test void alchemyRoomProvidesTheFirstMissingRegionalFormulaAndAlchemyBooks() {
+        var random = RandomSource.create(74L);
+        var province = RULES.province("donghuang");
+        var room = RULES.progression().get("tomb/alchemy");
+        assertEquals(100, room.formulaPercent());
+        assertEquals("zhuji_low", TreasureRewards.formula(province, true, id -> false, random));
+        assertEquals("zhuji_middle", TreasureRewards.formula(province, true, "zhuji_low"::equals, random));
+        assertEquals(new TreasureRewards.Training("book", "alchemy", 1, 3),
+                TreasureRewards.training(province, room, random));
+        for (var region : RULES.provinces().values()) {
+            var notes = TreasureRewards.training(region, RULES.progression().get("tomb/library"), random);
+            assertEquals("research", notes.kind());
+            assertEquals(region.aptitudeTier(), notes.tier());
+            assertTrue(region.formulas().contains(TreasureRewards.formula(region, false, id -> true, random)));
+        }
+    }
+
+    @Test void personalChestPoolsDistinguishLandmarksTombsAndMartialSites() {
+        var random = RandomSource.create(91L);
+        for (var tier : RULES.tiers().keySet()) {
+            var landmark = RULES.progression().get("landmark/" + tier);
+            assertEquals(0, landmark.formulaPercent());
+            assertFalse(landmark.training().contains("research"));
+            assertEquals(List.of("weapon", "fruit"), RULES.progression().get("martial/" + tier).training());
+            assertEquals(List.of("craft", "research"), RULES.progression().get("tomb/" + tier).training());
+            for (var region : RULES.provinces().values()) {
+                int hits = 0;
+                for (int i = 0; i < 500; i++) {
+                    var item = TreasureRewards.training(region, landmark, random);
+                    if (item == null) continue;
+                    assertEquals(Math.min(2, region.aptitudeTier()), item.tier());
+                    assertTrue(Set.of("book", "fruit").contains(item.kind()));
+                    hits++;
+                }
+                assertTrue(hits > 0 && hits < 125);
+            }
+        }
+    }
+
     private static TreasureRewards.Candidate book(String path, int grade, boolean focus, int held) {
         return new TreasureRewards.Candidate(ResourceLocation.parse("yuanxian:" + path), grade, focus, held);
     }

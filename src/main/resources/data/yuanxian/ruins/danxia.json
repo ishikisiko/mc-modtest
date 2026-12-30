@@ -7,8 +7,11 @@
   "confirmation_ticks": 120,
   "interaction_distance": 5.0,
   "manual": "yuanxian:qingmu_changchun_gong",
+  "outer_alchemy_tier": 1,
+  "vault_alchemy_tier": 2,
   "vault_items": [
     {"id": "yuanxian:formula_ningshen", "count": 1},
+    {"id": "yuanxian:formula_zhuji_low", "count": 1},
     {"id": "yuanxian:low_grade_spirit_stone", "count": 8}
   ],
   "outer_loot": [

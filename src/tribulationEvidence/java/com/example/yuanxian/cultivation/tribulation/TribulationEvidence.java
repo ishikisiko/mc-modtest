@@ -16,6 +16,7 @@ import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -49,13 +50,25 @@ public final class TribulationEvidence {
     private static class HurtPlayer extends FakePlayer {
         HurtPlayer(ServerLevel l,String name){super(l,new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)),name));}
         @Override public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source){return getAbilities().invulnerable;}
+        void useTick() { updateUsingItem(getUseItem()); }
+        void finishUse() {
+            int left = getUseItemRemainingTicks();
+            while (isUsingItem() && left-- > 0) useTick();
+        }
     }
     private static boolean close(double a,double b){return Math.abs(a-b)<.003;}
     private static void check(String name,boolean pass,Object detail){CHECKS.add(Map.of("name",name,"pass",pass,"detail",String.valueOf(detail)));if(!pass)FAILED.add(name+": "+detail);}
     private static void drive(ServerPlayer p)throws Exception{
         var method=TribulationManager.class.getDeclaredMethod("tickPlayer",ServerPlayer.class);method.setAccessible(true);method.invoke(null,p);
     }
-    private static ServerPlayer player(ServerLevel l,String name,TribulationKind kind)throws Exception{
+    // 成功分支先观察一次真实掉血，余下雷序用临时盾保证能检验末击结算与重登，不作自然生存平衡证据。
+    private static void shieldRemaining(ServerPlayer player, TribulationAttempt attempt) {
+        float remaining = (attempt.rules().requiredHits() - attempt.acceptedHits()) * attempt.strikeDamage();
+        check("shield_remaining_" + player.getScoreboardName(),
+                ShieldRuntime.grant(player, ResourceLocation.parse("fixture:remaining"), remaining, attempt.rules().durationTicks()),
+                remaining);
+    }
+    private static HurtPlayer player(ServerLevel l,String name,TribulationKind kind)throws Exception{
         var p=new HurtPlayer(l,name);p.setGameMode(GameType.SURVIVAL);
         var grace=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");grace.setAccessible(true);grace.setInt(p,0);
         p.setPos(8.5,l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,8,8),8.5);p.setOnGround(true);
@@ -69,12 +82,33 @@ public final class TribulationEvidence {
         var result=CultivationService.replaceProfile(p,profile);if(!result.success())throw new IllegalStateException(result.message());
         p.getAttribute(Attributes.ARMOR).setBaseValue(20);p.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(8);p.setHealth(p.getMaxHealth());return p;
     }
+    private static ItemStack foundationPill(HurtPlayer player, int quality) {
+        var stack = new ItemStack(ModItems.PILL_ZHUJI.get(), 2);
+        PillQuality.apply(stack, quality);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.setShiftKeyDown(true);
+        return stack;
+    }
+
+    private static boolean beginUse(HurtPlayer player) {
+        player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+        return player.isUsingItem();
+    }
+
+    private static boolean crush(HurtPlayer player) {
+        var pill = foundationPill(player, 2);
+        if (!beginUse(player)) return false;
+        player.finishUse();
+        return TribulationManager.isActive(player) && pill.getCount() == 1;
+    }
+
     private static void add(ServerLevel l,String name,TribulationKind kind,boolean shield)throws Exception{
         var p=player(l,"Trial_"+name,kind);var trial=new Trial(name,p,kind,shield);
         if (kind != TribulationKind.HEAVEN) p.getInventory().items.set(0, new ItemStack(ModItems.PILL_NINGJIN.get()));
         if(shield)check("shield_grant",ShieldRuntime.grant(p,ResourceLocation.parse("fixture:trial"),1000,10000),"1000 temporary fixture shield");
         if(name.equals("low_health_failure"))p.setHealth(1);
-        check("start_"+name,TribulationManager.start(p,kind),TribulationManager.statusJson(p));
+        boolean accepted = kind == TribulationKind.HEAVEN ? crush(p) : TribulationManager.start(p, kind);
+        check("start_"+name, accepted, TribulationManager.statusJson(p));
         if(name.equals("rejected_hit"))p.getAbilities().invulnerable=true;
         TRIALS.add(trial);
     }
@@ -94,19 +128,21 @@ public final class TribulationEvidence {
             var upper = new ItemStack(ModItems.PILL_NINGJIN.get());
             PillQuality.apply(upper, 3);
             var lower = new ItemStack(ModItems.PILL_NINGJIN.get(), 2);
-            inventory.items.set(1, upper);
-            inventory.items.set(2, lower);
+            inventory.items.set(1, lower);
+            inventory.items.set(2, upper);
+            inventory.selected = 2;
             var ready = CultivationService.getProfile(player);
             CultivationService.replaceProfile(player, ready.withStability(ready.stability() - 1));
             check(kind.id() + "_ineligible_keeps_pills", !TribulationManager.start(player, kind)
-                    && lower.getCount() == 2, TribulationManager.statusJson(player));
+                    && lower.getCount() == 2 && upper.getCount() == 1, TribulationManager.statusJson(player));
             CultivationService.replaceProfile(player, ready);
             check(kind.id() + "_pays_once", TribulationManager.start(player, kind)
-                    && lower.getCount() == 1 && upper.getCount() == 1, TribulationManager.statusJson(player));
+                    && lower.getCount() == 2 && upper.isEmpty() && TribulationManager.load(player).pill().quality() == 3,
+                    TribulationManager.statusJson(player));
             check(kind.id() + "_duplicate_keeps_pills", !TribulationManager.start(player, kind)
-                    && lower.getCount() == 1, TribulationManager.statusJson(player));
+                    && lower.getCount() == 2, TribulationManager.statusJson(player));
             check(kind.id() + "_cancel_keeps_payment", TribulationManager.cancelPreparation(player)
-                    && lower.getCount() == 1, TribulationManager.statusJson(player));
+                    && lower.getCount() == 2 && upper.isEmpty(), TribulationManager.statusJson(player));
         }
         DONE.add("golden_pill");
         var realm = ModCultivationRegistries.NASCENT_SOUL_REALM_ID;
@@ -128,24 +164,69 @@ public final class TribulationEvidence {
             var pill = new ItemStack(ModItems.PILL_HUASHEN.get(), 2);
             PillQuality.apply(pill, 4);
             inventory.items.set(1, pill);
+            var later = new ItemStack(ModItems.PILL_HUASHEN.get());
+            inventory.items.set(2, later);
             check(route.id() + "_pays_once", SpiritTrial.start(player, route) && pill.getCount() == 1
-                    && SpiritTrial.active(player)
+                    && later.getCount() == 1 && SpiritTrial.active(player)
+                    && SpiritTrial.status(player).get("reduction_percent").getAsInt() == 15
                     && CultivationService.getProfile(player).memory().seedLost() == (route == SpiritTrial.Route.HIGH),
                     CultivationService.getProfile(player));
             check(route.id() + "_duplicate_keeps_pill", !SpiritTrial.start(player, route)
                     && pill.getCount() == 1, CultivationService.getProfile(player));
+            player.setHealth(1);
+            for (int tick = 0; tick < SpiritTrialRules.get().preparationTicks(); tick++) SpiritTrial.tick(player);
+            check(route.id() + "_lethal_stops_without_refund", !SpiritTrial.active(player)
+                    && player.isAlive() && close(player.getHealth(), 1) && pill.getCount() == 1,
+                    TribulationManager.statusJson(player));
         }
         DONE.add("spirit_pill");
     }
     private static void setup(MinecraftServer server)throws Exception{
         var l=server.overworld();for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){l.setChunkForced(x,z,true);l.getChunk(x,z);}
         var bad=player(l,"Trial_bad",TribulationKind.HEAVEN);var ready=CultivationService.getProfile(bad);
-        CultivationService.replaceProfile(bad,ready.withStability(ready.stability()-1));check("short_stability_refused",!TribulationManager.start(bad,TribulationKind.HEAVEN),TribulationManager.statusJson(bad));
-        CultivationService.replaceProfile(bad,ready.withCultivationProgress(ready.cultivationProgress()-1));check("short_progress_refused",!TribulationManager.start(bad,TribulationKind.HEAVEN),CultivationService.getProfile(bad));
+        var low = foundationPill(bad, 1);
+        check("low_quality_refused", !beginUse(bad) && low.getCount() == 2, low);
+        var dose = foundationPill(bad, 4);
+        check("direct_heaven_refused", !TribulationManager.start(bad, TribulationKind.HEAVEN), dose);
+        CultivationService.replaceProfile(bad, ready.withStability(ready.stability() - 1));
+        check("short_stability_refused", !beginUse(bad) && dose.getCount() == 2, dose);
+        CultivationService.replaceProfile(bad, ready.withCultivationProgress(ready.cultivationProgress() - 1));
+        check("short_progress_refused", !beginUse(bad) && dose.getCount() == 2, dose);
         CultivationService.replaceProfile(bad,ready);check("wrong_grade_source_refused",!TribulationManager.start(bad,TribulationKind.GOLDEN_HIGH),CultivationService.getProfile(bad));
-        check("initial_prepare_accepted",TribulationManager.start(bad,TribulationKind.HEAVEN),TribulationManager.statusJson(bad));
+        check("charge_without_payment", beginUse(bad) && dose.getCount() == 2 && bad.getUseItemRemainingTicks() == 20, dose);
+        bad.releaseUsingItem();
+        check("early_release", !TribulationManager.isActive(bad) && dose.getCount() == 2, dose);
+        for (boolean sneak : new boolean[]{true, false}) {
+            bad.setShiftKeyDown(sneak);
+            check("begin_use_" + sneak, beginUse(bad), dose);
+            bad.setShiftKeyDown(!sneak);
+            bad.useTick();
+            bad.setShiftKeyDown(sneak);
+            bad.finishUse();
+            check("wait_for_release_" + sneak, bad.isUsingItem(), dose);
+            bad.releaseUsingItem();
+            check("mode_switch_cancels_" + sneak, !TribulationManager.isActive(bad)
+                    && !com.example.yuanxian.cultivation.meditation.MeditationManager.active(bad) && dose.getCount() == 2, dose);
+        }
+        bad.setShiftKeyDown(true);
+        check("recheck_start", beginUse(bad), dose);
+        CultivationService.replaceProfile(bad, ready.withStability(ready.stability() - 1));
+        bad.finishUse();
+        check("finish_rejects_lost_stability", !TribulationManager.isActive(bad) && dose.getCount() == 2, dose);
+        CultivationService.replaceProfile(bad, ready);
+        check("final_charge", beginUse(bad), dose);
+        bad.finishUse();
+        check("initial_prepare_accepted", TribulationManager.isActive(bad) && dose.getCount() == 1
+                && TribulationManager.load(bad).pill().quality() == 4, TribulationManager.statusJson(bad));
         check("duplicate_start_refused",!TribulationManager.start(bad,TribulationKind.HEAVEN),TribulationManager.statusJson(bad));
-        check("prepare_cancel_no_reward",TribulationManager.cancelPreparation(bad)&&CultivationService.getProfile(bad).equals(ready),TribulationManager.statusJson(bad));DONE.add("eligibility_and_cancel");
+        check("prepare_cancel_no_reward",TribulationManager.cancelPreparation(bad)&&dose.getCount()==1&&CultivationService.getProfile(bad).equals(ready),TribulationManager.statusJson(bad));DONE.add("eligibility_and_cancel");
+        var ordinary = player(l, "Trial_ordinary", TribulationKind.HEAVEN);
+        var normalDose = foundationPill(ordinary, 4);
+        ordinary.setShiftKeyDown(false);
+        check("normal_use", beginUse(ordinary), normalDose);
+        ordinary.finishUse();
+        check("ordinary_dose_starts_earth", !TribulationManager.isActive(ordinary) && normalDose.getCount() == 1
+                && com.example.yuanxian.cultivation.meditation.MeditationManager.active(ordinary), normalDose);
         for(var kind:TribulationKind.values())add(l,kind.id(),kind,false);
         add(l,"fully_shielded_hits",TribulationKind.HEAVEN,true);add(l,"low_health_failure",TribulationKind.HEAVEN,false);
         add(l,"rejected_hit",TribulationKind.HEAVEN,false);add(l,"boundary_failure",TribulationKind.HEAVEN,false);
@@ -158,14 +239,19 @@ public final class TribulationEvidence {
                 if(t.lastHits==1){
                     var trace=StatsRuntime.lastTrace(t.p).orElseThrow();
                     check(t.name+"_body_and_armor_once",trace.bodyDefense()!=null&&trace.armor()!=null&&close(trace.armor().defenderScale(),1)
+                            &&close(trace.bodyDefense().incoming(),a.strikeDamage())
                             &&close(trace.armor().damageAtArmor(),trace.bodyDefense().afterDefense()),trace);
+                    if (t.name.equals(t.kind.id())) {
+                        check(t.name + "_first_hit_costs_health", t.p.getHealth() < t.health, trace);
+                        shieldRemaining(t.p, a);
+                    }
                     if(t.shield)check("shielded_hit_counts_without_life_loss",close(t.p.getHealth(),t.health)&&trace.actualHealthLoss()==0,trace);
                     if(t.name.equals("boundary_failure"))t.p.setPos(a.x()+a.rules().arenaRadius()+1,a.y(),a.z());
                 }
             }
             if(a.active())continue;t.done=true;var profile=CultivationService.getProfile(t.p);
             if(t.name.equals("low_health_failure")||t.name.equals("boundary_failure")){
-                check(t.name+"_no_quality_and_once_penalty",profile.foundationQuality()==0&&profile.stability()==t.startingStability-a.rules().failureStabilityLoss(a.requiredStability())&&t.p.getHealth()>0,TribulationManager.statusJson(t.p));
+                check(t.name+"_no_quality_and_once_penalty",profile.foundationQuality()==0&&profile.stability()==t.startingStability-a.failureStabilityLoss()&&t.p.getHealth()>0,TribulationManager.statusJson(t.p));
                 int stable=profile.stability();drive(t.p);drive(t.p);check(t.name+"_no_repeat_penalty",CultivationService.getProfile(t.p).stability()==stable,TribulationManager.statusJson(t.p));
                 if(t.name.equals("low_health_failure"))check("no_failure_heal",close(t.p.getHealth(),1),t.p.getHealth());
             }else if(t.name.equals("rejected_hit")){
@@ -194,6 +280,7 @@ public final class TribulationEvidence {
             persisted=player(l,"Trial_persist",TribulationKind.GOLDEN_HIGH);persisted.load(NbtIo.readCompressed(OUT.resolve("active-player.nbt"),NbtAccounter.unlimitedHeap()));
             var before=com.google.gson.JsonParser.parseString(Files.readString(OUT.resolve("before-restart.json"))).getAsJsonObject();
             NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(persisted));var after=TribulationManager.statusJson(persisted);
+            shieldRemaining(persisted, TribulationManager.load(persisted));
             check("restart_identity_grade_and_hash",before.get("attempt_id").equals(after.get("attempt_id"))&&before.get("rules_sha256").equals(after.get("rules_sha256"))
                     &&before.get("plan_sha256").equals(after.get("plan_sha256"))&&after.get("main_completed").getAsInt()==1&&after.get("next_strike").getAsInt()==1&&after.get("kind").getAsString().equals("golden_high"),after);
             DONE.add("restart_same_trial_no_replay");

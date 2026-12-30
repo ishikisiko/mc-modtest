@@ -20,7 +20,12 @@ public final class AlchemyArrayRules {
     }
 
     public enum Tier {
-        NONE, BRONZE, RETURN_FLAME, CONDENSING;
+        NONE("未成型"), BRONZE("青铜丹炉阵"), RETURN_FLAME("回焰丹炉阵"), CONDENSING("凝露丹炉阵");
+
+        private final String label;
+        Tier(String label) { this.label = label; }
+        public String label() { return label; }
+        public int qualityBonus() { return this == NONE ? 0 : get().layouts.get(this).qualityBonus(); }
 
         public boolean supports(Tier required) { return ordinal() >= required.ordinal(); }
     }
@@ -32,10 +37,9 @@ public final class AlchemyArrayRules {
         public boolean oriented() { return modular() || role == Role.CONTROLLER; }
     }
 
-    private record Layout(int radius, int height, List<Cell> cells) { }
+    private record Layout(int radius, int height, int qualityBonus, List<Cell> cells) { }
     public static final List<Tier> FORMATIONS = List.of(Tier.BRONZE, Tier.RETURN_FLAME, Tier.CONDENSING);
     private final Map<Tier, Layout> layouts;
-    private final Map<String, Tier> recipeTiers;
     private final int lightLevel, assemblyTicks;
 
     private AlchemyArrayRules(JsonObject root) {
@@ -44,28 +48,18 @@ public final class AlchemyArrayRules {
         lightLevel = integer(root, "light_level", 0, 15);
         assemblyTicks = integer(root, "assembly_ticks", 1, 100);
         var configuredLayouts = new EnumMap<Tier, Layout>(Tier.class);
-        var configuredRecipes = new HashMap<String, Tier>();
         var forms = root.getAsJsonObject("layouts");
         fields(forms, "bronze", "return_flame", "condensing");
         for (Tier tier : FORMATIONS) {
             var form = forms.getAsJsonObject(tier.name().toLowerCase(Locale.ROOT));
-            fields(form, "radius", "height", "recipes", "cells");
+            fields(form, "radius", "height", "quality_bonus", "cells");
             int radius = integer(form, "radius", 1, 7);
             int height = integer(form, "height", 1, 14);
             var cells = parseCells(form.getAsJsonArray("cells"), radius, height);
-            configuredLayouts.put(tier, new Layout(radius, height, cells));
-            for (JsonElement value : form.getAsJsonArray("recipes")) {
-                String id = value.getAsString();
-                if (AlchemyRules.get().recipe(id).isEmpty() || configuredRecipes.putIfAbsent(id, tier) != null)
-                    throw new IllegalArgumentException("Unknown or duplicate array recipe " + id);
-            }
-        }
-        for (var recipe : AlchemyRules.get().recipes()) {
-            if (recipe.stageBreakthrough() && !configuredRecipes.containsKey(recipe.id()))
-                throw new IllegalArgumentException("Missing array tier for stage breakthrough recipe " + recipe.id());
+            int bonus = integer(form, "quality_bonus", 0, 100);
+            configuredLayouts.put(tier, new Layout(radius, height, bonus, cells));
         }
         layouts = Map.copyOf(configuredLayouts);
-        recipeTiers = Map.copyOf(configuredRecipes);
     }
 
     private static List<Cell> parseCells(JsonArray source, int radius, int height) {
@@ -135,7 +129,7 @@ public final class AlchemyArrayRules {
     public List<Cell> cells(Tier tier) { return tier == Tier.NONE ? List.of() : layouts.get(tier).cells(); }
     public int radius(Tier tier) { return layouts.get(tier).radius(); }
     public int height(Tier tier) { return layouts.get(tier).height(); }
-    public Tier tier(String recipe) { return recipeTiers.getOrDefault(recipe, Tier.BRONZE); }
+    public Tier tier(String recipe) { return AlchemyRules.get().recipe(recipe).orElseThrow().minimumArray(); }
     public int lightLevel() { return lightLevel; }
     public int assemblyTicks() { return assemblyTicks; }
 }

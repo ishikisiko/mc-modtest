@@ -285,21 +285,37 @@ public final class CommerceScreen extends TradeScreen<CommerceMenu> {
 
     private TradeGood special(int index, SupplyRules.Offer offer, BigInteger worth) {
         var icon = CommerceMenu.supplyStack(offer.goods());
-        var good = new TradeGood("special/" + index, index, icon, icon.getHoverName().getString());
-        good.price = List.of(stones(coin, offer.goods().price(), worth, ALL_PURSE));
+        String name = icon.getHoverName().getString();
+        if (offer.goods().aptitude() != null) name = offer.goods().aptitudeTier() + " 阶" + name;
+        var good = new TradeGood("special/" + index, index, icon, name);
+        var price = stones(coin, offer.goods().price(), worth, ALL_PURSE);
+        int tier = menu.supplyTier();
+        String core = offer.requiredCore(tier);
+        if (core == null) good.price = List.of(price);
+        else {
+            int owned = carried(stack -> CommerceInventory.coreValue(stack, core) > 0);
+            good.price = List.of(price, new TradeGood.Cost(ItemStack.EMPTY, realmName(core) + "妖丹",
+                    BigInteger.ONE, BigInteger.valueOf(owned), "背包"));
+        }
         good.category = TradeGood.kindOf(icon);
-        good.counted = true;
         good.over = "最多购";
         good.held = carried(stack -> ItemStack.isSameItemSameComponents(stack, icon));
         int left = menu.supplyRemaining(index);
+        good.counted = left > 1;
         good.cap = Math.min(left, menu.maxQuantity());
         good.handy = Math.min(good.affordable(), Math.max(1, room(icon)));
-        if (menu.supplyTier() < offer.tier()) {
-            good.refuse("需商行信誉 " + offer.tier() + " 档，向药铺或铁匠铺交订单可以提升", "需 " + offer.tier() + " 档");
+        var battle = offer.battle();
+        if (battle != null && tier < offer.tier()) {
+            good.fact("江湖声望", menu.reputation() + " / " + battle.reputation());
+            good.fact(core == null ? "或商行信誉" : "免交妖丹", "商行 " + offer.tier() + " 档");
+        }
+        if (!offer.accessible(tier, menu.reputation())) {
+            if (battle == null) good.refuse("需商行信誉 " + offer.tier() + " 档", "需 " + offer.tier() + " 档");
+            else good.refuse("需商行 " + offer.tier() + " 档或声望 " + battle.reputation(), "声望 " + battle.reputation() + " 或 " + offer.tier() + " 档");
             good.goal = new TradeGood.Goal("商行信誉", menu.supplyPoints(), SupplyRules.get().townTiers().get(offer.tier()).points());
         } else if (left == 0) good.refuse("已达限购", "已限购");
         else {
-            good.fact("还可购", left + " 件");
+            good.fact(offer.goods().once() ? "每人限购" : SupplyRules.get().quotaDays() + " 日内还可购", left + " 件");
             good.note = "可购 " + left;
         }
         return good;
@@ -341,7 +357,8 @@ public final class CommerceScreen extends TradeScreen<CommerceMenu> {
             case "hostile" -> new Note("对方不愿与你往来", true);
             case "reputation_low" -> new Note("江湖声望不足", true);
             case "purchase_limit" -> new Note("已达个人限购数量", true);
-            case "supply_locked" -> new Note("商行信誉未到", true);
+            case "supply_locked" -> new Note("未达到购买条件", true);
+            case "missing_core" -> new Note("背包里缺少对应境界的妖丹", true);
             case "order_filled" -> new Note("这张订单已交付", true);
             case "order_expired" -> new Note("这张订单已截止", true);
             default -> new Note("眼下办不了", true);

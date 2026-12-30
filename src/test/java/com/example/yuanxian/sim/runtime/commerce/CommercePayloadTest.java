@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.nio.file.*;
 import com.google.gson.JsonParser;
 import com.example.yuanxian.sim.commerce.CommerceRules;
+import com.example.yuanxian.sim.commerce.SupplyRules;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.neoforged.neoforge.network.connection.ConnectionType;
@@ -83,6 +84,22 @@ class CommercePayloadTest {
             for(int i=0;i<offers.size();i++)assertEquals(0,buf.readVarInt(), "无运行中命簿的纯报文fixture使用零声望门槛");
             assertEquals(0,buf.readableBytes());
         }finally{buf.release();}
+    }
+    @Test void specialShelfSnapshotRetainsActualPricesReputationCoresAndTrainingData() {
+        var rules = SupplyRules.get();
+        for (var region : rules.townSpecialGoods().keySet()) {
+            for (var role : java.util.List.of("herbalist", "smith")) {
+                var offers = rules.townOffers(region, role, 20);
+                var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+                try {
+                    CommerceMenu.writeSupply(buf, offers);
+                    assertEquals(offers, CommerceMenu.readSupply(buf));
+                    assertEquals(0, buf.readableBytes());
+                } finally {
+                    buf.release();
+                }
+            }
+        }
     }
     @Test void invalidDisplayQualityAndOversizedCatalogueAreRejected() {
         var buf=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY,ConnectionType.NEOFORGE);

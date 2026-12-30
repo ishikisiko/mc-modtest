@@ -233,8 +233,7 @@ public class WorkshopMenu extends AbstractContainerMenu {
             work.setItem(0,ItemStack.EMPTY);work.setItem(1,result);setHeat(0);
             if(result.isEmpty())ForgingCompletion.failed(player);
         }
-        if(toOutput&&!result.isEmpty())com.example.yuanxian.aptitude.AptitudeRuntime.crafted(player,"forging",
-                operation==REPAIR?"repair":piece.recipe(),result.getOrDefault(com.example.yuanxian.item.ModDataComponents.FORGE_MARK.get(),ForgeMark.uninfused(1)).quality(),result);
+        if(toOutput&&!result.isEmpty())com.example.yuanxian.aptitude.AptitudeRuntime.equipmentCompleted(player,result,operation==REPAIR);
         else work.setItem(0,result);
         if(operation==HEAT)setHeat(FoundryRules.get().heat().capacity());
         if(operation==QUENCH)setHeat(0);

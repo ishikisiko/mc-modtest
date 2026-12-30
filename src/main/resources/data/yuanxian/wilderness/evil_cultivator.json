@@ -9,6 +9,7 @@
     "experience": 5
   },
   "manual_preference": 0.5,
+  "study_loot": {"chance": 0.06, "research_share": 0.5},
   "fallback_realm": "yuanxian:qi_refining",
   "ordinary": {
     "spirit_stones": [1, 3],

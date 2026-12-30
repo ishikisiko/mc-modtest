@@ -1,5 +1,7 @@
 package com.example.yuanxian.alchemy;
 
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
+import com.example.yuanxian.cultivation.crafting.CraftingQualityRules;
 import com.google.gson.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -77,8 +79,68 @@ class AlchemyRulesTest {
         }
     }
 
+    @Test void everyFormulaChecksItsFurnaceBeforeDrawing() {
+        var expected = java.util.Map.of(
+                Tier.NONE, "huiling yangyuan ningshen pozhang dingshen humai yuyan qingshen qingzhang stage_qi zhuji_low zhuji_middle",
+                Tier.BRONZE, "huiling_2 yangyuan_2 ningshen_2 zhuji_high buji_middle buji_high stage_foundation",
+                Tier.RETURN_FLAME, "huiling_3 yangyuan_3 ningshen_3 ningjin stage_golden",
+                Tier.CONDENSING, "ningying xuying stage_nascent huashen stage_spirit");
+        var brewer = java.util.UUID.randomUUID();
+        for (var recipe : AlchemyRules.get().recipes()) {
+            assertTrue(java.util.List.of(expected.get(recipe.minimumFurnace()).split(" ")).contains(recipe.id()), recipe.id());
+            for (var furnace : Tier.values()) {
+                if (!furnace.supports(recipe.minimumFurnace())) {
+                    assertThrows(IllegalArgumentException.class, () -> AlchemyBatch.create(brewer, recipe,
+                            500, CraftingQualityRules.Modifier.NORMAL, furnace, () -> fail("must not roll")));
+                } else {
+                    var batch = AlchemyBatch.create(brewer, recipe, recipe.requiredAptitude(),
+                            CraftingQualityRules.Modifier.NORMAL, furnace, () -> 0);
+                    assertTrue(recipe.acceptsBatch(batch), recipe.id());
+                }
+            }
+        }
+    }
+
+    @Test void breakthroughOddsAtEntryIncludeOnlyTheActualFurnaceBonus() {
+        var quality = CraftingQualityRules.get();
+        var specialPills = java.util.Set.of("yuanxian:pill_zhuji", "yuanxian:pill_buji", "yuanxian:pill_ningjin",
+                "yuanxian:pill_ningying", "yuanxian:pill_xuying", "yuanxian:pill_huashen");
+        for (var recipe : AlchemyRules.get().recipes()) {
+            if (!recipe.stageBreakthrough() && !specialPills.contains(recipe.output())) continue;
+            if (!recipe.id().equals("stage_qi"))
+                assertTrue(recipe.durationTicks() >= 2400 && recipe.durationTicks() <= 4800, recipe.id());
+            double previous = 0;
+            for (var furnace : Tier.values()) {
+                if (!furnace.supports(recipe.minimumFurnace())) continue;
+                var modifier = recipe.modifier(CraftingQualityRules.Modifier.NORMAL, furnace);
+                double success = 1 - quality.probabilities(recipe.requiredAptitude(), recipe.qualityTier(),
+                        recipe.difficulty(), modifier).getFirst();
+                assertTrue(success >= .60 && success <= .75 && success > previous, recipe.id() + " " + success);
+                previous = success;
+            }
+        }
+    }
+
+    @Test void researchCanRecoverEveryRemovedFormulaAndChecksEffectiveAptitude() {
+        var rules = AlchemyRules.get();
+        var known = new LearnedFormulas(java.util.Set.of("huiling", "yangyuan", "ningshen", "stage_qi"));
+        for (int score : new int[]{10, 50, 90, 100, 120, 150, 160, 170, 175, 185, 200, 210, 220, 300}) {
+            while (true) {
+                var target = rules.researchTarget(score, known);
+                if (target.isEmpty()) break;
+                var recipe = target.get();
+                assertEquals(score, recipe.requiredAptitude(), recipe.id());
+                known = known.learn(recipe.id());
+            }
+        }
+        assertEquals(rules.recipes().size(), known.recipes().size());
+    }
+
     @Test void rejectsUnknownTiersDifficultyBoundsAndUnsafeMultipliers() throws IOException {
         rejects(j->j.addProperty("version",2));
+        rejects(j->j.getAsJsonArray("recipes").get(0).getAsJsonObject().remove("minimum_furnace"));
+        rejects(j->j.getAsJsonArray("recipes").get(0).getAsJsonObject().addProperty("minimum_furnace","missing"));
+        rejects(j->j.getAsJsonArray("recipes").get(0).getAsJsonObject().addProperty("quality_cap",5));
         rejects(j->j.getAsJsonArray("recipes").get(0).getAsJsonObject().addProperty("quality_tier","yuanxian:missing"));
         for(JsonElement invalid:new JsonElement[]{new JsonPrimitive(-1),new JsonPrimitive(4),new JsonPrimitive(1.5),new JsonPrimitive("1"),new JsonPrimitive(true),JsonNull.INSTANCE})
             rejects(j->j.getAsJsonArray("recipes").get(0).getAsJsonObject().add("difficulty",invalid));

@@ -23,8 +23,31 @@ def weighted_pool(items, chances):
     for key, chance in chances.items():
         weight = chance * scale // len(items[key])
         for item in items[key]:
-            entries.append({"type": "minecraft:item", "name": item, "weight": weight})
+            entry = {"name": item} if isinstance(item, str) else item
+            entries.append({"type": "minecraft:item", **entry, "weight": weight})
     return {"rolls": 1, "entries": entries}
+
+
+def progression_items(province, formulas, aptitudes):
+    tier = province["aptitude_tier"]
+    if not 1 <= tier <= aptitudes["growth"]["item_tiers"]:
+        raise ValueError(f"古迹资质阶数无效：{tier}")
+
+    def training(name, topic):
+        payload = {"yuanxian_aptitude": {"aptitude": topic, "tier": tier}}
+        return {"name": "yuanxian:" + name, "functions": [{
+            "function": "minecraft:set_components", "components": {"minecraft:custom_data": payload},
+        }]}
+
+    return {
+        "alchemy": [training("aptitude_treatise", "alchemy")],
+        "alchemy_notes": [training("research_notes", "alchemy")],
+        "forging": [training("aptitude_treatise", "forging")],
+        "forging_notes": [training("research_notes", "forging")],
+        "weapons": [training("aptitude_treatise", topic) for topic in aptitudes["weapons"]],
+        "fruits": [training("aptitude_fruit", topic) for topic in aptitudes["elements"]],
+        "formulas": [formulas[key] for key in province["formulas"]],
+    }
 
 
 def stone_pools(tiers, units, variation):
@@ -70,6 +93,8 @@ def generate(config, out):
                            key=lambda tier: int(tier["units"]), reverse=True)
     ingots = {t["realm"]: t["recipes"] for t in source("forging/ingots.json")["tiers"]}
     recipes = source("alchemy/rules.json")["recipes"]
+    formulas = {recipe["id"]: recipe["formula"] for recipe in recipes}
+    aptitudes = source("aptitudes/rules.json")
     materials = {item for tier in ingots.values() for recipe in tier.values() for item in recipe}
     materials.update(item for recipe in source("forging/industry.json")["recipes"] for item in recipe["inputs"])
     materials.update(item for recipe in recipes for item in recipe["ingredients"])
@@ -91,6 +116,7 @@ def generate(config, out):
             if not pool or len(set(pool)) != len(pool) or not set(pool) <= valid:
                 raise ValueError(f"{region} 的 {key} 物资缺失、重复或不在对应配方中：{pool}")
             items[key] = pool
+        progression = progression_items(province_rewards[region], formulas, aptitudes)
         for name, role in rules["roles"].items():
             units = (role["stone_units"] * province_rewards[region]["stone_percent"] + 50) // 100
             pools = list(stone_pools(denominations, units, rules["stone_variation_percent"]))
@@ -98,6 +124,13 @@ def generate(config, out):
                 raise ValueError(f"{region} 的 {name} 未包含灵石")
             pools.append(weighted_pool(items, {role["supply"]: 100}))
             pools.append(weighted_pool(items, role["bonus"]))
+            extra = rules["progression"].get(name)
+            if extra:
+                if not 0 < extra["percent"] <= 100:
+                    raise ValueError(f"{name} 的古迹追加奖励概率无效")
+                pool = weighted_pool(progression, extra["weights"])
+                pool["conditions"] = [{"condition": "minecraft:random_chance", "chance": extra["percent"] / 100}]
+                pools.append(pool)
             out.json(DATA / "loot_table/chests/dungeons" / region / (name + ".json"),
                      {"type": "minecraft:chest", "pools": pools})
 

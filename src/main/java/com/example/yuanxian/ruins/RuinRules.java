@@ -8,7 +8,7 @@ import java.util.*;
 /** Shared authored geometry and rewards; no client-supplied positions or rewards. */
 public record RuinRules(Pos size, Pos core, Pos vault, int confirmationTicks,
                         double interactionDistance, String manual, List<Plant> garden,
-                        List<Reward> vaultItems, List<Guardian> guardians) {
+                        List<Reward> vaultItems, int vaultAlchemyTier, List<Guardian> guardians) {
     public record Pos(int x, int y, int z) {
         public Pos subtract(Pos other) { return new Pos(x-other.x, y-other.y, z-other.z); }
         /** The template faces north; native structure rotation rotates the core's facing. */
@@ -29,7 +29,8 @@ public record RuinRules(Pos size, Pos core, Pos vault, int confirmationTicks,
         if (size.x < 1 || size.y < 1 || size.z < 1 || size.x > 64 || size.y > 64 || size.z > 64
                 || confirmationTicks < 1 || confirmationTicks > 1200
                 || !Double.isFinite(interactionDistance) || interactionDistance <= 0 || interactionDistance > 6
-                || garden.isEmpty() || garden.size() > 32 || vaultItems.size() > 26)
+                || garden.isEmpty() || garden.size() > 32 || vaultItems.size() > 24
+                || vaultAlchemyTier < 1 || vaultAlchemyTier > 2)
             throw new IllegalArgumentException("Invalid ruin bounds");
         Set<Pos> occupied = new HashSet<>();
         for (Pos p : List.of(core, vault)) requireInside(p, size, occupied);
@@ -79,7 +80,7 @@ public record RuinRules(Pos size, Pos core, Pos vault, int confirmationTicks,
         }
         return new RuinRules(pos(r.get("size")), pos(r.get("core")), pos(r.get("vault")),
                 exactInt(r.get("confirmation_ticks")), r.get("interaction_distance").getAsDouble(),
-                r.get("manual").getAsString(), plants, rewards, guardians);
+                r.get("manual").getAsString(), plants, rewards, exactInt(r.get("vault_alchemy_tier")), guardians);
     }
     private static final class Holder {
         static final RuinRules RULES = load();

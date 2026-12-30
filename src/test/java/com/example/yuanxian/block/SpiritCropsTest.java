@@ -1,5 +1,6 @@
 package com.example.yuanxian.block;
 
+import com.example.yuanxian.orchard.NingyuanFruitBlock;
 import java.lang.reflect.Proxy;
 import java.util.*;
 import net.minecraft.SharedConstants;
@@ -7,6 +8,7 @@ import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
@@ -22,6 +24,7 @@ class SpiritCropsTest {
     private static SpiritCropBlock crop;
     private static OtherworldSoilBlock cinder, endSand;
     private static SpiritCropBlock vine, grass;
+    private static NingyuanFruitBlock branch;
     private static ItemNameBlockItem herb;
     @BeforeAll @SuppressWarnings("deprecation") static void bootstrap() {
         if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
@@ -36,6 +39,8 @@ class SpiritCropsTest {
                 endSand = Registry.register(blocks, ResourceLocation.parse("yuanxian_test:end_sand_soil"), new OtherworldSoilBlock(BlockBehaviour.Properties.of()));
                 vine = Registry.register(blocks, ResourceLocation.parse("yuanxian_test:vine"), new SpiritCropBlock(BlockBehaviour.Properties.of(), cinder));
                 grass = Registry.register(blocks, ResourceLocation.parse("yuanxian_test:grass"), new SpiritCropBlock(BlockBehaviour.Properties.of(), endSand));
+                branch = Registry.register(blocks, ResourceLocation.parse("yuanxian_test:fruit_branch"),
+                        new NingyuanFruitBlock(BlockBehaviour.Properties.of().randomTicks()));
             } finally { blocks.freeze(); }
         }
         var items = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
@@ -60,6 +65,24 @@ class SpiritCropsTest {
         assertEquals(2, crop.getMaxAge()); assertEquals(1, crop.getBonemealAgeIncrease(null));
         assertFalse(crop.isMaxAge(crop.getStateForAge(1))); assertTrue(crop.isMaxAge(crop.getStateForAge(2)));
         assertThrows(IllegalArgumentException.class, () -> crop.getStateForAge(3));
+    }
+    @Test void onlyBasicHerbsRollForOneStageOfBonemealGrowth() {
+        var random = RandomSource.create(128);
+        var expected = RandomSource.create(128);
+        for (int i = 0; i < 100; i++) {
+            assertEquals(expected.nextDouble() < 0.25,
+                    crop.isBonemealSuccess(null, random, BlockPos.ZERO, crop.getStateForAge(i % 2)));
+        }
+        assertFalse(crop.isBonemealSuccess(null, random, BlockPos.ZERO, crop.getStateForAge(2)));
+        for (var plant : List.of(vine, grass)) {
+            assertFalse(plant.isBonemealSuccess(null, random, BlockPos.ZERO, plant.defaultBlockState()));
+            assertEquals(0, plant.getBonemealAgeIncrease(null));
+        }
+        for (var state : branch.getStateDefinition().getPossibleStates()) {
+            assertFalse(branch.isValidBonemealTarget(null, BlockPos.ZERO, state));
+            assertFalse(branch.isBonemealSuccess(null, random, BlockPos.ZERO, state));
+            assertEquals(state.getValue(NingyuanFruitBlock.AGE) < 2, state.isRandomlyTicking());
+        }
     }
     @Test void spiritPlantsRequireSpiritSoilAndVanillaPlantsAreRejected() {
         var state=crop.defaultBlockState();
@@ -86,7 +109,7 @@ class SpiritCropsTest {
                 boolean matches = ground == soil && plant == crop || ground == cinder && plant == vine
                         || ground == endSand && plant == grass;
                 assertEquals(matches, state.canSurvive(world(support), BlockPos.ZERO));
-                assertEquals(matches, plant.isValidBonemealTarget(world(support), BlockPos.ZERO, state));
+                assertEquals(matches && plant == crop, plant.isValidBonemealTarget(world(support), BlockPos.ZERO, state));
                 if (ground != Blocks.FARMLAND) {
                     assertEquals(matches ? TriState.TRUE : TriState.FALSE,
                             support.canSustainPlant(world(support), BlockPos.ZERO.below(), Direction.UP, state));

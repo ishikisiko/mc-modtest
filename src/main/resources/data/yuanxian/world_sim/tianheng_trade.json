@@ -99,6 +99,7 @@
     }
   },
   "shelf_per_realm": 6,
+  "aptitude_auction_days": 3,
   "entry_manuals": [
     "yuanxian:jianqi_jue",
     "yuanxian:cuobu_zhan",

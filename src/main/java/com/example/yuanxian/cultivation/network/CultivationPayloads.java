@@ -1,6 +1,7 @@
 package com.example.yuanxian.cultivation.network;
 
 import com.example.yuanxian.cultivation.CultivationService;
+import com.example.yuanxian.cultivation.nascent.NascentTrial;
 import com.example.yuanxian.cultivation.tribulation.SpiritTrial;
 import com.example.yuanxian.cultivation.time.CultivationTimeRuntime;
 import com.example.yuanxian.cultivation.meditation.MeditationManager;
@@ -97,13 +98,14 @@ public final class CultivationPayloads {
                 case START_NORMAL -> MeditationManager.requestStart(player, MeditationMode.NORMAL);
                 case START_SPIRIT -> MeditationManager.requestStart(player, MeditationMode.SPIRIT);
                 case STOP -> MeditationManager.requestStop(player, MeditationStopReason.REQUESTED);
-                case START_BREAKTHROUGH -> MeditationManager.requestAdvancement(player);
-                case TRIAL_FOUNDATION_HEAVEN -> com.example.yuanxian.cultivation.tribulation.TribulationManager.start(player, com.example.yuanxian.cultivation.tribulation.TribulationKind.HEAVEN);
+                case RESTORE_STAGE -> MeditationManager.requestRestoration(player);
                 case TRIAL_GOLDEN_LOW -> com.example.yuanxian.cultivation.tribulation.TribulationManager.start(player, com.example.yuanxian.cultivation.tribulation.TribulationKind.GOLDEN_LOW);
                 case TRIAL_GOLDEN_MIDDLE -> com.example.yuanxian.cultivation.tribulation.TribulationManager.start(player, com.example.yuanxian.cultivation.tribulation.TribulationKind.GOLDEN_MIDDLE);
                 case TRIAL_GOLDEN_HIGH -> com.example.yuanxian.cultivation.tribulation.TribulationManager.start(player, com.example.yuanxian.cultivation.tribulation.TribulationKind.GOLDEN_HIGH);
-                case NASCENT_REFINE -> com.example.yuanxian.cultivation.nascent.NascentTrial.refine(player);
-                case NASCENT_DUEL -> com.example.yuanxian.cultivation.nascent.NascentTrial.duel(player);
+                case NASCENT_PILL -> NascentTrial.swallow(player);
+                case NASCENT_SHATTER -> NascentTrial.confirm(player);
+                case NASCENT_REFINE -> NascentTrial.refine(player);
+                case NASCENT_DUEL -> NascentTrial.duel(player);
                 case NASCENT_REFORM -> MeditationManager.requestStart(player, MeditationMode.REFORM);
                 case SPIRIT_LOW -> SpiritTrial.start(player, SpiritTrial.Route.LOW);
                 case SPIRIT_MIDDLE -> SpiritTrial.start(player, SpiritTrial.Route.MIDDLE);

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AlchemyBatchTest {
     private static final UUID BREWER=UUID.fromString("619a2fa3-76e3-45c1-b1fa-5136ef930224");
-    private static AlchemyBatch mixed(){return new AlchemyBatch(BREWER,"huiling",60,"yuanxian:qi_refining",0,
+    private static AlchemyBatch mixed(){return new AlchemyBatch(BREWER,"huiling",60,"yuanxian:qi_refining",0,4,
         List.of(new CraftingQualityRules.Roll(10,0),new CraftingQualityRules.Roll(100,4)));}
     @Test void startRequiresEveryAuthorityAndMaterialGateBeforeDrawing(){
         assertNull(AlchemyBatch.rejection(true,false,true,true,true,true));
@@ -37,7 +37,7 @@ class AlchemyBatchTest {
     }
     @Test void malformedMissingAndInconsistentFrozenResultsAreRejected(){
         assertTrue(AlchemyBatch.read(new CompoundTag()).isEmpty());var good=mixed().save();
-        for(String key:List.of("Version","Brewer","Recipe","Score","Tier","Difficulty","Outcomes")){
+        for(String key:List.of("Version","Brewer","Recipe","Score","Tier","Difficulty","QualityCap","Outcomes")){
             var bad=good.copy();bad.remove(key);assertTrue(AlchemyBatch.read(bad).isEmpty(),key);
         }
         var bad=good.copy();bad.getList("Outcomes",Tag.TAG_COMPOUND).getCompound(0).putInt("Quality",1);

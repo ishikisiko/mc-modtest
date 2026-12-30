@@ -7,15 +7,15 @@
       "id": "yuanxian:nascent_early",
       "translation_key": "cultivation.stage.yuanxian.nascent_early",
       "sort_order": 0,
-      "cultivation_cap": 10400,
+      "cultivation_cap": 50000,
       "spirit_stone_cost": 14,
       "advancement": {
         "target_realm": "yuanxian:nascent_soul",
         "target_stage": "yuanxian:nascent_middle",
         "kind": "ordinary",
         "duration_ticks": 520,
-        "required_stability": 5200,
-        "stability_cost": 2600,
+        "required_stability": 25000,
+        "stability_cost": 12500,
         "interruption_stability_loss": 0,
         "breakthrough_pill": "yuanxian:pill_stage_nascent"
       }
@@ -24,15 +24,15 @@
       "id": "yuanxian:nascent_middle",
       "translation_key": "cultivation.stage.yuanxian.nascent_middle",
       "sort_order": 1,
-      "cultivation_cap": 12480,
+      "cultivation_cap": 64000,
       "spirit_stone_cost": 17,
       "advancement": {
         "target_realm": "yuanxian:nascent_soul",
         "target_stage": "yuanxian:nascent_late",
         "kind": "ordinary",
         "duration_ticks": 624,
-        "required_stability": 6240,
-        "stability_cost": 3120,
+        "required_stability": 32000,
+        "stability_cost": 16000,
         "interruption_stability_loss": 0,
         "breakthrough_pill": "yuanxian:pill_stage_nascent"
       }
@@ -41,15 +41,15 @@
       "id": "yuanxian:nascent_late",
       "translation_key": "cultivation.stage.yuanxian.nascent_late",
       "sort_order": 2,
-      "cultivation_cap": 15000,
+      "cultivation_cap": 76000,
       "spirit_stone_cost": 20,
       "advancement": {
         "target_realm": "yuanxian:spirit_transformation",
         "target_stage": "yuanxian:spirit_early",
         "kind": "bottleneck",
         "duration_ticks": 120,
-        "required_stability": 7500,
-        "stability_cost": 3750,
+        "required_stability": 38000,
+        "stability_cost": 19000,
         "interruption_stability_loss": 0
       }
     }

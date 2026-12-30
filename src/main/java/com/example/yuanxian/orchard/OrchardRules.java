@@ -10,11 +10,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
-/** Shared tuning for saplings, adult grafts, fruit and wild encounters. */
+/** Shared tuning for saplings, adult grafts, fruit, basic herbs and wild encounters. */
 public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard guard,
         int minimumLight, int fruitChanceTicks, int newClusterChance, int harvestCount,
-        int lanternLight, double wildMatureChance) {
-    public record Tier(int saplingChance, int fertileSaplingChance, float bonemealChance, String guardian,
+        int lanternLight, double basicHerbBonemealChance) {
+    public record Tier(int saplingChance, int fertileSaplingChance, float bonemealChance,
+                       double wildMatureChance, String guardian,
                        String lowItem, String highItem) {
         public int growthRoll(boolean fertile) { return fertile ? fertileSaplingChance : saplingChance; }
         public String fruit(boolean enriched) { return enriched ? highItem : lowItem; }
@@ -52,14 +53,15 @@ public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard 
     }
 
     public static OrchardRules parse(JsonObject root) {
-        if (root.get("schema").getAsInt() != 3) throw new IllegalArgumentException("Unsupported orchard rules");
+        if (root.get("schema").getAsInt() != 4) throw new IllegalArgumentException("Unsupported orchard rules");
         var tiers = new ArrayList<Tier>();
         var fruits = new HashSet<String>();
         for (var element : root.getAsJsonArray("tiers")) {
             var row = element.getAsJsonObject();
             var tier = new Tier(integer(row, "sapling_tick_chance", 1, 1000),
                     integer(row, "fertile_sapling_tick_chance", 1, 1000),
-                    (float)fraction(row, "bonemeal_success"), tiers.isEmpty() ? "" : id(row, "guardian"),
+                    (float)fraction(row, "bonemeal_success"), fraction(row, "mature_fruit_chance"),
+                    tiers.isEmpty() ? "" : id(row, "guardian"),
                     id(row, "low_item"), id(row, "high_item"));
             if (!fruits.add(tier.lowItem) || !fruits.add(tier.highItem))
                 throw new IllegalArgumentException("Each orchard tier and grade needs a distinct fruit");
@@ -88,7 +90,7 @@ public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard 
                 integer(g, "minimum_light", 0, 15), integer(g, "fruit_tick_chance", 1, 1000),
                 integer(g, "new_cluster_tick_chance", 1, 10000), integer(h, "count", 1, 4),
                 integer(root, "lantern_light", 0, 15),
-                fraction(world, "mature_fruit_chance"));
+                fraction(g, "basic_herb_bonemeal_success"));
     }
     private static int integer(JsonObject o, String key, int min, int max) {
         double value = o.get(key).getAsDouble();
@@ -97,6 +99,8 @@ public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard 
         return (int)value;
     }
     private static double fraction(JsonObject o, String key) {
+        if (!o.has(key) || !o.get(key).isJsonPrimitive() || !o.getAsJsonPrimitive(key).isNumber())
+            throw new IllegalArgumentException("Invalid orchard " + key);
         double value = o.get(key).getAsDouble();
         if (!Double.isFinite(value) || value < 0 || value > 1) throw new IllegalArgumentException("Invalid orchard " + key);
         return value;

@@ -3,27 +3,29 @@ package com.example.yuanxian.client.cultivation;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.client.hmenu.HMenuScreen;
 import com.example.yuanxian.client.sim.ClientWorldSimState;
-import com.example.yuanxian.cultivation.network.CultivationSnapshotReceiver;
-import com.example.yuanxian.cultivation.network.CultivationTimeSnapshotReceiver;
-import com.example.yuanxian.cultivation.network.MeditationStatusReceiver;
-import com.example.yuanxian.cultivation.network.MeditationIntentAction;
+import com.example.yuanxian.cultivation.TrialInteraction;
 import com.example.yuanxian.cultivation.meditation.MeditationStatus;
 import com.example.yuanxian.cultivation.meditation.MeditationStopReason;
 import com.example.yuanxian.cultivation.nascent.NascentTrial;
+import com.example.yuanxian.cultivation.network.CultivationSnapshotReceiver;
+import com.example.yuanxian.cultivation.network.CultivationTimeSnapshotReceiver;
+import com.example.yuanxian.cultivation.network.MeditationIntentAction;
+import com.example.yuanxian.cultivation.network.MeditationStatusReceiver;
+import com.example.yuanxian.cultivation.network.NascentStatusPayload;
 import com.example.yuanxian.cultivation.network.SpiritTrialIntentPayload;
 import com.example.yuanxian.cultivation.network.SpiritTrialStatusPayload;
-import com.example.yuanxian.cultivation.tribulation.SpiritTrial;
-import net.neoforged.neoforge.network.PacketDistributor;
-import com.example.yuanxian.cultivation.network.NascentStatusPayload;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-
-import java.util.Locale;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(
         modid = YuanxianMod.MOD_ID,
@@ -32,6 +34,7 @@ public final class ClientCultivationEvents {
     private static NascentStatusPayload nascent = new NascentStatusPayload(NascentTrial.Phase.INACTIVE, 0);
 
     private static SpiritTrialStatusPayload spirit = SpiritTrialStatusPayload.IDLE;
+    private static boolean useWasDown;
 
     static {
         SpiritTrialStatusPayload.installReceiver(value -> spirit = value);
@@ -48,13 +51,26 @@ public final class ClientCultivationEvents {
     public static NascentStatusPayload nascent() { return nascent; }
     public static boolean spiritTrialActive() { return spirit.active(); }
 
-    public static boolean opensBreakthroughChoices() {
-        var level = Minecraft.getInstance().level;
-        var profile = ClientCultivationState.latest().orElse(null);
-        return level != null && profile != null && !spirit.active() && nascent.phase() == NascentTrial.Phase.INACTIVE
-                && !com.example.yuanxian.cultivation.CultivationRecovery.canRestore(level.registryAccess(), profile)
-                && (NascentTrial.source(profile) || SpiritTrial.canChoose(level.registryAccess(), profile)
-                    || com.example.yuanxian.cultivation.tribulation.TribulationKind.canChoose(profile));
+    static SpiritTrialStatusPayload.Action spiritAction() {
+        return spirit.action();
+    }
+
+    @SubscribeEvent
+    static void onTrialUse(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
+        boolean shatter = nascent.phase() == NascentTrial.Phase.READY;
+        if (!shatter && spirit.action() == SpiritTrialStatusPayload.Action.NONE) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.screen != null || !mc.isWindowActive() || !TrialInteraction.available(mc.player)
+                || mc.hitResult == null || mc.hitResult.getType() != HitResult.Type.MISS) return;
+
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        // 按住使用键不能替玩家确认下一次落雷或散婴。
+        if (useWasDown) return;
+        useWasDown = true;
+        if (shatter) ClientCultivationIntentSender.send(MeditationIntentAction.NASCENT_SHATTER);
+        else PacketDistributor.sendToServer(new SpiritTrialIntentPayload(spirit.attempt(), spirit.strike(), spirit.action()));
     }
 
     private ClientCultivationEvents() {
@@ -64,6 +80,7 @@ public final class ClientCultivationEvents {
     static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         nascent = new NascentStatusPayload(NascentTrial.Phase.INACTIVE, 0);
         spirit = SpiritTrialStatusPayload.IDLE;
+        useWasDown = false;
         ClientCultivationState.clear();
         ClientAwakening.clear();
         ClientWorldSimState.clear();
@@ -72,6 +89,7 @@ public final class ClientCultivationEvents {
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        useWasDown = minecraft.options.keyUse.isDown();
         SpiritGroundParticles.tick(minecraft);
         while (ClientCultivationKeyMappings.OPEN_PROFILE.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
@@ -90,10 +108,6 @@ public final class ClientCultivationEvents {
                 minecraft,
                 ClientCultivationKeyMappings.STOP_MEDITATION,
                 MeditationIntentAction.STOP);
-        consumeIntent(
-                minecraft,
-                ClientCultivationKeyMappings.START_ADVANCEMENT,
-                MeditationIntentAction.START_BREAKTHROUGH);
     }
 
     private static void consumeIntent(
@@ -102,15 +116,7 @@ public final class ClientCultivationEvents {
             MeditationIntentAction action) {
         while (key.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
-                if (action == MeditationIntentAction.START_BREAKTHROUGH && spirit.active()) {
-                    if (spirit.action() != SpiritTrialStatusPayload.Action.NONE) {
-                        PacketDistributor.sendToServer(new SpiritTrialIntentPayload(spirit.attempt(), spirit.strike(), spirit.action()));
-                    }
-                } else if (action == MeditationIntentAction.START_BREAKTHROUGH && opensBreakthroughChoices()) {
-                    HMenuScreen.breakthroughs();
-                } else {
-                    ClientCultivationIntentSender.send(action);
-                }
+                ClientCultivationIntentSender.send(action);
             }
         }
     }

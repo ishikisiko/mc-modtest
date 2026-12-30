@@ -11,6 +11,7 @@ import com.example.yuanxian.client.cultivation.panel.CraftingReadouts;
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
 import com.example.yuanxian.client.hmenu.Skin.Node;
 import com.example.yuanxian.client.tribulation.TribulationClient;
+import com.example.yuanxian.cultivation.CultivationRecovery;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.RealmStageDefinition;
 import com.example.yuanxian.cultivation.meditation.BasicBreathingSettlement;
@@ -40,7 +41,7 @@ import net.minecraft.resources.ResourceLocation;
 final class SelfPage extends MenuPage implements AutoCloseable {
     static final String[] REALMS = {"qi_refining", "foundation_establishment", "golden_core", "nascent_soul", "spirit_transformation"};
     static final String[] REALM_ICONS = {"xw", "wd", "pill", "sit", "s4"};
-    private static final String[] HOW = {"觉醒灵根后打坐，修为满了自动踏入。", "炼气九层圆满后服筑基丹，或到露天平地渡天道筑基雷劫。",
+    private static final String[] HOW = {"觉醒灵根后打坐，修为满了自动踏入。", "炼气九层圆满后可服筑基丹，或到露天平地潜行捏碎中品及以上筑基丹引劫。",
             "筑基后期圆满后备一颗凝金丹，到露天平地渡金丹雷劫。", "金丹后期圆满后，服凝婴丹、炼化妖丹、斩心魔，三条路选一条。",
             "元婴后期圆满后，带着完整元婴，备一颗化神丹，到露天平地渡化神雷劫。"};
     static final String[] ELEMENTS = {"wood", "fire", "water", "earth", "metal"};
@@ -48,9 +49,6 @@ final class SelfPage extends MenuPage implements AutoCloseable {
     private static final double[] MIRROR = {960, 548};
 
     private final Figure figure = new Figure();
-    /** 从突破键进来时，直接摊开选项。 */
-    boolean ask;
-
     SelfPage(HMenuScreen menu) { super(menu); }
 
     @Override public void close() { figure.close(); }
@@ -72,11 +70,6 @@ final class SelfPage extends MenuPage implements AutoCloseable {
             b.text(lacquer ? 1118 : 84, lacquer ? 108 : 172, name, 58).title().shrink(320);
             b.dim(lacquer ? 1118 : 88, lacquer ? 200 : 272, c.text("screen.yuanxian.cultivation.waiting"), 26);
             return;
-        }
-        if (ask) {
-            ask = false;
-            var entries = Breakthrough.entries(c);
-            if (!entries.isEmpty()) menu.popup(new Popup("突破", lacquer ? 1300 : 1140, lacquer ? 580 : 500, 1, entries));
         }
         if (lacquer) lacquer(b, c, name);
         else bronze(b, c, name);
@@ -141,6 +134,7 @@ final class SelfPage extends MenuPage implements AutoCloseable {
     private static Tip stabilityTip(PanelContext c) {
         var p = c.profile();
         var tip = Tip.of("稳定度", c.stabilityValue()).icon("breath");
+        if (CultivationRecovery.canRestore(c.registries(), p)) return tip.dim("复境只需补满修为。");
         c.currentStage().flatMap(s -> s.advancement()).ifPresent(a -> {
             tip.pair("突破要到", Integer.toString(a.requiredStability()));
             if (a.stabilityCost() > 0) tip.pair("突破耗去", Integer.toString(a.stabilityCost()));
@@ -162,7 +156,8 @@ final class SelfPage extends MenuPage implements AutoCloseable {
         var p = c.profile();
         var status = c.meditation();
         boolean trial = TribulationClient.active();
-        boolean busy = trial || ClientCultivationEvents.nascent().phase() != NascentTrial.Phase.INACTIVE || status != null && status.state().active();
+        boolean busy = trial || ClientCultivationEvents.spiritTrialActive()
+                || ClientCultivationEvents.nascent().phase() != NascentTrial.Phase.INACTIVE || status != null && status.state().active();
         boolean eligible = p.awakened() && p.learnedTechniques().containsKey(ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID)
                 && c.currentStage().flatMap(RealmStageDefinition::stabilityCap).isPresent();
         boolean calm = status != null && !busy && !TribulationClient.recovering() && eligible;

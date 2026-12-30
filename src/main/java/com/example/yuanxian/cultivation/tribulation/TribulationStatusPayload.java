@@ -56,7 +56,7 @@ public record TribulationStatusPayload(String attempt, String phase, int kindId,
         }
         return new TribulationStatusPayload(a.id().toString(), a.clock().phase().name(), a.rules().kind().networkId(), a.rules().requiredHits(), TribulationManager.mainCompleted(a),
                 a.rules().durationTicks() - a.clock().elapsed(), a.clock().preparation(), Math.max(0, a.rules().boundaryGraceTicks() - a.clock().outside()),
-                a.clock().recovery(), a.rules().failureStabilityLoss(a.requiredStability()), a.clock().outside() > 0, a.clock().result(), a.x(), a.y(), a.z(), a.rules().arenaRadius(),
+                a.clock().recovery(), a.failureStabilityLoss(), a.clock().outside() > 0, a.clock().result(), a.x(), a.y(), a.z(), a.rules().arenaRadius(),
                 a.rules().cloudHeight(), a.rules().ringPoints(), a.rules().particleIntervalTicks(), marks);
     }
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }

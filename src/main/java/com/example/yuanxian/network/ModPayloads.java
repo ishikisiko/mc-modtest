@@ -46,7 +46,7 @@ public final class ModPayloads {
     // 协议133要求双方采用同一版场地构件目录和照魄孔雀的单部位实体布局。
     // 协议134将住宅报价改为洞天石坪布局，请求只含离岛或建造意图。
     // 协议138按注册 ID 提交玩家天命，新增点将幡、战影与拳形同步。
-    public static final String PROTOCOL_VERSION = "140";
+    public static final String PROTOCOL_VERSION = "141";
 
     private ModPayloads() {
     }

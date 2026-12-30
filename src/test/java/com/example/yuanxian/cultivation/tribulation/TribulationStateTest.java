@@ -23,14 +23,17 @@ class TribulationStateTest {
         try(var r=Files.newBufferedReader(Path.of("src/main/resources/data/yuanxian/tribulation/"+kind.id()+".json"))){return TribulationRules.read(r);}
     }
     static TribulationAttempt attempt(TribulationKind kind)throws Exception{
+        return attempt(kind, kind == TribulationKind.HEAVEN ? 2 : 1);
+    }
+    static TribulationAttempt attempt(TribulationKind kind, int quality)throws Exception{
         return TribulationAttempt.create(UUID.fromString("11111111-2222-3333-4444-555555555555"),UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"),
-                "minecraft:overworld",12,64,-20,kind==TribulationKind.HEAVEN?1900:4200,kind==TribulationKind.HEAVEN?950:2100,90,rules(kind));
+                "minecraft:overworld",12,64,-20,kind==TribulationKind.HEAVEN?4800:18000,kind==TribulationKind.HEAVEN?2400:9000,quality,rules(kind));
     }
     static CultivationProfile profile(TribulationKind kind,int root){
         return CultivationProfile.DEFAULT.withRealmAndStage(ResourceLocation.parse(kind.sourceRealm()),ResourceLocation.parse(kind.sourceStage()))
                 .withSpiritualRoot(new SpiritualRoot(Map.of(ModCultivationRegistries.FIRE_ELEMENT_ID,10000)))
                 .learnTechnique(ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID).withFoundationQuality(kind==TribulationKind.HEAVEN?0:root)
-                .withCultivationProgress(kind==TribulationKind.HEAVEN?1900:4200).withStability(kind==TribulationKind.HEAVEN?951:2101)
+                .withCultivationProgress(kind==TribulationKind.HEAVEN?4800:18000).withStability(kind==TribulationKind.HEAVEN?2401:9001)
                 .withCurrentSpiritualPower(17).withLifespanConsumedTicks(456).withMeditationQiReserve(57);
     }
     static TribulationAttempt complete(TribulationAttempt a){
@@ -49,6 +52,23 @@ class TribulationStateTest {
         }
         assertThrows(IllegalArgumentException.class,()->TribulationKind.fromNetwork(4));
         assertFalse(TribulationKind.canChoose(CultivationProfile.DEFAULT));
+    }
+    @Test void paidPillFreezesDamageAndFailureLossAcrossResume() throws Exception {
+        assertThrows(IllegalArgumentException.class, () -> attempt(TribulationKind.HEAVEN, 1));
+        float[] bases = {24, 34, 44, 55};
+        for (var kind : TribulationKind.values()) {
+            boolean heaven = kind == TribulationKind.HEAVEN;
+            for (int q = heaven ? 2 : 1; q <= 4; q++) {
+                var a = TribulationAttempt.decode(attempt(kind, q).pause().encode());
+                assertEquals(q, a.pill().quality());
+                int reduction = heaven ? (q - 2) * 10 : (q - 1) * 5;
+                assertEquals(bases[kind.networkId()] * (100 - reduction) / 100, a.strikeDamage(), .001);
+                int loss = heaven ? new int[]{240, 192, 120}[q - 2] : 900;
+                assertEquals(loss, a.failureStabilityLoss());
+                assertEquals(loss, TribulationStatusPayload.of(a, -1, 0, 0, 0).failureStabilityLoss());
+                assertEquals(1, a.failedStability(loss + 1));
+            }
+        }
     }
     @Test void scheduledOrConsumedStrikesCannotStandInForActualHits()throws Exception{
         var a=attempt(TribulationKind.GOLDEN_HIGH);
@@ -81,7 +101,9 @@ class TribulationStateTest {
         assertEquals(before.id(),a.id());assertEquals(before.rules(),a.rules());assertEquals(before.plan(),a.plan());assertEquals(2,a.acceptedHits());
         for(int i=0;i<a.rules().resumeTicks();i++){a=a.advance(true);assertEquals(before.clock().elapsed(),a.clock().elapsed());assertFalse(a.due());}
         a=a.advance(true);assertEquals(before.clock().elapsed()+1,a.clock().elapsed());assertEquals(2,a.clock().nextStrike());
-        var status=TribulationManager.statusJson(a);assertEquals(2,status.get("schema").getAsInt());assertEquals(12,status.get("required_hits").getAsInt());
+        var status=TribulationManager.statusJson(a);assertEquals(3,status.get("schema").getAsInt());assertEquals(12,status.get("required_hits").getAsInt());
+        assertFalse(status.has("health_basis"));
+        assertEquals(a.strikeDamage(), status.get("strike_damage").getAsFloat());
         assertEquals(TribulationManager.statusJson(before).get("rules_sha256"),status.get("rules_sha256"));
     }
     @Test void everyOriginCanPursueEveryGoldenGradeWithoutRepeatedRootRewards()throws Exception{
@@ -100,7 +122,7 @@ class TribulationStateTest {
         assertEquals(18,TribulationDamage.nonLethal(10,10,2));assertEquals(0,TribulationDamage.nonLethal(1,0,2));
         for(var kind:TribulationKind.values()){
             var a=attempt(kind);var old=profile(kind,1);var first=TribulationSettlement.failure(a,old,"承受不住",true);
-            assertEquals(old.stability()-a.rules().failureStabilityLoss(a.requiredStability()),first.profile().stability());
+            assertEquals(old.stability()-a.failureStabilityLoss(),first.profile().stability());
             assertEquals(old.stageId(),first.profile().stageId());assertEquals(old.cultivationProgress(),first.profile().cultivationProgress());
             assertEquals(old.foundationQuality(),first.profile().foundationQuality());assertEquals(old.goldenCoreQuality(),first.profile().goldenCoreQuality());
             assertEquals(first,TribulationSettlement.failure(TribulationAttempt.decode(first.attempt().encode()),first.profile(),"重放",true));

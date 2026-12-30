@@ -1,6 +1,7 @@
 package com.example.yuanxian.sim.runtime.commerce;
 
 import com.example.yuanxian.player.StarterGear;
+import com.example.yuanxian.drops.BeastMaterialRules;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
 import com.example.yuanxian.spiritstone.SpiritStoneDenominations;
@@ -26,6 +27,24 @@ public final class CommerceInventory {
         ResourceLocation key=ResourceLocation.parse(id);
         if(id.equals("minecraft:air")||!BuiltInRegistries.ITEM.containsKey(key))throw new IllegalArgumentException("Unknown commerce item "+id);
         return BuiltInRegistries.ITEM.get(key);
+    }
+    /** Only loose cores of the requested realm; spend the least valuable ones first. */
+    public static int coreValue(ItemStack stack, String realm) {
+        if (stack.isEmpty() || orderGrade(stack, "material") == 0) return 0;
+        return BeastMaterialRules.bundled().find(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())
+                .filter(v -> v.family().equals("beast_core") && v.realm().equals(realm))
+                .map(BeastMaterialRules.Variant::price).orElse(0);
+    }
+    static boolean takeCores(List<ItemStack> copies, String realm, int count) {
+        var cores = copies.subList(0, 36).stream().filter(stack -> coreValue(stack, realm) > 0)
+                .sorted(Comparator.comparingInt(stack -> coreValue(stack, realm))).toList();
+        for (var stack : cores) {
+            int take = Math.min(count, stack.getCount());
+            stack.shrink(take);
+            count -= take;
+            if (count == 0) return true;
+        }
+        return false;
     }
     public static Plan plan(List<ItemStack> original,String currency,CommerceRules.Offer offer) {
         return plan(original,currency,offer,1);

@@ -3,6 +3,7 @@ package com.example.yuanxian.sim;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.example.yuanxian.sim.WorldSimCommerceTest.*;
 import com.example.yuanxian.sim.economy.*;
+import com.example.yuanxian.sim.commerce.SupplyRules;
 import com.google.gson.*;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -92,14 +93,36 @@ class WorldSimPlayerEconomyTest {
             assertTrue(sim.commitCommerce(quote, A)); assertFalse(sim.commitCommerce(quote, A)); assertEquals(required, sim.jianghuReputation(A));
         }
     }
-    @Test void advancedPillsUseTheirOwnReputationThresholdAndStillChargeSpiritStones() {
-        var sim = commerce.fresh(); var task = sim.acceptTownTask(A, "Alice", SITE, "supply_bread", 0); sim.completeTownTask(A, SITE, task, () -> true);
-        sim = balance(sim, A, 0, 79); String offer = "buy_pill_zhuji";
-        assertEquals(80, sim.commerceReputationRequired(offer)); assertEquals("reputation_low", commerce.quote(sim, offer, A).result());
-        sim = balance(sim, A, 0, 80); var quote = commerce.quote(sim, offer, A); assertTrue(quote.ready());
-        assertEquals(106, quote.price()); int stock = commerce.market(sim).items().get("yuanxian:pill_zhuji");
-        assertTrue(sim.commitCommerce(quote, A)); assertEquals(stock - 1, commerce.market(sim).items().get("yuanxian:pill_zhuji"));
-        assertEquals(80, sim.jianghuReputation(A));
+    @Test void breakthroughOfferRechecksReputationCoreAndReceiptBeforeCommitting() throws Exception {
+        var graph = provincialGraph();
+        var sim = commerce.fresh(graph, "lingyue");
+        var npc = commerce.worker(sim, "herbalist");
+        var offers = SupplyRules.get().townOffers("lingyue", "herbalist", 0);
+        var offer = offers.stream().filter(o -> o.goods().item().equals("yuanxian:pill_ningjin")
+                && o.goods().quality() == 1).findFirst().orElseThrow();
+        int index = offers.indexOf(offer);
+        int person = npc.personId();
+        long epoch = npc.epoch();
+        String core = "yuanxian:foundation_establishment";
+        assertEquals(540, offer.goods().price());
+        assertTrue(sim.rewardExpedition(A, "Alice", new TaskReward(0, 319, java.util.Map.of()), () -> true));
+        assertFalse(sim.buyTownSupply(A, person, epoch, index, offer, 1, core, () -> fail("too little reputation")));
+        assertTrue(sim.rewardExpedition(A, "Alice", new TaskReward(0, 1, java.util.Map.of()), () -> true));
+        assertFalse(sim.buyTownSupply(A, person, epoch, index, offer, 1, null, () -> fail("missing core")));
+        assertFalse(sim.buyTownSupply(A, person, epoch, index, offer, 1, "yuanxian:golden_core", () -> fail("wrong core")));
+        assertFalse(sim.buyTownSupply(A, person, epoch, index, offers.getLast(), 1, core, () -> fail("stale shelf")));
+        assertFalse(sim.buyTownSupply(A, person, epoch, index, offer, 2, core, () -> fail("over quota")));
+        var before = sim.toBytes();
+        assertFalse(sim.buyTownSupply(A, person, epoch, index, offer, 1, core, () -> false));
+        assertArrayEquals(before, sim.toBytes());
+        assertTrue(sim.buyTownSupply(A, person, epoch, index, offer, 1, core, () -> true));
+        assertFalse(sim.buyTownSupply(A, person, epoch, index, offer, 1, core, () -> fail("replay")));
+        assertEquals(320, sim.jianghuReputation(A));
+        var other = SupplyRules.get().townOffers("donghai", "herbalist", 20).stream()
+                .filter(o -> o.goods().item().equals(offer.goods().item()) && o.goods().quality() == 4).findFirst().orElseThrow();
+        var loaded = WorldSim.fromBytes(sim.toBytes(), graph, SimFixtures.data());
+        assertEquals(0, loaded.townSupplyRemaining(A, other, sim.commerceDay() + 6));
+        assertEquals(1, loaded.townSupplyRemaining(A, other, sim.commerceDay() + 7));
     }
     @Test void corruptedNegativeReputationAndReversedRewardRangesAreRejected() throws Exception {
         var sim = commerce.fresh(); var a = sim.acceptTownTask(A, "Alice", SITE, "supply_bread", 0); sim.completeTownTask(A, SITE, a, () -> true);

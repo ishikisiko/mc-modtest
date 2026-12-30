@@ -1,6 +1,7 @@
 package com.example.yuanxian.forging;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.aptitude.AptitudeFruitDrops;
 import com.example.yuanxian.block.SpiritCropBlock;
 import com.example.yuanxian.enchanting.SealRune;
 import com.example.yuanxian.enchanting.SealTreasury;
@@ -43,11 +44,15 @@ public final class SealToolDrops {
         if (SealRune.RONGKUANG.level(tool) > 0 && event.getState().is(Tags.Blocks.ORES)) smelt(event, tool);
         var state = event.getState();
         double chance = SealRune.FENGCAI.fraction(tool);
-        if (chance > 0) {
-            if (state.is(BlockTags.LOGS) && !WorkshopHarvestLedger.get(event.getLevel()).playerPlacedLog(event.getPos())) {
-                bonus(event, state.getBlock().asItem(), chance);
-            } else if (state.getBlock() instanceof NingyuanFruitBlock && state.getValue(NingyuanFruitBlock.AGE) == 2) {
-                bonus(event, NingyuanFruitBlock.fruitItem(state), chance);
+        if (chance > 0 && state.is(BlockTags.LOGS) && !WorkshopHarvestLedger.get(event.getLevel()).playerPlacedLog(event.getPos())) {
+            bonus(event, state.getBlock().asItem(), chance);
+        } else if (state.getBlock() instanceof NingyuanFruitBlock && state.getValue(NingyuanFruitBlock.AGE) == 2) {
+            Item fruit = NingyuanFruitBlock.fruitItem(state);
+            bonus(event, fruit, chance);
+            var original = event.getDrops().stream().filter(drop -> drop.getItem().is(fruit)).findFirst().orElse(null);
+            if (original != null) {
+                var companion = AptitudeFruitDrops.harvest(event.getLevel(), event.getPos());
+                if (!companion.isEmpty()) event.getDrops().add(split(original, companion));
             }
         }
         if (state.getBlock() instanceof SpiritCropBlock crop && crop.isMaxAge(state))
@@ -110,7 +115,7 @@ public final class SealToolDrops {
         popHarvest(player, tool, pos, fruit);
     }
 
-    static void popHarvest(ServerPlayer player, ItemStack tool, BlockPos pos, ItemStack stack) {
+    public static void popHarvest(ServerPlayer player, ItemStack tool, BlockPos pos, ItemStack stack) {
         Block.popResource(player.serverLevel(), pos, SealTreasury.insert(SealTreasury.destination(player, pos, tool), stack));
     }
 

@@ -1,5 +1,9 @@
 package com.example.yuanxian.exploration.treasure;
 
+import com.example.yuanxian.alchemy.AlchemyKnowledge;
+import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.aptitude.AptitudeContent;
+import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.block.TreasureChestBlock.Tier;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
@@ -15,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,11 +35,12 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public final class TreasureRewards {
     record Candidate(ResourceLocation id, int grade, boolean focused, int held) {}
     record Roll(Candidate fragment, int misses) {}
+    record Training(String kind, String aptitude, int tier, int count) {}
 
     private TreasureRewards() {}
 
     static boolean fill(SimpleContainer inventory, ServerPlayer player, Tier tier, String provinceId,
-                        DungeonChest ticket) {
+                        DungeonChest ticket, String progressionKey) {
         var rules = TreasureRules.INSTANCE;
         var reward = rules.tiers().get(tier.getSerializedName());
         var province = rules.province(provinceId);
@@ -56,9 +62,46 @@ public final class TreasureRewards {
                 add(inventory, denominations.tier(id).item(), quantity.intValueExact()));
         var supply = ticket == null ? null : ticket.supply();
         for (var item : supplies(province,reward,random,supply)) add(inventory,item,1);
+        if (progressionKey != null && province.aptitudeTier() > 0) {
+            var pool = rules.progression().get(progressionKey);
+            var training = training(province, pool, random);
+            if (training != null) {
+                var stack = AptitudeContent.create(training.kind(), training.aptitude(), training.tier());
+                stack.setCount(training.count());
+                if (!inventory.addItem(stack).isEmpty()) throw new IllegalStateException("探索箱资质奖励超过容量");
+            }
+            if (pool.formulaPercent() > 0 && random.nextInt(100) < pool.formulaPercent()) {
+                String recipe = formula(province, progressionKey.equals("tomb/alchemy"),
+                        id -> AlchemyKnowledge.knows(player, id), random);
+                var definition = AlchemyRules.get().recipe(recipe).orElseThrow();
+                add(inventory, ResourceLocation.parse(definition.formula()), 1);
+            }
+        }
         if (ordinary) new FragmentSearch(search.focus(), result.misses()).save(player);
         if (ticket != null) ticket.opened(player,result.fragment() == null ? null : result.fragment().id());
         return true;
+    }
+
+    static Training training(TreasureRules.Province province, TreasureRules.Progression pool, RandomSource random) {
+        if (random.nextInt(100) >= pool.trainingPercent()) return null;
+        var rules = AptitudeRules.get();
+        int tier = Math.min(pool.maxTier(), province.aptitudeTier());
+        return switch (choose(pool.training(), random)) {
+            case "alchemy" -> new Training("book", "alchemy", tier, pool.bookCount());
+            case "craft" -> new Training("book", choose(rules.crafts(), random), tier, pool.bookCount());
+            case "weapon" -> new Training("book", choose(rules.weapons(), random), tier, pool.bookCount());
+            case "research" -> new Training("research", choose(rules.crafts(), random), tier, 1);
+            case "fruit" -> new Training("fruit", choose(rules.elements(), random), tier, 1);
+            default -> throw new IllegalStateException("未知个人宝箱资质奖励");
+        };
+    }
+
+    // 丹室按州别丹方顺序补缺，其他箱子在未知丹方中随机抽取。
+    static String formula(TreasureRules.Province province, boolean alchemyRoom, Predicate<String> known,
+                          RandomSource random) {
+        var unknown = province.formulas().stream().filter(known.negate()).toList();
+        if (unknown.isEmpty()) return choose(province.formulas(), random);
+        return alchemyRoom ? unknown.getFirst() : choose(unknown, random);
     }
 
     private static Roll fragment(ServerPlayer player, DungeonChest ticket, FragmentSearch search,

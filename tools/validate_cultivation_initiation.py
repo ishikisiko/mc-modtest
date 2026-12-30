@@ -907,7 +907,7 @@ class CultivationInitiationValidator:
                     self.error(page, f"cannot read Java source: {exc}")
                     continue
                 self.checked_files.add(page)
-            for action in ("START_NORMAL", "START_SPIRIT", "STOP", "START_BREAKTHROUGH"):
+            for action in ("START_NORMAL", "START_SPIRIT", "STOP", "RESTORE_STAGE"):
                 if action not in source:
                     self.error(path, f"H panel must expose one {action} button")
             if not re.search(

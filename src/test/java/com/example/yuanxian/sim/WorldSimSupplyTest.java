@@ -88,6 +88,57 @@ class WorldSimSupplyTest {
         assertEquals(4, TownSupplyEngine.remaining(member, north.goods().item(), north, 10));
     }
 
+    @Test void everyProvinceOffersTheRightBreakthroughRoutesAndTrainingVariantsEvenAtMaxStanding() {
+        var rules = SupplyRules.get();
+        var routes = List.of(
+                Map.of("stage_qi", 1, "zhuji", 3),
+                Map.of("stage_foundation", 4, "zhuji", 4, "ningjin", 7),
+                Map.of("stage_golden", 8, "ningjin", 8),
+                Map.of("stage_nascent", 12, "ningying", 12),
+                Map.of("stage_spirit", 16, "huashen", 16));
+        var thresholds = Map.of("stage_qi", 40, "zhuji", 120, "stage_foundation", 180, "ningjin", 320,
+                "stage_golden", 420, "ningying", 700, "stage_nascent", 700, "huashen", 1100, "stage_spirit", 1100);
+        var cores = Map.of("ningjin", "yuanxian:foundation_establishment", "ningying", "yuanxian:golden_core",
+                "huashen", "yuanxian:nascent_soul");
+        for (String region : rules.townSpecialGoods().keySet()) {
+            int realm = ProductionOrderRules.realm(region);
+            var available = new java.util.HashMap<String, Integer>();
+            var training = new java.util.HashSet<String>();
+            for (String role : List.of("herbalist", "smith")) {
+                var offers = rules.townOffers(region, role, 20);
+                assertTrue(offers.size() <= SupplyRules.MAX_TOWN_OFFERS);
+                for (var offer : offers) {
+                    var goods = offer.goods();
+                    if (goods.aptitude() != null) {
+                        assertEquals(SupplyRules.tierOf(realm, 3), offer.tier(), region);
+                        assertEquals(Math.min(4, realm + 1), goods.aptitudeTier());
+                        assertEquals(1, offer.limit());
+                        assertFalse(goods.once());
+                        assertTrue(training.add(offer.townQuotaKey()), goods.stockKey());
+                    }
+                    if (!rules.townBreakthroughs().containsKey(goods.item())) continue;
+                    String id = goods.item().substring("yuanxian:pill_".length());
+                    assertTrue(routes.get(realm).containsKey(id), region + "/" + id);
+                    assertEquals(id.equals("stage_qi") ? 2 : 1, offer.limit());
+                    assertFalse(goods.once());
+                    assertTrue(offer.accessible(offer.tier(), 0));
+                    assertNull(offer.requiredCore(offer.tier()));
+                    if (goods.quality() > 1) {
+                        assertFalse(offer.accessible(offer.tier() - 1, Integer.MAX_VALUE));
+                        continue;
+                    }
+                    assertNull(available.put(id, offer.tier()));
+                    int reputation = thresholds.get(id);
+                    assertFalse(offer.accessible(offer.tier() - 1, reputation - 1));
+                    assertTrue(offer.accessible(0, reputation));
+                    assertEquals(cores.get(id), offer.requiredCore(0));
+                }
+            }
+            assertEquals(routes.get(realm), available, region);
+            assertEquals(14, training.size(), region);
+        }
+    }
+
     @Test void onlyTheOriginCanSettleABookOrderAndTheClaimSurvivesRestart() {
         var sim = world();
         var receipt = new TownSupplyEngine.BookOrder("donghuang_city", 9, "named", 12,
@@ -132,6 +183,60 @@ class WorldSimSupplyTest {
         sim.settleSectMonth(3);
         assertEquals(0, sim.sectProcurement(sect).orders().get(1).filled());
         assertFalse(sim.deliverSectProcurement(A, sect, 2, 1, input, () -> fail("old month")));
+    }
+
+    @Test void sectTrainingAndPillsKeepTheirQuotaAtMaximumReputation() {
+        var rules = SupplyRules.get();
+        var levels = Map.of("branch", List.of(1), "headquarters", List.of(2, 3), "main", List.of(3, 4));
+        var unlocks = Map.of(
+                "branch", Map.of("stage_qi", 1, "zhuji", 3),
+                "headquarters", Map.of("stage_foundation", 1, "zhuji", 2, "stage_golden", 4, "ningjin", 7),
+                "main", Map.of("ningying", 4, "stage_nascent", 4, "huashen", 8, "stage_spirit", 8));
+        levels.forEach((band, allowed) -> {
+            int top = rules.sectTiers().get(band).size();
+            var members = rules.sectOffers(band, "donghuang", top, true);
+            var guests = rules.sectOffers(band, "donghuang", top, false);
+            unlocks.get(band).forEach((pill, required) -> assertEquals(required.intValue(), members.stream()
+                    .filter(o -> o.goods().item().equals("yuanxian:pill_" + pill))
+                    .mapToInt(SupplyRules.Offer::tier).min().orElseThrow()));
+            var training = members.stream().filter(o -> o.goods().aptitude() != null).toList();
+            assertEquals(allowed, training.stream().map(o -> o.goods().aptitudeTier()).distinct().toList());
+            assertEquals(14 * allowed.size(), training.stream().map(o -> o.goods().stockKey()).distinct().count());
+            for (int index = 0; index < members.size(); index++) {
+                var offer = members.get(index);
+                var goods = offer.goods();
+                if (!rules.restrictedSectGoods(goods)) continue;
+                assertEquals(goods.item().equals("yuanxian:pill_stage_qi") ? 2 : 1, offer.limit());
+                assertEquals(goods, guests.get(index).goods());
+                assertEquals(Math.max(offer.tier(), rules.sectTraining().get(band).guestTier()), guests.get(index).tier());
+            }
+        });
+    }
+
+    @Test void sectQuotaIsSharedByPillGradesButSeparateForTrainingTopics() {
+        var sim = world();
+        int sect = sim.sects(false).stream().filter(s -> s.tierId().equals("main")).findFirst().orElseThrow().id();
+        var q = new PlayerQualification("golden_core", 0, true, 3000);
+        sim.joinSect(A, "甲", sect, q, true);
+        sim = editPlayer(sim, A, row -> {
+            row.getAsJsonObject("sect_supply_rep").addProperty(Integer.toString(sect), 23_500);
+            row.getAsJsonObject("sect_contributions").addProperty(Integer.toString(sect), 100);
+        });
+        var offers = sim.sectSupplyOffers(A, sect);
+        var pills = offers.stream().filter(o -> o.goods().item().equals("yuanxian:pill_ningying")).toList();
+        var books = offers.stream().filter(o -> o.goods().trainingKind().equals("book")).toList();
+        int first = offers.indexOf(pills.getFirst());
+        assertFalse(sim.buySectSupply(B, sect, first, 1, 1, () -> fail("外客信誉不足")));
+        assertFalse(sim.buySectSupply(A, sect, first, 1, 1, () -> false));
+        assertEquals(100, sim.sectSupplyAccount(A, sect).contribution());
+        assertTrue(sim.buySectSupply(A, sect, first, 1, 1, () -> true));
+        assertEquals(100 - pills.getFirst().goods().contribution(), sim.sectSupplyAccount(A, sect).contribution());
+        assertFalse(sim.buySectSupply(A, sect, offers.indexOf(pills.getLast()), 7, 1, () -> fail("不可跨品级重购")));
+        assertTrue(sim.buySectSupply(A, sect, offers.indexOf(books.getFirst()), 1, 1, () -> true));
+        var loaded = restore(sim.toBytes());
+        assertEquals(0, loaded.sectSupplyRemaining(A, sect, books.getFirst(), 7));
+        assertEquals(1, loaded.sectSupplyRemaining(A, sect, books.get(1), 7));
+        assertEquals(1, loaded.sectSupplyRemaining(A, sect, pills.getLast(), 8));
     }
 
     @Test void leavingHalvesSupplyAndKeepsMeritInTheOriginalSect() {

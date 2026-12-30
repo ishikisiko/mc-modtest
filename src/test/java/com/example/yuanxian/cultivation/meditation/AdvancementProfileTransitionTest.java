@@ -197,7 +197,7 @@ class AdvancementProfileTransitionTest {
     }
 
     @Test
-    void restoringAtAPillStageWaitsForManualRestorationAsSoonAsProgressIsFull() throws IOException {
+    void restoringAtAPillStageOnlyRequiresFullProgress() throws IOException {
         var access = realmRegistry();
         var realm = ModCultivationRegistries.QI_REFINING_REALM_ID;
         var dropped = CultivationRecovery.death(access, sensedProfile().withRealmAndStage(realm, qiStage(access, 4).id()));
@@ -205,9 +205,38 @@ class AdvancementProfileTransitionTest {
         assertEquals(source.id(), dropped.stageId());
         var full = dropped.withCultivationProgress(source.cultivationCap().orElseThrow());
         assertEquals(0, full.stability());
-        assertTrue(AdvancementProfileTransition.automaticReplacement(access, full, source).isEmpty());
-        assertTrue(AdvancementProfileTransition.reachedManualGate(access, dropped, full, source));
+        var restored = AdvancementProfileTransition.automaticReplacement(access, full, source).orElseThrow();
+        assertEquals(qiStage(access, 3).id(), restored.stageId());
+        assertEquals(dropped.memory(), restored.memory());
+        assertEquals(0, restored.stability());
+        assertFalse(AdvancementProfileTransition.reachedManualGate(access, dropped, full, source));
         assertFalse(AdvancementProfileTransition.reachedManualGate(access, full, full.withStability(1), source));
+    }
+
+    @Test
+    void restorationCanCrossEveryRecordedMajorTrialButCannotUnlockANewRealm() throws IOException {
+        var access = realmRegistry();
+        var realms = access.registryOrThrow(ModCultivationRegistries.REALMS);
+        for (var id : ModCultivationRegistries.REQUIRED_REALM_IDS) {
+            for (var source : realms.get(id).stages()) {
+                var rule = source.advancement().orElse(null);
+                if (rule == null || id.equals(rule.targetRealm()) || id.equals(ModCultivationRegistries.MORTAL_REALM_ID)) continue;
+                var original = sensedProfile().withRealmAndStage(rule.targetRealm(), rule.targetStage());
+                var record = CultivationRecovery.remember(access, original).memory();
+                var dropped = sensedProfile().withRealmAndStage(id, source.id()).withMemory(record);
+                var full = dropped.withCultivationProgress(source.cultivationCap().orElseThrow());
+                assertTrue(AdvancementProfileTransition.automaticReplacement(access, dropped, source).isEmpty());
+                var restored = AdvancementProfileTransition.automaticReplacement(access, full, source).orElseThrow();
+                assertEquals(original.realmId(), restored.realmId());
+                assertEquals(original.stageId(), restored.stageId());
+                assertEquals(record, restored.memory());
+                assertEquals(0, restored.cultivationProgress());
+                assertEquals(0, restored.stability());
+                assertFalse(AdvancementProfileTransition.reachedManualGate(access, dropped, full, source));
+                var firstTime = full.withMemory(sensedProfile().memory()).withStability(source.stabilityCap().orElseThrow());
+                assertTrue(AdvancementProfileTransition.automaticReplacement(access, firstTime, source).isEmpty());
+            }
+        }
     }
 
     @Test

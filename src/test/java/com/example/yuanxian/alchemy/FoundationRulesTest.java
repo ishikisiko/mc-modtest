@@ -1,5 +1,7 @@
 package com.example.yuanxian.alchemy;
 
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
+import com.example.yuanxian.cultivation.crafting.CraftingQualityRules;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.qi.OpenMeridians;
 import com.google.gson.*;
@@ -40,16 +42,30 @@ class FoundationRulesTest {
     }
     @Test void randomBatchesPreserveRecipeIdentityDifficultyAndAptitudeRequirement() {
         var r=AlchemyRules.get().recipe("zhuji_high").orElseThrow();var id=java.util.UUID.randomUUID();
-        var perfect=AlchemyBatch.create(id,r,170,()->5);assertEquals(4,perfect.bestQuality());assertTrue(r.acceptsBatch(perfect));
-        var lower=AlchemyBatch.create(id,r,170,()->-6);assertEquals(1,lower.bestQuality());assertTrue(r.acceptsBatch(lower));
-        assertFalse(r.acceptsBatch(AlchemyBatch.create(id,r,169,()->5)));
+        var modifier = CraftingQualityRules.Modifier.NORMAL;
+        var perfect=AlchemyBatch.create(id,r,170,modifier,Tier.BRONZE,()->10);assertEquals(4,perfect.bestQuality());assertTrue(r.acceptsBatch(perfect));
+        var lower=AlchemyBatch.create(id,r,170,modifier,Tier.BRONZE,()->0);assertEquals(1,lower.bestQuality());assertTrue(r.acceptsBatch(lower));
+        assertFalse(r.acceptsBatch(AlchemyBatch.create(id,r,169,modifier,Tier.BRONZE,()->10)));
         assertFalse(AlchemyRules.get().recipe("zhuji_middle").orElseThrow().acceptsBatch(perfect));
         assertEquals(perfect,AlchemyBatch.read(perfect.save()).orElseThrow());
+    }
+    @Test void singleFurnaceVariantsCapTheResultEvenAtHighAptitude() {
+        var rules = AlchemyRules.get();
+        for (String kind : new String[]{"zhuji_low", "zhuji_middle"}) {
+            var recipe = rules.recipe(kind).orElseThrow();
+            var batch = AlchemyBatch.create(java.util.UUID.randomUUID(), recipe, 500, () -> 1);
+            assertEquals(kind.equals("zhuji_low") ? 1 : 2, batch.bestQuality());
+            assertEquals(batch, AlchemyBatch.read(batch.save()).orElseThrow());
+            assertTrue(recipe.acceptsBatch(batch));
+            var tag = batch.save();
+            tag.putInt("QualityCap", 4);
+            assertTrue(AlchemyBatch.read(tag).isEmpty());
+        }
     }
     @Test void moreExpensiveFoundationVariantsUseLowerDifficultyWithoutFixedQuality() {
         var r=AlchemyRules.get();
         String[] ids={"zhuji_low","zhuji_middle","zhuji_high","buji_middle","buji_high"};
-        int[] scores={120,150,170,160,185},difficulties={3,2,1,2,1};
+        int[] scores={90,150,170,160,185},difficulties={3,2,1,2,1};
         for(int i=0;i<ids.length;i++){var recipe=r.recipe(ids[i]).orElseThrow();assertEquals(scores[i],recipe.requiredAptitude());assertEquals(difficulties[i],recipe.difficulty());assertFalse(recipe.eligible(scores[i]-1));assertTrue(recipe.eligible(scores[i]));assertEquals(3,recipe.ingredients().size());assertEquals(1,recipe.outputCount());}
         assertEquals(r.recipe("zhuji_low").orElseThrow().ingredients(),r.recipe("zhuji_middle").orElseThrow().ingredients());
         assertNotEquals(r.recipe("zhuji_middle").orElseThrow().ingredients().getFirst(),r.recipe("zhuji_high").orElseThrow().ingredients().getFirst());

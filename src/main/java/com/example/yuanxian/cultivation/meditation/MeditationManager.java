@@ -1,5 +1,6 @@
 package com.example.yuanxian.cultivation.meditation;
 
+import com.example.yuanxian.alchemy.FoundationRules;
 import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.combat.session.CombatStopReason;
@@ -235,25 +236,11 @@ public final class MeditationManager {
         return eligibilityFailure(player);
     }
 
-    public static MeditationStatus requestAdvancement(ServerPlayer player) {
-        if (SpiritTrial.active(player)) return status(player);
-        if (NascentTrial.active(player)) {
-            NascentTrial.confirm(player);
-            return status(player);
-        }
-        var profile = CultivationService.getProfile(player);
-        if (com.example.yuanxian.cultivation.CultivationRecovery.canRestore(player.registryAccess(), profile)) {
-            return requestRestoration(player, profile);
-        }
-        if (com.example.yuanxian.cultivation.tribulation.TribulationManager.source(CultivationService.getProfile(player))) {
-            player.displayClientMessage(Component.literal("请按 H，在内视页选择金丹品质并引劫。"),false);
-            return status(player);
-        }
-        return requestFoundationAdvancement(player,0);
-    }
-
-    private static MeditationStatus requestRestoration(ServerPlayer player, CultivationProfile profile) {
+    public static MeditationStatus requestRestoration(ServerPlayer player) {
         if (active(player)) return status(player);
+        var profile = CultivationService.getProfile(player);
+        if (!CultivationRecovery.canRestore(player.registryAccess(), profile))
+            return reject(player, MeditationStopReason.ADVANCEMENT_UNAVAILABLE);
         var rejection = eligibilityFailure(player);
         if (rejection != MeditationStopReason.NONE) return reject(player, rejection);
         var current = resolveCurrentStage(player, profile).orElse(null);
@@ -261,7 +248,7 @@ public final class MeditationManager {
             return reject(player, MeditationStopReason.ADVANCEMENT_UNAVAILABLE);
         var advance = current.stage().advancement().orElseThrow();
         var target = new com.example.yuanxian.cultivation.CultivationMemory.Stage(advance.targetRealm(), advance.targetStage());
-        if (!com.example.yuanxian.cultivation.CultivationRecovery.covers(player.registryAccess(), profile, target))
+        if (!CultivationRecovery.covers(player.registryAccess(), profile, target))
             return reject(player, MeditationStopReason.ADVANCEMENT_TARGET_UNAVAILABLE);
         long cap = current.stage().cultivationCap().orElseThrow();
         if (profile.cultivationProgress() < cap)
@@ -276,32 +263,23 @@ public final class MeditationManager {
         return restored;
     }
 
-    public static MeditationStatus requestFoundationAdvancement(ServerPlayer player,int pillQuality) {
+    public static MeditationStatus requestFoundationAdvancement(ServerPlayer player, int pillQuality) {
         Objects.requireNonNull(player, "player");
-        if (SpiritTrial.source(CultivationService.getProfile(player))) {
-            player.displayClientMessage(Component.literal("请在内视中选择化神渡劫路线。引劫前需要完整元婴。"), true);
+        var profile = CultivationService.getProfile(player);
+        if (CultivationRecovery.canRestore(player.registryAccess(), profile)) {
+            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_restore"), true);
             return status(player);
         }
-        if (NascentTrial.source(CultivationService.getProfile(player))) {
-            player.displayClientMessage(Component.literal("在内视中选择服丹、炼灵物或斩心魔结婴。"), true);
-            return status(player);
-        }
-        if (com.example.yuanxian.cultivation.CultivationRecovery.canRestore(player.registryAccess(), CultivationService.getProfile(player))) {
-            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_restore",
-                    Component.keybind("key.yuanxian.start_advancement")), true);
-            return status(player);
-        }
-        if (com.example.yuanxian.cultivation.tribulation.TribulationManager.source(CultivationService.getProfile(player))) {
-            if (pillQuality == 0) player.displayClientMessage(Component.literal("请按 H，在内视页选择金丹品质并引劫。"),false);
-            return status(player);
-        }
+        if (!FoundationRules.get().source(profile))
+            return reject(player, MeditationStopReason.ADVANCEMENT_UNAVAILABLE);
+        if (pillQuality < 1 || pillQuality > 3)
+            return reject(player, MeditationStopReason.FOUNDATION_PILL_REQUIRED);
         MeditationSession existing = SESSIONS.get(player.getUUID());
         if (existing != null) {
             return duplicateStatus(player, existing);
         }
 
         MeditationStopReason rejection = eligibilityFailure(player);
-        CultivationProfile profile = CultivationService.getProfile(player);
         ResolvedStage resolved = null;
         AdvancementDefinition definition = null;
         long cap = 0;
@@ -334,28 +312,16 @@ public final class MeditationManager {
             return reject(player, rejection);
         }
 
-        boolean foundation=com.example.yuanxian.alchemy.FoundationRules.get().source(profile);
-        if(foundation && (pillQuality<1 || pillQuality>3)) {
-            return reject(player,MeditationStopReason.FOUNDATION_PILL_REQUIRED);
-        }
-        if(!foundation && pillQuality!=0)return reject(player,MeditationStopReason.ADVANCEMENT_UNAVAILABLE);
         AdvancementContext context = new AdvancementContext(
                 profile.realmId(), profile.stageId(), cap, definition);
-        if (definition.automaticFrom(profile.realmId(), profile.stageId())) {
-            if (!AdvancementProfileTransition.full(profile, context, resolved.stage().stabilityCap().orElseThrow()))
-                return reject(player, MeditationStopReason.ADVANCEMENT_STABILITY_REQUIRED);
-            var replacement = AdvancementProfileTransition.successReplacement(profile, context);
-            var status = MeditationStatus.idle(commitOrdinaryStage(player, replacement));
-            notifyStatus(player, status);
-            return status;
-        }
         MeditationSession session = MeditationSession.advancement(
                 context,
                 player.getX(),
                 player.getY(),
                 player.getZ(),
                 player.level().dimension());
-        if(foundation){session.foundationQuality=pillQuality;session.foundationSuccess=com.example.yuanxian.alchemy.FoundationRules.get().succeeds(pillQuality,player.getRandom().nextInt(100));}
+        session.foundationQuality = pillQuality;
+        session.foundationSuccess = FoundationRules.get().succeeds(pillQuality, player.getRandom().nextInt(100));
         return begin(player, session, MeditationStopReason.ADVANCEMENT_ACCEPTED);
     }
 
@@ -367,8 +333,7 @@ public final class MeditationManager {
         }
         CultivationProfile profile = CultivationService.getProfile(player);
         if (CultivationRecovery.canRestore(player.registryAccess(), profile)) {
-            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_restore",
-                    Component.keybind("key.yuanxian.start_advancement")), true);
+            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_restore"), true);
             return Optional.empty();
         }
         MeditationStopReason rejection = eligibilityFailure(player);
@@ -738,12 +703,11 @@ public final class MeditationManager {
         if (!AdvancementProfileTransition.reachedManualGate(player.registryAccess(), before, profile, stage)) return;
         requestStop(player, MeditationStopReason.REQUESTED);
         var definition = stage.advancement().orElseThrow();
-        boolean restoring = CultivationRecovery.canRestore(player.registryAccess(), profile);
-        if (!restoring && definition.breakthroughPill().isPresent()) {
+        if (definition.breakthroughPill().isPresent()) {
             showRequiredPill(player, definition);
         } else {
-            player.displayClientMessage(Component.literal("按 ").append(Component.keybind("key.yuanxian.start_advancement"))
-                    .append(restoring ? " 恢复原境界。" : " 选择突破方式。"), true);
+            player.displayClientMessage(Component.literal("按 ").append(Component.keybind("key.yuanxian.open_cultivation_profile"))
+                    .append("，在「自身」页查看突破方式。"), true);
         }
     }
 
@@ -941,7 +905,7 @@ public final class MeditationManager {
 
         boolean failed=session.foundationQuality>0&&!session.foundationSuccess;
         CultivationProfile replacement = failed
-                ? current.withStability(com.example.yuanxian.alchemy.FoundationRules.get().failedStability(current.stability()))
+                ? current.withStability(FoundationRules.get().failedStability(current.stability()))
                 : AdvancementProfileTransition.successReplacement(current, context);
         if(!failed && session.foundationQuality>0)replacement=replacement.withFoundationQuality(session.foundationQuality);
         SESSIONS.remove(player.getUUID());
@@ -1048,7 +1012,7 @@ public final class MeditationManager {
     }
 
     private static MeditationStopReason eligibilityFailure(ServerPlayer player) {
-        if (NascentTrial.active(player)) return MeditationStopReason.ADVANCEMENT_UNAVAILABLE;
+        if (NascentTrial.active(player) || SpiritTrial.active(player)) return MeditationStopReason.ADVANCEMENT_UNAVAILABLE;
         if (com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(player)) return MeditationStopReason.NOT_ALIVE;
         if (com.example.yuanxian.cultivation.tribulation.TribulationManager.isActive(player)
                 || com.example.yuanxian.cultivation.tribulation.TribulationManager.recovering(player))

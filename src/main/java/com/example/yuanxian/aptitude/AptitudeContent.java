@@ -50,6 +50,16 @@ public final class AptitudeContent {
         }
         @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             var rules = AptitudeRules.get(); int tier = data(stack).getInt("tier");
+            if (kind.equals("research") && data(stack).getString("aptitude").equals("alchemy")) {
+                lines.add(Component.literal("炼出").append(com.example.yuanxian.alchemy.PillQuality.name(rules.growth("research_quality")))
+                        .append("或更好的丹药，可复原一张资质达标的未知丹方。"));
+                if (tier == rules.growth("item_tiers")) {
+                    lines.add(Component.literal("资质达到 " + AptitudeCultivation.itemLimit(tier) + " 点后只能复原丹方。"));
+                    return;
+                }
+                lines.add(Component.literal("适用于资质低于 " + AptitudeCultivation.itemLimit(tier) + " 点时"));
+                return;
+            }
             lines.add(Component.literal("适用于资质低于 " + AptitudeCultivation.itemLimit(tier) + " 点时"));
             lines.add(Component.literal(switch(kind) {
                 case "fruit" -> "服用后永久提高本系资质 " + rules.growth("fruit_gain") + " 点。";

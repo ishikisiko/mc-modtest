@@ -59,9 +59,9 @@ public final class CraftingOpeningEvidence {
     private static void near(ServerPlayer p,BlockPos pos,AbstractContainerMenu menu){p.setPos(pos.getX()+.5,pos.getY(),pos.getZ()-.5);p.containerMenu=menu;}
     private static ItemStack item(String id,int n){return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)),n);}
     private static ItemStack fuel(int n){return new ItemStack(BuiltInRegistries.ITEM.getTagOrEmpty(SpiritStoneTags.LOW_GRADE_SPIRIT_STONE).iterator().next().value(),n);}
-    private static AlchemyBatch expected(ServerPlayer p,long seed){
+    private static AlchemyBatch expected(ServerPlayer p,long seed,AlchemyArrayRules.Tier tier){
         var random=RandomSource.create(seed);return AlchemyBatch.create(p.getUUID(),AlchemyRules.get().recipe("huiling").orElseThrow(),60,
-                new CraftingQualityRules.Modifier(-5,4),random::nextGaussian);
+                new CraftingQualityRules.Modifier(-5,4),tier,random::nextGaussian);
     }
     private static CompoundTag tag(net.minecraft.world.level.block.entity.BlockEntity be){return be.saveWithoutMetadata(be.getLevel().registryAccess());}
     private static AlchemyArrayBlockEntity array(ServerLevel level){
@@ -89,7 +89,7 @@ public final class CraftingOpeningEvidence {
         level.setBlockAndUpdate(FURNACE,ModBlocks.ALCHEMY_FURNACE.get().defaultBlockState());var f=(AlchemyFurnaceBlockEntity)level.getBlockEntity(FURNACE);
         for(int i=0;i<recipe.ingredients().size();i++)f.setItem(i,item(recipe.ingredients().get(i),recipe.count(i)));f.setItem(3,fuel(recipe.fuelCount()));
         var fm=new AlchemyMenu(10,p.getInventory(),f,f.data);near(p,FURNACE,fm);check("furnace_select",fm.clickMenuButton(p,1),recipe.id());
-        long seed=178231;var oracle=expected(p,seed);check("fixture_has_successful_pill",oracle.successfulCount()>0,oracle);
+        long seed=178231;var oracle=expected(p,seed,AlchemyArrayRules.Tier.NONE);check("fixture_has_successful_pill",oracle.successfulCount()>0,oracle);
         level.random.setSeed(seed);check("furnace_starts_with_clod",fm.clickMenuButton(p,0),tag(f));
         check("furnace_uses_modified_independent_draws",AlchemyBatch.read(tag(f).getCompound("Batch")).orElseThrow().equals(oracle),tag(f));
         for(int i=4;i<8;i++)f.setItem(i,new ItemStack(Items.STONE,64));
@@ -102,7 +102,7 @@ public final class CraftingOpeningEvidence {
         var ar=array(level);for(int i=0;i<recipe.ingredients().size();i++)ar.setItem(i==2?7:i,item(recipe.ingredients().get(i),recipe.count(i)*2));ar.setItem(2,fuel(recipe.fuelCount()*2));
         var am=new AlchemyArrayMenu(20,p.getInventory(),ar,ar.data);near(p,ARRAY,am);check("array_select",am.clickMenuButton(p,2),ar.selectedRecipe());
         level.random.setSeed(seed);check("array_authorized",am.clickMenuButton(p,0)&&ar.active(),tag(ar));
-        check("array_uses_clod",AlchemyBatch.read(tag(ar).getCompound("Batch")).orElseThrow().equals(oracle),tag(ar));
+        check("array_uses_clod",AlchemyBatch.read(tag(ar).getCompound("Batch")).orElseThrow().equals(expected(p,seed,AlchemyArrayRules.Tier.BRONZE)),tag(ar));
         for(int i=3;i<7;i++)ar.setItem(i,new ItemStack(Items.STONE,64));arrayTick(ar,3);
         check("array_captures_modifier",tag(ar).getInt("Version")==3&&tag(ar).getDouble("MeanShift")==-5&&tag(ar).getDouble("VarianceMultiplier")==4&&tag(ar).getInt("Score")==60,tag(ar));
         check("growth_accepted",CultivationService.setCraftingAptitude(p,CraftingAptitudes.Profession.ALCHEMY,71).success()&&CultivationService.setCraftingAptitude(p,CraftingAptitudes.Profession.FORGING,67).success(),CultivationService.craftingAptitudes(p));
@@ -127,7 +127,7 @@ public final class CraftingOpeningEvidence {
         for(int i=3;i<7;i++)ar.setItem(i,ItemStack.EMPTY);int ticks=AlchemyRules.get().recipe("huiling").orElseThrow().durationTicks();arrayTick(ar,ticks);
         check("first_array_batch_settles_once",!ar.active()&&ar.getItem(0).getCount()==1&&ar.getItem(1).getCount()==1&&ar.getItem(2).getCount()==1,tag(ar));
         long seed=331233;level.random.setSeed(seed);arrayTick(ar,1);
-        check("continued_batch_uses_saved_aptitude_and_clod",ar.active()&&AlchemyBatch.read(tag(ar).getCompound("Batch")).orElseThrow().equals(expected(p,seed)),tag(ar));DONE.add("array_modifier_save_restart_and_continuation");
+        check("continued_batch_uses_saved_aptitude_and_clod",ar.active()&&AlchemyBatch.read(tag(ar).getCompound("Batch")).orElseThrow().equals(expected(p,seed,AlchemyArrayRules.Tier.BRONZE)),tag(ar));DONE.add("array_modifier_save_restart_and_continuation");
     }
     private static void finish(MinecraftServer server){
         finished=true;try{Files.createDirectories(OUT);Files.writeString(OUT.resolve(PHASE+".json"),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("phase",PHASE,"pass",FAILURES.isEmpty(),"completed",DONE,"checks",CHECKS,"failures",FAILURES,"mapped_input","not_verified")));}catch(Exception e){e.printStackTrace();}server.halt(false);

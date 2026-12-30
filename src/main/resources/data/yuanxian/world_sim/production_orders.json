@@ -158,6 +158,10 @@
   "pillRetailRate": 110,
   "maxChoices": 3,
   "specialEvery": 4,
+  "aptitudeBonus": {
+    "chanceByQuality": [0, 20, 40, 60],
+    "researchPercent": 35
+  },
   "pillTerms": {
     "regular": [8, 3, 2, 1],
     "opening": [4, 3, 2, 3],

@@ -21,9 +21,10 @@ final class IndustryOutputs {
         if (recipe.equipment()) return IndustryRules.equipment(recipe).known(actor);
         if (recipe.station().equals("alchemy")) {
             var apt = CultivationService.craftingAptitudes(actor);
+            var rule = AlchemyRules.get().recipe("huiling").orElseThrow();
             return apt.initialized() && CultivationService.getProfile(actor).awakened()
                     && AlchemyKnowledge.knows(actor, "huiling")
-                    && AlchemyRules.get().recipe("huiling").orElseThrow().eligible(apt.alchemy());
+                    && rule.allowsSingle() && rule.eligible(apt.alchemy());
         }
         if (recipe.station().equals("talisman")) {
             return CultivationService.craftingAptitudes(actor).talismanInitialized()

@@ -4,8 +4,6 @@ public enum MeditationIntentAction {
     START_NORMAL,
     START_SPIRIT,
     STOP,
-    START_BREAKTHROUGH,
-    TRIAL_FOUNDATION_HEAVEN,
     TRIAL_GOLDEN_LOW,
     TRIAL_GOLDEN_MIDDLE,
     TRIAL_GOLDEN_HIGH,
@@ -16,5 +14,8 @@ public enum MeditationIntentAction {
     SPIRIT_MIDDLE,
     SPIRIT_HIGH,
     AWAKEN,
-    RESUME_FATES
+    RESUME_FATES,
+    RESTORE_STAGE,
+    NASCENT_PILL,
+    NASCENT_SHATTER
 }

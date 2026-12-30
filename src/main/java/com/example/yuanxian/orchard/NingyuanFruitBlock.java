@@ -2,6 +2,7 @@ package com.example.yuanxian.orchard;
 
 import static com.example.yuanxian.orchard.NingyuanRootBlock.TIER;
 
+import com.example.yuanxian.aptitude.AptitudeFruitDrops;
 import com.example.yuanxian.forging.SealToolDrops;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -64,7 +65,8 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
     @Override public boolean isRandomlyTicking(BlockState state) { return state.getValue(AGE)<2; }
     @Override protected void randomTick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
         var rules=OrchardRules.get();
-        if(level.isAreaLoaded(pos,1) && canSurvive(state,level,pos) && level.getMaxLocalRawBrightness(pos)>=rules.minimumLight()
+        // Check skylight without night dimming so an outdoor branch gets a full day's random ticks.
+        if(level.isAreaLoaded(pos,1) && canSurvive(state,level,pos) && level.getRawBrightness(pos,0)>=rules.minimumLight()
                 && net.neoforged.neoforge.common.CommonHooks.canCropGrow(level,pos,state,random.nextInt(rules.fruitChanceTicks())==0)) {
             level.setBlock(pos,withCycle(state,cycle(state).grow()),2);
             net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(level,pos,state);
@@ -94,14 +96,16 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
             var item = fruitItem(state);
             if (!level.mayInteract(server, pos) || !level.setBlock(pos,withCycle(state,c.afterHarvest()),3)) return InteractionResult.FAIL;
             SealToolDrops.harvestFruit(server,pos,new ItemStack(item,rules.harvestCount()));
+            if (!server.isCreative() && !server.isSpectator()) {
+                var companion = AptitudeFruitDrops.harvest(server.serverLevel(), pos);
+                if (!companion.isEmpty()) SealToolDrops.popHarvest(server, server.getMainHandItem(), pos, companion);
+            }
             level.playSound(null,pos,SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES,SoundSource.BLOCKS,1,1);
             level.gameEvent(GameEvent.BLOCK_CHANGE,pos,GameEvent.Context.of(player,state));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
-    @Override public boolean isValidBonemealTarget(LevelReader level,BlockPos pos,BlockState state) { return cycle(state).age()<2 && canSurvive(state,level,pos); }
-    @Override public boolean isBonemealSuccess(Level level,RandomSource random,BlockPos pos,BlockState state) { return true; }
-    @Override public void performBonemeal(ServerLevel level,RandomSource random,BlockPos pos,BlockState state) {
-        if(isValidBonemealTarget(level,pos,state)) level.setBlock(pos,withCycle(state,cycle(state).grow()),2);
-    }
+    @Override public boolean isValidBonemealTarget(LevelReader level,BlockPos pos,BlockState state) { return false; }
+    @Override public boolean isBonemealSuccess(Level level,RandomSource random,BlockPos pos,BlockState state) { return false; }
+    @Override public void performBonemeal(ServerLevel level,RandomSource random,BlockPos pos,BlockState state) {}
 }

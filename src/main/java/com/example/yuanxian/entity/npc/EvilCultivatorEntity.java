@@ -1,6 +1,8 @@
 package com.example.yuanxian.entity.npc;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.aptitude.AptitudeContent;
+import com.example.yuanxian.aptitude.AptitudeRuntime;
 import com.example.yuanxian.drops.DropRules;
 import com.example.yuanxian.drops.DropRuntime;
 import com.example.yuanxian.drops.SpiritStoneAmounts;
@@ -119,9 +121,11 @@ public final class EvilCultivatorEntity extends NpcEntity implements Enemy {
 
     @Override protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentPlayerHit) {
         super.dropCustomDeathLoot(level, source, recentPlayerHit);
-        var stones = EvilCultivatorRules.get().tier(prodigy()).spiritStones();
+        var rules = EvilCultivatorRules.get();
+        var stones = rules.tier(prodigy()).spiritStones();
         Integer realmRank = StatsRuntime.assignedRealm(this).map(DropRuntime::realmRank).orElse(null);
-        var bounds = SpiritStoneAmounts.forRealm(stones.getFirst(), stones.getLast(), DropRules.realmLevel(realmRank));
+        int realmLevel = DropRules.realmLevel(realmRank);
+        var bounds = SpiritStoneAmounts.forRealm(stones.getFirst(), stones.getLast(), realmLevel);
         int count = getRandom().nextIntBetweenInclusive(bounds.min(), bounds.max());
         DropRuntime.splitStacks(new ItemStack(ModItems.LOW_GRADE_SPIRIT_STONE.get()), count, this::spawnAtLocation);
         var manual = EvilCultivatorTechniques.manual(this, source);
@@ -130,5 +134,7 @@ public final class EvilCultivatorEntity extends NpcEntity implements Enemy {
             if (getKillCredit() instanceof ServerPlayer killer)
                 JourneyTriggers.milestone(killer, MilestoneTrigger.Event.MANUAL_LOOTED);
         }
+        rules.studyLoot().roll(realmLevel, getRandom().nextDouble(), id -> AptitudeRuntime.score(this, id))
+                .ifPresent(drop -> spawnAtLocation(AptitudeContent.create(drop.kind(), drop.craft(), drop.tier())));
     }
 }

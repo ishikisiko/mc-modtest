@@ -37,6 +37,24 @@ class SpiritTrialTest {
         assertEquals(Action.UNITE, SpiritTrial.action(middle, false, true, 6, 0, false, false, 4, 30));
     }
 
+    @Test void pillReductionSurvivesScatteringAndLethalProtectionAccountsForAbsorption() {
+        var rules = SpiritTrialRules.get();
+        var pills = TribulationPillRules.get();
+        for (int quality = 1; quality <= 4; quality++) {
+            for (int strike = 0; strike < rules.damage().size(); strike++) {
+                for (boolean intact : new boolean[]{false, true}) {
+                    float raw = rules.damage(strike, intact);
+                    assertEquals(raw * (1 - (quality - 1) * .05),
+                            TribulationDamage.reduced(raw, pills.higherReduction(quality)), .001);
+                }
+            }
+        }
+        assertFalse(TribulationDamage.lethal(14, 10, 5));
+        assertTrue(TribulationDamage.lethal(15, 10, 5));
+        assertEquals(13, TribulationDamage.nonLethal(10, 5, pills.survivalHealth()));
+        assertEquals(0, TribulationDamage.nonLethal(1, 0, pills.survivalHealth()));
+    }
+
     @Test void savedUpperGradeSurvivesBothRecoveryPhasesAndRestoresOneIntactSoul() {
         var lost = CultivationMemory.EMPTY.form(2).disperseSeed().spirit(3).reform(4000, 4320);
         var encoded = CultivationMemory.CODEC.encodeStart(JsonOps.INSTANCE, lost).getOrThrow();

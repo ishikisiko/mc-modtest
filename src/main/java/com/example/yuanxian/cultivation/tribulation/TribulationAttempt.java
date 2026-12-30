@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /** 仅在线加载 tick 推进。身份、规则、伤害基准与受击次数均冻结；不存 registry 数字 ID。 */
 public record TribulationAttempt(int schemaVersion, UUID id, UUID owner, String dimension,
-        double x, double y, double z, long cultivationCap, int requiredStability, float healthBasis, int acceptedHits,
+        double x, double y, double z, long cultivationCap, int requiredStability, TribulationPillRules.Effect pill, int acceptedHits,
         TribulationRules rules, List<Mark> plan, Clock clock) {
     public enum Phase { PREPARING, ACTIVE, RECOVERING, SUCCEEDED, FAILED, STOPPED }
     public record Mark(double x, double y, double z) {
@@ -26,16 +26,18 @@ public record TribulationAttempt(int schemaVersion, UUID id, UUID owner, String 
         Objects.requireNonNull(id); Objects.requireNonNull(owner); Objects.requireNonNull(dimension);
         Objects.requireNonNull(rules); Objects.requireNonNull(clock);
         plan = List.copyOf(plan);
-        if (schemaVersion != 2 || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)
-                || cultivationCap < 1 || requiredStability < 0 || !Float.isFinite(healthBasis) || healthBasis <= 0
+        if (schemaVersion != 3 || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)
+                || cultivationCap < 1 || requiredStability < 0 || pill == null || (rules.kind() == TribulationKind.HEAVEN && pill.quality() < 2)
                 || acceptedHits < 0 || acceptedHits > rules.requiredHits() || acceptedHits > clock.nextStrike() || clock.nextStrike() - acceptedHits > 1
                 || plan.size() != rules.strikes().size() || clock.nextStrike() > plan.size()
                 || clock.elapsed() > rules.durationTicks()) throw new IllegalArgumentException("雷劫存档无效");
     }
     public static TribulationAttempt create(UUID id, UUID owner, String dimension, double x, double y, double z,
-            long cap, int stability, float health, TribulationRules rules) {
+            long cap, int stability, int pillQuality, TribulationRules rules) {
+        var pills = TribulationPillRules.get();
+        var effect = rules.kind() == TribulationKind.HEAVEN ? pills.heaven(pillQuality) : pills.golden(pillQuality);
         var plan=rules.strikes().stream().map(strike -> new Mark(x,y,z)).toList();
-        return new TribulationAttempt(2,id,owner,dimension,x,y,z,cap,stability,health,0,rules,plan,
+        return new TribulationAttempt(3,id,owner,dimension,x,y,z,cap,stability,effect,0,rules,plan,
                 new Clock(Phase.PREPARING, rules.preparationTicks(), 0, 0, 0, 0, false, "准备引劫", false));
     }
     /** 一次在线且场地已加载的 tick；落雷消费与结算由所有者随后提交。 */
@@ -74,7 +76,7 @@ public record TribulationAttempt(int schemaVersion, UUID id, UUID owner, String 
         if(!active() || index != acceptedHits || clock.nextStrike() != index+1)
             throw new IllegalStateException("雷击没有对应的未确认消费，或已计数");
         return new TribulationAttempt(schemaVersion,id,owner,dimension,x,y,z,cultivationCap,
-                requiredStability,healthBasis,acceptedHits+1,rules,plan,clock);
+                requiredStability,pill,acceptedHits+1,rules,plan,clock);
     }
     public boolean interruptedHit(){return active() && clock.nextStrike()>acceptedHits;}
     public boolean readyToSucceed() {
@@ -83,11 +85,11 @@ public record TribulationAttempt(int schemaVersion, UUID id, UUID owner, String 
     }
     public TribulationAttempt withClock(Clock next) {
         return new TribulationAttempt(schemaVersion, id, owner, dimension, x, y, z, cultivationCap,
-                requiredStability, healthBasis, acceptedHits, rules, plan, next);
+                requiredStability, pill, acceptedHits, rules, plan, next);
     }
     public TribulationAttempt withPlan(List<Mark> marks) {
         return new TribulationAttempt(schemaVersion, id, owner, dimension, x, y, z, cultivationCap,
-                requiredStability, healthBasis, acceptedHits, rules, marks, clock);
+                requiredStability, pill, acceptedHits, rules, marks, clock);
     }
     public boolean active() { return clock.phase() == Phase.PREPARING || clock.phase() == Phase.ACTIVE; }
     public boolean warning(int index) {
@@ -107,7 +109,9 @@ public record TribulationAttempt(int schemaVersion, UUID id, UUID owner, String 
         return withClock(new Clock(penalize ? Phase.RECOVERING : Phase.STOPPED, 0, clock.elapsed(),
                 clock.nextStrike(), clock.outside(), penalize ? rules.recoveryTicks() : 0, false, reason, penalize));
     }
-    public int failedStability(int current) { return Math.max(0, current - rules.failureStabilityLoss(requiredStability)); }
+    public float strikeDamage() { return TribulationDamage.reduced(rules.baseDamage(), pill.reductionPercent()); }
+    public int failureStabilityLoss() { return (int) ((long) requiredStability * pill.failurePercent() / 100); }
+    public int failedStability(int current) { return Math.max(0, current - failureStabilityLoss()); }
     public String encode() { return TribulationRules.JSON.toJson(this); }
     public static TribulationAttempt decode(String json) {
         if (json == null || json.length() > 65536) throw new IllegalArgumentException("雷劫存档过长");

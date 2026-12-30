@@ -13,7 +13,8 @@ public final class TribulationCommands {
     public static void register(RegisterCommandsEvent event){
         var root=Commands.literal("tribulation").requires(s->s.hasPermission(2));
         var start=Commands.literal("start");
-        for(var kind:TribulationKind.values())
+        for(var kind:TribulationKind.values()) {
+            if (kind == TribulationKind.HEAVEN) continue;
             start.then(Commands.literal(kind.id()).then(Commands.argument("targets",EntityArgument.players()).executes(c->{
                 int count=0;
                 for(var p:EntityArgument.getPlayers(c,"targets")){
@@ -23,6 +24,7 @@ public final class TribulationCommands {
                 }
                 return count;
             })));
+        }
         for (var route : SpiritTrial.Route.values()) {
             start.then(Commands.literal(route.id()).then(Commands.argument("targets", EntityArgument.players()).executes(context -> {
                 int count = 0;

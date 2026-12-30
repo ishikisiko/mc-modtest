@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.runtime.commerce;
 
+import com.example.yuanxian.aptitude.AptitudeContent;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.journey.JourneyTriggers;
 import com.example.yuanxian.journey.MilestoneTrigger;
@@ -22,7 +23,7 @@ public final class CommerceMenu extends AbstractContainerMenu {
     public static final List<String> STATUS=List.of("ok","bought","sold","rested","off_duty","unavailable",
             "out_of_stock","cannot_buy","insufficient_funds","missing_items","inventory_full","rest_cooldown",
             "no_recovery","stale","paused","treasury_full","no_room","hostile","busy","invalid_quantity","reputation_low",
-            "purchase_limit","order_filled","order_expired","order_delivered","supply_locked");
+            "purchase_limit","order_filled","order_expired","order_delivered","supply_locked","missing_core");
     /** stock 的特殊值：个人限购已用完。 */
     public static final int LIMITED = -2;
     private final Inventory inventory;
@@ -150,8 +151,16 @@ public final class CommerceMenu extends AbstractContainerMenu {
         var payment = com.example.yuanxian.spiritstone.SpiritStoneSources.open(player);
         var planned = CommerceInventory.planOrder(payment.copies(), currency, order, choice, 36);
         if (!planned.ready()) { result(planned.result()); return; }
+        var site = sim.life(npc.ledgerPersonId()).orElseThrow().siteId();
+        var bonus = ProductionOrders.bonus(sim.seed(), site, order, planned.received());
+        var items = new ArrayList<>(planned.items());
+        if (bonus.isPresent()) {
+            var reward = bonus.get();
+            var stack = AptitudeContent.create(reward.kind(), reward.aptitude(), reward.tier());
+            if (!EconomyInventory.insert(items, stack, 1, false)) { result("inventory_full"); return; }
+        }
         if (!sim.deliverProductionOrder(npc.ledgerPersonId(), WorldSimAvatars.lifeEpoch(npc),
-                player.getUUID().toString(), order, planned.received(), () -> payment.commit(planned.items()))) { result("stale"); return; }
+                player.getUUID().toString(), order, planned.received(), () -> payment.commit(items))) { result("stale"); return; }
         inventory.setChanged();
         NpcCommerce.dirty(player);
         JourneyTriggers.milestone(player, MilestoneTrigger.Event.TOWN_ORDER);
@@ -161,19 +170,24 @@ public final class CommerceMenu extends AbstractContainerMenu {
         var offer = supply.get(index);
         String owner = player.getUUID().toString();
         int tier = sim.townSupplyTier(owner);
-        if (tier < offer.tier()) { result("supply_locked"); return; }
+        if (!offer.accessible(tier, sim.jianghuReputation(owner))) { result("supply_locked"); return; }
         if (count > supplyRemaining(index)) { result("purchase_limit"); return; }
         var goods = offer.goods();
-        var stack = supplyStack(goods);
-        stack.setCount(count);
-        var plan = EconomyInventory.tianhengPayment(player, Math.multiplyExact(goods.price(), count), stack);
-        if (!plan.ready()) { result(plan.result().equals("missing_items") ? "insufficient_funds" : plan.result()); return; }
-        if (!sim.buyTownSupply(owner, npc.ledgerPersonId(), WorldSimAvatars.lifeEpoch(npc), index, count,
-                sim.commerceDay(), plan::commit)) { result("stale"); return; }
+        String core = offer.requiredCore(tier);
+        var payment = com.example.yuanxian.spiritstone.SpiritStoneSources.open(player);
+        var copies = payment.copies();
+        if (core != null && !CommerceInventory.takeCores(copies, core, count)) { result("missing_core"); return; }
+        String debit = EconomyInventory.collectStones(copies, Math.multiplyExact(goods.price(), count));
+        if (!debit.equals("ok")) { result(debit.equals("missing_items") ? "insufficient_funds" : debit); return; }
+        if (!EconomyInventory.insert(copies, supplyStack(goods), count, false)) { result("inventory_full"); return; }
+        if (!sim.buyTownSupply(owner, npc.ledgerPersonId(), WorldSimAvatars.lifeEpoch(npc), index, offer, count,
+                core, () -> payment.commit(copies))) { result("stale"); return; }
         NpcCommerce.dirty(player);
         result("bought");
     }
     public static ItemStack supplyStack(SupplyRules.Goods goods) {
+        if (goods.aptitude() != null)
+            return AptitudeContent.create(goods.trainingKind(), goods.aptitude(), goods.aptitudeTier());
         var stack = new ItemStack(CommerceInventory.item(goods.item()));
         if (goods.quality() > 0) stack.set(com.example.yuanxian.item.ModDataComponents.PILL_QUALITY.get(), goods.quality());
         return stack;
@@ -209,8 +223,11 @@ public final class CommerceMenu extends AbstractContainerMenu {
                     var life = sim.life(npc.ledgerPersonId()).orElseThrow();
                     var region = sim.lifeSite(life.siteId()).orElseThrow().regionId();
                     var live = SupplyRules.get().townOffers(region, life.role(), SupplyRules.townTier(points));
-                    for (int i = 0; i < live.size(); i++)
-                        data.set(supplyOffset() + 1 + i, sim.townSupplyRemaining(owner, live.get(i), sim.commerceDay()));
+                    for (int i = 0; i < supply.size(); i++) {
+                        int left = i < live.size() && live.get(i).sameListing(supply.get(i))
+                                ? sim.townSupplyRemaining(owner, live.get(i), sim.commerceDay()) : 0;
+                        data.set(supplyOffset() + 1 + i, left);
+                    }
                 }
                 NpcCommerce.pause(player,npc,sim);
             } else for(int i=0;i<offers.size();i++)data.set(i+2,0);
@@ -238,7 +255,7 @@ public final class CommerceMenu extends AbstractContainerMenu {
         var gson = new com.google.gson.Gson();
         for (var offer : offers) buf.writeUtf(gson.toJson(offer), 512);
     }
-    private static List<SupplyRules.Offer> readSupply(RegistryFriendlyByteBuf buf) {
+    static List<SupplyRules.Offer> readSupply(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
         if (size < 0 || size > SupplyRules.MAX_TOWN_OFFERS) throw new IllegalArgumentException("特供货架越界");
         var gson = new com.google.gson.Gson();

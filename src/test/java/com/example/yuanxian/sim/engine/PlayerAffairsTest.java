@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.example.yuanxian.region.runtime.RegionGraph;
 import com.example.yuanxian.sim.PlayerQualification;
@@ -105,6 +106,7 @@ class PlayerAffairsTest {
         assertFalse(SectTournaments.record(restored, matches.getFirst().ticket(), Outcome.FIRST));
         assertTrue(SectTournaments.record(restored, matches.get(1).ticket(), Outcome.FIRST));
         assertEquals("outer", restored.state.playerMembers.get(ALICE).rank);
+        assertTrue(restored.state.playerMembers.get(ALICE).promotionBooks.isEmpty());
         assertTrue(SectTournaments.record(restored, matches.get(2).ticket(), Outcome.SECOND));
         var standing = SectTournaments.standing(restored, sect.id, ALICE).orElseThrow();
         assertTrue(standing.promoted());
@@ -116,6 +118,16 @@ class PlayerAffairsTest {
         assertTrue(SectTournaments.advanceMonth(restored, 2));
         assertFalse(SectTournaments.record(restored, matches.get(2).ticket(), Outcome.FIRST));
         assertEquals(Enrollment.NOT_OUTER, SectTournaments.eligibility(restored, sect.id, ALICE));
+        var sim = WorldSim.fromBytes(StateCodec.toBytes(restored.state, restored.realms), graph, data);
+        var reward = sim.pendingPromotionBook(ALICE).orElseThrow();
+        assertEquals(promoted.getFirst().id(), reward.event());
+        assertEquals(1, reward.tier());
+        assertFalse(sim.claimPromotionBook(ALICE, reward, () -> false));
+        var retried = WorldSim.fromBytes(sim.toBytes(), graph, data);
+        assertEquals(reward, retried.pendingPromotionBook(ALICE).orElseThrow());
+        assertTrue(retried.claimPromotionBook(ALICE, reward, () -> true));
+        assertFalse(retried.claimPromotionBook(ALICE, reward, () -> fail("重复发书")));
+        assertTrue(WorldSim.fromBytes(retried.toBytes(), graph, data).pendingPromotionBook(ALICE).isEmpty());
     }
 
     @Test

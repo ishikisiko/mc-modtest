@@ -366,7 +366,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """
             package com.example.yuanxian.cultivation.network;
             public enum MeditationIntentAction {
-                START_NORMAL, START_SPIRIT, STOP, START_BREAKTHROUGH
+                START_NORMAL, START_SPIRIT, STOP, RESTORE_STAGE
             }
             """,
         )
@@ -405,7 +405,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
                     action(b, START_NORMAL);
                     action(b, START_SPIRIT);
                     action(b, STOP);
-                    action(b, START_BREAKTHROUGH);
+                    action(b, RESTORE_STAGE);
                     b.dim(Component.translatable("screen.yuanxian.cultivation.waiting"));
                 }
                 private void action(Board b, MeditationIntentAction action) {

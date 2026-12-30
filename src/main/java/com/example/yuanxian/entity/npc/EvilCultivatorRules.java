@@ -1,5 +1,6 @@
 package com.example.yuanxian.entity.npc;
 
+import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.stats.RealmKey;
 import com.example.yuanxian.stats.StatsRules;
@@ -8,13 +9,35 @@ import com.google.gson.annotations.SerializedName;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.ToIntFunction;
 
 /** All encounter and reward tuning, apart from the shared NPC breakthrough rules. */
 public record EvilCultivatorRules(Attributes attributes,
         @SerializedName("manual_preference") double manualPreference,
+        @SerializedName("study_loot") StudyLoot studyLoot,
         @SerializedName("fallback_realm") String fallbackRealm,
         Tier ordinary, Tier prodigy) {
+
+    public record StudyDrop(String kind, String craft, int tier) {}
+
+    public record StudyLoot(double chance, @SerializedName("research_share") double researchShare) {
+        public StudyLoot {
+            if (!probability(chance) || !probability(researchShare))
+                throw new IllegalArgumentException("邪修手札掉率或研究手记占比无效");
+        }
+
+        /** 野外邪修没有命簿职业，以自身最高的技艺资质为专长。两类书共用一次掷点。 */
+        Optional<StudyDrop> roll(int realmLevel, double roll, ToIntFunction<String> score) {
+            if (realmLevel < 1 || roll >= chance) return Optional.empty();
+            var rules = AptitudeRules.get();
+            String craft = rules.crafts().stream().max(Comparator.comparingInt(score)).orElseThrow();
+            String kind = roll < chance * researchShare ? "research" : "book";
+            return Optional.of(new StudyDrop(kind, craft, Math.min(realmLevel, rules.growth("item_tiers"))));
+        }
+    }
 
     public record Attributes(double health, double attack, double armor, double speed,
             @SerializedName("follow_range") double followRange,
@@ -57,7 +80,7 @@ public record EvilCultivatorRules(Attributes attributes,
     }
 
     public EvilCultivatorRules {
-        if (attributes == null || ordinary == null || prodigy == null || !probability(manualPreference)
+        if (attributes == null || ordinary == null || prodigy == null || studyLoot == null || !probability(manualPreference)
                 || ordinary.gradeWeight(4) != 0 || prodigy.gradeWeight(1) != 0) {
             throw new IllegalArgumentException("Invalid evil cultivator rules");
         }

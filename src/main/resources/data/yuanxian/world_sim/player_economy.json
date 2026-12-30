@@ -19,5 +19,5 @@
       "gift": "yuanxian:ruin_compass", "reward": {"contribution": [0, 0], "reputation": [8, 12], "stones": {"low": [1, 2]}}}
   ],
   "pill_quality_reputation": {"1": 0, "2": 20, "3": 60, "4": 120},
-  "offer_reputation": {"buy_pill_zhuji": 80}
+  "offer_reputation": {}
 }

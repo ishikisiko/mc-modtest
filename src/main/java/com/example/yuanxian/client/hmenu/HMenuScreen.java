@@ -68,12 +68,6 @@ public final class HMenuScreen extends Screen {
         WorldPage.meet(id);
         Minecraft.getInstance().setScreen(new HMenuScreen(WORLD));
     }
-    /** 到了要选突破方式的时候，直接摊开选项。 */
-    public static void breakthroughs() {
-        var menu = new HMenuScreen(SELF);
-        ((SelfPage) menu.pages[SELF]).ask = true;
-        Minecraft.getInstance().setScreen(menu);
-    }
 
     Skin skin() { return skin; }
     double mouseX() { return mouseX; }

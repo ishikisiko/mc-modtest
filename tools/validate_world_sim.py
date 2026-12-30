@@ -52,13 +52,13 @@ SCHEMA = 1
 TRADE_FIELDS = {
     'production_orders.json': {
         'equipment', 'pills', 'materials', 'equipmentQuality', 'pillQuality', 'equipmentOrderRate',
-        'pharmacyOrderRate', 'pillRetailRate', 'maxChoices', 'specialEvery', 'pillTerms',
+        'pharmacyOrderRate', 'pillRetailRate', 'maxChoices', 'specialEvery', 'pillTerms', 'aptitudeBonus',
     },
     'supply_unlocks.json': {
-        'town_tiers', 'town_order_points', 'town_special_goods', 'book_commissions', 'sect_tiers',
+        'town_tiers', 'town_order_points', 'town_breakthroughs', 'town_special_goods', 'book_commissions', 'sect_tiers',
         'sect_procurement', 'sect_linlang_tiers', 'sect_guest_manuals', 'tribute', 'quota_days', 'core_volumes',
         'sect_regional_goods', 'sect_hall_perks', 'hall_discount_percent', 'hall_early_percent', 'equipment_weights',
-        'sect_barter', 'sect_material_prices', 'school_hall_manuals',
+        'sect_barter', 'sect_material_prices', 'school_hall_manuals', 'sect_training',
     },
 }
 KNOWN_FILES = ("rules.json", "realms.json", "encounters.json", "names.json", "techniques.json", "heritages.json",

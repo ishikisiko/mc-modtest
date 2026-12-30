@@ -7,15 +7,15 @@
       "id": "yuanxian:foundation_early",
       "translation_key": "cultivation.stage.yuanxian.foundation_early",
       "sort_order": 0,
-      "cultivation_cap": 3000,
+      "cultivation_cap": 10000,
       "spirit_stone_cost": 4,
       "advancement": {
         "target_realm": "yuanxian:foundation_establishment",
         "target_stage": "yuanxian:foundation_middle",
         "kind": "ordinary",
         "duration_ticks": 200,
-        "required_stability": 1500,
-        "stability_cost": 750,
+        "required_stability": 5000,
+        "stability_cost": 2500,
         "interruption_stability_loss": 0,
         "breakthrough_pill": "yuanxian:pill_stage_foundation"
       }
@@ -24,15 +24,15 @@
       "id": "yuanxian:foundation_middle",
       "translation_key": "cultivation.stage.yuanxian.foundation_middle",
       "sort_order": 1,
-      "cultivation_cap": 3600,
+      "cultivation_cap": 14000,
       "spirit_stone_cost": 5,
       "advancement": {
         "target_realm": "yuanxian:foundation_establishment",
         "target_stage": "yuanxian:foundation_late",
         "kind": "ordinary",
         "duration_ticks": 240,
-        "required_stability": 1800,
-        "stability_cost": 900,
+        "required_stability": 7000,
+        "stability_cost": 3500,
         "interruption_stability_loss": 0,
         "breakthrough_pill": "yuanxian:pill_stage_foundation"
       }
@@ -41,15 +41,15 @@
       "id": "yuanxian:foundation_late",
       "translation_key": "cultivation.stage.yuanxian.foundation_late",
       "sort_order": 2,
-      "cultivation_cap": 4200,
+      "cultivation_cap": 18000,
       "spirit_stone_cost": 6,
       "advancement": {
         "target_realm": "yuanxian:golden_core",
         "target_stage": "yuanxian:golden_early",
         "kind": "bottleneck",
         "duration_ticks": 600,
-        "required_stability": 2100,
-        "stability_cost": 1050,
+        "required_stability": 9000,
+        "stability_cost": 4500,
         "interruption_stability_loss": 20
       }
     }

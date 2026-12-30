@@ -92,8 +92,8 @@ class CultivationMeditationValidationTest(unittest.TestCase):
     def test_extra_intent_action_is_rejected(self) -> None:
         self.mutate(
             "src/main/java/com/example/yuanxian/cultivation/network/MeditationIntentAction.java",
-            "START_BREAKTHROUGH,",
-            "START_BREAKTHROUGH,\n    SET_RATE,",
+            "RESTORE_STAGE,",
+            "RESTORE_STAGE,\n    SET_RATE,",
         )
 
         result = self.validate()
@@ -171,7 +171,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
         self.mutate(
             "src/main/java/com/example/yuanxian/client/hmenu/SelfPage.java",
             "MeditationIntentAction.START_SPIRIT",
-            "MeditationIntentAction.START_BREAKTHROUGH",
+            "MeditationIntentAction.TRIAL_GOLDEN_LOW",
         )
         self.assert_error_contains(self.validate(), "H meditation controls must not start a breakthrough")
 

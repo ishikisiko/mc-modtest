@@ -70,11 +70,34 @@ class WorldSimPharmacyTest {
         var sim=fixture.fresh();
         for(String herb:sim.professionRules().herbs()) {
             var offer=sim.commerceRules().offer("buy_"+herb.substring(herb.indexOf(':')+1));
-            assertEquals(2,offer.price());assertEquals(16,fixture.market(sim).items().get(herb));
+            assertEquals(4,offer.price());assertEquals(16,fixture.market(sim).items().get(herb));
+            assertTrue((long) offer.price() * ProductionOrders.PRICE_SCALE > ProductionOrderRules.get().prices(herb).getFirst());
             assertTrue(sim.commitCommerce(fixture.quote(sim,offer.id(),A),A));
             assertEquals(15,fixture.market(sim).items().get(herb));
         }
         assertEquals(0,sim.lifeSupply(SITE).orElseThrow().stock());
+    }
+    @Test void ordinaryPharmaciesOnlySellRegionalDailyRemediesAndNeverQuoteBreakthroughs() throws Exception {
+        var rules = ProductionOrderRules.get();
+        var graph = provincialGraph();
+        for (String region : SupplyRules.get().townSpecialGoods().keySet()) {
+            var sim = fixture.fresh(graph, region);
+            var npc = fixture.worker(sim, "herbalist");
+            for (var entry : rules.pills().entrySet()) {
+                String item = entry.getKey(), id = "buy_" + item.substring(item.indexOf(':') + 1);
+                boolean daily = entry.getValue().kind().equals("regular");
+                boolean local = daily && entry.getValue().realm() <= ProductionOrderRules.realm(region);
+                var offer = sim.commerceRules().offer(id);
+                assertEquals(daily, offer != null, id);
+                assertEquals(local, offer != null && offer.availableIn(region), region + "/" + id);
+                var quote = sim.quoteCommerce(npc.personId(), npc.epoch(), id, A);
+                assertEquals(local, quote.ready(), region + "/" + id);
+                assertEquals(local, fixture.market(sim).items().containsKey(item), region + "/" + id);
+                if (!local) assertFalse(sim.commitCommerce(quote, A));
+            }
+            assertTrue(sim.commerceRules().offers("herbalist").stream()
+                    .noneMatch(o -> o.item().startsWith("yuanxian:formula_")));
+        }
     }
     @Test void restockWaitsSevenDaysSurvivesReloadAndDoesNotAccumulateMissedWeeks() {
         var sim=fixture.fresh();assertTrue(sim.commitCommerce(fixture.bulk(sim,"buy_spirit_leaf",A,16),A));

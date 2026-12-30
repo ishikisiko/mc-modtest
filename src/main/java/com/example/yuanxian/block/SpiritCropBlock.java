@@ -1,5 +1,6 @@
 package com.example.yuanxian.block;
 
+import com.example.yuanxian.orchard.OrchardRules;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -53,9 +54,12 @@ public final class SpiritCropBlock extends CropBlock {
     @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return mayPlaceOn(level.getBlockState(pos.below()), level, pos.below());
     }
-    @Override protected int getBonemealAgeIncrease(Level level) { return 1; }
+    @Override protected int getBonemealAgeIncrease(Level level) { return requiredSoil == null ? 1 : 0; }
     @Override public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
-        return canSurvive(state, level, pos) && super.isValidBonemealTarget(level, pos, state);
+        return requiredSoil == null && canSurvive(state, level, pos) && super.isValidBonemealTarget(level, pos, state);
+    }
+    @Override public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+        return requiredSoil == null && !isMaxAge(state) && random.nextDouble() < OrchardRules.get().basicHerbBonemealChance();
     }
 
     @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

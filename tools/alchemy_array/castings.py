@@ -68,7 +68,7 @@ def layout(casting):
         dx, dz = STEPS[bay["face"]]
         if (x + dx, y, z + dz) in cells:
             raise ValueError("炼丹炉舱位正面被蓝图挡住")
-    return dict(radius=radius, height=casting["height"], recipes=casting["recipes"],
+    return dict(radius=radius, height=casting["height"], quality_bonus=casting["quality_bonus"],
                 cells=sorted(cells.values(), key=lambda c: (c["y"], c["z"], c["x"])))
 
 

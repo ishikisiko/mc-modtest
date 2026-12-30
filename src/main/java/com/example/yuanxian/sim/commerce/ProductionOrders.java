@@ -8,7 +8,9 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
+import java.util.SplittableRandom;
 import java.util.TreeMap;
 
 /** A provincial order retains its requirements and price even after a content reload. */
@@ -160,6 +162,26 @@ public final class ProductionOrders {
     }
 
     private static Good good(ProductionOrderRules book, String item) { return new Good(item, book.prices(item)); }
+
+    public record Bonus(String kind, String aptitude, int tier) { }
+
+    /** 同一城的同一张单只抽一次，换人、换交付选项或腾出背包后重试都沿用该次结果。 */
+    public static Optional<Bonus> bonus(long seed, String site, Order order, Map<String, Integer> received) {
+        if (order.filled() || !validDelivery(order, received)) return Optional.empty();
+        String aptitude = switch (TownSupplyEngine.orderKind(order)) {
+            case "opening", "battle", "advanced" -> "alchemy";
+            case "set", "special" -> "forging";
+            default -> null;
+        };
+        if (aptitude == null) return Optional.empty();
+        int quality = received.keySet().stream().mapToInt(CommerceRules::stockQuality).min().orElseThrow();
+        var rules = ProductionOrderRules.get().aptitudeBonus();
+        var roll = new SplittableRandom(seed ^ ((long) site.hashCode() << 32)
+                ^ Long.rotateLeft(order.day(), 17) ^ ((long) order.round() << 4) ^ order.slot());
+        if (roll.nextInt(100) >= rules.chanceByQuality().get(quality - 1)) return Optional.empty();
+        String kind = roll.nextInt(100) < rules.researchPercent() ? "research" : "book";
+        return Optional.of(new Bonus(kind, aptitude, Math.min(4, order.realm() + 1)));
+    }
 
     public static boolean commit(SimContext ctx, int person, long epoch, String player, Order order,
                                  Map<String, Integer> received, java.util.function.BooleanSupplier inventoryCommit) {

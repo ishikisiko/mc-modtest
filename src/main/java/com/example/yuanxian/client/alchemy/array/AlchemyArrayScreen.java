@@ -130,12 +130,7 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
                                     .getHoverName()
                                     .copy()
                                     .append("\n")
-                                    .append(RecipeText.tooltip(recipe))
-                                    .append(
-                                            "\n所需炉阵 "
-                                                    + tierName(
-                                                            AlchemyArrayRules.get()
-                                                                    .tier(recipe.id())))));
+                                    .append(RecipeText.tooltip(recipe, true))));
             recipeButtons.add(choice);
         }
         previousPage = control(Part.LEFT, 12, 115, 18, 17, Component.literal("上一页"), b -> page--);
@@ -190,12 +185,12 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         for (int i = 0; i < icons.size(); i++) {
             var choice = recipeButtons.get(i);
             boolean known = menu.knows(i);
-            var tier = AlchemyArrayRules.get().tier(AlchemyRules.get().recipes().get(i).id());
+            var tier = AlchemyRules.get().recipes().get(i).minimumArray();
             choice.visible = tab == Tab.RECIPES && known && row / 15 == page;
             choice.active =
                     adjust
                             && (lane == 0 || expanded)
-                            && (tier == Tier.BRONZE || menu.tier().supports(tier));
+                            && menu.tier().supports(tier);
             if (choice.visible)
                 choice.setPosition(
                         leftPos + 10 + (row % 5) * 19, topPos + 48 + (row % 15) / 5 * 20);
@@ -240,23 +235,11 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
 
     private boolean canBrew(int index) {
         return menu.knows(index)
-                && menu.tier()
-                        .supports(
-                                AlchemyArrayRules.get()
-                                        .tier(AlchemyRules.get().recipes().get(index).id()));
+                && menu.tier().supports(AlchemyRules.get().recipes().get(index).minimumArray());
     }
 
     private Component pillName(int index) {
         return RecipeText.name(AlchemyRules.get().recipes().get(index));
-    }
-
-    private static String tierName(Tier tier) {
-        return switch (tier) {
-            case NONE -> "未成型";
-            case BRONZE -> "青铜丹炉阵";
-            case RETURN_FLAME -> "回焰丹炉";
-            case CONDENSING -> "凝露丹炉";
-        };
     }
 
     @Override
@@ -281,7 +264,7 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        line(g, menu.formed() ? tierName(menu.tier()) : "丹炉阵未成型", 10, 8, 172, INK);
+        line(g, menu.formed() ? menu.tier().label() : "丹炉阵未成型", 10, 8, 172, INK);
         line(g, menu.showSecondLane() ? "药胆甲" : "药材", 124, 27, 62, MUTED);
         line(g, "灵石", 203, 27, 37, MUTED);
         line(g, "出丹", 253, 27, 42, MUTED);

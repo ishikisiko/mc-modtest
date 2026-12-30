@@ -34,6 +34,21 @@ class OrchardRulesTest {
         assertThrows(IllegalArgumentException.class, () -> new OrchardRules.Odds(.1, .5));
     }
 
+    @Test void wildMaturityDependsOnTreeTierAndNotOnSaplingBonemeal() {
+        var rules = OrchardRules.get();
+        assertEquals(0.3, rules.tier(1).wildMatureChance());
+        assertEquals(0.0, rules.tier(2).wildMatureChance());
+        assertEquals(0.0, rules.tier(3).wildMatureChance());
+        assertEquals(0.45f, rules.tier(1).bonemealChance());
+        assertEquals(0.30f, rules.tier(2).bonemealChance());
+        assertEquals(0.20f, rules.tier(3).bonemealChance());
+        double meanTicks = 2 * rules.fruitChanceTicks() * 4096 / 3.0;
+        assertTrue(meanTicks >= 24000 && meanTicks <= 48000);
+        var raw = OrchardRules.read("rules");
+        raw.getAsJsonArray("tiers").get(1).getAsJsonObject().addProperty("mature_fruit_chance", -0.1);
+        assertThrows(IllegalArgumentException.class, () -> OrchardRules.parse(raw));
+    }
+
     @Test void everyTierAndGradeHasItsOwnHarvest() {
         var rules = OrchardRules.get();
         var raw = OrchardRules.read("rules");

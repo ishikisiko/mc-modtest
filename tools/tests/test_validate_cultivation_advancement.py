@@ -119,20 +119,46 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "retain integer-floor half")
         self.assert_error_contains(result, "must not deduct a fixed stability cost")
 
-    def test_breakthrough_key_removal_is_rejected(self) -> None:
-        client_root = self.fixture_root / "src/main/java/com/example/yuanxian/client/cultivation"
-        changed = False
-        for path in sorted(client_root.rglob("*.java")):
-            text = path.read_text(encoding="utf-8")
-            if "GLFW_KEY_COMMA" in text:
-                path.write_text(text.replace("GLFW_KEY_COMMA", "GLFW_KEY_UNKNOWN", 1), encoding="utf-8")
-                changed = True
-                break
-        self.assertTrue(changed, "fixture must register the advancement key")
+    def test_retired_breakthrough_key_is_rejected(self) -> None:
+        path = self.fixture_root / "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("key.yuanxian.stop_meditation", "key.yuanxian.start_advancement"), encoding="utf-8")
+        self.assert_error_contains(self.validate(), "retired breakthrough key must not be registered")
 
+    def test_panel_must_offer_all_routes_but_cannot_start_heavenly_trial(self) -> None:
+        path = self.fixture_root / "src/main/java/com/example/yuanxian/client/hmenu/Breakthrough.java"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("NASCENT_PILL", "TRIAL_FOUNDATION_HEAVEN"), encoding="utf-8")
         result = self.validate()
+        self.assert_error_contains(result, "H panel must expose NASCENT_PILL")
+        self.assert_error_contains(result, "H panel must not start a heavenly trial")
 
-        self.assert_error_contains(result, "missing configurable advancement control GLFW_KEY_COMMA")
+    def test_trial_interaction_is_bound_to_the_current_window_and_free_hands(self) -> None:
+        root = self.fixture_root / "src/main/java/com/example/yuanxian"
+        client = (root / "client/cultivation/ClientCultivationEvents.java").read_text()
+        use = client.split("void onTrialUse(", 1)[1].split("event.setCanceled(true)", 1)[0]
+        for guard in ("event.isUseItem()", "InteractionHand.MAIN_HAND", "HitResult.Type.MISS",
+                      "TrialInteraction.available(mc.player)", "NascentTrial.Phase.READY", "Action.NONE"):
+            self.assertIn(guard, use)
+        self.assertIn("if (useWasDown) return;", client)
+        self.assertIn("spirit.attempt(), spirit.strike(), spirit.action()", client)
+        hud = (root / "client/cultivation/MeditationProgressLayer.java").read_text()
+        for hint in ('Component.keybind("key.use")', "自行碎丹", "挡雷", "散婴", "静坐合神"):
+            self.assertIn(hint, hud)
+
+        common = root / "cultivation"
+        guard = (common / "TrialInteraction.java").read_text()
+        for check in ("getMainHandItem().isEmpty()", "getOffhandItem().isEmpty()", "!player.isUsingItem()"):
+            self.assertIn(check, guard)
+        nascent = (common / "nascent/NascentTrial.java").read_text()
+        confirm = nascent.split("void confirm(", 1)[1].split("attempt.condense(", 1)[0]
+        self.assertIn("attempt.phase != Phase.READY", confirm)
+        self.assertIn("!TrialInteraction.available(player)", confirm)
+        spirit = (common / "tribulation/SpiritTrial.java").read_text()
+        intent = spirit.split("void intent(", 1)[1].split("switch (intent.action())", 1)[0]
+        for check in ("!TrialInteraction.available(player)", "!attempt.id.equals(intent.attempt())",
+                      "attempt.strike != intent.strike()", "action(attempt, profile) != intent.action()"):
+            self.assertIn(check, intent)
 
     def test_client_authored_target_is_rejected(self) -> None:
         network_root = self.fixture_root / "src/main/java/com/example/yuanxian/cultivation/network"

@@ -1,5 +1,6 @@
 package com.example.yuanxian.cultivation.tribulation;
 
+import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
@@ -7,7 +8,8 @@ import com.example.yuanxian.cultivation.meditation.MeditationManager;
 import com.example.yuanxian.cultivation.time.CultivationTimeRuntime;
 import com.example.yuanxian.cultivation.tribulation.TribulationAttempt.Clock;
 import com.example.yuanxian.cultivation.tribulation.TribulationAttempt.Phase;
-import java.util.ArrayList;
+import com.example.yuanxian.item.FoundationPillItem;
+import com.example.yuanxian.item.ModItems;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -18,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -30,7 +33,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** 唯一正式突破雷劫执行器。管理员入口只替代起始输入，资格、伤害、代价与晋升完全相同。 */
+/** 金丹可从面板或管理命令起劫，天道只接受筑基丹蓄力完成。 */
 public final class TribulationManager {
     private static final String SAVE_KEY = "yuanxian:tribulation";
     private static final Logger LOGGER = LoggerFactory.getLogger(TribulationManager.class);
@@ -44,6 +47,7 @@ public final class TribulationManager {
         if (registered) return;
         registered = true;
         SpiritTrial.register();
+        NeoForge.EVENT_BUS.addListener(FoundationPillItem::tickUse);
         NeoForge.EVENT_BUS.addListener(TribulationManager::tick);
         NeoForge.EVENT_BUS.addListener(TribulationManager::login);
         NeoForge.EVENT_BUS.addListener(TribulationManager::logout);
@@ -85,6 +89,29 @@ public final class TribulationManager {
     }
     public static boolean start(ServerPlayer player, TribulationKind kind) {
         java.util.Objects.requireNonNull(kind);
+        if (kind == TribulationKind.HEAVEN)
+            return reject(player, "请在露天平地潜行，手持中品及以上筑基丹长按右键引劫。");
+        return prepare(player, kind, ItemStack.EMPTY, false);
+    }
+
+    public static boolean checkHeaven(ServerPlayer player, ItemStack dose) {
+        return prepare(player, TribulationKind.HEAVEN, dose, true);
+    }
+
+    public static boolean finishHeaven(ServerPlayer player, ItemStack dose) {
+        if (!player.isUsingItem() || player.getUseItem() != dose || player.getUseItemRemainingTicks() != 0
+                || player.getItemInHand(player.getUsedItemHand()) != dose) return false;
+        // 完成回调仍处于原版使用状态，先结束本次用药再走完整的修炼资格检查。
+        player.stopUsingItem();
+        return prepare(player, TribulationKind.HEAVEN, dose, false);
+    }
+
+    private static boolean prepare(ServerPlayer player, TribulationKind kind, ItemStack dose, boolean checkOnly) {
+        if (kind == TribulationKind.HEAVEN) {
+            if (!player.isShiftKeyDown()) return reject(player, "引动天道雷劫需要保持潜行。");
+            if (!dose.is(ModItems.PILL_ZHUJI.get()) || PillQuality.get(dose) < 2)
+                return reject(player, "引动天道雷劫需要中品及以上筑基丹。");
+        }
         var previous = load(player);
         if (previous == null && player.getPersistentData().contains(SAVE_KEY)) return reject(player, "雷劫存档无法读取，已保留原始数据，请联系管理员。");
         if (previous != null && (previous.active() || previous.clock().phase() == Phase.RECOVERING))
@@ -92,7 +119,7 @@ public final class TribulationManager {
         if (MeditationManager.active(player)) return reject(player, "请先收功，再选择露天场地引劫。");
         var profile = CultivationService.getProfile(player);
         if (com.example.yuanxian.cultivation.CultivationRecovery.canRestore(player.registryAccess(), profile))
-            return reject(player, "补满修为后使用「开始冲关」恢复原境界。");
+            return reject(player, "打坐补满修为即可恢复原境界。");
         if (!kind.source(profile)) return reject(player, "当前阶段不能开始" + kind.displayName() + "试炼。");
         if (!player.isAlive() || player.isRemoved() || !player.gameMode.isSurvival()
                 || player.isPassenger() || player.isFallFlying() || player.getAbilities().flying
@@ -124,19 +151,22 @@ public final class TribulationManager {
                 || rules.kind() != kind) return reject(player, "雷劫规则与所选突破不匹配。");
         var target = player.registryAccess().registryOrThrow(ModCultivationRegistries.REALMS).get(advancement.targetRealm());
         if (target == null || !target.containsStage(advancement.targetStage())) return reject(player, "突破目标定义不可用。");
-        var attempt = TribulationAttempt.create(UUID.randomUUID(), player.getUUID(), player.level().dimension().location().toString(),
-                player.getX(), player.getY(), player.getZ(), cap, advancement.requiredStability(), player.getMaxHealth(), rules);
-        if (!loaded(player, attempt) || !openGround(player, attempt))
+        if (!loaded(player, player.getX(), player.getZ(), rules.arenaRadius())
+                || !openGround(player, player.getX(), player.getY(), player.getZ(), rules.arenaRadius(), rules.verticalRange()))
             return reject(player, "请选择露天场地：周围需有可落脚的活动空间，不能有屋顶、大片落差或未加载区块。");
+        if (checkOnly) return true;
         if (kind != TribulationKind.HEAVEN) {
-            var inventory = player.getInventory();
-            var dose = com.example.yuanxian.item.ModItems.PILL_NINGJIN.get().findDose(inventory);
+            dose = ModItems.PILL_NINGJIN.get().findDose(player.getInventory());
             if (dose.isEmpty()) return reject(player, "引动金丹雷劫需要在背包中备有一颗凝金丹。");
-            dose.shrink(1);
-            inventory.setChanged();
         }
+        var attempt = TribulationAttempt.create(UUID.randomUUID(), player.getUUID(), player.level().dimension().location().toString(),
+                player.getX(), player.getY(), player.getZ(), cap, advancement.requiredStability(), PillQuality.get(dose), rules);
+        dose.shrink(1);
+        player.getInventory().setChanged();
         save(player, attempt);
-        player.displayClientMessage(Component.literal(kind.displayName()+"试炼：承受 "+rules.requiredHits()+" 次劫雷命中并存活即可突破。肉身防御、护甲、护盾与恢复有效。准备 "+rules.preparationTicks()/20.0+" 秒，初次准备期间可收功取消；离开半径 "+rules.arenaRadius()+" 格的劫场过久会失败。失败保留境界修为，损失 "+rules.failureStabilityLoss(attempt.requiredStability())+" 稳定度。"),false);
+        player.displayClientMessage(Component.literal(kind.displayName() + "需要承受 " + rules.requiredHits()
+                + " 道劫雷。准备 " + rules.preparationTicks() / 20.0 + " 秒，期间可收功取消，丹药不退。离开半径 "
+                + rules.arenaRadius() + " 格的劫场过久会失败。渡劫失败损失 " + attempt.failureStabilityLoss() + " 稳定度。"), false);
         sync(player, attempt, -1);
         log(player, attempt, "start");
         return true;
@@ -256,7 +286,7 @@ public final class TribulationManager {
         boolean accepted;
         try {
             // 唯一一次 hurt；肉身防御和原版减伤在共享事件链中执行。
-            accepted=player.hurt(source,a.healthBasis()*rule.damageFraction());
+            accepted = player.hurt(source, a.strikeDamage());
         } finally { DAMAGE.remove(); }
         var current=load(player);
         if(current==null||!current.active())return;
@@ -271,10 +301,7 @@ public final class TribulationManager {
         DamageOwner owner = DAMAGE.get();
         var a = load(player);
         if (owner == null || a == null || !a.active() || !owner.owner().equals(player.getUUID()) || !owner.attempt().equals(a.id()) || event.getSource() != owner.source()) return;
-        float absorption = player.getAbsorptionAmount();
-        if (!TribulationDamage.lethal(event.getNewDamage(), player.getHealth(), absorption)) return;
-        float capped = TribulationDamage.nonLethal(player.getHealth(), absorption, a.rules().survivalHealth());
-        event.setNewDamage(capped);
+        if (!TribulationDamage.preventDeath(event, a.rules().survivalHealth())) return;
         finish(player, a, "雷劫承受不住，已在致命前散去", true);
     }
     private static void success(ServerPlayer player, TribulationAttempt a) {
@@ -307,9 +334,6 @@ public final class TribulationManager {
             for (int z = ((int) Math.floor(centerZ) - r) >> 4; z <= (((int) Math.floor(centerZ) + r) >> 4); z++)
                 if (!player.serverLevel().hasChunk(x, z)) return false;
         return true;
-    }
-    private static boolean openGround(ServerPlayer player, TribulationAttempt a) {
-        return openGround(player, a.x(), a.y(), a.z(), a.rules().arenaRadius(), a.rules().verticalRange());
     }
     static boolean openGround(ServerPlayer player, double centerX, double centerY, double centerZ,
                               double radius, double verticalRange) {
@@ -364,7 +388,7 @@ public final class TribulationManager {
     private static void death(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) stop(player, "真实外界死亡终止");
     }
-    /** schema=1；命令行严格使用前缀+单行JSON，运行日志可另附 event。 */
+    /** 命令行严格使用前缀和单行 JSON，运行日志可另附 event。 */
     public static com.google.gson.JsonObject statusJson(ServerPlayer player) {
         var a = load(player);
         var out = SpiritTrial.active(player) ? SpiritTrial.status(player) : statusJson(a);
@@ -375,7 +399,7 @@ public final class TribulationManager {
     }
     public static com.google.gson.JsonObject statusJson(TribulationAttempt a) {
         var out = new com.google.gson.JsonObject();
-        out.addProperty("schema", 2);
+        out.addProperty("schema", 3);
         if (a == null) { out.add("attempt_id", com.google.gson.JsonNull.INSTANCE); out.addProperty("phase", "NONE"); return out; }
         out.addProperty("attempt_id", a.id().toString()); out.addProperty("owner", a.owner().toString());
         out.addProperty("phase", a.clock().phase().name()); out.addProperty("elapsed", a.clock().elapsed());
@@ -391,7 +415,12 @@ public final class TribulationManager {
         out.addProperty("penalty_applied", a.clock().penaltyApplied()); out.addProperty("result", a.clock().result());
         out.addProperty("rules_sha256", hash(TribulationRules.JSON.toJson(a.rules())));
         out.addProperty("plan_sha256", hash(TribulationRules.JSON.toJson(a.plan())));
-        out.addProperty("health_basis", a.healthBasis()); out.addProperty("cultivation_cap", a.cultivationCap());
+        out.addProperty("base_damage", a.rules().baseDamage());
+        out.addProperty("pill_quality", a.pill().quality());
+        out.addProperty("reduction_percent", a.pill().reductionPercent());
+        out.addProperty("strike_damage", a.strikeDamage());
+        out.addProperty("failure_stability_loss", a.failureStabilityLoss());
+        out.addProperty("cultivation_cap", a.cultivationCap());
         out.addProperty("required_stability", a.requiredStability());
         return out;
     }

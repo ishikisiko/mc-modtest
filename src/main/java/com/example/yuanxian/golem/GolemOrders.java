@@ -2,7 +2,6 @@ package com.example.yuanxian.golem;
 
 import com.example.yuanxian.alchemy.*;
 import com.example.yuanxian.alchemy.array.AlchemyArrayBlockEntity;
-import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.crafting.CraftingQualityRules;
 import com.example.yuanxian.cultivation.crafting.CraftingTalents;
@@ -122,8 +121,12 @@ public final class GolemOrders {
                     || (!CultivationService.craftingAptitudes(player).initialized() || CultivationService.getProfile(player).spiritualRoot().isEmpty())) return null;
             var rule = AlchemyRules.get().recipe(recipe.id).orElseThrow();
             score = CultivationService.craftingAptitudes(player).alchemy();
-            if (!alchemy.tier().supports(AlchemyArrayRules.get().tier(recipe.id))
-                    || !AlchemyKnowledge.knows(player, recipe.id) || !rule.eligible(score)) return null;
+            if (!alchemy.tier().supports(rule.minimumArray())) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "此方需要" + rule.minimumArray().label() + "。"), true);
+                return null;
+            }
+            if (!AlchemyKnowledge.knows(player, recipe.id) || !rule.eligible(score)) return null;
             modifier = CraftingTalents.modifier(player);
         } else {
             if (!(station instanceof ForgingArrayBlockEntity forge)) return null;
@@ -193,14 +196,14 @@ public final class GolemOrders {
 
     private static Plan alchemy(AlchemyArrayBlockEntity station, Order order, List<ItemStack> items, UUID owner, RandomSource random) {
         var rule = AlchemyRules.get().recipe(order.recipe.id).orElseThrow();
-        var tier = AlchemyArrayRules.get().tier(rule.id());
+        var tier = rule.minimumArray();
         if (!station.tier().supports(tier) || !rule.eligible(order.score)) return null;
         var costs = new TreeMap<String, Integer>();
         for (int i = 0; i < rule.ingredients().size(); i++) costs.put(rule.ingredients().get(i), rule.count(i));
         costs.put(AlchemyRules.FUEL, rule.fuelCount());
         var paid = ForgingCosts.reserve(items, costs).orElse(null);
         if (paid == null) return null;
-        var output = AlchemyOutputs.of(rule, AlchemyBatch.create(owner, rule, order.score, order.modifier, random::nextGaussian));
+        var output = AlchemyOutputs.of(rule, AlchemyBatch.create(owner, rule, order.score, order.modifier, station.tier(), random::nextGaussian));
         return new Plan(paid.remaining(), paid.consumed(), output, tier.ordinal(), rule.durationTicks());
     }
 

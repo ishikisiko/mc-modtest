@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.runtime.economy;
 
+import com.example.yuanxian.aptitude.AptitudeContent;
 import com.example.yuanxian.journey.JourneyTriggers;
 import com.example.yuanxian.journey.MilestoneTrigger;
 import com.example.yuanxian.resources.BuiltinResources;
@@ -29,6 +30,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
@@ -53,7 +55,8 @@ public final class TianhengMarkets {
         // Open stock can also appear at auction. Keep the existing auction and price boundary.
         boolean stocks(int grade) { return grade > 0 && grade <= Math.max(shopGrade, openStockGrade); }
     }
-    public record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, List<ResourceLocation> entry, int previewTicks,
+    public record Rules(Map<String, String> regions, Map<String, Band> bands, int aptitudeAuctionDays,
+                 int perRealm, List<ResourceLocation> entry, int previewTicks,
                  int lotTicks, int stepPercent, int npcReactionMin, int npcReactionMax) {
         public void checkItems(java.util.function.Consumer<String> check) {
             bands.values().forEach(band -> {
@@ -172,7 +175,11 @@ public final class TianhengMarkets {
         if (school != null && eligible.isEmpty()) return List.of();
         var random = new Random(seed ^ Long.rotateLeft(period, 17));
         var lots = new ArrayList<Goods>(LOTS);
+        Optional<SupplyRules.Goods> training = school == null ? aptitudeLot(region, seed, period) : Optional.empty();
+        // 轮到资质拍品时，留出一席，仍优先保留四个流派的绝技。
+        int manualLimit = LOTS - 2 - (training.isPresent() ? 1 : 0);
         for (var manual : selectManuals(eligible, seed, period, school != null)) {
+            if (lots.size() >= manualLimit) break;
             var goods = goods(registry, manual, price(manual, band), true);
             if (!goods.stack().isEmpty()) lots.add(goods);
         }
@@ -183,6 +190,11 @@ public final class TianhengMarkets {
                     var special = goods(registry, manual, price(manual, band), true);
                     if (!special.stack().isEmpty()) lots.add(special);
                 });
+        training.ifPresent(goods -> {
+            var stack = AptitudeContent.create(goods.trainingKind(), goods.aptitude(), goods.aptitudeTier());
+            String title = goods.aptitudeTier() + "阶" + NpcDialogueText.of(stack.getHoverName());
+            lots.add(new Goods(goods.stockKey(), title, "资质培养", "aptitude", stack, goods.price()));
+        });
         var herbs = new ArrayList<>(band.herbs());
         var metals = new ArrayList<>(band.metals());
         // Keep the established first material of each trade in the catalogue.
@@ -277,6 +289,7 @@ public final class TianhengMarkets {
         if (goods.kind().equals("manual")) return manualRequired(registry, goods, false);
         int realm = ProductionOrderRules.realm(region);
         if (realm < 0) return 20;
+        if (goods.kind().equals("aptitude")) return SupplyRules.tierOf(realm, 3);
         int local = java.util.stream.Stream.of("herbalist", "smith").flatMap(role -> SupplyRules.get().townOffers(region, role, 0).stream())
                 .filter(offer -> offer.goods().item().equals(goods.id())).mapToInt(SupplyRules.Offer::tier).min().orElse(-1);
         if (local >= 0) return local;
@@ -306,6 +319,21 @@ public final class TianhengMarkets {
                         + GRADES.get(manual.definition().grade()) + " · " + type
                         + (school == null ? "" : " · " + schoolName(registry, school)),
                 "manual", stack, price);
+    }
+
+    /** 普通场轮换本州地阶特供，按原价起拍，每场只备一件。 */
+    static Optional<SupplyRules.Goods> aptitudeLot(String region, long seed, long day) {
+        int realm = ProductionOrderRules.realm(region);
+        int interval = rules().aptitudeAuctionDays();
+        if (realm < 1 || Math.floorMod(day, interval) != Math.floorMod(seed, interval)) return Optional.empty();
+        int required = SupplyRules.tierOf(realm, 3);
+        var pool = Stream.of("herbalist", "smith").flatMap(role -> SupplyRules.get().townOffers(region, role, 0).stream())
+                .filter(offer -> offer.tier() == required)
+                .map(SupplyRules.Offer::goods)
+                .filter(goods -> goods.aptitude() != null && goods.aptitudeTier() == Math.min(4, realm + 1))
+                .toList();
+        if (pool.isEmpty()) return Optional.empty();
+        return Optional.of(pool.get(Math.floorMod(seed + day / interval, pool.size())));
     }
 
     private static Goods material(String kind, String id, int price) {
@@ -371,6 +399,7 @@ public final class TianhengMarkets {
             regions.put(entry.getKey(), band);
         });
         int perRealm = json.get("shelf_per_realm").getAsInt();
+        int aptitudeDays = json.get("aptitude_auction_days").getAsInt();
         List<ResourceLocation> entry = !json.has("entry_manuals") ? List.of() : json.getAsJsonArray("entry_manuals").asList().stream()
                 .map(value -> ResourceLocation.parse(value.getAsString())).toList();
         int preview = json.get("preview_seconds").getAsInt();
@@ -383,12 +412,12 @@ public final class TianhengMarkets {
                 .collect(java.util.stream.Collectors.groupingBy(
                         com.example.yuanxian.combat.art.RealmArtTimeline::realm, java.util.stream.Collectors.counting()))
                 .values().stream().mapToLong(Long::longValue).max().orElse(0);
-        if (bands.size() != 5 || regions.size() != 8 || perRealm < 1
+        if (bands.size() != 5 || regions.size() != 8 || perRealm < 1 || aptitudeDays < 1
                 || 1 + dedicatedStock > STOCK_ROWS || Set.copyOf(entry).size() != entry.size() || 1 + entry.size() + perRealm > STOCK_ROWS
                 || preview < 1 || preview > 60 || lot < 10 || lot > 180 || step < 1 || step > 100
                 || reactionMin < 1 || reactionMax < reactionMin || reactionMax >= lot)
             throw new IllegalArgumentException("天衡殿交易规则无效");
-        return new Rules(Map.copyOf(regions), java.util.Collections.unmodifiableMap(bands),
+        return new Rules(Map.copyOf(regions), java.util.Collections.unmodifiableMap(bands), aptitudeDays,
                 perRealm, entry, preview * 20, lot * 20, step, reactionMin, reactionMax);
     }
 

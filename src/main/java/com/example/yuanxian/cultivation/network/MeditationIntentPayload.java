@@ -20,8 +20,6 @@ public record MeditationIntentPayload(MeditationIntentAction action) implements 
                         case 0 -> MeditationIntentAction.START_NORMAL;
                         case 1 -> MeditationIntentAction.START_SPIRIT;
                         case 2 -> MeditationIntentAction.STOP;
-                        case 3 -> MeditationIntentAction.START_BREAKTHROUGH;
-                        case 4 -> MeditationIntentAction.TRIAL_FOUNDATION_HEAVEN;
                         case 5 -> MeditationIntentAction.TRIAL_GOLDEN_LOW;
                         case 6 -> MeditationIntentAction.TRIAL_GOLDEN_MIDDLE;
                         case 7 -> MeditationIntentAction.TRIAL_GOLDEN_HIGH;
@@ -33,6 +31,9 @@ public record MeditationIntentPayload(MeditationIntentAction action) implements 
                         case 13 -> MeditationIntentAction.SPIRIT_HIGH;
                         case 14 -> MeditationIntentAction.AWAKEN;
                         case 15 -> MeditationIntentAction.RESUME_FATES;
+                        case 16 -> MeditationIntentAction.RESTORE_STAGE;
+                        case 17 -> MeditationIntentAction.NASCENT_PILL;
+                        case 18 -> MeditationIntentAction.NASCENT_SHATTER;
                         default -> throw new IllegalArgumentException(
                                 "Unknown meditation intent network id " + networkId);
                     };
@@ -45,8 +46,6 @@ public record MeditationIntentPayload(MeditationIntentAction action) implements 
                         case START_NORMAL -> 0;
                         case START_SPIRIT -> 1;
                         case STOP -> 2;
-                        case START_BREAKTHROUGH -> 3;
-                        case TRIAL_FOUNDATION_HEAVEN -> 4;
                         case TRIAL_GOLDEN_LOW -> 5;
                         case TRIAL_GOLDEN_MIDDLE -> 6;
                         case TRIAL_GOLDEN_HIGH -> 7;
@@ -58,6 +57,9 @@ public record MeditationIntentPayload(MeditationIntentAction action) implements 
                         case SPIRIT_HIGH -> 13;
                         case AWAKEN -> 14;
                         case RESUME_FATES -> 15;
+                        case RESTORE_STAGE -> 16;
+                        case NASCENT_PILL -> 17;
+                        case NASCENT_SHATTER -> 18;
                     });
                 }
             };

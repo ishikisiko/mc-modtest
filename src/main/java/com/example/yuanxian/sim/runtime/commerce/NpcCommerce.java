@@ -36,7 +36,9 @@ public final class NpcCommerce {
         if(!valid(player,npc,sim)) {
             player.displayClientMessage(Component.translatable("message.yuanxian.commerce.off_duty"),true);return true;
         }
-        var rules=sim.commerceRules();var catalogue=rules.offers(life.role());
+        String region = sim.lifeSite(life.siteId()).orElseThrow().regionId();
+        var rules = sim.commerceRules();
+        var catalogue = rules.offers(life.role()).stream().filter(o -> o.availableIn(region)).toList();
         if(catalogue.isEmpty())return false;
         // Fail explicitly before opening a menu or mutating an inventory on invalid pack items.
         try {
@@ -55,8 +57,8 @@ public final class NpcCommerce {
         }).toList();
         sim.refreshProductionOrders();
         var orders = sim.productionOrders(life.siteId(), life.role());
-        var supply = sim.lifeSite(life.siteId()).map(site -> com.example.yuanxian.sim.commerce.SupplyRules.get()
-                .townOffers(site.regionId(), life.role(), 0)).orElse(java.util.List.of());
+        var supply = com.example.yuanxian.sim.commerce.SupplyRules.get()
+                .townOffers(region, life.role(), sim.townSupplyTier(player.getUUID().toString()));
         sim.rememberConversation(life.personId(),player.getUUID().toString());
         pause(player,npc,sim);dirty(player);
         long token=UUID.randomUUID().getLeastSignificantBits();

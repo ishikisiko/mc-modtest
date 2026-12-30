@@ -72,6 +72,15 @@ public final class DungeonChest {
 
     public boolean study() { return site.form().study().contains(number); }
     public boolean setPiece() { return site.form().red().contains(number); }
+    public String progressionKey() {
+        var form = site.form();
+        String tier = form.chest(number).tier();
+        if (!form.id().equals("tomb")) return "martial/" + tier;
+        if (form.room("alchemy").boxes().contains(number)) return "tomb/alchemy";
+        if (form.room("library").boxes().contains(number)) return "tomb/library";
+        return "tomb/" + tier;
+    }
+
     public ResourceLocation supply() {
         return number < 9 || number > 14 ? null :
                 ResourceLocation.fromNamespaceAndPath("yuanxian",site.form().supplies().get(number-9));

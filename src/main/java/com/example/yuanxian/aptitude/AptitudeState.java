@@ -25,6 +25,13 @@ public record AptitudeState(boolean initialized, AptitudeValues scores, Map<Stri
     }
     public AptitudeState withScores(AptitudeValues next) { return new AptitudeState(true, next, progress, receipts, training); }
     public AptitudeState withTraining(Optional<AptitudeTraining> next) { return new AptitudeState(initialized, scores, progress, receipts, next); }
+    /** 所有老师和资质共用一个修行历日期，换师、离线或停止课程都不清除。 */
+    public long teachingDaysLeft(long day) {
+        return Math.max(0, receipts.getOrDefault("teaching/day", 0L) - day);
+    }
+    public AptitudeState afterTeaching(long day) {
+        return counter(true, "teaching/day", day + AptitudeRules.get().growth("teaching_cooldown_days"));
+    }
     /** 培养获得且还留在该项的点数。初始抽取值与尚未结算的实践进度都不计入。 */
     public int trained(String id, int total) {
         return Math.clamp(progress.getOrDefault("trained/" + id, 0L), 0, total);

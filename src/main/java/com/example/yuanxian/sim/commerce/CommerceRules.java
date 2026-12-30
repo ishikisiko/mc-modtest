@@ -21,6 +21,11 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
         }
         public boolean unlimited() { return pool.equals("unlimited"); }
         public boolean recycling() { return pool.equals("recycle"); }
+        public boolean availableIn(String region) {
+            if (!kind.equals("buy") || pillQuality == 0) return true;
+            var pill = ProductionOrderRules.get().pills().get(item);
+            return pill != null && pill.kind().equals("regular") && pill.realm() <= ProductionOrderRules.realm(region);
+        }
         public String stockKey() { return pillQuality > 1 ? item + "#" + pillQuality : item; }
         public Offer withPrice(int price) {
             return new Offer(id, role, kind, item, quantity, price, pool, units, initialStock, capacity,
@@ -70,6 +75,8 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
             for(var value:pills.getAsJsonArray("items")) {
                 var pill=value.getAsJsonObject();fields(pill,"item","buy_price","initial_stock","capacity");
                 String item=resource(pill,"item");
+                if (!book.pills().containsKey(item) || !book.pills().get(item).kind().equals("regular"))
+                    throw new IllegalArgumentException("Only regular pills may be resold " + item);
                 if(!pillItems.add(item))throw new IllegalArgumentException("Duplicate pill item");
                 int buyPrice=integer(pill,"buy_price",sellPrice+1,10_000);
                 int capacity=integer(pill,"capacity",1,limit),initial=integer(pill,"initial_stock",0,capacity);
@@ -85,8 +92,7 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
                     for(String kind:List.of("buy","sell")) {
                         String id=kind+"_"+item.substring(item.indexOf(':')+1)+(quality==1?"":"_q"+quality);
                         int price=multiplier.multiply(java.math.BigDecimal.valueOf(kind.equals("buy")?buyPrice:sellPrice)).intValueExact();
-                        if (kind.equals("buy") && book.pills().containsKey(item))
-                            price = book.retail(item, quality);
+                        if (kind.equals("buy")) price = book.retail(item, quality);
                         if(!id.matches("[a-z0-9_]{1,96}")||!ids.add(id)||price<1||price>10_000)throw new IllegalArgumentException("Invalid pill price");
                         offers.add(new Offer(id,"herbalist",kind,item,1,price,"items",1,quality==1?initial:0,capacity,0,quality,0,0));
                     }
@@ -113,14 +119,15 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
                 int target=kind.equals("buy")&&pool.equals("items")?targets.getOrDefault(item,0):0;
                 if(target>capacity||target>0&&(!role.equals("herbalist")||!restocked.add(item)))throw new IllegalArgumentException("Invalid restock offer");
                 int price = integer(o, "price", 1, 10_000);
-                if (kind.equals("buy") && book.pills().containsKey(item)) {
-                    price = book.retail(item, 1);
-                    pillItems.add(item);
-                }
+                if (kind.equals("buy") && (book.pills().containsKey(item)
+                        || role.equals("herbalist") && !targets.containsKey(item)))
+                    throw new IllegalArgumentException("Non-herbal medicine belongs on a supply shelf " + item);
                 offers.add(new Offer(id,role,kind,item,quantity,price,pool,units,initial,capacity,medicine,0,target>0?restockDays:0,target));
             }
             if(!restocked.equals(targets.keySet()))throw new IllegalArgumentException("Restock requires matching shop offers");
-            for (var entry : book.pills().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
+            // Only daily remedies have a recurring low-grade offer. Production orders also cover combat and breakthrough pills.
+            for (var entry : book.pills().entrySet().stream().filter(e -> e.getValue().kind().equals("regular"))
+                    .sorted(Map.Entry.comparingByKey()).toList()) {
                 String item = entry.getKey();
                 if (pillItems.contains(item)) continue;
                 var terms = book.terms(entry.getValue());
@@ -147,6 +154,19 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
                 offers.addFirst(new Offer(id,role,"buy",manualItem,1,manualPrice,"unlimited",1,0,1,0,0,0,0));
             }
             if(offers.size()>MAX_OFFERS)throw new IllegalArgumentException("Offer limit");
+            for (Offer buy : offers) {
+                if (!buy.kind().equals("buy")) continue;
+                if (book.materials().containsKey(buy.item()) || book.pills().containsKey(buy.item())) {
+                    int invoice = book.prices(buy.item()).get(Math.max(1, buy.pillQuality()) - 1);
+                    if ((long) buy.price() * ProductionOrders.PRICE_SCALE <= (long) invoice * buy.quantity())
+                        throw new IllegalArgumentException("Shop price below order floor " + buy.item());
+                }
+                for (Offer sell : offers) {
+                    if (sell.kind().equals("sell") && buy.stockKey().equals(sell.stockKey())
+                            && (long) buy.price() * sell.quantity() <= (long) sell.price() * buy.quantity())
+                        throw new IllegalArgumentException("Shop price below resale floor " + buy.item());
+                }
+            }
             // One warehouse entry per item; buy/sell definitions must agree about its bounds and startup stock.
             Map<String,Offer> stocks=new HashMap<>();
             Integer herbCapacity=null;

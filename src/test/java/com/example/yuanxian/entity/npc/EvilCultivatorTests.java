@@ -26,6 +26,26 @@ class EvilCultivatorTests {
     private static final SchoolDefinition SPEAR = weapon("spear");
 
     @Test
+    void oneStudyRollUsesTheVictimsSpecialtyAndRealm() {
+        var loot = EvilCultivatorRules.get().studyLoot();
+        assertTrue(loot.chance() > 0 && loot.chance() < EvilCultivatorRules.get().ordinary().manualChance());
+        assertTrue(loot.researchShare() > 0 && loot.researchShare() < 1);
+        assertTrue(loot.roll(0, 0, id -> 0).isEmpty());
+        assertTrue(loot.roll(1, loot.chance(), id -> 0).isEmpty());
+        for (String craft : List.of("alchemy", "forging", "talisman")) {
+            for (int realm = 1; realm <= 5; realm++) {
+                int tier = Math.min(realm, 4);
+                var notes = loot.roll(realm, 0, id -> id.equals(craft) ? 40 : 20);
+                var book = loot.roll(realm, loot.chance() * loot.researchShare(), id -> id.equals(craft) ? 40 : 20);
+                assertEquals(new EvilCultivatorRules.StudyDrop("research", craft, tier), notes.orElseThrow());
+                assertEquals(new EvilCultivatorRules.StudyDrop("book", craft, tier), book.orElseThrow());
+            }
+        }
+        assertThrows(IllegalArgumentException.class, () -> new EvilCultivatorRules.StudyLoot(1.1, 0.5));
+        assertThrows(IllegalArgumentException.class, () -> new EvilCultivatorRules.StudyLoot(0.1, -0.1));
+    }
+
+    @Test
     void ranksAndGradesStayWithinTheirOwnBands() {
         var rules = EvilCultivatorRules.get();
         assertEquals(List.of(1, 1, 2, 2, 3), rules.ordinary().activeCounts());

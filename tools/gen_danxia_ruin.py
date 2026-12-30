@@ -237,6 +237,22 @@ MESSAGES={
 }
 
 
+def outer_loot(r):
+    tier = r['outer_alchemy_tier']
+    if tier not in (1, 2):
+        raise ValueError('丹霞外院只投放一至二阶炼丹资质物品')
+    pools = [{'rolls': r['outer_loot_rolls'], 'entries': [
+        {'type': 'minecraft:item', 'name': e['id'], 'functions': [{'function': 'minecraft:set_count', 'count': e['count']}]}
+        for e in r['outer_loot']]}]
+    for item in ('aptitude_treatise', 'research_notes'):
+        payload = {'yuanxian_aptitude': {'aptitude': 'alchemy', 'tier': tier}}
+        pools.append({'rolls': 1, 'entries': [{
+            'type': 'minecraft:item', 'name': 'yuanxian:' + item,
+            'functions': [{'function': 'minecraft:set_components', 'components': {'minecraft:custom_data': payload}}],
+        }]})
+    return {'type': 'minecraft:chest', 'pools': pools}
+
+
 def outputs():
     r,data,bes,entities=blueprint()
     files={DATA/'structure/danxia_ruin.nbt':template_bytes(data,bes,entities)}
@@ -254,9 +270,7 @@ def outputs():
         'structures':[{'structure':'yuanxian:danxia_ruin','weight':1}],
         'placement':{'type':'minecraft:random_spread',**r['placement']}})
     emit(DATA/'tags/worldgen/biome/has_danxia_ruin.json',{'replace':False,'values':r['biomes']})
-    emit(DATA/'loot_table/chests/danxia_outer.json',{'type':'minecraft:chest','pools':[{'rolls':r['outer_loot_rolls'],'entries':[
-        {'type':'minecraft:item','name':e['id'],'functions':[{'function':'minecraft:set_count','count':e['count']}]}
-        for e in r['outer_loot']]}]})
+    emit(DATA/'loot_table/chests/danxia_outer.json', outer_loot(r))
     for lit in (False,True):
         elements=[]
         for a,b,texture in [([0,0,0],[16,3,16],'base'),([2,3,2],[14,9,14],'stone'),

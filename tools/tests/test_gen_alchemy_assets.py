@@ -83,12 +83,12 @@ class AlchemyAssetsTest(unittest.TestCase):
 
     def test_formula_acquisition_has_no_ambiguous_ingredient_multisets(self):
         recipes = [json.loads(raw) for path,raw in self.files.items() if path.name.startswith('formula_') and path.parent.name=='recipe']
-        self.assertEqual({f'yuanxian:{item}' for item in validator.ITEMS if item.startswith('formula_')},
+        self.assertEqual({f'yuanxian:formula_{kind}' for kind in ('huiling','yangyuan','ningshen','stage_qi')},
                          {recipe['result']['id'] for recipe in recipes})
         signatures = [tuple(sorted(json.dumps(i,sort_keys=True) for i in recipe['ingredients'])) for recipe in recipes]
         self.assertEqual(len(recipes),len(set(signatures)))
 
-    def test_orchard_fruit_matches_the_same_brewing_and_workbench_formula(self):
+    def test_orchard_fruit_brews_pills_but_no_longer_crafts_scrolls(self):
         groups = {
             (1, 'low_item'): ('zhuji_low', 'zhuji_middle', 'buji_middle', 'stage_foundation'),
             (1, 'high_item'): ('zhuji_high', 'buji_high'),
@@ -106,8 +106,7 @@ class AlchemyAssetsTest(unittest.TestCase):
             for kind in formulas:
                 recipe = by_id.pop(kind)
                 self.assertEqual([expected], [i for i in recipe['ingredients'] if i in fruits], kind)
-                scroll = json.loads(self.files[self.root / validator.DATA / f'recipe/formula_{kind}.json'])
-                self.assertEqual([expected], [i['item'] for i in scroll['ingredients'] if i.get('item') in fruits], kind)
+                self.assertNotIn(self.root / validator.DATA / f'recipe/formula_{kind}.json', self.files)
         self.assertFalse(by_id)
 
     def test_sprites_have_transparency_binary_alpha_and_multiple_colors(self):

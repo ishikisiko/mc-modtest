@@ -1,0 +1,21 @@
+{
+  "charge_ticks": 20,
+  "heaven_reduction_percent": [
+    0,
+    10,
+    20
+  ],
+  "heaven_failure_percent": [
+    10,
+    8,
+    5
+  ],
+  "golden_failure_percent": 10,
+  "golden_spirit_reduction_percent": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "survival_health": 2.0
+}

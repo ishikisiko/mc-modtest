@@ -41,6 +41,15 @@ class WildernessRosterTests(unittest.TestCase):
         self.assertFalse(any('/textures/entity/cultivator/' in p or '/textures/entity/demon_wolf/' in p for p in paths))
         self.assertFalse(any('/recipe/pill_' in p for p in paths),'Pills must be brewed, not crafted')
 
+    def test_battle_formula_items_no_longer_unlock_or_generate_bench_recipes(self):
+        generated = outputs()
+        data = ROOT / 'src/main/resources/data/yuanxian'
+        for mob in catalogue()['mobs']:
+            for folder in ('recipe', 'advancement/recipes/misc'):
+                path = data / folder / f"formula_{mob['pill_id']}.json"
+                self.assertNotIn(path, generated)
+                self.assertFalse(path.exists(), path)
+
     def test_common_materials_use_looting_without_a_quantity_limit(self):
         generated = outputs()
         tables = ROOT / 'src/main/resources/data/yuanxian/loot_table/entities'

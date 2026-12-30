@@ -99,7 +99,7 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
                                     .getHoverName()
                                     .copy()
                                     .append("\n")
-                                    .append(RecipeText.tooltip(rules.get(i)))));
+                                    .append(RecipeText.tooltip(rules.get(i), false))));
             recipes.add(part);
         }
         prev =
@@ -139,7 +139,7 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
         for (int i = 0; i < recipes.size(); i++) {
             var part = recipes.get(i);
             part.visible = browsing && menu.knows(i) && row / PER_PAGE == page;
-            part.active = !menu.active();
+            part.active = !menu.active() && AlchemyRules.get().recipes().get(i).allowsSingle();
             if (part.visible)
                 part.setPosition(
                         leftPos + 12 + row % 4 * 20, topPos + 48 + row % PER_PAGE / 4 * 19);
@@ -152,7 +152,8 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
                 !menu.active()
                         && (menu.status() == 5 || menu.status() == 6 || menu.status() == 7)
                         && menu.outputsEmpty()
-                        && menu.knows(menu.selectedRecipe());
+                        && menu.knows(menu.selectedRecipe())
+                        && AlchemyRules.get().recipes().get(menu.selectedRecipe()).allowsSingle();
         book.setMessage(Component.literal(browsing ? "合上丹方" : "丹方册"));
         int selected = menu.selectedRecipe();
         if (selected != hintRecipe

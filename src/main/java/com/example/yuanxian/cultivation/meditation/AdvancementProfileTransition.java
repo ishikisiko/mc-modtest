@@ -22,7 +22,7 @@ public final class AdvancementProfileTransition {
         var definition = source.advancement().orElse(null);
         long cap = source.cultivationCap().orElse(0L);
         if (!profile.stageId().equals(source.id()) || definition == null || cap == 0
-                || profile.cultivationProgress() < cap || !definition.automaticFrom(profile.realmId(), source.id())) {
+                || profile.cultivationProgress() < cap) {
             return Optional.empty();
         }
         var context = new AdvancementContext(profile.realmId(), profile.stageId(), cap, definition);
@@ -31,7 +31,8 @@ public final class AdvancementProfileTransition {
             return CultivationRecovery.covers(access, profile, target)
                     ? Optional.of(restorationReplacement(profile, context)) : Optional.empty();
         }
-        if (!full(profile, context, source.stabilityCap().orElseThrow())) return Optional.empty();
+        if (!definition.automaticFrom(profile.realmId(), source.id())
+                || !full(profile, context, source.stabilityCap().orElseThrow())) return Optional.empty();
         var targetRealm = access.registry(ModCultivationRegistries.REALMS)
                 .map(realms -> realms.get(definition.targetRealm())).orElse(null);
         return targetRealm != null && targetRealm.containsStage(definition.targetStage())
@@ -44,8 +45,8 @@ public final class AdvancementProfileTransition {
         var rule = source.advancement().orElse(null);
         long cap = source.cultivationCap().orElse(0L);
         if (rule == null || cap == 0 || after.cultivationProgress() < cap
-                || rule.automaticFrom(after.realmId(), source.id())) return false;
-        int required = CultivationRecovery.canRestore(access, after) ? 0 : rule.requiredStability();
+                || rule.automaticFrom(after.realmId(), source.id()) || CultivationRecovery.canRestore(access, after)) return false;
+        int required = rule.requiredStability();
         return after.stability() >= required
                 && (before.cultivationProgress() < cap || before.stability() < required);
     }

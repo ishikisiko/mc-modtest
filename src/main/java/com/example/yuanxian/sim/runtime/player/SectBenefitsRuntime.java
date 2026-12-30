@@ -1,6 +1,8 @@
 package com.example.yuanxian.sim.runtime.player;
 
 import com.example.yuanxian.sim.WorldSim;
+import com.example.yuanxian.aptitude.AptitudeContent;
+import com.example.yuanxian.sim.runtime.economy.EconomyInventory;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.sim.runtime.WorldSimSavedData;
 import com.example.yuanxian.sim.sect.ElderAssessment;
@@ -177,9 +179,22 @@ public final class SectBenefitsRuntime {
         }
         if (mob.isAlive()) mob.setTarget(p);
     }
+    private static void deliverPromotionBook(ServerPlayer player, WorldSim sim) {
+        String owner = player.getUUID().toString();
+        var book = sim.pendingPromotionBook(owner).orElse(null);
+        if (book == null) return;
+        var stack = AptitudeContent.create("book", book.aptitude(), book.tier());
+        var plan = EconomyInventory.goods(player, stack, 1);
+        if (!plan.ready() || !sim.claimPromotionBook(owner, book, plan::commit)) return;
+        dirty(player);
+        player.containerMenu.broadcastChanges();
+        player.sendSystemMessage(Component.literal("宗门晋升奖励：" + book.tier() + "阶").append(stack.getHoverName()));
+    }
+
     /** 无需加载对手区块也能结束超时、退宗或跨维度的考核。 */
     public static void checkTrials(net.minecraft.server.MinecraftServer server, WorldSim sim) {
         for (var p : server.getPlayerList().getPlayers()) {
+            if (p.isAlive() && !p.isSpectator() && p.tickCount % 20 == 0) deliverPromotionBook(p, sim);
             var trial = sim.elderTrial(p.getUUID().toString()).orElse(null);
             if (trial == null) continue;
             if (!p.isAlive() || p.isCreative() || p.isSpectator() || server.overworld().getGameTime() >= trial.deadline()

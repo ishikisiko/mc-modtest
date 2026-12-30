@@ -51,7 +51,7 @@ class WorldSimCommerceTest {
         return fresh(graph, graph.regions().getFirst().id());
     }
 
-    private WorldSim fresh(RegionGraph graph, String region) {
+    WorldSim fresh(RegionGraph graph, String region) {
         var state=new WorldState();state.seed=SEED;state.tierId="small";state.genesisDaysPerYear=24;
         for(var r:graph.regions())state.regions.put(r.id(),new RegionState(r.id()));
         for(int id=1;id<=4;id++) {
@@ -384,12 +384,14 @@ class WorldSimCommerceTest {
         sim.setLifePlaceAvailability(SITE,r.workId(),"blocked");assertEquals("off_duty",quote(sim,BUY,A).result());
         assertFalse(sim.commitCommerce(old,A));assertEquals(before,market(sim));
     }
-    @Test void innRestUsesTheSiteProvinceAndSharedProgressionTiers() throws Exception {
-        RegionGraph graph;
+    static RegionGraph provincialGraph() throws Exception {
         try (var rules = WorldPlanRules.class.getResourceAsStream(WorldPlanRules.RESOURCE)) {
             assertNotNull(rules);
-            graph = new WorldPlan(SEED, new WorldPlanRules(new String(rules.readAllBytes(), StandardCharsets.UTF_8))).graph();
+            return new WorldPlan(SEED, new WorldPlanRules(new String(rules.readAllBytes(), StandardCharsets.UTF_8))).graph();
         }
+    }
+    @Test void innRestUsesTheSiteProvinceAndSharedProgressionTiers() throws Exception {
+        var graph = provincialGraph();
         var prices = Map.of("donghuang", 5, "lingyue", 21, "beiyuan", 41, "donghai", 69,
                 "ximo", 69, "nanjiang", 105, "moyu", 105, "zhongzhou", 149);
         for (var entry : prices.entrySet()) {

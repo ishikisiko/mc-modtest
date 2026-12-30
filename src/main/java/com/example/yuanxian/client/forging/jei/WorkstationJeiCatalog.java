@@ -1,7 +1,7 @@
 package com.example.yuanxian.client.forging.jei;
 
 import com.example.yuanxian.alchemy.AlchemyRules;
-import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
+import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.client.forging.jei.WorkstationJeiCategory.Station;
 import com.example.yuanxian.enchanting.EnchantingRules;
 import com.example.yuanxian.entity.flight.SwordRefinement;
@@ -278,15 +278,13 @@ final class WorkstationJeiCatalog {
             var costs = new LinkedHashMap<String, Integer>();
             for (int i = 0; i < recipe.ingredients().size(); i++) costs.merge(recipe.ingredients().get(i), recipe.count(i), Integer::sum);
             costs.put(AlchemyRules.FUEL, recipe.fuelCount());
-            String array = switch (AlchemyArrayRules.get().tier(recipe.id())) {
-                case RETURN_FLAME -> "回焰丹炉";
-                case CONDENSING -> "凝露丹炉";
-                default -> "青铜丹炉阵";
-            };
+            String station = recipe.allowsSingle() ? "yuanxian:alchemy_furnace" : "yuanxian:alchemy_array_controller";
+            var notes = new ArrayList<Component>();
+            notes.add(text("最低炉体：" + recipe.furnaceName() + " · 每炉 " + recipe.durationTicks() / 20.0 + " 秒"));
+            notes.add(text("炼丹资质 ≥ " + recipe.requiredAptitude() + "，每炉尝试 " + recipe.outputCount() + " 颗。"));
+            if (recipe.qualityCap() < 4) notes.add(text("品质上限：").append(PillQuality.name(recipe.qualityCap())));
             return new WorkstationJeiRecipe(recipe.id(), text("炼制丹药"), costs,
-                    stack(recipe.output()).copyWithCount(recipe.outputCount()), "yuanxian:alchemy_furnace",
-                    recipe.formula(), List.of(text("普通丹炉 · 连续生产最低用" + array),
-                    text("炼丹资质 ≥ " + recipe.requiredAptitude() + "，每炉尝试 " + recipe.outputCount() + " 颗，逐颗判定成败和品质。")));
+                    stack(recipe.output()).copyWithCount(recipe.outputCount()), station, recipe.formula(), notes);
         }).toList();
     }
 

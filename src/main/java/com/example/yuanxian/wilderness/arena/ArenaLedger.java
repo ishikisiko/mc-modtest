@@ -16,9 +16,10 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** 每处只有一场挑战，首胜则按玩家记。卸载和再次加载沿用同一实体身份。 */
+/** 每处只有一场挑战。每位玩家最近获奖的修仙月同时标记其是否已首胜。 */
 final class ArenaLedger extends SavedData {
     enum Phase { IDLE, INTRO, FIGHT, RESTORE }
+    enum Reward { FIRST, MONTHLY, NONE }
 
     static final class Round {
         final String key;
@@ -30,8 +31,8 @@ final class ArenaLedger extends SavedData {
         BlockPos lastPosition;
         long since, lastPresent;
         final Set<UUID> players = new LinkedHashSet<>();
-        final Set<UUID> contributors = new LinkedHashSet<>();
-        final Set<UUID> victories = new LinkedHashSet<>();
+        final Map<UUID,String> contributors = new HashMap<>();
+        final Map<UUID,Long> victories = new HashMap<>();
         final BitSet placed = new BitSet();
         final Map<UUID,Long> hints = new HashMap<>();
         long missingSince = -1;
@@ -42,6 +43,14 @@ final class ArenaLedger extends SavedData {
         boolean owns(UUID actor) { return actor.equals(primary) || actor.equals(corpse); }
         boolean active() { return phase == Phase.FIGHT || phase == Phase.INTRO; }
         boolean restored() { return placed.isEmpty(); }
+
+        Reward claim(UUID player, long month) {
+            if (!players.contains(player) || !contributors.containsKey(player)) return Reward.NONE;
+            Long last = victories.get(player);
+            if (last != null && last >= month) return Reward.NONE;
+            victories.put(player, month);
+            return last == null ? Reward.FIRST : Reward.MONTHLY;
+        }
 
         void save(CompoundTag tag) {
             tag.putString("Phase",phase.name());
@@ -54,8 +63,12 @@ final class ArenaLedger extends SavedData {
             tag.putLong("LastPresent",lastPresent);
             tag.putLongArray("Placed",placed.toLongArray());
             saveMembers(tag,"Players",players);
-            saveMembers(tag,"Contributors",contributors);
-            saveMembers(tag,"Victories",victories);
+            var weapons = new CompoundTag();
+            contributors.forEach((id, family) -> weapons.putString(id.toString(), family));
+            tag.put("Contributors", weapons);
+            var months = new CompoundTag();
+            victories.forEach((id, month) -> months.putLong(id.toString(), month));
+            tag.put("Victories", months);
         }
 
         void load(CompoundTag tag) {
@@ -69,8 +82,10 @@ final class ArenaLedger extends SavedData {
             lastPresent = tag.getLong("LastPresent");
             placed.or(BitSet.valueOf(tag.getLongArray("Placed")));
             readMembers(tag,"Players",players);
-            readMembers(tag,"Contributors",contributors);
-            readMembers(tag,"Victories",victories);
+            var weapons = tag.getCompound("Contributors");
+            for (String id : weapons.getAllKeys()) contributors.put(UUID.fromString(id), weapons.getString(id));
+            var months = tag.getCompound("Victories");
+            for (String id : months.getAllKeys()) victories.put(UUID.fromString(id), months.getLong(id));
         }
 
         private static void saveMembers(CompoundTag tag,String name,Set<UUID> ids) {

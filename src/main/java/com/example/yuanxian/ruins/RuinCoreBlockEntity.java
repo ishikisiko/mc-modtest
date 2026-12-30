@@ -1,5 +1,6 @@
 package com.example.yuanxian.ruins;
 
+import com.example.yuanxian.aptitude.AptitudeContent;
 import com.example.yuanxian.block.*;
 import com.example.yuanxian.item.TechniqueManualItem;
 import net.minecraft.core.*;
@@ -82,6 +83,8 @@ public final class RuinCoreBlockEntity extends BlockEntity {
             int slot = 1;
             for (var reward : rules.vaultItems())
                 chest.setItem(slot++,new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(reward.id())),reward.count()));
+            chest.setItem(slot++, AptitudeContent.create("book", "alchemy", rules.vaultAlchemyTier()));
+            chest.setItem(slot, AptitudeContent.create("research", "alchemy", rules.vaultAlchemyTier()));
             chest.setChanged();
         }
         message(player,request == RuinChoice.Choice.GARDEN ? "garden" : "vault");

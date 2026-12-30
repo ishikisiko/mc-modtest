@@ -40,9 +40,11 @@ public final class AssemblyBlockEntity extends FoundryBlockEntity {
         if(!items.get(2).isEmpty()||!items.get(3).isEmpty()){status=5;return;}
         progress++;setChanged();if(progress<duration)return;
         items.set(0,ItemStack.EMPTY);if(!material.isEmpty())items.get(1).shrink(1);items.set(2,frozen);items.set(3,returned);
-        FirstCraftOutput.replace(this, FirstCraft.PICKAXE, WorkshopItems.valid(snapshot) ? owner : null, frozen);
+        boolean newItem = WorkshopItems.valid(snapshot);
+        FirstCraftOutput.replace(this, FirstCraft.PICKAXE, newItem ? owner : null, frozen);
         var actor=owner==null?null:((net.minecraft.server.level.ServerLevel)level).getServer().getPlayerList().getPlayer(owner);
-        if(!frozen.isEmpty()&&com.example.yuanxian.aptitude.AptitudeRuntime.nearStation(actor,level,worldPosition))com.example.yuanxian.aptitude.AptitudeRuntime.equipmentCompleted(actor,frozen,false);
+        if(newItem && !frozen.isEmpty() && com.example.yuanxian.aptitude.AptitudeRuntime.nearStation(actor,level,worldPosition))
+            com.example.yuanxian.aptitude.AptitudeRuntime.equipmentCompleted(actor,frozen,false);
         if(quality==0&&actor!=null)actor.displayClientMessage(net.minecraft.network.chat.Component.literal("炼器失败，材料已消耗。"),false);
         reset();status=8;setChanged();sync();level.playSound(null,worldPosition,SoundEvents.SMITHING_TABLE_USE,SoundSource.BLOCKS,.7f,1);
     }

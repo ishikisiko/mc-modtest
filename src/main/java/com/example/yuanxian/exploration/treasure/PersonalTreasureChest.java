@@ -3,6 +3,7 @@ package com.example.yuanxian.exploration.treasure;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.block.ModBlockEntities;
 import com.example.yuanxian.block.TreasureChestBlock;
+import com.example.yuanxian.wilderness.landmark.LandmarkRuntime;
 import com.example.yuanxian.wilderness.runtime.WildernessRuntime;
 import java.util.HashMap;
 import java.util.Map;
@@ -54,7 +55,10 @@ public final class PersonalTreasureChest extends BlockEntity {
             if (contents == null) {
                 contents = inventoryFor(player.getUUID());
                 var province = WildernessRuntime.regionAt(player.serverLevel(), getBlockPos()).orElse("");
-                if (!TreasureRewards.fill(contents,player,type.tier(),province,ticket)) return null;
+                String pool = ticket != null ? ticket.progressionKey() : null;
+                if (ticket == null && LandmarkRuntime.isTreasure(player.serverLevel(), getBlockPos()))
+                    pool = "landmark/" + type.tier().getSerializedName();
+                if (!TreasureRewards.fill(contents, player, type.tier(), province, ticket, pool)) return null;
                 inventories.put(player.getUUID(), contents);
                 setChanged();
                 sendViewed(player);

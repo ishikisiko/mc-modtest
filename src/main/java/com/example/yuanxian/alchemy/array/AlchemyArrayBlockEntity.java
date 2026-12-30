@@ -133,7 +133,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     private AlchemyRules.Recipe recipe(int lane) { return AlchemyRules.get().recipe(recipes[lane]).orElse(null); }
 
     private Tier requiredTier(int lane) {
-        Tier required = AlchemyArrayRules.get().tier(recipes[lane]);
+        Tier required = recipe(lane).minimumArray();
         return quotas[1] > 0 && required == Tier.BRONZE ? Tier.RETURN_FLAME : required;
     }
 
@@ -179,10 +179,12 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
         var recipe = all.get(index);
         if (!AlchemyKnowledge.knows(player, recipe.id())) return false;
         freshCheck();
-        var required = AlchemyArrayRules.get().tier(recipe.id());
-        // The base furnace can still be loaded before its frame is complete.
+        var required = recipe.minimumArray();
         if ((lane == 1 && !tier.supports(Tier.RETURN_FLAME))
-                || (required != Tier.BRONZE && !tier.supports(required))) return false;
+                || !tier.supports(required)) {
+            player.displayClientMessage(Component.literal("此方需要" + required.label() + "。"), true);
+            return false;
+        }
         int[] inputs = INPUT_SLOTS[lane];
         var payment = SpiritStoneSources.open(player);
         var plan = AlchemyAutofill.plan(payment.copies(), Arrays.stream(inputs).mapToObj(items::get).toList(),
@@ -205,7 +207,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
         if (!validActor(player, menu) || !awakened(player) || active() || enabled || golemFurnace.busy()) return false;
         freshCheck();
         if (!tier.supports(Tier.RETURN_FLAME) && !(lane == 1 && delta < 0)) return false;
-        if (lane == 1 && delta > 0 && recipes[1].isEmpty()) return false;
+        if (delta > 0 && (recipe(lane) == null || !tier.supports(requiredTier(lane)))) return false;
         int value = Math.clamp(quotas[lane] + delta, lane == 0 ? 1 : 0, MAX_BATCHES);
         if (value == quotas[lane]) return false;
         quotas[lane] = value;
@@ -281,7 +283,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     }
 
     private void beginBatch(AlchemyRules.Recipe recipe) {
-        batch = AlchemyBatch.create(authorizer, recipe, score, authorizedModifier, level.random::nextGaussian);
+        batch = AlchemyBatch.create(authorizer, recipe, score, authorizedModifier, tier, level.random::nextGaussian);
         for (int i = 0; i < reserved.size(); i++)
             reserved.set(i, items.get(INPUT_SLOTS[lane][i]).copyWithCount(reservedCount(recipe, i)));
         progress = 0;
@@ -314,7 +316,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
             lastSuccess = batch.successfulCount();
             lastFailures = batch.failures();
             if (lastSuccess > 0 && AptitudeRuntime.nearStation(brewer, level, worldPosition))
-                AptitudeRuntime.crafted(brewer, "alchemy", recipe.id(), batch.bestQuality(), results.getLast());
+                AptitudeRuntime.alchemyCompleted(brewer, recipe, results.getLast());
             batch = null;
             reserved = NonNullList.withSize(4, ItemStack.EMPTY);
             progress = 0;
@@ -360,7 +362,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     }
 
     private void refillChamberFuel(AlchemyRules.Recipe recipe) {
-        if (recipe == null || tier == Tier.NONE || !ingredients(recipe, lane)) return;
+        if (recipe == null || !tier.supports(requiredTier(lane)) || !ingredients(recipe, lane)) return;
         int need = recipe.fuelCount() - getItem(FUEL_SLOT).getCount();
         if (need <= 0) return;
         for (var chamber : spiritChambers()) {

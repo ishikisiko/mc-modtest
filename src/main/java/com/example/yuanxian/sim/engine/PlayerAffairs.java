@@ -556,8 +556,7 @@ public final class PlayerAffairs {
         m.elderTrial = null;
         if (!elderTrialRefusal(ctx, playerId).isEmpty()) { m.elderTrial = trial; return false; }
         m.elderTrialPassed = true;
-        m.rank = ELDER;
-        closeDay(ctx, promotionEvent(ctx, m, ctx.sect(m.sectId)));
+        closeDay(ctx, earnRank(ctx, m, ctx.sect(m.sectId), ELDER));
         return true;
     }
 
@@ -583,8 +582,7 @@ public final class PlayerAffairs {
             var bar = promotion.elder();
             if (m.rank.equals(INNER) && reached(ctx.realms, m.realmId, m.stageIndex, bar.stage())
                     && m.contribution() >= bar.contribution() && (!sect.tierId.equals("branch") || m.elderTrialPassed)) {
-                m.rank = ELDER;
-                promotionEvent(ctx, m, sect);
+                earnRank(ctx, m, sect, ELDER);
             }
             if (m.masterId >= 0) {
                 Person master = ctx.state.persons.get(m.masterId);
@@ -691,8 +689,27 @@ public final class PlayerAffairs {
     }
 
     static void promoteThroughTournament(SimContext ctx, PlayerMember m, Sect sect) {
-        m.rank = INNER;
-        promotionEvent(ctx, m, sect);
+        // 大比达标即升内门，同一场大比只发一份通论。
+        earnRank(ctx, m, sect, INNER);
+    }
+
+    private static long earnRank(SimContext ctx, PlayerMember m, Sect sect, String rank) {
+        var rules = SupplyRules.get();
+        var training = rules.sectTraining().get(sect.tierId);
+        int tier = rank.equals(ELDER) ? training.elder() : training.inner();
+        var source = ctx.heritageSource(sect);
+        var weights = rules.equipmentWeights().getOrDefault(source.heritageId, Map.of());
+        var master = ctx.state.persons.get(source.masterId);
+        // 与宗门采购共用传承的兵器偏好。无传承或同权时按掌门的兵器资质排序。
+        var weapons = com.example.yuanxian.aptitude.AptitudeRules.get().weapons();
+        var preference = java.util.Comparator.<String>comparingInt(
+                weapon -> weights.getOrDefault(weapon.equals("fist") ? "gauntlet" : weapon, 1))
+                .thenComparingInt(weapon -> master == null ? 0 : master.aptitudes.get(weapon));
+        String aptitude = weapons.stream().max(preference).orElseThrow();
+        m.rank = rank;
+        long event = promotionEvent(ctx, m, sect);
+        m.promotionBooks.add(new com.example.yuanxian.sim.sect.PromotionBook(event, aptitude, tier));
+        return event;
     }
 
     private static long promotionEvent(SimContext ctx, PlayerMember m, Sect sect) {

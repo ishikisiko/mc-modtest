@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.golem;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.client.workstation.MachineArt;
 import com.example.yuanxian.client.workstation.MachineArt.Face;
 import com.example.yuanxian.client.workstation.MachineArt.Part;
@@ -16,6 +17,7 @@ import com.example.yuanxian.golem.WorkshopGolem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -41,6 +43,7 @@ public final class GolemScreen extends AbstractContainerScreen<GolemMenu> {
     private EditBox search;
     private boolean adjusting;
     private int scroll, queueScroll;
+    private GolemOrders.Recipe hintedRecipe;
     private final List<Button> tabs = new ArrayList<>();
     private GolemOrders.Mode lastMode;
     private Button upgrade, stock, chain, trait, handle, submit, recover, orderSet;
@@ -96,6 +99,7 @@ public final class GolemScreen extends AbstractContainerScreen<GolemMenu> {
         stock = button("", 229, 95, 76, GolemMenu.STOCK);
         chain = button("", 156, 116, 149, GolemMenu.CHAIN);
         orderSet = button("按套下单", 239, 116, 66, GolemMenu.SET);
+        hintedRecipe = null;
         submit = button("加入工单", 156, 137, 92, GolemMenu.ADD);
         recover = button("撤回炉次", 250, 137, 55, GolemMenu.RECOVER);
         upgrade = button("升级傀儡", 237, 7, 68, GolemMenu.UPGRADE);
@@ -197,6 +201,14 @@ public final class GolemScreen extends AbstractContainerScreen<GolemMenu> {
         stock.setMessage(Component.literal(menu.stock() ? "库存目标" : "制作炉数"));
         recover.active = menu.count() > 0;
         submit.active = menu.grade() > 0;
+        if (hintedRecipe != selected()) {
+            hintedRecipe = selected();
+            if (hintedRecipe.mode() == GolemOrders.Mode.ALCHEMY) {
+                var formula = AlchemyRules.get().recipe(hintedRecipe.id()).orElseThrow();
+                submit.setTooltip(Tooltip.create(Component.literal("需要" + formula.minimumArray().label()
+                        + "，炼丹资质 ≥ " + formula.requiredAptitude())));
+            } else submit.setTooltip(null);
+        }
         handle.visible = adjusting && showsHandle();
         handle.setMessage(
                 Component.literal("装配 " + GolemRules.INSTANCE.handles().get(menu.handle()).name()));

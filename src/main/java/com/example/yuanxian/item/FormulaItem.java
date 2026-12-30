@@ -49,7 +49,9 @@ public final class FormulaItem extends Item {
                     .append(" ×"+recipe.count(i)).withStyle(ChatFormatting.DARK_GREEN));
             }
             lines.add(Component.literal("炼丹资质 ≥ "+recipe.requiredAptitude()+" · 丹方难度 "+recipe.difficulty()));
-            lines.add(Component.literal("每颗独立判定成败与品质"));
+            lines.add(Component.literal("最低炉体：" + recipe.furnaceName() + " · 每炉 " + recipe.durationTicks() / 20.0 + " 秒"));
+            if (recipe.qualityCap() < 4)
+                lines.add(Component.literal("品质上限：").append(com.example.yuanxian.alchemy.PillQuality.name(recipe.qualityCap())));
 
         });
     }

@@ -11,7 +11,7 @@ SOURCE = ROOT / 'tools/tribulation/rules.json'
 
 def outputs():
     document=json.loads(SOURCE.read_text())
-    assert document['schema_version']==2
+    assert document['schema_version']==3
     common=document['common'];trials=document['trials']
     kinds={'heaven':('qi_refining','qi_refining_9','foundation_establishment','foundation_early'),
            'golden_low':('foundation_establishment','foundation_late','golden_core','golden_early'),
@@ -21,18 +21,31 @@ def outputs():
     interval=common['strike_interval_ticks'];warning=common['warning_ticks']
     assert type(interval) is int and type(warning) is int and 0<warning<interval
     assert common['preparation_ticks']>0 and common['arena_radius']>common['warning_radius']>0
-    data=ROOT/'src/main/resources/data';result={}
+    pills = document['pills']
+    assert type(pills['charge_ticks']) is int and 0 < pills['charge_ticks'] <= 72000
+    assert type(pills['golden_failure_percent']) is int and 0 <= pills['golden_failure_percent'] <= 100
+    for key, size in [('heaven_reduction_percent', 3), ('heaven_failure_percent', 3), ('golden_spirit_reduction_percent', 4)]:
+        rates = pills[key]
+        assert len(rates) == size and all(type(rate) is int and 0 <= rate < 100 for rate in rates)
+        assert rates == sorted(rates, reverse=key == 'heaven_failure_percent')
+    data = ROOT / 'src/main/resources/data'
+    result = {data / 'yuanxian/cultivation/tribulation_pills.json': dict(pills, survival_health=common['survival_health'])}
     for trial in trials:
-        kind=trial['kind'];count=trial['required_hits'];fraction=trial['damage_fraction']
-        assert type(count) is int and 1<=count<=32 and 0<fraction<=1
+        kind=trial['kind'];count=trial['required_hits'];damage=trial['base_damage']
+        assert type(count) is int and 1<=count<=32 and type(damage) in (int, float) and 0<damage<=2048
         values={k:v for k,v in common.items() if k not in ('strike_interval_ticks','warning_ticks')}
-        values.update(schema_version=2,kind=kind,required_hits=count,duration_ticks=count*interval+1)
+        values.update(schema_version=document['schema_version'], kind=kind, required_hits=count,
+                      base_damage=damage, duration_ticks=count*interval+1)
         values.update(dict(zip(('source_realm','source_stage','target_realm','target_stage'),('yuanxian:'+v for v in kinds[kind]))))
-        values['strikes']=[{'tick':interval*(i+1),'warning_ticks':warning,'main':True,'damage_fraction':fraction} for i in range(count)]
+        values['strikes']=[{'tick':interval*(i+1),'warning_ticks':warning,'main':True} for i in range(count)]
         result[data/f'yuanxian/tribulation/{kind}.json']=values
     result.update({
         data / 'yuanxian/damage_type/tribulation_main.json': {'message_id': 'yuanxian.tribulation', 'scaling': 'never', 'exhaustion': 0.1},
-        data / 'minecraft/tags/damage_type/bypasses_cooldown.json': {'replace': False, 'values': ['yuanxian:tribulation_main']},
+        # 该原版标签与两种装备延迟结算共用，重新生成雷劫时必须保留它们。
+        data / 'minecraft/tags/damage_type/bypasses_cooldown.json': {
+            'replace': False,
+            'values': ['yuanxian:tribulation_main', 'yuanxian:innate_gear_settlement', 'yuanxian:armor_set_settlement'],
+        },
         data / 'yuanxian/tags/damage_type/tribulation.json': {'replace': False, 'values': ['yuanxian:tribulation_main']},
         data / 'yuanxian/tags/damage_type/tribulation_unavoidable.json': {'replace': False, 'values': ['yuanxian:tribulation_main']},
     })

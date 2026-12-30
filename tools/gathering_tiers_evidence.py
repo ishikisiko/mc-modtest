@@ -132,19 +132,21 @@ class TierEvidence(GatheringEvidence):
             self.check('outside_area_no_bonus_'+tier,self.energy()==before and self.profile()['progress']>progress,self.inspect())
 
     def switch(self):
+        bonuses = self.all_rules['tiers']['high']['bonuses']
+        low, high = bonuses['low_grade'], bonuses['high_grade']
         self.fixture('high');self.activate('low_grade');self.benefit(2)
         before=self.inspect();self.replace_queued('high_grade',1);after=self.inspect()
         self.check('queue_upgrade_does_not_revalue_credit',after['charges']==before['charges'] and after['fuel_grade']=='low_grade'
-                   and after['bonus_basis_points']==3500 and after['queued_bonus_basis_points']==6000,{'before':before,'after':after})
+                   and after['bonus_basis_points']==low and after['queued_bonus_basis_points']==high,{'before':before,'after':after})
         self.open();self.capture('high-old-credit-new-fuel-menu.png');self.close_menu()
         self.rc(f'yuanxian cultivation setprogress {self.s.username} 0')
         low_batches=after['charges'];used=self.benefit(low_batches+2);profile=self.profile();affinity=profile['affinity']
-        expected=low_batches*(affinity+affinity*3500//10000)+(used-low_batches)*(affinity+affinity*6000//10000)
+        expected=low_batches*(affinity+affinity*low//10000)+(used-low_batches)*(affinity+affinity*high//10000)
         self.check('grade_switch_only_after_old_credit_spent',used>low_batches and profile['progress']==expected
                    and self.inspect()['fuel_grade']=='high_grade',{'batches':used,'old_batches':low_batches,'profile':profile,'expected':expected,'state':self.inspect()})
         before=self.inspect();self.replace_queued('low_grade');after=self.inspect()
         self.check('queue_downgrade_preserves_high_credit',after['charges']==before['charges'] and after['fuel_grade']=='high_grade'
-                   and after['bonus_basis_points']==6000 and after['queued_bonus_basis_points']==3500,after)
+                   and after['bonus_basis_points']==high and after['queued_bonus_basis_points']==low,after)
 
     def legacy_restart(self):
         self.fixture('high');self.activate('high_grade');self.benefit(2);self.replace_queued('low_grade')
@@ -169,7 +171,8 @@ class TierEvidence(GatheringEvidence):
         self.poll(self.inspect,lambda d:d['users']==2,20,'two graded beneficiaries')
         self.key('period');self.key('period',guest.game,guest.username);time.sleep(.6)
         profiles=[self.profile(),parse_profile(self.rc('yuanxian cultivation info '+guest.username))]
-        gains=[p['affinity']+p['affinity']*6000//10000 for p in profiles]
+        bonus = self.all_rules['tiers']['high']['bonuses']['high_grade']
+        gains=[p['affinity']+p['affinity']*bonus//10000 for p in profiles]
         used=before-self.energy()
         self.check('two_clients_debit_each_positive_batch',all(p['progress']>0 and p['progress']%g==0 for p,g in zip(profiles,gains))
                    and used==sum(p['progress']//g for p,g in zip(profiles,gains)),{'profiles':profiles,'charges_used':used,'gains':gains})

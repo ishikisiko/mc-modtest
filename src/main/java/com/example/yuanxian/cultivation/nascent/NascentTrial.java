@@ -1,11 +1,13 @@
 package com.example.yuanxian.cultivation.nascent;
 
 import com.example.yuanxian.alchemy.MedicineRuntime;
+import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.combat.session.CombatStopReason;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.CultivationRecovery;
 import com.example.yuanxian.cultivation.CultivationService;
+import com.example.yuanxian.cultivation.TrialInteraction;
 import com.example.yuanxian.cultivation.data.AdvancementKind;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.RealmStageDefinition;
@@ -18,6 +20,7 @@ import com.example.yuanxian.cultivation.technique.TechniqueRequirementEvaluator;
 import com.example.yuanxian.entity.ModEntities;
 import com.example.yuanxian.entity.NascentDemon;
 import com.example.yuanxian.item.BeastMaterialItem;
+import com.example.yuanxian.item.NascentPillItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
@@ -67,11 +70,11 @@ public final class NascentTrial {
         return realm.stages().stream().filter(stage -> stage.id().equals(GOLDEN_LATE)).findFirst().orElse(null);
     }
 
-    /** Null means the player may start a new route. Consuming a pill checks this again after swallowing. */
-    public static String rejection(ServerPlayer player) {
+    /** Null means the player may start a new route. */
+    private static String rejection(ServerPlayer player) {
         var profile = CultivationService.getProfile(player);
         if (!source(profile)) return "凝婴仅用于金丹后期突破元婴。";
-        if (!canChoose(player.registryAccess(), profile)) return "补满修为后使用「开始冲关」恢复原境界。";
+        if (!canChoose(player.registryAccess(), profile)) return "打坐补满修为即可恢复原境界。";
         if (MeditationManager.active(player) || CombatSessionManager.hudBusy(player))
             return "请先结束当前修炼或战斗。";
         if (player.containerMenu != player.inventoryMenu || !player.onGround()
@@ -89,20 +92,25 @@ public final class NascentTrial {
         return null;
     }
 
-    public static boolean swallow(ServerPlayer player, ItemStack stack, int quality) {
+    public static void swallow(ServerPlayer player) {
         String reason = rejection(player);
-        if (reason != null) { tell(player, reason); return false; }
+        if (reason != null) { tell(player, reason); return; }
+        ItemStack stack = player.getMainHandItem();
+        if (stack.isEmpty() || !(stack.getItem() instanceof NascentPillItem)) {
+            tell(player, "请把凝婴丹拿在主手，再选择下品结婴。");
+            return;
+        }
         var medicine = MedicineRuntime.state(player, "ningying");
         if (medicine.cooldownTicks() > 0 || medicine.effectTicks() > 0) {
             tell(player, "尚未达到下次服药时间。");
-            return false;
+            return;
         }
-        store(player, Attempt.start(player, Phase.CONDENSING, 1, NascentRules.get().pillTicks(quality)));
+        store(player, Attempt.start(player, Phase.CONDENSING, 1, NascentRules.get().pillTicks(PillQuality.get(stack))));
         if (!player.getAbilities().instabuild) stack.shrink(1);
+        player.getInventory().setChanged();
         MedicineRuntime.beginCooldown(player, "ningying");
         publish(player);
         tell(player, "凝婴丹已护住神魂。请保持静坐，直至下品元婴成形。");
-        return true;
     }
 
     public static void refine(ServerPlayer player) {
@@ -154,11 +162,9 @@ public final class NascentTrial {
             fail(player, attempt, "离开心魔斗法范围");
             return;
         }
-        if (!player.onGround() || player.isPassenger() || player.isUsingItem()
-                || !player.gameMode.isSurvival() || player.isFallFlying() || !player.isAlive()
-                || player.isSleeping() || player.containerMenu != player.inventoryMenu) {
-            player.displayClientMessage(Component.literal("落地站稳后按 ")
-                    .append(Component.keybind("key.yuanxian.start_advancement")).append(" 自行碎丹。"), true);
+        if (!TrialInteraction.available(player) || !player.onGround() || !player.gameMode.isSurvival()
+                || player.isFallFlying() || player.swinging) {
+            tell(player, "请先空出双手，落地站稳后再碎丹。");
             return;
         }
         int ticks = NascentRules.get().value("duel_condensation_ticks");
@@ -185,8 +191,7 @@ public final class NascentTrial {
         int ticks = NascentRules.get().value("confirmation_ticks");
         store(player, attempt.next(Phase.READY, ticks, 0));
         publish(player);
-        player.displayClientMessage(Component.literal("心魔已斩。请在 " + ticks / 20 + " 秒内站稳并按 ")
-                .append(Component.keybind("key.yuanxian.start_advancement")).append(" 自行碎丹。"), true);
+        tell(player, "心魔已斩，请在原地站稳。");
     }
 
     public static void tick(ServerPlayer player) {

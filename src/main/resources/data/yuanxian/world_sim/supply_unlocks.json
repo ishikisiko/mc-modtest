@@ -156,10 +156,22 @@
       3
     ]
   },
+  "town_breakthroughs": {
+    "yuanxian:pill_stage_qi": {"reputation": 40},
+    "yuanxian:pill_zhuji": {"reputation": 120},
+    "yuanxian:pill_stage_foundation": {"reputation": 180},
+    "yuanxian:pill_ningjin": {"reputation": 320, "core_realm": "yuanxian:foundation_establishment"},
+    "yuanxian:pill_stage_golden": {"reputation": 420},
+    "yuanxian:pill_ningying": {"reputation": 700, "core_realm": "yuanxian:golden_core"},
+    "yuanxian:pill_stage_nascent": {"reputation": 700},
+    "yuanxian:pill_huashen": {"reputation": 1100, "core_realm": "yuanxian:nascent_soul"},
+    "yuanxian:pill_stage_spirit": {"reputation": 1100}
+  },
   "town_special_goods": {
     "donghuang": [
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_qi", "quality": 1, "limit": 2, "once": false, "price": 54, "contribution": 1},
           {"item": "yuanxian:formula_stage_qi", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
           {"item": "yuanxian:ningyuan_fruit_low", "quality": 0, "limit": 3, "once": false, "price": 14, "contribution": 1}
         ],
@@ -211,12 +223,22 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 1, "limit": 1, "once": false, "price": 210, "contribution": 1},
           {"item": "yuanxian:redplate_scale", "quality": 0, "limit": 3, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 3, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 3, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:pill_huiling", "quality": 3, "limit": 2, "once": false, "price": 35, "contribution": 1},
           {"item": "yuanxian:pill_yangyuan", "quality": 3, "limit": 2, "once": false, "price": 44, "contribution": 1},
-          {"item": "yuanxian:pill_ningshen", "quality": 3, "limit": 2, "once": false, "price": 61, "contribution": 1}
+          {"item": "yuanxian:pill_ningshen", "quality": 3, "limit": 2, "once": false, "price": 61, "contribution": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 180, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 180, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 1},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 360, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 1},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 360, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 270, "contribution": 1, "aptitude": "metal", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 270, "contribution": 1, "aptitude": "wood", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 270, "contribution": 1, "aptitude": "water", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 270, "contribution": 1, "aptitude": "fire", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 270, "contribution": 1, "aptitude": "earth", "aptitude_tier": 1}
         ],
         "smith": [
           {"item": "yuanxian:ochre_boar_curved_tusk", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
@@ -231,11 +253,17 @@
           {"item": "yuanxian:pattern_qi_chixia_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
           {"item": "yuanxian:pattern_qi_chixia_axe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
           {"item": "yuanxian:pattern_qi_chixia_shovel", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_chixia_hoe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1}
+          {"item": "yuanxian:pattern_qi_chixia_hoe", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 180, "contribution": 1, "aptitude": "sword", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 180, "contribution": 1, "aptitude": "spear", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 180, "contribution": 1, "aptitude": "fist", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 180, "contribution": 1, "aptitude": "forging", "aptitude_tier": 1},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 360, "contribution": 1, "aptitude": "forging", "aptitude_tier": 1}
         ]
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 2, "limit": 1, "once": false, "price": 315, "contribution": 1},
           {"item": "yuanxian:formula_zhuji_low", "quality": 0, "limit": 1, "once": true, "price": 87, "contribution": 1},
           {"item": "yuanxian:ningyuan_fruit_low", "quality": 0, "limit": 6, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:pill_huiling", "quality": 4, "limit": 1, "once": false, "price": 52, "contribution": 1},
@@ -251,6 +279,8 @@
     "lingyue": [
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 1, "limit": 1, "once": false, "price": 210, "contribution": 1},
+          {"item": "yuanxian:pill_stage_foundation", "quality": 1, "limit": 1, "once": false, "price": 165, "contribution": 1},
           {"item": "yuanxian:formula_huiling_2", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
           {"item": "yuanxian:formula_yangyuan_2", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
           {"item": "yuanxian:formula_ningshen_2", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
@@ -274,6 +304,7 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 2, "limit": 1, "once": false, "price": 315, "contribution": 1},
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 4, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:pill_huiling_2", "quality": 2, "limit": 2, "once": false, "price": 65, "contribution": 1},
           {"item": "yuanxian:pill_yangyuan_2", "quality": 2, "limit": 2, "once": false, "price": 78, "contribution": 1},
@@ -297,29 +328,45 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 3, "limit": 1, "once": false, "price": 420, "contribution": 1},
+          {"item": "yuanxian:pill_ningjin", "quality": 1, "limit": 1, "once": false, "price": 540, "contribution": 1},
           {"item": "yuanxian:formula_zhuji_middle", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
           {"item": "yuanxian:formula_buji_middle", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
           {"item": "yuanxian:pill_huiling_2", "quality": 3, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:pill_yangyuan_2", "quality": 3, "limit": 2, "once": false, "price": 104, "contribution": 1},
-          {"item": "yuanxian:pill_ningshen_2", "quality": 3, "limit": 2, "once": false, "price": 130, "contribution": 2}
+          {"item": "yuanxian:pill_ningshen_2", "quality": 3, "limit": 2, "once": false, "price": 130, "contribution": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 2},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 2},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "metal", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "wood", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "water", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "fire", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "earth", "aptitude_tier": 2}
         ],
         "smith": [
           {"item": "yuanxian:spring_calcium_bead", "quality": 0, "limit": 3, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:root_fiend_hook_palm", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:cascade_salamander_red_gill", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1}
+          {"item": "yuanxian:cascade_salamander_red_gill", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "sword", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "spear", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "fist", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "forging", "aptitude_tier": 2},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 1, "aptitude": "forging", "aptitude_tier": 2}
         ]
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 4, "limit": 1, "once": false, "price": 630, "contribution": 1},
+          {"item": "yuanxian:pill_stage_foundation", "quality": 4, "limit": 1, "once": false, "price": 495, "contribution": 1},
           {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:pill_zhuji", "quality": 4, "limit": 1, "once": false, "price": 418, "contribution": 6},
-          {"item": "yuanxian:pill_stage_foundation", "quality": 4, "limit": 1, "once": false, "price": 235, "contribution": 3},
           {"item": "yuanxian:redplate_scale", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1}
         ],
         "smith": [
-          {"item": "yuanxian:beast_core_wood_foundation_establishment_rare", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
+          {"item": "yuanxian:beast_core_wood_foundation_establishment_rare", "quality": 0, "limit": 2, "once": false, "price": 220, "contribution": 1},
           {"item": "yuanxian:ochre_boar_clay_plate", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:oak_owl_flight_feather", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:xuantie_ore", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
@@ -331,6 +378,8 @@
     "beiyuan": [
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 1, "limit": 1, "once": false, "price": 210, "contribution": 1},
+          {"item": "yuanxian:pill_stage_foundation", "quality": 1, "limit": 1, "once": false, "price": 165, "contribution": 1},
           {"item": "yuanxian:formula_ningshen_2", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
           {"item": "yuanxian:formula_stage_foundation", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
           {"item": "yuanxian:ningyuan_fruit_low", "quality": 0, "limit": 4, "once": false, "price": 36, "contribution": 1}
@@ -352,6 +401,7 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 2, "limit": 1, "once": false, "price": 315, "contribution": 1},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 4, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:pill_huiling_2", "quality": 2, "limit": 2, "once": false, "price": 65, "contribution": 1},
           {"item": "yuanxian:pill_yangyuan_2", "quality": 2, "limit": 2, "once": false, "price": 78, "contribution": 1},
@@ -364,27 +414,44 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 3, "limit": 1, "once": false, "price": 420, "contribution": 1},
+          {"item": "yuanxian:pill_ningjin", "quality": 1, "limit": 1, "once": false, "price": 540, "contribution": 1},
           {"item": "yuanxian:formula_zhuji_high", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
           {"item": "yuanxian:formula_buji_high", "quality": 0, "limit": 1, "once": true, "price": 203, "contribution": 3},
           {"item": "yuanxian:pill_huiling_2", "quality": 3, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:pill_yangyuan_2", "quality": 3, "limit": 2, "once": false, "price": 104, "contribution": 1},
-          {"item": "yuanxian:pill_ningshen_2", "quality": 3, "limit": 2, "once": false, "price": 130, "contribution": 2}
+          {"item": "yuanxian:pill_ningshen_2", "quality": 3, "limit": 2, "once": false, "price": 130, "contribution": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 2},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 2},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "metal", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "wood", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "water", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "fire", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 675, "contribution": 1, "aptitude": "earth", "aptitude_tier": 2}
         ],
         "smith": [
           {"item": "yuanxian:frost_wolf_heel_tendon", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:blind_eel_lateral_line", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1}
+          {"item": "yuanxian:blind_eel_lateral_line", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "sword", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "spear", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "fist", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 450, "contribution": 1, "aptitude": "forging", "aptitude_tier": 2},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 1, "aptitude": "forging", "aptitude_tier": 2}
         ]
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_zhuji", "quality": 4, "limit": 1, "once": false, "price": 630, "contribution": 1},
+          {"item": "yuanxian:pill_stage_foundation", "quality": 4, "limit": 1, "once": false, "price": 495, "contribution": 1},
           {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
-          {"item": "yuanxian:pill_zhuji", "quality": 4, "limit": 1, "once": false, "price": 418, "contribution": 6},
           {"item": "yuanxian:redplate_scale", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1}
         ],
         "smith": [
-          {"item": "yuanxian:beast_core_water_foundation_establishment_rare", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
+          {"item": "yuanxian:beast_core_water_foundation_establishment_rare", "quality": 0, "limit": 2, "once": false, "price": 220, "contribution": 1},
           {"item": "yuanxian:ochre_boar_clay_plate", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:oak_owl_flight_feather", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
           {"item": "yuanxian:xuantie_ore", "quality": 0, "limit": 2, "once": false, "price": 14, "contribution": 1},
@@ -396,6 +463,8 @@
     "donghai": [
       {
         "herbalist": [
+          {"item": "yuanxian:pill_ningjin", "quality": 1, "limit": 1, "once": false, "price": 540, "contribution": 1},
+          {"item": "yuanxian:pill_stage_golden", "quality": 1, "limit": 1, "once": false, "price": 198, "contribution": 1},
           {"item": "yuanxian:formula_stage_golden", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:formula_huiling_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:formula_ningshen_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
@@ -416,6 +485,7 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_ningjin", "quality": 2, "limit": 1, "once": false, "price": 810, "contribution": 1},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:pill_huiling_3", "quality": 2, "limit": 2, "once": false, "price": 144, "contribution": 2},
           {"item": "yuanxian:pill_yangyuan_3", "quality": 2, "limit": 2, "once": false, "price": 170, "contribution": 2},
@@ -440,28 +510,43 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_ningjin", "quality": 3, "limit": 1, "once": false, "price": 1080, "contribution": 1},
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:formula_ningjin", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pill_huiling_3", "quality": 3, "limit": 2, "once": false, "price": 191, "contribution": 3},
           {"item": "yuanxian:pill_yangyuan_3", "quality": 3, "limit": 2, "once": false, "price": 226, "contribution": 3},
-          {"item": "yuanxian:pill_ningshen_3", "quality": 3, "limit": 2, "once": false, "price": 270, "contribution": 4}
+          {"item": "yuanxian:pill_ningshen_3", "quality": 3, "limit": 2, "once": false, "price": 270, "contribution": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2250, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2250, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "metal", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "wood", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "water", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "fire", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "earth", "aptitude_tier": 3}
         ],
         "smith": [
           {"item": "yuanxian:tide_shrimp_spring_joint", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:reef_scorpionfish_spines", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1}
+          {"item": "yuanxian:reef_scorpionfish_spines", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "sword", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "spear", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "fist", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "forging", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2250, "contribution": 1, "aptitude": "forging", "aptitude_tier": 3}
         ]
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 1620, "contribution": 1},
+          {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 594, "contribution": 1},
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:ningyuan_fruit_high_2", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 626, "contribution": 8},
-          {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 470, "contribution": 6},
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1}
         ],
         "smith": [
-          {"item": "yuanxian:beast_core_water_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
+          {"item": "yuanxian:beast_core_water_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 880, "contribution": 1},
           {"item": "yuanxian:springcup_shell", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:root_fiend_tough_vine", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:cascade_salamander_plate", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
@@ -478,6 +563,8 @@
     "ximo": [
       {
         "herbalist": [
+          {"item": "yuanxian:pill_ningjin", "quality": 1, "limit": 1, "once": false, "price": 540, "contribution": 1},
+          {"item": "yuanxian:pill_stage_golden", "quality": 1, "limit": 1, "once": false, "price": 198, "contribution": 1},
           {"item": "yuanxian:formula_stage_golden", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:formula_yangyuan_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:formula_buji_high", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
@@ -499,6 +586,7 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_ningjin", "quality": 2, "limit": 1, "once": false, "price": 810, "contribution": 1},
           {"item": "yuanxian:redplate_scale", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:pill_huiling_3", "quality": 2, "limit": 2, "once": false, "price": 144, "contribution": 2},
           {"item": "yuanxian:pill_yangyuan_3", "quality": 2, "limit": 2, "once": false, "price": 170, "contribution": 2},
@@ -512,28 +600,43 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_ningjin", "quality": 3, "limit": 1, "once": false, "price": 1080, "contribution": 1},
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:formula_ningjin", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pill_huiling_3", "quality": 3, "limit": 2, "once": false, "price": 191, "contribution": 3},
           {"item": "yuanxian:pill_yangyuan_3", "quality": 3, "limit": 2, "once": false, "price": 226, "contribution": 3},
-          {"item": "yuanxian:pill_ningshen_3", "quality": 3, "limit": 2, "once": false, "price": 270, "contribution": 4}
+          {"item": "yuanxian:pill_ningshen_3", "quality": 3, "limit": 2, "once": false, "price": 270, "contribution": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2250, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2250, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "metal", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "wood", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "water", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "fire", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 1687, "contribution": 1, "aptitude": "earth", "aptitude_tier": 3}
         ],
         "smith": [
           {"item": "yuanxian:salt_lizard_filter_sac", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:windcut_vulture_primary", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1}
+          {"item": "yuanxian:windcut_vulture_primary", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "sword", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "spear", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "fist", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1125, "contribution": 1, "aptitude": "forging", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2250, "contribution": 1, "aptitude": "forging", "aptitude_tier": 3}
         ]
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 1620, "contribution": 1},
+          {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 594, "contribution": 1},
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:ningyuan_fruit_high_2", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 626, "contribution": 8},
-          {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 470, "contribution": 6},
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1}
         ],
         "smith": [
-          {"item": "yuanxian:beast_core_metal_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
+          {"item": "yuanxian:beast_core_metal_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 880, "contribution": 1},
           {"item": "yuanxian:springcup_shell", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:root_fiend_tough_vine", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
           {"item": "yuanxian:cascade_salamander_plate", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
@@ -550,6 +653,8 @@
     "nanjiang": [
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_nascent", "quality": 1, "limit": 1, "once": false, "price": 264, "contribution": 1},
+          {"item": "yuanxian:pill_ningying", "quality": 1, "limit": 1, "once": false, "price": 660, "contribution": 1},
           {"item": "yuanxian:formula_stage_nascent", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
           {"item": "yuanxian:formula_ningying", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
           {"item": "yuanxian:formula_xuying", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15}
@@ -571,8 +676,9 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_nascent", "quality": 2, "limit": 1, "once": false, "price": 396, "contribution": 1},
+          {"item": "yuanxian:pill_ningying", "quality": 2, "limit": 1, "once": false, "price": 990, "contribution": 1},
           {"item": "yuanxian:ningyuan_fruit_high_3", "quality": 0, "limit": 3, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pill_stage_nascent", "quality": 2, "limit": 2, "once": false, "price": 313, "contribution": 4},
           {"item": "yuanxian:pill_xuying", "quality": 2, "limit": 2, "once": false, "price": 522, "contribution": 7}
         ],
         "smith": [
@@ -593,27 +699,41 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_nascent", "quality": 3, "limit": 1, "once": false, "price": 528, "contribution": 1},
+          {"item": "yuanxian:pill_ningying", "quality": 3, "limit": 1, "once": false, "price": 1320, "contribution": 1},
           {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 3, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pill_stage_nascent", "quality": 3, "limit": 2, "once": false, "price": 418, "contribution": 6},
-          {"item": "yuanxian:pill_ningying", "quality": 3, "limit": 2, "once": false, "price": 1044, "contribution": 14}
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "metal", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "wood", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "water", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "fire", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "earth", "aptitude_tier": 4}
         ],
         "smith": [
           {"item": "yuanxian:buttress_mantis_hook", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
           {"item": "yuanxian:reed_turtle_neck_sinew", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3}
+          {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "sword", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "spear", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "fist", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "forging", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "forging", "aptitude_tier": 4}
         ]
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_nascent", "quality": 4, "limit": 1, "once": false, "price": 792, "contribution": 1},
+          {"item": "yuanxian:pill_ningying", "quality": 4, "limit": 1, "once": false, "price": 1980, "contribution": 1},
           {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pill_ningying", "quality": 4, "limit": 1, "once": false, "price": 1566, "contribution": 21},
-          {"item": "yuanxian:pill_stage_nascent", "quality": 4, "limit": 1, "once": false, "price": 626, "contribution": 8},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:redplate_scale", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1}
         ],
         "smith": [
-          {"item": "yuanxian:beast_core_wood_nascent_soul_rare", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
+          {"item": "yuanxian:beast_core_wood_nascent_soul_rare", "quality": 0, "limit": 2, "once": false, "price": 3520, "contribution": 3},
           {"item": "yuanxian:tide_salt_sac", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:tide_shrimp_belly_shell", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:reef_scorpionfish_hide", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
@@ -630,8 +750,9 @@
     "moyu": [
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_nascent", "quality": 1, "limit": 1, "once": false, "price": 264, "contribution": 1},
+          {"item": "yuanxian:pill_ningying", "quality": 1, "limit": 1, "once": false, "price": 660, "contribution": 1},
           {"item": "yuanxian:formula_stage_nascent", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
-          {"item": "yuanxian:formula_huashen", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15},
           {"item": "yuanxian:formula_ningying", "quality": 0, "limit": 1, "once": true, "price": 1160, "contribution": 15}
         ],
         "smith": [
@@ -651,8 +772,9 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_nascent", "quality": 2, "limit": 1, "once": false, "price": 396, "contribution": 1},
+          {"item": "yuanxian:pill_ningying", "quality": 2, "limit": 1, "once": false, "price": 990, "contribution": 1},
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pill_stage_nascent", "quality": 2, "limit": 2, "once": false, "price": 313, "contribution": 4},
           {"item": "yuanxian:pill_xuying", "quality": 2, "limit": 2, "once": false, "price": 522, "contribution": 7}
         ],
         "smith": [
@@ -662,27 +784,41 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_nascent", "quality": 3, "limit": 1, "once": false, "price": 528, "contribution": 1},
+          {"item": "yuanxian:pill_ningying", "quality": 3, "limit": 1, "once": false, "price": 1320, "contribution": 1},
           {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 3, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pill_ningying", "quality": 3, "limit": 2, "once": false, "price": 1044, "contribution": 14},
-          {"item": "yuanxian:pill_huashen", "quality": 3, "limit": 2, "once": false, "price": 1392, "contribution": 19}
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "metal", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "wood", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "water", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "fire", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "earth", "aptitude_tier": 4}
         ],
         "smith": [
           {"item": "yuanxian:echo_beast_whole_spike", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
           {"item": "yuanxian:lava_golem_heat_chamber", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3}
+          {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "sword", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "spear", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "fist", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "forging", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "forging", "aptitude_tier": 4}
         ]
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_nascent", "quality": 4, "limit": 1, "once": false, "price": 792, "contribution": 1},
+          {"item": "yuanxian:pill_ningying", "quality": 4, "limit": 1, "once": false, "price": 1980, "contribution": 1},
           {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 4, "once": false, "price": 203, "contribution": 3},
-          {"item": "yuanxian:pill_ningying", "quality": 4, "limit": 1, "once": false, "price": 1566, "contribution": 21},
-          {"item": "yuanxian:pill_huashen", "quality": 4, "limit": 1, "once": false, "price": 2088, "contribution": 28},
           {"item": "yuanxian:frost_plume", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:redplate_scale", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1}
         ],
         "smith": [
-          {"item": "yuanxian:beast_core_fire_nascent_soul_rare", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
+          {"item": "yuanxian:beast_core_fire_nascent_soul_rare", "quality": 0, "limit": 2, "once": false, "price": 3520, "contribution": 3},
           {"item": "yuanxian:tide_salt_sac", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:tide_shrimp_belly_shell", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:reef_scorpionfish_hide", "quality": 0, "limit": 2, "once": false, "price": 87, "contribution": 1},
@@ -699,6 +835,8 @@
     "zhongzhou": [
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_spirit", "quality": 1, "limit": 1, "once": false, "price": 495, "contribution": 1},
+          {"item": "yuanxian:pill_huashen", "quality": 1, "limit": 1, "once": false, "price": 880, "contribution": 1},
           {"item": "yuanxian:formula_stage_spirit", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35},
           {"item": "yuanxian:formula_huashen", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 35}
         ],
@@ -719,8 +857,9 @@
       },
       {
         "herbalist": [
-          {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5},
-          {"item": "yuanxian:pill_stage_spirit", "quality": 2, "limit": 2, "once": false, "price": 587, "contribution": 8}
+          {"item": "yuanxian:pill_stage_spirit", "quality": 2, "limit": 1, "once": false, "price": 743, "contribution": 1},
+          {"item": "yuanxian:pill_huashen", "quality": 2, "limit": 1, "once": false, "price": 1320, "contribution": 1},
+          {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5}
         ],
         "smith": [
           {"item": "yuanxian:river_guard_waterworn_stone", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5},
@@ -740,8 +879,18 @@
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_spirit", "quality": 3, "limit": 1, "once": false, "price": 990, "contribution": 1},
+          {"item": "yuanxian:pill_huashen", "quality": 3, "limit": 1, "once": false, "price": 1760, "contribution": 1},
           {"item": "yuanxian:five_color_golden_lotus", "quality": 0, "limit": 1, "once": false, "price": 406, "contribution": 5},
-          {"item": "yuanxian:pill_stage_spirit", "quality": 3, "limit": 2, "once": false, "price": 783, "contribution": 10}
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "alchemy", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "talisman", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "metal", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "wood", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "water", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "fire", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4050, "contribution": 1, "aptitude": "earth", "aptitude_tier": 4}
         ],
         "smith": [
           {"item": "yuanxian:river_guard_pivot_tenon", "quality": 0, "limit": 2, "once": false, "price": 406, "contribution": 5},
@@ -756,20 +905,25 @@
           {"item": "yuanxian:pattern_huashen_dari_pickaxe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
           {"item": "yuanxian:pattern_huashen_dari_axe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
           {"item": "yuanxian:pattern_huashen_dari_shovel", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
-          {"item": "yuanxian:pattern_huashen_dari_hoe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1}
+          {"item": "yuanxian:pattern_huashen_dari_hoe", "quality": 0, "limit": 1, "once": true, "price": 2610, "contribution": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "sword", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "spear", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "fist", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 2700, "contribution": 1, "aptitude": "forging", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 5400, "contribution": 1, "aptitude": "forging", "aptitude_tier": 4}
         ]
       },
       {
         "herbalist": [
+          {"item": "yuanxian:pill_stage_spirit", "quality": 4, "limit": 1, "once": false, "price": 1485, "contribution": 1},
+          {"item": "yuanxian:pill_huashen", "quality": 4, "limit": 1, "once": false, "price": 2640, "contribution": 1},
           {"item": "yuanxian:five_color_golden_lotus", "quality": 0, "limit": 2, "once": false, "price": 406, "contribution": 5},
           {"item": "yuanxian:ningyuan_fruit_high_3", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5},
-          {"item": "yuanxian:pill_stage_spirit", "quality": 4, "limit": 1, "once": false, "price": 1174, "contribution": 16},
-          {"item": "yuanxian:pill_huashen", "quality": 4, "limit": 1, "once": false, "price": 2088, "contribution": 28},
           {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3}
         ],
         "smith": [
-          {"item": "yuanxian:beast_core_earth_spirit_transformation_rare", "quality": 0, "limit": 2, "once": false, "price": 406, "contribution": 5},
+          {"item": "yuanxian:beast_core_earth_spirit_transformation_rare", "quality": 0, "limit": 2, "once": false, "price": 14080, "contribution": 5},
           {"item": "yuanxian:buttress_mantis_resin", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
           {"item": "yuanxian:reed_turtle_bark_shell", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
           {"item": "yuanxian:buttress_mantis_hook", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
@@ -999,6 +1153,11 @@
     "standing_value": 200,
     "player_percent": 50
   },
+  "sect_training": {
+    "branch": {"guest_tier": 3, "inner": 1, "elder": 1},
+    "headquarters": {"guest_tier": 6, "inner": 2, "elder": 3},
+    "main": {"guest_tier": 9, "inner": 3, "elder": 4}
+  },
   "sect_linlang_tiers": {
     "branch": [
       {
@@ -1012,44 +1171,64 @@
           {"item": "yuanxian:blood_berry", "quality": 0, "limit": 4, "once": false, "price": 5, "contribution": 1},
           {"item": "yuanxian:cloud_fungus", "quality": 0, "limit": 4, "once": false, "price": 5, "contribution": 1},
           {"item": "yuanxian:calm_lotus", "quality": 0, "limit": 4, "once": false, "price": 5, "contribution": 1},
-          {"item": "yuanxian:pattern_xuantie_helmet", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1}
+          {"item": "yuanxian:pattern_xuantie_helmet", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
+          {"item": "yuanxian:pill_stage_qi", "quality": 1, "limit": 2, "once": false, "price": 60, "contribution": 2}
         ],
         "regional": 0
       },
       {
         "goods": [
-          {"item": "yuanxian:formula_pozhang", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
-          {"item": "yuanxian:formula_dingshen", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
-          {"item": "yuanxian:formula_humai", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
-          {"item": "yuanxian:formula_yuyan", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
-          {"item": "yuanxian:formula_qingshen", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
-          {"item": "yuanxian:formula_qingzhang", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
+          {"item": "yuanxian:formula_pozhang", "quality": 0, "limit": 1, "once": true, "price": 108, "contribution": 2},
+          {"item": "yuanxian:formula_dingshen", "quality": 0, "limit": 1, "once": true, "price": 108, "contribution": 2},
+          {"item": "yuanxian:formula_humai", "quality": 0, "limit": 1, "once": true, "price": 108, "contribution": 2},
+          {"item": "yuanxian:formula_yuyan", "quality": 0, "limit": 1, "once": true, "price": 108, "contribution": 2},
+          {"item": "yuanxian:formula_qingshen", "quality": 0, "limit": 1, "once": true, "price": 108, "contribution": 2},
+          {"item": "yuanxian:formula_qingzhang", "quality": 0, "limit": 1, "once": true, "price": 108, "contribution": 2},
           {"item": "yuanxian:pill_huiling", "quality": 2, "limit": 2, "once": false, "price": 27, "contribution": 1},
           {"item": "yuanxian:pill_yangyuan", "quality": 2, "limit": 2, "once": false, "price": 33, "contribution": 1},
-          {"item": "yuanxian:pill_ningshen", "quality": 2, "limit": 2, "once": false, "price": 46, "contribution": 1}
+          {"item": "yuanxian:pill_ningshen", "quality": 2, "limit": 2, "once": false, "price": 46, "contribution": 1},
+          {"item": "yuanxian:pill_stage_qi", "quality": 2, "limit": 2, "once": false, "price": 90, "contribution": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 240, "contribution": 5, "aptitude": "sword", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 240, "contribution": 5, "aptitude": "spear", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 240, "contribution": 5, "aptitude": "fist", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 240, "contribution": 5, "aptitude": "alchemy", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 240, "contribution": 5, "aptitude": "forging", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 240, "contribution": 5, "aptitude": "talisman", "aptitude_tier": 1}
         ],
         "regional": 1
       },
       {
         "goods": [
-          {"item": "yuanxian:pill_stage_qi", "quality": 3, "limit": 2, "once": false, "price": 70, "contribution": 1},
           {"item": "yuanxian:green_vein_jade", "quality": 0, "limit": 4, "once": false, "price": 15, "contribution": 1},
           {"item": "yuanxian:pattern_qi_chixia_helmet", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
           {"item": "yuanxian:pattern_qi_chixia_chestplate", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
           {"item": "yuanxian:pattern_qi_chixia_leggings", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
-          {"item": "yuanxian:pattern_qi_chixia_boots", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1}
+          {"item": "yuanxian:pattern_qi_chixia_boots", "quality": 0, "limit": 1, "once": true, "price": 88, "contribution": 1},
+          {"item": "yuanxian:pill_stage_qi", "quality": 3, "limit": 2, "once": false, "price": 120, "contribution": 4},
+          {"item": "yuanxian:pill_zhuji", "quality": 1, "limit": 1, "once": false, "price": 240, "contribution": 6},
+          {"item": "yuanxian:formula_zhuji_low", "quality": 0, "limit": 1, "once": true, "price": 132, "contribution": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 360, "contribution": 5, "aptitude": "metal", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 360, "contribution": 5, "aptitude": "wood", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 360, "contribution": 5, "aptitude": "water", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 360, "contribution": 5, "aptitude": "fire", "aptitude_tier": 1},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 360, "contribution": 5, "aptitude": "earth", "aptitude_tier": 1}
         ],
         "regional": 0
       },
       {
         "goods": [
-          {"item": "yuanxian:pill_stage_qi", "quality": 4, "limit": 1, "once": false, "price": 105, "contribution": 1},
           {"item": "yuanxian:pill_pozhang", "quality": 4, "limit": 1, "once": false, "price": 196, "contribution": 3},
           {"item": "yuanxian:pill_dingshen", "quality": 4, "limit": 1, "once": false, "price": 183, "contribution": 2},
           {"item": "yuanxian:pill_humai", "quality": 4, "limit": 1, "once": false, "price": 183, "contribution": 2},
           {"item": "yuanxian:pill_yuyan", "quality": 4, "limit": 1, "once": false, "price": 157, "contribution": 2},
           {"item": "yuanxian:pill_qingshen", "quality": 4, "limit": 1, "once": false, "price": 157, "contribution": 2},
-          {"item": "yuanxian:pill_qingzhang", "quality": 4, "limit": 1, "once": false, "price": 157, "contribution": 2}
+          {"item": "yuanxian:pill_qingzhang", "quality": 4, "limit": 1, "once": false, "price": 157, "contribution": 2},
+          {"item": "yuanxian:pill_stage_qi", "quality": 4, "limit": 2, "once": false, "price": 180, "contribution": 6},
+          {"item": "yuanxian:pill_zhuji", "quality": 2, "limit": 1, "once": false, "price": 360, "contribution": 9},
+          {"item": "yuanxian:formula_zhuji_middle", "quality": 0, "limit": 1, "once": true, "price": 240, "contribution": 5},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 480, "contribution": 5, "aptitude": "alchemy", "aptitude_tier": 1},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 480, "contribution": 5, "aptitude": "forging", "aptitude_tier": 1},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 480, "contribution": 5, "aptitude": "talisman", "aptitude_tier": 1}
         ],
         "regional": 2
       }
@@ -1057,32 +1236,34 @@
     "headquarters": [
       {
         "goods": [
-          {"item": "yuanxian:formula_huiling_2", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
-          {"item": "yuanxian:formula_yangyuan_2", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
-          {"item": "yuanxian:formula_ningshen_2", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
-          {"item": "yuanxian:pill_stage_foundation", "quality": 1, "limit": 2, "once": false, "price": 79, "contribution": 1},
+          {"item": "yuanxian:formula_huiling_2", "quality": 0, "limit": 1, "once": true, "price": 300, "contribution": 6},
+          {"item": "yuanxian:formula_yangyuan_2", "quality": 0, "limit": 1, "once": true, "price": 300, "contribution": 6},
+          {"item": "yuanxian:formula_ningshen_2", "quality": 0, "limit": 1, "once": true, "price": 300, "contribution": 6},
           {"item": "yuanxian:ningyuan_fruit_low", "quality": 0, "limit": 4, "once": false, "price": 37, "contribution": 1},
           {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_helmet", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
           {"item": "yuanxian:pattern_zhuji_yuheng_yizhuang_helmet", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_helmet", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3}
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_helmet", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
+          {"item": "yuanxian:pill_stage_foundation", "quality": 1, "limit": 1, "once": false, "price": 180, "contribution": 4},
+          {"item": "yuanxian:formula_stage_foundation", "quality": 0, "limit": 1, "once": true, "price": 264, "contribution": 5}
         ],
         "regional": 0
       },
       {
         "goods": [
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 4, "once": false, "price": 37, "contribution": 1},
-          {"item": "yuanxian:pill_zhuji", "quality": 2, "limit": 2, "once": false, "price": 209, "contribution": 3},
           {"item": "yuanxian:pill_huiling_2", "quality": 2, "limit": 2, "once": false, "price": 66, "contribution": 1},
           {"item": "yuanxian:pill_yangyuan_2", "quality": 2, "limit": 2, "once": false, "price": 79, "contribution": 1},
-          {"item": "yuanxian:pill_ningshen_2", "quality": 2, "limit": 2, "once": false, "price": 98, "contribution": 1}
+          {"item": "yuanxian:pill_ningshen_2", "quality": 2, "limit": 2, "once": false, "price": 98, "contribution": 1},
+          {"item": "yuanxian:pill_zhuji", "quality": 2, "limit": 1, "once": false, "price": 360, "contribution": 9},
+          {"item": "yuanxian:formula_zhuji_middle", "quality": 0, "limit": 1, "once": true, "price": 240, "contribution": 5},
+          {"item": "yuanxian:formula_buji_middle", "quality": 0, "limit": 1, "once": true, "price": 240, "contribution": 5}
         ],
         "regional": 1
       },
       {
         "goods": [
-          {"item": "yuanxian:formula_zhuji_high", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
-          {"item": "yuanxian:formula_buji_high", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
-          {"item": "yuanxian:pill_zhuji", "quality": 3, "limit": 2, "once": false, "price": 279, "contribution": 4},
+          {"item": "yuanxian:formula_zhuji_high", "quality": 0, "limit": 1, "once": true, "price": 300, "contribution": 6},
+          {"item": "yuanxian:formula_buji_high", "quality": 0, "limit": 1, "once": true, "price": 300, "contribution": 6},
           {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_helmet", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
           {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_chestplate", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
           {"item": "yuanxian:pattern_zhuji_baiqing_lingyun_leggings", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
@@ -1094,42 +1275,62 @@
           {"item": "yuanxian:pattern_zhuji_wuyao_yeque_helmet", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
           {"item": "yuanxian:pattern_zhuji_wuyao_yeque_chestplate", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
           {"item": "yuanxian:pattern_zhuji_wuyao_yeque_leggings", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
-          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_boots", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3}
+          {"item": "yuanxian:pattern_zhuji_wuyao_yeque_boots", "quality": 0, "limit": 1, "once": true, "price": 204, "contribution": 3},
+          {"item": "yuanxian:pill_zhuji", "quality": 3, "limit": 1, "once": false, "price": 480, "contribution": 12},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 600, "contribution": 12, "aptitude": "sword", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 600, "contribution": 12, "aptitude": "spear", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 600, "contribution": 12, "aptitude": "fist", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 600, "contribution": 12, "aptitude": "alchemy", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 600, "contribution": 12, "aptitude": "forging", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 600, "contribution": 12, "aptitude": "talisman", "aptitude_tier": 2}
         ],
         "regional": 0
       },
       {
         "goods": [
-          {"item": "yuanxian:formula_stage_golden", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:formula_huiling_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:formula_yangyuan_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:formula_ningshen_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
+          {"item": "yuanxian:formula_stage_golden", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
+          {"item": "yuanxian:formula_huiling_3", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
+          {"item": "yuanxian:formula_yangyuan_3", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
+          {"item": "yuanxian:formula_ningshen_3", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
           {"item": "yuanxian:pattern_jindan_jinwu_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_taiyin_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_zixiao_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
+          {"item": "yuanxian:pattern_jindan_zixiao_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
+          {"item": "yuanxian:pill_stage_golden", "quality": 1, "limit": 1, "once": false, "price": 216, "contribution": 5},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 12, "aptitude": "metal", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 12, "aptitude": "wood", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 12, "aptitude": "water", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 12, "aptitude": "fire", "aptitude_tier": 2},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 900, "contribution": 12, "aptitude": "earth", "aptitude_tier": 2}
         ],
         "regional": 0
       },
       {
         "goods": [
           {"item": "yuanxian:beast_core_wood_foundation_establishment_rare", "quality": 0, "limit": 2, "once": false, "price": 37, "contribution": 1},
-          {"item": "yuanxian:pill_zhuji", "quality": 4, "limit": 1, "once": false, "price": 418, "contribution": 6},
-          {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 2, "once": false, "price": 37, "contribution": 1}
+          {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 2, "once": false, "price": 37, "contribution": 1},
+          {"item": "yuanxian:pill_zhuji", "quality": 4, "limit": 1, "once": false, "price": 720, "contribution": 18},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 1200, "contribution": 12, "aptitude": "alchemy", "aptitude_tier": 2},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 1200, "contribution": 12, "aptitude": "forging", "aptitude_tier": 2},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 1200, "contribution": 12, "aptitude": "talisman", "aptitude_tier": 2}
         ],
         "regional": 0
       },
       {
         "goods": [
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 3, "once": false, "price": 88, "contribution": 1},
-          {"item": "yuanxian:pill_stage_golden", "quality": 2, "limit": 2, "once": false, "price": 235, "contribution": 3},
-          {"item": "yuanxian:pill_ningjin", "quality": 2, "limit": 2, "once": false, "price": 314, "contribution": 4}
+          {"item": "yuanxian:pill_stage_golden", "quality": 2, "limit": 1, "once": false, "price": 324, "contribution": 8},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "sword", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "spear", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "fist", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "alchemy", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "forging", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "talisman", "aptitude_tier": 3}
         ],
         "regional": 1
       },
       {
         "goods": [
-          {"item": "yuanxian:formula_ningjin", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pill_ningjin", "quality": 3, "limit": 2, "once": false, "price": 418, "contribution": 6},
+          {"item": "yuanxian:formula_ningjin", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
           {"item": "yuanxian:pattern_jindan_jinwu_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_jinwu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_jinwu_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
@@ -1141,15 +1342,27 @@
           {"item": "yuanxian:pattern_jindan_zixiao_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_zixiao_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_zixiao_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pattern_jindan_zixiao_boots", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}
+          {"item": "yuanxian:pattern_jindan_zixiao_boots", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
+          {"item": "yuanxian:pill_stage_golden", "quality": 3, "limit": 1, "once": false, "price": 432, "contribution": 10},
+          {"item": "yuanxian:pill_ningjin", "quality": 1, "limit": 1, "once": false, "price": 600, "contribution": 12},
+          {"item": "yuanxian:pill_ningjin", "quality": 2, "limit": 1, "once": false, "price": 900, "contribution": 18},
+          {"item": "yuanxian:pill_ningjin", "quality": 3, "limit": 1, "once": false, "price": 1200, "contribution": 24},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "metal", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "wood", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "water", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "fire", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "earth", "aptitude_tier": 3}
         ],
         "regional": 0
       },
       {
         "goods": [
           {"item": "yuanxian:beast_core_fire_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 88, "contribution": 1},
-          {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 627, "contribution": 8},
-          {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 470, "contribution": 6}
+          {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 648, "contribution": 15},
+          {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 1800, "contribution": 36},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2880, "contribution": 24, "aptitude": "alchemy", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2880, "contribution": 24, "aptitude": "forging", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2880, "contribution": 24, "aptitude": "talisman", "aptitude_tier": 3}
         ],
         "regional": 2
       }
@@ -1157,10 +1370,10 @@
     "main": [
       {
         "goods": [
-          {"item": "yuanxian:formula_stage_golden", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:formula_huiling_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:formula_yangyuan_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:formula_ningshen_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
+          {"item": "yuanxian:formula_stage_golden", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
+          {"item": "yuanxian:formula_huiling_3", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
+          {"item": "yuanxian:formula_yangyuan_3", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
+          {"item": "yuanxian:formula_ningshen_3", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
           {"item": "yuanxian:ningyuan_fruit_high_2", "quality": 0, "limit": 2, "once": false, "price": 88, "contribution": 1},
           {"item": "yuanxian:pattern_jindan_jinwu_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_taiyin_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
@@ -1170,16 +1383,13 @@
       },
       {
         "goods": [
-          {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 3, "once": false, "price": 88, "contribution": 1},
-          {"item": "yuanxian:pill_stage_golden", "quality": 2, "limit": 2, "once": false, "price": 235, "contribution": 3},
-          {"item": "yuanxian:pill_ningjin", "quality": 2, "limit": 2, "once": false, "price": 314, "contribution": 4}
+          {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 3, "once": false, "price": 88, "contribution": 1}
         ],
         "regional": 1
       },
       {
         "goods": [
-          {"item": "yuanxian:formula_ningjin", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:pill_ningjin", "quality": 3, "limit": 2, "once": false, "price": 418, "contribution": 6},
+          {"item": "yuanxian:formula_ningjin", "quality": 0, "limit": 1, "once": true, "price": 635, "contribution": 11},
           {"item": "yuanxian:pattern_jindan_jinwu_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_jinwu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_jinwu_leggings", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
@@ -1197,35 +1407,46 @@
       },
       {
         "goods": [
-          {"item": "yuanxian:formula_stage_nascent", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
-          {"item": "yuanxian:formula_ningying", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
-          {"item": "yuanxian:formula_xuying", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
+          {"item": "yuanxian:formula_stage_nascent", "quality": 0, "limit": 1, "once": true, "price": 1450, "contribution": 22},
+          {"item": "yuanxian:formula_ningying", "quality": 0, "limit": 1, "once": true, "price": 1450, "contribution": 22},
+          {"item": "yuanxian:formula_xuying", "quality": 0, "limit": 1, "once": true, "price": 1450, "contribution": 22},
           {"item": "yuanxian:meteoric_iron_ore", "quality": 0, "limit": 4, "once": false, "price": 204, "contribution": 3},
           {"item": "yuanxian:pattern_yuanying_qingdi_helmet", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
           {"item": "yuanxian:pattern_yuanying_jiuse_helmet", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_xinghe_helmet", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15}
+          {"item": "yuanxian:pattern_yuanying_xinghe_helmet", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
+          {"item": "yuanxian:pill_ningying", "quality": 1, "limit": 1, "once": false, "price": 720, "contribution": 15},
+          {"item": "yuanxian:pill_stage_nascent", "quality": 1, "limit": 1, "once": false, "price": 288, "contribution": 6}
         ],
         "regional": 0
       },
       {
         "goods": [
           {"item": "yuanxian:beast_core_metal_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 88, "contribution": 1},
-          {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 627, "contribution": 8}
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "sword", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "spear", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "fist", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "alchemy", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "forging", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "talisman", "aptitude_tier": 3}
         ],
         "regional": 0
       },
       {
         "goods": [
           {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 3, "once": false, "price": 204, "contribution": 3},
-          {"item": "yuanxian:pill_stage_nascent", "quality": 2, "limit": 2, "once": false, "price": 314, "contribution": 4},
-          {"item": "yuanxian:pill_ningying", "quality": 2, "limit": 2, "once": false, "price": 784, "contribution": 10}
+          {"item": "yuanxian:pill_ningying", "quality": 2, "limit": 1, "once": false, "price": 1080, "contribution": 23},
+          {"item": "yuanxian:pill_stage_nascent", "quality": 2, "limit": 1, "once": false, "price": 432, "contribution": 9},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "metal", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "wood", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "water", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "fire", "aptitude_tier": 3},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 2160, "contribution": 24, "aptitude": "earth", "aptitude_tier": 3}
         ],
         "regional": 1
       },
       {
         "goods": [
           {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 4, "once": false, "price": 204, "contribution": 3},
-          {"item": "yuanxian:pill_ningying", "quality": 3, "limit": 2, "once": false, "price": 1045, "contribution": 14},
           {"item": "yuanxian:pattern_yuanying_qingdi_helmet", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
           {"item": "yuanxian:pattern_yuanying_qingdi_chestplate", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
           {"item": "yuanxian:pattern_yuanying_qingdi_leggings", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
@@ -1237,40 +1458,58 @@
           {"item": "yuanxian:pattern_yuanying_xinghe_helmet", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
           {"item": "yuanxian:pattern_yuanying_xinghe_chestplate", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
           {"item": "yuanxian:pattern_yuanying_xinghe_leggings", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
-          {"item": "yuanxian:pattern_yuanying_xinghe_boots", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15}
+          {"item": "yuanxian:pattern_yuanying_xinghe_boots", "quality": 0, "limit": 1, "once": true, "price": 1161, "contribution": 15},
+          {"item": "yuanxian:pill_ningying", "quality": 3, "limit": 1, "once": false, "price": 1440, "contribution": 30},
+          {"item": "yuanxian:pill_stage_nascent", "quality": 3, "limit": 1, "once": false, "price": 576, "contribution": 12},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2880, "contribution": 24, "aptitude": "alchemy", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2880, "contribution": 24, "aptitude": "forging", "aptitude_tier": 3},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2880, "contribution": 24, "aptitude": "talisman", "aptitude_tier": 3}
         ],
         "regional": 2
       },
       {
         "goods": [
-          {"item": "yuanxian:formula_stage_spirit", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
-          {"item": "yuanxian:formula_huashen", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
+          {"item": "yuanxian:formula_stage_spirit", "quality": 0, "limit": 1, "once": true, "price": 3264, "contribution": 40},
+          {"item": "yuanxian:formula_huashen", "quality": 0, "limit": 1, "once": true, "price": 3264, "contribution": 40},
           {"item": "yuanxian:meteoric_iron_ingot", "quality": 0, "limit": 6, "once": false, "price": 407, "contribution": 5},
           {"item": "yuanxian:pattern_huashen_taixu_helmet", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
           {"item": "yuanxian:pattern_huashen_xuanji_helmet", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_dari_helmet", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35}
+          {"item": "yuanxian:pattern_huashen_dari_helmet", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
+          {"item": "yuanxian:pill_huashen", "quality": 1, "limit": 1, "once": false, "price": 960, "contribution": 20},
+          {"item": "yuanxian:pill_stage_spirit", "quality": 1, "limit": 1, "once": false, "price": 540, "contribution": 11}
         ],
         "regional": 0
       },
       {
         "goods": [
           {"item": "yuanxian:beast_core_water_nascent_soul_rare", "quality": 0, "limit": 2, "once": false, "price": 204, "contribution": 3},
-          {"item": "yuanxian:pill_ningying", "quality": 4, "limit": 1, "once": false, "price": 1567, "contribution": 21},
-          {"item": "yuanxian:pill_huashen", "quality": 4, "limit": 1, "once": false, "price": 2089, "contribution": 28}
+          {"item": "yuanxian:pill_ningying", "quality": 4, "limit": 1, "once": false, "price": 2160, "contribution": 45},
+          {"item": "yuanxian:pill_stage_nascent", "quality": 4, "limit": 1, "once": false, "price": 864, "contribution": 18},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 3240, "contribution": 48, "aptitude": "sword", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 3240, "contribution": 48, "aptitude": "spear", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 3240, "contribution": 48, "aptitude": "fist", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 3240, "contribution": 48, "aptitude": "alchemy", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 3240, "contribution": 48, "aptitude": "forging", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 3240, "contribution": 48, "aptitude": "talisman", "aptitude_tier": 4}
         ],
         "regional": 0
       },
       {
         "goods": [
           {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 4, "once": false, "price": 407, "contribution": 5},
-          {"item": "yuanxian:pill_stage_spirit", "quality": 2, "limit": 2, "once": false, "price": 588, "contribution": 8}
+          {"item": "yuanxian:pill_huashen", "quality": 2, "limit": 1, "once": false, "price": 1440, "contribution": 30},
+          {"item": "yuanxian:pill_stage_spirit", "quality": 2, "limit": 1, "once": false, "price": 810, "contribution": 17},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4860, "contribution": 48, "aptitude": "metal", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4860, "contribution": 48, "aptitude": "wood", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4860, "contribution": 48, "aptitude": "water", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4860, "contribution": 48, "aptitude": "fire", "aptitude_tier": 4},
+          {"item": "yuanxian:aptitude_fruit", "quality": 0, "limit": 1, "once": false, "price": 4860, "contribution": 48, "aptitude": "earth", "aptitude_tier": 4}
         ],
         "regional": 1
       },
       {
         "goods": [
           {"item": "yuanxian:five_color_golden_lotus", "quality": 0, "limit": 1, "once": false, "price": 407, "contribution": 5},
-          {"item": "yuanxian:pill_stage_spirit", "quality": 3, "limit": 2, "once": false, "price": 784, "contribution": 10},
           {"item": "yuanxian:pattern_huashen_taixu_helmet", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
           {"item": "yuanxian:pattern_huashen_taixu_chestplate", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
           {"item": "yuanxian:pattern_huashen_taixu_leggings", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
@@ -1282,7 +1521,9 @@
           {"item": "yuanxian:pattern_huashen_dari_helmet", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
           {"item": "yuanxian:pattern_huashen_dari_chestplate", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
           {"item": "yuanxian:pattern_huashen_dari_leggings", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
-          {"item": "yuanxian:pattern_huashen_dari_boots", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35}
+          {"item": "yuanxian:pattern_huashen_dari_boots", "quality": 0, "limit": 1, "once": true, "price": 2611, "contribution": 35},
+          {"item": "yuanxian:pill_huashen", "quality": 3, "limit": 1, "once": false, "price": 1920, "contribution": 40},
+          {"item": "yuanxian:pill_stage_spirit", "quality": 3, "limit": 1, "once": false, "price": 1080, "contribution": 22}
         ],
         "regional": 2
       },
@@ -1290,7 +1531,11 @@
         "goods": [
           {"item": "yuanxian:five_color_golden_lotus", "quality": 0, "limit": 2, "once": false, "price": 407, "contribution": 5},
           {"item": "yuanxian:beast_core_earth_spirit_transformation_rare", "quality": 0, "limit": 2, "once": false, "price": 407, "contribution": 5},
-          {"item": "yuanxian:pill_stage_spirit", "quality": 4, "limit": 1, "once": false, "price": 1175, "contribution": 16}
+          {"item": "yuanxian:pill_huashen", "quality": 4, "limit": 1, "once": false, "price": 2880, "contribution": 60},
+          {"item": "yuanxian:pill_stage_spirit", "quality": 4, "limit": 1, "once": false, "price": 1620, "contribution": 33},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 6480, "contribution": 48, "aptitude": "alchemy", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 6480, "contribution": 48, "aptitude": "forging", "aptitude_tier": 4},
+          {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 6480, "contribution": 48, "aptitude": "talisman", "aptitude_tier": 4}
         ],
         "regional": 0
       }

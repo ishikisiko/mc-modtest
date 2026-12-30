@@ -108,6 +108,7 @@ public final class StateCodec {
         JsonObject o = new JsonObject();
         o.addProperty("player", m.playerId);
         o.add("stipend", stipend(m.stipend));
+        if (!m.promotionBooks.isEmpty()) o.add("promotion_books", GSON.toJsonTree(m.promotionBooks));
         o.addProperty("elder_trial_passed", m.elderTrialPassed);
         if (m.elderTrial != null) {
             var t = m.elderTrial; var trial = new JsonObject();
@@ -515,6 +516,15 @@ public final class StateCodec {
         PlayerMember m = new PlayerMember();
         m.playerId = o.str("player");
         readStipend(o.obj("stipend"), m.stipend);
+        if (o.has("promotion_books")) {
+            for (var row : o.objects("promotion_books")) {
+                var book = new com.example.yuanxian.sim.sect.PromotionBook(
+                        row.lng("event"), row.str("aptitude"), row.integer("tier"));
+                if (!m.promotionBooks.isEmpty() && book.event() <= m.promotionBooks.getLast().event())
+                    throw new SimFormatException("宗门晋升奖励回执重复或顺序错误");
+                m.promotionBooks.add(book);
+            }
+        }
         m.elderTrialPassed = o.bool("elder_trial_passed");
         if (o.has("elder_trial")) {
             var t = o.obj("elder_trial");

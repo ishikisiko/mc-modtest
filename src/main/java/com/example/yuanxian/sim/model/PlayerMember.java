@@ -17,6 +17,7 @@ import java.util.TreeMap;
  */
 public final class PlayerMember {
     public final com.example.yuanxian.sim.sect.StipendAccount stipend = new com.example.yuanxian.sim.sect.StipendAccount();
+    public final List<com.example.yuanxian.sim.sect.PromotionBook> promotionBooks = new ArrayList<>();
     /** The player's UUID as a string. */
     public String playerId = "";
     /** The player's last known name, for chronicle text. */

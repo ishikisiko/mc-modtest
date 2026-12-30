@@ -100,6 +100,11 @@ public final class EconomyScreen extends TradeScreen<EconomyMenu> {
 
     static ItemStack icon(EconomyMenu.Row row, RegistryAccess registries) {
         if (row.item().equals("minecraft:air")) return ItemStack.EMPTY;
+        if (row.id().startsWith(SHELF)) {
+            var fields = row.id().split("/");
+            if (fields.length == 5)
+                return com.example.yuanxian.aptitude.AptitudeContent.create(fields[2], fields[3], Integer.parseInt(fields[4]));
+        }
         if (row.techniques().size() == 1) {
             var manual = TechniqueManualItem.manualFor(registries, row.techniques().getFirst());
             if (!manual.isEmpty()) return manual;

@@ -69,9 +69,7 @@ def outputs(root=ROOT):
         add(f'data/yuanxian/tags/worldgen/biome/has_{id}.json',{'replace':False,'values':m['biomes']})
         add(f'data/yuanxian/neoforge/biome_modifier/add_{id}_spawns.json',{'type':'neoforge:add_spawns','biomes':'#yuanxian:has_'+id,'spawners':[{'type':'yuanxian:'+id,'weight':m['spawn_weight'],'minCount':m['spawn_group'][0],'maxCount':m['spawn_group'][1]}]})
         formula='formula_'+pill
-        add('data/yuanxian/recipe/'+formula+'.json',{'type':'minecraft:crafting_shapeless','ingredients':[{'item':'minecraft:paper'},{'item':'yuanxian:'+mid},{'item':m['alchemy_herbs'][0]},{'tag':'c:spirit_stones/low_grade'}],'result':{'id':'yuanxian:'+formula,'count':1}})
-        add('data/yuanxian/advancement/recipes/misc/'+formula+'.json',{'parent':'minecraft:recipes/root','criteria':{'has_material':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':['yuanxian:'+mid]}]}}},'requirements':[['has_material']],'rewards':{'recipes':['yuanxian:'+formula]}})
-        medicine_recipes[pill]={'id':pill,'formula':'yuanxian:'+formula,'ingredients':['yuanxian:'+mid,*m['alchemy_herbs']],'fuel_count':m['fuel_count'],'duration_ticks':m['brew_ticks'],'output':'yuanxian:pill_'+pill,'output_count':m['output_count'],'minimum_aptitude':m['minimum_aptitude'],'quality_tier':m['alchemy_tier'],'difficulty':m['alchemy_difficulty']}
+        medicine_recipes[pill]={'id':pill,'formula':'yuanxian:'+formula,'ingredients':['yuanxian:'+mid,*m['alchemy_herbs']],'fuel_count':m['fuel_count'],'duration_ticks':m['brew_ticks'],'output':'yuanxian:pill_'+pill,'output_count':m['output_count'],'minimum_aptitude':m['minimum_aptitude'],'quality_tier':m['alchemy_tier'],'difficulty':m['alchemy_difficulty'],'minimum_furnace':'single'}
         fr['traits'][trait]={'costs':{'yuanxian:'+mid:m['trait_cost']},'values':c['traits'][trait]['values']}
         for recipe in fr['recipes']:
             if recipe['id'] in ('qingfeng_sword','lingxiao_spear') and trait not in recipe['traits']:recipe['traits'].append(trait)
@@ -85,14 +83,24 @@ def outputs(root=ROOT):
         if m['moves'] and 'yuanxian:'+m['id'] not in entries:entries.append('yuanxian:'+m['id'])
     add('data/yuanxian/beast/index.json',index)
     for loc,lang in langs.items():add(f'assets/yuanxian/lang/{loc}.json',lang)
-    guide=['---','navigation:','  title: 野外历练与战利品','  parent: topics/wilds.md','  position: 20','  icon: yuanxian:qingfeng_sword','---','','# 野外历练与战利品','','六种普通敌对生物按群系自然出现。出生境界由当地地区确定，搬迁和重载不重抽。','','主材稳定掉落；每种既能炼丹，也能为青锋剑或凌霄枪选择一种专长。新旧专长互斥，已有炼灵器物不会自动重铸。','','丹方以纸、对应主材、该方第一味药材和下品灵石合成，右键学会；再去丹炉或丹炉阵炼制。丹药按种类冷却，同种药效结束后才能再服用该丹。当前药效显示在生命条上方。','']
+    guide=['---','navigation:','  title: 野外历练与战利品','  parent: topics/wilds.md','  position: 20','  icon: yuanxian:qingfeng_sword','---','','# 野外历练与战利品','','六种普通敌对生物按群系自然出现。出生境界由当地地区确定，搬迁和重载不重抽。','','主材稳定掉落；每种既能炼丹，也能为青锋剑或凌霄枪选择一种专长。新旧专长互斥，已有炼灵器物不会自动重铸。','','战备丹方可从古迹宝箱、商行特供或宗门琳琅阁取得，也能用炼丹研究手记复原。学会后，用青铜丹炉或丹炉阵炼制。丹药按种类冷却，同种药效结束后才能再服用该丹。当前药效显示在生命条上方。','']
     for m in c['mobs']:
         guide += ['## '+m['name'],'',m['habitat'], '',m['fight']+' 应对：'+m['counter'],'','- 主材：'+m['material'],'- 炼丹：'+m['pill']+'。'+m['pillEffect'],'- 炼器：'+m['trait']+'。'+m['traitEffect'],'']
     out[root/'guidebook/getting_started/wilderness_roster.md']=('\n'.join(guide)+'\n').encode()
     return out
 
+def removed_formula_paths(root=ROOT):
+    for mob in catalogue()['mobs']:
+        for folder in ('recipe', 'advancement/recipes/misc'):
+            yield root / 'src/main/resources/data/yuanxian' / folder / f"formula_{mob['pill_id']}.json"
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args();bad=[]
+    for obsolete in removed_formula_paths():
+        if obsolete.exists():
+            if args.check: bad.append(str(obsolete.relative_to(ROOT)))
+            else: obsolete.unlink()
     for path,data in outputs().items():
         if not path.exists() or path.read_bytes()!=data:
             if args.check:bad.append(str(path.relative_to(ROOT)))

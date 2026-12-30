@@ -5,33 +5,24 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+RECIPES = Path('src/main/resources/data/yuanxian/recipe')
 
 
 def plan(root=ROOT):
     source = json.loads((root / 'tools/aptitudes/content.json').read_text())
     rules = json.loads((root / 'src/main/resources/data/yuanxian/aptitudes/rules.json').read_text())
-    assert set(source['topics']) == set(rules['elements'] + rules['weapons'] + rules['crafts'])
-    assert len(source['tier_fruits']) == len(source['tier_ingredients'])
+    assert set(source['memory_weapons']) == set(rules['weapons'])
+    assert len(source['memory_catalysts']) == rules['growth']['item_tiers']
     result = {}
     for item, parent in source['models'].items():
         result[Path(f'src/main/resources/assets/yuanxian/models/item/{item}.json')] = {'parent': parent}
-    for topic, ingredient in source['topics'].items():
-        item = 'aptitude_fruit' if topic in rules['elements'] else 'aptitude_treatise'
-        for tier, catalyst in enumerate(source['tier_ingredients'], 1):
-            out = {'id': 'yuanxian:' + item, 'count': 1,
-                   'components': {'minecraft:custom_data': {'yuanxian_aptitude': {'aptitude': topic, 'tier': tier}}}}
-            recipe = {'type': 'minecraft:crafting_shapeless', 'ingredients': [
-                {'item': source['tier_fruits'][tier - 1] if item == 'aptitude_fruit' else 'minecraft:book'},
-                {'item': ingredient}, {'item': catalyst}], 'result': out}
-            result[Path(f'src/main/resources/data/yuanxian/recipe/aptitude_{topic}_{tier}.json')] = recipe
-        kinds = ['combat_memory'] if topic in rules['weapons'] else ['research_notes'] if topic in rules['crafts'] else []
-        for kind in kinds:
-            for tier, catalyst in enumerate(source['tier_ingredients'], 1):
-                result[Path(f'src/main/resources/data/yuanxian/recipe/{kind}_{topic}_{tier}.json')] = {
-                    'type': 'minecraft:crafting_shapeless',
-                    'ingredients': [{'item': 'minecraft:writable_book'}, {'item': ingredient}, {'item': catalyst}],
-                    'result': {'id': 'yuanxian:' + kind, 'count': 1,
-                               'components': {'minecraft:custom_data': {'yuanxian_aptitude': {'aptitude': topic, 'tier': tier}}}}}
+    for topic, ingredient in source['memory_weapons'].items():
+        for tier, catalyst in enumerate(source['memory_catalysts'], 1):
+            result[RECIPES / f'combat_memory_{topic}_{tier}.json'] = {
+                'type': 'minecraft:crafting_shapeless',
+                'ingredients': [{'item': 'minecraft:writable_book'}, {'item': ingredient}, {'item': catalyst}],
+                'result': {'id': 'yuanxian:combat_memory', 'count': 1,
+                           'components': {'minecraft:custom_data': {'yuanxian_aptitude': {'aptitude': topic, 'tier': tier}}}}}
     for locale in ['zh_cn', 'en_us']:
         path = Path(f'src/main/resources/assets/yuanxian/lang/{locale}.json')
         lang = json.loads((root / path).read_text())
@@ -49,7 +40,17 @@ def plan(root=ROOT):
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--check', action='store_true'); args = p.parse_args()
     stale = []
-    for path, content in plan().items():
+    outputs = plan()
+    retired = {'yuanxian:aptitude_fruit', 'yuanxian:aptitude_treatise', 'yuanxian:research_notes'}
+    for pattern in ('aptitude_*_[0-9]*.json', 'research_notes_*_[0-9]*.json'):
+        for target in sorted((ROOT / RECIPES).glob(pattern)):
+            result = json.loads(target.read_text()).get('result')
+            if not isinstance(result, dict) or result.get('id') not in retired:
+                continue
+            stale.append(str(target.relative_to(ROOT)))
+            if not args.check:
+                target.unlink()
+    for path, content in outputs.items():
         target = ROOT / path
         if not target.exists() or target.read_text() != content:
             stale.append(str(path))
@@ -57,7 +58,7 @@ def main():
                 target.parent.mkdir(parents=True, exist_ok=True); target.write_text(content)
     if args.check and stale:
         raise SystemExit('资质资源未同步：' + ', '.join(stale))
-    print(f'资质资源：{len(plan())} 文件；' + ('检查通过' if args.check else f'更新 {len(stale)} 文件'))
+    print(f'资质资源：{len(outputs)} 文件；' + ('检查通过' if args.check else f'更新 {len(stale)} 文件'))
 
 
 if __name__ == '__main__':

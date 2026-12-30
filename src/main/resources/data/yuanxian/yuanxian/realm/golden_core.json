@@ -7,15 +7,15 @@
       "id": "yuanxian:golden_early",
       "translation_key": "cultivation.stage.yuanxian.golden_early",
       "sort_order": 0,
-      "cultivation_cap": 6000,
+      "cultivation_cap": 24000,
       "spirit_stone_cost": 8,
       "advancement": {
         "target_realm": "yuanxian:golden_core",
         "target_stage": "yuanxian:golden_middle",
         "kind": "ordinary",
         "duration_ticks": 300,
-        "required_stability": 3000,
-        "stability_cost": 1500,
+        "required_stability": 12000,
+        "stability_cost": 6000,
         "interruption_stability_loss": 0,
         "breakthrough_pill": "yuanxian:pill_stage_golden"
       }
@@ -24,15 +24,15 @@
       "id": "yuanxian:golden_middle",
       "translation_key": "cultivation.stage.yuanxian.golden_middle",
       "sort_order": 1,
-      "cultivation_cap": 7200,
+      "cultivation_cap": 30000,
       "spirit_stone_cost": 10,
       "advancement": {
         "target_realm": "yuanxian:golden_core",
         "target_stage": "yuanxian:golden_late",
         "kind": "ordinary",
         "duration_ticks": 360,
-        "required_stability": 3600,
-        "stability_cost": 1800,
+        "required_stability": 15000,
+        "stability_cost": 7500,
         "interruption_stability_loss": 0,
         "breakthrough_pill": "yuanxian:pill_stage_golden"
       }
@@ -41,15 +41,15 @@
       "id": "yuanxian:golden_late",
       "translation_key": "cultivation.stage.yuanxian.golden_late",
       "sort_order": 2,
-      "cultivation_cap": 8640,
+      "cultivation_cap": 36000,
       "spirit_stone_cost": 12,
       "advancement": {
         "target_realm": "yuanxian:nascent_soul",
         "target_stage": "yuanxian:nascent_early",
         "kind": "ordinary",
         "duration_ticks": 432,
-        "required_stability": 4320,
-        "stability_cost": 2160,
+        "required_stability": 18000,
+        "stability_cost": 9000,
         "interruption_stability_loss": 0
       }
     }

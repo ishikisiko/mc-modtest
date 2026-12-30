@@ -56,7 +56,10 @@ class GatheringTest {
         assertEquals(0,GatheringMath.bonus(3,1000,2500));
         assertEquals(2,GatheringMath.bonus(10,1000,2500));
         assertEquals(Long.MAX_VALUE,GatheringMath.bonus(Long.MAX_VALUE,Long.MAX_VALUE,10000));
-        assertThrows(IllegalArgumentException.class,()->GatheringMath.bonus(1,1,10001));
+        assertEquals(Long.MAX_VALUE, GatheringMath.bonus(Long.MAX_VALUE, Long.MAX_VALUE, 14_000));
+        assertEquals(0, GatheringMath.bonus(Long.MAX_VALUE, Long.MAX_VALUE, 0));
+        assertEquals(14_001, GatheringMath.bonus(10_001, 20_000, 14_000));
+        assertThrows(IllegalArgumentException.class, () -> GatheringMath.bonus(1, 1, Short.MAX_VALUE + 1));
     }
     @Test void oneStoneFundsExactlyTwentyPlayerBatchesAndThenRefuses() {
         var state=new GatheringMath.Debit(1,0);

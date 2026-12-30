@@ -221,6 +221,8 @@ class SectProgressionTest {
         assertTrue(PlayerAffairs.completeElderTrial(ctx, PLAYER, t.attempt(), t.target(), 999));
         assertEquals("elder", m.rank); assertTrue(m.elderTrialPassed); assertNull(m.elderTrial);
         assertFalse(PlayerAffairs.completeElderTrial(ctx, PLAYER, t.attempt(), t.target(), 999));
+        assertEquals(1, m.promotionBooks.size());
+        assertEquals(1, m.promotionBooks.getFirst().tier());
     }
     @Test void trialAuthorityAndStateArePerMemberAndResetOnLeaving() {
         var ctx = fresh(); var sect = branch(ctx); var m = member(ctx, sect);
@@ -258,6 +260,26 @@ class SectProgressionTest {
             PlayerAffairs.promoteThroughTournament(ctx, m, sect);
             m.realmId = bars.elder().stage().realm(); m.stageIndex = bars.elder().stage().stage();
             PlayerAffairs.yearly(ctx); assertEquals("elder", m.rank); assertFalse(m.elderTrialPassed);
+            PlayerAffairs.yearly(ctx);
+            assertEquals(id.equals("headquarters") ? List.of(2, 3) : List.of(3, 4),
+                    m.promotionBooks.stream().map(book -> book.tier()).toList());
         }
+    }
+
+    @Test void tournamentBookUsesTheRootLineageAndAdminRanksDoNotPay() {
+        var ctx = fresh();
+        var sect = branch(ctx);
+        var m = member(ctx, sect);
+        var root = ctx.heritageSource(sect);
+        PlayerAffairs.promote(ctx, PLAYER, "考核弟子", "inner");
+        assertTrue(m.promotionBooks.isEmpty());
+        var schools = Map.of("taibai_jianmai", "sword", "qingdi_mumai", "spear", "wanjie_jinshen_mai", "fist");
+        schools.forEach((lineage, expected) -> {
+            root.heritageId = lineage;
+            PlayerAffairs.promote(ctx, PLAYER, "考核弟子", "outer");
+            PlayerAffairs.promoteThroughTournament(ctx, m, sect);
+            assertEquals(expected, m.promotionBooks.getLast().aptitude());
+        });
+        assertEquals(3, m.promotionBooks.size());
     }
 }

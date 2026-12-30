@@ -48,6 +48,19 @@ class NingyuanResourcesTest(unittest.TestCase):
             elif r['type']=='minecraft:crafting_shaped':signature=('shaped',tuple(r['pattern']),json.dumps(r['key'],sort_keys=True))
             else:continue
             self.assertNotIn(signature,signatures,(path,signatures.get(signature)));signatures[signature]=path
+    def test_growth_pacing_and_wild_fruit(self):
+        rules = json.loads((a.ROOT/a.RES/'data/yuanxian/orchard/rules.json').read_text())
+        self.assertEqual([0.45, 0.30, 0.20], [tier['bonemeal_success'] for tier in rules['tiers']])
+        self.assertEqual([0.3, 0, 0], [tier['mature_fruit_chance'] for tier in rules['tiers']])
+        self.assertEqual(0.25, rules['growth']['basic_herb_bonemeal_success'])
+        self.assertNotIn('yuanxian:ningyuan_fruit_cluster', self.read('data/minecraft/tags/block/bee_growables.json')['values'])
+        for key, value in [('fruit_tick_chance', 8), ('fruit_tick_chance', 18), ('basic_herb_bonemeal_success', 1.1)]:
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                a.validate_growth({**rules, 'growth': {**rules['growth'], key: value}})
+        rules['tiers'][1]['mature_fruit_chance'] = 0.1
+        with self.assertRaises(ValueError):
+            a.validate_growth(rules)
+
     def test_fruit_break_loot_requires_maturity_and_matches_one_harvest(self):
         r=json.loads((a.ROOT/a.RES/'data/yuanxian/orchard/rules.json').read_text())
         pools=self.read('data/yuanxian/loot_table/blocks/ningyuan_fruit_cluster.json')['pools']

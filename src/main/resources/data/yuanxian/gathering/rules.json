@@ -6,7 +6,7 @@
       "inner_radius": 1,
       "ring_radius": 2.6,
       "bonuses": {
-        "low_grade": 2500
+        "low_grade": 3500
       }
     },
     "medium": {
@@ -14,8 +14,8 @@
       "inner_radius": 2,
       "ring_radius": 2.35,
       "bonuses": {
-        "low_grade": 3000,
-        "medium_grade": 4000
+        "low_grade": 4500,
+        "medium_grade": 8000
       }
     },
     "high": {
@@ -23,9 +23,9 @@
       "inner_radius": 3,
       "ring_radius": 3.35,
       "bonuses": {
-        "low_grade": 3500,
-        "medium_grade": 5000,
-        "high_grade": 6000
+        "low_grade": 5500,
+        "medium_grade": 10000,
+        "high_grade": 14000
       }
     }
   },

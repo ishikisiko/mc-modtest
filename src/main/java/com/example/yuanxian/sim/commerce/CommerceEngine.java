@@ -15,10 +15,12 @@ public final class CommerceEngine {
     private CommerceEngine() { }
     /** Add newly configured goods on load; a saved zero remains sold out. */
     public static void reconcileOffers(SimContext ctx) {
-        for(var market:ctx.state.commerce.markets.values()) {
+        for(var entry:ctx.state.commerce.markets.entrySet()) {
+            var market = entry.getValue();
+            String region = ctx.state.life.sites.get(entry.getKey()).regionId();
             Map<String,Integer> additions=new TreeMap<>();
             for(var offer:ctx.data.commerceRules().offers())
-                if(offer.pool().equals("items")&&!market.items.containsKey(offer.stockKey()))
+                if(offer.pool().equals("items") && offer.availableIn(region) && !market.items.containsKey(offer.stockKey()))
                     additions.putIfAbsent(offer.stockKey(),offer.initialStock());
             if(additions.isEmpty())continue;
             if(market.items.size()+additions.size()>CommerceState.MAX_ITEMS||market.revision==Long.MAX_VALUE)
@@ -32,7 +34,8 @@ public final class CommerceEngine {
         if(ctx.state.commerce.markets.containsKey(site)) return false;
         if(ctx.state.commerce.markets.size()>=CommerceState.MAX_MARKETS) throw new IllegalArgumentException("market_limit");
         var market=new CommerceState.Market();
-        for(var o:ctx.data.commerceRules().offers()) if(o.pool().equals("items")) {
+        String region = ctx.state.life.sites.get(site).regionId();
+        for(var o:ctx.data.commerceRules().offers()) if(o.pool().equals("items") && o.availableIn(region)) {
             market.items.putIfAbsent(o.stockKey(),o.restockStock()>0?o.restockStock():o.initialStock());
         }
         long interval=restockInterval(ctx,ctx.state.life.ticksPerDay);
@@ -50,7 +53,8 @@ public final class CommerceEngine {
         boolean changed = !paused && (previous < 0 || previous / oldDayTicks != now / dayTicks)
                 && ProductionOrders.refresh(ctx);
         if(interval==0)return changed;
-        for(var market:ctx.state.commerce.markets.values()) {
+        for(var entry:ctx.state.commerce.markets.entrySet()) {
+            var market = entry.getValue();
             if(market.nextRestockAt==0||previous<0) {
                 market.nextRestockAt=add(now,interval);changed=true;continue;
             }
@@ -73,9 +77,10 @@ public final class CommerceEngine {
                 if(count<target) {market.items.put(offer.stockKey(),target);delivered=true;}
             }
             var book = ProductionOrderRules.get();
+            String region = ctx.state.life.sites.get(entry.getKey()).regionId();
             for (var offer : ctx.data.commerceRules().offers()) {
                 var pill = book.pills().get(offer.item());
-                if (pill == null || !offer.kind().equals("buy") || offer.pillQuality() > 1) continue;
+                if (pill == null || !offer.kind().equals("buy") || offer.pillQuality() > 1 || !offer.availableIn(region)) continue;
                 int target = market.prosperity.retail(book.terms(pill).retailLimit(), ProductionOrders.day(ctx));
                 if (market.items.getOrDefault(offer.stockKey(), 0) < target) {
                     market.items.put(offer.stockKey(), target);
@@ -136,6 +141,7 @@ public final class CommerceEngine {
         else if(!playerKnown)reason="unavailable";
         else if(ctx.state.scheduler.paused())reason="paused";
         else if(o==null||r==null||m==null||!ctx.state.persons.containsKey(person))reason="unavailable";
+        else if(!o.availableIn(ctx.state.life.sites.get(site).regionId()))reason="unavailable";
         else if(!r.embodied||r.epoch!=epoch||ctx.state.combat.engaged.contains(person))reason="unavailable";
         else if(hostile(ctx,person,player))reason="hostile";
         else if(com.example.yuanxian.sim.economy.PlayerEconomy.reputation(ctx,player)<ctx.data.playerEconomy().reputationFor(o))reason="reputation_low";

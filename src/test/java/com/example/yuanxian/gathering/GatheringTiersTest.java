@@ -20,7 +20,7 @@ class GatheringTiersTest {
     }
     @AfterEach void clearTags() { BuiltInRegistries.ITEM.bindTags(Map.of()); }
     @Test void approvedSixCombinationsHaveExactBonusesAndFootprints() {
-        int[][] expected = {{2500,0,0},{3000,4000,0},{3500,5000,6000}};
+        int[][] expected = {{3500, 0, 0}, {4500, 8000, 0}, {5500, 10000, 14000}};
         for (var tier : GatheringTier.values()) for (var fuel : GatheringFuel.values()) {
             assertEquals(expected[tier.ordinal()][fuel.ordinal()], rules.tier(tier).bonus(fuel));
             assertEquals(3+tier.ordinal(), rules.tier(tier).radius());
@@ -44,15 +44,15 @@ class GatheringTiersTest {
     }
     @Test void replacingQueuedFuelCannotUpgradeOrDowngradeExistingCredit() {
         var low = new GatheringEnergy(2, GatheringFuel.LOW);
-        assertEquals(3500, low.bonus(GatheringTier.HIGH, GatheringFuel.HIGH, rules));
+        assertEquals(5500, low.bonus(GatheringTier.HIGH, GatheringFuel.HIGH, rules));
         var first = low.debit(GatheringTier.HIGH, GatheringFuel.HIGH, rules);
         assertFalse(first.consumedStone()); assertEquals(1, first.remaining().charges());
-        assertEquals(3500, first.remaining().bonus(GatheringTier.HIGH, GatheringFuel.HIGH, rules));
+        assertEquals(5500, first.remaining().bonus(GatheringTier.HIGH, GatheringFuel.HIGH, rules));
         var empty = first.remaining().debit(GatheringTier.HIGH, GatheringFuel.HIGH, rules).remaining();
-        assertEquals(6000, empty.bonus(GatheringTier.HIGH, GatheringFuel.HIGH, rules));
+        assertEquals(14000, empty.bonus(GatheringTier.HIGH, GatheringFuel.HIGH, rules));
         var high = empty.debit(GatheringTier.HIGH, GatheringFuel.HIGH, rules);
         assertTrue(high.consumedStone()); assertEquals(1999, high.remaining().charges());
-        assertEquals(6000, high.remaining().bonus(GatheringTier.HIGH, GatheringFuel.LOW, rules));
+        assertEquals(14000, high.remaining().bonus(GatheringTier.HIGH, GatheringFuel.LOW, rules));
         assertEquals(2, low.charges()); // Planning leaves the rollback snapshot intact.
     }
     @Test void unsupportedFuelIsRejectedWithoutConsumingAStone() {
@@ -80,10 +80,13 @@ class GatheringTiersTest {
         BuiltInRegistries.ITEM.bindTags(tags);assertNull(GatheringFuel.of(new ItemStack(Items.DIAMOND)));
     }
     @Test void allBonusesKeepFloorRoundingAndStageCap() {
-        assertEquals(3,GatheringMath.bonus(10,100,3000));assertEquals(3,GatheringMath.bonus(10,100,3500));
-        assertEquals(15,GatheringMath.bonus(50,100,3000));assertEquals(20,GatheringMath.bonus(50,100,4000));
-        assertEquals(17,GatheringMath.bonus(50,100,3500));assertEquals(25,GatheringMath.bonus(50,100,5000));
-        assertEquals(30,GatheringMath.bonus(50,100,6000));assertEquals(1,GatheringMath.bonus(50,1,6000));
-        assertEquals(0,GatheringMath.bonus(50,0,6000));
+        assertEquals(17, GatheringMath.bonus(50, 100, 3500));
+        assertEquals(22, GatheringMath.bonus(50, 100, 4500));
+        assertEquals(40, GatheringMath.bonus(50, 100, 8000));
+        assertEquals(27, GatheringMath.bonus(50, 100, 5500));
+        assertEquals(50, GatheringMath.bonus(50, 100, 10000));
+        assertEquals(70, GatheringMath.bonus(50, 100, 14000));
+        assertEquals(1, GatheringMath.bonus(50, 1, 14000));
+        assertEquals(0, GatheringMath.bonus(50, 0, 14000));
     }
 }

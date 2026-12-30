@@ -66,6 +66,12 @@ public final class LandmarkRuntime {
         return WorldPlanRuntime.generator(level).map(g->g.landmarks()).filter(s->s.rules()!=null).orElse(null);
     }
 
+    public static boolean isTreasure(ServerLevel level, BlockPos pos) {
+        var layout = layout(level);
+        return layout != null && layout.at(new ChunkPos(pos)).stream()
+                .anyMatch(site -> pos.equals(site.marker("treasure")));
+    }
+
     public static BlockPos liftPartner(ServerLevel level,BlockPos terminal){
         var layout=layout(level);
         if(layout==null)return null;

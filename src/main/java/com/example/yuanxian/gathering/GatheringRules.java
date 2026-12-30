@@ -48,7 +48,8 @@ public record GatheringRules(Map<GatheringTier, Tier> tiers, Map<GatheringFuel, 
             Set<String> expected = new HashSet<>();
             var bonuses = new EnumMap<GatheringFuel, Integer>(GatheringFuel.class);
             for (var fuel : GatheringFuel.values()) if (fuel.ordinal() <= grade.ordinal()) {
-                expected.add(fuel.id); bonuses.put(fuel, integer(bonusJson, fuel.id, 1, 10000));
+                expected.add(fuel.id);
+                bonuses.put(fuel, integer(bonusJson, fuel.id, 1, Short.MAX_VALUE));
             }
             keys(bonusJson, expected);
             tiers.put(grade, new Tier(radius, inner, decimal(row, "ring_radius", inner, radius), bonuses));

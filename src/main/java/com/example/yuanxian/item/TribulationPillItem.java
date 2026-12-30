@@ -1,6 +1,7 @@
 package com.example.yuanxian.item;
 
 import com.example.yuanxian.alchemy.PillQuality;
+import com.example.yuanxian.cultivation.tribulation.TribulationPillRules;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,18 +19,12 @@ public final class TribulationPillItem extends Item {
     }
 
     public ItemStack findDose(Inventory inventory) {
-        ItemStack dose = ItemStack.EMPTY;
-        int quality = 5;
+        ItemStack selected = inventory.getSelected();
+        if (selected.is(this)) return selected;
         for (ItemStack stack : inventory.items) {
-            if (!stack.is(this)) continue;
-            int candidateQuality = PillQuality.get(stack);
-            if (candidateQuality < quality) {
-                dose = stack;
-                quality = candidateQuality;
-                if (quality == 1) break;
-            }
+            if (stack.is(this)) return stack;
         }
-        return dose;
+        return ItemStack.EMPTY;
     }
 
     @Override
@@ -41,5 +36,8 @@ public final class TribulationPillItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.yuanxian.alchemy.pill_" + id));
+        lines.add(Component.literal("优先消耗主手丹药，其次按背包顺序取用。"));
+        int reduction = TribulationPillRules.get().higherReduction(PillQuality.get(stack));
+        if (reduction > 0) lines.add(Component.literal("引劫时原始雷伤降低 " + reduction + "%。"));
     }
 }

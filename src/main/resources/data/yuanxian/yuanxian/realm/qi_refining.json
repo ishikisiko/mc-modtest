@@ -57,14 +57,14 @@
       "translation_key": "cultivation.stage.yuanxian.qi_refining_4",
       "sort_order": 3,
       "spirit_stone_cost": 1,
-      "cultivation_cap": 1400,
+      "cultivation_cap": 2000,
       "advancement": {
         "target_realm": "yuanxian:qi_refining",
         "target_stage": "yuanxian:qi_refining_5",
         "kind": "ordinary",
         "duration_ticks": 140,
-        "required_stability": 700,
-        "stability_cost": 350,
+        "required_stability": 1000,
+        "stability_cost": 500,
         "interruption_stability_loss": 0
       }
     },
@@ -73,14 +73,14 @@
       "translation_key": "cultivation.stage.yuanxian.qi_refining_5",
       "sort_order": 4,
       "spirit_stone_cost": 1,
-      "cultivation_cap": 1500,
+      "cultivation_cap": 2400,
       "advancement": {
         "target_realm": "yuanxian:qi_refining",
         "target_stage": "yuanxian:qi_refining_6",
         "kind": "ordinary",
         "duration_ticks": 160,
-        "required_stability": 750,
-        "stability_cost": 375,
+        "required_stability": 1200,
+        "stability_cost": 600,
         "interruption_stability_loss": 0
       }
     },
@@ -89,14 +89,14 @@
       "translation_key": "cultivation.stage.yuanxian.qi_refining_6",
       "sort_order": 5,
       "spirit_stone_cost": 2,
-      "cultivation_cap": 1600,
+      "cultivation_cap": 2800,
       "advancement": {
         "target_realm": "yuanxian:qi_refining",
         "target_stage": "yuanxian:qi_refining_7",
         "kind": "bottleneck",
         "duration_ticks": 240,
-        "required_stability": 800,
-        "stability_cost": 400,
+        "required_stability": 1400,
+        "stability_cost": 700,
         "interruption_stability_loss": 5,
         "breakthrough_pill": "yuanxian:pill_stage_qi"
       }
@@ -106,14 +106,14 @@
       "translation_key": "cultivation.stage.yuanxian.qi_refining_7",
       "sort_order": 6,
       "spirit_stone_cost": 2,
-      "cultivation_cap": 1700,
+      "cultivation_cap": 3400,
       "advancement": {
         "target_realm": "yuanxian:qi_refining",
         "target_stage": "yuanxian:qi_refining_8",
         "kind": "ordinary",
         "duration_ticks": 180,
-        "required_stability": 850,
-        "stability_cost": 425,
+        "required_stability": 1700,
+        "stability_cost": 850,
         "interruption_stability_loss": 0
       }
     },
@@ -122,14 +122,14 @@
       "translation_key": "cultivation.stage.yuanxian.qi_refining_8",
       "sort_order": 7,
       "spirit_stone_cost": 2,
-      "cultivation_cap": 1800,
+      "cultivation_cap": 4000,
       "advancement": {
         "target_realm": "yuanxian:qi_refining",
         "target_stage": "yuanxian:qi_refining_9",
         "kind": "ordinary",
         "duration_ticks": 200,
-        "required_stability": 900,
-        "stability_cost": 450,
+        "required_stability": 2000,
+        "stability_cost": 1000,
         "interruption_stability_loss": 0
       }
     },
@@ -138,14 +138,14 @@
       "translation_key": "cultivation.stage.yuanxian.qi_refining_9",
       "sort_order": 8,
       "spirit_stone_cost": 2,
-      "cultivation_cap": 1900,
+      "cultivation_cap": 4800,
       "advancement": {
         "target_realm": "yuanxian:foundation_establishment",
         "target_stage": "yuanxian:foundation_early",
         "kind": "bottleneck",
         "duration_ticks": 400,
-        "required_stability": 950,
-        "stability_cost": 475,
+        "required_stability": 2400,
+        "stability_cost": 1200,
         "interruption_stability_loss": 10
       }
     }

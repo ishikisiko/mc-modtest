@@ -205,7 +205,8 @@ public final class TianhengAuctionData {
             var lot = run.lots.get(i);
             boolean active = run.active == i;
             if (!ids.add(lot.goods.id()) || lot.goods.stack().isEmpty()
-                    || !List.of("manual", "herb", "metal").contains(lot.goods.kind())
+                    || !List.of("manual", "herb", "metal", "aptitude").contains(lot.goods.kind())
+                    || lot.goods.kind().equals("aptitude") && (lot.npc != 0 || active && !run.bidders.isEmpty())
                     || lot.goods.price() < 1 || lot.goods.price() > PRICE_LIMIT
                     || lot.lastBidAt < 0 || lot.price < 0 || lot.price > PRICE_LIMIT
                     || lot.price > 0 && (lot.price < lot.goods.price() || !active && !lot.settled)

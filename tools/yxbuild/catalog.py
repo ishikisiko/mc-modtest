@@ -339,7 +339,7 @@ job('yxDungeonLoot', 'dungeon_loot', '-m tools.dungeons.loot --out build/generat
      'tools/dungeons/__init__.py', 'tools/tianheng/components.py', 'tools/block_relief.py',
      DATA + 'wilderness/rules.json', DATA + 'exploration/personal_treasure.json',
      DATA + 'spirit_stones/denominations.json', DATA + 'forging/ingots.json', DATA + 'forging/industry.json',
-     DATA + 'alchemy/rules.json', DATA + 'kitchen/rules.json'])
+     DATA + 'alchemy/rules.json', DATA + 'kitchen/rules.json', DATA + 'aptitudes/rules.json'])
 job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
     [*CITY_CODE, *WORLD, *MODSET, *MANOR, 'tools/language_assets.py', 'blueprints/qianji/**', 'tools/qianji/**',
      'tools/tianheng/**', 'blueprints/tianheng/**', 'tools/foliage.py', FONT], package=False, node=True, exclude=DUNGEON_LOOT)

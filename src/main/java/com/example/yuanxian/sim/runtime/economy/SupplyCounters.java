@@ -251,7 +251,9 @@ final class SupplyCounters {
                 int remaining = sim.sectSupplyRemaining(owner, sect, offer, day);
                 var stack = CommerceMenu.supplyStack(entry);
                 var spec = SupplyRules.get().sectTiers().get(sectView.tierId()).get(offer.tier() - 1);
-                rows.add(row("shelf/" + index, NpcDialogueText.of(stack.getHoverName()), entry.item(), remaining,
+                String name = NpcDialogueText.of(stack.getHoverName());
+                if (entry.aptitude() != null) name = entry.aptitudeTier() + "阶" + name;
+                rows.add(row(shelfId(index, entry), name, entry.item(), remaining,
                         entry.quality(), account.member() ? entry.contribution() : entry.price(),
                         account.tier() < offer.tier() ? "需 " + offer.tier() + " 档 · " + spec.name()
                                 : account.standing() < 0 ? "需交情达到 0" : "可购 " + remaining + " 份", offer.tier()));
@@ -285,6 +287,13 @@ final class SupplyCounters {
             }
         }
         return rows;
+    }
+
+    // 货架行携带预览所需的组件标识。成交仍按服务端最新货单构造实物。
+    private static String shelfId(int index, SupplyRules.Goods goods) {
+        String id = "shelf/" + index;
+        return goods.aptitude() == null ? id
+                : id + "/" + goods.trainingKind() + "/" + goods.aptitude() + "/" + goods.aptitudeTier();
     }
 
     static String sectAct(ServerPlayer player, WorldSim sim, EconomyMenu menu, EconomyMenu.Row row, int count) {
@@ -322,9 +331,13 @@ final class SupplyCounters {
             return sim.tradeSectBarter(owner, menu.sectId, day, () -> access.commit(copies)) ? "exchanged" : "stale";
         }
         if (row.id().startsWith("shelf/")) {
-            int index = Integer.parseInt(row.id().substring(6));
-            var offer = sim.sectSupplyOffers(owner, menu.sectId).get(index);
+            int index = Integer.parseInt(row.id().split("/")[1]);
+            var offers = sim.sectSupplyOffers(owner, menu.sectId);
+            if (index >= offers.size()) return "stale";
+            var offer = offers.get(index);
             var entry = offer.goods();
+            if (!row.id().equals(shelfId(index, entry)) || !row.item().equals(entry.item())
+                    || row.quality() != entry.quality() || row.requiredTier() != offer.tier()) return "stale";
             long day = EconomyRuntime.day(player);
             if (row.cost() != (account.member() ? entry.contribution() : entry.price())) return "stale";
             int wanted = Math.max(1, count);

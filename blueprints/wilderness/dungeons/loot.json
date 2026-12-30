@@ -1,5 +1,10 @@
 {
   "stone_variation_percent": 25,
+  "progression": {
+    "medicine": {"percent": 40, "weights": {"alchemy": 40, "alchemy_notes": 25, "formulas": 35}},
+    "foundry": {"percent": 45, "weights": {"forging": 60, "forging_notes": 40}},
+    "vault": {"percent": 75, "weights": {"weapons": 45, "fruits": 35, "formulas": 20}}
+  },
   "roles": {
     "pantry":   {"stone_units": 3, "supply": "meals",     "bonus": {"pills": 35, "materials": 65}},
     "medicine": {"stone_units": 3, "supply": "pills",     "bonus": {"meals": 45, "materials": 55}},

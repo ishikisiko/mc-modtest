@@ -1,6 +1,10 @@
 package com.example.yuanxian.aptitude;
 
+import com.example.yuanxian.alchemy.AlchemyKnowledge;
+import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.cultivation.CultivationAttachments;
 import com.example.yuanxian.cultivation.CultivationService;
+import com.example.yuanxian.cultivation.crafting.CraftingRules;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.item.ModItems;
@@ -62,7 +66,10 @@ public final class AptitudeCultivation {
         CultivationService.initializeAptitudes(p);
         var payload = AptitudeContent.data(stack); String id = payload.getString("aptitude");
         int limit = itemLimit(payload.getInt("tier"));
-        if (!AptitudeRules.get().valid(id) || limit == 0 || AptitudeRuntime.score(p, id) >= limit)
+        boolean restoreOnly = kind.equals("research") && id.equals("alchemy")
+                && payload.getInt("tier") == AptitudeRules.get().growth("item_tiers")
+                && unknownFormula(p).isPresent();
+        if (!AptitudeRules.get().valid(id) || limit == 0 || AptitudeRuntime.score(p, id) >= limit && !restoreOnly)
             return reject(p, "这份材料不适用于当前资质。");
         var rules = AptitudeRules.get();
         if (kind.equals("fruit") || kind.equals("book")) {
@@ -132,16 +139,19 @@ public final class AptitudeCultivation {
         install(p, training(p, "memory", id, courseId, count, Math.min(limit - AptitudeRuntime.score(p, id), r.growth("memory_gain")), -1, r.growth("memory_duration_ticks"), limit));
         message(p, "战意已展开，请使用" + AptitudeRuntime.name(id) + "对应兵器击败残影。"); return true;
     }
+    private static Optional<AlchemyRules.Recipe> unknownFormula(ServerPlayer player) {
+        return AlchemyRules.get().researchTarget(AptitudeRuntime.score(player, "alchemy"),
+                player.getData(CultivationAttachments.FORMULAS.get()));
+    }
     private static boolean research(ServerPlayer p, String id, int limit) {
         var r = AptitudeRules.get(); if (!r.crafts().contains(id)) return false;
-        String target = "craft";
-        if (id.equals("alchemy")) {
-            var formula = com.example.yuanxian.alchemy.AlchemyRules.get().recipes().stream()
-                    .filter(recipe -> !com.example.yuanxian.alchemy.AlchemyKnowledge.knows(p, recipe.id())
-                            && recipe.minimumAptitude() <= AptitudeRules.add(AptitudeRuntime.score(p,id), r.growth("research_gain")))
-                    .findFirst();
-            if (formula.isPresent()) target = "craft|" + formula.orElseThrow().id();
+        int quality = r.growth("research_quality");
+        if (id.equals("talisman")) {
+            int required = CraftingRules.get().thresholds().get(quality - 1).minimum();
+            if (AptitudeRuntime.score(p, id) < required)
+                return reject(p, "制符资质达到 " + required + " 点后才能画出课题所需的符箓。");
         }
+        String target = "craft";
         if (id.equals("forging") && p.getOffhandItem().isDamaged()) {
             ItemStack artifact = p.getOffhandItem();
             if (CombatStyles.bundled().weapon(artifact).isEmpty()
@@ -156,7 +166,10 @@ public final class AptitudeCultivation {
             data.putString("yuanxian_research", target); artifact.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
         }
         install(p, training(p, "research", id, target, 1, r.growth("research_gain"), -1, r.growth("memory_duration_ticks"), limit));
-        message(p, target.startsWith("craft") ? "课题已开始，请亲自完成一件达到研究品质要求的对应成品。" : "修复课题已开始，请在锻台修复副手标记的兵器。");
+        if (target.startsWith("craft")) {
+            p.sendSystemMessage(Component.literal(AptitudeRuntime.name(id) + "课题已开始，成品需达到")
+                    .append(com.example.yuanxian.alchemy.PillQuality.name(quality)).append("或更高品质。"));
+        } else message(p, "修复课题已开始，请在锻台修复副手标记的兵器。");
         return true;
     }
     public static void crafted(ServerPlayer p, String id, String recipe, int quality, ItemStack result) {
@@ -168,15 +181,37 @@ public final class AptitudeCultivation {
                 : !recipe.equals("repair") && quality >= AptitudeRules.get().growth("research_quality");
         if (accepted) finish(p, course);
     }
-    public static void teaching(ServerPlayer p, NpcEntity npc, String id) {
+    static String teachingBlock(ServerPlayer p, NpcEntity npc) {
+        var state = CultivationService.aptitudes(p);
+        if (state.training().isPresent()) return "请先完成或停止当前研习。";
+        long days = state.teachingDaysLeft(WorldSimRuntime.calendarDay(p.getServer()));
+        if (days > 0) return "还需等 " + days + " 天才能再次请教。";
+        var sim = WorldSimRuntime.sim().orElse(null);
+        if (sim == null) return "命簿尚未就绪，暂时无法请教。";
+        String player = p.getUUID().toString();
+        int sect = npc.isLedgerAvatar() ? sim.sectOf(npc.ledgerPersonId()) : -1;
+        int standing = sect < 0 ? 0 : sim.playerMember(player).map(m -> m.standings().getOrDefault(sect, 0)).orElse(0);
         var rules = AptitudeRules.get();
-        if (!eligible(p) || !npc.isAlive() || p.distanceToSqr(npc) > Math.pow(AptitudeRules.get().growth("teaching_range"), 2) || npc.getTarget() != null
-                || CultivationService.aptitudes(p).training().isPresent()) return;
-        int difference = AptitudeRuntime.score(npc, id) - AptitudeRuntime.score(p, id);
+        if (rules.canStudyWith(standing, sim.jianghuReputation(player))) return "";
+        String sectRequirement = sect < 0 ? "" : "与老师所在宗门的交情达到 " + rules.growth("teaching_min_standing") + "，或";
+        return "请教需要" + sectRequirement + "江湖声望达到 " + rules.growth("teaching_min_reputation") + "。";
+    }
+    static void teaching(ServerPlayer p, NpcEntity npc, String id, int quotedCost) {
+        var rules = AptitudeRules.get();
+        if (!eligible(p) || !rules.valid(id) || !npc.isAlive() || npc.level() != p.level() || npc.combatEngaged()
+                || p.distanceToSqr(npc) > Math.pow(rules.growth("teaching_range"), 2) || npc.getTarget() != null) return;
+        String block = teachingBlock(p, npc);
+        if (!block.isEmpty()) { reject(p, block); return; }
+        int current = AptitudeRuntime.score(p, id);
+        int teacher = AptitudeRuntime.score(npc, id);
+        int difference = teacher - current;
         if (difference <= 0) { reject(p, "这位修士当前无法继续指导这一项资质。"); return; }
-        if (!pay(p, rules.growth("teaching_cost"))) { reject(p, "授业所需下品灵石不足。"); return; }
+        int cost = rules.teachingCost(current);
+        if (quotedCost != cost) { reject(p, "学费已变化，请重新向老师请教。"); return; }
+        if (!pay(p, cost)) { reject(p, "授业需要 " + cost + " 枚下品灵石。"); return; }
         install(p, training(p, "teaching", id, npc.getUUID().toString(), rules.growth("teaching_duration_ticks"),
-                Math.min(difference, rules.growth("teaching_gain")), npc.ledgerPersonId(), rules.growth("teaching_duration_ticks") * rules.growth("teaching_timeout_multiplier"), AptitudeRuntime.score(npc, id)));
+                Math.min(difference, rules.growth("teaching_gain")), npc.ledgerPersonId(),
+                rules.growth("teaching_duration_ticks") * rules.growth("teaching_timeout_multiplier"), teacher));
         message(p, "开始接受" + npc.getName().getString() + "的" + AptitudeRuntime.name(id) + "指导，请留在老师附近。");
     }
     private static void interact(PlayerInteractEvent.EntityInteract event) {
@@ -184,7 +219,7 @@ public final class AptitudeCultivation {
                 || !event.getItemStack().is(ModItems.CULTIVATION_HANDBOOK.get()) || !eligible(p) || p.distanceToSqr(npc) > Math.pow(AptitudeRules.get().growth("teaching_range"), 2)) return;
         CultivationService.initializeAptitudes(p);
         if (!npc.isAlive() || npc.getTarget() != null || npc.combatEngaged()) return;
-        p.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new AptitudeTeachingMenu(id, inventory, npc), Component.literal(npc.getName().getString() + " · 资质授业")));
+        p.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new AptitudeTeachingMenu(id, p, npc), Component.literal(npc.getName().getString() + " · 资质授业")));
         event.setCancellationResult(InteractionResult.SUCCESS); event.setCanceled(true);
     }
     private static boolean valid(ServerPlayer p, AptitudeTraining course) {
@@ -201,7 +236,10 @@ public final class AptitudeCultivation {
             NpcEntity teacher = p.serverLevel().getEntitiesOfClass(NpcEntity.class, p.getBoundingBox().inflate(AptitudeRules.get().growth("teaching_range")),
                     npc -> npc.isAlive() && (course.teacher() >= 0 ? npc.ledgerPersonId() == course.teacher() : npc.getUUID().toString().equals(course.target())))
                     .stream().findFirst().orElse(null);
-            if (teacher == null || teacher.getTarget() != null) { stop(p); message(p, "离开老师后，本次授业中止。"); continue; }
+            if (teacher == null || teacher.getTarget() != null || teacher.combatEngaged()
+                    || p.distanceToSqr(teacher) > Math.pow(AptitudeRules.get().growth("teaching_range"), 2)) {
+                stop(p); message(p, "老师已离开或正在交战，本次授业中止。"); continue;
+            }
             var next = course.advance(1);
             if (next.progress() >= next.required()) finish(p, next); else installSilent(p, next);
         }
@@ -252,9 +290,17 @@ public final class AptitudeCultivation {
         boolean awarded = AptitudeRuntime.add(p, course.aptitude(), gain, switch(course.kind()) {
             case "teaching" -> "名师授业"; case "memory" -> "战意传承"; default -> "完成研究";
         });
-        if (awarded && course.kind().equals("research") && course.target().startsWith("craft|")) {
-            String recipe = course.target().substring("craft|".length());
-            if (com.example.yuanxian.alchemy.AlchemyKnowledge.learn(p, recipe)) message(p, "已根据手记复原丹方：" + recipe);
+        if (awarded && course.kind().equals("teaching")) {
+            var state = CultivationService.aptitudes(p);
+            CultivationService.replaceAptitudes(p, state.afterTeaching(WorldSimRuntime.calendarDay(p.getServer())), true);
+        }
+        if (course.kind().equals("research") && course.aptitude().equals("alchemy")) {
+            // 按结算后的真实资质和已学丹方选取，避免手记上限或途中学方导致复原落空。
+            unknownFormula(p).ifPresent(formula -> {
+                if (AlchemyKnowledge.learn(p, formula.id()))
+                    p.sendSystemMessage(Component.literal("已根据手记复原丹方：")
+                            .append(Component.translatable("item." + formula.formula().replace(':', '.'))));
+            });
         }
     }
     private static void cleanup(ServerPlayer p) {
@@ -339,6 +385,7 @@ public final class AptitudeCultivation {
             var state = CultivationService.aptitudes(p);
             CultivationService.replaceAptitudes(p, state.counter(true, "land/" + element,
                     AptitudeRuntime.clock(p) + AptitudeRules.get().growth("land_cooldown_ticks")), true);
+            AptitudeFruitDrops.landCompleted(p, work.source(), element);
         }
     }
     private static boolean reject(ServerPlayer p, String text) { message(p, text); return false; }

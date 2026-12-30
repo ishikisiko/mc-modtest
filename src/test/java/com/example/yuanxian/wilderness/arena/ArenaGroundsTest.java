@@ -1,6 +1,7 @@
 package com.example.yuanxian.wilderness.arena;
 
 import com.example.yuanxian.wilderness.arena.ArenaLedger.Phase;
+import com.example.yuanxian.wilderness.arena.ArenaLedger.Reward;
 import com.example.yuanxian.wilderness.arena.ArenaLedger.Round;
 import com.example.yuanxian.worldplan.FrozenRulesEncoding;
 import com.example.yuanxian.worldplan.WorldPlanRules;
@@ -34,6 +35,18 @@ class ArenaGroundsTest {
             assertEquals(forms.size(), forms.stream().map(ArenaRules.Form::reward).distinct().count());
             var center = new BlockPos(-17, 100, 15);
             for (var form : forms) {
+                int tier = switch (form.id()) {
+                    case "han_fushan" -> 2;
+                    case "wen_jiansu", "lu_tingzhou" -> 3;
+                    default -> 4;
+                };
+                assertEquals(tier, form.treatise().tier(), form.id());
+                String family = switch (form.id()) {
+                    case "han_fushan" -> "fist";
+                    case "lu_tingzhou" -> "sword";
+                    default -> "spear";
+                };
+                assertEquals(family, form.treatise().forChallenger("spear"), form.id());
                 assertFalse(form.palette().stream().anyMatch(name -> name.startsWith("minecraft:")
                         && (name.contains("_leaves") || name.contains("_log"))), form.id());
                 if (form.landform() == ArenaRules.Landform.RIFT) checkFoundations(form);
@@ -110,8 +123,8 @@ class ArenaGroundsTest {
         r.corpse = UUID.randomUUID();
         r.phase = Phase.FIGHT;
         r.players.addAll(List.of(guest,veteran));
-        r.victories.add(veteran);
-        r.contributors.add(guest);
+        r.victories.put(veteran, 0L);
+        r.contributors.put(guest, "spear");
         r.placed.set(522);
         r.lastPosition = new BlockPos(-74,148,22);
         var saved = new CompoundTag();
@@ -123,9 +136,32 @@ class ArenaGroundsTest {
         assertTrue(restored.owns(r.corpse));
         assertFalse(restored.owns(guest));
         assertEquals(Set.of(guest,veteran), restored.players);
-        assertEquals(Set.of(guest), restored.contributors);
-        assertEquals(Set.of(veteran), restored.victories);
+        assertEquals(Map.of(guest, "spear"), restored.contributors);
+        assertEquals(Map.of(veteran, 0L), restored.victories);
         assertEquals(r.placed, restored.placed);
         assertEquals(r.lastPosition, restored.lastPosition);
+    }
+
+    @Test void firstWinUsesThisMonthsRewardAndOnlyPresentContributorsCanClaim() {
+        var round = new Round("han_fushan");
+        UUID player = UUID.randomUUID(), ally = UUID.randomUUID();
+        round.players.addAll(List.of(player, ally));
+        round.contributors.put(player, "sword");
+        assertEquals(Reward.NONE, round.claim(ally, 0));
+        assertEquals(Reward.FIRST, round.claim(player, 0));
+        assertEquals(Reward.NONE, round.claim(player, 0));
+        round.contributors.put(ally, "fist");
+        assertEquals(Reward.FIRST, round.claim(ally, 0));
+        round.players.remove(ally);
+        assertEquals(Reward.NONE, round.claim(ally, 1));
+        assertEquals(Reward.MONTHLY, round.claim(player, 1));
+        var saved = new CompoundTag();
+        round.save(saved);
+        var restored = new Round(round.key);
+        restored.load(saved);
+        assertEquals(Reward.NONE, restored.claim(player, 1));
+        assertEquals(Reward.NONE, restored.claim(player, 0));
+        assertEquals(Reward.MONTHLY, restored.claim(player, 5));
+        assertEquals(Reward.NONE, restored.claim(player, 5));
     }
 }

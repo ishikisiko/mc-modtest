@@ -1,5 +1,6 @@
 package com.example.yuanxian.cultivation.tribulation;
 
+import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.combat.session.CombatStopReason;
 import com.example.yuanxian.cultivation.CultivationProfile;
@@ -11,6 +12,7 @@ import com.example.yuanxian.cultivation.meditation.MeditationManager;
 import com.example.yuanxian.cultivation.meditation.MeditationState;
 import com.example.yuanxian.cultivation.meditation.MeditationStatus;
 import com.example.yuanxian.cultivation.meditation.MeditationStopReason;
+import com.example.yuanxian.cultivation.TrialInteraction;
 import com.example.yuanxian.cultivation.network.SpiritTrialIntentPayload;
 import com.example.yuanxian.cultivation.network.SpiritTrialStatusPayload;
 import com.example.yuanxian.cultivation.network.SpiritTrialStatusPayload.Action;
@@ -82,7 +84,7 @@ public final class SpiritTrial {
         var profile = CultivationService.getProfile(player);
         if (!source(profile)) return reject(player, "只有元婴后期可以引动化神雷劫。");
         if (CultivationRecovery.canRestore(player.registryAccess(), profile))
-            return reject(player, "补满修为后使用「开始冲关」恢复原境界。");
+            return reject(player, "打坐补满修为即可恢复原境界。");
         if (!profile.memory().intact()) return reject(player, "引劫前需要先重凝完整元婴。");
         if (MeditationManager.active(player) || CombatSessionManager.hudBusy(player)
                 || !steady(player) || MeditationManager.breakthroughEligibility(player) != MeditationStopReason.NONE)
@@ -110,7 +112,7 @@ public final class SpiritTrial {
         var dose = com.example.yuanxian.item.ModItems.PILL_HUASHEN.get().findDose(inventory);
         if (dose.isEmpty()) return reject(player, "引动化神雷劫需要在背包中备有一颗化神丹。");
         var attempt = new Attempt(UUID.randomUUID(), route, player.level().dimension().location(),
-                anchor, cap, advance.requiredStability(), advance.durationTicks());
+                anchor, cap, advance.requiredStability(), advance.durationTicks(), PillQuality.get(dose));
         attempt.remaining = rules.preparationTicks();
         if (route == Route.HIGH && !CultivationService.replaceProfile(player,
                 profile.withMemory(profile.memory().disperseSeed())).success())
@@ -137,7 +139,7 @@ public final class SpiritTrial {
 
     public static void intent(ServerPlayer player, SpiritTrialIntentPayload intent) {
         var attempt = read(player);
-        if (attempt == null || !player.isAlive() || !player.gameMode.isSurvival() || !attempt.id.equals(intent.attempt())
+        if (attempt == null || !TrialInteraction.available(player) || !player.gameMode.isSurvival() || !attempt.id.equals(intent.attempt())
                 || attempt.strike != intent.strike() || intent.action() == Action.NONE
                 || !inside(player, attempt) || !attempt.dimension.equals(player.level().dimension().location())) return;
         var profile = CultivationService.getProfile(player);
@@ -260,7 +262,8 @@ public final class SpiritTrial {
             boolean accepted;
             STRIKE.set(receipt);
             try {
-                accepted = player.hurt(source, rules.damage(attempt.strike, profile.memory().intact()));
+                float damage = rules.damage(attempt.strike, profile.memory().intact());
+                accepted = player.hurt(source, TribulationDamage.reduced(damage, attempt.reductionPercent));
             } finally {
                 STRIKE.remove();
             }
@@ -289,6 +292,9 @@ public final class SpiritTrial {
         var receipt = STRIKE.get();
         if (receipt != null && event.getEntity() == receipt.player && event.getSource() == receipt.source) {
             receipt.observed = true;
+            if (TribulationDamage.preventDeath(event, TribulationPillRules.get().survivalHealth())) {
+                finish(receipt.player, "未能承受劫雷，化神试炼已中止。");
+            }
         }
     }
 
@@ -351,16 +357,15 @@ public final class SpiritTrial {
         PacketDistributor.sendToPlayer(player, new SpiritTrialStatusPayload(attempt.id, attempt.strike, action));
         var rules = SpiritTrialRules.get();
         String prompt = switch (action) {
-            case SCATTER -> "散婴，需在第四道雷落下前完成";
+            case SCATTER -> "第四道雷前需散婴";
             case BLOCK -> profile.memory().intact() ? "挡雷，耗 " + rules.blockPowerPercent() + "% 最大灵力" : "挡雷，耗 1 份劫力";
-            case UNITE -> "静坐合神";
+            case UNITE -> "请落地站稳";
             case NONE -> attempt.blocked ? "已准备挡雷" : attempt.phase == Phase.UNION ? "静坐合神中" : "等待落雷";
         };
         String timing = attempt.phase == Phase.LIGHTNING
                 ? "第 " + (attempt.strike + 1) + " / " + rules.damage().size() + " 道 " + seconds(attempt.remaining)
                 : attempt.phase == Phase.UNION ? "合神 " + seconds(attempt.remaining) : "雷劫结束";
         var message = Component.literal(timing + "   劫力 " + attempt.power + " / " + rules.requiredPower() + "   ");
-        if (action != Action.NONE) message.append("按 ").append(Component.keybind("key.yuanxian.start_advancement")).append(" ");
         player.displayClientMessage(message.append(prompt), true);
     }
 
@@ -373,6 +378,8 @@ public final class SpiritTrial {
         out.addProperty("active", a != null);
         if (a != null) {
             out.addProperty("kind", a.route.id());
+            out.addProperty("pill_quality", a.pillQuality);
+            out.addProperty("reduction_percent", a.reductionPercent);
             out.addProperty("phase", a.phase.name());
             out.addProperty("strikes", a.strike);
             out.addProperty("power", a.power);
@@ -407,6 +414,8 @@ public final class SpiritTrial {
         final long cap;
         final long stability;
         final int unionTicks;
+        final int pillQuality;
+        final int reductionPercent;
         Phase phase = Phase.LIGHTNING;
         int remaining;
         int strike;
@@ -416,9 +425,12 @@ public final class SpiritTrial {
         boolean inFlight;
         Vec3 seat = Vec3.ZERO;
 
-        Attempt(UUID id, Route route, ResourceLocation dimension, Vec3 anchor, long cap, long stability, int unionTicks) {
+        Attempt(UUID id, Route route, ResourceLocation dimension, Vec3 anchor, long cap, long stability, int unionTicks,
+                int pillQuality) {
             this.id = id; this.route = route; this.dimension = dimension; this.anchor = anchor;
             this.cap = cap; this.stability = stability; this.unionTicks = unionTicks;
+            this.pillQuality = pillQuality;
+            this.reductionPercent = TribulationPillRules.get().higherReduction(pillQuality);
         }
 
         CompoundTag encode() {
@@ -430,6 +442,7 @@ public final class SpiritTrial {
             tag.putLong("cap", cap);
             tag.putLong("stability", stability);
             tag.putInt("union_ticks", unionTicks);
+            tag.putInt("pill_quality", pillQuality);
             tag.putString("phase", phase.name());
             tag.putInt("remaining", remaining);
             tag.putInt("strike", strike);
@@ -444,7 +457,7 @@ public final class SpiritTrial {
         static Attempt decode(CompoundTag tag) {
             var a = new Attempt(tag.getUUID("id"), Route.valueOf(tag.getString("route")),
                     ResourceLocation.parse(tag.getString("dimension")), position(tag, "anchor"),
-                    tag.getLong("cap"), tag.getLong("stability"), tag.getInt("union_ticks"));
+                    tag.getLong("cap"), tag.getLong("stability"), tag.getInt("union_ticks"), tag.getInt("pill_quality"));
             a.phase = Phase.valueOf(tag.getString("phase"));
             a.remaining = tag.getInt("remaining");
             a.strike = tag.getInt("strike");

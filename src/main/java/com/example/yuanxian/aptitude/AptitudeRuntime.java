@@ -1,17 +1,22 @@
 package com.example.yuanxian.aptitude;
 
+import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.cultivation.CultivationAttachments;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.crafting.CraftingAptitudes;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
+import com.example.yuanxian.talisman.TalismanContent;
+import com.example.yuanxian.talisman.TalismanQuality;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 /** 共用读取口；玩家替换经 CultivationService，命簿人物替换经 WorldSim。 */
 public final class AptitudeRuntime {
@@ -98,17 +103,35 @@ public final class AptitudeRuntime {
                 && player.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos))
                     <= Math.pow(AptitudeRules.get().growth("teaching_range"), 2);
     }
-    public static void equipmentCompleted(ServerPlayer player, net.minecraft.world.item.ItemStack result, boolean repair) {
-        if (result.isEmpty()) return;
+    public static void equipmentCompleted(ServerPlayer player, ItemStack result, boolean repair) {
+        if (player == null || result.isEmpty()) return;
         var mark = result.get(com.example.yuanxian.item.ModDataComponents.FORGE_MARK.get());
         if (mark == null && !result.isDamageableItem()) return;
         var recipe = ForgingRules.get().forOutput(BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
-        if (recipe.isEmpty()) return;
-        crafted(player, "forging", repair ? "repair" : recipe.orElseThrow().id(), mark == null ? 1 : mark.quality(), result);
+        int quality = mark == null ? 1 : mark.quality();
+        if (repair) {
+            // 部分可修复兵器没有制作器谱。修复沿用旧品质，只结算原有基础经验。
+            AptitudeCultivation.crafted(player, "forging", "repair", quality, result);
+            if (recipe.isPresent()) practice(player, "forging", AptitudeRules.get().growth("practice_craft"));
+            return;
+        }
+        recipe.ifPresent(r -> {
+            AptitudeCultivation.crafted(player, "forging", r.id(), quality, result);
+            practice(player, "forging", AptitudeRules.get().craftPractice(r.qualityTier(), quality));
+        });
     }
-    public static void crafted(ServerPlayer player, String profession, String recipe, int quality, net.minecraft.world.item.ItemStack result) {
-        if (player == null) return;
-        AptitudeCultivation.crafted(player, profession, recipe, quality, result);
-        practice(player, profession, AptitudeRules.get().growth("practice_craft"));
+    /** 每炉只结算一次，成丹按品质升序分组，取最高品质的实际成品。 */
+    public static void alchemyCompleted(ServerPlayer player, AlchemyRules.Recipe recipe, ItemStack best) {
+        if (player == null || best.isEmpty()) return;
+        int quality = PillQuality.get(best);
+        AptitudeCultivation.crafted(player, "alchemy", recipe.id(), quality, best);
+        practice(player, "alchemy", AptitudeRules.get().craftPractice(recipe.qualityTier(), quality));
+    }
+    public static void talismanCompleted(ServerPlayer player, int recipe, ItemStack result) {
+        if (player == null || result.isEmpty()) return;
+        int quality = TalismanQuality.get(result);
+        int realm = TalismanContent.VARIANTS.get(recipe).realm();
+        AptitudeCultivation.crafted(player, "talisman", TalismanContent.formulaId(recipe), quality, result);
+        practice(player, "talisman", AptitudeRules.get().craftPractice(realm, quality));
     }
 }
