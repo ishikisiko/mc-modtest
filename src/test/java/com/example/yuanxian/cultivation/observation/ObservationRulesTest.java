@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class ObservationRulesTest {
@@ -60,6 +61,17 @@ class ObservationRulesTest {
         }
     }
 
+    @Test void crouchScanCoversBothSidesButStopsAtRangeAndAngle() {
+        var look = new Vec3(0, 0, 1);
+        assertTrue(rules.inView(look, new Vec3(-2, 0, 10)));
+        assertTrue(rules.inView(look, new Vec3(2, 0, 10)));
+        assertTrue(rules.inView(look, look.scale(rules.range())));
+        assertFalse(rules.inView(look, look.scale(rules.range() + .01)));
+        assertFalse(rules.inView(look, new Vec3(3, 0, 10)));
+        assertFalse(rules.inView(look, new Vec3(0, -3, 10)));
+        assertFalse(rules.inView(look, look.scale(-1)));
+    }
+
     private void rejects(Consumer<JsonObject> mutate) throws Exception {
         try (var input = getClass().getResourceAsStream("/" + ObservationRules.PATH)) {
             assertNotNull(input);
@@ -71,8 +83,8 @@ class ObservationRulesTest {
     @Test void invalidDataCannotEnableUnlimitedOrUncultivatedObservation() throws Exception {
         rejects(root -> root.addProperty("range", 65));
         rejects(root -> root.addProperty("range", "16"));
-        rejects(root -> root.addProperty("cooldown_ticks", 0));
-        rejects(root -> root.addProperty("request_interval_ticks", 21));
+        rejects(root -> root.addProperty("half_angle_degrees", 0));
+        rejects(root -> root.addProperty("refresh_ticks", 21));
         rejects(root -> root.addProperty("exact_stage_distance", 1.5));
         rejects(root -> root.addProperty("coarse_stage_count", 1));
         rejects(root -> root.addProperty("unknown", true));

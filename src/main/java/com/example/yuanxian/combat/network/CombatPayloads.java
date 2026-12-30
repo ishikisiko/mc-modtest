@@ -23,6 +23,8 @@ public final class CombatPayloads {
         });
         registrar.playToClient(DefenseState.TYPE, DefenseState.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> DefenseState.receive(payload)));
+        registrar.playToClient(ObservationState.TYPE, ObservationState.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ObservationState.receive(payload)));
         registrar.playToClient(PoiseState.TYPE, PoiseState.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> PoiseState.receive(payload)));
         registrar.playToClient(DamageNumber.TYPE, DamageNumber.STREAM_CODEC,

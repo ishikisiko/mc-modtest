@@ -11,8 +11,6 @@ import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime;
 import com.example.yuanxian.combat.foundation.ControlService;
 import com.example.yuanxian.cultivation.meditation.MeditationManager;
-import com.example.yuanxian.cultivation.observation.ObservationRules;
-import com.example.yuanxian.cultivation.observation.ObservationRuntime;
 import com.example.yuanxian.forging.ForgedEquipment;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -53,11 +51,6 @@ public final class CombatHotbarService {
                 || p.containerMenu!=p.inventoryMenu || MeditationManager.status(p).state().active();
         boolean busy=blocked || CombatSessionManager.hudBusy(p) || CombatDodgeService.isDodging(p);
         switch(SkillBindingService.kind(p,id)) {
-            case UTILITY -> {
-                int remaining=ObservationRuntime.cooldownRemaining(p);
-                return slot(technique,state(true,remaining,ObservationRuntime.blocked(p)),true,
-                        remaining,ObservationRules.bundled().cooldownTicks(),0);
-            }
             case FATE -> {
                 var definition=FateAbilityDefinition.find(id).orElseThrow();
                 int remaining=FateAbilityRuntime.cooldownRemaining(p,id);

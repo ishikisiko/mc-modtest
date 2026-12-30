@@ -204,8 +204,7 @@ public final class SkillBindingsPage extends PanelPage {
         if (armor.isPresent()) return com.example.yuanxian.equipment.immortal.ArmorSetEquipment.eligible(
                 c.minecraft().player, c.profile(), armor.get().kind(), 4);
         return c.profile()!=null&&SkillBindingRules.assignable(id,c.profile().learnedTechniques().keySet(),
-                c.technique(id).orElse(null),c.fates(),c.fateDefinitions(),
-                com.example.yuanxian.cultivation.observation.ObservationRules.profileRealm(c.profile()).orElse(null));
+                c.technique(id).orElse(null),c.fates(),c.fateDefinitions());
     }
     @Override public boolean mouseClicked(double x,double y,int button){
         if(button!=0)return false;
@@ -214,8 +213,6 @@ public final class SkillBindingsPage extends PanelPage {
     @Override public int render(GuiGraphics g,PanelContext c,int x,int y,int width,int viewport){
         hits.clear();hovered=null;
         var candidates=new java.util.HashSet<>(c.profile().learnedTechniques().keySet());
-        if(com.example.yuanxian.cultivation.observation.ObservationRules.bundled().unlocked(c.profile()))
-            candidates.add(com.example.yuanxian.cultivation.observation.ObservationRules.ID);
         FateAbilityDefinition.all().stream().filter(ability->ability.granted(c.fates(),c.registries()))
                 .map(FateAbilityDefinition::id).forEach(candidates::add);
         for (var armor : com.example.yuanxian.equipment.immortal.ArmorSetRules.skills())

@@ -103,11 +103,10 @@ public final class ClientSkillBindings {
             while(key.consumeClick()) {
                 // 松键这一刻仍可能积着长按产生的重复按键，不能用它再开一次蓄力。
                 if (slot == heldWave) continue;
-                if(!input || waveKey>=0 || ClientSwordQi.chargingLocal() || !ClientAdvancedArts.canStartBoundSkill()
+                if(!cultivationInput || waveKey>=0 || ClientSwordQi.chargingLocal() || !ClientAdvancedArts.canStartBoundSkill()
                         || duplicateSkillKey(slot))continue;
                 var selected=resolve(slot);if(selected.isEmpty())continue;
                 var kind=kind(selected.get());if(kind==SkillBindingRules.Kind.NONE)continue;
-                if(!cultivationInput && kind!=SkillBindingRules.Kind.UTILITY)continue;
                 ClientAirMovement.beforeAttack(mc.player);
                 PacketDistributor.sendToServer(new BoundSkillIntentPayload(slot, ClientAirMovement.direction(mc.player)));
                 if(kind==SkillBindingRules.Kind.WAVE)waveKey=slot;

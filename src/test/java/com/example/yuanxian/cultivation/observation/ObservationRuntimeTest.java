@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.example.yuanxian.stats.StatsRules;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
 class ObservationRuntimeTest {
@@ -28,17 +27,16 @@ class ObservationRuntimeTest {
         realm.putString("realm", "yuanxian:unknown"); realm.putInt("stage", 0);
         assertTrue(ObservationRuntime.storedRealm(data).isEmpty());
     }
-    @Test void coarseChatContainsTheSameComponentForEveryLayerInItsInterval() {
+    @Test void coarseLabelContainsTheSameComponentForEveryLayerInItsInterval() {
         var stats = StatsRules.bundled(); var rules = ObservationRules.bundled();
-        var observer = stats.realmKey("qi_refining", 0); var name = Component.literal("张青");
-        var first = ObservationRuntime.message(name, rules.read(observer, stats.realmKey("qi_refining", 3)));
-        assertEquals("张青", name.getString(), "Rendering must not modify the entity name");
+        var observer = stats.realmKey("qi_refining", 0);
+        var first = ObservationRuntime.label(rules.read(observer, stats.realmKey("qi_refining", 3)));
         for (int stage = 4; stage <= 5; stage++) assertEquals(first,
-                ObservationRuntime.message(name, rules.read(observer, stats.realmKey("qi_refining", stage))));
-        assertNotEquals(first, ObservationRuntime.message(name, rules.read(observer, stats.realmKey("qi_refining", 1))));
-        var mortal = ObservationRuntime.message(name, rules.read(observer, stats.realmKey("mortal", 0)));
+                ObservationRuntime.label(rules.read(observer, stats.realmKey("qi_refining", stage))));
+        assertNotEquals(first, ObservationRuntime.label(rules.read(observer, stats.realmKey("qi_refining", 1))));
+        var mortal = ObservationRuntime.label(rules.read(observer, stats.realmKey("mortal", 0)));
         assertTrue(mortal.getString().contains("未感知到修为"));
         var hidden = rules.read(stats.realmKey("qi_refining", 8), stats.realmKey("foundation_establishment", 0));
-        assertEquals("对方势力深不可测", ObservationRuntime.message(name, hidden).getString());
+        assertEquals("深不可测", ObservationRuntime.label(hidden).getString());
     }
 }

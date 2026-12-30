@@ -7,15 +7,14 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 class SkillBindingRulesTest {
-    @Test void observationIsGrantedByRealmRatherThanForgedLearnedOrFateRecords() {
-        var observation=com.example.yuanxian.cultivation.observation.ObservationRules.ID;
-        var stats=com.example.yuanxian.stats.StatsRules.bundled();
-        assertEquals(SkillBindingRules.Kind.UTILITY,SkillBindingRules.kind(observation,null));
-        assertFalse(SkillBindingRules.assignable(observation,Set.of(observation),null));
-        assertFalse(SkillBindingRules.assignable(observation,Set.of(observation),null,FateState.empty(),Map.of()));
-        assertFalse(SkillBindingRules.assignable(observation,Set.of(observation),null,FateState.empty(),Map.of(),stats.realmKey("mortal",0)));
-        assertFalse(SkillBindingRules.assignable(observation,Set.of(),null,FateState.empty(),Map.of(),null));
-        assertTrue(SkillBindingRules.assignable(observation,Set.of(),null,FateState.empty(),Map.of(),stats.realmKey("qi_refining",0)));
+    @Test void observationDoesNotOccupyOrAcceptSkillBindings() {
+        var observation = com.example.yuanxian.cultivation.observation.ObservationRules.ID;
+        assertEquals(SkillBindingRules.Kind.NONE, SkillBindingRules.kind(observation, null));
+        assertFalse(SkillBindingRules.assignable(observation, Set.of(observation), null, FateState.empty(), Map.of()));
+        var slots = SkillBindings.defaults().with(3, id("jianqi_jue")).with(0, observation);
+        var preference = new CombatPreference(CombatMode.CULTIVATION, slots, observation);
+        assertEquals(slots.with(0, SkillBindings.EMPTY), preference.skillBindings());
+        assertEquals(SkillBindings.EMPTY, preference.handArt());
     }
     private static ResourceLocation id(String s){return ResourceLocation.parse("yuanxian:"+s);}
     private static TechniqueDefinition wave(String skill,String school){

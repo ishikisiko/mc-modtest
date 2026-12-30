@@ -10,8 +10,6 @@ import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.fate.FateService;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime;
-import com.example.yuanxian.cultivation.observation.ObservationRules;
-import com.example.yuanxian.cultivation.observation.ObservationRuntime;
 import com.example.yuanxian.equipment.immortal.ArmorSetAbilities;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -29,7 +27,7 @@ public final class SkillBindingService {
     public static boolean available(ServerPlayer p,ResourceLocation id) {
         return switch(kind(p,id)) {
             case FATE -> FateAbilityRuntime.available(p,id);
-            case UTILITY -> ObservationRuntime.available(p);
+            case NONE -> false;
             case ARMOR_SET -> ArmorSetAbilities.available(p,id);
             default -> learned(p,id);
         };
@@ -53,7 +51,7 @@ public final class SkillBindingService {
         if(!id.equals(SkillBindings.AUTO) && !id.equals(SkillBindings.EMPTY)
                 && kind != SkillBindingRules.Kind.ARMOR_SET && !SkillBindingRules.assignable(id,CultivationService.getProfile(p).learnedTechniques().keySet(),
                         ModCultivationRegistries.technique(p.registryAccess(),id).orElse(null),FateService.state(p),
-                        FateService.definitions(p.registryAccess()),ObservationRules.profileRealm(CultivationService.getProfile(p)).orElse(null))){sync(p);return;}
+                        FateService.definitions(p.registryAccess()))){sync(p);return;}
         if ((kind == SkillBindingRules.Kind.FATE || kind == SkillBindingRules.Kind.ARMOR_SET)
                 && !available(p,id)) { sync(p); return; }
         boolean hand = request.slot() == SkillBindingPayload.HAND;
@@ -91,7 +89,6 @@ public final class SkillBindingService {
             case WAVE -> CombatSessionManager.handleChargeIntent(p,id);
             case MOVEMENT, GUARD -> false;
             case FATE -> FateAbilityRuntime.cast(p,id);
-            case UTILITY -> ObservationRuntime.cast(p);
             case ARMOR_SET -> ArmorSetAbilities.cast(p,id);
             default -> false;
         };

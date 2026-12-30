@@ -119,7 +119,7 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        assertEquals("138", ModPayloads.PROTOCOL_VERSION);
+        assertEquals("139", ModPayloads.PROTOCOL_VERSION);
         assertRoundTrip(new AirInput((byte) 0x51), AirInput.STREAM_CODEC);
         assertThrows(IllegalArgumentException.class, () -> new AirInput((byte) 0x80));
         assertRoundTrip(new CombatAttackStartPayload(7, MOVE, 44, 5, 30, 1, 90, 1, true, 42, true),
@@ -128,6 +128,20 @@ class CombatPayloadTest {
                 new Vec3(1.25, -.25, .5)), AirState.STREAM_CODEC);
         assertRoundTrip(new DamageNumber(7, new Vec3(2, 70, -4), 12.5F, true, true, false), DamageNumber.STREAM_CODEC);
         assertThrows(IllegalArgumentException.class, () -> new DamageNumber(7, Vec3.ZERO, Float.NaN, false, false, false));
+    }
+
+    @Test
+    void observationTransmitsOnlyVisibleLabelsAndTargetIdentities() {
+        var level = ResourceLocation.parse("minecraft:overworld");
+        var exact = new ObservationState.Entry(11, java.util.UUID.randomUUID(),
+                net.minecraft.network.chat.Component.translatable("exploration.yuanxian.qi", 2));
+        var hidden = new ObservationState.Entry(12, java.util.UUID.randomUUID(),
+                net.minecraft.network.chat.Component.literal("深不可测"));
+        assertRoundTrip(new ObservationState(7, level, true, List.of(exact, hidden)), ObservationState.STREAM_CODEC);
+        assertRoundTrip(new ObservationState(7, level, true, List.of()), ObservationState.STREAM_CODEC);
+        assertRoundTrip(new ObservationState(7, level, false, List.of(exact)), ObservationState.STREAM_CODEC);
+        assertThrows(IllegalArgumentException.class, () -> new ObservationState(7, level, true,
+                java.util.Collections.nCopies(ObservationState.BATCH_SIZE + 1, exact)));
     }
 
     @Test

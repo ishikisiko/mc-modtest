@@ -15,9 +15,6 @@ final class EnemyBar {
     boolean slow, visible = true, near = true;
     Phase phase = Phase.HIT;
     float time;
-    /** 裁剪空间坐标，w 不大于 0 时在镜头后面。 */
-    float x, y, w;
-    double distance;
     private float lost, sinceHit = 9, struck, dead, stun, guard, slowFor;
 
     EnemyBar(float health, boolean boss) {

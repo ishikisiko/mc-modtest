@@ -19,7 +19,6 @@ import com.example.yuanxian.cultivation.data.TechniqueTraits;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
 import com.example.yuanxian.cultivation.fate.MartialRuntime;
 import com.example.yuanxian.client.combat.ClientMartialFates;
-import com.example.yuanxian.cultivation.observation.ObservationRules;
 import com.example.yuanxian.equipment.immortal.ArmorSetEquipment;
 import com.example.yuanxian.equipment.immortal.ArmorSetRules;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
@@ -38,7 +37,6 @@ public final class TechniqueTiles {
     }
     private TechniqueTiles() {}
     static String name(PanelContext c, ResourceLocation id) {
-        if(ObservationRules.ID.equals(id))return ObservationRules.bundled().name();
         var set = ArmorSetRules.skill(id);
         if (set.isPresent()) return set.get().name();
         var ability=FateAbilityDefinition.find(id);
@@ -59,7 +57,7 @@ public final class TechniqueTiles {
         return PanelAssets.grade(c.technique(id).map(TechniqueDefinition::grade).orElse(0));
     }
     public static PanelAssets.Icon icon(PanelContext c, ResourceLocation id) {
-        if (ObservationRules.ID.equals(id) || FateAbilityDefinition.find(id).isPresent() || ArmorSetRules.skill(id).isPresent())
+        if (FateAbilityDefinition.find(id).isPresent() || ArmorSetRules.skill(id).isPresent())
             return ClientMartialFates.skillIcon(id, PanelAssets.category(TechniqueCategory.ACTIVE));
         var technique = c.technique(id).orElse(null);
         if (technique == null) return PanelAssets.technique(id, null);
@@ -83,7 +81,7 @@ public final class TechniqueTiles {
         }
         int size=Math.min(30,Math.max(8,w-8));
         PanelAssets.draw(g,icon(c,hit.id()),x+(w-size)/2,y+12,size);
-        String label=ArmorSetRules.skill(hit.id()).isPresent()?"套装":ObservationRules.ID.equals(hit.id())?"基础":FateAbilityDefinition.find(hit.id()).isPresent()?"天命":grade(c,d);int chipWidth=Math.min(w-4,f.width(label)+4);
+        String label=ArmorSetRules.skill(hit.id()).isPresent()?"套装":FateAbilityDefinition.find(hit.id()).isPresent()?"天命":grade(c,d);int chipWidth=Math.min(w-4,f.width(label)+4);
         g.fill(x+w-chipWidth-2,y+2,x+w-2,y+12,p.color());
         g.drawString(f,InkPanelTheme.fit(f,label,chipWidth-3),x+w-chipWidth,y+2,p.label(),false);
         String bound = "";
@@ -121,17 +119,6 @@ public final class TechniqueTiles {
             for (String description : rules.fourDescription()) lines.add(Component.literal(description));
             lines.add(Component.literal("耗灵 " + rules.spiritCost(c.spiritualPowerCap()) + "（上限的 "
                     + rules.percent("qi_cost") + "） · 冷却 " + rules.seconds("cooldown") + " 秒"));
-            return lines;
-        }
-        if(ObservationRules.ID.equals(id)) {
-            var rules=ObservationRules.bundled();
-            lines.add(Component.literal("达到").append(com.example.yuanxian.exploration.ExplorationRuntime.realmText(rules.unlock()))
-                    .append("后自动获得，需自行分配技能槽位。"));
-            lines.add(Component.literal("观察准星指向且无遮挡的目标，判断其修为。"));
-            lines.add(Component.literal("对方修为不高于你时，能看清具体修为。"));
-            lines.add(Component.literal("同一大境界内，高出 "+rules.exactDistance()+" 个小境界以内仍能看清，再高只显示区间。"));
-            lines.add(Component.literal("对方的大境界高于你时，无法看清修为。"));
-            lines.add(Component.literal(String.format(Locale.ROOT,"观察距离 %.1f 格 · 冷却 %.1f 秒 · 不消耗灵力",rules.range(),rules.cooldownTicks()/20.0)));
             return lines;
         }
         var ability=FateAbilityDefinition.find(id);

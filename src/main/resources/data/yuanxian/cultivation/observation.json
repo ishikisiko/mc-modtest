@@ -1,10 +1,9 @@
 {
   "schema": 1,
-  "name": "观察",
   "unlock": {"realm": "yuanxian:qi_refining", "stage": 0},
   "range": 16,
-  "cooldown_ticks": 20,
-  "request_interval_ticks": 4,
+  "half_angle_degrees": 15,
+  "refresh_ticks": 4,
   "exact_stage_distance": 2,
   "coarse_stage_count": 3
 }

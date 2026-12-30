@@ -53,7 +53,6 @@ final class CombatHotbarHud {
             var value=owner && (held || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.MOVEMENT
                     || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.GUARD
                     || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.FATE
-                    || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.UTILITY
                     || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.ARMOR_SET)?supplied:EMPTY;
             var box=ArtHotbarLayout.slot(g.guiWidth(),g.guiHeight(),index);
             int x=box.x(),y=box.y(),size=box.size();
@@ -68,7 +67,7 @@ final class CombatHotbarHud {
                 var rules = com.example.yuanxian.equipment.immortal.ArmorSetRules.skill(supplied.technique().get()).orElseThrow();
                 var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("yuanxian", rules.kind().id() + "_chestplate"));
                 g.renderItem(item.getDefaultInstance(), x + (size - 16) / 2, y + (size - 16) / 2);
-            } else if(kind==com.example.yuanxian.combat.SkillBindingRules.Kind.FATE || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.UTILITY) {
+            } else if(kind==com.example.yuanxian.combat.SkillBindingRules.Kind.FATE) {
                 var icon = ClientMartialFates.skillIcon(supplied.technique().orElseThrow(), PanelAssets.category(TechniqueCategory.ACTIVE));
                 PanelAssets.draw(g,icon,x+2,y+2,size-4);
             } else if(elemental.isPresent()) {

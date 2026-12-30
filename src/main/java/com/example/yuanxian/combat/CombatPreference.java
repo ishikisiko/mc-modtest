@@ -24,6 +24,11 @@ public record CombatPreference(CombatMode combatMode, SkillBindings skillBinding
         Objects.requireNonNull(combatMode, "combatMode");
         Objects.requireNonNull(skillBindings, "skillBindings");
         Objects.requireNonNull(basicForm, "basicForm");
+        // 观察改为潜行触发，释放原先分配给它的槽位。
+        var observation = com.example.yuanxian.cultivation.observation.ObservationRules.ID;
+        int slot = skillBindings.slots().indexOf(observation);
+        if (slot >= 0) skillBindings = skillBindings.with(slot, SkillBindings.EMPTY);
+        if (observation.equals(handArt)) handArt = SkillBindings.EMPTY;
         if (handArt == null || handArt.toString().length() > 128) throw new IllegalArgumentException("Invalid hand art");
         if (dodge == null || guard == null || dodge.toString().length() > 128 || guard.toString().length() > 128)
             throw new IllegalArgumentException("Invalid defense selection");

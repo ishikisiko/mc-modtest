@@ -16,7 +16,7 @@
 1. `CombatEvents` 对同一次来伤先检查闪身，再检查护身。`CombatImpact` 区分直接攻击、周期伤害和穿透来源。减免后保留原有肉身防御、护甲和护盾流程。
 2. `LivingDamageEvent.Post` 的实际正伤害触发削韧。`CombatDamageService` 以目标、伤害来源与容器深度匹配主击；护身用本次 `DamageContainer` 传递削韧倍率。闪掉攻击或完全抵消伤害不削韧。NeoForge 21.1.233 在来伤取消时会提前返回，`CancelledDamageMixin` 在所有监听器返回后仅弹出当前取消的伤害容器。
 3. `CombatReactionService` 按 `growth` 表给韧性上限乘目标的境界系数，给削韧乘攻击者的境界系数，再处理霸体、慢招前摇和护身。系数按大境界和小阶段取值，每个大境界翻倍，没有境界记录的生物按凡人算，不读取生命和攻击。`PoiseMeter` 分别记录累计损失、恢复时限与起身保护。普通顿帧只暂停动作。失衡才打断招式、执行本次击退并进入硬直。首领有单独时长，已有专属破绽和霸体窗口保留。
-4. 头顶两条由 `client/combat/EnemyBars` 管理，只跟踪本人打中过的 `Mob`。每次未在免削期内的削韧，服务器向跟踪者发一份 `PoiseState`，包含已削比例、失衡与免削时长、是否慢招。血量读原版同步值，兽类慢招由客户端按 `shownMove` 判断。`EnemyBar` 推进时间，`EnemyBarPainter` 按整像素绘制长刃血条和对锋韧性条，样式稿为[头顶血条与韧性条预览](../features/previews/poise-bar-20261222.html)。首领档只画韧性条，末影龙和凋灵不画。开关写入 `yuanxian-enemy-bars-client.toml`，配置界面可改。
+4. [潜行观察](../features/observation.md)的境界文字与头顶条共用投影坐标；不用先命中目标。头顶两条由 `client/combat/EnemyBars` 管理，只跟踪本人打中过的 `Mob`。每次未在免削期内的削韧，服务器向跟踪者发一份 `PoiseState`，包含已削比例、失衡与免削时长、是否慢招。血量读原版同步值，兽类慢招由客户端按 `shownMove` 判断。`EnemyBar` 推进时间，`EnemyBarPainter` 按整像素绘制长刃血条和对锋韧性条，样式稿为[头顶血条与韧性条预览](../features/previews/poise-bar-20261222.html)。首领档只画韧性条，末影龙和凋灵不画。开关写入 `yuanxian-enemy-bars-client.toml`，配置界面可改。
 
 ## 伤害飘字与化神首领空战
 

@@ -71,14 +71,12 @@ public final class CombatService {
         com.example.yuanxian.combat.runtime.CombatTargetLock.forget(playerId);
         LAST_TOGGLE_TICKS.remove(playerId);
         com.example.yuanxian.combat.runtime.SkillBindingService.forget(playerId);
-        com.example.yuanxian.cultivation.observation.ObservationRuntime.forget(playerId);
         REVISIONS.remove(playerId);
     }
 
     public static void clearRuntime() {
         LAST_TOGGLE_TICKS.clear();
         com.example.yuanxian.combat.runtime.SkillBindingService.clear();
-        com.example.yuanxian.cultivation.observation.ObservationRuntime.clear();
         REVISIONS.clear();
     }
 

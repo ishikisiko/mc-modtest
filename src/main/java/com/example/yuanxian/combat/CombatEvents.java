@@ -175,6 +175,7 @@ public final class CombatEvents {
         CombatSessionManager.tick(event.getServer());
         CombatReactionService.tick();
         CombatTargetLock.tick(event.getServer());
+        com.example.yuanxian.cultivation.observation.ObservationRuntime.tick(event.getServer());
         AirMovement.tick(event.getServer());
         com.example.yuanxian.combat.runtime.CombatHotbarService.tick(event.getServer());
     }

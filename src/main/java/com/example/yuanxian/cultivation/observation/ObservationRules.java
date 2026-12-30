@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 
 /** Shared eligibility and precision rules; a coarse reading contains only its published endpoints. */
 public final class ObservationRules {
@@ -20,13 +21,12 @@ public final class ObservationRules {
     private final StatsRules stats;
     private final List<RealmKey> ladder;
     private final RealmKey unlock;
-    private final String name;
-    private final int exactDistance, coarseStages, cooldownTicks, requestIntervalTicks;
-    private final double range;
+    private final int exactDistance, coarseStages, refreshTicks;
+    private final double range, minimumDot;
 
     private ObservationRules(JsonObject root, StatsRules stats) {
-        if (!root.keySet().equals(Set.of("schema", "name", "unlock", "range", "cooldown_ticks",
-                "request_interval_ticks", "exact_stage_distance", "coarse_stage_count")))
+        if (!root.keySet().equals(Set.of("schema", "unlock", "range", "half_angle_degrees",
+                "refresh_ticks", "exact_stage_distance", "coarse_stage_count")))
             throw new IllegalArgumentException("Invalid observation fields");
         integer(root, "schema", 1, 1);
         this.stats = stats;
@@ -39,14 +39,12 @@ public final class ObservationRules {
         if (!endpoint.keySet().equals(Set.of("realm", "stage"))) throw new IllegalArgumentException("Invalid observation unlock");
         unlock = stats.realmKey(text(endpoint, "realm"), integer(endpoint, "stage", 0, 255));
         if (stats.definition(unlock).mortal()) throw new IllegalArgumentException("Observation requires cultivation");
-        name = text(root, "name");
-        if (name.isBlank() || name.length() > 32) throw new IllegalArgumentException("Invalid observation name");
         var distance = root.get("range");
         if (!distance.isJsonPrimitive() || !distance.getAsJsonPrimitive().isNumber()) throw new IllegalArgumentException("Observation range must be numeric");
         range = distance.getAsDouble();
         if (!Double.isFinite(range) || range < 1 || range > 64) throw new IllegalArgumentException("Invalid observation range");
-        cooldownTicks = integer(root, "cooldown_ticks", 1, 1200);
-        requestIntervalTicks = integer(root, "request_interval_ticks", 1, cooldownTicks);
+        minimumDot = Math.cos(Math.toRadians(integer(root, "half_angle_degrees", 1, 60)));
+        refreshTicks = integer(root, "refresh_ticks", 1, 20);
         exactDistance = integer(root, "exact_stage_distance", 0, 9);
         coarseStages = integer(root, "coarse_stage_count", 2, 9);
     }
@@ -64,11 +62,12 @@ public final class ObservationRules {
         } catch (Exception failure) { throw new IllegalStateException("Cannot load " + PATH, failure); }
     }
     public static ObservationRules bundled() { return Holder.INSTANCE; }
-    public String name() { return name; }
     public RealmKey unlock() { return unlock; }
     public double range() { return range; }
-    public int cooldownTicks() { return cooldownTicks; }
-    public int requestIntervalTicks() { return requestIntervalTicks; }
+    public int refreshTicks() { return refreshTicks; }
+    public boolean inView(Vec3 look, Vec3 offset) {
+        return offset.lengthSqr() <= range * range && look.dot(offset.normalize()) >= minimumDot;
+    }
     public int exactDistance() { return exactDistance; }
     public int coarseStages() { return coarseStages; }
     public boolean unlocked(RealmKey observer) { return rank(observer) >= rank(unlock); }
