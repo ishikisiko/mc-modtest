@@ -1,5 +1,9 @@
 # Cultivation Panel
 
+## 师承入口（0.259.0）
+
+「天下 → 本宗师承」使用 `WorldSimQuery.mentors()` 查本宗可授业的人和卷目。按人物归并主修和兼授方向；追踪使用实际人物或山门位置。功法页与行迹页共用 `mentorNotes()`，只取抄本来历、托付与相关人物。行迹页可以按收据号放弃当前托付。选师、传法、授业和交付走人物详情与一次性对话。命簿规则见 [KB43](43_player_sect_entry.md#拜师传承与托付02590)。
+
 ## 修行面板重做（0.257.0）
 
 H 打开 `client/hmenu/HMenuScreen`，六页：自身、功法、天下、地图、行迹、手册。Q、E 翻页，O 直达行迹，再按一次关闭。旧的 `CultivationProfileScreen`、`WorldAtlasScreen`、`FirstCraftScreen` 和各 `*Page` 已删除，本文后面写到它们的章节只是历史。

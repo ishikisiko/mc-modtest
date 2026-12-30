@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.259.0
+
+- 在 H「天下 → 本宗师承」按功法或方向找老师。内门弟子和长老可拜本宗长老或掌门为师，拜师前可去比试院同境试用一整招。
+- 师父按所学逐卷传授武技、五行术法、心法、身法、丹方、器谱和符式。新增《横江剑诀》《沧浪剑阵》《护体剑阵》《护山剑阵》四门亲传剑术。
+- 资质授业只向自己的师父请教。听完才结算，成功后间隔七个修行日。师父还提供每月资助、破境准备和六类托付，行迹页可追踪或放弃托付。
+- 师门抄本可寄存、补领。出师后可以凭荐书续学，改拜保留所学。师父身故后，可找守山执事查询遗泽和后续传人。
+
 ## 0.258.1
 
 - 紫霄雷宸两件的击退抗性改为韧性上限 +20%，与炼骨加成相加。

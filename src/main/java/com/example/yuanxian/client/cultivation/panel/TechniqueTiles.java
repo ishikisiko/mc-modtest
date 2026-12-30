@@ -60,7 +60,8 @@ public final class TechniqueTiles {
             return ClientMartialFates.skillIcon(id, PanelAssets.category(TechniqueCategory.ACTIVE));
         var technique = c.technique(id).orElse(null);
         if (technique == null) return PanelAssets.technique(id, null);
-        if (technique.category() == TechniqueCategory.MOVEMENT && technique.effects().isPresent())
+        if (technique.category() == TechniqueCategory.MOVEMENT && technique.effects().isPresent()
+                || com.example.yuanxian.combat.art.MentorshipSwordArt.find(id).isPresent())
             return new PanelAssets.Icon(ResourceLocation.fromNamespaceAndPath(id.getNamespace(),
                     "textures/gui/advanced_arts/" + id.getPath() + ".png"), 32);
         var texture = ManualIcons.texture(id, technique);

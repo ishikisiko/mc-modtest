@@ -96,6 +96,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 洲域与城镇入场报幕：[居中洲名、竖排城名、进入确认与重复冷却](../features/region-entry.md)。
 
 
+宗门师承（0.259.0）：[拜师、同境试招、传法与托付](43_player_sect_entry.md)，[H 面板与人物详情](37_cultivation_panel.md)。
+
 资质点数与六类培养：[五行、兵器、技艺、NPC 数值与使用入口](../features/aptitude-points.md)。
 
 共享语言资源：[反复出现的键顺序漂移、保序合并和构建校验](../features/language-resource-generation.md)。

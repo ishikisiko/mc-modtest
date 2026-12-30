@@ -171,6 +171,37 @@ class WorldSimMentorshipTest {
     }
 
     @Test
+    void theOpeningSectRosterHasATeacherForEveryConfiguredPath() {
+        var offered = new java.util.HashSet<String>();
+        for (var sect : sim.sects(false)) {
+            var teachers = sim.mentorship().teachers(sect.id());
+            assertFalse(teachers.isEmpty(), sect.name());
+            for (var teacher : teachers) {
+                assertFalse(teacher.tracks().isEmpty());
+                teacher.tracks().forEach((track, count) -> {
+                    var course = MentorRules.get().path(track);
+                    assertTrue(count > 0 && count <= course.volumes().size(), track);
+                    offered.add(track);
+                });
+            }
+        }
+        for (var course : MentorRules.get().paths()) assertTrue(offered.contains(course.id()), course.name());
+    }
+
+    @Test
+    void breakthroughSupportFollowsTheDiscipleAcrossTeachers() {
+        apprentice(ALICE);
+        String realm = PLAIN.realmId();
+        assertFalse(sim.mentorship().claimProtection(ALICE, elder, "spirit_transformation", NO_COMMIT));
+        assertFalse(sim.mentorship().claimProtection(ALICE, elder, realm, () -> false));
+        assertTrue(sim.mentorship().claimProtection(ALICE, elder, realm, () -> true));
+        reload();
+        assertTrue(sim.mentorship().depart(ALICE, elder, false, key -> false));
+        sim.apprentice(ALICE, "Alice", branch.masterId());
+        assertFalse(sim.mentorship().claimProtection(ALICE, branch.masterId(), realm, NO_COMMIT));
+    }
+
+    @Test
     void monthlyClaimStartsNextMonthAndDoesNotResetOnChangingTeachers() {
         sim.settleSectMonth(8);
         apprentice(ALICE);

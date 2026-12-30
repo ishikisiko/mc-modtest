@@ -1,5 +1,15 @@
 # Player Sect Entry (拜入宗门)
 
+## 拜师、传承与托付（0.259.0）
+
+玩家入口见[游戏手册](../../guidebook/getting_started/world_and_sects.md#拜师与传法)。`SectDialogue` 的拜师选项也转到 `NpcDialogue` 的师承页。确认时服务器验证化身、一次性会话和已发出的按钮，再查身份与传承方向。外门能查名册，内门和长老可拜本宗在宗的长老或掌门。每人同时只有一位师父。
+
+- `data/yuanxian/world_sim/mentorship.json` 定义门谱、卷序、资助和托付的数值。`MentorSchools` 按同脉来源安排授课，在开档、补任及突破时更新 `Person.teachings`。另行求得的典籍限于允许兼授且已经学会的卷目。
+- `WorldSim.mentorship()` 管理 `PlayerMember.mentorship`。`MentorState` 保存主修、领物月份、一次性破境资助、抄本、荐书、先师遗泽、托付和答谢。离师保留已发抄本，补领使旧序号失效。荐书只指向同脉下一卷。按日结比较归山、传授内容、托付及续学人选的变化，通知在线弟子。
+- `MentorDuties` 和 `MentorTasks` 分别处理命簿条件与当面交付；两名弟子可以接下同一需求，后交者须重新核对伤情、目标、缺书或备药记录。疗伤同时更新近场化身与命簿，每次新伤有独立事件号。行迹页撤单只接受本人这一次接单的序号。
+- `MentorLibrary` 负责卷目、学卷条件和抄本寄存。`MentorCopies` 按玩家、卷目、序号核对秘籍、丹方、器谱和符式。护身符式沿用制符案，开工时按制作者的所学确定本批运功次数。
+- 资质授业和听讲期间的处理见[资质点数](../features/aptitude-points.md#师父授业)。`MentorTrial` 核对比试院、双方境界和时间，`ClientMentorTrial` 用独立投影演示，临时接管首个技能键的一次按下。退出时移除试招会话，实战的境界、功法栏和冷却保持原样。
+
 ## 宗门内饰
 
 十八套宗门的房间摆位、家具盒体、织毯和形制配色归 `blueprints/sects/furnishings/`。施工和通路使用同一批成品方块。经架、琳琅柜、原有床铺、熔炉及工作台仍由原设施清单定位。陈设只随建筑施工，已生成的区块不会自动补放。导出、坐标和检查方法见[宗门蓝图说明](../../tools/sect_blueprints/README.md#宗门内饰)。
