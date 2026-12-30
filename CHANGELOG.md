@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.261.1
+
+- 主世界其他群系的地表下 8～40 格也能找到少量锡石。东荒赭溪兽道和灵岳层瀑石海仍是富矿区，适合在地表下 4～20 格寻找。普通矿井和东荒大矿洞的二层铜矿旁也有机会露出锡石。JEI 和入门指南已标明这些位置。
+- 补齐照月连岛主宗迎舟廊的四根断柱和水院的门框、窗墙，石路接到门前台阶。修复其他宗门临路的柱脚、窗台和门楣缺口，补回云阙吊桥的栏柱底座，清出照月湖心总舵通往丹房和琳琅阁的路。
+
 ## 0.261.0
 
 - 调整八州野外 34 种生物的模型、像素材质和动作。泥甲潮蟹、钩颚砂蝎和潮沟锤虾的八条步足会交替抬起和落地。潮蟹会开合钳指，砂蝎会甩出分节的尾刺，锤虾蓄力后挥动前肢。
