@@ -41,7 +41,11 @@ class SpiritCropsTest {
                 vine = Registry.register(blocks, ResourceLocation.parse("yuanxian_test:vine"), new SpiritCropBlock(BlockBehaviour.Properties.of(), cinder));
                 grass = Registry.register(blocks, ResourceLocation.parse("yuanxian_test:grass"), new SpiritCropBlock(BlockBehaviour.Properties.of(), endSand));
                 branch = Registry.register(blocks, ResourceLocation.parse("yuanxian_test:fruit_branch"),
-                        new NingyuanFruitBlock(BlockBehaviour.Properties.of().randomTicks()));
+                        new NingyuanFruitBlock(BlockBehaviour.Properties.of().noCollission().randomTicks()));
+                // 这些方块在 Bootstrap 后注册，需像游戏加载注册表时一样初始化随机刻缓存。
+                for (var block : List.of(soil, crop, cinder, endSand, vine, grass, branch)) {
+                    for (var state : block.getStateDefinition().getPossibleStates()) state.initCache();
+                }
             } finally { blocks.freeze(); }
         }
         var items = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
