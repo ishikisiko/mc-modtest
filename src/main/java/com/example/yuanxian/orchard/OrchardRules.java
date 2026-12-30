@@ -61,7 +61,7 @@ public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard 
             var tier = new Tier(integer(row, "sapling_tick_chance", 1, 1000),
                     integer(row, "fertile_sapling_tick_chance", 1, 1000),
                     (float)fraction(row, "bonemeal_success"), fraction(row, "mature_fruit_chance"),
-                    tiers.isEmpty() ? "" : id(row, "guardian"),
+                    id(row, "guardian"),
                     id(row, "low_item"), id(row, "high_item"));
             if (!fruits.add(tier.lowItem) || !fruits.add(tier.highItem))
                 throw new IllegalArgumentException("Each orchard tier and grade needs a distinct fruit");

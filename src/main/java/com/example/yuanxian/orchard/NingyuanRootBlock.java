@@ -44,8 +44,7 @@ public final class NingyuanRootBlock extends Block {
     }
 
     static BlockState create(NingyuanTreePlan plan, boolean wild) {
-        Phase phase = Phase.GROWN;
-        if (wild) phase = plan.guarded(wild) ? Phase.GUARDED : Phase.WILD;
+        Phase phase = wild ? Phase.GUARDED : Phase.GROWN;
         return OrchardContent.ROOT.get().defaultBlockState().setValue(TIER, plan.tier())
                 .setValue(FORM, plan.form()).setValue(PHASE, phase);
     }

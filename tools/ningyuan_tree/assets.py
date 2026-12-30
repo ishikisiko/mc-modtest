@@ -307,6 +307,8 @@ def validate_growth(rules):
             raise ValueError('生长概率应在 0 到 1 之间')
     if any(tier['mature_fruit_chance'] for tier in tiers[1:]):
         raise ValueError('二、三境野树生成时只能挂花芽或未熟果')
+    if any(not tier.get('guardian') for tier in tiers):
+        raise ValueError('每一境野树都需要配置守兽')
     # Two advances, three random positions per 16³ section each game tick.
     interval = growth['fruit_tick_chance']
     if type(interval) is not int or not 24000 <= 2 * interval * 4096 / 3 <= 48000:
@@ -395,7 +397,8 @@ def outputs(rename_namespace_from=None):
         feature='ningyuan_tree' if tier==0 else f'ningyuan_tree_{tier}'
         put(DATA/f'yuanxian/worldgen/configured_feature/{feature}.json',{'type':'yuanxian:ningyuan_tree','config':{'planted_tier':tier}})
     put(DATA/'yuanxian/worldgen/placed_feature/ningyuan_tree.json',{'feature':'yuanxian:ningyuan_tree','placement':[
-        {'type':'minecraft:rarity_filter','chance':rules['worldgen']['rarity']},{'type':'minecraft:in_square'},
+        {'type':'yuanxian:ningyuan_tree_sites','chance':rules['worldgen']['rarity'],
+         'minimum_spacing':rules['worldgen']['minimum_spacing']},
         {'type':'minecraft:surface_water_depth_filter','max_water_depth':0},{'type':'minecraft:heightmap','heightmap':'OCEAN_FLOOR'},
         {'type':'minecraft:biome'}]})
     put(DATA/'yuanxian/neoforge/biome_modifier/ningyuan_tree.json',{'type':'neoforge:add_features','biomes':rules['worldgen']['biomes'],'features':'yuanxian:ningyuan_tree','step':'vegetal_decoration'})
@@ -445,8 +448,7 @@ def loot_and_recipes(put,rules):
     player={'condition':'minecraft:entity_properties','entity':'this','predicate':{'type':'minecraft:player'}}
     buds=[]
     for tier,embryo in enumerate(EMBRYOS,1):
-        phases=['wild'] if tier==1 else ['guarded','wild']
-        for phase in phases:
+        for phase in ('guarded','wild'):
             buds.append(entry(embryo,[state('ningyuan_root',{'tier':str(tier),'phase':phase})]))
         if tier>1:
             buds.append(entry(embryo,[state('ningyuan_root',{'tier':str(tier-1),'phase':'grafting'})]))

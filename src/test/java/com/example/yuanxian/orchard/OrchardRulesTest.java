@@ -29,9 +29,16 @@ class OrchardRulesTest {
             assertEquals(1, rules.wildTier(ceiling, odds.third() + odds.second()));
             if (odds.second() > 0) assertEquals(2, rules.wildTier(ceiling, odds.third()));
         }
-        assertTrue(rules.tier(1).guardian().isEmpty());
+        assertEquals("yuanxian:demon_wolf", rules.tier(1).guardian());
         assertNotEquals(rules.tier(2).guardian(), rules.tier(3).guardian());
         assertThrows(IllegalArgumentException.class, () -> new OrchardRules.Odds(.1, .5));
+    }
+
+    @Test void noWildTierCanBeConfiguredWithoutAGuardian() {
+        for (var tier : OrchardRules.get().tiers()) assertFalse(tier.guardian().isBlank());
+        var root = OrchardRules.read("rules");
+        root.getAsJsonArray("tiers").get(0).getAsJsonObject().remove("guardian");
+        assertThrows(IllegalArgumentException.class, () -> OrchardRules.parse(root));
     }
 
     @Test void wildMaturityDependsOnTreeTierAndNotOnSaplingBonemeal() {

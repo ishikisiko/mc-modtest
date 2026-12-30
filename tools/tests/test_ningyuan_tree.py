@@ -61,6 +61,15 @@ class NingyuanResourcesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.validate_growth(rules)
 
+    def test_wild_site_selection_precedes_terrain_checks_and_has_one_rarity_roll(self):
+        config = self.read('data/yuanxian/worldgen/placed_feature/ningyuan_tree.json')
+        criteria = json.loads((a.ROOT/a.RES/'data/yuanxian/orchard/rules.json').read_text())['worldgen']
+        first, *checks = config['placement']
+        self.assertEqual({'type': 'yuanxian:ningyuan_tree_sites', 'chance': criteria['rarity'],
+                          'minimum_spacing': criteria['minimum_spacing']}, first)
+        self.assertEqual(['minecraft:surface_water_depth_filter', 'minecraft:heightmap', 'minecraft:biome'],
+                         [check['type'] for check in checks])
+
     def test_fruit_break_loot_requires_maturity_and_matches_one_harvest(self):
         r=json.loads((a.ROOT/a.RES/'data/yuanxian/orchard/rules.json').read_text())
         pools=self.read('data/yuanxian/loot_table/blocks/ningyuan_fruit_cluster.json')['pools']
@@ -135,7 +144,7 @@ class NingyuanResourcesTest(unittest.TestCase):
             self.assertEqual(tier,f['config']['planted_tier'])
             for phase in ('wild','grown','guarded','grafting'):
                 grants=[e['name'] for e in buds['entries'] if e['conditions'][0]['properties']=={'tier':str(tier),'phase':phase}]
-                if phase=='wild' or phase=='guarded' and tier>1:
+                if phase in ('wild', 'guarded'):
                     self.assertEqual(['yuanxian:'+embryo],grants)
                 elif phase=='grafting' and tier<3:
                     self.assertEqual(['yuanxian:'+a.EMBRYOS[tier]],grants)

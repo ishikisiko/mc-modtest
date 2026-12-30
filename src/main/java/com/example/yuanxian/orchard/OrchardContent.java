@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,10 @@ public final class OrchardContent {
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(YuanxianMod.MOD_ID);
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(YuanxianMod.MOD_ID);
     private static final DeferredRegister<Feature<?>> FEATURES=DeferredRegister.create(Registries.FEATURE,YuanxianMod.MOD_ID);
+    private static final DeferredRegister<PlacementModifierType<?>> PLACEMENTS =
+            DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, YuanxianMod.MOD_ID);
+    static final Supplier<PlacementModifierType<WildTreeSites.Placement>> TREE_SITES =
+            PLACEMENTS.register("ningyuan_tree_sites", () -> () -> WildTreeSites.Placement.CODEC);
     private static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,YuanxianMod.MOD_ID);
     private static final List<Supplier<? extends Item>> DISPLAY=new ArrayList<>();
     public static final BlockSetType SET=BlockSetType.register(new BlockSetType("yuanxian:ningyuan"));
@@ -123,7 +128,7 @@ public final class OrchardContent {
                 }).build());
     }
     public static void register(IEventBus bus) {
-        BLOCKS.register(bus);ITEMS.register(bus);FEATURES.register(bus);TABS.register(bus);
+        BLOCKS.register(bus);ITEMS.register(bus);FEATURES.register(bus);PLACEMENTS.register(bus);TABS.register(bus);
         bus.addListener(OrchardContent::setup);bus.addListener(OrchardContent::signTypes);
     }
     private static void signTypes(BlockEntityTypeAddBlocksEvent event) {

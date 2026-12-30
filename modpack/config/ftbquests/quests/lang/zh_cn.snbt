@@ -158,7 +158,7 @@
 	quest.5958010100000050.title: "凝元果"
 	quest.5958010100000050.quest_subtitle: "找开白花的树"
 	quest.5958010100000050.quest_desc: [
-		"森林、草甸和平原里开白花的是一境凝元果树，青绿色的圆果熟了右键摘。"
+		"在森林、草甸和平原找开白花的一境凝元果树。先击败树下的妖狼，再右键采摘成熟的青绿色圆果。"
 		"带一把剪刀，右键树干下部能取一枚胚芽，配聚灵叶和骨粉种回家。往后的破境丹要更高境的果子，这棵树可以一路嫁接上去。"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ningyuan_tree.md\",\"tooltip\":\"打开「凝元果树与灵木」\"}"

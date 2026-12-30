@@ -13,13 +13,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Only wild high-tier roots schedule checks. A missing entity in an unloaded chunk is not a death. */
+/** 野树按根格绑定一只守兽。守兽所在区块卸载时保留存活回执。 */
 final class OrchardGuard {
     private OrchardGuard() {}
 
@@ -64,18 +65,23 @@ final class OrchardGuard {
         }
         if ("alive".equals(receipts.status(id))) return true;
         int tier = state.getValue(NingyuanRootBlock.TIER);
-        var profile = WildernessRuntime.regionAt(level, root);
-        var region = profile.flatMap(WildernessRules.bundled()::region).orElse(null);
-        if (region == null || tier == 1) return false;
         var type = ResourceLocation.parse(OrchardRules.get().tier(tier).guardian());
         if (!(BuiltInRegistries.ENTITY_TYPE.get(type).create(level) instanceof BeastEntity beast)
                 || !place(level, root, beast, rules)) return false;
         beast.setUUID(id);
         beast.restrictTo(root, rules.leashRadius());
         beast.setPersistenceRequired();
-        var realm = tier == 2 ? region.beast().max() : region.eliteEncounters().max();
-        beast.assignWildernessBirth(new BeastBirth(realm, profile.orElseThrow(),
-                beast.getBlockX(), beast.getBlockY(), beast.getBlockZ(), false));
+        // 无州属的普通世界也会长一境树，守兽使用自身的基础属性。
+        String profile = WildernessRuntime.regionAt(level, root).orElse("");
+        WildernessRules.bundled().region(profile).ifPresent(region -> {
+            var realm = switch (tier) {
+                case 1 -> region.beast().min();
+                case 2 -> region.beast().max();
+                default -> region.eliteEncounters().max();
+            };
+            beast.assignWildernessBirth(new BeastBirth(realm, profile,
+                    beast.getBlockX(), beast.getBlockY(), beast.getBlockZ(), false));
+        });
         receipts.register(id);
         if (level.addFreshEntity(beast)) return true;
         receipts.forget(id);
@@ -92,7 +98,9 @@ final class OrchardGuard {
                     for (int dy = 2; dy >= -2; dy--) {
                         BlockPos feet = column.above(dy);
                         BlockPos ground = feet.below();
-                        if (!level.getBlockState(ground).isFaceSturdy(level, ground, Direction.UP)) continue;
+                        var floor = level.getBlockState(ground);
+                        if (floor.is(BlockTags.LEAVES) || NingyuanRootBlock.treeWood(floor)
+                                || !floor.isFaceSturdy(level, ground, Direction.UP)) continue;
                         var center = Vec3.atBottomCenterOf(feet);
                         var box = beast.getDimensions(beast.getPose()).makeBoundingBox(center);
                         if (!level.noCollision(box) || level.containsAnyLiquid(box)

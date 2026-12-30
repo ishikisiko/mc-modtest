@@ -2,11 +2,9 @@
   "feature": "yuanxian:ningyuan_tree",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 18
-    },
-    {
-      "type": "minecraft:in_square"
+      "type": "yuanxian:ningyuan_tree_sites",
+      "chance": 72,
+      "minimum_spacing": 64
     },
     {
       "type": "minecraft:surface_water_depth_filter",

@@ -41,7 +41,7 @@ final class OrchardPlacement {
 
     boolean plant(boolean wild, RandomSource random) {
         if (prepare(wild, random, true) != null || !commit()) return false;
-        if (next.guarded(wild)) {
+        if (wild) {
             level.scheduleTick(origin, OrchardContent.ROOT.get(), OrchardRules.get().guard().checkTicks());
         }
         return true;
@@ -187,7 +187,7 @@ final class OrchardPlacement {
                 var below = next.cells().get(cell.add(0, -1, 0));
                 yield OrchardContent.LEAVES.get().defaultBlockState().setValue(LeavesBlock.DISTANCE, piece.distance())
                         .setValue(TIER, next.tier())
-                        .setValue(GUARDED, next.guarded(wild))
+                        .setValue(GUARDED, wild)
                         .setValue(NingyuanLeavesBlock.BEARING, below != null && below.kind() == Kind.FRUIT);
             }
             case FRUIT -> {
@@ -197,7 +197,7 @@ final class OrchardPlacement {
                 if (wild) age = random.nextDouble() < OrchardRules.get().tier(next.tier()).wildMatureChance()
                         ? 2 : random.nextInt(2);
                 yield OrchardContent.FRUIT.get().defaultBlockState().setValue(TIER, next.tier())
-                        .setValue(GUARDED, next.guarded(wild))
+                        .setValue(GUARDED, wild)
                         .setValue(NingyuanFruitBlock.AGE, age);
             }
             case TASSEL, TIP -> OrchardContent.BLOSSOM.get().defaultBlockState()

@@ -27,6 +27,20 @@
               "block": "yuanxian:ningyuan_root",
               "properties": {
                 "tier": "1",
+                "phase": "guarded"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_embryo",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "yuanxian:ningyuan_root",
+              "properties": {
+                "tier": "1",
                 "phase": "wild"
               }
             }

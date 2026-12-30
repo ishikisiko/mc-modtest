@@ -92,7 +92,7 @@
 
 技术细节：[核心](../ai-kb/28_cultivation_core.md)、[入门](../ai-kb/29_cultivation_initiation_ritual.md)、[循环](../ai-kb/30_cultivation_playable_loop.md)、[面板](../ai-kb/37_cultivation_panel.md)、[功法](../ai-kb/41_technique_system.md)、[灵力](../ai-kb/45_spiritual_power_sword_qi.md)、[天命](../ai-kb/48_innate_fates.md)、[炼丹](../ai-kb/49_alchemy.md)、[资质](../ai-kb/50_crafting_aptitudes.md)。
 
-灵植种植：灵土只支持灵植，不含干涸/踩回泥土路径；六味现有药材兼作播种物与收获物，不新增种子。三阶段 age=0..2，服务端处理自然生长。六味基础药材按 `orchard/rules.json` 的骨粉成功率一次长一阶，模型和掉落由 `gen_spirit_crops.py` 生成。凝元果枝不接受骨粉，二、三境野树解除守护后才允许补枝、生长、施肥和采收。
+灵植种植：灵土只支持灵植，不含干涸/踩回泥土路径；六味现有药材兼作播种物与收获物，不新增种子。三阶段 age=0..2，服务端处理自然生长。六味基础药材按 `orchard/rules.json` 的骨粉成功率一次长一阶，模型和掉落由 `gen_spirit_crops.py` 生成。凝元果枝不接受骨粉，所有野生凝元果树解除守护后才允许补枝、生长、施肥和采收。野树的选址和最小间距由种子与区块坐标决定，人工树不受影响。
 
 赤炉藤和星露草不接受骨粉，放置和自然生长都要求脚下是对应专土。野外生成用成对的土壤和植株替换空位下的原生地表，由生物群系修改器限制产地。异界药材的图稿、配土材料及生成参数维护在 `art/spirit-crops/otherworld/`，由同一生成器发布。
 

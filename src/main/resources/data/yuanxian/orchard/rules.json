@@ -8,7 +8,8 @@
       "mature_fruit_chance": 0.3,
       "low_item": "yuanxian:ningyuan_fruit_low",
       "high_item": "yuanxian:ningyuan_fruit_high",
-      "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal"]
+      "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal"],
+      "guardian": "yuanxian:demon_wolf"
     },
     {
       "sapling_tick_chance": 12,
@@ -41,7 +42,8 @@
     "count": 1
   },
   "worldgen": {
-    "rarity": 18,
+    "rarity": 72,
+    "minimum_spacing": 64,
     "biomes": [
       "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest",
       "minecraft:old_growth_birch_forest", "minecraft:meadow", "minecraft:plains",
@@ -58,10 +60,10 @@
   },
   "guard": {
     "check_ticks": 40,
-    "trigger_radius": 28,
-    "spawn_inner": 5,
+    "trigger_radius": 48,
+    "spawn_inner": 2,
     "spawn_outer": 9,
-    "leash_radius": 18
+    "leash_radius": 12
   },
   "fertilizer": {
     "ingredients": ["yuanxian:medium_grade_spirit_stone", "yuanxian:medium_grade_spirit_stone", "minecraft:ghast_tear", "minecraft:blaze_powder", "minecraft:bone_meal"],

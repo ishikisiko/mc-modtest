@@ -77,11 +77,14 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
             net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(level,pos,state);
         }
     }
+    private static void showGuardHint(Level level, Player player) {
+        if (!level.isClientSide) player.displayClientMessage(Component.literal(
+                level.getDifficulty() == Difficulty.PEACEFUL ? "请先用剪刀从树干下部取下胚芽。" : "请先击败这棵树的守兽。"), true);
+    }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit) {
         if(stack.is(OrchardContent.FERTILIZER.get())) {
             if (state.getValue(GUARDED)) {
-                if (!level.isClientSide) player.displayClientMessage(Component.literal(
-                        level.getDifficulty() == Difficulty.PEACEFUL ? "请先用剪刀从树干下部取下胚芽。" : "请先击败这棵树的守兽。"), true);
+                showGuardHint(level, player);
                 return ItemInteractionResult.FAIL;
             }
             if(!cycle(state).canEnrich()) {
@@ -100,7 +103,11 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
         var c=cycle(state);
-        if(state.getValue(GUARDED) || !c.ripe()) return InteractionResult.PASS;
+        if (!c.ripe()) return InteractionResult.PASS;
+        if (state.getValue(GUARDED)) {
+            showGuardHint(level, player);
+            return InteractionResult.FAIL;
+        }
         if(player instanceof ServerPlayer server) {
             var rules=OrchardRules.get();
             var item = fruitItem(state);
