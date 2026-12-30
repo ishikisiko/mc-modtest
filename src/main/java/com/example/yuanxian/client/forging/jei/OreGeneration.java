@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** Index of generation attempts, not a simulated count of successful ore placements. */
-public record OreGeneration(String id, String tool, String mode, List<Band> bands, List<Drop> drops,
+public record OreGeneration(String id, String tool, String mode, List<Band> bands, Band ordinary, List<Drop> drops,
                             String ingot, String hint, List<Area> areas) {
     private static final String FILE = "data/yuanxian/forging/ore_guide.json";
 
@@ -46,6 +46,7 @@ public record OreGeneration(String id, String tool, String mode, List<Band> band
         drops = List.copyOf(drops);
         areas = List.copyOf(areas);
         if (bands.isEmpty() || drops.isEmpty() || drops.size() > 3
+                || ordinary != null && (bands.size() != 1 || !mode.equals("depth") || areas.isEmpty())
                 || !drops.getFirst().block().equals("yuanxian:" + id)) {
             throw new IllegalArgumentException("Invalid ore guide entry: " + id);
         }
@@ -88,6 +89,7 @@ public record OreGeneration(String id, String tool, String mode, List<Band> band
     }
 
     String description() {
+        if (ordinary != null) return "普通：主世界其他群系";
         var first = bands.getFirst();
         return bands.size() > 1 ? "低、中、高三层，悬停查看" :
                 unit() + " " + first.low() + " ～ " + first.high() + (mode.equals("height") ? "" : " 格");

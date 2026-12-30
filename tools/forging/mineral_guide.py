@@ -12,7 +12,7 @@ HINTS = {
     'xuantie_ore': '粗玄铁可在熔炉或高炉炼成锭。',
     'spirit_stone_ore': '普通矿与深层矿都掉落下品灵石。',
     'edge_tempering_sand_deposit': '用铲采集浅水和岸边的砂层。',
-    'tin_ore': '找浅层砂砾和石层，粗锡可烧炼。',
+    'tin_ore': '矿井二层的铜矿旁也有锡石。',
     'green_vein_jade_ore': '青纹玉直接入鼎，无需烧炼。',
     'meteoric_iron_ore': '深板岩中生成，粗陨铁须用高炉。',
     'silver_ore': '银矿常伴生于铜矿旁，也可独立成脉。',
@@ -66,6 +66,11 @@ def export(root, out, put, specs):
         path = root / 'src/main/resources' / rel
         return json.loads(out[path] if path in out else path.read_bytes())
 
+    def profile(placed):
+        placement = read(data/f'worldgen/placed_feature/{placed.split(":")[1]}.json')
+        config = read(data/f'worldgen/configured_feature/{placement["feature"].split(":")[1]}.json')['config']
+        return band(placement['placement'], config), config
+
     regions = json.loads((root/'blueprints/worldplan/provincial_biomes.json').read_text())['biomes']
     provinces = {'yuanxian:'+row['id']: REGIONS[row['region']] for row in regions}
     provinces.update({'yuanxian:three_tidal_flats': '东海', 'yuanxian:red_gravel_windcuts': '西漠'})
@@ -79,7 +84,6 @@ def export(root, out, put, specs):
     rows = []
     for ore in ['xuantie_ore', 'spirit_stone_ore', 'edge_tempering_sand_deposit', *specs]:
         spec = specs.get(ore, {})
-        identifier = 'yuanxian:'+ore
         if ore == 'spirit_stone_ore':
             modifier = 'add_spirit_stone_ores'
         elif ore == 'edge_tempering_sand_deposit':
@@ -98,9 +102,7 @@ def export(root, out, put, specs):
         mode = 'height'
         bands = []
         for placed in rules['features']:
-            placement = read(data/f'worldgen/placed_feature/{placed.split(":")[1]}.json')
-            config = read(data/f'worldgen/configured_feature/{placement["feature"].split(":")[1]}.json')['config']
-            info = band(placement['placement'], config)
+            info, config = profile(placed)
             if 'surface_depth' in spec:
                 mode = 'depth'
                 info['low'], info['high'] = spec['surface_depth']
@@ -124,4 +126,10 @@ def export(root, out, put, specs):
         rows.append({'id': ore, 'tool': tool, 'mode': mode, 'bands': bands, 'drops': drops,
                      'ingot': 'yuanxian:'+ingot if ingot else '', 'hint': HINTS[ore],
                      'areas': [{'region': region, 'biomes': group} for region, group in places.items()]})
+        if 'ordinary' in spec:
+            # 富矿与普通区互斥，不能像同一产区内的多层矿脉那样叠加权重。
+            ordinary = read(data/f'neoforge/biome_modifier/{modifier}_ordinary.json')
+            info, _ = profile(ordinary['features'][0])
+            info['low'], info['high'] = spec['ordinary']['surface_depth']
+            rows[-1]['ordinary'] = info
     put('data/yuanxian/forging/ore_guide.json', rows)

@@ -45,6 +45,32 @@ class ForgingTagsTest(unittest.TestCase):
             self.assertNotEqual(anchor['block'],anchor['item'])
         self.assertEqual('yuanxian:thunder_crystal', by_id['thunder_sand_ore']['drops'][1]['item'])
         self.assertEqual('yuanxian:insect_amber', by_id['amber_ore']['drops'][1]['item'])
+
+    def test_tin_regions_are_exclusive_and_use_the_same_ore(self):
+        generated = acquisition.outputs()
+        base = ROOT/'src/main/resources/data/yuanxian'
+
+        def read(key):
+            return json.loads(generated[base/(key + '.json')])
+
+        rich = read('neoforge/biome_modifier/add_tin_ore')
+        ordinary = read('neoforge/biome_modifier/add_tin_ore_ordinary')
+        self.assertEqual('#yuanxian:has_tin_ore_ordinary', ordinary['biomes'])
+        tag = read('tags/worldgen/biome/has_tin_ore_ordinary')
+        self.assertEqual(['#minecraft:is_overworld'], tag['values'])
+        self.assertEqual(rich['biomes'], tag['remove'])
+        tin = next(row for row in read('forging/ore_guide') if row['id'] == 'tin_ore')
+        for rule, info in ((rich, tin['bands'][0]), (ordinary, tin['ordinary'])):
+            feature, = rule['features']
+            placed = read('worldgen/placed_feature/' + feature.split(':')[1])
+            config = read('worldgen/configured_feature/' + placed['feature'].split(':')[1])['config']
+            self.assertEqual({'yuanxian:tin_ore'}, {row['state']['Name'] for row in config['targets']})
+            self.assertEqual(info['size'], config['size'])
+            self.assertEqual(info['attempts'], placed['placement'][0]['count'])
+            offsets = [p['y_spread'] for p in placed['placement'] if p['type'] == 'minecraft:random_offset']
+            for field, end in (('min_inclusive', 'high'), ('max_inclusive', 'low')):
+                self.assertEqual(info[end], -sum(v if isinstance(v, int) else v[field] for v in offsets))
+
     def test_unsafe_or_duplicate_material_tag_paths_fail_before_writing(self):
         source=json.loads((ROOT/'tools/forging/materials.json').read_text())
         for tag in ['yuanxian:../../escape','yuanxian:/absolute','yuanxian:bad//segment',source['materials'][1]['tag']]:

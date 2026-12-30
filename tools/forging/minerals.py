@@ -176,6 +176,24 @@ def item_art(shades, *, ingot=False, jade=False):
     return png(canvas.rows)
 
 
+def deposit(put, name, ore_id, spec):
+    data = 'data/yuanxian/'
+    feature_id = 'yuanxian:' + name
+    feature = 'yuanxian:' + spec['feature'] if 'feature' in spec else 'minecraft:ore'
+    put(f'{data}worldgen/configured_feature/{name}.json', {'type': feature, 'config': {
+        'size': spec['size'], 'discard_chance_on_air_exposure': 0.0,
+        'targets': [{'target': replacement(target), 'state': {'Name': ore_id}} for target in spec['targets']],
+    }})
+    frequency = ({'type': 'minecraft:rarity_filter', 'chance': spec['rarity']} if 'rarity' in spec
+                 else {'type': 'minecraft:count', 'count': spec['attempts']})
+    put(f'{data}worldgen/placed_feature/{name}.json', {'feature': feature_id, 'placement': [
+        frequency, {'type': 'minecraft:in_square'}, *heights(spec), {'type': 'minecraft:biome'},
+    ]})
+    put(f'{data}neoforge/biome_modifier/add_{name}.json', {'type': 'neoforge:add_features',
+        'biomes': spec['biomes'], 'features': [feature_id],
+        'step': 'underground_decoration' if 'feature' in spec else 'underground_ores'})
+
+
 def export(root, out, put, block_tag):
     base = root / 'src/main/resources'
     data = 'data/yuanxian/'
@@ -258,20 +276,13 @@ def export(root, out, put, block_tag):
             members.append('yuanxian:' + VARIANTS[ore])
         for registry in ('item', 'block'):
             put(f'data/c/tags/{registry}/ores/{ore.removesuffix("_ore")}.json', {'replace': False, 'values': members})
-        feature = 'yuanxian:' + spec['feature'] if 'feature' in spec else 'minecraft:ore'
-        put(f'{data}worldgen/configured_feature/{ore}.json', {'type': feature, 'config': {
-            'size': spec['size'], 'discard_chance_on_air_exposure': 0.0,
-            'targets': [{'target': replacement(target), 'state': {'Name': ore_id}} for target in spec['targets']],
-        }})
-        frequency = ({'type': 'minecraft:rarity_filter', 'chance': spec['rarity']} if 'rarity' in spec
-                     else {'type': 'minecraft:count', 'count': spec['attempts']})
-        put(f'{data}worldgen/placed_feature/{ore}.json', {'feature': ore_id, 'placement': [
-            frequency, {'type': 'minecraft:in_square'},
-            *heights(spec), {'type': 'minecraft:biome'},
-        ]})
-        put(f'{data}neoforge/biome_modifier/add_{ore}.json', {'type': 'neoforge:add_features',
-            'biomes': spec['biomes'], 'features': [ore_id],
-            'step': 'underground_decoration' if 'feature' in spec else 'underground_ores'})
+        deposit(put, ore, ore_id, spec)
+        if 'ordinary' in spec:
+            name = ore + '_ordinary'
+            put(f'{data}tags/worldgen/biome/has_{name}.json', {
+                'replace': False, 'values': ['#minecraft:is_overworld'], 'remove': spec['biomes']})
+            ordinary = {**spec['ordinary'], 'targets': spec['targets'], 'biomes': '#yuanxian:has_' + name}
+            deposit(put, name, ore_id, ordinary)
         if 'ingot' in spec:
             ingot = spec['ingot']
             item_model(ingot, mineral_icons.icon(ingot) if ingot in {'silver_ingot', 'cold_iron_ingot', 'gengjin_ingot'}

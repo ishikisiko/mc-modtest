@@ -29,6 +29,21 @@ class MineShaftExportTests(unittest.TestCase):
         for state in self.data["palette"]:
             self.assertNotRegex(state, "rail|minecart|mine_eye")
 
+    def test_tin_is_exposed_beside_copper_on_the_second_level_only(self):
+        for name in ("great", "surface"):
+            for index, level in enumerate(self.data[name]["levels"]):
+                cells = {(x, y, z): (mode, self.data["palette"][i]) for x, y, z, mode, i in level["cells"]}
+                tin = [p for p, (_, state) in cells.items() if state == "yuanxian:tin_ore"]
+                self.assertEqual(index == 1, bool(tin))
+                adjacent = set()
+                for x, y, z in tin:
+                    self.assertEqual(2, cells[x, y, z][0])  # SKIN 保留天然矿石和洞口。
+                    around = {cells.get(p) for p in ((x-1,y,z), (x+1,y,z), (x,y,z-1), (x,y,z+1))}
+                    self.assertIn((0, "minecraft:air"), around)
+                    adjacent.update(around)
+                if tin:
+                    self.assertIn((2, "minecraft:copper_ore"), adjacent)
+
     def test_both_mines_have_three_levels_with_ore_and_supports_on_each(self):
         palette = self.data["palette"]
         for name in ("great", "surface"):

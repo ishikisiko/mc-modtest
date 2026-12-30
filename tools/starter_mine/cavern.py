@@ -450,7 +450,7 @@ def block_state(model, pos, block):
                 edges.append(name + "=true")
         if edges:
             return "minecraft:spruce_fence[" + ",".join(edges) + "]"
-    return "minecraft:" + block
+    return block if ":" in block else "minecraft:" + block
 
 
 def export_cavern(rules, modset):

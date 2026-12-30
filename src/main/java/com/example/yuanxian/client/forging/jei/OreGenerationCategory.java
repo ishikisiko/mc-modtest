@@ -87,12 +87,15 @@ public final class OreGenerationCategory implements IRecipeCategory<OreGeneratio
                 if (id.equals("#minecraft:is_river")) names.add("河流");
                 else names.add(Component.translatable("biome." + id.replace(':', '.')).getString());
             }
-            lines.add((area.region().isEmpty() ? "" : area.region() + " · ") + names);
+            String prefix = recipe.ordinary() == null ? "" : "富矿：";
+            lines.add(prefix + (area.region().isEmpty() ? "" : area.region() + " · ") + names);
         }
         return lines;
     }
 
     private static String frequency(OreGeneration recipe) {
+        if (recipe.ordinary() != null)
+            return "每区块尝试：富矿 " + recipe.bands().getFirst().attempts() + " 次，普通 " + recipe.ordinary().attempts() + " 次";
         if (recipe.bands().size() > 1) {
             var counts = new StringJoiner(" / ");
             for (var band : recipe.bands().reversed()) counts.add(Integer.toString(band.attempts()));
@@ -132,13 +135,46 @@ public final class OreGenerationCategory implements IRecipeCategory<OreGeneratio
     }
 
     private static int coordinate(OreGeneration recipe, int pixel) {
-        return recipe.axisStart() + (int) Math.round((recipe.axisEnd() - recipe.axisStart()) * pixel / (WIDTH - 1.0));
+        return recipe.axisStart() + (int) Math.round((recipe.axisEnd() - recipe.axisStart()) * pixel / (graphWidth(recipe) - 1.0));
+    }
+
+    private static int graphWidth(OreGeneration recipe) {
+        return recipe.ordinary() == null ? WIDTH : WIDTH - 58;
+    }
+
+    private static void depthRange(GuiGraphics g, OreGeneration recipe, OreGeneration.Band band, String label, int y, int color) {
+        var font = Minecraft.getInstance().font;
+        g.drawString(font, label + " " + band.low() + "–" + band.high(), LEFT, y, INK, false);
+        int width = graphWidth(recipe), left = LEFT + WIDTH - width;
+        g.fill(left, y, left + width, y + 8, 0xffabb4b2);
+        for (int x = 0; x < width; x++) {
+            if (band.weight(coordinate(recipe, x)) > 0) g.fill(left + x, y, left + x + 1, y + 8, color);
+        }
     }
 
     private static void graph(GuiGraphics g, OreGeneration recipe, double mouseX, double mouseY) {
         int start = recipe.axisStart(), end = recipe.axisEnd();
+        int left = LEFT + WIDTH - graphWidth(recipe);
+        if (recipe.ordinary() != null) {
+            depthRange(g, recipe, recipe.bands().getFirst(), "富矿", TOP, 0xff32776c);
+            depthRange(g, recipe, recipe.ordinary(), "普通", BASE - 8, 0xff3f778e);
+        } else {
+            weights(g, recipe);
+        }
+        if (mouseX >= left && mouseX < LEFT + WIDTH && mouseY >= TOP && mouseY < BASE) {
+            g.fill((int) mouseX, TOP, (int) mouseX + 1, BASE, 0xffffd264);
+        }
+        var font = Minecraft.getInstance().font;
+        g.drawString(font, Integer.toString(start), left, BASE + 3, NOTE, false);
+        String unit = recipe.water() ? "适宜深度（格）" : recipe.mode().equals("height") ? "起点权重 · Y" : "起点权重 · 深度";
+        if (recipe.ordinary() != null) unit = "地表下（格）";
+        g.drawString(font, unit, left + (graphWidth(recipe) - font.width(unit)) / 2, BASE + 3, NOTE, false);
+        g.drawString(font, Integer.toString(end), LEFT + WIDTH - font.width(Integer.toString(end)), BASE + 3, NOTE, false);
+    }
+
+    private static void weights(GuiGraphics g, OreGeneration recipe) {
         double peak = 0;
-        for (int i = start; i <= end; i++) peak = Math.max(peak, recipe.weight(i));
+        for (int i = recipe.axisStart(); i <= recipe.axisEnd(); i++) peak = Math.max(peak, recipe.weight(i));
         g.fill(LEFT, TOP, LEFT + WIDTH, BASE, 0xffabb4b2);
         for (int x = 0; x < WIDTH; x++) {
             double weight = recipe.weight(coordinate(recipe, x));
@@ -147,14 +183,11 @@ public final class OreGenerationCategory implements IRecipeCategory<OreGeneratio
             g.fill(LEFT + x, y, LEFT + x + 1, BASE, recipe.water() ? 0xff3f778e : 0xff32776c);
             g.fill(LEFT + x, y, LEFT + x + 1, y + 1, 0xffd1eed3);
         }
-        if (mouseX >= LEFT && mouseX < LEFT + WIDTH && mouseY >= TOP && mouseY < BASE) {
-            g.fill((int) mouseX, TOP, (int) mouseX + 1, BASE, 0xffffd264);
-        }
-        var font = Minecraft.getInstance().font;
-        g.drawString(font, Integer.toString(start), LEFT, BASE + 3, NOTE, false);
-        String unit = recipe.water() ? "适宜深度（格）" : recipe.mode().equals("height") ? "起点权重 · Y" : "起点权重 · 深度";
-        g.drawString(font, unit, (176 - font.width(unit)) / 2, BASE + 3, NOTE, false);
-        g.drawString(font, Integer.toString(end), LEFT + WIDTH - font.width(Integer.toString(end)), BASE + 3, NOTE, false);
+    }
+
+    private static Component profile(String label, OreGeneration.Band band) {
+        return Component.literal(label + " " + band.low() + "～" + band.high() + " · " + band.frequency()
+                + " · 规模 " + band.size());
     }
 
     @Override
@@ -163,14 +196,23 @@ public final class OreGenerationCategory implements IRecipeCategory<OreGeneratio
         if (y < 46) {
             if (!recipe.areas().isEmpty()) tip.add(Component.literal("主世界"));
             locations(recipe).forEach(s -> tip.add(Component.literal(s)));
+            if (recipe.ordinary() != null) tip.add(Component.literal(recipe.description()));
         } else if (y < 105) {
-            if (y >= TOP && y < BASE) {
-                int value = coordinate(recipe, (int) x - LEFT);
-                tip.add(Component.literal(recipe.unit() + " " + value + (recipe.weight(value) > 0 ? " · 范围内" : " · 范围外")));
+            int left = LEFT + WIDTH - graphWidth(recipe);
+            if (y >= TOP && y < BASE && x >= left) {
+                int value = coordinate(recipe, (int) x - left);
+                boolean ordinary = recipe.ordinary() != null && y >= (TOP + BASE) / 2;
+                double weight = ordinary ? recipe.ordinary().weight(value) : recipe.weight(value);
+                String label = recipe.ordinary() == null ? "" : ordinary ? "普通：" : "富矿：";
+                tip.add(Component.literal(label + recipe.unit() + " " + value + (weight > 0 ? " · 范围内" : " · 范围外")));
+            }
+            if (recipe.ordinary() != null) {
+                tip.add(profile("富矿：" + recipe.unit(), recipe.bands().getFirst()));
+                tip.add(profile("普通：" + recipe.unit(), recipe.ordinary()));
+                return;
             }
             for (var band : recipe.bands()) {
-                tip.add(Component.literal(recipe.unit() + " " + band.low() + "～" + band.high() + " · " + band.frequency()
-                        + " · 规模 " + band.size()));
+                tip.add(profile(recipe.unit(), band));
             }
             if (!recipe.water()) tip.add(Component.literal("图示生成尝试的相对权重，露出的矿量还受地形影响。"));
             if (recipe.bands().stream().anyMatch(b -> b.high() > recipe.axisEnd()))

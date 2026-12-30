@@ -40,4 +40,13 @@ class OreGenerationTest {
                 gold.products().stream().map(OreGeneration.Drop::item).toList());
         assertFalse(gold.drops().get(1).silk());
     }
+
+    @Test void tinProfilesBelongToDifferentBiomesAndDoNotAddTheirWeights() {
+        var tin = OreGeneration.all().stream().filter(p -> p.id().equals("tin_ore")).findFirst().orElseThrow();
+        assertEquals(1, tin.bands().size());
+        assertNotNull(tin.ordinary());
+        assertEquals(0, tin.weight(tin.ordinary().high()));
+        assertTrue(tin.ordinary().weight(tin.ordinary().high()) > 0);
+        assertEquals(tin.bands().getFirst().attempts(), IntStream.rangeClosed(0, tin.axisEnd()).mapToDouble(tin::weight).sum(), 1e-9);
+    }
 }

@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yuanxian:has_tin_ore_ordinary",
+  "features": [
+    "yuanxian:tin_ore_ordinary"
+  ],
+  "step": "underground_ores"
+}

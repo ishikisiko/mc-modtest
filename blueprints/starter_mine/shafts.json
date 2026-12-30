@@ -20,7 +20,7 @@
           "work_face": {"ores": ["coal", "coal", "iron"], "seed": 15},
           "paths": [["dirt", 0, 15]], "rubble": [8, 15], "niches": [[11, -1]]}
       ]},
-      {"theme": "hard", "galleries": [
+      {"theme": "hard", "tin_outcrop": [[20,2,-4], [21,2,-4], [22,2,-4], [21,1,-4], [22,1,-4]], "galleries": [
         {"face": "east", "length": 27, "seed": 31, "straight": [[8, 21]],
           "stope": {"at": 9, "length": 13, "side": 1, "ores": ["copper", "iron", "copper"], "high": 9, "seed": 33},
           "sets": [[1, "full"], [7, "left", 1], [24, "right", -1]],
@@ -88,7 +88,7 @@
           "work_face": {"ores": ["coal", "iron"], "seed": 115},
           "paths": [["dirt", 0, 11]], "rubble": [5, 11]}
       ]},
-      {"theme": "hard", "galleries": [
+      {"theme": "hard", "tin_outcrop": [[19,2,-2], [19,1,-2], [20,1,-2], [21,1,-2]], "galleries": [
         {"face": "east", "length": 23, "seed": 131, "straight": [[5, 18]],
           "stope": {"at": 6, "length": 12, "side": 1, "ores": ["iron", "copper", "iron"], "high": 8, "seed": 133},
           "sets": [[1, "full"], [4, "right", -1], [20, "left", 1]],

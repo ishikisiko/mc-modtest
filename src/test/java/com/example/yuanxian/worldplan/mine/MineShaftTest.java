@@ -19,7 +19,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -28,12 +30,14 @@ import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -56,6 +60,18 @@ class MineShaftTest {
         if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+        var blocks = (MappedRegistry<Block>) BuiltInRegistries.BLOCK;
+        var tin = ResourceLocation.fromNamespaceAndPath("yuanxian", "tin_ore");
+        synchronized (blocks) {
+            if (!blocks.containsKey(tin)) {
+                blocks.unfreeze();
+                try {
+                    Registry.register(blocks, tin, new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_ORE)));
+                } finally {
+                    blocks.freeze();
+                }
+            }
+        }
         var registry = new MappedRegistry<Biome>(Registries.BIOME, Lifecycle.stable());
         registry.register(Biomes.PLAINS, new Biome.BiomeBuilder().hasPrecipitation(false).temperature(.5f).downfall(0)
                 .specialEffects(new BiomeSpecialEffects.Builder().fogColor(0).waterColor(0).waterFogColor(0).skyColor(0).build())
@@ -272,6 +288,9 @@ class MineShaftTest {
         var diamonds = build(shaft, frame, Blocks.DIAMOND_ORE.defaultBlockState(), false);
         assertTrue(diamonds.values().stream().noneMatch(s -> s.is(Blocks.COAL_ORE)), "岩面不覆盖天然矿石");
         assertTrue(blocks.values().stream().anyMatch(s -> s.is(Blocks.COAL_ORE)));
+        var tin = MineShaftPlacement.parse("yuanxian:tin_ore");
+        assertTrue(blocks.containsValue(tin));
+        assertFalse(diamonds.containsValue(tin));
     }
 
     @Test void finishedChunksAreNeverRefilledAndFencesConnectAfterLoading() {

@@ -145,7 +145,7 @@
       }
     ],
     "ingot": "yuanxian:tin_ingot",
-    "hint": "找浅层砂砾和石层，粗锡可烧炼。",
+    "hint": "矿井二层的铜矿旁也有锡石。",
     "areas": [
       {
         "region": "东荒",
@@ -159,7 +159,14 @@
           "yuanxian:cascade_steps"
         ]
       }
-    ]
+    ],
+    "ordinary": {
+      "attempts": 2,
+      "rarity": 1,
+      "size": 5,
+      "low": 8,
+      "high": 40
+    }
   },
   {
     "id": "green_vein_jade_ore",

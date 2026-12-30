@@ -12,6 +12,7 @@
     "tool": "stone",
     "attempts": 8,
     "size": 7,
+    "ordinary": {"surface_depth": [8, 40], "attempts": 2, "size": 5},
     "shades": [[51, 47, 59], [105, 99, 110], [166, 153, 144], [215, 206, 189]],
     "base": "stone",
     "clusters": [

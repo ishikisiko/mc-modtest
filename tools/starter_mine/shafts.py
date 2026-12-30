@@ -183,6 +183,11 @@ def design(pack, spec, roof, axis):
         for row in level["galleries"]:
             gallery(works, row, reach, y0)
         works.dress()
+        for x, y, z in level.get("tin_outcrop", ()):
+            pos = x, y0 + y, z
+            if pos in works.blocks and (works.modes.get(pos) != SKIN or works.blocks[pos].endswith("_ore")):
+                raise ValueError(f"锡石露头与矿道或已有矿脉重叠：{pos}")
+            works.put(*pos, "yuanxian:tin_ore", SKIN)
         item = {"cells": pack.rows(works, y0=y0)}
         if "bench" in works.spots:
             x, y, z = works.spots["bench"]

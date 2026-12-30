@@ -50,8 +50,8 @@ public final class MineShaftTemplate {
         var states = new ArrayList<String>();
         for (var entry : data.getAsJsonArray("palette")) {
             String state = entry.getAsString();
-            if (!state.matches("minecraft:[a-z0-9_]+(?:\\[[a-z0-9_=,]+])?"))
-                throw new IllegalArgumentException("矿井只能使用原版方块：" + state);
+            if (!state.equals("yuanxian:tin_ore") && !state.matches("minecraft:[a-z0-9_]+(?:\\[[a-z0-9_=,]+])?"))
+                throw new IllegalArgumentException("矿井材料不在允许范围：" + state);
             states.add(state);
         }
         if (states.isEmpty() || states.size() > 128 || new HashSet<>(states).size() != states.size())
@@ -59,7 +59,8 @@ public final class MineShaftTemplate {
         palette = List.copyOf(states);
         full = new boolean[palette.size()];
         for (int i = 0; i < full.length; i++) {
-            String name = palette.get(i).substring("minecraft:".length()).split("\\[")[0];
+            String state = palette.get(i);
+            String name = state.substring(state.indexOf(':') + 1).split("\\[")[0];
             full[i] = !name.matches("air|water|chain|cauldron|pointed_dripstone|.*(fence|lantern|slab|stairs|sign)");
         }
         for (var part : data.getAsJsonObject("parts").entrySet()) parts.put(part.getKey(), state(part.getValue().getAsInt()));
