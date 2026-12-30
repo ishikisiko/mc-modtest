@@ -6,6 +6,8 @@ import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.combat.session.CombatSession;
 import com.example.yuanxian.cultivation.*;
+import com.example.yuanxian.cultivation.tribulation.TribulationManager;
+import com.example.yuanxian.cultivation.tribulation.TribulationPillRules;
 import com.example.yuanxian.mixin.PhoenixPlayerListAccess;
 import com.example.yuanxian.stats.runtime.*;
 import com.google.gson.*;
@@ -158,6 +160,14 @@ public final class SpiritBodiesEvidence {
     }
     private static void initialTick(MinecraftServer server,int frame)throws Exception {
         if(frame==5){trialGold=trial(server,"SpiritTrialGold","metal_spirit_body",20090.5);trialPhoenix=trial(server,"SpiritTrialPhoenix","phoenix_body",20110.5);}
+        if (frame == 10 + TribulationPillRules.get().chargeTicks()) {
+            for (var player : List.of(trialGold, trialPhoenix)) {
+                check("formal_trial_starts_" + player.getScoreboardName(),
+                        TribulationManager.isActive(player) && player.getMainHandItem().isEmpty(),
+                        TribulationManager.statusJson(player));
+                player.setShiftKeyDown(false);
+            }
+        }
         if(frame==25) {
             float offlineBefore=offline.getHealth();hurt(offline,1);check("offline_ember_remains_damageable",offline.getHealth()<offlineBefore,offline.getHealth());
             int remaining=PhoenixRuntime.clock(success).remaining();float before=success.getHealth();hurt(success,2);
@@ -194,7 +204,7 @@ public final class SpiritBodiesEvidence {
         if(frame==90)success.getAttribute(Attributes.MAX_HEALTH).addTransientModifier(new AttributeModifier(id("fixture_health_change"),10,AttributeModifier.Operation.ADD_VALUE));
         if(frame==95)check("visible_fire_warms_without_stacking",near(FateService.state(healing).phoenix().reserve()-warmStart,.3),FateService.state(healing).phoenix().reserve()-warmStart);
         if(frame==150&&trialPhoenix!=null)trialPhoenix.setHealth(1);
-        if(frame==215){
+        if(frame==215 + TribulationPillRules.get().chargeTicks()){
             check("formal_tribulation_trains_thunder",JingangRuntime.state(trialGold).points(AdaptationCategory.THUNDER)>0&&JingangRuntime.state(trialGold).total()<=10,JingangRuntime.state(trialGold));
             var attempt=com.example.yuanxian.cultivation.tribulation.TribulationManager.load(trialPhoenix);
             check("failed_tribulation_does_not_spend_phoenix",attempt!=null&&!attempt.active()&&attempt.clock().penaltyApplied()&&!PhoenixRuntime.active(trialPhoenix)&&trialPhoenix.isAlive()&&FateService.state(trialPhoenix).phoenix().reserve()>=60,attempt);
@@ -226,7 +236,12 @@ public final class SpiritBodiesEvidence {
         if(fate.equals("phoenix_body"))CultivationService.replaceFates(player,FateService.state(player).withPhoenix(new PhoenixState(true,60)),false);
         for(int cx=(player.blockPosition().getX()-16)>>4;cx<=(player.blockPosition().getX()+16)>>4;cx++)for(int cz=(player.blockPosition().getZ()-16)>>4;cz<=(player.blockPosition().getZ()+16)>>4;cz++)player.serverLevel().getChunk(cx,cz);
         player.setOnGround(true);
-        check("formal_trial_starts_"+name,com.example.yuanxian.cultivation.tribulation.TribulationManager.start(player,com.example.yuanxian.cultivation.tribulation.TribulationKind.HEAVEN),Map.of("status",com.example.yuanxian.cultivation.tribulation.TribulationManager.statusJson(player),"messages",((NoOpConnection)player.connection).messages,"eligibility",com.example.yuanxian.cultivation.meditation.MeditationManager.breakthroughEligibility(player)));
+        var pill = new ItemStack(com.example.yuanxian.item.ModItems.PILL_ZHUJI.get());
+        com.example.yuanxian.alchemy.PillQuality.apply(pill, 2);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pill);
+        player.setShiftKeyDown(true);
+        pill.use(player.level(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        check("formal_pill_charge_" + name, player.isUsingItem(), ((NoOpConnection) player.connection).messages);
         return player;
     }
     private static UUID restartOwner,killerId;private static int expectedRemaining;private static double expectedHealth;

@@ -82,7 +82,6 @@ REQUIRED_KEYBINDS = frozenset(
         "key.yuanxian.start_normal_meditation",
         "key.yuanxian.start_spirit_meditation",
         "key.yuanxian.stop_meditation",
-        "key.yuanxian.start_advancement",
     }
 )
 

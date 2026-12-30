@@ -18,7 +18,6 @@ The controls below display your current configured bindings. Do not treat their 
 - Start normal meditation: <KeyBind id="key.yuanxian.start_normal_meditation" />
 - Start spirit-stone meditation: <KeyBind id="key.yuanxian.start_spirit_meditation" />
 - Stop the current cultivation session: <KeyBind id="key.yuanxian.stop_meditation" />
-- Check the required pill or choose a breakthrough route: <KeyBind id="key.yuanxian.start_advancement" />
 
 ## Starting And Interruptions
 
@@ -63,17 +62,17 @@ Only progress grows while progress is below its cap; **the batch that first fill
 | Qi Refining I | 1100 | 550 |
 | Qi Refining II | 1200 | 600 |
 | Qi Refining III | 1300 | 650 |
-| Qi Refining IV | 1400 | 700 |
-| Qi Refining V | 1500 | 750 |
-| Qi Refining VI | 1600 | 800 |
-| Qi Refining VII | 1700 | 850 |
-| Qi Refining VIII | 1800 | 900 |
-| Qi Refining IX | 1900 | 950 |
-| Early Foundation | 3000 | 1500 |
-| Middle Foundation | 3600 | 1800 |
-| Late Foundation | 4200 | 2100 |
-| Early Golden Core | 6000 | 3000 |
-| Middle Golden Core | 7200 | 3600 |
+| Qi Refining IV | 2000 | 1000 |
+| Qi Refining V | 2400 | 1200 |
+| Qi Refining VI | 2800 | 1400 |
+| Qi Refining VII | 3400 | 1700 |
+| Qi Refining VIII | 4000 | 2000 |
+| Qi Refining IX | 4800 | 2400 |
+| Early Foundation | 10000 | 5000 |
+| Middle Foundation | 14000 | 7000 |
+| Late Foundation | 18000 | 9000 |
+| Early Golden Core | 24000 | 12000 |
+| Middle Golden Core | 30000 | 15000 |
 
 ## Finding Spirit Stones
 
@@ -98,19 +97,19 @@ Once progress is full, meditation builds stability. At an instant step, filling 
 | Qi Refining I -> Qi Refining II | Instant | 275 | 0 |
 | Qi Refining II -> Qi Refining III | Instant | 300 | 0 |
 | Qi Refining III -> Qi Refining IV | 200 | 325 | 5 |
-| Qi Refining IV -> Qi Refining V | Instant | 350 | 0 |
-| Qi Refining V -> Qi Refining VI | Instant | 375 | 0 |
-| Qi Refining VI -> Qi Refining VII | 240 | 400 | 5 |
-| Qi Refining VII -> Qi Refining VIII | Instant | 425 | 0 |
-| Qi Refining VIII -> Qi Refining IX | Instant | 450 | 0 |
-| Qi Refining IX -> Early Foundation | 400 | 475 | 10 |
-| Early Foundation -> Middle Foundation | 200 | 750 | 0 |
-| Middle Foundation -> Late Foundation | 240 | 900 | 0 |
-| Early Golden Core -> Middle Golden Core | 300 | 1500 | 0 |
-| Middle Golden Core -> Late Golden Core | 360 | 1800 | 0 |
+| Qi Refining IV -> Qi Refining V | Instant | 500 | 0 |
+| Qi Refining V -> Qi Refining VI | Instant | 600 | 0 |
+| Qi Refining VI -> Qi Refining VII | 240 | 700 | 5 |
+| Qi Refining VII -> Qi Refining VIII | Instant | 850 | 0 |
+| Qi Refining VIII -> Qi Refining IX | Instant | 1000 | 0 |
+| Qi Refining IX -> Early Foundation | 400 | 1200 | 10 |
+| Early Foundation -> Middle Foundation | 200 | 2500 | 0 |
+| Middle Foundation -> Late Foundation | 240 | 3500 | 0 |
+| Early Golden Core -> Middle Golden Core | 300 | 6000 | 0 |
+| Middle Golden Core -> Late Golden Core | 360 | 7500 | 0 |
 
-Each meditation batch can advance at most one stage. Qi Refining IX allows a Foundation Pill for an earthly foundation, or a heavenly-foundation tribulation requiring six accepted hits while surviving. Late Foundation allows low-, middle- or high-grade Golden Core trials requiring six, nine or twelve accepted hits; any foundation quality can pursue any Golden Core grade. The advancement key opens the trial selector after stopping meditation. Trials do not use the seated timings above; the Qi-IX seated row describes the pill route only. The Qi-III and Qi-VI seated bottlenecks lose `5` stability when interrupted; the Qi-IX pill process loses `10`. Ordinary transitions have no interruption loss. Orderly server shutdown and registry reload cancel ordinary seated sessions without penalty; tribulation has separate failure and resume rules.
+Each meditation batch can advance at most one stage. Qi Refining IX allows a Foundation Pill for an earthly foundation, or a heavenly-foundation tribulation requiring six accepted hits while surviving. Late Foundation allows low-, middle- or high-grade Golden Core trials requiring six, nine or twelve accepted hits; any foundation quality can pursue any Golden Core grade. Sneak and hold use with a middle-grade or better Foundation Pill outdoors to start the heavenly trial. Select the Golden Core trial in the profile panel. Trials do not use the seated timings above; the Qi-IX seated row describes the pill route only. The Qi-III and Qi-VI seated bottlenecks lose `5` stability when interrupted; the Qi-IX pill process loses `10`. Ordinary transitions have no interruption loss. Orderly server shutdown and registry reload cancel ordinary seated sessions without penalty; tribulation has separate failure and resume rules.
 
-**Late Spirit Transformation is the current playable ceiling.** After Golden Core, players can advance to Nascent Soul and Spirit Transformation. Some minor breakthroughs require pills. Check the advancement prompt for the required pill, hold it to take one dose, and stay still for the breakthrough.
+**Late Spirit Transformation is the current playable ceiling.** After Golden Core, players can advance to Nascent Soul and Spirit Transformation. Some minor breakthroughs require pills. Check the profile panel for the required pill, hold it to take one dose, and stay still for the breakthrough.
 
 Health, innate attack, body defense and spiritual-power capacity use fixed additions by stage and quality. Quality differences remain fixed through minor stages; equipment and techniques add their own effects separately. The cultivation panel shows the actual attributes and saved qualities. Raising capacity on advancement does not refill spiritual power or health.

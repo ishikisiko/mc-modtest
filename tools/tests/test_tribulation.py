@@ -46,7 +46,7 @@ class TribulationResourcesTest(unittest.TestCase):
         self.assertEqual([0, 10, 20], pills['heaven_reduction_percent'])
         self.assertEqual([10, 8, 5], pills['heaven_failure_percent'])
         self.assertEqual([0, 5, 10, 15], pills['golden_spirit_reduction_percent'])
-        self.assertEqual(outputs[root / 'tribulation/heaven.json']['survival_health'], pills['survival_health'])
+        self.assertNotIn('survival_health', pills)
     def test_numeric_progression_contains_no_mock_or_duplicate_hit_counts(self):
         p=json.loads((ROOT/'src/main/resources/data/yuanxian/stats/progression.json').read_text())
         self.assertNotIn('mock_tribulation',p)

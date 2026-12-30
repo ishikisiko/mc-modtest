@@ -18,7 +18,7 @@ class QuestJourneyTest(unittest.TestCase):
             self.assertEqual(expected, path.read_text(encoding='utf-8'), f'文件未同步：{path}')
 
     def test_realms_never_wait_for_materials(self):
-        """丹药能买，天道筑基不用丹，境界任务不能被采料和造机器的任务挡住。"""
+        """商行或宗门能提供破境丹，境界任务不要求亲自采料和造机器。"""
         gate = lambda quest: all(task['type'] == 'advancement' or task.get('optional_task') for task in quest['tasks'])
 
         def reachable(ident):

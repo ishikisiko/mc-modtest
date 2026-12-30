@@ -1306,7 +1306,7 @@
       },
       {
         "goods": [
-          {"item": "yuanxian:beast_core_wood_foundation_establishment_rare", "quality": 0, "limit": 2, "once": false, "price": 37, "contribution": 1},
+          {"item": "yuanxian:beast_core_wood_foundation_establishment_rare", "quality": 0, "limit": 2, "once": false, "price": 220, "contribution": 1},
           {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 2, "once": false, "price": 37, "contribution": 1},
           {"item": "yuanxian:pill_zhuji", "quality": 4, "limit": 1, "once": false, "price": 720, "contribution": 18},
           {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 1200, "contribution": 12, "aptitude": "alchemy", "aptitude_tier": 2},
@@ -1357,7 +1357,7 @@
       },
       {
         "goods": [
-          {"item": "yuanxian:beast_core_fire_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 88, "contribution": 1},
+          {"item": "yuanxian:beast_core_fire_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 880, "contribution": 1},
           {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 648, "contribution": 15},
           {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 1800, "contribution": 36},
           {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 2880, "contribution": 24, "aptitude": "alchemy", "aptitude_tier": 3},
@@ -1421,7 +1421,7 @@
       },
       {
         "goods": [
-          {"item": "yuanxian:beast_core_metal_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 88, "contribution": 1},
+          {"item": "yuanxian:beast_core_metal_golden_core_rare", "quality": 0, "limit": 2, "once": false, "price": 880, "contribution": 1},
           {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "sword", "aptitude_tier": 3},
           {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "spear", "aptitude_tier": 3},
           {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 1440, "contribution": 24, "aptitude": "fist", "aptitude_tier": 3},
@@ -1482,7 +1482,7 @@
       },
       {
         "goods": [
-          {"item": "yuanxian:beast_core_water_nascent_soul_rare", "quality": 0, "limit": 2, "once": false, "price": 204, "contribution": 3},
+          {"item": "yuanxian:beast_core_water_nascent_soul_rare", "quality": 0, "limit": 2, "once": false, "price": 3520, "contribution": 3},
           {"item": "yuanxian:pill_ningying", "quality": 4, "limit": 1, "once": false, "price": 2160, "contribution": 45},
           {"item": "yuanxian:pill_stage_nascent", "quality": 4, "limit": 1, "once": false, "price": 864, "contribution": 18},
           {"item": "yuanxian:aptitude_treatise", "quality": 0, "limit": 1, "once": false, "price": 3240, "contribution": 48, "aptitude": "sword", "aptitude_tier": 4},
@@ -1530,7 +1530,7 @@
       {
         "goods": [
           {"item": "yuanxian:five_color_golden_lotus", "quality": 0, "limit": 2, "once": false, "price": 407, "contribution": 5},
-          {"item": "yuanxian:beast_core_earth_spirit_transformation_rare", "quality": 0, "limit": 2, "once": false, "price": 407, "contribution": 5},
+          {"item": "yuanxian:beast_core_earth_spirit_transformation_rare", "quality": 0, "limit": 2, "once": false, "price": 14080, "contribution": 5},
           {"item": "yuanxian:pill_huashen", "quality": 4, "limit": 1, "once": false, "price": 2880, "contribution": 60},
           {"item": "yuanxian:pill_stage_spirit", "quality": 4, "limit": 1, "once": false, "price": 1620, "contribution": 33},
           {"item": "yuanxian:research_notes", "quality": 0, "limit": 1, "once": false, "price": 6480, "contribution": 48, "aptitude": "alchemy", "aptitude_tier": 4},

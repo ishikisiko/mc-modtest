@@ -119,6 +119,8 @@ class TribulationStateTest {
         }
     }
     @Test void failedTrialLeavesNoQualityAndPunishesOnceWithoutHealing()throws Exception{
+        assertFalse(TribulationDamage.lethal(14, 10, 5));
+        assertTrue(TribulationDamage.lethal(15, 10, 5));
         assertEquals(18,TribulationDamage.nonLethal(10,10,2));assertEquals(0,TribulationDamage.nonLethal(1,0,2));
         for(var kind:TribulationKind.values()){
             var a=attempt(kind);var old=profile(kind,1);var first=TribulationSettlement.failure(a,old,"承受不住",true);

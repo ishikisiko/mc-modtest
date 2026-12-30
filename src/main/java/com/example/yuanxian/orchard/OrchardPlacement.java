@@ -1,5 +1,6 @@
 package com.example.yuanxian.orchard;
 
+import static com.example.yuanxian.orchard.NingyuanLeavesBlock.GUARDED;
 import static com.example.yuanxian.orchard.NingyuanRootBlock.TIER;
 
 import com.example.yuanxian.block.SpiritSoilBlock;
@@ -40,10 +41,39 @@ final class OrchardPlacement {
 
     boolean plant(boolean wild, RandomSource random) {
         if (prepare(wild, random, true) != null || !commit()) return false;
-        if (wild && next.tier() > 1) {
+        if (next.guarded(wild)) {
             level.scheduleTick(origin, OrchardContent.ROOT.get(), OrchardRules.get().guard().checkTicks());
         }
         return true;
+    }
+
+    // Keep the lock on the blocks themselves: losing a root or unloading its chunk never grants fruit.
+    // Only a confirmed kill or an authorised claim visits the saved footprint.
+    static OrchardPlacement prepareUnlock(ServerLevel level, BlockPos origin, BlockState root) {
+        var plan = NingyuanRootBlock.plan(root);
+        var placement = new OrchardPlacement(level, origin, plan);
+        for (var entry : plan.cells().entrySet()) {
+            Kind kind = entry.getValue().kind();
+            if (kind != Kind.LEAVES && kind != Kind.FRUIT) continue;
+            BlockPos pos = placement.at(entry.getKey());
+            if (!level.isAreaLoaded(pos, 1)) return null;
+            BlockState state = level.getBlockState(pos);
+            Block expected = kind == Kind.LEAVES ? OrchardContent.LEAVES.get() : OrchardContent.FRUIT.get();
+            if (state.is(expected) && state.getValue(TIER) == plan.tier() && state.getValue(GUARDED)) {
+                placement.original.put(pos, state);
+                placement.changes.put(pos, state.setValue(GUARDED, false));
+            }
+        }
+        return placement;
+    }
+
+    static boolean unlock(ServerLevel level, BlockPos origin, BlockState root, NingyuanRootBlock.Phase phase) {
+        var placement = prepareUnlock(level, origin, root);
+        if (placement == null) return false;
+        // Commit the root last so a failed canopy write leaves the guard and its receipt intact.
+        placement.original.put(origin, root);
+        placement.changes.put(origin, root.setValue(NingyuanRootBlock.PHASE, phase));
+        return placement.commit();
     }
 
     /** On the first check the player is still beside the trunk. Check entities only at actual growth. */
@@ -157,6 +187,7 @@ final class OrchardPlacement {
                 var below = next.cells().get(cell.add(0, -1, 0));
                 yield OrchardContent.LEAVES.get().defaultBlockState().setValue(LeavesBlock.DISTANCE, piece.distance())
                         .setValue(TIER, next.tier())
+                        .setValue(GUARDED, next.guarded(wild))
                         .setValue(NingyuanLeavesBlock.BEARING, below != null && below.kind() == Kind.FRUIT);
             }
             case FRUIT -> {
@@ -166,6 +197,7 @@ final class OrchardPlacement {
                 if (wild) age = random.nextDouble() < OrchardRules.get().tier(next.tier()).wildMatureChance()
                         ? 2 : random.nextInt(2);
                 yield OrchardContent.FRUIT.get().defaultBlockState().setValue(TIER, next.tier())
+                        .setValue(GUARDED, next.guarded(wild))
                         .setValue(NingyuanFruitBlock.AGE, age);
             }
             case TASSEL, TIP -> OrchardContent.BLOSSOM.get().defaultBlockState()
@@ -173,7 +205,7 @@ final class OrchardPlacement {
         };
     }
 
-    private boolean commit() {
+    boolean commit() {
         return commit(level, original, changes);
     }
 

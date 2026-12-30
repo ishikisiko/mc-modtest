@@ -292,9 +292,6 @@ public final class SpiritTrial {
         var receipt = STRIKE.get();
         if (receipt != null && event.getEntity() == receipt.player && event.getSource() == receipt.source) {
             receipt.observed = true;
-            if (TribulationDamage.preventDeath(event, TribulationPillRules.get().survivalHealth())) {
-                finish(receipt.player, "未能承受劫雷，化神试炼已中止。");
-            }
         }
     }
 

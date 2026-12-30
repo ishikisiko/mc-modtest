@@ -6,6 +6,8 @@ import com.example.yuanxian.client.sim.ClientWorldSimState;
 import com.example.yuanxian.cultivation.TrialInteraction;
 import com.example.yuanxian.cultivation.meditation.MeditationStatus;
 import com.example.yuanxian.cultivation.meditation.MeditationStopReason;
+import com.example.yuanxian.cultivation.meditation.StageBreakthroughPillItem;
+import com.example.yuanxian.item.ModItems;
 import com.example.yuanxian.cultivation.nascent.NascentTrial;
 import com.example.yuanxian.cultivation.network.CultivationSnapshotReceiver;
 import com.example.yuanxian.cultivation.network.CultivationTimeSnapshotReceiver;
@@ -20,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -35,6 +38,7 @@ public final class ClientCultivationEvents {
 
     private static SpiritTrialStatusPayload spirit = SpiritTrialStatusPayload.IDLE;
     private static boolean useWasDown;
+    private static boolean holdingPillUse;
 
     static {
         SpiritTrialStatusPayload.installReceiver(value -> spirit = value);
@@ -53,6 +57,15 @@ public final class ClientCultivationEvents {
 
     static SpiritTrialStatusPayload.Action spiritAction() {
         return spirit.action();
+    }
+
+    // 吃掉最后一颗后手中可能已空。松键前不再触发地面或副手交互，避免打断刚开始的静坐。
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    static void suppressHeldPillUse(InputEvent.InteractionKeyMappingTriggered event) {
+        if (event.isUseItem() && holdingPillUse) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
     }
 
     @SubscribeEvent
@@ -81,6 +94,7 @@ public final class ClientCultivationEvents {
         nascent = new NascentStatusPayload(NascentTrial.Phase.INACTIVE, 0);
         spirit = SpiritTrialStatusPayload.IDLE;
         useWasDown = false;
+        holdingPillUse = false;
         ClientCultivationState.clear();
         ClientAwakening.clear();
         ClientWorldSimState.clear();
@@ -90,6 +104,12 @@ public final class ClientCultivationEvents {
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         useWasDown = minecraft.options.keyUse.isDown();
+        if (!useWasDown || minecraft.player == null) {
+            holdingPillUse = false;
+        } else if (minecraft.player.isUsingItem()) {
+            var stack = minecraft.player.getUseItem();
+            holdingPillUse = stack.is(ModItems.PILL_ZHUJI.get()) || stack.getItem() instanceof StageBreakthroughPillItem;
+        }
         SpiritGroundParticles.tick(minecraft);
         while (ClientCultivationKeyMappings.OPEN_PROFILE.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {

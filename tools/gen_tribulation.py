@@ -29,7 +29,7 @@ def outputs():
         assert len(rates) == size and all(type(rate) is int and 0 <= rate < 100 for rate in rates)
         assert rates == sorted(rates, reverse=key == 'heaven_failure_percent')
     data = ROOT / 'src/main/resources/data'
-    result = {data / 'yuanxian/cultivation/tribulation_pills.json': dict(pills, survival_health=common['survival_health'])}
+    result = {data / 'yuanxian/cultivation/tribulation_pills.json': pills}
     for trial in trials:
         kind=trial['kind'];count=trial['required_hits'];damage=trial['base_damage']
         assert type(count) is int and 1<=count<=32 and type(damage) in (int, float) and 0<damage<=2048

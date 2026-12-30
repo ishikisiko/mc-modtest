@@ -37,7 +37,7 @@ class SpiritTrialTest {
         assertEquals(Action.UNITE, SpiritTrial.action(middle, false, true, 6, 0, false, false, 4, 30));
     }
 
-    @Test void pillReductionSurvivesScatteringAndLethalProtectionAccountsForAbsorption() {
+    @Test void pillReductionSurvivesScattering() {
         var rules = SpiritTrialRules.get();
         var pills = TribulationPillRules.get();
         for (int quality = 1; quality <= 4; quality++) {
@@ -49,10 +49,6 @@ class SpiritTrialTest {
                 }
             }
         }
-        assertFalse(TribulationDamage.lethal(14, 10, 5));
-        assertTrue(TribulationDamage.lethal(15, 10, 5));
-        assertEquals(13, TribulationDamage.nonLethal(10, 5, pills.survivalHealth()));
-        assertEquals(0, TribulationDamage.nonLethal(1, 0, pills.survivalHealth()));
     }
 
     @Test void savedUpperGradeSurvivesBothRecoveryPhasesAndRestoresOneIntactSoul() {

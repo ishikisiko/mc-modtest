@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,10 +32,8 @@ final class OrchardGuard {
         var rules = OrchardRules.get().guard();
         UUID id = id(level, root);
         if ("dead".equals(BattleReceipts.get(level).status(id))) {
-            level.setBlock(root, state.setValue(NingyuanRootBlock.PHASE, NingyuanRootBlock.Phase.WILD), Block.UPDATE_CLIENTS);
-            return;
-        }
-        if (level.getDifficulty() != Difficulty.PEACEFUL && level.getNearestPlayer(root.getX() + .5, root.getY(),
+            if (OrchardPlacement.unlock(level, root, state, NingyuanRootBlock.Phase.WILD)) return;
+        } else if (level.getDifficulty() != Difficulty.PEACEFUL && level.getNearestPlayer(root.getX() + .5, root.getY(),
                 root.getZ() + .5, rules.triggerRadius(), false) != null) {
             ensureGuard(level, root, state, id);
         }

@@ -87,6 +87,8 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
                     || price < 1 || price > CommerceRules.MAX_PRICE || contribution < 1 || once && limit != 1 || !validTraining()
                     || orders.pills().containsKey(item) != (quality > 0))
                 throw new IllegalArgumentException("Invalid supply goods " + this);
+            if (BeastMaterialRules.bundled().find(item).filter(v -> v.price() >= price).isPresent())
+                throw new IllegalArgumentException("Supply below recycling price " + item);
             if (orders.materials().containsKey(item) || orders.equipment().containsKey(item) || orders.pills().containsKey(item)) {
                 long orderPrice = orders.prices(item).get(Math.max(1, quality) - 1);
                 // Order invoices can round up to a whole stone.
@@ -167,11 +169,6 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
                 var offers = townOffers(region, role, 0);
                 if (offers.size() > MAX_TOWN_OFFERS)
                     throw new IllegalArgumentException("Town supply exceeds menu limit " + region + "/" + role);
-                for (var offer : offers) {
-                    var item = offer.goods();
-                    if (BeastMaterialRules.bundled().find(item.item()).filter(v -> v.price() >= item.price()).isPresent())
-                        throw new IllegalArgumentException("Town supply below recycling price " + item.item());
-                }
             }
         });
         sectTiers.forEach((id, tiers) -> {

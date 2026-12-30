@@ -61,6 +61,8 @@ class WorldSimSupplyTest {
         var rules = SupplyRules.get();
         for (var goods : rules.allGoods()) {
             var order = ProductionOrderRules.get();
+            com.example.yuanxian.drops.BeastMaterialRules.bundled().find(goods.item()).ifPresent(
+                    material -> assertTrue(goods.price() > material.price(), goods.item()));
             if (order.pills().containsKey(goods.item()) || order.materials().containsKey(goods.item())) {
                 assertTrue((long) goods.price() * ProductionOrders.PRICE_SCALE > order.prices(goods.item())
                         .get(Math.max(1, goods.quality()) - 1), goods.item());

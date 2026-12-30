@@ -176,7 +176,7 @@ public final class TribulationEvidence {
             player.setHealth(1);
             for (int tick = 0; tick < SpiritTrialRules.get().preparationTicks(); tick++) SpiritTrial.tick(player);
             check(route.id() + "_lethal_stops_without_refund", !SpiritTrial.active(player)
-                    && player.isAlive() && close(player.getHealth(), 1) && pill.getCount() == 1,
+                    && !player.isAlive() && pill.getCount() == 1,
                     TribulationManager.statusJson(player));
         }
         DONE.add("spirit_pill");

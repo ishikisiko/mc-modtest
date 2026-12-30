@@ -10,6 +10,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class NingyuanTreePlanTest {
     private static final int[][] SIDES = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
 
+    @Test void onlyWildHigherTiersStartGuarded() {
+        for (int tier = 1; tier <= 3; tier++) {
+            for (int form = 0; form < NingyuanTreePlan.FORMS; form++) {
+                var plan = NingyuanTreePlan.get(tier, form);
+                assertEquals(tier > 1, plan.guarded(true));
+                assertFalse(plan.guarded(false));
+            }
+        }
+    }
+
     @Test void allOrientationsKeepConnectedTrunksAndSupportedFruit() {
         for (int tier = 1; tier <= 3; tier++) {
             var shapes = new HashSet<Map<Cell,Piece>>();

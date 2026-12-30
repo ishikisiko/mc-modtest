@@ -10,13 +10,12 @@ import java.util.Objects;
 
 /** 天道从中品起算；凝金丹与化神丹共用四档减伤。 */
 public record TribulationPillRules(int chargeTicks, List<Integer> heavenReductionPercent,
-        List<Integer> heavenFailurePercent, int goldenFailurePercent, List<Integer> goldenSpiritReductionPercent,
-        float survivalHealth) {
+        List<Integer> heavenFailurePercent, int goldenFailurePercent, List<Integer> goldenSpiritReductionPercent) {
     public TribulationPillRules {
         heavenReductionPercent = List.copyOf(heavenReductionPercent);
         heavenFailurePercent = List.copyOf(heavenFailurePercent);
         goldenSpiritReductionPercent = List.copyOf(goldenSpiritReductionPercent);
-        if (chargeTicks <= 0 || chargeTicks > 72000 || !Float.isFinite(survivalHealth) || survivalHealth <= 0
+        if (chargeTicks <= 0 || chargeTicks > 72000
                 || !validRates(heavenReductionPercent, 3) || !validRates(heavenFailurePercent, 3)
                 || !validRates(goldenSpiritReductionPercent, 4) || goldenFailurePercent < 0 || goldenFailurePercent > 100)
             throw new IllegalArgumentException("引劫丹药规则无效");

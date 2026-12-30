@@ -1,6 +1,7 @@
 package com.example.yuanxian.sim.runtime.economy;
 
 import com.example.yuanxian.aptitude.AptitudeContent;
+import com.example.yuanxian.drops.BeastMaterialRules;
 import com.example.yuanxian.journey.JourneyTriggers;
 import com.example.yuanxian.journey.MilestoneTrigger;
 import com.example.yuanxian.resources.BuiltinResources;
@@ -338,7 +339,12 @@ public final class TianhengMarkets {
 
     private static Goods material(String kind, String id, int price) {
         var stack = new ItemStack(CommerceInventory.item(id));
-        return new Goods(id, NpcDialogueText.of(stack.getHoverName()), kind.equals("herb") ? "药材或丹方" : "炼器材料", kind, stack, price);
+        return new Goods(id, NpcDialogueText.of(stack.getHoverName()), kind.equals("herb") ? "药材或丹方" : "炼器材料",
+                kind, stack, materialOpening(id, price));
+    }
+
+    static int materialOpening(String id, int price) {
+        return BeastMaterialRules.bundled().find(id).map(v -> Math.max(price, v.price() + 1)).orElse(price);
     }
 
     static int realmOrder(RegistryAccess registry, ResourceLocation id) {

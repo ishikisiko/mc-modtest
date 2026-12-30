@@ -73,6 +73,7 @@ class NingyuanResourcesTest(unittest.TestCase):
             condition, = entry['conditions']
             properties = condition['properties']
             self.assertEqual('2', properties['age'])
+            self.assertEqual('false', properties['guarded'])
             self.assertEqual(r['harvest']['count'], entry['functions'][0]['count'])
             self.assertEqual(expected.pop((properties['tier'], properties['enriched'])), entry['name'])
         self.assertFalse(expected)

@@ -31,10 +31,12 @@ public final class FormulaItem extends Item {
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer server) {
-            boolean learned = AlchemyKnowledge.learn(server, recipeId);
-            if (learned && !player.getAbilities().instabuild) stack.shrink(1);
-            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy." +
-                    (learned ? "formula_learned" : "formula_known"), getDescription()), true);
+            if (AlchemyKnowledge.knows(server, recipeId)) {
+                player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.formula_known", getDescription()), true);
+            } else if (AlchemyKnowledge.learn(server, recipeId)) {
+                if (!player.getAbilities().instabuild) stack.shrink(1);
+                player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.formula_learned", getDescription()), true);
+            }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }

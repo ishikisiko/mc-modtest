@@ -125,7 +125,6 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             "key.yuanxian.start_normal_meditation": "Normal",
             "key.yuanxian.start_spirit_meditation": "Spirit",
             "key.yuanxian.stop_meditation": "Stop",
-            "key.yuanxian.start_advancement": "Advance",
         }
         for locale, name, tooltip in (
             ("en_us", "Cultivation Primer", "Open the cultivation guide"),

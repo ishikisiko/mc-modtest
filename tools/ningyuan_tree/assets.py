@@ -454,7 +454,7 @@ def loot_and_recipes(put,rules):
     fruit_pools = []
     for tier, rule in enumerate(rules['tiers'], 1):
         for enriched, key in [('false', 'low_item'), ('true', 'high_item')]:
-            ripe = state('ningyuan_fruit_cluster', {'tier': str(tier), 'age': '2', 'enriched': enriched})
+            ripe = state('ningyuan_fruit_cluster', {'tier': str(tier), 'age': '2', 'enriched': enriched, 'guarded': 'false'})
             fruit_pools.append(pool([entry(rule[key], [ripe], [count(rules['harvest']['count'])])]))
     loot('ningyuan_fruit_cluster', fruit_pools)
     def recipe(name,body,unlock='yuanxian:ningyuan_sapling'):

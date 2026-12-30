@@ -53,6 +53,10 @@ public record NingyuanTreePlan(int tier, int form, Map<Cell, Piece> cells) {
 
     public record Piece(Kind kind, int distance) {}
 
+    boolean guarded(boolean wild) {
+        return wild && tier > 1;
+    }
+
     private static final List<NingyuanTreePlan> PLANS = load();
 
     public static NingyuanTreePlan get(int tier, int form) {

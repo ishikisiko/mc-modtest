@@ -45,7 +45,7 @@ public final class NingyuanRootBlock extends Block {
 
     static BlockState create(NingyuanTreePlan plan, boolean wild) {
         Phase phase = Phase.GROWN;
-        if (wild) phase = plan.tier() == 1 ? Phase.WILD : Phase.GUARDED;
+        if (wild) phase = plan.guarded(wild) ? Phase.GUARDED : Phase.WILD;
         return OrchardContent.ROOT.get().defaultBlockState().setValue(TIER, plan.tier())
                 .setValue(FORM, plan.form()).setValue(PHASE, phase);
     }
@@ -89,9 +89,20 @@ public final class NingyuanRootBlock extends Block {
 
     @Override public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
                                                   boolean harvest, FluidState fluid) {
-        if (state.getValue(PHASE) == Phase.GUARDED && level instanceof ServerLevel server
-                && !player.isCreative() && !OrchardGuard.allowed(server, pos, state, player)) return false;
-        return super.onDestroyedByPlayer(state, level, pos, player, harvest, fluid);
+        OrchardPlacement canopy = null;
+        if (state.getValue(PHASE) == Phase.GUARDED && level instanceof ServerLevel server && !player.isCreative()) {
+            if (!OrchardGuard.allowed(server, pos, state, player)) return false;
+            if (harvest) {
+                canopy = OrchardPlacement.prepareUnlock(server, pos, state);
+                if (canopy == null) {
+                    player.displayClientMessage(Component.literal("请等树冠周围的区块加载完毕。"), true);
+                    return false;
+                }
+            }
+        }
+        boolean broken = super.onDestroyedByPlayer(state, level, pos, player, harvest, fluid);
+        if (broken && canopy != null) canopy.commit();
+        return broken;
     }
 
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
@@ -153,7 +164,9 @@ public final class NingyuanRootBlock extends Block {
         if (phase == Phase.GUARDED && !OrchardGuard.allowed(level, pos, state, player)) return null;
         if (phase == Phase.WILD || phase == Phase.GUARDED) {
             if (!stack.is(Items.SHEARS)) return name + "：用剪刀右键树干下部可取一枚胚芽。";
-            if (!level.setBlock(pos, state.setValue(PHASE, Phase.GROWN), Block.UPDATE_CLIENTS)) return null;
+            if (phase == Phase.GUARDED) {
+                if (!OrchardPlacement.unlock(level, pos, state, Phase.GROWN)) return "请等树冠周围的区块加载完毕。";
+            } else if (!level.setBlock(pos, state.setValue(PHASE, Phase.GROWN), Block.UPDATE_CLIENTS)) return null;
             stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             giveEmbryo(player, tier);
             return "已取下胚芽，这棵树仍会结果。";

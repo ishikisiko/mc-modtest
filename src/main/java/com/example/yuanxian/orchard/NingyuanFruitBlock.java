@@ -1,5 +1,6 @@
 package com.example.yuanxian.orchard;
 
+import static com.example.yuanxian.orchard.NingyuanLeavesBlock.GUARDED;
 import static com.example.yuanxian.orchard.NingyuanRootBlock.TIER;
 
 import com.example.yuanxian.aptitude.AptitudeFruitDrops;
@@ -36,13 +37,14 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
     public static final MapCodec<NingyuanFruitBlock> CODEC=simpleCodec(NingyuanFruitBlock::new);
     public NingyuanFruitBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(TIER, 1).setValue(AGE, 0).setValue(ENRICHED, false));
+        registerDefaultState(stateDefinition.any().setValue(TIER, 1).setValue(AGE, 0)
+                .setValue(ENRICHED, false).setValue(GUARDED, false));
     }
     @Override public MapCodec<? extends Block> codec() { return CODEC; }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(TIER,AGE,ENRICHED); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(TIER,AGE,ENRICHED,GUARDED); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState support = context.getLevel().getBlockState(context.getClickedPos().above());
-        if (!support.is(OrchardContent.LEAVES.get())) return null;
+        if (!support.is(OrchardContent.LEAVES.get()) || support.getValue(GUARDED)) return null;
         return defaultBlockState().setValue(TIER, support.getValue(TIER));
     }
     public static Item fruitItem(BlockState state) {
@@ -62,8 +64,11 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
     @Override protected BlockState updateShape(BlockState state,Direction direction,BlockState other,LevelAccessor level,BlockPos pos,BlockPos otherPos) {
         return direction==Direction.UP && !canSurvive(state,level,pos)?Blocks.AIR.defaultBlockState():super.updateShape(state,direction,other,level,pos,otherPos);
     }
-    @Override public boolean isRandomlyTicking(BlockState state) { return state.getValue(AGE)<2; }
+    @Override public boolean isRandomlyTicking(BlockState state) {
+        return !state.getValue(GUARDED) && state.getValue(AGE) < 2;
+    }
     @Override protected void randomTick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
+        if (!isRandomlyTicking(state)) return;
         var rules=OrchardRules.get();
         // Check skylight without night dimming so an outdoor branch gets a full day's random ticks.
         if(level.isAreaLoaded(pos,1) && canSurvive(state,level,pos) && level.getRawBrightness(pos,0)>=rules.minimumLight()
@@ -74,6 +79,11 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit) {
         if(stack.is(OrchardContent.FERTILIZER.get())) {
+            if (state.getValue(GUARDED)) {
+                if (!level.isClientSide) player.displayClientMessage(Component.literal(
+                        level.getDifficulty() == Difficulty.PEACEFUL ? "请先用剪刀从树干下部取下胚芽。" : "请先击败这棵树的守兽。"), true);
+                return ItemInteractionResult.FAIL;
+            }
             if(!cycle(state).canEnrich()) {
                 if(!level.isClientSide) player.displayClientMessage(Component.literal("培元肥仅用于未施肥的花芽，一份供这一轮结出上品果。"),true);
                 return ItemInteractionResult.FAIL;
@@ -90,7 +100,7 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
         var c=cycle(state);
-        if(!c.ripe()) return InteractionResult.PASS;
+        if(state.getValue(GUARDED) || !c.ripe()) return InteractionResult.PASS;
         if(player instanceof ServerPlayer server) {
             var rules=OrchardRules.get();
             var item = fruitItem(state);

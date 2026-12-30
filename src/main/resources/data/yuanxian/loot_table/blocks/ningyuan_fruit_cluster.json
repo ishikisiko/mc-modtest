@@ -14,7 +14,8 @@
               "properties": {
                 "tier": "1",
                 "age": "2",
-                "enriched": "false"
+                "enriched": "false",
+                "guarded": "false"
               }
             }
           ],
@@ -45,7 +46,8 @@
               "properties": {
                 "tier": "1",
                 "age": "2",
-                "enriched": "true"
+                "enriched": "true",
+                "guarded": "false"
               }
             }
           ],
@@ -76,7 +78,8 @@
               "properties": {
                 "tier": "2",
                 "age": "2",
-                "enriched": "false"
+                "enriched": "false",
+                "guarded": "false"
               }
             }
           ],
@@ -107,7 +110,8 @@
               "properties": {
                 "tier": "2",
                 "age": "2",
-                "enriched": "true"
+                "enriched": "true",
+                "guarded": "false"
               }
             }
           ],
@@ -138,7 +142,8 @@
               "properties": {
                 "tier": "3",
                 "age": "2",
-                "enriched": "false"
+                "enriched": "false",
+                "guarded": "false"
               }
             }
           ],
@@ -169,7 +174,8 @@
               "properties": {
                 "tier": "3",
                 "age": "2",
-                "enriched": "true"
+                "enriched": "true",
+                "guarded": "false"
               }
             }
           ],

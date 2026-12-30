@@ -3,6 +3,8 @@ package com.example.yuanxian.cultivation;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.meditation.MeditationManager;
 import com.example.yuanxian.cultivation.meditation.MeditationStopReason;
+import com.example.yuanxian.cultivation.meditation.StageBreakthroughPillItem;
+import com.example.yuanxian.item.ModItems;
 import com.example.yuanxian.cultivation.nascent.NascentTrial;
 import com.example.yuanxian.cultivation.tribulation.SpiritTrial;
 import com.example.yuanxian.cultivation.network.CultivationSnapshotPayload;
@@ -214,17 +216,18 @@ public final class CultivationEvents {
     }
 
     private static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (rejectBusyPill(event)) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+            return;
+        }
         stopForInteraction(event);
     }
 
     private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getEntity() instanceof ServerPlayer player
-                && event.getItemStack().getItem() instanceof com.example.yuanxian.cultivation.meditation.StageBreakthroughPillItem) {
-            // Repeated use while the key is held must leave the accepted breakthrough running.
-            if (MeditationManager.stagePillAdvancing(player)) {
-                event.setCanceled(true);
-                event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
-            }
+        if (rejectBusyPill(event)) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
             return;
         }
         // Holding use through the last eating tick must not cancel the newly started breakthrough.
@@ -236,6 +239,18 @@ public final class CultivationEvents {
             event.setCanceled(true);event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);return;
         }
         stopForInteraction(event);
+    }
+
+    // 使用丹药先检查原会话，不能由通用交互钩子先中止打坐再放行。
+    private static boolean rejectBusyPill(PlayerInteractEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return false;
+        var stack = event.getItemStack();
+        if (!(stack.is(ModItems.PILL_ZHUJI.get()) || stack.getItem() instanceof StageBreakthroughPillItem)
+                || !MeditationManager.active(player)) return false;
+        if (!MeditationManager.stagePillAdvancing(player) && !MeditationManager.foundationAdvancing(player)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.yuanxian.alchemy.stage_pill_busy"), true);
+        }
+        return true;
     }
 
     private static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {

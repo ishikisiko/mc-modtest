@@ -53,6 +53,13 @@ class TianhengAuctionTest {
                         new ItemStack(Items.IRON_INGOT, i + 1), 91)).toList();
     }
 
+    @Test void auctionMaterialsCannotBeBoughtBelowTheRecyclingPrice() {
+        var core = "yuanxian:beast_core_water_nascent_soul_rare";
+        assertEquals(3201, TianhengMarkets.materialOpening(core, 160));
+        assertEquals(4000, TianhengMarkets.materialOpening(core, 4000));
+        assertEquals(160, TianhengMarkets.materialOpening("yuanxian:calm_lotus", 160));
+    }
+
     @Test void auctionAndBookOrderPreviewsKeepTheirIdentityAcrossTheWire() {
         var first = ResourceLocation.parse("yuanxian:huifeng_jianzhen");
         var second = ResourceLocation.parse("yuanxian:qinglian_jiange");

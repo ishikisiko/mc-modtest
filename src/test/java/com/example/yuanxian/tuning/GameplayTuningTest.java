@@ -102,6 +102,19 @@ class GameplayTuningTest {
             }
         });
         GameplayTuning.receive(new TuningPayload(docs));
+        // 轻身丹不用寒翎后，拓基丹仍在使用；最后一张相关丹方更新后才应移出药材池。
+        assertTrue(AlchemyRules.get().isHerb("yuanxian:frost_plume"));
+        assertTrue(HerbalLoreRuntime.materials().contains("yuanxian:frost_plume"));
+        edit(docs, AlchemyRules.RESOURCE, json -> {
+            for (var value : json.getAsJsonArray("recipes")) {
+                var ingredients = value.getAsJsonObject().getAsJsonArray("ingredients");
+                for (int i = 0; i < ingredients.size(); i++) {
+                    if (ingredients.get(i).getAsString().equals("yuanxian:frost_plume"))
+                        ingredients.set(i, new com.google.gson.JsonPrimitive("yuanxian:blood_berry"));
+                }
+            }
+        });
+        GameplayTuning.receive(new TuningPayload(docs));
         assertFalse(AlchemyRules.get().isHerb("yuanxian:frost_plume"));
         assertFalse(HerbalLoreRuntime.materials().contains("yuanxian:frost_plume"));
         GameplayTuning.disconnect();
