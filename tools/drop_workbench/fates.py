@@ -75,11 +75,11 @@ def mechanism_sections(data, labels, rework):
             ],
         },
         'companion_sword': {
-            'title': '伴生灵剑与追剑斩',
-            'columns': ['形态', '剑修增伤', '追剑距离', '最多命中', '耗灵', '冷却', '伤害倍率'],
+            'title': '伴生灵剑的五个形态',
+            'columns': ['形态', '本剑增伤', '追击距离', '剑灵灵力上限', '命中回灵', '出剑间隔', '可传剑法'],
             'rows': [
                 [names[s['realm']], '+' + fraction_percent(s['sword_bonus']), blocks(s['reach']),
-                 f"{s['targets']} 个", s['power'], duration(s['cooldown']), multiplier(s['strike'])]
+                 s['capacity'], s['charge'], duration(s['interval']), f"{s['lessons']} 门"]
                 for s in stages
             ],
         },
@@ -128,12 +128,16 @@ def mechanism_sections(data, labels, rework):
 
 def ability_section(ability, rework):
     section = {'title': '主动技能 · ' + ability['name'], 'text': ability['description']}
-    if ability['id'] == 'yuanxian:companion_sword_pursuit':
-        section['text'] = (f"手持伴生灵剑瞄准地面掷剑，在 {duration(rework['sword_window_ticks'])}内再按一次，"
-                           "沿地面追向灵剑，斩击沿途的敌人。")
+    if ability['id'] == 'yuanxian:sword_command':
+        sword = rework['sword']
         section['facts'] = [
+            ('灵剑出击', f"每次普通出剑消耗 {sword['strikeCost']} 点剑灵灵力。主人用剑造成实际伤害时回灵，"
+             f"每 {duration(sword['chargeTicks'])}最多触发一次。"),
+            ('传授剑法', '在 H → 功法 → 驭剑令中选择已学剑法。剑灵和主人各自计算耗灵与冷却。'),
+            ('化神形态', f"潜行施放，消耗 {sword['volleyCost']} 点剑灵灵力，四柄旧剑形协战 "
+             f"{duration(sword['volleyTicks'])}，冷却 {duration(sword['volleyCooldown'])}。"),
             ('试剑目标', '境界不低于灵剑下一形态的敌人'),
-            ('进化条件', '用追剑斩命中，并用伴生灵剑累计打掉目标至少'
+            ('进化条件', '主人与灵剑须各用剑击伤同一名敌人，合计打掉目标至少'
              f" {fraction_percent(rework['sword_trial_fraction'])} 的最大生命。目标死亡时结算，"
              f"连续 {duration(rework['sword_trial_idle_ticks'])}未命中会清空进度。"),
         ]

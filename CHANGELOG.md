@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.260.0
+
+- 太初剑骨改用《驭剑令》。认主的伴生灵剑放在快捷栏即可独自迎敌。锁定后可派剑追击，换锁不影响已经派出的剑，再按一次召回。
+- 主人和剑灵共同试剑，进化后可绕后、截击和回防。在「功法 → 驭剑令」里，金丹剑形可学一门剑法，元婴可学三门。剑灵独立耗灵和计时，主人用剑打伤敌人可为它回灵。
+- 化神剑形可在潜行时施展驭剑令，唤出此前四柄剑形一同作战。五套剑模沿用原有外观，新增剑位、传法与独立施法同步。
+
 ## 0.259.2
 
 - 野外散修看到附近的僵尸、骷髅、行尸和敌对妖兽等怪物时会主动出手。散修仍对玩家保持中立。

@@ -248,8 +248,9 @@ class FateDirectoryTest(unittest.TestCase):
         self.assertEqual('×4', stats('clod')['炼丹／炼器正态方差倍率'])
         self.assertEqual('24 格', stats('treasure_sense')['感知奖励箱的范围'])
         sword = self.entries['yuanxian:primordial_sword_bone']
-        self.assertIn('追剑斩', sword['sections'][0]['title'])
-        self.assertEqual(['化神', '+25%', '14 格', '4 个', 72, '34 秒', '×3.6'], sword['sections'][1]['rows'][-1])
+        self.assertIn('驭剑令', sword['sections'][0]['title'])
+        self.assertIn('各用剑击伤', dict(sword['sections'][0]['facts'])['进化条件'])
+        self.assertEqual(['化神', '+25%', '32 格', 200, 24, '0.9 秒', '3 门'], sword['sections'][1]['rows'][-1])
         self.assertEqual('yuanxian:sacred_earth_heart',
                          self.entries['yuanxian:sacred_earth_embryo']['sections'][0]['technique'])
         choices = stats('school_insight')['可选流派'].split('、')

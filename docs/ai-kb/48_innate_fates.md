@@ -4,6 +4,14 @@
 
 当前 44 项先天天命均有正式玩法，见[天命目录](../innate-fates-design.json)。
 
+## 太初剑骨与驭剑令
+
+实际入口见[游戏手册](../../guidebook/getting_started/fates_and_skills.md#太初剑骨)。确认天命时发放认主剑。主手持其他剑时仍可协战，本剑形态加成只作用于本剑近战与剑灵。阶段、灵力、出剑、试剑及五剑同出的参数由 [rework.json](../../src/main/resources/data/yuanxian/fates/rework.json) 提供。
+
+- `CompanionSwordRuntime` 校验天命、主人、剑和快捷栏，接收 `StatsRuntime` 的实扣生命回执。试剑要求主人用剑与剑灵各自造成伤害，目标死亡时按同一件剑和下一境核对。剑形、战绩和 `SwordBond` 经 `CultivationService` 存入 `FateExtras`；换招不刷新 `FateAbilityCooldowns` 中按剑与招式保存的冷却。
+- `SwordSpirit` 选择交战目标，手动指派时留住当时的锁敌对象。每个 `SwordBlade` 独立推进飞行和攻击。剑灵使用 `CombatImpact.SpiritSword` 标明来向，伤害走共享结算，不能用自己的命中给自己回灵。
+- `SwordLesson` 校验已学剑法及施展条件。`SwordSpell` 只使用剑的动作记录；五境绝技沿用 `RealmArtCast`，出招位移只移动剑。亲传剑阵按施放者、功法和是否来自剑灵区分。客户端通过 `SwordSpiritNetwork` 接收剑位、形态、施法与灵力，传法只上送格号与功法 ID。
+
 ## 枪拳天命和资质
 
 玩家确认选择后，剑术、枪术、拳掌的专属传说／神级／大道词条依次加 10／20／30 点对应资质。亲金、亲木、亲水、亲火、亲土各加 5 点对应灵根，五种神级灵体各加 20 点，凤凰灵体加 30 点火灵根，厚土圣胎加 30 点土灵根。同系可叠加。缺失或为 0 的灵根从 0 点起算，如亲火和凤凰灵体合计可让火灵根从 0 提升至 35。新 NPC 在抽取后结算一次，命簿化身沿用命簿中的结果。加点从各词条的 `*_aptitude_points` 读取，独立于后天培养。玩家重置选择时，`FatePointGrant` 按原入账记录撤销，保留培养进度。
