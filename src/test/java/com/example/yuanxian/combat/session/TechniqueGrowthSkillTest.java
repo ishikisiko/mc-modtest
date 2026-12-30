@@ -1,6 +1,7 @@
 package com.example.yuanxian.combat.session;
 
 import com.example.yuanxian.combat.definition.CombatTestData;
+import com.example.yuanxian.combat.definition.StepDefinition;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import net.minecraft.resources.ResourceLocation;
@@ -9,6 +10,26 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TechniqueGrowthSkillTest {
+    @Test void grownWeaponArtStepsRemainExecutableForPlayersAndNpcs() {
+        var growth = new TechniqueCombatGrowth(4, 2, 10000, 10000);
+        for (var art : ArtDefinition.all()) {
+            if (art.slot() < 0) continue;
+            for (int i = 0; i < art.phases().size(); i++) {
+                double distance = art.phases().get(i).stepDistance();
+                var move = art.move(i, growth);
+                if (distance > 0) {
+                    assertEquals(Math.min(StepDefinition.MAXIMUM_STEP_DISTANCE, growth.step(distance)),
+                            move.step().orElseThrow().maximumDistance());
+                }
+            }
+        }
+        var spear = ArtDefinition.find(ResourceLocation.parse("yuanxian:canglong_chushui")).orElseThrow();
+        var trained = new TechniqueCombatGrowth(2, 0, 10000, 10000);
+        assertEquals(StepDefinition.MAXIMUM_STEP_DISTANCE,
+                spear.move(2, trained).step().orElseThrow().maximumDistance());
+        assertTrue(trained.step(4) > 4);
+    }
+
     @Test void huifengFinalCutKeepsAnimationInSyncAtEveryMasteryStage() {
         var art = ArtDefinition.find(ResourceLocation.parse("yuanxian:huifeng_jianzhen")).orElseThrow();
         assertEquals(2, art.phases().size());

@@ -1,5 +1,6 @@
 package com.example.yuanxian.cultivation.growth;
 
+import com.example.yuanxian.combat.definition.StepDefinition;
 import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.TechniqueProgress;
@@ -77,10 +78,12 @@ public record TechniqueCombatGrowth(int stage, int steps, int damageBp, int cost
     public com.example.yuanxian.combat.art.ArtDefinition.Phase phase(
             com.example.yuanxian.combat.art.ArtDefinition.Phase phase) {
         boolean ring = phase.shape().equals("ring");
+        // 单段突进受步法上限约束。绝技时间轴的多帧总路程仍按 step() 成长。
+        double distance = Math.min(StepDefinition.MAXIMUM_STEP_DISTANCE, step(phase.stepDistance()));
         return new com.example.yuanxian.combat.art.ArtDefinition.Phase(phase.moveId(), phase.shape(),
                 ring ? radius(phase.reach()) : reach(phase.reach()), phase.shape().equals("fan") ? angle(phase.arc()) : phase.arc(),
                 phase.shape().equals("line") ? width(phase.width()) : phase.width(), phase.height(), phase.halfHeight(),
-                phase.damage(), targets(phase.targets()), step(phase.stepDistance()), phase.reaction(), phase.fx());
+                phase.damage(), targets(phase.targets()), distance, phase.reaction(), phase.fx());
     }
 
     public com.example.yuanxian.combat.definition.CombatSkillDefinition wave(
