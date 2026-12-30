@@ -56,10 +56,15 @@ final class OrchardGuard {
         var rules = OrchardRules.get().guard();
         if (level.getEntity(id) instanceof BeastEntity existing) {
             if (!"alive".equals(receipts.status(id))) receipts.register(id);
-            existing.restrictTo(root, rules.leashRadius());
-            if (!existing.isWithinRestriction() && place(level, root, existing, rules)) {
+            boolean idle = existing.getTarget() == null;
+            existing.restrictTo(root, idle ? rules.patrolRadius() : rules.leashRadius());
+            if (!root.closerThan(existing.blockPosition(), rules.leashRadius()) && place(level, root, existing, rules)) {
                 existing.setTarget(null);
                 existing.getNavigation().stop();
+            } else if (idle && !existing.isWithinRestriction() && existing.getNavigation().isDone()) {
+                // 脱战后走回原本的落脚点，避免让寻路器把树干顶部当作目的地。
+                existing.wildernessBirth().ifPresent(home ->
+                        existing.getNavigation().moveTo(home.x() + .5, home.y(), home.z() + .5, 1));
             }
             return true;
         }
@@ -69,7 +74,7 @@ final class OrchardGuard {
         if (!(BuiltInRegistries.ENTITY_TYPE.get(type).create(level) instanceof BeastEntity beast)
                 || !place(level, root, beast, rules)) return false;
         beast.setUUID(id);
-        beast.restrictTo(root, rules.leashRadius());
+        beast.restrictTo(root, rules.patrolRadius());
         beast.setPersistenceRequired();
         // 无州属的普通世界也会长一境树，守兽使用自身的基础属性。
         String profile = WildernessRuntime.regionAt(level, root).orElse("");
@@ -92,6 +97,7 @@ final class OrchardGuard {
         for (int radius = rules.spawnInner(); radius <= rules.spawnOuter(); radius++) {
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 for (int offset = -radius; offset < radius; offset++) {
+                    if (radius * radius + offset * offset > rules.spawnOuter() * rules.spawnOuter()) continue;
                     BlockPos column = root.relative(side, radius).relative(side.getClockWise(), offset);
                     if (!level.isAreaLoaded(column, 2) || !level.isPositionEntityTicking(column)
                             || !level.getWorldBorder().isWithinBounds(column)) continue;

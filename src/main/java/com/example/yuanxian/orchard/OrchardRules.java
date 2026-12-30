@@ -33,7 +33,8 @@ public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard 
         }
     }
 
-    public record Guard(int checkTicks, int triggerRadius, int spawnInner, int spawnOuter, int leashRadius) {}
+    public record Guard(int checkTicks, int triggerRadius, int spawnInner, int spawnOuter,
+                        int patrolRadius, int leashRadius) {}
 
     private static class Holder {
         private static final OrchardRules VALUE = parse(read("rules"));
@@ -84,9 +85,10 @@ public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard 
         var guard = root.getAsJsonObject("guard");
         int inner = integer(guard, "spawn_inner", 1, 12);
         int outer = integer(guard, "spawn_outer", inner, 16);
+        int leash = integer(guard, "leash_radius", outer, 48);
         return new OrchardRules(List.copyOf(tiers), Map.copyOf(odds),
                 new Guard(integer(guard, "check_ticks", 1, 1200), integer(guard, "trigger_radius", outer, 64),
-                        inner, outer, integer(guard, "leash_radius", outer, 48)),
+                        inner, outer, integer(guard, "patrol_radius", inner, leash), leash),
                 integer(g, "minimum_light", 0, 15), integer(g, "fruit_tick_chance", 1, 1000),
                 integer(g, "new_cluster_tick_chance", 1, 10000), integer(h, "count", 1, 4),
                 integer(root, "lantern_light", 0, 15),

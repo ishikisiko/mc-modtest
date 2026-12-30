@@ -41,6 +41,15 @@ class OrchardRulesTest {
         assertThrows(IllegalArgumentException.class, () -> OrchardRules.parse(root));
     }
 
+    @Test void guardsPatrolUnderTheCanopyButCanChaseFarther() {
+        var guard = OrchardRules.get().guard();
+        assertTrue(guard.patrolRadius() >= guard.spawnInner());
+        assertTrue(guard.patrolRadius() < guard.leashRadius());
+        var root = OrchardRules.read("rules");
+        root.getAsJsonObject("guard").addProperty("patrol_radius", guard.leashRadius() + 1);
+        assertThrows(IllegalArgumentException.class, () -> OrchardRules.parse(root));
+    }
+
     @Test void wildMaturityDependsOnTreeTierAndNotOnSaplingBonemeal() {
         var rules = OrchardRules.get();
         assertEquals(0.3, rules.tier(1).wildMatureChance());

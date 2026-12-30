@@ -63,6 +63,7 @@
     "trigger_radius": 48,
     "spawn_inner": 2,
     "spawn_outer": 9,
+    "patrol_radius": 4,
     "leash_radius": 12
   },
   "fertilizer": {
