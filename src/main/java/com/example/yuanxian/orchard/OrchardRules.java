@@ -106,7 +106,10 @@ public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard 
         return value;
     }
     private static String id(JsonObject o, String key) {
-        String value = o.get(key).getAsString();
+        var field = o.get(key);
+        if (field == null || !field.isJsonPrimitive() || !field.getAsJsonPrimitive().isString())
+            throw new IllegalArgumentException("Expected an orchard resource ID for " + key);
+        String value = field.getAsString();
         if (!value.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) throw new IllegalArgumentException("Invalid orchard id");
         return value;
     }
