@@ -35,14 +35,16 @@ class MineShaftExportTests(unittest.TestCase):
                 cells = {(x, y, z): (mode, self.data["palette"][i]) for x, y, z, mode, i in level["cells"]}
                 tin = [p for p, (_, state) in cells.items() if state == "yuanxian:tin_ore"]
                 self.assertEqual(index == 1, bool(tin))
-                adjacent = set()
+                # 一侧凿穿天然洞口时，另一条巷道仍有自己的露头。
+                beside_copper = set()
                 for x, y, z in tin:
                     self.assertEqual(2, cells[x, y, z][0])  # SKIN 保留天然矿石和洞口。
                     around = {cells.get(p) for p in ((x-1,y,z), (x+1,y,z), (x,y,z-1), (x,y,z+1))}
                     self.assertIn((0, "minecraft:air"), around)
-                    adjacent.update(around)
+                    if (2, "minecraft:copper_ore") in around:
+                        beside_copper.add("east" if x > 0 else "west")
                 if tin:
-                    self.assertIn((2, "minecraft:copper_ore"), adjacent)
+                    self.assertEqual({"east", "west"}, beside_copper)
 
     def test_both_mines_have_three_levels_with_ore_and_supports_on_each(self):
         palette = self.data["palette"]
