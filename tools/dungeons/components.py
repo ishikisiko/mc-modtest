@@ -5,13 +5,14 @@ from __future__ import annotations
 from copy import copy
 from math import ceil
 from pathlib import Path
+from random import Random
 
 from PIL import Image, ImageDraw, ImageFont
 
 from tools import block_relief
 from tools.architecture_kit.catalogue import variant_state
 from tools.language_assets import language_text, load_language
-from tools.lord_manors.surfaces import bind_materials
+from tools.lord_manors.surfaces import bind_materials, layer
 from tools.lord_manors.geometry import FULL, canonical, cells
 from tools.qianji.generate_assets import png, texture
 from tools.tianheng.components import ASSETS, DATA, Output
@@ -163,6 +164,8 @@ def finish(role, kind):
         'carved': 'wood', 'red': 'wood', 'lacquer': 'wood', 'wall': 'plaster',
         'paper': 'plaster', 'iron': 'metal', 'steel': 'metal', 'aqua': 'lamp',
     }
+    if kind == "clear_ice":
+        return kind
     if role in override:
         return override[role]
     if kind in ("sail", "plank", "frost", "ice", "fruit", "pottery"):
@@ -180,7 +183,43 @@ def finish(role, kind):
     }.get(pattern)
 
 
+def clear_ice(color, variant):
+    """明暗冰纹没有描边，偶尔夹着一条带白霜的细裂纹。"""
+    rng = Random(block_relief.seed("dungeon_glassice", variant))
+    base = bytes.fromhex(color)
+    tile = Image.new("RGBA", (16, 16))
+    haze = (0, 6, 10, 7, 5, 0, -4, -7, -6, -3, -2, 1, 0, 4, 1, -4)
+    for y in range(16):
+        for x in range(16):
+            band = (x + 2 * y + x // 4 + 3 * variant) % 16
+            light = rng.randrange(-5, 6) + haze[band]
+            tile.putpixel((x, y), (*(v + light for v in base), 134 + light))
+
+    brush = ImageDraw.Draw(tile)
+    for _ in range(rng.randint(2, 5)):
+        x, y = rng.randrange(2, 14), rng.randrange(2, 14)
+        brush.line((x - 2, y + 1, x + 1, y), fill=(144, 201, 246, 145))
+        brush.point((x + 2, y - 1), fill=(179, 224, 249, 160))
+        brush.point((x, y + 2), fill=(79, 143, 203, 132))
+
+    cracks = {
+        1: [(1, 11), (4, 8), (6, 8), (10, 4), (13, 3)],
+        4: [(4, 6), (7, 7), (9, 6), (12, 7)],
+        7: [(5, 14), (6, 11), (9, 8), (9, 6), (12, 4)],
+    }
+    if variant in cracks:
+        vein = cracks[variant]
+        brush.line([(x, y + 1) for x, y in vein], fill=(69, 135, 193, 131))
+        brush.line(vein, fill=(159, 215, 251, 164))
+        x, y = vein[2]
+        brush.line((x, y, x + 1, y + 2, x + 3, y + 3), fill=(141, 201, 237, 148))
+        brush.point((x, y), fill=(205, 238, 255, 201))
+    return png(tile.resize((32, 32), Image.Resampling.NEAREST))
+
+
 def surface(role, color, kind, settings, variant=0):
+    if kind == "clear_ice":
+        return clear_ice(color, variant)
     if kind == "leaves":
         from tools.foliage import foliage
         return foliage(color, identifier(role))
@@ -257,6 +296,15 @@ def signal_models(out, settings):
     out.json(ASSETS / "blockstates/dungeon_seal.json", {"variants": variants})
 
 
+def translucent_parts(parts, surfaces):
+    volumes = {}
+    for box in parts:
+        material = surfaces[box[6]]
+        if layer(material) == "translucent":
+            volumes.setdefault(material["id"], []).append(box[:6])
+    return volumes
+
+
 def export(out: Output, bank, roles, settings, write_language):
     names = {"block.yuanxian.dungeon_seal": settings["names"]["seal"]}
     signal_models(out, settings)
@@ -277,8 +325,8 @@ def export(out: Output, bank, roles, settings, write_language):
             name=name,
             role=role,
             collides=True,
-            opaque=kind != "leaves",
-            sound=sound,
+            opaque=kind not in ("leaves", "clear_ice"),
+            sound="glass" if kind == "clear_ice" else sound,
             light_level=min(settings["max_light"], round(light * settings["max_light"])),
         )
         materials[role] = mat
@@ -287,6 +335,8 @@ def export(out: Output, bank, roles, settings, write_language):
         model = {"parent": "minecraft:block/cube_all", "textures": {"all": "yuanxian:block/dungeon/" + ident}}
         if kind == "leaves":
             model["render_type"] = "minecraft:cutout_mipped"
+        elif kind == "clear_ice":
+            model.update(render_type="minecraft:translucent", ambientocclusion=False)
         block_relief.cube(out, ASSETS, ident, model, lambda i: surface(role, color, kind, settings, i),
                           finish(role, kind))
         out.json(ASSETS / f"models/item/{ident}.json", {"parent": ref})
@@ -298,7 +348,8 @@ def export(out: Output, bank, roles, settings, write_language):
             },
         )
     # 水边蕨叶与垂藤也会和石木共用一个模型。给共享烘焙器传叶片语义，保留各自的材质名。
-    surfaces = {k: mat if mat["opaque"] else dict(mat, role="leaf") for k, mat in materials.items()}
+    surfaces = {role: dict(materials[role], role="leaf") if kind == "leaves" else materials[role]
+                for role, _, kind, _ in palette if role in materials}
     banks = []
     for offset in range(0, len(bank), 32):
         pieces = bank[offset : offset + 32]
@@ -309,7 +360,7 @@ def export(out: Output, bank, roles, settings, write_language):
                 boxes=[box[:-1] if is_scenery(box) else box for box in parts],
                 collision=collision(parts),
                 occlusion=[],
-                translucent={},
+                translucent=translucent_parts(parts, surfaces),
                 light_level=max(materials[p[6]]["light_level"] for p in parts),
             )
             for parts in pieces

@@ -25,7 +25,14 @@ public final class QianjiContent {
         registerArchitecture(QianjiCatalog.dungeons());
     }
     private static void registerArchitecture(QianjiCatalog c){
-        for(var m:c.materials){var b=BLOCKS.register(m.id(),()->new Block(material(m)));MATERIALS.put(m.id(),b);ITEMS.registerSimpleBlockItem(b);}
+        for (var m : c.materials) {
+            // 澄冰保留冰面的滑度和整格碰撞，透光且不因火把融水。相邻整块不画内部面。
+            var block = BLOCKS.register(m.id(), () -> m.role().equals("glassice")
+                    ? new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).noOcclusion())
+                    : new Block(material(m)));
+            MATERIALS.put(m.id(), block);
+            ITEMS.registerSimpleBlockItem(block);
+        }
         for (var bank : c.banks) {
             var block = BLOCKS.register(bank.id(), () -> {
                 var properties = properties().lightLevel(state -> bank.lights().get(ShapeGroup.shape(state)));

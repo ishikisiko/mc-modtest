@@ -51,7 +51,7 @@ public final class QianjiCatalog {
     private static final class DungeonHolder {static final QianjiCatalog INSTANCE=read("dungeon");}
     public static QianjiCatalog get(){return Holder.INSTANCE;}
     public static QianjiCatalog tianheng(){return TianhengHolder.INSTANCE;}
-    static QianjiCatalog dungeons(){return DungeonHolder.INSTANCE;}
+    public static QianjiCatalog dungeons(){return DungeonHolder.INSTANCE;}
     private static QianjiCatalog read(String place) {
         return new QianjiCatalog(place, ArchitectureCatalog.get().family(place));
     }

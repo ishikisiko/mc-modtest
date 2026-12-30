@@ -50,6 +50,15 @@ class ArenaGroundsTest {
                 assertFalse(form.palette().stream().anyMatch(name -> name.startsWith("minecraft:")
                         && (name.contains("_leaves") || name.contains("_log"))), form.id());
                 if (form.landform() == ArenaRules.Landform.RIFT) checkFoundations(form);
+                if (form.landform() == ArenaRules.Landform.LAKE) {
+                    assertFalse(form.palette().contains("minecraft:light_blue_stained_glass"));
+                    var sheet = form.changes().stream().filter(change -> change.at().getY() == -1).toList();
+                    assertFalse(sheet.isEmpty());
+                    for (var change : sheet) {
+                        assertEquals("yuanxian:dungeon_glassice", form.palette().get(change.rest()));
+                        assertEquals("minecraft:air", form.palette().get(change.active()));
+                    }
+                }
                 if (form.landform() == ArenaRules.Landform.RIDGE) assertTrue(form.changes().isEmpty());
                 if (form.landform() == ArenaRules.Landform.SHORE) {
                     assertFalse(form.changes().isEmpty());

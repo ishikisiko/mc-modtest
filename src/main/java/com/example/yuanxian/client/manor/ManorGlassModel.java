@@ -35,6 +35,10 @@ final class ManorGlassModel extends BakedModelWrapper<BakedModel> {
             MATERIALS.put(ResourceLocation.fromNamespaceAndPath("yuanxian",m.id()),m.id());
             TEXTURES.put(ResourceLocation.fromNamespaceAndPath("yuanxian","block/qianji/"+m.id()),m.id());
         }
+        for (var m : QianjiCatalog.dungeons().materials) if (!m.opaque() && m.sound().equals("glass")) {
+            MATERIALS.put(ResourceLocation.fromNamespaceAndPath("yuanxian", m.id()), m.id());
+            TEXTURES.put(ResourceLocation.fromNamespaceAndPath("yuanxian", "block/dungeon/" + m.id()), m.id());
+        }
         for(var bank:LandmarkContent.BANKS)for(var profile:bank.profiles())for(String material:profile.translucentMaterials())
             TEXTURES.put(ResourceLocation.fromNamespaceAndPath("yuanxian","block/wayside/"+material),material);
     }

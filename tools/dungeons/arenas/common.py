@@ -15,7 +15,7 @@ north 677783 rock
 bluewall 526476 rock
 gneiss 414d5e rock
 ice 8cc7df ice
-glassice 68abba ice
+glassice 75ade5 clear_ice
 glacier 549cbc ice
 iceblue 2d759c ice
 cobalt 235173 ice

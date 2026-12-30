@@ -244,7 +244,7 @@ def png(kind, base, ident, variant=0, *, accent=None):
 def cube(writer, assets, ident, model, texture, kind=None, *, directional=False):
     """保持原注册名、物品模型和朝向；只有完整方块在同一状态中随机选图。"""
     count = {'earth': 4, 'snow': 4, 'worn': 4, 'sand_edge': 4, 'stepping': 3,
-             'paving': 3, 'setts': 3, 'inlay': 3, 'rock': 3}.get(kind, 1)
+             'paving': 3, 'setts': 3, 'inlay': 3, 'rock': 3, 'clear_ice': 8}.get(kind, 1)
     reference = model['textures']['all']
     models = []
     for index in range(count):

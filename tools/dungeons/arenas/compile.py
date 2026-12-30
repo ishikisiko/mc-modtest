@@ -34,7 +34,6 @@ WHOLE = {
     "tidal": "water",
     "ice": "packed_ice",
     "glacier": "blue_ice",
-    "glassice": "light_blue_stained_glass",
     "snow": "snow_block",
     "drift": "snow_block",
     "gneiss": "andesite",
