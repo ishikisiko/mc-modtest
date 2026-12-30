@@ -48,15 +48,20 @@ final class ManorGlassModel extends BakedModelWrapper<BakedModel> {
     }
 
     static List<ManorQuadClipper.Rect> mask(BlockAndTintGetter view,BlockPos pos,Direction face,String material) {
-        BlockState neighbor=view.getBlockState(pos);Direction inward=face.getOpposite();
-        VoxelShape cover=neighbor.canOcclude()?neighbor.getFaceOcclusionShape(view,pos,inward):Shapes.empty();
-        VoxelShape shared=Shapes.empty();
-        if(neighbor.getBlock() instanceof ArchitecturalComponent component){
-            var profile=component.profile(neighbor);
-            cover=profile.occlusionShape(neighbor.getValue(ManorComponentBlock.FACING)).getFaceShape(inward);
-            shared=profile.translucentShape(material,neighbor.getValue(ManorComponentBlock.FACING)).getFaceShape(inward);
-        }else if(material.equals(MATERIALS.get(BuiltInRegistries.BLOCK.getKey(neighbor.getBlock()))))shared=Shapes.block();
-        return faceMask(cover,shared,face);
+        BlockState neighbor = view.getBlockState(pos);
+        if (neighbor.getBlock() instanceof ArchitecturalComponent component) {
+            return componentMask(component.profile(neighbor), neighbor.getValue(ManorComponentBlock.FACING), face, material);
+        }
+        VoxelShape cover = neighbor.canOcclude() ? neighbor.getFaceOcclusionShape(view, pos, face.getOpposite()) : Shapes.empty();
+        boolean shared = material.equals(MATERIALS.get(BuiltInRegistries.BLOCK.getKey(neighbor.getBlock())));
+        return faceMask(cover, shared ? Shapes.block() : Shapes.empty(), face);
+    }
+
+    static List<ManorQuadClipper.Rect> componentMask(ManorCatalog.Profile profile, Direction facing, Direction face, String material) {
+        Direction inward = face.getOpposite();
+        // 冰瀑等切片未必贴到相邻面。先由 Shapes 检查边界，避免在体积外取到下标为 -1 的切片。
+        return faceMask(Shapes.getFaceShape(profile.occlusionShape(facing), inward),
+                Shapes.getFaceShape(profile.translucentShape(material, facing), inward), face);
     }
     static List<ManorQuadClipper.Rect> faceMask(VoxelShape opaque,VoxelShape shared,Direction face){
         VoxelShape cover=Shapes.or(opaque,shared);

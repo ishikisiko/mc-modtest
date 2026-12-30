@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.manor;
 
 import com.example.yuanxian.manor.*;
+import com.example.yuanxian.qianji.QianjiCatalog;
 import java.util.*;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -34,11 +35,6 @@ class ManorGlassModelTest {
         return LingyueWindow.find(w -> w.info().materials().size() == 4 && !Shapes.joinIsNotEmpty(pane,
                 w.profile().translucentShape(LingyueWindow.GLASS, Direction.NORTH), BooleanOp.NOT_SAME));
     }
-    private static List<ManorQuadClipper.Rect> mask(ManorCatalog.Profile profile,Direction face,String material){
-        Direction inward=face.getOpposite();
-        return ManorGlassModel.faceMask(profile.occlusionShape(Direction.NORTH).getFaceShape(inward),
-                profile.translucentShape(material,Direction.NORTH).getFaceShape(inward),face);
-    }
     private static BakedQuad quad(Direction face,double plane,double u0,double v0,double u1,double v1){
         int axis=ManorQuadClipper.axis(face),u=ManorQuadClipper.u(axis),v=ManorQuadClipper.v(axis);int[] data=new int[32];
         double[][] corners={{u0,v0},{u1,v0},{u1,v1},{u0,v1}};
@@ -64,11 +60,32 @@ class ManorGlassModelTest {
     }
     @Test void adjacentRealSculptedGlassDropsTheSharedPlane(){
         var glass=quad(Direction.UP,1,0,.75,.75,1);
-        assertTrue(ManorQuadClipper.clip(glass,mask(flatWindow().profile(),Direction.UP,LingyueWindow.GLASS)).isEmpty());
+        var mask = ManorGlassModel.componentMask(flatWindow().profile(), Direction.NORTH, Direction.UP, LingyueWindow.GLASS);
+        assertTrue(ManorQuadClipper.clip(glass, mask).isEmpty());
     }
     @Test void differentGlassMaterialDoesNotRemoveTheExposedSurface(){
         var glass=quad(Direction.UP,1,0,.75,.75,1);
-        assertSame(glass,ManorQuadClipper.clip(glass,mask(flatWindow().profile(),Direction.UP,"manor_donghai_window")).getFirst());
+        var mask = ManorGlassModel.componentMask(flatWindow().profile(), Direction.NORTH, Direction.UP, "manor_donghai_window");
+        assertSame(glass,ManorQuadClipper.clip(glass, mask).getFirst());
+    }
+    @Test void iceFallsOnlyMaskFacesTouchedByTheRotatedIce() {
+        String ice = "dungeon_glassice";
+        boolean inset = false, touching = false;
+        for (var bank : QianjiCatalog.dungeons().banks) for (var profile : bank.profiles()) {
+            if (!profile.translucentMaterials().contains(ice)) continue;
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                var shape = profile.translucentShape(ice, facing);
+                for (Direction face : Direction.values()) {
+                    var mask = ManorGlassModel.componentMask(profile, facing, face, ice);
+                    boolean touches = face.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                            ? shape.min(face.getAxis()) == 0 : shape.max(face.getAxis()) == 1;
+                    assertEquals(touches, !mask.isEmpty(), () -> bank.id() + " " + facing + " " + face);
+                    inset |= !touches;
+                    touching |= touches;
+                }
+            }
+        }
+        assertTrue(inset && touching, "冰瀑需要覆盖内缩和贴边两种构件");
     }
     @Test void partialOcclusionPreservesUvsAndVertexAttributesInEveryDirection(){
         for(Direction face:Direction.values()){
