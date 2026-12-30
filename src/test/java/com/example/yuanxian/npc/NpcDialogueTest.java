@@ -172,6 +172,24 @@ class NpcDialogueTest {
             assertNotEquals(NpcDialoguePayload.TYPE,StoryDialoguePayload.TYPE);
         } finally { b.release(); }
     }
+    @Test void mentorRowsCarryOnlyOfferedActionsAndRejectUnboundedLists() {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        try {
+            var row = new MentorPage.Row("授业", "sword", "剑术", "+5", "yuanxian:qingfeng_sword", "",
+                    "师父的剑术 156", List.of("=120 → 125", "本次学费 25 枚下品灵石"),
+                    List.of(new MentorPage.Action("mentor_lesson_sword_120_25_5", "请教剑术", "", true)));
+            var page = new MentorPage("授业", "sword", "剑术 156", List.of(row));
+            page.write(buf);
+            assertEquals(page, MentorPage.read(buf));
+            assertEquals(0, buf.readableBytes());
+            buf.clear();
+            buf.writeUtf("").writeUtf("").writeUtf("").writeVarInt(129);
+            assertThrows(DecoderException.class, () -> MentorPage.read(buf));
+            assertThrows(IllegalArgumentException.class, () -> new MentorPage.Action("chat", "", "", true));
+        } finally {
+            buf.release();
+        }
+    }
     @Test void rejectsOutOfBoundsDetailListsBeforeAllocation() {
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
         try {

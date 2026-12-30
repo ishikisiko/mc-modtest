@@ -16,6 +16,8 @@ import com.example.yuanxian.sim.mentorship.MentorSchools.Teacher;
 import com.example.yuanxian.sim.mentorship.MentorState.Duty;
 import com.example.yuanxian.sim.mentorship.MentorState.End;
 import com.example.yuanxian.sim.mentorship.MentorState.Order;
+import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
@@ -23,14 +25,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class WorldSimMentorshipTest {
-    private static final long SEED = 21;
-    private static final int DPY = 6;
+    private static final int DPY = 24;
+    private static WorldPlan plan;
+    private static SimData data;
+    private static byte[] opening;
     private static final String ALICE = "00000000-0000-0000-0000-00000000000a";
     private static final String BOB = "00000000-0000-0000-0000-00000000000b";
     private static final PlayerQualification PLAIN = new PlayerQualification("qi_refining", 1, true, 30);
@@ -41,9 +46,20 @@ class WorldSimMentorshipTest {
     private int elder;
     private Path path;
 
+    @BeforeAll
+    static void plannedSectFamily() throws Exception {
+        // 简化命簿图只有独立宗门。荐书必须验证实际世界规划生成的分宗、总舵和主宗。
+        try (var in = WorldPlanRules.class.getResourceAsStream(WorldPlanRules.RESOURCE)) {
+            var rules = new WorldPlanRules(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            plan = new WorldPlan(0, rules);
+            data = WorldSim.loadData(rules.capitals.lifeOpener(p -> WorldSimMentorshipTest.class.getResourceAsStream("/" + p)));
+            opening = WorldSim.genesis(plan.seed(), plan.graph(), data, "small", DPY).toBytes();
+        }
+    }
+
     @BeforeEach
     void selectBranchElder() {
-        sim = SimFixtures.genesis(SEED, "small", DPY);
+        sim = WorldSim.fromBytes(opening, plan.graph(), data);
         branch = sim.sects(false).stream().filter(s -> s.tierId().equals(SectProgressionRules.BRANCH))
                 .filter(s -> s.parentSectId() >= 0).findFirst().orElseThrow();
         elder = sim.membersAt(branch.id()).stream()
@@ -59,13 +75,13 @@ class WorldSimMentorshipTest {
 
     private void apprentice(String player) {
         String name = player.equals(ALICE) ? "Alice" : "Bob";
-        sim.joinSect(player, name, branch.id(), PLAIN);
+        sim.joinSect(player, name, branch.id(), PLAIN, true);
         sim.promotePlayer(player, name, "inner");
         sim.apprentice(player, name, elder, path.id());
     }
 
     private void reload() {
-        sim = WorldSim.fromBytes(sim.toBytes(), SimFixtures.graph(SEED), SimFixtures.data());
+        sim = WorldSim.fromBytes(sim.toBytes(), plan.graph(), data);
     }
 
     private void editElder(Consumer<JsonObject> edit) {
@@ -75,7 +91,7 @@ class WorldSimMentorshipTest {
             if (person.get("id").getAsInt() != elder) continue;
             edit.accept(person);
             sim = WorldSim.fromBytes(json.toString().getBytes(StandardCharsets.UTF_8),
-                    SimFixtures.graph(SEED), SimFixtures.data());
+                    plan.graph(), data);
             return;
         }
         fail("命簿里找不到长老 " + elder);
@@ -97,7 +113,7 @@ class WorldSimMentorshipTest {
         assertTrue(sim.mentorship().studied(elder).contains("yuanxian:" + path.volumes().get(count - 1)));
         var otherPath = MentorRules.get().paths().stream().filter(p -> !master.tracks().containsKey(p.id()))
                 .findFirst().orElseThrow();
-        sim.joinSect(ALICE, "Alice", branch.id(), PLAIN);
+        sim.joinSect(ALICE, "Alice", branch.id(), PLAIN, true);
         assertEquals("rank_too_low", assertThrows(IllegalArgumentException.class,
                 () -> sim.apprentice(ALICE, "Alice", elder, path.id())).getMessage());
         assertFalse(sim.mentorship().grant(ALICE, elder, path.id(), last, -1, true, NO_COMMIT));
