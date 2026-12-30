@@ -22,6 +22,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
             "src/main/java/com/example/yuanxian/cultivation/meditation",
             "src/main/java/com/example/yuanxian/cultivation/network",
             "src/main/java/com/example/yuanxian/client/cultivation",
+            "src/main/java/com/example/yuanxian/client/hmenu",
             "src/main/resources/assets/yuanxian/lang/en_us.json",
             "src/main/resources/assets/yuanxian/lang/zh_cn.json",
         )
@@ -137,23 +138,23 @@ class CultivationMeditationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must never be persisted or attached")
 
     def test_tab_switch_sending_intent_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java"
+        relative = "src/main/java/com/example/yuanxian/client/hmenu/HMenuScreen.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         text, count = text.replace(
-            "private void setView(View newView) {",
-            "private void setView(View newView) { ClientCultivationIntentSender.send(MeditationIntentAction.STOP);",
+            "void go(int next) {",
+            "void go(int next) { ClientCultivationIntentSender.send(MeditationIntentAction.STOP);",
             1,
-        ), text.count("private void setView(View newView) {")
+        ), text.count("void go(int next) {")
         self.assertEqual(1, count)
         path.write_text(text, encoding="utf-8")
 
         result = self.validate()
 
-        self.assert_error_contains(result, "switching H tabs must not send a meditation intent")
+        self.assert_error_contains(result, "switching H pages must not send a meditation intent")
 
     def test_second_stop_action_in_meditation_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/yuanxian/client/cultivation/panel/MeditationPage.java"
+        relative = "src/main/java/com/example/yuanxian/client/hmenu/SelfPage.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         path.write_text(
@@ -168,15 +169,15 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_meditation_page_cannot_begin_a_breakthrough(self) -> None:
         self.mutate(
-            "src/main/java/com/example/yuanxian/client/cultivation/panel/MeditationPage.java",
+            "src/main/java/com/example/yuanxian/client/hmenu/SelfPage.java",
             "MeditationIntentAction.START_SPIRIT",
             "MeditationIntentAction.START_BREAKTHROUGH",
         )
-        self.assert_error_contains(self.validate(), "H meditation page must not start a breakthrough")
+        self.assert_error_contains(self.validate(), "H meditation controls must not start a breakthrough")
 
     def test_action_button_removed_from_meditation_page_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/yuanxian/client/cultivation/panel/MeditationPage.java",
+            "src/main/java/com/example/yuanxian/client/hmenu/SelfPage.java",
             "MeditationIntentAction.START_SPIRIT",
             "MeditationIntentAction.START_NORMAL",
         )
@@ -188,9 +189,9 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_missing_data_fallback_removal_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java",
-            '"screen.yuanxian.cultivation.no_snapshot"',
+            "src/main/java/com/example/yuanxian/client/hmenu/SelfPage.java",
             '"screen.yuanxian.cultivation.waiting"',
+            '"screen.yuanxian.cultivation.missing"',
         )
 
         result = self.validate()

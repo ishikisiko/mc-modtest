@@ -122,7 +122,7 @@ def four_description(set_id, four):
         terms.append(f'露天淋雨时 {s("rain_cooldown")} 秒')
     if 'qi_cost' in four:
         terms.append(f'耗灵 {p("qi_cost")}')
-        terms.append('穿齐后在 H 技能页绑键')
+        terms.append('穿齐后在 H 功法页绑键')
     return f'{text}（{"，".join(terms)}）'
 
 

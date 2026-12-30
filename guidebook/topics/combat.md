@@ -8,7 +8,7 @@ navigation:
 
 # 战斗
 
-先[弄到一本秘籍](../getting_started/getting_techniques.md)，学会一门招式，在修仙面板「技能」页分配按键，回到游戏后按对应的键施放。
+先[弄到一本秘籍](../getting_started/getting_techniques.md)，学会一门招式，在修仙面板「功法」页分配按键，回到游戏后按对应的键施放。
 
 达到炼气后，蹲下就能查看准星附近生物的境界。
 

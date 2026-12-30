@@ -70,7 +70,7 @@ public final class ClientSpiritBodies {
         return entity.getUUID().equals(EMBERS.get(entity.getId()))
                 ||entity==Minecraft.getInstance().player&&status!=null&&status.mode()==3;
     }
-    /** 先天页的凤凰灵体卡：火种储量或余烬耐久，外加两行说明。 */
+    /** 自身页的凤凰灵体卡：火种储量或余烬耐久，外加两行说明。 */
     public record PhoenixReadout(String label,String value,double fraction,List<String> notes) { }
     public static List<Component> details() {
         var p=status();if(p==null||p.mode()!=1)return List.of();
@@ -98,7 +98,7 @@ public final class ClientSpiritBodies {
     }
     private static void render(GuiGraphics g,DeltaTracker delta) {
         var mc=Minecraft.getInstance();var p=status();
-        // 凤凰火种只在人物面板的先天页显示；化为余烬的几秒内仍在主界面提示剩余时间。
+        // 凤凰火种只在人物面板的自身页显示；化为余烬的几秒内仍在主界面提示剩余时间。
         if(p==null||p.mode()==0||p.mode()==2||mc.player==null||mc.options.hideGui||mc.player.isSpectator())return;
         int x=12,y=g.guiHeight()-106,w=190,color=p.mode()==1?0xffe8c275:0xffefab77;
         if(p.mode()==1) {

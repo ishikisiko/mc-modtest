@@ -79,7 +79,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> dict:
                     if names.count(entry) != 1 or archive.read(entry) != (root/path).read_bytes():
                         errors.append(f'交付资源不一致：{entry}')
                 for name in ('stats/BodyDefense','stats/CultivationStatsRules','stats/runtime/ModStatsAttributes',
-                             'cultivation/tribulation/TribulationManager','cultivation/tribulation/TribulationKind','client/cultivation/panel/NumericalStatsPage','client/story/NpcProdigyLabel',
+                             'cultivation/tribulation/TribulationManager','cultivation/tribulation/TribulationKind','client/hmenu/StatSheet','client/story/NpcProdigyLabel',
                              'entity/npc/NpcCultivationRuntime','sim/engine/NpcCultivation','sim/cultivation/SpiritualPowerMath'):
                     entry = f'com/example/yuanxian/{name}.class'
                     if names.count(entry) != 1 or not archive.read(entry).startswith(b'\xca\xfe\xba\xbe'):

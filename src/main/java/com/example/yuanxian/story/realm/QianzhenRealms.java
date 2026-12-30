@@ -62,7 +62,6 @@ public final class QianzhenRealms {
         NeoForge.EVENT_BUS.addListener(QianzhenRealms::tick);
         NeoForge.EVENT_BUS.addListener(QianzhenRealms::commands);
         NeoForge.EVENT_BUS.addListener(QianzhenRealms::travel);
-        NeoForge.EVENT_BUS.addListener(QianzhenRealms::login);
         NeoForge.EVENT_BUS.addListener(QianzhenRealms::logout);
         NeoForge.EVENT_BUS.addListener(QianzhenRealms::sleep);
     }
@@ -240,16 +239,6 @@ public final class QianzhenRealms {
         if(event.getEntity() instanceof ServerPlayer p){
             var target=p.getServer().getLevel(event.getDimension());if(target==null||!allowed(p,target))event.setCanceled(true);
         }else event.setCanceled(true); // Pets, vehicles and NPCs cannot carry a second actor across the boundary.
-    }
-    private static void login(PlayerEvent.PlayerLoggedInEvent event){
-        if(event.getEntity() instanceof ServerPlayer p&&!privateLevel(p.serverLevel())) {
-            var progress=p.getExistingData(StoryAttachments.PROGRESS).orElse(StoryProgress.EMPTY);
-            // Login never creates a realm or schedules travel. Entry is an explicit H-menu action.
-            if(!progress.accepted()&&RealmSaves.get(p.getServer()).get(p.getUUID())==null)
-                say(p,"你可以先在主世界探索。想体验阡镇故事时，按 H 打开“行迹”，选择“进入阡镇秘境”。");
-            else if(!progress.accepted()||progress.dimension().equals(RealmIdentity.dimension(p.getUUID())))
-                say(p,"阡镇行迹已保留，可按 H 打开“行迹”，继续进入个人秘境。");
-        }
     }
     private static void logout(PlayerEvent.PlayerLoggedOutEvent event){
         WAITING.remove(event.getEntity().getUUID());if(event.getEntity() instanceof ServerPlayer p)rememberInside(p);

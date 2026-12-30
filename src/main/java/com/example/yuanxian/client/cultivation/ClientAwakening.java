@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.cultivation;
 
+import com.example.yuanxian.client.hmenu.HMenuScreen;
 import com.example.yuanxian.cultivation.network.AwakeningOpenPayload;
 import net.minecraft.client.Minecraft;
 
@@ -13,7 +14,7 @@ public final class ClientAwakening {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || !minecraft.player.isAlive()
                 || minecraft.getConnection() == null || !atStele(minecraft, payload.stelePos())
-                || (payload.stelePos().isEmpty() && !(minecraft.screen instanceof CultivationProfileScreen))) {
+                || (payload.stelePos().isEmpty() && !(minecraft.screen instanceof HMenuScreen))) {
             ClientCultivationIntentSender.sendAwakeningClose(payload.sessionToken());
             return;
         }

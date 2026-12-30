@@ -35,8 +35,7 @@ record TechniqueReading(String title, String kind, String status, int statusColo
         var rules = TechniqueGrowthRules.bundled();
         var growth = TechniqueGrowth.definition(rules, id, key -> c.technique(key).orElse(null)).orElse(null);
         boolean starter = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID.equals(id);
-        var requirements = id.equals(FateReworkRules.HEART_ID) ? List.of("传授：厚土圣胎")
-                : requirements(c, d, growth, starter);
+        var requirements = requirements(c, id, d);
         var status = status(c, id, d);
         var lines = new ArrayList<Line>();
         String brief = PanelAssets.brief(id);
@@ -64,8 +63,8 @@ record TechniqueReading(String title, String kind, String status, int statusColo
         if (progress != null) {
             String stage = growth == null ? "" : rules.stageNames().get(growth.stage(progress.masteryPoints())) + " · ";
             lines.add(new Line(stage + "熟练度 " + progress.masteryPoints(), JADE));
-            if (expanded && growth != null && growth.stage(progress.masteryPoints()) > 0)
-                lines.add(new Line(TechniqueGrowthPage.currentEffects(growth, progress), JADE));
+            String gain = expanded ? TechniqueFacts.currentEffects(growth, progress) : "";
+            if (!gain.isEmpty()) lines.add(new Line(gain, JADE));
         } else if (expanded && !starter && !id.equals(FateReworkRules.HEART_ID)) {
             var study = d.study();
             String gates = study.gates() == 0 ? "" : "，过 " + study.gates() + " 关，每关消耗 " + study.gateStabilityCost() + " 点稳定度";
@@ -124,6 +123,12 @@ record TechniqueReading(String title, String kind, String status, int statusColo
             };
             lines.add(new Line(label + " +" + passive.percent() + "%", INK));
         }
+    }
+
+    static List<String> requirements(PanelContext c, ResourceLocation id, TechniqueDefinition d) {
+        if (id.equals(FateReworkRules.HEART_ID)) return List.of("传授：厚土圣胎");
+        return requirements(c, d, TechniqueGrowth.definition(TechniqueGrowthRules.bundled(), id, key -> c.technique(key).orElse(null)).orElse(null),
+                ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID.equals(id));
     }
 
     private static List<String> requirements(PanelContext c, TechniqueDefinition d,

@@ -32,27 +32,18 @@ class WorldAtlasTest {
         assertThrows(IllegalArgumentException.class,()->new WorldAtlas.Region("x","x",Double.NaN,0));
         assertEquals(WorldAtlas.Status.UNAVAILABLE,WorldAtlas.state(WorldAtlas.Status.UNAVAILABLE).status());
     }
-    @Test void zoomKeepsThePointerInPlaceAndStaysInsideTheMap() {
-        var v=new AtlasViewport();v.resize(1004,668,4000);
-        assertEquals(1,v.zoom());
-        double x=v.worldX(300),z=v.worldZ(200);
-        v.zoomAt(4,300,200);
-        assertEquals(4,v.zoom(),1e-9);assertEquals(300,v.screenX(x),1e-6);assertEquals(200,v.screenY(z),1e-6);
-        v.zoomAt(1000,300,200);assertEquals(AtlasViewport.MAX_ZOOM,v.zoom());
-        v.look(0,0,.01);assertEquals(1,v.zoom());
-    }
-    @Test void paperIconsAndTerrainRenderHeadlessly() throws Exception {
+    @Test void reliefSeparatesLandFromSeaAndTracesTheCoast() throws Exception {
         try(var in=getClass().getResourceAsStream(WorldPlanRules.RESOURCE)){
             var plan=new WorldPlan(20261017,new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8)));
-            var geometry=new AtlasGeometry(WorldAtlasSampler.capture(plan));
-            var painter=new AtlasInkPainter();
-            assertEquals(AtlasInkPainter.WIDTH,painter.paper(1).getWidth());
-            assertEquals(AtlasIcon.CELL*AtlasIcon.values().length,AtlasIcon.sheet().getWidth());
-            var map=painter.map(geometry,new AtlasInkPainter.View(0,0,.1,1,1,1004,668,true,true,true,List.of(),List.of()));
-            assertEquals(1004,map.getWidth());
-            var colors=new HashSet<Integer>();
-            for(int y=0;y<668;y+=8)for(int px=0;px<1004;px+=8)colors.add(map.getRGB(px,y));
-            assertTrue(colors.size()>20);
+            var relief=new AtlasRelief(WorldAtlasSampler.capture(plan));
+            assertEquals(AtlasRelief.SIZE*AtlasRelief.SIZE,relief.pixels.length);
+            int land=0,sea=0;var heights=new HashSet<Integer>();
+            for(int i=0;i<relief.pixels.length;i+=97){
+                int ground=relief.pixels[i]>>8&255;
+                if(ground==255){land++;heights.add(relief.pixels[i]&255);}else if(ground<40)sea++;
+            }
+            assertTrue(land>500,"land "+land);assertTrue(sea>200,"sea "+sea);assertTrue(heights.size()>40,"heights "+heights.size());
+            assertFalse(relief.coast.isEmpty());
         }
     }
 }

@@ -19,7 +19,7 @@ public final class WorldUiEvidence {
     @SubscribeEvent public static void rendered(ScreenEvent.Render.Post event) {
         if(!ENABLED)return;
         var screen=event.getScreen();String name=screen.getClass().getSimpleName();
-        if(!java.util.Set.of("CreateWorldScreen","CultivationProfileScreen","PauseScreen","TitleScreen",
+        if(!java.util.Set.of("CreateWorldScreen","HMenuScreen","PauseScreen","TitleScreen",
                 "SelectWorldScreen","JoinMultiplayerScreen","ConfirmScreen").contains(name))return;
         JsonObject row=new JsonObject();row.addProperty("screen",name);row.addProperty("width",screen.width);row.addProperty("height",screen.height);
         JsonArray widgets=new JsonArray();walk(screen,widgets);row.add("widgets",widgets);

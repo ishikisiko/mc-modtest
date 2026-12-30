@@ -386,32 +386,30 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java",
+            "src/main/java/com/example/yuanxian/client/hmenu/HMenuScreen.java",
             """
-            package com.example.yuanxian.client.cultivation;
-            public final class CultivationProfileScreen extends Screen {
-                private enum View { PROFILE, MEDITATION }
-                private View view = View.PROFILE;
-                protected void init() {
-                    addRenderableWidget(Button.builder(
-                            Component.translatable("screen.yuanxian.cultivation.tab.profile"),
-                            button -> setView(View.PROFILE)).build());
-                    addRenderableWidget(Button.builder(
-                            Component.translatable("screen.yuanxian.cultivation.tab.meditation"),
-                            button -> setView(View.MEDITATION)).build());
-                    actionButton("screen.yuanxian.cultivation.button.normal", START_NORMAL);
-                    actionButton("screen.yuanxian.cultivation.button.spirit", START_SPIRIT);
-                    actionButton("screen.yuanxian.cultivation.button.stop", STOP);
-                    actionButton("screen.yuanxian.cultivation.button.advancement", START_BREAKTHROUGH);
+            package com.example.yuanxian.client.hmenu;
+            public final class HMenuScreen extends Screen {
+                private final MenuPage[] pages = {new SelfPage(this)};
+                private int page;
+                void go(int next) { page = next; }
+            }
+            """,
+        )
+        self.write(
+            "src/main/java/com/example/yuanxian/client/hmenu/SelfPage.java",
+            """
+            package com.example.yuanxian.client.hmenu;
+            final class SelfPage extends MenuPage {
+                void build(Board b) {
+                    action(b, START_NORMAL);
+                    action(b, START_SPIRIT);
+                    action(b, STOP);
+                    action(b, START_BREAKTHROUGH);
+                    b.dim(Component.translatable("screen.yuanxian.cultivation.waiting"));
                 }
-                private void setView(View newView) { view = newView; }
-                private void actionButton(String key, MeditationIntentAction action) {
-                    Button.builder(Component.translatable(key),
-                            button -> ClientCultivationIntentSender.send(action)).build();
-                }
-                public void render(GuiGraphics graphics, int x, int y, float tick) {
-                    ClientCultivationState.latest();
-                    Component.translatable("screen.yuanxian.cultivation.spiritual_affinity");
+                private void action(Board b, MeditationIntentAction action) {
+                    b.spot().click(() -> ClientCultivationIntentSender.send(action));
                 }
             }
             """,
@@ -422,13 +420,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             "block.yuanxian.technique_inheritance_stele": "Technique Inheritance Stele",
             "message.yuanxian.cultivation.awakening.success": "Awakened",
             "message.yuanxian.cultivation.inheritance.success": "Inherited",
-            "screen.yuanxian.cultivation.tab.profile": "Profile",
-            "screen.yuanxian.cultivation.tab.meditation": "Meditation",
-            "screen.yuanxian.cultivation.button.normal": "Normal",
-            "screen.yuanxian.cultivation.button.spirit": "Spirit",
-            "screen.yuanxian.cultivation.button.stop": "Stop",
-            "screen.yuanxian.cultivation.button.advancement": "Advance",
-            "screen.yuanxian.cultivation.spiritual_affinity": "Spiritual Affinity",
+            "screen.yuanxian.cultivation.waiting": "Waiting",
         }
         for locale in ("en_us", "zh_cn"):
             self.write_json(f"src/main/resources/assets/yuanxian/lang/{locale}.json", languages)
@@ -687,17 +679,17 @@ class CultivationInitiationValidationTest(unittest.TestCase):
 
         self.assert_error_contains(result, "spiritual affinity must reject negative values")
 
-    def test_missing_meditation_button_translation_is_rejected(self) -> None:
+    def test_missing_h_screen_translation_is_rejected(self) -> None:
         path = self.root / "src/main/resources/assets/yuanxian/lang/zh_cn.json"
         language = json.loads(path.read_text(encoding="utf-8"))
-        del language["screen.yuanxian.cultivation.button.spirit"]
+        del language["screen.yuanxian.cultivation.waiting"]
         path.write_text(json.dumps(language, indent=2), encoding="utf-8")
 
         result = self.validate()
 
         self.assert_error_contains(
             result,
-            "missing non-empty H-screen translation screen.yuanxian.cultivation.button.spirit",
+            "missing non-empty H-screen translation screen.yuanxian.cultivation.waiting",
         )
 
     def test_basic_breathing_requirement_drift_is_rejected(self) -> None:

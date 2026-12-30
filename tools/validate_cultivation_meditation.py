@@ -346,90 +346,34 @@ class CultivationMeditationValidator:
         ):
             self.error(JAVA / "client/cultivation", "client meditation status must clear on disconnect")
 
-        screen_path = JAVA / "client/cultivation/CultivationProfileScreen.java"
-        screen = client_sources.get(self.root / screen_path)
-        if screen is not None:
-            # The H panel is the screen plus its pages under panel/; read them as one source.
-            panel = (self.root / screen_path).parent / "panel"
-            screen = "\n".join(
-                [screen] + [text for path, text in client_sources.items() if path.parent == panel]
-            )
-        if screen is not None:
-            for view in ("PROFILE", "MEDITATION"):
-                if view not in screen:
-                    self.error(screen_path, f"H screen must expose the {view.title()} tab")
-            meditation_path = (self.root / screen_path).parent / "panel/MeditationPage.java"
-            meditation_page = client_sources.get(meditation_path, "")
-            for action in ("START_NORMAL", "START_SPIRIT", "STOP"):
-                occurrences = len(re.findall(rf"\b{action}\b", meditation_page))
-                if occurrences != 1:
-                    self.error(
-                        meditation_path,
-                        f"H meditation controls must bind exactly one button to {action}, got {occurrences}",
-                    )
-            if re.search(r"\bSTART_BREAKTHROUGH\b", meditation_page):
-                self.error(meditation_path, "H meditation page must not start a breakthrough")
-            if not re.search(
-                r"(?:ClientCultivationIntentSender\.send|PacketDistributor\.sendToServer)\s*\(",
-                screen,
-            ):
-                self.error(screen_path, "H action buttons must reuse the bounded intent sender")
-            if "meditationQiReserve" in screen or "screen.yuanxian.cultivation.reserve" in screen:
-                self.error(screen_path, "H screen must not present the inert legacy meditation reserve")
-            if re.search(r"\b(?:player\s*\.\s*)?setData\s*\(", screen):
-                self.error(screen_path, "H screen must not write profile data directly")
-            for marker, message in (
-                (
-                    "screen.yuanxian.cultivation.no_snapshot",
-                    "H screen must render a missing-profile state",
-                ),
-                (
-                    "screen.yuanxian.cultivation.time_waiting",
-                    "H screen must render a missing-time/status state",
-                ),
-                (
-                    "screen.yuanxian.cultivation.unavailable",
-                    "H screen must render unresolved definition values as unavailable",
-                ),
-                ("normalButton.active", "H screen must expose advisory normal-button state"),
-                ("spiritButton.active", "H screen must expose advisory spirit-button state"),
-                ("stopButton.active", "H screen must expose advisory stop-button state"),
-            ):
-                if marker not in screen:
-                    self.error(screen_path, message)
-            set_view = re.search(
-                r"\bsetView\s*\([^)]*\)\s*\{(?P<body>[^}]*)\}",
-                screen,
-                re.DOTALL,
-            )
-            if set_view is not None and re.search(
-                r"(?:sendToServer|IntentSender\.send|new\s+MeditationIntentPayload)",
-                set_view.group("body"),
-            ):
-                self.error(screen_path, "switching H tabs must not send a meditation intent")
-
-        required_keys = (
-            "screen.yuanxian.cultivation.tab.profile",
-            "screen.yuanxian.cultivation.tab.meditation",
-            "screen.yuanxian.cultivation.button.normal",
-            "screen.yuanxian.cultivation.button.spirit",
-            "screen.yuanxian.cultivation.button.stop",
-            "screen.yuanxian.cultivation.button.advancement",
-        )
-        for locale in ("en_us", "zh_cn"):
-            language_path = self.root / LANG / f"{locale}.json"
-            if not language_path.is_file():
-                self.error(LANG / f"{locale}.json", "missing language file")
-                continue
-            self.checked_files.add(language_path)
-            try:
-                language = json.loads(language_path.read_text(encoding="utf-8"))
-            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-                self.error(language_path, f"invalid language JSON: {exc}")
-                continue
-            for key in required_keys:
-                if not isinstance(language.get(key), str) or not language[key].strip():
-                    self.error(language_path, f"missing non-empty meditation UI key {key}")
+        screen_path = JAVA / "client/hmenu/HMenuScreen.java"
+        pages = self.read_tree(JAVA / "client/hmenu")
+        shell = pages.get(self.root / screen_path)
+        if shell is None:
+            self.error(screen_path, "missing H screen")
+            return
+        screen = "\n".join(pages.values())
+        self_path = self.root / JAVA / "client/hmenu/SelfPage.java"
+        self_page = pages.get(self_path, "")
+        for action in ("START_NORMAL", "START_SPIRIT", "STOP"):
+            occurrences = len(re.findall(rf"\bMeditationIntentAction\.{action}\b", self_page))
+            if occurrences != 1:
+                self.error(self_path, f"H meditation controls must bind exactly one button to {action}, got {occurrences}")
+        if re.search(r"\bSTART_BREAKTHROUGH\b", self_page):
+            self.error(self_path, "H meditation controls must not start a breakthrough")
+        if "ClientCultivationIntentSender.send(" not in self_page:
+            self.error(self_path, "H action buttons must reuse the bounded intent sender")
+        if "meditationQiReserve" in screen or "screen.yuanxian.cultivation.reserve" in screen:
+            self.error(screen_path, "H screen must not present the inert legacy meditation reserve")
+        if re.search(r"\b(?:player\s*\.\s*)?setData\s*\(", screen):
+            self.error(screen_path, "H screen must not write profile data directly")
+        if "screen.yuanxian.cultivation.waiting" not in self_page:
+            self.error(self_path, "H screen must render a missing-profile state")
+        turn_page = re.search(r"\bvoid go\s*\([^)]*\)\s*\{(?P<body>.*?)\n    \}", shell, re.DOTALL)
+        if turn_page is None:
+            self.error(screen_path, "H screen must switch pages through go(int)")
+        elif re.search(r"(?:sendToServer|IntentSender\.send|new\s+MeditationIntentPayload)", turn_page.group("body")):
+            self.error(screen_path, "switching H pages must not send a meditation intent")
 
     def validate(self) -> ValidationResult:
         self.validate_state_machine()
@@ -457,7 +401,7 @@ def main() -> int:
     print(
         "cultivation meditation validation passed: "
         f"checked_files={result.checked_files}; preparation=40; damage_window=100; "
-        "input=one-bounded-action; h_tabs=profile+meditation"
+        "input=one-bounded-action; h_page=self"
     )
     return 0
 

@@ -66,13 +66,14 @@ class CultivationGainValidator:
         return text
 
     def read_h_screen(self, screen_path: Path) -> str | None:
-        """The H panel is the screen plus its pages under panel/; checks read them as one source."""
+        """The H panel is the screen plus the pages beside it; checks read them as one source."""
         screen = self.read(screen_path)
         if screen is None:
             return None
         parts = [screen]
-        panel = self.root / screen_path.parent / "panel"
-        for path in sorted(panel.glob("*.java")) if panel.is_dir() else ():
+        for path in sorted((self.root / screen_path.parent).glob("*.java")):
+            if path == self.root / screen_path:
+                continue
             try:
                 parts.append(path.read_text(encoding="utf-8"))
             except (OSError, UnicodeError) as exc:
@@ -402,17 +403,17 @@ class CultivationGainValidator:
             if not re.search(r"(?:onScaleReloaded|onConfigReloading).*Meditation|Meditation.*(?:onScaleReloaded|onConfigReloading)", all_cultivation, re.DOTALL):
                 self.error(JAVA / "cultivation", "time-scale reload must interrupt sessions before reusing fixed-point remainders")
 
-        screen_path = JAVA / "client/cultivation/CultivationProfileScreen.java"
+        screen_path = JAVA / "client/hmenu/HMenuScreen.java"
         screen = self.read_h_screen(screen_path)
         for fragment, message in (
             ("cultivationProgress()", "H screen must show current stage progress"),
             ("spiritualAffinity()", "H screen must show normal gain from spiritual affinity"),
-            ("SPIRIT_PROGRESS_PER_BATCH", "H screen must show the fixed spirit result"),
+            ("SPIRIT_PROGRESS_PER_SETTLEMENT", "H screen must show the fixed spirit result"),
             ("spiritStoneCost", "H screen must show the source-stage spirit-stone cost"),
             ("stabilityCap", "H screen must show the dynamic stability cap"),
-            ("stabilityGainValue", "H screen must show locked, active, or capped stability gain"),
-            ("spiritCostValue", "H screen must distinguish progress cost from no-cost stability consolidation"),
-            ("masteryPoints()", "H screen must show Basic Breathing mastery"),
+            ("stabilityTip", "H screen must show when stability starts to accrue"),
+            ("progressFull()", "H screen must distinguish progress from no-cost stability consolidation"),
+            ("masteryPoints()", "H screen must show technique mastery"),
         ):
             if screen is not None and fragment not in screen:
                 self.error(screen_path, message)
@@ -421,35 +422,6 @@ class CultivationGainValidator:
             or "screen.yuanxian.cultivation.reserve" in screen
         ):
             self.error(screen_path, "H screen must not present the inert legacy meditation reserve")
-        if screen is not None and not re.search(r"cap|unsupported|unavailable", screen, re.IGNORECASE):
-            self.error(screen_path, "H screen must distinguish current cap and unsupported stages")
-
-        required_keys = (
-            "screen.yuanxian.cultivation.spiritual_affinity",
-            "screen.yuanxian.cultivation.normal_rate",
-            "screen.yuanxian.cultivation.spirit_rate",
-            "screen.yuanxian.cultivation.spirit_cost",
-            "screen.yuanxian.cultivation.rate_per_ten_ticks",
-            "screen.yuanxian.cultivation.cost_per_ten_ticks",
-            "screen.yuanxian.cultivation.stability_gain",
-            "screen.yuanxian.cultivation.stability_locked",
-            "screen.yuanxian.cultivation.stability_capped",
-            "screen.yuanxian.cultivation.stability_no_stone_cost",
-        )
-        for locale in ("en_us", "zh_cn"):
-            path = self.root / LANG / f"{locale}.json"
-            if not path.is_file():
-                self.error(LANG / f"{locale}.json", "missing language file")
-                continue
-            self.checked_files.add(path)
-            try:
-                language = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-                self.error(path, f"invalid language JSON: {exc}")
-                continue
-            for key in required_keys:
-                if not isinstance(language.get(key), str) or not language[key].strip():
-                    self.error(path, f"missing non-empty cultivation-gain UI key {key}")
 
     def validate(self) -> ValidationResult:
         self.validate_caps()

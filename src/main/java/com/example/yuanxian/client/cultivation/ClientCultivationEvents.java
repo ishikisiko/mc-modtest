@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.cultivation;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.client.hmenu.HMenuScreen;
 import com.example.yuanxian.client.sim.ClientWorldSimState;
 import com.example.yuanxian.cultivation.network.CultivationSnapshotReceiver;
 import com.example.yuanxian.cultivation.network.CultivationTimeSnapshotReceiver;
@@ -66,7 +67,6 @@ public final class ClientCultivationEvents {
         ClientCultivationState.clear();
         ClientAwakening.clear();
         ClientWorldSimState.clear();
-        com.example.yuanxian.client.atlas.AtlasTextures.clear();
     }
 
     @SubscribeEvent
@@ -75,7 +75,7 @@ public final class ClientCultivationEvents {
         SpiritGroundParticles.tick(minecraft);
         while (ClientCultivationKeyMappings.OPEN_PROFILE.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
-                minecraft.setScreen(new CultivationProfileScreen());
+                HMenuScreen.open();
             }
         }
         consumeIntent(
@@ -107,7 +107,7 @@ public final class ClientCultivationEvents {
                         PacketDistributor.sendToServer(new SpiritTrialIntentPayload(spirit.attempt(), spirit.strike(), spirit.action()));
                     }
                 } else if (action == MeditationIntentAction.START_BREAKTHROUGH && opensBreakthroughChoices()) {
-                    minecraft.setScreen(CultivationProfileScreen.breakthroughs());
+                    HMenuScreen.breakthroughs();
                 } else {
                     ClientCultivationIntentSender.send(action);
                 }

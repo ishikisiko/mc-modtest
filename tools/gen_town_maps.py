@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the H panel maps from the current capital heightfields and sparse structure tiles."""
+"""Draw the relief textures of the capital maps from the heightfields and sparse structure tiles."""
 from __future__ import annotations
 
 import argparse
@@ -48,6 +48,7 @@ def services(city: dict) -> list[dict]:
 
 
 def ink(block: str, elevated: bool) -> tuple[int, int, int]:
+    """预览网页用的平面配色。"""
     if block.startswith("yuanxian:tianheng_"):
         role = block.removeprefix("yuanxian:tianheng_")
         if role in ("roof", "ridge", "ink_jade", "slate"):
@@ -68,6 +69,30 @@ def ink(block: str, elevated: bool) -> tuple[int, int, int]:
     if any(term in block for term in ("sand", "snow", "calcite")):
         return (221, 216, 188)
     return (141, 151, 129) if elevated else (198, 198, 163)
+
+
+def surface(block: str, rise: int) -> tuple[float, float, float]:
+    """一格的高度、地面和屋顶种类，菜单的着色器照它打光。
+
+    高度零到一；地面一是铺装，零点四五是土和草，再低是水；屋顶种类按天衡殿、瓦、石、木、树从高到低。
+    """
+    if block in ("minecraft:water", "minecraft:lava"):
+        return 0, .12, 0
+    green = any(term in block for term in ("leaves", "grass_block", "moss", "azalea", "stem", "farmland"))
+    if rise <= 2:
+        paved = any(term in block for term in ("paving", "flagstone", "road_", "cobblestone", "gravel", "sidewalk", "planks", "brick", "tianheng_"))
+        return .05 if paved else .02, 1 if paved else .45, 0
+    if green:
+        return .10 + .30 * min(1, rise / 12), .45, .20
+    if block.startswith("yuanxian:tianheng_") and block.removeprefix("yuanxian:tianheng_") in ("roof", "ridge", "ink_jade", "slate"):
+        kind = 1
+    elif any(term in block for term in ("roof", "tile", "shingle", "tianheng_")):
+        kind = .80
+    elif any(term in block for term in ("planks", "log", "wood", "terracotta", "brick")):
+        kind = .42
+    else:
+        kind = .62
+    return .42 + .58 * min(1, rise / 26), .45, kind
 
 
 def map_pixels(root: Path, city: dict, pixel_width: int, pixel_depth: int) -> list[bytes]:
@@ -124,21 +149,12 @@ def map_pixels(root: Path, city: dict, pixel_width: int, pixel_depth: int) -> li
                 if base != ground[index]:
                     material[index] = fill_block
 
-    colors = {}
     rows = []
     for pz in range(pixel_depth):
         row = bytearray()
         for px in range(pixel_width):
             i = pz * pixel_width + px
-            name, y = material[i], heights[i]
-            key = (name, y - ground[i] > 2)
-            if key not in colors:
-                colors[key] = ink(*key)
-            color = colors[key]
-            slope = y - heights[i - 1] if px else 0
-            slope += y - heights[i - pixel_width] if pz else 0
-            shade = 0 if name in ("minecraft:water", "minecraft:lava") else max(-24, min(24, slope * 5))
-            row.extend((*[max(0, min(255, c + shade)) for c in color], 255))
+            row.extend((*[round(255 * v) for v in surface(material[i], heights[i] - ground[i])], 255))
         rows.append(bytes(row))
     return rows
 

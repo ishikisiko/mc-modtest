@@ -1,6 +1,7 @@
 package com.example.yuanxian.client;
 
 import com.example.yuanxian.ModBrand;
+import com.example.yuanxian.client.hmenu.HMenuConfig;
 import java.lang.ref.WeakReference;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -28,6 +30,7 @@ public final class YuanxianClientConfiguration {
             settingsScreen = new WeakReference<>(screen);
             return screen;
         });
+        container.registerConfig(ModConfig.Type.CLIENT, HMenuConfig.SPEC, "yuanxian-menu-client.toml");
         NeoForge.EVENT_BUS.addListener(this::addDropsFolder);
     }
 

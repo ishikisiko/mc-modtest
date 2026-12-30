@@ -1,5 +1,7 @@
 package com.example.yuanxian.client.cultivation.panel;
 
+import com.example.yuanxian.combat.SkillBindingRules;
+import com.example.yuanxian.combat.runtime.AirMovementRules;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import com.google.gson.JsonParser;
@@ -47,6 +49,8 @@ class TechniquePreviewTest {
                 var d = TechniqueDefinition.CODEC.parse(JsonOps.INSTANCE, raw).getOrThrow();
                 if (d.isCore()) continue;
                 var id = ResourceLocation.fromNamespaceAndPath("yuanxian", file.getFileName().toString().replace(".json", ""));
+                // 学会就一直生效的没有施放消耗，空中身法的数值由 AirMovementRules 另写。
+                if (AirMovementRules.isManual(id) || SkillBindingRules.kind(id, d) == SkillBindingRules.Kind.NONE) continue;
                 var lines = new ArrayList<Component>();
                 TechniqueArtText.append(lines, id, d, TechniqueCombatGrowth.fromProgress(null, id, d));
                 var text = String.join("\n", lines.stream().map(Component::getString).toList());

@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.story;
 
+import com.example.yuanxian.client.hmenu.HMenuScreen;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.story.net.FirstCraftViewPayload;
 import com.example.yuanxian.story.net.StoryDialoguePayload;
@@ -46,9 +47,7 @@ public final class ClientStory {
         StoryMarker.clear();
         ClientFirstCrafts.clear();
         var mc = Minecraft.getInstance();
-        if (mc.screen instanceof FirstCraftScreen) mc.setScreen(null);
-        else if (mc.screen instanceof StoryDialogueScreen dialogue) dialogue.dismiss();
-        else if (mc.screen instanceof com.example.yuanxian.client.cultivation.CultivationProfileScreen panel && panel.journeyOpen()) mc.setScreen(null);
+        if (mc.screen instanceof StoryDialogueScreen dialogue) dialogue.dismiss();
     }
     static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
@@ -110,7 +109,7 @@ public final class ClientStory {
             }
         }
         while (StoryClient.JOURNAL.consumeClick()) {
-            if (mc.screen == null && mc.player.isAlive()) ClientFirstCrafts.journal();
+            if (mc.screen == null && mc.player.isAlive()) HMenuScreen.trail();
         }
     }
 }

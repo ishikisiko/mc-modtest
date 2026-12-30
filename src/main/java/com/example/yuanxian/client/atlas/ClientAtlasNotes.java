@@ -13,7 +13,7 @@ public final class ClientAtlasNotes {
 
     public static void install() { AtlasNotes.installReceiver(ClientAtlasNotes::accept); }
 
-    static AtlasNotes get() { return notes; }
+    public static AtlasNotes get() { return notes; }
 
     private static void accept(AtlasNotes next) {
         var before = notes;

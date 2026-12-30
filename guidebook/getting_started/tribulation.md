@@ -16,7 +16,7 @@ navigation:
 
 金丹雷劫每次开启时从背包扣除一颗凝金丹，各品级路线均可使用。天道筑基可直接引劫。凝金丹方可用书、二境上品凝元果、赤阳根、聚灵叶和下品灵石各一份在工作台合成，学会后在[丹炉](./alchemy.md)炼制。
 
-按冲关键 <KeyBind id="key.yuanxian.start_advancement" /> 打开「内视」选择，或在修仙面板「修炼」点击「选择引劫」。点击对应试炼后关闭面板，顶部状态条会显示准备倒计时和有效受击次数。初次准备期可以用收功键 <KeyBind id="key.yuanxian.stop_meditation" /> 取消，不扣稳定度；正式起雷后不能靠收功结束。
+按冲关键 <KeyBind id="key.yuanxian.start_advancement" /> 打开「自身」页选择，也可以自己翻到「自身」页点「突破」。点击对应试炼后关闭面板，顶部状态条会显示准备倒计时和有效受击次数。初次准备期可以用收功键 <KeyBind id="key.yuanxian.stop_meditation" /> 取消，不扣稳定度；正式起雷后不能靠收功结束。
 
 | 试炼 | 所需有效命中 |
 |---|---:|

@@ -1,6 +1,21 @@
-> 0.100.2：H 增加“行迹”页，当时共八页；O 直接打开此页。行迹独立于修炼档案快照，支持固定出入按钮和正文滚动，其余页面继续等待修炼档案。
-
 # Cultivation Panel
+
+## 修行面板重做（0.257.0）
+
+H 打开 `client/hmenu/HMenuScreen`，六页：自身、功法、天下、地图、行迹、手册。Q、E 翻页，O 直达行迹，再按一次关闭。旧的 `CultivationProfileScreen`、`WorldAtlasScreen`、`FirstCraftScreen` 和各 `*Page` 已删除，本文后面写到它们的章节只是历史。
+
+- **两套皮肤**：螺钿漆（默认）和铜镜，由 `HMenuConfig` 记在 `yuanxian-menu-client.toml`，面板里点半圆图标切换。自身、功法两页各有一套版面，其余四页共用版面，只换材质。
+- **坐标**：设计稿 1920×1080，按窗口较短的一边等比缩放并居中，不跟随原版界面尺寸。
+- **一页怎么画**：`MenuPage.build` 只读客户端快照，把内容写进 `Board`，每半秒和每次操作后重来。铸在底上的部分按值比较，变了才由 `Stage` 在后台线程用 `Layers` 重画成两张贴图，再交给 `hmenu_lacquer` / `hmenu_bronze` 着色器打光。文字、物品、立绘和会动的标记每帧直接画。
+- **悬停说明**：`Tip` 统一样式。功法说明里播放 `TechniqueDemo`；属性说明由 `StatSheet` 逐项列出来源并求和。新加能看的东西时，给 `Board.spot` / `circle` 配上 `tip`。
+- **地图**：`AtlasRelief` 在后台把服务器同步的舆图算成高度、海岸和道路，`Terrain` 保存贴图，`MapLines` 画线。城内底图仍是 `textures/gui/town_map/<城>.png`，三个通道是高度、地面和屋顶，由 `tools/gen_town_maps.py` 生成。
+- **行迹**：山脊线只在 `TrailPage.ridge` 定义一次，节点、道路和着色器都用它。进度从修炼档案推算，不另存。
+- **手册**：`Manual` 读取 GuideME 已解析的页面，按面板字号重新排版。改 `guidebook/` 即可，两处一起变。
+- **阡镇**：尚在开发，H 菜单、登录提示和手册里都没有入口。角色若还留在个人秘境，行迹页的委托远征里会出现「返回原世界」。
+- 图标、功法图标映射和字体子集归 `tools/hmenu_art/`，运行 `python3 tools/hmenu_art/build.py` 导出。字体没有的字会退回原版字体。
+
+`client/cultivation/panel` 里剩下的类供交谈、商店、拍卖、测灵碑等界面使用。旧面板的取证脚本（`ink_hub_evidence.py`、`cultivation_ink_evidence.py` 等）点的是旧界面坐标，不再适用。
+
 
 ## 快捷栏与修炼按键（0.215.0）
 

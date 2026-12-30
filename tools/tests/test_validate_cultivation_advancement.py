@@ -22,6 +22,7 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
         paths = (
             "src/main/java/com/example/yuanxian/cultivation",
             "src/main/java/com/example/yuanxian/client/cultivation",
+            "src/main/java/com/example/yuanxian/client/hmenu",
             "src/main/resources/data/yuanxian/yuanxian/realm",
             "src/main/resources/assets/yuanxian/lang",
         )

@@ -5,7 +5,6 @@ import com.example.yuanxian.cultivation.technique.DefenseHeartText;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
 import com.example.yuanxian.client.combat.TechniqueDemo;
 import com.example.yuanxian.client.cultivation.ManualIcons;
-import com.example.yuanxian.combat.SkillBindingRules;
 import com.example.yuanxian.cultivation.TechniqueProgress;
 import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules;
@@ -109,7 +108,7 @@ public final class TechniqueTiles {
             g.renderComponentTooltip(c.font(), details(c, id), x, y);
     }
 
-    private static List<Component> details(PanelContext c, ResourceLocation id) {
+    static List<Component> details(PanelContext c, ResourceLocation id) {
         var d=c.technique(id).orElse(null);var lines=new ArrayList<Component>();
         lines.add(Component.literal(name(c,id)).withStyle(s->s.withColor(palette(c,id).color()&0xFFFFFF)));
         var set = ArmorSetRules.skill(id);
@@ -139,7 +138,7 @@ public final class TechniqueTiles {
             } else if (MartialRuntime.TRUE_FORM.equals(id)) {
                 var state = ClientMartialFates.local();
                 if (state != null) lines.add(Component.literal(state.selected().title + "：" + state.selected().effect));
-                lines.add(Component.literal("在「先天」页切换拳形。"));
+                lines.add(Component.literal("在「自身」页点开这条天命切换拳形。"));
             } else lines.add(Component.literal(String.format(Locale.ROOT,"范围半径 %.1f 格",a.radius())));
             if(!a.granted(c.fates(),c.registries()))lines.add(Component.literal("所需天命未确认、已禁用或不可用"));
             return lines;
@@ -150,8 +149,8 @@ public final class TechniqueTiles {
         if(progress!=null)lines.add(Component.translatable("screen.yuanxian.cultivation.mastery",progress.masteryPoints()));
         if(progress!=null)com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.bundled().find(id).ifPresent(growth->{
             lines.add(Component.literal("修习阶段："+com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.bundled().stageNames().get(growth.stage(progress.masteryPoints()))));
-            lines.add(Component.literal("成长收益："+TechniqueGrowthPage.currentEffects(c,id)));
-            lines.add(Component.literal("选择后点击「修习与参悟」查看潜力与承接关系"));
+            String gain=TechniqueFacts.currentEffects(c,id);
+            if(!gain.isEmpty())lines.add(Component.literal("成长收益："+gain));
         });
         school(c, d).ifPresent(lines::add);
         if (!d.elements().isEmpty()) lines.add(Component.literal(String.join(" · ", elements(c, d))));
@@ -184,8 +183,8 @@ public final class TechniqueTiles {
             var spec = rules.find(id).orElse(null);
             String stage = spec == null ? "" : rules.stageNames().get(spec.stage(progress.masteryPoints())) + "　";
             practice.add(Component.literal(stage + "熟练度 " + progress.masteryPoints()));
-            if (spec != null && spec.stage(progress.masteryPoints()) > 0)
-                practice.add(Component.literal("修习加成：" + TechniqueGrowthPage.currentEffects(spec, progress)));
+            String gain = TechniqueFacts.currentEffects(spec, progress);
+            if (!gain.isEmpty()) practice.add(Component.literal("修习加成：" + gain));
         }
         if (d == null) {
             lines.add(Component.literal("当前无法读取这门功法的资料。"));
@@ -261,8 +260,6 @@ public final class TechniqueTiles {
             int limit = (int) PoiseRules.get().castLimit(poise);
             if (poise > 0) lines.add(Component.literal("每段削韧 " + poise + (limit > poise ? "，每次施放最多 " + limit : "")));
         }
-        if(!d.isCore() && SkillBindingRules.kind(id,d)==SkillBindingRules.Kind.NONE)
-            lines.add(Component.literal("此功法没有主动施放入口"));
     }
 
     private static void heartDetails(List<Component> lines, PanelContext c, TechniqueDefinition definition, HeartMethod heart) {

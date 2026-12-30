@@ -12,7 +12,7 @@ navigation:
 
 ## 凡人到筑基
 
-1. **觉醒灵根**。按 <KeyBind id="key.yuanxian.open_cultivation_profile" /> 打开修仙面板，在「修炼」页点「觉醒灵根」，自动学会《基础吐纳诀》。见[入门仪式](./initiation.md)。
+1. **觉醒灵根**。按 <KeyBind id="key.yuanxian.open_cultivation_profile" /> 打开修仙面板，在「自身」页点「觉醒灵根」，自动学会《基础吐纳诀》。见[入门仪式](./initiation.md)。
 2. **确认天命**。在点数上限内任选天命，也可以不选。确认之后才有炼丹和炼器资质。见[天命、资质与技能分配](./fates_and_skills.md)。
 3. **打坐到炼气三层**。站稳后按 <KeyBind id="key.yuanxian.start_normal_meditation" />，前三层自动突破，修到三层圆满大约五分钟。见[打坐与冲关](./cultivation_loop.md)。
 4. **攒 18 颗下品灵石**。用铁镐挖灵石矿，80 格以上的高山里最多。见[灵石、灵石袋与兑换](./spirit_stones.md)。

@@ -72,7 +72,7 @@ public final class ImmortalArmorItem extends ArmorItem {
         lines.add(Component.literal("四件 " + details.getFirst()).withStyle(ChatFormatting.AQUA));
         for (int i = 1; i < details.size(); i++) lines.add(Component.literal(details.get(i)).withStyle(ChatFormatting.GRAY));
         String terms = "冷却 " + rules.seconds("cooldown") + " 秒";
-        if (rules.active()) terms += " · 耗灵 " + rules.percent("qi_cost") + " · 在 H 技能页绑定";
+        if (rules.active()) terms += " · 耗灵 " + rules.percent("qi_cost") + " · 在 H 功法页绑定";
         lines.add(Component.literal(terms).withStyle(ChatFormatting.GRAY));
     }
 

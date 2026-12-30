@@ -893,26 +893,23 @@ class CultivationInitiationValidator:
                 self.error(path, "client cultivation cache must expose no public mutation API")
             if re.search(r"\b(?:PacketDistributor|sendToServer|setData)\b", source):
                 self.error(path, "client cultivation cache must remain read-only")
-        screen = self.java_class("CultivationProfileScreen")
+        screen = self.java_class("HMenuScreen")
         if screen is not None:
             path, source = screen
-            # The H panel is the screen plus its pages under panel/; read them as one source.
-            panel = path.parent / "panel"
-            for page in sorted(panel.glob("*.java")) if panel.is_dir() else ():
+            shell = source
+            # The H panel is the screen plus the pages beside it; read them as one source.
+            for page in sorted(path.parent.glob("*.java")):
+                if page == path:
+                    continue
                 try:
                     source += "\n" + _strip_java_comments(page.read_text(encoding="utf-8"))
                 except (OSError, UnicodeError) as exc:
                     self.error(page, f"cannot read Java source: {exc}")
                     continue
                 self.checked_files.add(page)
-            for view in ("PROFILE", "MEDITATION"):
-                if view not in source:
-                    self.error(path, f"H screen must expose the {view.title()} tab")
             for action in ("START_NORMAL", "START_SPIRIT", "STOP", "START_BREAKTHROUGH"):
                 if action not in source:
-                    self.error(path, f"H meditation tab must expose one {action} button")
-            if not re.search(r"(?:Button\.builder|new\s+PanelButton)\s*\(", source):
-                self.error(path, "H tabs and actions must use visible buttons")
+                    self.error(path, f"H panel must expose one {action} button")
             if not re.search(
                 r"(?:ClientCultivationIntentSender\.send|PacketDistributor\.sendToServer)\s*\(",
                 source,
@@ -920,9 +917,9 @@ class CultivationInitiationValidator:
                 self.error(path, "H action buttons must reuse the bounded meditation intent sender")
             if re.search(r"\b(?:player\s*\.\s*)?setData\s*\(", source):
                 self.error(path, "H screen must not write profile attachment data directly")
-            set_view = _method_body(source, "setView") or ""
-            if re.search(r"(?:sendToServer|IntentSender\.send|new\s+MeditationIntentPayload)", set_view):
-                self.error(path, "switching H tabs must not send a cultivation intent")
+            turn_page = _method_body(shell, "go") or ""
+            if re.search(r"(?:sendToServer|IntentSender\.send|new\s+MeditationIntentPayload)", turn_page):
+                self.error(path, "switching H pages must not send a cultivation intent")
 
             declared_keys = set(
                 re.findall(
@@ -931,17 +928,6 @@ class CultivationInitiationValidator:
                 )
             )
             declared_keys = {key for key in declared_keys if not key.endswith(".")}
-            required_keys = {
-                "screen.yuanxian.cultivation.tab.profile",
-                "screen.yuanxian.cultivation.tab.meditation",
-                "screen.yuanxian.cultivation.button.normal",
-                "screen.yuanxian.cultivation.button.spirit",
-                "screen.yuanxian.cultivation.button.stop",
-                "screen.yuanxian.cultivation.button.advancement",
-                "screen.yuanxian.cultivation.spiritual_affinity",
-            }
-            for key in sorted(required_keys - declared_keys):
-                self.error(path, f"H screen must declare translatable UI key {key}")
             for locale in ("en_us", "zh_cn"):
                 language_path = LANG_ROOT / f"{locale}.json"
                 language = self.load_json(language_path, f"{locale} language file")

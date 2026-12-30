@@ -23,6 +23,7 @@ class CultivationGainValidationTest(unittest.TestCase):
             "src/main/java/com/example/yuanxian/cultivation",
             "src/main/java/com/example/yuanxian/alchemy",
             "src/main/java/com/example/yuanxian/client/cultivation",
+            "src/main/java/com/example/yuanxian/client/hmenu",
             "src/main/resources/data/yuanxian/yuanxian/realm",
             "src/main/resources/assets/yuanxian/lang",
         )
@@ -281,19 +282,15 @@ class CultivationGainValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "legacy meditation reserve must be inert")
 
     def test_full_progress_no_cost_ui_removal_is_rejected(self) -> None:
-        screen = (
-            self.fixture_root
-            / "src/main/java/com/example/yuanxian/client/cultivation/panel/MeditationPage.java"
-        )
-        text = screen.read_text(encoding="utf-8")
-        self.assertIn("spiritCostValue", text)
-        screen.write_text(text.replace("spiritCostValue", "legacySpiritCost", 2), encoding="utf-8")
+        for screen in (self.fixture_root / "src/main/java/com/example/yuanxian/client/hmenu").glob("*.java"):
+            text = screen.read_text(encoding="utf-8")
+            screen.write_text(text.replace("progressFull()", "legacyFull()"), encoding="utf-8")
 
         result = self.validate()
 
         self.assert_error_contains(
             result,
-            "distinguish progress cost from no-cost stability consolidation",
+            "distinguish progress from no-cost stability consolidation",
         )
 
 

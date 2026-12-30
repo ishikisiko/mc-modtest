@@ -60,9 +60,9 @@ final class TechniqueStage {
         }
     }
 
-    void begin(GuiGraphics g, int x, int y, int width, int height) {
+    void begin(GuiGraphics g, int x, int y, int width, int height, int sky, int ground, int grid) {
         g.enableScissor(x, y, x + width, y + height);
-        g.fillGradient(x, y, x + width, y + height, 0xff101e28, 0xff2d4845);
+        g.fillGradient(x, y, x + width, y + height, sky, ground);
         g.flush();
         // 长射程招式也要能看清起手。放大人物后，把头顶和剑尖的空间计入取景。
         double actorUnit = Math.min(16, height * .19);
@@ -82,13 +82,12 @@ final class TechniqueStage {
         double end = Math.max(Math.abs(left), Math.abs(right)) + Math.max(width, height / Math.sin(P)) / scale;
         double line = .26 / scale;
         for (double i = 0; i <= end; i += step) {
-            groundLine(g, i, end, line);
-            if (i != 0) groundLine(g, -i, end, line);
+            groundLine(g, i, end, line, grid);
+            if (i != 0) groundLine(g, -i, end, line, grid);
         }
     }
 
-    private static void groundLine(GuiGraphics g, double i, double end, double line) {
-        int color = 0x225e928a;
+    private static void groundLine(GuiGraphics g, double i, double end, double line, int color) {
         stroke(g, new Vec3(i, -.05, -end), new Vec3(i, -.05, end), line, color);
         stroke(g, new Vec3(-end, -.05, i), new Vec3(end, -.05, i), line, color);
     }

@@ -1,6 +1,5 @@
 package com.example.yuanxian.client.story;
 
-import com.example.yuanxian.client.cultivation.CultivationProfileScreen;
 import com.example.yuanxian.story.craft.CraftHint;
 import com.example.yuanxian.story.craft.FirstCraft;
 import com.example.yuanxian.story.craft.FirstCraftProgress;
@@ -43,9 +42,9 @@ public final class ClientFirstCrafts {
         else if (!before.equals(progress)) fullUntil = 0;
     }
 
-    static boolean inventoryFull() { return owner != null && owner.tickCount < fullUntil; }
+    public static boolean inventoryFull() { return owner != null && owner.tickCount < fullUntil; }
 
-    static FirstCraftProgress progress() {
+    public static FirstCraftProgress progress() {
         return owner == Minecraft.getInstance().player ? progress : FirstCraftProgress.EMPTY;
     }
 
@@ -66,10 +65,5 @@ public final class ClientFirstCrafts {
         if (progress().tracked() == null) return false;
         hidden = !hidden;
         return true;
-    }
-
-    static void journal() {
-        if (progress().tracked() != null || hasReward()) FirstCraftScreen.open(null);
-        else Minecraft.getInstance().setScreen(CultivationProfileScreen.journey());
     }
 }

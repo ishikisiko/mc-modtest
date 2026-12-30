@@ -235,7 +235,7 @@ def source_data(arts, check):
                  "\n  icon: yuanxian:manual_active_xuan\n---",
                  f"# {title}", shop,
                  "研读秘籍之前先学会对应路线的入门功法。境界决定何时可以学习，黄、玄、地、天品决定研读要求。"
-                 '学成后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「技能」页分配按键。',
+                 '学成后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「功法」页分配按键。',
                  "武器与拳掌的 1X 对应角色的一倍物理攻击，五行的 1X 对应各自的一倍法术伤害基准。"
                  "每段会分别判定命中，较高倍率需满足该招的额外条件。"]
         for tier in tiers:

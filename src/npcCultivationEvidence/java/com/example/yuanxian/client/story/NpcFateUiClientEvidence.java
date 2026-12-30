@@ -1,8 +1,7 @@
 package com.example.yuanxian.client.story;
 
-import com.example.yuanxian.client.cultivation.CultivationProfileScreen;
 import com.example.yuanxian.client.cultivation.panel.NpcFateLayout;
-import com.example.yuanxian.client.cultivation.panel.WorldPage;
+import com.example.yuanxian.client.hmenu.HMenuScreen;
 import com.example.yuanxian.client.sim.ClientWorldSimState;
 import com.example.yuanxian.sim.fate.NpcFateRoll;
 import com.example.yuanxian.sim.runtime.net.WorldSimQuery;
@@ -38,7 +37,7 @@ public final class NpcFateUiClientEvidence {
     @SubscribeEvent public static void rendered(ScreenEvent.Render.Post event)throws Exception {
         if(pending==null)return;
         boolean npc=pending.startsWith("npc-");
-        if(npc&&!(event.getScreen() instanceof NpcDialogueScreen)||!npc&&!(event.getScreen() instanceof CultivationProfileScreen))return;
+        if(npc&&!(event.getScreen() instanceof NpcDialogueScreen)||!npc&&!(event.getScreen() instanceof HMenuScreen))return;
         if(pending.equals("npc-dialogue-tooltip")) {
             var cards=field(NpcDialogueScreen.class,event.getScreen(),"fateCards");
             if(((List<?>)field(com.example.yuanxian.client.cultivation.panel.NpcFateCards.class,cards,"hovered")).isEmpty())return;
@@ -79,26 +78,14 @@ public final class NpcFateUiClientEvidence {
             }else if(stage==3){
                 ((NpcDialogueScreen)mc.screen).showDetails(false, NpcDialogueScreen.Section.FATES);
                 mc.screen.onClose();
-                var screen=new CultivationProfileScreen();
-                var view=Class.forName(CultivationProfileScreen.class.getName()+"$View");
-                set(CultivationProfileScreen.class,screen,"view",Enum.valueOf((Class)view,"WORLD"));
-                var type=Class.forName(WorldPage.class.getName()+"$Target");var ctor=type.getDeclaredConstructor(boolean.class,int.class);ctor.setAccessible(true);
-                set(WorldPage.class,null,"detail",ctor.newInstance(false,personId));
-                mc.setScreen(screen);ClientWorldSimState.request(WorldSimQuery.person(personId));stage=4;
+                HMenuScreen.person(personId);ClientWorldSimState.request(WorldSimQuery.person(personId));stage=4;
             }else if(stage==4){
                 var snapshot=ClientWorldSimState.latest(WorldSimQuery.person(personId)).orElse(null);
                 if(snapshot==null)return;
                 if(snapshot.person()==null||!snapshot.person().fates().toJson().equals(fixture.get("world_fates")))throw new IllegalStateException("命簿词条同步与人物出生记录不符");
                 capture("ledger-person");stage=5;
-            }else if(stage==5||stage==7){
-                var screen=(CultivationProfileScreen)mc.screen;
-                var scrolls=(Map)field(CultivationProfileScreen.class,screen,"scrolls");
-                var view=field(CultivationProfileScreen.class,screen,"view");
-                scrolls.put(view,stage==5?180:300);stage++;
-            }else if(stage==6){capture("ledger-person-scroll-180");stage=7;
-            }else if(stage==8){capture("ledger-person-scrolled");stage=9;
-            }else if(stage==9){
-                if(images.size()!=5)throw new IllegalStateException("原生页面截图数量不完整");
+            }else if(stage==5){
+                if(images.size()!=3)throw new IllegalStateException("原生页面截图数量不完整");
                 var result=new JsonObject();result.addProperty("pass",true);result.addProperty("npc_payload_matches_birth",true);result.addProperty("ledger_payload_matches_birth",true);
                 result.addProperty("mapped_input","not_verified");result.addProperty("player_acceptance","not_verified");result.addProperty("preparation","developer fixture and direct page/pointer preparation; capture after screen render");
                 result.add("images",new Gson().toJsonTree(images));result.add("captured_screens",new Gson().toJsonTree(capturedScreens));Files.writeString(out.resolve("client-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(result));

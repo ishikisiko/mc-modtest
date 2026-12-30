@@ -140,7 +140,6 @@ public final class YuanxianClient {
             NpcSkins.clear();
             StreetCrowd.reload(resources);
             PortraitTextures.clear();
-            com.example.yuanxian.client.atlas.AtlasTextures.clear();
             com.example.yuanxian.client.cultivation.panel.PanelAssets.reload(resources);
         });
     }

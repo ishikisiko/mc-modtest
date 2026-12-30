@@ -169,22 +169,12 @@ class CultivationAdvancementValidator:
                 self.error(JAVA / "client/cultivation", f"missing configurable advancement control {key}")
             if action not in client:
                 self.error(JAVA / "client/cultivation", f"client controls omit {action}")
-        screen_path = JAVA / "client/cultivation/CultivationProfileScreen.java"
-        screen = client_sources.get(self.root / screen_path)
-        if screen is not None:
-            # The H panel is the screen plus its pages under panel/; read them as one source.
-            panel = (self.root / screen_path).parent / "panel"
-            screen = "\n".join(
-                [screen] + [text for path, text in client_sources.items() if path.parent == panel]
-            )
-        if screen is not None:
-            if "START_BREAKTHROUGH" not in screen:
-                self.error(screen_path, "H meditation tab must expose the advancement action")
-            if not re.search(
-                r"(?:ClientCultivationIntentSender\.send|PacketDistributor\.sendToServer)\s*\(",
-                screen,
-            ):
-                self.error(screen_path, "H advancement button must reuse the bounded intent sender")
+        screen_path = JAVA / "client/hmenu/HMenuScreen.java"
+        screen = "\n".join(self.read_tree(JAVA / "client/hmenu").values())
+        if "START_BREAKTHROUGH" not in screen:
+            self.error(screen_path, "H panel must expose the advancement action")
+        if "ClientCultivationIntentSender.send(" not in screen:
+            self.error(screen_path, "H advancement button must reuse the bounded intent sender")
 
         for locale in ("en_us", "zh_cn"):
             path = self.root / LANG / f"{locale}.json"

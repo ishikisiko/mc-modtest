@@ -70,8 +70,13 @@ public final class TechniqueDemo {
     }
 
     public void draw(GuiGraphics g, int x, int y, int width, int height, double elapsed) {
+        draw(g, x, y, width, height, elapsed, 0xff101e28, 0xff2d4845, 0x225e928a);
+    }
+
+    /** 底色和地格由所在的界面决定。 */
+    public void draw(GuiGraphics g, int x, int y, int width, int height, double elapsed, int sky, int ground, int grid) {
         double tick = elapsed % (clip.length() + 10);
-        stage.begin(g, x, y, width, height);
+        stage.begin(g, x, y, width, height, sky, ground, grid);
         try {
             actor.reset();
             clip.animation().draw(g, Math.min(tick, clip.length()));

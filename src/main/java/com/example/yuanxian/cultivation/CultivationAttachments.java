@@ -71,7 +71,8 @@ public final class CultivationAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<com.example.yuanxian.tempering.BodyTempering>> BODY_TEMPERING =
             ATTACHMENT_TYPES.register("body_tempering", () -> AttachmentType
                     .builder(() -> com.example.yuanxian.tempering.BodyTempering.NONE)
-                    .serialize(com.example.yuanxian.tempering.BodyTempering.CODEC).copyOnDeath().build());
+                    .serialize(com.example.yuanxian.tempering.BodyTempering.CODEC).copyOnDeath()
+                    .sync((holder, viewer) -> holder == viewer, com.example.yuanxian.tempering.BodyTempering.STREAM_CODEC).build());
 
     private CultivationAttachments() {
     }

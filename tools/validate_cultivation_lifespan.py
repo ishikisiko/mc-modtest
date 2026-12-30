@@ -73,13 +73,14 @@ class CultivationLifespanValidator:
         return value
 
     def read_h_screen(self, screen_path: Path) -> str | None:
-        """The H panel is the screen plus its pages under panel/; checks read them as one source."""
+        """The H panel is the screen plus the pages beside it; checks read them as one source."""
         screen = self.read(screen_path)
         if screen is None:
             return None
         parts = [screen]
-        panel = self.root / screen_path.parent / "panel"
-        for path in sorted(panel.glob("*.java")) if panel.is_dir() else ():
+        for path in sorted((self.root / screen_path.parent).glob("*.java")):
+            if path == self.root / screen_path:
+                continue
             try:
                 parts.append(path.read_text(encoding="utf-8"))
             except (OSError, UnicodeError) as exc:
@@ -354,12 +355,12 @@ class CultivationLifespanValidator:
         payloads = self.read(payloads_path)
         self.require(payloads_path, payloads, "playToClient(\n                CultivationTimeSnapshotPayload.TYPE", "time snapshot must register clientbound")
 
-        screen_path = JAVA / "client/cultivation/CultivationProfileScreen.java"
+        screen_path = JAVA / "client/hmenu/HMenuScreen.java"
         screen = self.read_h_screen(screen_path)
         for fragment, message in (
             ("spiritualAffinity()", "H screen must show spiritual affinity"),
             ("calendarValue", "H screen must show cultivation calendar year/month/day"),
-            ("calendarMonth(", "H screen calendar must show the month within the year"),
+            ("daysPerMonth()", "H screen calendar must show the month within the year"),
             ("lifespanConsumedTicks()", "H screen must show consumed lifespan"),
             ("remainingLifespanTicks()", "H screen must show remaining lifespan"),
             ("exhausted()", "H screen must show lifespan exhaustion"),

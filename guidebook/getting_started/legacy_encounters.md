@@ -7,7 +7,7 @@ navigation:
 ---
 # 四组遗迹传承
 
-四门功法都需炼气四层，研读后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「技能」页分配按键。再次按相同技能键可召回飞剑、返回残影或收回镇岳尺；潜行施放伏火诀会引爆已有火种。
+四门功法都需炼气四层，研读后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「功法」页分配按键。再次按相同技能键可召回飞剑、返回残影或收回镇岳尺；潜行施放伏火诀会引爆已有火种。
 
 ## 游剑妖
 

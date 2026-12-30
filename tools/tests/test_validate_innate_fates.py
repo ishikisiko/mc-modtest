@@ -10,7 +10,7 @@ class FateValidatorTest(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
         for rel in [DATA,'src/main/resources/data/yuanxian/combat','src/main/resources/data/yuanxian/fates','src/main/resources/assets/yuanxian/lang',JAVA+'cultivation/fate']:
             shutil.copytree(ROOT/rel,self.root/rel)
-        for rel in [JAVA+'cultivation/CultivationService.java',JAVA+'cultivation/CultivationAttachments.java',JAVA+'cultivation/network/FateIntentPayload.java',JAVA+'client/cultivation/panel/FatesPage.java',JAVA+'client/cultivation/AwakeningScreen.java',JAVA+'cultivation/network/CultivationPayloads.java',JAVA+'cultivation/network/AwakeningOpenPayload.java',JAVA+'cultivation/network/AwakeningClosePayload.java',JAVA+'block/SpiritTestingSteleBlock.java']:
+        for rel in [JAVA+'cultivation/CultivationService.java',JAVA+'cultivation/CultivationAttachments.java',JAVA+'cultivation/network/FateIntentPayload.java',JAVA+'client/hmenu/SelfPage.java',JAVA+'client/hmenu/Fates.java',JAVA+'client/cultivation/AwakeningScreen.java',JAVA+'cultivation/network/CultivationPayloads.java',JAVA+'cultivation/network/AwakeningOpenPayload.java',JAVA+'cultivation/network/AwakeningClosePayload.java',JAVA+'block/SpiritTestingSteleBlock.java']:
             p=self.root/rel;p.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/rel,p)
     def edit(self,name,fn):
         p=self.root/DATA/(name+'.json');d=json.loads(p.read_text());fn(d);p.write_text(json.dumps(d))
@@ -140,7 +140,7 @@ class FateValidatorTest(unittest.TestCase):
         p.write_text(source.replace(before, after))
 
     def test_h_page_cannot_send_selection(self):
-        p=self.root/(JAVA+'client/cultivation/panel/FatesPage.java')
+        p=self.root/(JAVA+'client/hmenu/SelfPage.java')
         p.write_text(p.read_text()+'\n class Unsafe { void pick() { ClientCultivationIntentSender.sendFate(2,0,7,1); } }')
         self.assertTrue(any('PANEL_READONLY' in e for e in validate(self.root)))
 

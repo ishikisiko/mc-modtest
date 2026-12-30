@@ -29,8 +29,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
             "src/main/java/com/example/yuanxian/cultivation/network/CultivationPayloads.java",
             "src/main/java/com/example/yuanxian/cultivation/network/CultivationTimeSnapshotPayload.java",
             "src/main/java/com/example/yuanxian/cultivation/time",
-            "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java",
-            "src/main/java/com/example/yuanxian/client/cultivation/panel",
+            "src/main/java/com/example/yuanxian/client/hmenu",
             "src/main/resources/data/yuanxian/yuanxian/realm",
             "src/main/resources/assets/yuanxian/lang/en_us.json",
             "src/main/resources/assets/yuanxian/lang/zh_cn.json",
@@ -245,7 +244,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must not derive from vanilla world/day time")
 
     def test_h_screen_legacy_reserve_presentation_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java"
+        relative = "src/main/java/com/example/yuanxian/client/hmenu/HMenuScreen.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         path.write_text(
@@ -260,7 +259,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
 
     def test_h_page_legacy_reserve_presentation_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/yuanxian/client/cultivation/panel/OverviewPage.java"
+        relative = "src/main/java/com/example/yuanxian/client/hmenu/StatSheet.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         path.write_text(

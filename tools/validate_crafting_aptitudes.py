@@ -35,7 +35,7 @@ SOURCE_FILES = (
 JAR_CLASSES = tuple(f'com/example/yuanxian/{name}.class' for name in (
     'cultivation/crafting/CraftingAptitudes', 'cultivation/crafting/CraftingRules',
     'cultivation/crafting/CraftingGenerator', 'cultivation/crafting/CraftingCommands',
-    'client/cultivation/panel/CraftingPage', 'cultivation/network/CultivationSnapshotPayload',
+    'client/hmenu/SelfPage', 'cultivation/network/CultivationSnapshotPayload',
     'cultivation/CultivationAttachments', 'cultivation/CultivationService',
 ))
 

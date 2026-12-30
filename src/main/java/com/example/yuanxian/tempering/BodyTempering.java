@@ -5,7 +5,10 @@ import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.Locale;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -24,6 +27,10 @@ public record BodyTempering(int skin, int bone, int sinew, int organ) {
             LAYER.optionalFieldOf("bone", 0).forGetter(BodyTempering::bone),
             LAYER.optionalFieldOf("sinew", 0).forGetter(BodyTempering::sinew),
             LAYER.optionalFieldOf("organ", 0).forGetter(BodyTempering::organ)).apply(i, BodyTempering::new));
+    /** 只发给本人，修行面板要用。 */
+    public static final StreamCodec<ByteBuf, BodyTempering> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, BodyTempering::skin, ByteBufCodecs.VAR_INT, BodyTempering::bone,
+            ByteBufCodecs.VAR_INT, BodyTempering::sinew, ByteBufCodecs.VAR_INT, BodyTempering::organ, BodyTempering::new);
 
     public static BodyTempering of(Player player) { return player.getData(CultivationAttachments.BODY_TEMPERING); }
 
