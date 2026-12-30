@@ -392,15 +392,31 @@ class NpcCombatEvidence(NpcLifeEvidence):
         center=None
         for candidate in origin['centers']:
             info=self.one(f'yuanxian wilderness info {candidate["x"]} -60 {candidate["z"]}','WILDERNESS_INFO')
-            if info.get('eligibleRogues',0)>0:center=candidate;break
-        self.check('wilderness_has_existing_person',center is not None,origin['centers'])
+            if info.get('rogueRange'):center=candidate;break
+        self.check('wilderness_has_rogue_range',center is not None,origin['centers'])
         self.rc(teleport_command(u,[center['x']+.5,-60,center['z']+.5]))
-        selector='@e[type=yuanxian:cultivator,nbt={Tags:["yuanxian:wild_avatar"]},sort=nearest,limit=1]'
-        wild=self.poll(lambda:self.rc(f'data get entity {selector}'),lambda r:'data: ' in r,40,'actual wild projection')
-        pid=read_data(wild)['WorldSimPerson'];self.equip();self.rc(f'gamemode survival {u}')
-        self.mapped_hit(self.entity(pid),'wild_avatar_mapped_damage')
-        profile=next(p['state'] for p in self.ledger('wild-combat')['combat']['profiles'] if p['person']==pid)
-        self.check('wild_projection_uses_same_ledger_authority',profile['health']<profile['maximumHealth'] and self.body(pid)['NpcCombatView']['epoch']>0,profile)
+        selector = '@e[type=yuanxian:cultivator,tag=yuanxian:wild_avatar,sort=nearest,limit=1]'
+        wild = self.poll(lambda: self.rc(f'data get entity {selector}'), lambda r: 'data: ' in r, 40, 'wild rogue')
+        body = read_data(wild)
+        self.check('wild_rogue_has_no_ledger_lease',
+                   'WorldSimPerson' not in body and body['NpcCombatView']['epoch'] == -1, body)
+        # 固定同一个自然出现的散修。在它视野里放置静止劫修，不向散修写入目标或伤害。
+        self.rc(f'tag {selector} add npc_wild_probe')
+        rogue = '@e[tag=npc_wild_probe,limit=1]'
+        opponent = '@e[tag=npc_wild_reaver,limit=1]'
+        self.rc('difficulty normal')
+        self.rc(f'execute at {rogue} run summon yuanxian:ridge_reaver ~4 ~ ~ '
+                '{NoAI:1b,Tags:["npc_wild_reaver"]}')
+        try:
+            foe = self.inspect(opponent)
+            view = self.poll(lambda: self.inspect(rogue)['NpcCombatView'],
+                             lambda v: v.get('target') == foe['UUID'], 15, 'wild rogue acquires reaver')
+            self.check('wild_rogue_attacks_unprovoked', view['epoch'] == -1, view)
+            hp = self.poll(lambda: self.hp(opponent), lambda v: v < foe['Health'], 20, 'wild combat damage')
+            self.check('wild_rogue_damages_reaver', hp < foe['Health'], hp)
+        finally:
+            self.rc(f'kill {opponent}')
+            self.rc(f'tag {rogue} remove npc_wild_probe')
         self.rc(f'gamemode creative {u}');self.center()
 
     def observers(self):

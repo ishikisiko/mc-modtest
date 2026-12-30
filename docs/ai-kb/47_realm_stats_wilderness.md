@@ -105,14 +105,7 @@ fixtures and real save/restart. `src/realmEvidence/java` is opt-in through
 developer fixtures, not stochastic spawn-density or mapped-player evidence.
 See [the measured 0.63.1 report](../testing/2026-10-18-vanilla-monster-realms.md).
 
-Rogue encounters select existing living, eligible unsected ledger people in
-the local region. `WorldSimAvatars` is still the sole avatar spawner, and its
-global identity map prevents a person appearing twice for two players. Wild
-projections share global caps with sect projections and use bounded attempts
-in already loaded chunks. If a region has no eligible person, no fictional
-person is added to the ledger. Changed eligibility or distance withdraws the
-projection. These avatars keep the existing invulnerability and disposition;
-this change does not make them combatants.
+野外遭遇由 `WorldSimAvatars` 在玩家附近已加载、可活动的地面生成临时散修，避开州城、聚落和村庄。每次出生按当地 `rogue` 范围抽取境界，按资质和境界配装备与功法。人数受地区上限、野外总上限和共享容量约束。玩家离远或散修离开本地区后撤走，散修不随区块存档，不取得命簿人物编号或战斗执行权。`wilderness info` 用 `wildRogues` 和 `wildRoguesTotal` 报告本地区与全世界的临时散修数。
 
 Both numerical and wilderness rules are bundled startup data. Rebuild/restart
 after changing them; `/reload` is not a numerical hot-reload promise.

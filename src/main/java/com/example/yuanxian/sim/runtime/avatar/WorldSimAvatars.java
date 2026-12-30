@@ -42,7 +42,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -101,13 +100,9 @@ public final class WorldSimAvatars {
 
     /** {@code role} is the dialogue role last set on the entity ({@link NpcEntity#ledgerRole()}). */
     private record Avatar(int personId, int sectId, CultivatorEntity entity, BlockPos cell, String role,
-                          String wildRegion, String lifeSite, long lifeEpoch) {
-        Avatar(int personId, int sectId, CultivatorEntity entity, BlockPos cell, String role, String wildRegion) {
-            this(personId, sectId, entity, cell, role, wildRegion, null, -1);
-        }
-        boolean wild() { return wildRegion != null; }
+                          String lifeSite, long lifeEpoch) {
         boolean life() { return lifeSite != null; }
-        boolean legacySect() { return !wild() && !life(); }
+        boolean legacySect() { return sectId >= 0 && !life(); }
     }
 
     /**
@@ -123,8 +118,8 @@ public final class WorldSimAvatars {
     private static final Map<Integer, TournamentPost> TOURNAMENT_POSTS = new HashMap<>();
     /** Courtyard cells per gate record (recomputed when the record changes). */
     private static final Map<GateRealizations.Gate, List<BlockPos>> CELLS = new HashMap<>();
-    /** Presentation-only retry progress. Neither identities nor already occupied cells depend on it. */
-    private static final Map<String, Integer> WILD_RETRY_CURSORS = new HashMap<>();
+    private record WildRogue(CultivatorEntity entity, String region) { }
+    private static final List<WildRogue> WILD = new ArrayList<>();
     private static int ticks;
     /** Whether a portrait-colour failure has been logged this server run. */
     private static boolean coloursFailureLogged;
@@ -146,7 +141,7 @@ public final class WorldSimAvatars {
         AVATARS.clear();
         TOURNAMENT_POSTS.clear();
         CELLS.clear();
-        WILD_RETRY_CURSORS.clear();
+        WILD.clear();
         TIDE_PROJECTIONS.clear();
         NpcLifeInteraction.clear();
         ticks = 0;
@@ -156,7 +151,6 @@ public final class WorldSimAvatars {
     static void onServerStopping(ServerStoppingEvent event) {
         discardAll("the server is stopping");
         CELLS.clear();
-        WILD_RETRY_CURSORS.clear();
         NpcLifeInteraction.clear();
     }
 
@@ -202,7 +196,6 @@ public final class WorldSimAvatars {
             }
             reconcile(sectId, selected(sim, sectId));
         }
-        reconcileWild(server.overworld(), sim);
         reconcileLife(server, sim);
     }
 
@@ -261,8 +254,8 @@ public final class WorldSimAvatars {
             ensure(level, sim, n.gate());
         }
         if (ticks % WildernessRules.bundled().rogues().intervalTicks() == 0) {
-            reconcileWild(level, sim);
-            ensureWild(level, sim);
+            reconcileWild(level);
+            ensureWild(level);
         }
     }
 
@@ -334,7 +327,7 @@ public final class WorldSimAvatars {
             }
             if (!role.equals(a.role())) {
                 a.entity().setLedgerRole(role);
-                entry.setValue(new Avatar(a.personId(), a.sectId(), a.entity(), a.cell(), role, null));
+                entry.setValue(new Avatar(a.personId(), a.sectId(), a.entity(), a.cell(), role, null, -1));
             }
             Component name = name(p, role);
             if (!Objects.equals(a.entity().getCustomName(), name)) {
@@ -380,7 +373,7 @@ public final class WorldSimAvatars {
         List<BlockPos> memberCells=cells.stream().filter(p->p.getY()!=stewardSite.getY()
                 || Math.max(Math.abs(p.getX()-stewardSite.getX()),Math.abs(p.getZ()-stewardSite.getZ()))>=AvatarPlanner.MIN_SPACING).toList();
         for (PersonView p : selection.people()) {
-            if (AVATARS.size() >= WorldSimServerConfig.maxAvatars()) {
+            if (totalCount() >= WorldSimServerConfig.maxAvatars()) {
                 break;
             }
             if (AVATARS.containsKey(p.id())) {
@@ -397,7 +390,7 @@ public final class WorldSimAvatars {
             if (!level.isPositionEntityTicking(cell) || !level.areEntitiesLoaded(ChunkPos.asLong(cell))) {
                 continue; // spawned on a later pass, once a player has loaded that part of the compound
             }
-            if (spawn(level, p, sectId, cell, role, selection, null, null, -1)) {
+            if (spawn(level, p, sectId, cell, role, selection, null, -1)) {
                 if (routes != null) {
                     NpcEntity entity = AVATARS.get(p.id()).entity();
                     entity.enableRoutine(new SectRoutineGoal(entity, sectId, routes, base, place.home(), place.kind(), steward));
@@ -444,11 +437,6 @@ public final class WorldSimAvatars {
         return cell == null ? null : new Placement(cell, cell, "gate");
     }
 
-    private static boolean spawn(ServerLevel level, PersonView p, int sectId, BlockPos cell, String role,
-                                 Selection selection, String wildRegion) {
-        return spawn(level, p, sectId, cell, role, selection, wildRegion, null, -1);
-    }
-
     private static boolean safeSectCell(ServerLevel level,BlockPos p) {
         return level.isLoaded(p) && level.getBlockState(p.below()).isFaceSturdy(level,p.below(),net.minecraft.core.Direction.UP)
             && level.getBlockState(p).getCollisionShape(level,p).isEmpty()
@@ -457,25 +445,24 @@ public final class WorldSimAvatars {
 
     /** All three projection sources use this one spawner and the same identity and capacity map. */
     private static boolean spawn(ServerLevel level, PersonView p, int sectId, BlockPos cell, String role,
-                                 Selection selection, String wildRegion, String lifeSite, long lifeEpoch) {
-        return spawn(level, p, sectId, cell, role, selection, wildRegion, lifeSite, lifeEpoch, true);
+                                 Selection selection, String lifeSite, long lifeEpoch) {
+        return spawn(level, p, sectId, cell, role, selection, lifeSite, lifeEpoch, true);
     }
 
     private static boolean spawn(ServerLevel level, PersonView p, int sectId, BlockPos cell, String role,
-                                 Selection selection, String wildRegion, String lifeSite, long lifeEpoch,
+                                 Selection selection, String lifeSite, long lifeEpoch,
                                  boolean restorePosition) {
-        if (AVATARS.containsKey(p.id()) || AVATARS.size() >= WorldSimServerConfig.maxAvatars()) return false;
+        if (AVATARS.containsKey(p.id()) || totalCount() >= WorldSimServerConfig.maxAvatars()) return false;
         CultivatorEntity entity = ModEntities.CULTIVATOR.get().create(level);
         if (entity == null) {
             return false;
         }
         entity.becomeLedgerAvatar(p.id());
-        if (wildRegion != null) entity.addTag("yuanxian:wild_avatar"); // diagnostic only; AVATARS owns identity and caps
         float yaw = AvatarPlanner.yaw(p.id());
         entity.moveTo(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5, yaw, 0.0F);
         entity.setYHeadRot(yaw);
         entity.setYBodyRot(yaw);
-        if ((wildRegion != null || lifeSite != null)
+        if ((sectId < 0 || lifeSite != null)
                 && (!loadedArea(level, entity.getBoundingBox())
                     || !level.getWorldBorder().isWithinBounds(entity.getBoundingBox()) || !level.noCollision(entity))) return false;
         entity.setLedgerRole(role);
@@ -489,7 +476,6 @@ public final class WorldSimAvatars {
         // Restoring a physical checkpoint must not load a chunk or teleport a falling body to safety.
         if (!level.isPositionEntityTicking(entity.blockPosition()) || !loadedArea(level, entity.getBoundingBox())
                 || !level.getWorldBorder().isWithinBounds(entity.getBoundingBox())
-                || wildRegion != null && restorePosition && !inWildRange(level, entity.blockPosition(), wildRegion)
                 || !level.noCollision(entity)) {
             NpcCombatRuntime.cancelProjection(sim, entity);
             return false;
@@ -498,7 +484,7 @@ public final class WorldSimAvatars {
             entity.enableLedgerLife(lifeEpoch);
             entity.addTag("yuanxian:life_avatar"); // diagnostic only; the shared map still owns identity
         }
-        Avatar avatar = new Avatar(p.id(), sectId, entity, cell, role, wildRegion, lifeSite, lifeEpoch);
+        Avatar avatar = new Avatar(p.id(), sectId, entity, cell, role, lifeSite, lifeEpoch);
         AVATARS.put(p.id(), avatar); // before adding, so the join check knows it
         if (!level.addFreshEntity(entity)) {
             AVATARS.remove(p.id());
@@ -523,7 +509,7 @@ public final class WorldSimAvatars {
             if (checkpoint != null && NpcCombatRuntime.unresolved(checkpoint)) return Optional.empty();
             TOURNAMENT_POSTS.put(personId, new TournamentPost(true, feet, null, official));
             Selection selection = selected(sim, sectId);
-            if (!spawn(level, person, sectId, cell, role(person, selection.stewardId()), selection, null, null, -1, false)) {
+            if (!spawn(level, person, sectId, cell, role(person, selection.stewardId()), selection, null, -1, false)) {
                 TOURNAMENT_POSTS.remove(personId);
                 return Optional.empty();
             }
@@ -653,7 +639,7 @@ public final class WorldSimAvatars {
         if (life != null && life.embodied()) return java.util.Optional.empty();
         long epoch = life == null ? -1 : sim.activateLife(id);
         boolean spawned = spawn(level, person, -1, rally, role(person, -1), selection,
-                life == null ? person.regionId() : null, life == null ? null : life.siteId(), epoch, false);
+                life == null ? null : life.siteId(), epoch, false);
         if (!spawned) {
             if (life != null) sim.releaseLife(id, epoch, life.x(), life.y(), life.z());
             return java.util.Optional.empty();
@@ -775,7 +761,7 @@ public final class WorldSimAvatars {
             Avatar a = entry.getValue();
             LifeResidentView life = sim.life(a.personId()).orElse(null);
             if (!a.life()) {
-                // An enrolled resident has one physical location and never falls back to gate/wild sampling.
+                // An enrolled resident has one physical location and never falls back to gate sampling.
                 if (life != null) {
                     a.entity().discard();
                     it.remove();
@@ -805,7 +791,7 @@ public final class WorldSimAvatars {
             a.entity().setLedgerRole(role);
             if (!role.equals(a.role()) || person.sectId() != a.sectId()) {
                 entry.setValue(new Avatar(a.personId(), person.sectId(), a.entity(), current, role,
-                        null, a.lifeSite(), a.lifeEpoch()));
+                        a.lifeSite(), a.lifeEpoch()));
             }
             refreshLifePresentation(a.entity(), person, life, role, presentation);
         }
@@ -828,7 +814,7 @@ public final class WorldSimAvatars {
                 .thenComparingInt(c -> c.resident().personId()));
         Selection presentation = new Selection(List.of(), -1, sim.realmIds(), sim.day(), WorldSimRuntime.daysPerYear());
         for (LifeCandidate candidate : candidates) {
-            if (AVATARS.size() >= WorldSimServerConfig.maxAvatars()) break;
+            if (totalCount() >= WorldSimServerConfig.maxAvatars()) break;
             LifeResidentView life = candidate.resident();
             if (lifeCount(life.siteId()) >= rules.maxResidentsPerSite()) continue;
             PersonView person = sim.person(life.personId()).filter(PersonView::alive).orElse(null);
@@ -846,7 +832,7 @@ public final class WorldSimAvatars {
             boolean spawned = false;
             try {
                 spawned = spawn(candidate.level(), person, person.sectId(), cell, role, presentation,
-                        null, life.siteId(), epoch);
+                        life.siteId(), epoch);
                 if (spawned) {
                     LifeResidentView active = sim.life(person.id()).orElse(life);
                     refreshLifePresentation(AVATARS.get(person.id()).entity(), person, active, role, presentation);
@@ -932,13 +918,11 @@ public final class WorldSimAvatars {
 
     // ------------------------------------------------------------------ wilderness
 
-    /** Read-only diagnostics; the same global person map owns sect and rogue projections. */
-    public static int totalCount() { return AVATARS.size(); }
+    public static int totalCount() { return AVATARS.size() + WILD.size(); }
 
     public static int wildCount(String region) {
-        int n = 0;
-        for (Avatar a : AVATARS.values()) if (a.wild() && (region == null || region.equals(a.wildRegion()))) n++;
-        return n;
+        if (region == null) return WILD.size();
+        return (int) WILD.stream().filter(rogue -> region.equals(rogue.region())).count();
     }
 
     /** Check every chunk collision code can inspect, including its one-block border, without requesting it. */
@@ -967,84 +951,59 @@ public final class WorldSimAvatars {
                 && WildernessRuntime.regionAt(level, cell).filter(region::equals).isPresent();
     }
 
-    /** Day settlement and wilderness passes both withdraw changes; no sect cleanup touches this branch. */
-    private static void reconcileWild(ServerLevel level, WorldSim sim) {
-        WildernessRules rules = WildernessRules.bundled();
-        Selection presentation = new Selection(List.of(), -1, sim.realmIds(), sim.day(), WorldSimRuntime.daysPerYear());
-        Iterator<Avatar> it = AVATARS.values().iterator();
-        while (it.hasNext()) {
-            Avatar a = it.next();
-            if (!a.wild() || com.example.yuanxian.tide.BeastTideRuntime.isGuard(a.entity())) continue;
-            PersonView person = sim.person(a.personId()).orElse(null);
-            Optional<WildernessRules.Region> region = rules.region(a.wildRegion());
-            boolean eligible = person != null && sim.life(a.personId()).isEmpty() && region.isPresent()
-                    && WildAvatarPlanner.eligible(person, a.wildRegion(), region.get().rogue());
-            BlockPos cell = a.entity().blockPosition();
-            if (!eligible || a.entity().isRemoved() || !a.entity().level().dimension().equals(Level.OVERWORLD)
-                    || !inWildRange(level, cell, a.wildRegion()) || !loadedArea(level, a.entity().getBoundingBox())) {
-                a.entity().discard(); it.remove(); continue;
-            }
-            a.entity().setLedgerRole(NpcEntity.ROLE_NONE);
-            a.entity().setCustomName(name(person));
-            a.entity().setLook(CultivatorLooks.forPerson(person, presentation.realmOrder()));
-            applyColours(a.entity(), person, presentation);
-            StatsRuntime.applyNpcRealm(a.entity(), person);
-        }
+    private static void reconcileWild(ServerLevel level) {
+        WILD.removeIf(rogue -> {
+            var npc = rogue.entity();
+            if (npc.isRemoved()) return true;
+            if (npc.level() == level && loadedArea(level, npc.getBoundingBox())
+                    && inWildRange(level, npc.blockPosition(), rogue.region())) return false;
+            npc.discard();
+            return true;
+        });
     }
 
-    private static void ensureWild(ServerLevel level, WorldSim sim) {
-        if (!level.dimension().equals(Level.OVERWORLD)) return;
-        WildernessRules rules = WildernessRules.bundled();
-        WildernessRules.Rogues settings = rules.rogues();
+    private static void ensureWild(ServerLevel level) {
+        var rules = WildernessRules.bundled();
+        var settings = rules.rogues();
         int attempts = settings.attemptsPerPass();
-        Selection presentation = new Selection(List.of(), -1, sim.realmIds(), sim.day(), WorldSimRuntime.daysPerYear());
         List<ServerPlayer> players = new ArrayList<>(level.players());
         players.removeIf(ServerPlayer::isSpectator);
-        players.sort(Comparator.comparing(p -> p.getUUID().toString()));
-        Map<String, List<PersonView>> candidates = new HashMap<>();
-        Map<String, Integer> passCursors = new HashMap<>();
+        players.sort(Comparator.comparing(ServerPlayer::getUUID));
         for (ServerPlayer player : players) {
-            Optional<String> at = WildernessRuntime.regionAt(level, player.blockPosition());
-            if (at.isEmpty()) continue;
-            String region = at.get();
-            List<PersonView> eligible = candidates.computeIfAbsent(region, id -> WildAvatarPlanner.candidates(
-                    sim.livingIn(id).stream().filter(p -> !sim.awaitingCapitalHome(p.id()) && sim.life(p.id()).isEmpty()).toList(),
-                    id, rules.region(id).orElseThrow().rogue(), sim.seed()));
-            // Advance once per region per pass, even when all its attempted columns are obstructed.
-            // Several nearby players use the same starting cursor and the shared occupied-person map.
-            int cursor = passCursors.computeIfAbsent(region, id -> {
-                int current = WILD_RETRY_CURSORS.getOrDefault(id, 0);
-                WILD_RETRY_CURSORS.put(id, eligible.isEmpty() ? 0 : (current + 1) % eligible.size());
-                return current;
-            });
-            List<PersonView> selected = WildAvatarPlanner.select(eligible, AVATARS.keySet(), wildCount(region),
-                    wildCount(null), AVATARS.size(), settings.maxPerRegion(), settings.maxTotal(), WorldSimServerConfig.maxAvatars(), cursor);
-            int anchorX = Math.floorDiv(player.blockPosition().getX(), 16) * 16 + 8;
-            int anchorZ = Math.floorDiv(player.blockPosition().getZ(), 16) * 16 + 8;
-            for (PersonView person : selected) {
-                var saved = sim.combatProfile(person.id()).map(profile -> profile.body()).orElse(null);
-                if (saved != null && saved.unresolved() && saved.region().equals(region)
-                        && saved.dimension().equals(level.dimension().location().toString())) {
-                    BlockPos prior = BlockPos.containing(saved.x(), saved.y(), saved.z());
-                    if (!level.isPositionEntityTicking(prior) || !inWildRange(level, prior, region)) continue;
-                }
-                for (WildAvatarPlanner.Column column : WildAvatarPlanner.columns(sim.seed(), person.id(), anchorX, anchorZ, settings)) {
+            var region = WildernessRuntime.regionAt(level, player.blockPosition()).orElse(null);
+            if (region == null) continue;
+            int slots = WildAvatarPlanner.available(settings, wildCount(region), WILD.size(),
+                    totalCount(), WorldSimServerConfig.maxAvatars());
+            int anchorX = player.chunkPosition().getMiddleBlockX();
+            int anchorZ = player.chunkPosition().getMiddleBlockZ();
+            for (int slot = 0; slot < slots; slot++) {
+                long attempt = level.getRandom().nextLong();
+                for (var column : WildAvatarPlanner.columns(level.getSeed(), attempt, anchorX, anchorZ, settings)) {
                     if (attempts-- <= 0) return;
                     double distance = Math.hypot(column.x() + .5 - player.getX(), column.z() + .5 - player.getZ());
                     if (distance < settings.minDistance() || distance > settings.spawnRadius()) continue;
                     BlockPos cell = wildGround(level, column, region);
-                    if (cell != null && spawn(level, person, -1, cell, NpcEntity.ROLE_NONE, presentation, region)) {
-                        AVATARS.get(person.id()).entity().enableWander();
-                        LOGGER.info("World sim avatars: projected wilderness rogue {} in {} at {}", person.id(), region,
-                                AVATARS.get(person.id()).entity().blockPosition());
-                        break;
-                    }
+                    if (cell == null || !level.isPositionEntityTicking(cell)
+                            || nearestHorizontalPlayer(level, cell) < settings.minDistance()) continue;
+                    if (spawnWild(level, cell, region, rules.region(region).orElseThrow().rogue())) break;
                 }
             }
         }
     }
 
-    /** Surface lookup only after every possibly inspected chunk is loaded; solid floor, dry free body. */
+    private static boolean spawnWild(ServerLevel level, BlockPos cell, String region, WildernessRules.RealmRange range) {
+        var npc = ModEntities.CULTIVATOR.get().create(level);
+        if (npc == null) return false;
+        npc.moveTo(cell.getX() + .5, cell.getY(), cell.getZ() + .5, npc.getRandom().nextFloat() * 360, 0);
+        if (!level.noCollision(npc)) return false;
+        npc.prepareWildRogue(range.sample(level.getSeed(), region, npc.getRandom().nextLong()));
+        npc.setCustomName(WorldSimText.rank("rogue"));
+        npc.setCustomNameVisible(true);
+        if (!level.addFreshEntity(npc)) return false;
+        WILD.add(new WildRogue(npc, region));
+        return true;
+    }
+
     private static BlockPos wildGround(ServerLevel level, WildAvatarPlanner.Column column, String region) {
         BlockPos horizontal = new BlockPos(column.x(), 0, column.z());
         if (!WildernessRuntime.regionAt(level, horizontal).filter(region::equals).isPresent()
@@ -1052,7 +1011,8 @@ public final class WorldSimAvatars {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.x(), column.z());
         if (y <= level.getMinBuildHeight() || y + 2 >= level.getMaxBuildHeight()) return null;
         BlockPos cell = new BlockPos(column.x(), y, column.z());
-        if (!level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)
+        if (!WildernessRuntime.wildSurface(level, cell)
+                || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)
                 || !level.getFluidState(cell.below()).isEmpty() || !level.getFluidState(cell).isEmpty()
                 || !level.getFluidState(cell.above()).isEmpty()) return null;
         AABB body = new AABB(column.x() + .2, y, column.z() + .2, column.x() + .8, y + 1.9, column.z() + .8);
@@ -1078,6 +1038,8 @@ public final class WorldSimAvatars {
     }
 
     private static void discardAll(String why) {
+        for (WildRogue rogue : WILD) rogue.entity().discard();
+        WILD.clear();
         if (AVATARS.isEmpty()) {
             return;
         }

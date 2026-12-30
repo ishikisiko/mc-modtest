@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -26,6 +27,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -119,6 +122,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
 
     private final AnimationState idleAnimationState = new AnimationState();
     private Goal strollGoal;
+    @Nullable private WildFaction wildFaction;
     /** Transient executor only. Identity, activity, position and progress live in the world ledger. */
     private NpcLifeGoal lifeGoal;
     private Goal lifeDoorGoal;
@@ -255,23 +259,36 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
         getNavigation().stop();
     }
 
-    /** 自己会找玩家动手的修士。 */
-    protected boolean seeksFoes() { return false; }
+    final void enableWildCombat(WildFaction faction) {
+        wildFaction = faction;
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class,
+                NpcCombatRules.get().decisionTicks(), true, false, this::wildOpponent));
+    }
+
+    private boolean wildOpponent(LivingEntity candidate) {
+        boolean rival = candidate instanceof Player ? wildFaction.huntsPlayers()
+                : candidate instanceof NpcEntity other && wildFaction.targets(other.wildFaction);
+        return rival && !candidate.isInvulnerable()
+                && com.example.yuanxian.combat.runtime.CombatActors.mayHarm(this, candidate);
+    }
+
+    final boolean seeksFoes() { return wildFaction != null; }
+
+    @Override public void setTarget(@Nullable LivingEntity target) {
+        if (seeksFoes() && target != null && target != getTarget()) {
+            combatAnchor = position();
+            lastThreatTick = level().getGameTime();
+            nextCombatDecision = lastThreatTick + NpcCombatRules.get().reactionTicks();
+        }
+        super.setTarget(target);
+    }
 
     /** 命簿投影的宗门弟子由投影管理者给出起居路线，走动时使用能开门、避开屋檐的导航。 */
     public void enableRoutine(Goal routine) {
         if (level().isClientSide() || !isLedgerAvatar()) throw new IllegalStateException("起居路线只用于服务器上的命簿修士");
         configureBuildingNavigation();
         goalSelector.addGoal(3, routine);
-    }
-
-    /** 命簿里的野外散修以现身的地方为中心走动，与无名散修用同一套闲逛。 */
-    public void enableWander() {
-        if (level().isClientSide() || !isLedgerAvatar() || strollGoal == null) throw new IllegalStateException("闲逛只用于服务器上的命簿散修");
-        rogueAnchor = blockPosition().immutable();
-        rogueDimension = level().dimension().location().toString();
-        goalSelector.removeGoal(strollGoal);
-        goalSelector.addGoal(5, strollGoal);
     }
 
     /** Installs the manager's current life executor; copied entity NBT never installs this goal. */
@@ -329,7 +346,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
 
     @Override
     public boolean shouldBeSaved() {
-        return !isLedgerAvatar() && super.shouldBeSaved();
+        return wildFaction != WildFaction.ROGUE && !isLedgerAvatar() && super.shouldBeSaved();
     }
 
     @Override
@@ -344,7 +361,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
                 && com.example.yuanxian.sim.runtime.WorldSimRuntime.sim()
                     .map(sim -> sim.storyDamageProtected(ledgerPersonId())).orElse(false)) return false;
         if (isLedgerAvatar() && !NpcCombatRuntime.managed(this)) return false;
-        if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker
+        if (source.getEntity() instanceof LivingEntity attacker
                 && attacker != this && !com.example.yuanxian.combat.runtime.CombatActors.mayHarm(attacker, this)) return false;
         if (!level().isClientSide() && source.getDirectEntity() instanceof net.minecraft.world.entity.Mob mob && source.getEntity() == mob) {
             meleeAttacker = mob.getId();
@@ -356,7 +373,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
     }
 
     /** 贴身的原版怪物将在 {@code ticks} 刻内出手。原版近战每 20 刻一次，刚贴上来时随时会打。 */
-    boolean meleeNear(net.minecraft.world.entity.LivingEntity target, int ticks) {
+    boolean meleeNear(LivingEntity target, int ticks) {
         return target instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == this && mob.isWithinMeleeAttackRange(this)
                 && (meleeAttacker != mob.getId() || level().getGameTime() - meleeTick >= 20 - ticks);
     }

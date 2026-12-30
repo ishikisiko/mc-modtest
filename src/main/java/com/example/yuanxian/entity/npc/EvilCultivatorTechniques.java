@@ -69,7 +69,7 @@ final class EvilCultivatorTechniques {
                 .sorted(Comparator.comparing(Entry::id)).toList();
     }
 
-    static NpcSkillLoadout birthLoadout(EvilCultivatorEntity npc) {
+    static NpcSkillLoadout birthLoadout(NpcEntity npc) {
         var tier = EvilCultivatorRules.get().tier(npc.prodigy());
         var style = new AttackStyle(NpcEquipment.family(npc), null);
         var catalogue = publicTechniques(npc.registryAccess());
@@ -113,7 +113,7 @@ final class EvilCultivatorTechniques {
         return new Option(entry, NpcSkillRuntime.range(art) > far ? Use.RANGE : Use.MELEE, "");
     }
 
-    private static void addOffense(EvilCultivatorEntity npc, EvilCultivatorRules.Tier tier, AttackStyle style,
+    private static void addOffense(NpcEntity npc, EvilCultivatorRules.Tier tier, AttackStyle style,
                                    List<Entry> catalogue, List<NpcSkillLoadout.Learned> learned) {
         int rank = TacticalRules.rank(npc);
         var choices = catalogue.stream().filter(e -> e.definition().category() == TechniqueCategory.ACTIVE

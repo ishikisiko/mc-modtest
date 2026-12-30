@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.256.1
+
+- 邪修、荒岭劫修和野外散修遇到另外两方时会主动交战。邪修和劫修仍会袭击玩家，散修对玩家保持中立。
+- 野外散修按当地境界范围临时生成，有自己的装备和功法。战死或离开玩家活动范围时，命簿人口不受影响。命簿人物不再作为随机野外散修出现。
+
 ## 0.256.0
 
 - 飞剑分成四把，各有自己的样子、速度和本事：玄铁（筑基）照旧，青霄（金丹）能在水面起落，星河（元婴）能在半空唤剑、收剑后接着御空，太虚（化神）在御空余量用完时自己飞来接人。后一把由前一把加 4 枚同境金属锭在多方块炼器鼎里炼成，品质、附魔和祭炼都带过去。

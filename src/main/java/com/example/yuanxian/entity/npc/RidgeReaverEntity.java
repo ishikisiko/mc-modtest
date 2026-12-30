@@ -7,8 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.syncher.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
-import net.minecraft.world.entity.ai.goal.target.*;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.sounds.*;
@@ -25,9 +23,11 @@ public final class RidgeReaverEntity extends NpcEntity implements net.minecraft.
     protected List<String> looks(){return LOOKS;}
     protected double strollSpeedModifier(){return .65;}
     protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(GUARD,false);}
-    protected void registerGoals(){super.registerGoals();targetSelector.addGoal(1,new HurtByTargetGoal(this));targetSelector.addGoal(2,new NearestAttackableTargetGoal<>(this,Player.class,true));}
-    @Override public void setTarget(LivingEntity target){if(target!=null&&target!=getTarget()){combatAnchor=position();lastThreatTick=level().getGameTime();nextCombatDecision=lastThreatTick+NpcCombatRules.get().reactionTicks();}super.setTarget(target);}
-    @Override protected boolean seeksFoes(){return true;}
+    @Override protected void registerGoals() {
+        super.registerGoals();
+        enableWildCombat(WildFaction.REAVER);
+    }
+
     public boolean guarding(){return entityData.get(GUARD);}
 
     /** 普通劫修和寨主共用格挡姿势，正面减伤只在 hurt 中结算一次。 */

@@ -1,6 +1,8 @@
 package com.example.yuanxian.entity.npc;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.stats.RealmKey;
+import com.example.yuanxian.stats.runtime.StatsRuntime;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +24,15 @@ public final class CultivatorEntity extends NpcEntity {
 
     public CultivatorEntity(EntityType<? extends CultivatorEntity> entityType, Level level) {
         super(entityType, level);
+    }
+
+    /** 仅由野外生成入口调用，普通召唤、管家和命簿化身沿用各自的行为。 */
+    public void prepareWildRogue(RealmKey realm) {
+        if (!isTemporaryRogue() || seeksFoes()) throw new IllegalStateException("野外散修必须是新建的独立修士");
+        enableWildCombat(WildFaction.ROGUE);
+        addTag("yuanxian:wild_avatar");
+        StatsRuntime.applyRealm(this, realm.realmId(), realm.stage());
+        NpcSkillRuntime.initializeWild(this);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

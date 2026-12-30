@@ -166,10 +166,11 @@ public final class NpcSkillRuntime {
     }
 
     /** Wild births own this one-time state; the test editor still uses its original authorization. */
-    static boolean initializeWild(EvilCultivatorEntity npc) {
-        if (npc.getPersistentData().contains(TAG)) return false;
+    static void initializeWild(NpcEntity npc) {
+        if (npc.getPersistentData().contains(TAG)) return;
         apply(npc, EvilCultivatorTechniques.birthLoadout(npc));
-        return true;
+        npc.spiritualPower = NpcCultivationRuntime.cap(npc);
+        npc.setHealth(npc.getMaxHealth());
     }
 
     private static void apply(NpcEntity npc, NpcSkillLoadout state) {

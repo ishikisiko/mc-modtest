@@ -160,15 +160,15 @@ class Evidence:
                    {'before': before, 'after': after, 'trace': trace, 'expected_loss': expected_loss})
 
     def wilderness_probe(self, user):
-        """Observe existing rogue projection and actual natural births in an isolated flat world."""
+        """Observe temporary wild cultivators and actual natural births in an isolated flat world."""
         origin = self.one('yuanxian wilderness info 0 -60 0', 'WILDERNESS_INFO')
         chosen = None
         for center in origin['centers']:
             row = self.one(f'yuanxian wilderness info {center["x"]} -60 {center["z"]}', 'WILDERNESS_INFO')
-            if row.get('eligibleRogues', 0) > 0:
+            if row.get('rogueRange'):
                 chosen = (center, row)
                 break
-        self.check('ledger_has_regional_rogue_candidate', chosen is not None, origin['centers'])
+        self.check('region_has_rogue_range', chosen is not None, origin['centers'])
         if chosen is None:
             return
         center, before = chosen
@@ -179,18 +179,18 @@ class Evidence:
         while time.monotonic() < deadline:
             time.sleep(2)
             current = self.one(f'yuanxian wilderness info {x} -60 {z}', 'WILDERNESS_INFO')
-            if current.get('projectedRogues', 0) > 0:
+            if current.get('wildRogues', 0) > 0:
                 break
-        count = current.get('projectedRogues', 0)
-        self.check('rogue_projection_within_caps', 0 < count <= current['settings']['maxPerRegion']
-                   and current['wildAvatarsTotal'] <= current['settings']['maxTotal']
+        count = current.get('wildRogues', 0)
+        self.check('wild_rogues_within_caps', 0 < count <= current['settings']['maxPerRegion']
+                   and current['wildRoguesTotal'] <= current['settings']['maxTotal']
                    and current['avatarsTotal'] <= current['avatarsLimit'], current)
-        people = self.rc('execute as @e[type=yuanxian:cultivator,nbt={Tags:["yuanxian:wild_avatar"]}] run data get entity @s WorldSimPerson')
-        ids = [int(value) for value in re.findall(r': (\d+)\s*$', people, flags=re.MULTILINE)]
-        self.check('rogue_identity_deduplicated', len(ids) >= count and len(ids) == len(set(ids)), ids)
+        wild = '@e[type=yuanxian:cultivator,tag=yuanxian:wild_avatar]'
+        independent = self.rc(f'execute as {wild} unless data entity @s WorldSimPerson run data get entity @s UUID')
+        self.check('wild_rogues_outside_ledger', independent.count('[I;') == count, independent)
         self.report['rogue_stats'] = json_lines(
-            self.rc('yuanxian stats info @e[type=yuanxian:cultivator,nbt={Tags:["yuanxian:wild_avatar"]}]'), 'STATS_INFO')
-        self.check('projected_rogues_inside_region_range',
+            self.rc(f'yuanxian stats info {wild}'), 'STATS_INFO')
+        self.check('wild_rogues_inside_region_range',
                    len(self.report['rogue_stats']) >= count and all(
                        realm_in_range({'realmId': row['realm'], 'stage': row['stage']}, current['rogueRange'])
                        for row in self.report['rogue_stats']),
@@ -241,7 +241,7 @@ class Evidence:
         self.rc(f'tp {user} 8000.5 -60 8000.5')
         time.sleep(7)
         withdrawn = self.one(f'yuanxian wilderness info {x} -60 {z}', 'WILDERNESS_INFO')
-        self.check('rogues_withdraw_out_of_range', withdrawn.get('projectedRogues') == 0, withdrawn)
+        self.check('rogues_withdraw_out_of_range', withdrawn.get('wildRogues') == 0, withdrawn)
         outside = self.one('yuanxian wilderness info 8000 -60 8000', 'WILDERNESS_INFO')
         self.check('outside_region_has_no_fallback', outside.get('region') == '', outside)
         other = self.one('execute in minecraft:the_nether run yuanxian wilderness info 0 80 0', 'WILDERNESS_INFO')

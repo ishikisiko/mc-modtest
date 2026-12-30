@@ -5,17 +5,16 @@ import com.example.yuanxian.command.ModCommands;
 import com.example.yuanxian.entity.ModEntities;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.DemonWolfEntity;
+import com.example.yuanxian.exploration.ExplorationRuntime;
 import com.example.yuanxian.region.runtime.RegionCatalogLoader;
 import com.example.yuanxian.region.runtime.RegionPlacement;
 import com.example.yuanxian.region.runtime.RegionRuntimeService;
-import com.example.yuanxian.sim.WorldSim;
-import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.sim.runtime.WorldSimServerConfig;
-import com.example.yuanxian.sim.runtime.avatar.WildAvatarPlanner;
 import com.example.yuanxian.sim.runtime.avatar.WorldSimAvatars;
 import com.example.yuanxian.stats.RealmKey;
 import com.example.yuanxian.wilderness.BeastBirth;
 import com.example.yuanxian.wilderness.WildernessRules;
+import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -33,8 +32,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -70,11 +72,26 @@ public final class WildernessRuntime {
     }
     public static Optional<String> regionAt(ServerLevel level, BlockPos pos) {
         if (!level.dimension().equals(Level.OVERWORLD)) return Optional.empty();
-        var planned = com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.generator(level);
+        var planned = WorldPlanRuntime.generator(level);
         if(planned.isPresent())return Optional.of(planned.get().plan().profileAt(pos.getX(),pos.getZ()));
         return RegionRuntimeService.regionAt(pos.getX(), pos.getZ())
                 .filter(id -> WildernessRules.bundled().region(id).isPresent());
     }
+    /** Use existing plan reservations and loaded village data; this predicate never creates chunks. */
+    public static boolean wildSurface(ServerLevelAccessor world, BlockPos pos) {
+        ServerLevel level = world.getLevel();
+        if (!world.canSeeSky(pos) || level.isVillage(pos)) return false;
+        var planned = WorldPlanRuntime.generator(level);
+        if (planned.isPresent()) {
+            var plan = planned.get().plan();
+            int x = pos.getX(), z = pos.getZ();
+            if (plan.intersectsCity(x, z, x, z) || plan.settlementChunk(x >> 4, z >> 4).isPresent()) return false;
+        }
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        return ExplorationRuntime.structuresAt(world, pos).stream().map(ResourceLocation::parse)
+                .noneMatch(id -> structures.getHolder(id).filter(holder -> holder.is(StructureTags.VILLAGE)).isPresent());
+    }
+
     public static boolean checkWolfSpawnRules(EntityType<DemonWolfEntity> type, ServerLevelAccessor level,
                                                MobSpawnType reason, BlockPos pos, RandomSource random) {
         return regionAt(level.getLevel(), pos).isPresent()
@@ -92,7 +109,7 @@ public final class WildernessRuntime {
         if (region.isEmpty()) { event.setSpawnCancelled(true); return; }
         // Entity RNG supplies one explicit input, exactly once, before this immutable birth is persisted.
         if (beast.wildernessBirth().isEmpty()) {
-            var planned = com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.context(level,pos.getX(),pos.getZ());
+            var planned = WorldPlanRuntime.context(level,pos.getX(),pos.getZ());
             if(planned.isPresent() && !planned.get().core()) {
                 var context=planned.get();
                 RealmKey realm=WildernessRules.bundled().region(context.profileId()).orElseThrow().beast()
@@ -137,7 +154,7 @@ public final class WildernessRuntime {
         result.put("dimension", source.getLevel().dimension().location().toString());
         result.put("pos", List.of(pos.getX(), pos.getY(), pos.getZ()));
         result.put("region", region.orElse(""));
-        com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.context(source.getLevel(),pos.getX(),pos.getZ())
+        WorldPlanRuntime.context(source.getLevel(),pos.getX(),pos.getZ())
                 .ifPresent(c -> result.put("worldplanContext",c));
         result.put("rulesHash", WildernessRules.bundled().hash());
         result.put("settings", WildernessRules.bundled().rogues());
@@ -145,13 +162,10 @@ public final class WildernessRuntime {
             WildernessRules.Region range = WildernessRules.bundled().region(id).orElseThrow();
             result.put("beastRange", List.of(range.beast().min(), range.beast().max()));
             result.put("rogueRange", List.of(range.rogue().min(), range.rogue().max()));
-            boolean outer=com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.context(source.getLevel(),pos.getX(),pos.getZ()).map(c->!c.core()).orElse(false);
-            Optional<WorldSim> sim = outer?Optional.empty():WorldSimRuntime.sim();
-            result.put("eligibleRogues", sim.map(s -> WildAvatarPlanner.candidates(s.livingIn(id), id, range.rogue(), s.seed()).size()).orElse(0));
-            result.put("projectedRogues", outer?0:WorldSimAvatars.wildCount(id));
+            result.put("wildRogues", WorldSimAvatars.wildCount(id));
         });
         result.put("avatarsTotal", WorldSimAvatars.totalCount());
-        result.put("wildAvatarsTotal", WorldSimAvatars.wildCount(null));
+        result.put("wildRoguesTotal", WorldSimAvatars.wildCount(null));
         result.put("avatarsLimit", WorldSimServerConfig.maxAvatars());
         result.put("spawnDiagnostics", spawnDiagnostics(source.getLevel(), pos));
         List<Object> centers = new ArrayList<>();
