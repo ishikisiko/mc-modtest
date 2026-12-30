@@ -14,6 +14,7 @@ import com.example.yuanxian.sim.mentorship.MentorRules;
 import com.example.yuanxian.sim.mentorship.MentorState;
 import com.example.yuanxian.sim.mentorship.MentorState.Duty;
 import com.example.yuanxian.sim.mentorship.MentorState.Order;
+import com.example.yuanxian.sim.runtime.economy.EconomyInventory;
 import com.example.yuanxian.sim.runtime.player.MentorshipRuntime.Reply;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
 import java.util.ArrayList;
@@ -212,7 +213,7 @@ final class MentorTasks {
             case HUNT -> "yuanxian:qingfeng_sword";
             default -> "yuanxian:" + order.need();
         };
-        c.rows.add(new Row(tab, slot, title(order.duty()), status, icon, "", "交付人：" + recipient(c.sim, order), labels, buttons));
+        c.rows.add(new Row(tab, slot, title(order.duty()), status, icon, "", "交给" + recipient(c.sim, order), labels, buttons));
     }
 
     private static Reply complete(MentorshipRuntime c, Order order, String tab) {

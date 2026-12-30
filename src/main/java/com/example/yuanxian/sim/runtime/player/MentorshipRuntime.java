@@ -130,8 +130,8 @@ public final class MentorshipRuntime {
         }
         if (!own && state.order() != null && state.order().target() == speaker.id()
                 && state.order().duty() == MentorState.Duty.TEACH) MentorTasks.show(this);
-        if (steward && !own) {
-            if (sameSect && school.active(id, member.masterId()) && !school.here(id, member.masterId())) {
+        if (steward) {
+            if (sameSect && !own && school.active(id, member.masterId()) && !school.here(id, member.masterId())) {
                 MentorTasks.show(this);
                 support(false);
             }
@@ -186,8 +186,9 @@ public final class MentorshipRuntime {
                             () -> MentorTrial.start(player, npc, techniqueId) ? CLOSE : reply(tab, slot, "")));
                 }
             }
+            var bonus = sim.masterGuidancePercent();
             choices.add(action("join_" + slot, "拜师", "拜" + speaker.name() + "为师，主修" + path.name()
-                    + "。打坐修为增加 15%，从下一个修行月起可领资助。", inner, () -> {
+                    + "。打坐修为增加 " + bonus + "%，从下一个修行月起可领资助。", inner, () -> {
                 var result = SectTasks.apprentice(player, speaker.sectId(), speaker.id(), path.id());
                 return result.ok() ? reply("传法", slot, "") : reply(tab, slot, "当前不能拜师，请核对宗门身份。");
             }));
@@ -284,7 +285,7 @@ public final class MentorshipRuntime {
         else if (!ready) lines.add("修至" + realm(tier) + "圆满后，师父可以帮你准备破境。");
         else {
             var pill = item(rules.remedies().get(tier));
-            if (!player.getInventory().contains(pill))
+            if (player.getInventory().items.stream().noneMatch(s -> s.is(pill.getItem())))
                 lines.add("还缺一枚" + itemName(pill) + "，可自行炼制或向商行购买。");
             lines.add("师父备下了" + goods(aid) + "。");
             buttons.add(action("shield_" + realm, "领取护身符", "", true,

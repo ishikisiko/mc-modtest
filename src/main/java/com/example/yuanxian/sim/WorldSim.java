@@ -1258,6 +1258,7 @@ public final class WorldSim {
     }
 
     public com.example.yuanxian.sim.mentorship.Mentorship mentorship() { return mentorship; }
+    public long masterGuidancePercent() { return Math.round(ctx.rules.cultivation().masterGuidance() * 100); }
     public boolean hasFreeLesson(String player) { return mentorship.hasFreeLesson(player); }
     public boolean consumeFreeLesson(String player, int master) { return mentorship.consumeFreeLesson(player, master); }
     public boolean validMentorCopy(String player, String key, long serial) {
