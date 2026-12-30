@@ -148,7 +148,11 @@ public final class SectDialogue {
             return;
         }
         int sectId = s.sect().id();
-        // the task the answer talks about: the open one before a turn-in (it is cleared after)
+        if (option == SectDialogueScenes.Option.APPRENTICE) {
+            com.example.yuanxian.npc.NpcDialogue.openMentorship(player, s.npc(), "师承");
+            return;
+        }
+        // The open task before a turn-in (it is cleared afterwards).
         Optional<TaskView> before = option == SectDialogueScenes.Option.TASK_TURN_IN ? task(s.sim(), playerId)
                 : Optional.empty();
         WorldSimPlayers.Result result;
@@ -158,8 +162,7 @@ public final class SectDialogue {
                 case LEAVE -> WorldSimPlayers.leave(player);
                 case TASK_ACCEPT -> SectTasks.accept(player, sectId);
                 case TASK_TURN_IN -> SectTasks.turnIn(player, sectId);
-                case APPRENTICE -> SectTasks.apprentice(player, sectId, s.person().id());
-                case FAREWELL, BENEFITS, STIPEND_CLAIM, ELDER_TRIAL -> throw new IllegalStateException("option is dispatched separately");
+                case APPRENTICE, FAREWELL, BENEFITS, STIPEND_CLAIM, ELDER_TRIAL -> throw new IllegalStateException("option is dispatched separately");
             };
         } catch (RuntimeException ex) {
             LOGGER.error("SectDialogue: {} of {} at sect {} failed", option, name(player), sectId, ex);
@@ -172,9 +175,7 @@ public final class SectDialogue {
                     : SectDialogueScenes.taskRefused(result.reason());
             case TASK_TURN_IN -> result.ok() ? SectDialogueScenes.taskDone()
                     : SectDialogueScenes.taskRefused(result.reason());
-            case APPRENTICE -> result.ok() ? SectDialogueScenes.apprenticed()
-                    : SectDialogueScenes.apprenticeRefused(result.reason());
-            case FAREWELL, BENEFITS, STIPEND_CLAIM, ELDER_TRIAL -> throw new IllegalStateException("option is dispatched separately");
+            case APPRENTICE, FAREWELL, BENEFITS, STIPEND_CLAIM, ELDER_TRIAL -> throw new IllegalStateException("option is dispatched separately");
         };
         Optional<TaskView> shown = option == SectDialogueScenes.Option.TASK_TURN_IN ? before
                 : option == SectDialogueScenes.Option.TASK_ACCEPT ? task(s.sim(), playerId) : Optional.empty();

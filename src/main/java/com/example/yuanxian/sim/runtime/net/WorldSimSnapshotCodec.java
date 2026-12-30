@@ -1,6 +1,8 @@
 package com.example.yuanxian.sim.runtime.net;
 
 import com.example.yuanxian.portrait.PortraitSpec;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 
 /**
@@ -35,6 +37,9 @@ public final class WorldSimSnapshotCodec {
         writeNullable(buf, s.region(), WorldSimSnapshotCodec::writeRegion);
         writeNullable(buf, s.mine(), WorldSimSnapshotCodec::writeMine);
         writeNullable(buf, s.atlas(), WorldSimSnapshotCodec::writeAtlas);
+        if (s.query().asksMentorship()) {
+            writeNullable(buf, s.mentorship(), WorldSimSnapshotCodec::writeMentorship);
+        }
     }
 
     public static WorldSimSnapshot read(FriendlyByteBuf buf) {
@@ -47,15 +52,41 @@ public final class WorldSimSnapshotCodec {
         WorldSimSnapshot.Overview overview = buf.readBoolean() ? readOverview(buf) : null;
         var sects = buf.readList(WorldSimSnapshotCodec::readSectSummary);
         WorldSimSnapshot.SectDetail sect = buf.readBoolean() ? readSectDetail(buf) : null;
-        var persons = buf.readList(WorldSimSnapshotCodec::readPersonSummary);
+        List<WorldSimSnapshot.PersonSummary> persons;
+        if (query.asksMentorship()) {
+            persons = new ArrayList<>();
+            for (int i = MentorRoster.count(buf, MentorRoster.MAX_TEACHERS + 2); i > 0; i--)
+                persons.add(readPersonSummary(buf));
+        } else persons = buf.readList(WorldSimSnapshotCodec::readPersonSummary);
         WorldSimSnapshot.PersonDetail person = buf.readBoolean() ? readPersonDetail(buf) : null;
         var events = buf.readList(WorldSimSnapshotCodec::readEvent);
         var causes = buf.readList(WorldSimSnapshotCodec::readEvent);
         WorldSimSnapshot.Region region = buf.readBoolean() ? readRegion(buf) : null;
         WorldSimSnapshot.MySect mine = buf.readBoolean() ? readMine(buf) : null;
         var atlas = buf.readBoolean() ? readAtlas(buf) : null;
+        var mentorship = query.asksMentorship() && buf.readBoolean() ? readMentorship(buf) : null;
         return new WorldSimSnapshot(query, active, inactiveReason, day, prehistoryDays, daysPerYear, overview, sects,
-                sect, persons, person, events, causes, region, mine, atlas);
+                sect, persons, person, events, causes, region, mine, atlas, mentorship);
+    }
+
+    private static void writeMentorship(FriendlyByteBuf buf, WorldSimSnapshot.Mentorship data) {
+        data.roster().write(buf);
+        buf.writeVarInt(data.gates().size());
+        for (var gate : data.gates()) {
+            buf.writeVarInt(gate.sectId());
+            buf.writeInt(gate.x());
+            buf.writeInt(gate.y());
+            buf.writeInt(gate.z());
+        }
+    }
+
+    private static WorldSimSnapshot.Mentorship readMentorship(FriendlyByteBuf buf) {
+        var roster = MentorRoster.read(buf);
+        var gates = new ArrayList<WorldSimSnapshot.Gate>();
+        for (int i = MentorRoster.count(buf, MentorRoster.MAX_TEACHERS + 2); i > 0; i--) {
+            gates.add(new WorldSimSnapshot.Gate(buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readInt()));
+        }
+        return new WorldSimSnapshot.Mentorship(roster, gates);
     }
 
     private static void writeAtlas(FriendlyByteBuf buf, com.example.yuanxian.worldplan.atlas.WorldAtlas a) {

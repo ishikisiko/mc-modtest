@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.cultivation.panel;
 
 import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.art.MentorshipSwordArt;
 import com.example.yuanxian.combat.art.RealmArtTimeline;
 import com.example.yuanxian.combat.definition.CombatSkillDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
@@ -99,6 +100,11 @@ final class TechniqueArtText {
     }
 
     private static void weapon(List<Component> lines, ArtDefinition art, TechniqueCombatGrowth growth) {
+        var sword = MentorshipSwordArt.find(art.id()).orElse(null);
+        if (sword != null) {
+            mentorSword(lines, sword, growth);
+            return;
+        }
         var lock = art.lock().orElse(null);
         if (lock != null) {
             double damage = art.phases().getFirst().damage() * growth.damage();
@@ -120,6 +126,31 @@ final class TechniqueArtText {
             var hit = growth.phase(art.phases().get(i));
             lines.add(Component.literal("第 " + (i + 1) + " 段  " + multiple(hit.damage() * growth.damage()) + " · "
                     + number(hit.reach()) + " 格 · 最多 " + hit.targets() + " 个目标"));
+        }
+    }
+
+    private static void mentorSword(List<Component> lines, MentorshipSwordArt sword, TechniqueCombatGrowth growth) {
+        String duration = seconds(sword.durationTicks());
+        String radius = number(growth.radius(sword.radius())) + " 格";
+        switch (sword.kind()) {
+            case SWEEP -> {
+                lines.add(Component.literal("射程 " + number(growth.reach(sword.range())) + " 格 · 剑气宽 "
+                        + number(growth.width(sword.radius()) * 2) + " 格"));
+                lines.add(Component.literal("伤害 " + multiple(sword.damage() * growth.damage())
+                        + " · 最多贯穿 " + growth.targets(sword.targets()) + " 个目标"));
+            }
+            case BARRAGE -> {
+                lines.add(Component.literal("前方 " + number(sword.range()) + " 格布阵 · 半径 " + radius));
+                lines.add(Component.literal("持续 " + duration + "，每 " + seconds(sword.intervalTicks()) + " 攻击一次"));
+                lines.add(Component.literal("每次伤害 " + multiple(sword.damage() * growth.damage())
+                        + " · 最多击退 " + growth.targets(sword.targets()) + " 个目标"));
+            }
+            case ORBIT -> lines.add(Component.literal("飞剑随身最多 " + duration + "，可抵挡 " + sword.arrows() + " 支箭"));
+            case SANCTUARY -> {
+                lines.add(Component.literal("布阵距离 " + number(growth.reach(sword.range())) + " 格 · 半径 " + radius));
+                lines.add(Component.literal("持续 " + duration + " · 阵内同伴减伤 " + percent(sword.reduction())));
+                lines.add(Component.literal("全阵共可抵挡 " + sword.arrows() + " 支箭"));
+            }
         }
     }
 

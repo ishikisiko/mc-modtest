@@ -4,6 +4,7 @@ import com.example.yuanxian.aptitude.AptitudeLearning;
 import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.aptitude.AptitudeRuntime;
 import com.example.yuanxian.client.cultivation.ClientCultivationState;
+import com.example.yuanxian.combat.art.MentorshipSwordArt;
 import com.example.yuanxian.cultivation.data.HeartLinkRules;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
@@ -63,7 +64,7 @@ record TechniqueReading(String title, String kind, String status, int statusColo
         if (progress != null) {
             String stage = growth == null ? "" : rules.stageNames().get(growth.stage(progress.masteryPoints())) + " · ";
             lines.add(new Line(stage + "熟练度 " + progress.masteryPoints(), JADE));
-            String gain = expanded ? TechniqueFacts.currentEffects(growth, progress) : "";
+            String gain = expanded && MentorshipSwordArt.ward(id).isEmpty() ? TechniqueFacts.currentEffects(growth, progress) : "";
             if (!gain.isEmpty()) lines.add(new Line(gain, JADE));
         } else if (expanded && !starter && !id.equals(FateReworkRules.HEART_ID)) {
             var study = d.study();

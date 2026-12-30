@@ -4,6 +4,7 @@ import com.example.yuanxian.client.cultivation.ClientCultivationState;
 import com.example.yuanxian.combat.CombatMode;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.art.ArtMath;
+import com.example.yuanxian.combat.art.MentorshipSwordArt;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.definition.WeaponDefinition;
@@ -38,6 +39,9 @@ public final class ClientAdvancedArts {
                         List<ArtRibbonShape.Quad> mesh) {}
     private static final Map<Integer,Stamp> STAMPS=new HashMap<>();
     private static final List<Glow> GLOWS=new ArrayList<>();
+    private record SwordFrame(CombatArtStatePayload cue, ArtDefinition art, MentorshipSwordArt spec,
+                              double radius, long received) {}
+    private static final List<SwordFrame> SWORDS = new ArrayList<>();
     private static ClientLevel world;
     private static long activeUntil=Long.MIN_VALUE,pendingUntil=Long.MIN_VALUE,localRevision;
     private static long handBufferAt=Long.MAX_VALUE;
@@ -68,11 +72,13 @@ public final class ClientAdvancedArts {
     private static void ensureWorld() {
         ClientLevel current=Minecraft.getInstance().level;
         if(current!=world) {
+            SWORDS.clear();
             ClientCombatHotbar.clear();
             world=current;GLOWS.clear();STAMPS.clear();ClientRealmArtFx.clear();ClientImplementMotion.clear();activeUntil=Long.MIN_VALUE;pendingUntil=Long.MIN_VALUE;
         }
     }
     private static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        SWORDS.clear();
         ClientCombatHotbar.clear();GLOWS.clear();STAMPS.clear();ClientRealmArtFx.clear();ClientImplementMotion.clear();world=null;
         activeUntil=pendingUntil=Long.MIN_VALUE;localRevision=0;
     }
@@ -140,6 +146,20 @@ public final class ClientAdvancedArts {
         }
         var caster=mc.level.getEntity(p.entityId());if(caster==null)return;
         var timeline = art.realmTimeline();
+        if (p.kind() == CombatArtStatePayload.PHASE_FRAME && timeline.isEmpty()) {
+            MentorshipSwordArt.find(art.id()).ifPresent(spec -> {
+                var growth = new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(
+                        p.masteryStage(), p.refinementSteps(), 10000, 10000);
+                if (spec.kind() == MentorshipSwordArt.Kind.SWEEP) {
+                    SwordQiWaveRenderer.sweep(p.entityId(), p.revision(), p.origin(), Vec3.directionFromRotation(p.pitch(), p.yaw()),
+                            growth.width(spec.radius()), spec.halfHeight());
+                    return;
+                }
+                SWORDS.removeIf(frame -> frame.cue().entityId() == p.entityId() && frame.art().id().equals(p.artId()));
+                SWORDS.add(new SwordFrame(p, art, spec, growth.radius(spec.radius()), now));
+            });
+            return;
+        }
         if (p.kind() == CombatArtStatePayload.HIT || p.kind() == CombatArtStatePayload.PHASE_FRAME
                 || p.kind() == CombatArtStatePayload.PART_FRAME) {
             timeline.ifPresent(spec -> {
@@ -218,24 +238,37 @@ public final class ClientAdvancedArts {
         }
     }
     private static void renderWorld(RenderLevelStageEvent event) {
-        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES || GLOWS.isEmpty())return;
+        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES || GLOWS.isEmpty() && SWORDS.isEmpty())return;
         ensureWorld();Minecraft mc=Minecraft.getInstance();if(mc.level==null)return;
         double now=ClientCombatClock.now(event.getPartialTick().getGameTimeDeltaPartialTick(false));
         Vec3 camera=event.getCamera().getPosition();
         var buffers=mc.renderBuffers().bufferSource();
         VertexConsumer vertices=buffers.getBuffer(CombatRenderTypes.WEAPON_TRAIL_TRANSLUCENT);
         GLOWS.removeIf(g -> now-g.born()>=g.lifetime() || mc.level.getEntity(g.entity())==null);
-        for(var glow:GLOWS) {
-            float alpha=(float)Math.clamp(1-(now-glow.born())/glow.lifetime(),0,1);
-            Vec3 origin=glow.origin().subtract(camera);
-            for(var q:glow.mesh()) {
-                vertex(vertices,q.a(),origin,glow,alpha*.75F,false);
-                vertex(vertices,q.b(),origin,glow,alpha*.75F,false);
-                vertex(vertices,q.c(),origin,glow,alpha,true);
-                vertex(vertices,q.d(),origin,glow,alpha,true);
-            }
+        for (var glow : GLOWS) draw(vertices, glow, camera, (float) Math.clamp(1 - (now - glow.born()) / glow.lifetime(), 0, 1));
+        SWORDS.removeIf(frame -> now - frame.received() >= frame.spec().intervalTicks() + 1
+                || mc.level.getEntity(frame.cue().entityId()) == null);
+        for (var frame : SWORDS) {
+            var cue = frame.cue();
+            double age = cue.age() + now - frame.received();
+            if (age >= frame.spec().durationTicks()) continue;
+            var center = frame.spec().kind() == MentorshipSwordArt.Kind.ORBIT
+                    ? mc.level.getEntity(cue.entityId()).getPosition(event.getPartialTick().getGameTimeDeltaPartialTick(false))
+                    : cue.origin();
+            var mesh = MentorshipSwordShape.mesh(frame.spec(), frame.radius(), age);
+            draw(vertices, new Glow(cue.entityId(), frame.art(), center, cue.yaw(), 0, frame.received(),
+                    frame.spec().intervalTicks(), false, mesh), camera, .8f);
         }
         buffers.endBatch(CombatRenderTypes.WEAPON_TRAIL_TRANSLUCENT);
+    }
+    private static void draw(VertexConsumer vertices, Glow glow, Vec3 camera, float alpha) {
+        Vec3 origin = glow.origin().subtract(camera);
+        for (var q : glow.mesh()) {
+            vertex(vertices,q.a(),origin,glow,alpha*.75F,false);
+            vertex(vertices,q.b(),origin,glow,alpha*.75F,false);
+            vertex(vertices,q.c(),origin,glow,alpha,true);
+            vertex(vertices,q.d(),origin,glow,alpha,true);
+        }
     }
     private static void vertex(VertexConsumer out,ArtRibbonShape.Point v,Vec3 origin,Glow glow,float alpha,boolean core) {
         double yaw = Math.toRadians(glow.yaw());

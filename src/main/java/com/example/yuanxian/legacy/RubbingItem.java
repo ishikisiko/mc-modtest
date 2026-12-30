@@ -1,6 +1,7 @@
 package com.example.yuanxian.legacy;
 
 import com.example.yuanxian.item.TechniqueManualItem;
+import com.example.yuanxian.sim.runtime.player.MentorCopies;
 import com.example.yuanxian.talisman.TalismanContent;
 import com.example.yuanxian.talisman.TalismanDeskBlock;
 import java.util.List;
@@ -46,7 +47,7 @@ public final class RubbingItem extends Item {
         if (!(context.getPlayer() instanceof ServerPlayer player)) return InteractionResult.sidedSuccess(level.isClientSide());
         boolean free = player.getAbilities().instabuild;
         var inventory = player.getInventory();
-        if (!free && (inventory.countItem(TalismanContent.PAPER.get()) < PAPER || inventory.countItem(TalismanContent.INK.get()) < INK)) {
+        if (!free && (blankPaper(inventory) < PAPER || inventory.countItem(TalismanContent.INK.get()) < INK)) {
             player.displayClientMessage(Component.translatable("legacy.yuanxian.transcribe_materials", PAPER, INK), true);
             return InteractionResult.FAIL;
         }
@@ -63,8 +64,18 @@ public final class RubbingItem extends Item {
         return InteractionResult.CONSUME;
     }
 
+    private static int blankPaper(Inventory inventory) {
+        int count = 0;
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            var stack = inventory.getItem(slot);
+            if (stack.is(TalismanContent.PAPER.get()) && !MentorCopies.bound(stack)) count += stack.getCount();
+        }
+        return count;
+    }
+
     private static void take(Inventory inventory, Item item, int count) {
-        inventory.clearOrCountMatchingItems(held -> held.is(item), count, inventory.player.inventoryMenu.getCraftSlots());
+        inventory.clearOrCountMatchingItems(held -> held.is(item) && !MentorCopies.bound(held),
+                count, inventory.player.inventoryMenu.getCraftSlots());
     }
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {

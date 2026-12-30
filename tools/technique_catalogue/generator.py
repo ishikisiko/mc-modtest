@@ -392,12 +392,12 @@ def active_problems(block: dict, where: str) -> list[str]:
     return problems
 
 
-def validate_skill_references(root: Path, s: Sources) -> None:
+def validate_skill_references(root: Path, s: Sources) -> set[str]:
     """Only populated active blocks need a runtime; future catalogue rows may remain data-only."""
     active = [(row["id"], technique_effects(row, s).get("active")) for row in s.techniques]
     active = [(tid, block) for tid, block in active if block is not None]
     if not active:
-        return
+        return set()
     try:
         index = _read_json(root / COMBAT_REL / "index.json")
     except (OSError, ValueError) as exc:
@@ -415,8 +415,15 @@ def validate_skill_references(root: Path, s: Sources) -> None:
                 raise ValueError("duplicate locked sword ID")
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise CatalogueError([f"locked_sword_arts.json: invalid references ({exc})"]) from exc
+    private_path = root / COMBAT_REL / "mentorship_sword_arts.json"
+    private = set(_read_json(private_path)) if private_path.is_file() else set()
     for tid, block in active:
         skill = block["skill"]
+        if skill in private:
+            row = next(t for t in s.techniques if t["id"] == tid)
+            if skill != s.rid(tid) or row.get("school") != "sword" or not row.get("previous"):
+                problems.append(f"catalogue.json: {tid}: invalid mentorship sword lineage or skill")
+            continue
         if skill in locked:
             row = next(t for t in s.techniques if t["id"] == tid)
             if locked[skill].get("school") != s.rid(row.get("school", "")) or "lock" not in locked[skill]:
@@ -437,6 +444,7 @@ def validate_skill_references(root: Path, s: Sources) -> None:
                 problems.append(f"{rel}: cannot read skill definition ({exc})")
     if problems:
         raise CatalogueError(problems)
+    return private
 
 
 def movement_problems(block: dict, where: str) -> list[str]:
@@ -637,7 +645,7 @@ def merge_lang(text: str, entries: dict[str, str], namespace: str, preserved: se
 
 def plan(root: Path = ROOT, source_dir: Path = SOURCE_DIR) -> Plan:
     s = load_sources(source_dir)
-    validate_skill_references(root, s)
+    private = validate_skill_references(root, s)
     requirements = resolve_requirements(root, s)
     result = Plan()
     hand_written = set(s.rules["hand_written_techniques"])
@@ -657,7 +665,7 @@ def plan(root: Path = ROOT, source_dir: Path = SOURCE_DIR) -> Plan:
                     result.deletions.append(path.relative_to(root))
     basic_rules = root / DATAPACK_REL.parent / "combat" / "basic_combat.json"
     scripted_manuals = set(_read_json(basic_rules)["manuals"]) if basic_rules.is_file() else set()
-    result.files[WORLD_SIM_REL / "techniques.json"] = world_sim_techniques(s, scripted_manuals)
+    result.files[WORLD_SIM_REL / "techniques.json"] = world_sim_techniques(s, scripted_manuals | private)
     for row in s.techniques:
         if "manual_materials" not in row:
             continue

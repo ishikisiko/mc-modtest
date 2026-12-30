@@ -2,6 +2,7 @@ package com.example.yuanxian.client.combat;
 
 import com.example.yuanxian.client.cultivation.motion.ClientMeditationMotion;
 import com.example.yuanxian.client.cultivation.motion.MeditationPose;
+import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.item.ModItems;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +29,15 @@ final class TechniqueActor {
     private final ItemStack weapon;
     private final FirstPersonSwing swing;
     private final boolean paired;
+    private NpcEntity instructor;
+    NpcCombatPresentation.Pose attack;
+    ClientDefense.Pose defense;
+
+    void instructor(NpcEntity npc) {
+        instructor = npc;
+        npc.setItemSlot(EquipmentSlot.MAINHAND, weapon);
+        npc.setCombatEngaged(true);
+    }
 
     TechniqueActor(String family) {
         slim = Minecraft.getInstance().player.getSkin().model() == PlayerSkin.Model.SLIM;
@@ -44,6 +55,8 @@ final class TechniqueActor {
     }
 
     void reset() {
+        attack = null;
+        defense = null;
         body.body.resetPose();
         body.head.resetPose();
         body.leftArm.resetPose();
@@ -58,6 +71,7 @@ final class TechniqueActor {
     }
 
     void defend(ClientDefense.Pose pose) {
+        defense = pose;
         ClientDefense.apply(body, pose);
         body.rightLeg.xRot = -.36f * pose.weight();
         body.leftLeg.xRot = .36f * pose.weight();
@@ -78,6 +92,7 @@ final class TechniqueActor {
     }
 
     void strike(ResourceLocation move, double tick, double contact) {
+        if (instructor != null) attack = new NpcCombatPresentation.Pose(move.getPath(), (float) tick, 0);
         float lift = (float) Math.clamp(tick / Math.max(1, contact), 0, 1);
         float reach = (float) Math.clamp(1 - Math.abs(tick - contact) / 6, 0, 1);
         float hold = (float) Math.clamp(1 - (tick - contact) / 9, 0, 1);
@@ -105,6 +120,13 @@ final class TechniqueActor {
         var mc = Minecraft.getInstance();
         var poses = g.pose();
         var buffers = g.bufferSource();
+        if (instructor != null) {
+            // 身法残影由同一条位移轨迹绘制，不重复提交不透明的人物模型。
+            if (tint == -1) {
+                mc.getEntityRenderDispatcher().getRenderer(instructor).render(instructor, 0, 0, poses, buffers, LIGHT);
+            }
+            return;
+        }
         body.hat.copyFrom(body.head);
         body.jacket.copyFrom(body.body);
         body.leftSleeve.copyFrom(body.leftArm);

@@ -70,7 +70,7 @@ final class TrailPage extends MenuPage {
         }
     }
 
-    private static final int CRAFTS = -1, EXPEDITION = -2, UNSET = -3;
+    private static final int CRAFTS = -1, EXPEDITION = -2, UNSET = -3, MENTOR = -4;
     private static DynamicTexture ridges;
     private static double ridgesLeft;
     private int chosen = UNSET;
@@ -201,7 +201,8 @@ final class TrailPage extends MenuPage {
         double left = b.skin.left, side = left + 1200;
         int now = 0;
         while (now < STEPS.size() && done(c, STEPS.get(now))) now++;
-        if (chosen == UNSET) chosen = Math.min(now, STEPS.size() - 1);
+        if (chosen == UNSET || chosen == MENTOR && menu.mentorNotes.roster().task().isEmpty())
+            chosen = Math.min(now, STEPS.size() - 1);
         int reached = STEPS.get(Math.min(now, STEPS.size() - 1)).ridge, walked = now;
         b.reached = reached;
         if (!b.skin.lacquer()) b.custom("mountains " + reached, (g, skin) -> mountains(g, skin, reached));
@@ -227,6 +228,7 @@ final class TrailPage extends MenuPage {
         b.panel(left + 1160, 64, 500, 952);
         if (chosen == CRAFTS) crafts(b, side);
         else if (chosen == EXPEDITION) expedition(b, side);
+        else if (chosen == MENTOR) mentor(b, side);
         else step(b, c, side, chosen, now);
     }
 
@@ -258,11 +260,47 @@ final class TrailPage extends MenuPage {
             b.dim(tx, 892, "正在追踪", 21);
             b.text(tx, 924, tracked.title, 23).shrink(180);
         } else b.text(tx, 932, claimed, 44).title().middle().tail("/ " + FirstCraft.values().length, 24, Tip.argb(b.skin.dim));
-        b.tile(left + 580, 812, 560, 204, chosen == EXPEDITION ? Tile.ON : Tile.PLAIN);
-        b.icon("fort", left + 660, 932, 88);
+        var task = menu.mentorNotes.roster().task();
+        boolean split = !task.isEmpty();
+        double width = split ? 244 : 560;
+        b.tile(left + 580, 812, width, 204, chosen == EXPEDITION ? Tile.ON : Tile.PLAIN);
+        if (!split) b.icon("fort", left + 660, 932, 88);
         b.text(left + 604, 832, "委托远征", 28).title();
-        b.text(left + 740, 932, away() ? "正在远征" : "在千机阁江湖榜接委托", 24).middle().within(360).color(away() ? Board.ACCENT : Tip.argb(b.skin.dim));
-        b.spot(left + 580, 812, 560, 204).click(() -> chosen = EXPEDITION);
+        b.text(left + (split ? 604 : 740), 932, away() ? "正在远征" : "在千机阁江湖榜接委托", 24)
+                .middle().within(split ? 196 : 360).lines(2).color(away() ? Board.ACCENT : Tip.argb(b.skin.dim));
+        b.spot(left + 580, 812, width, 204).click(() -> chosen = EXPEDITION);
+        if (split) {
+            b.tile(left + 844, 812, 296, 204, chosen == MENTOR ? Tile.ON : Tile.PLAIN);
+            b.accent(left + 868, 832, "师门托付", 28);
+            b.icon("master", left + 1090, 850, 42);
+            b.text(left + 868, 934, task.getFirst(), 23).middle().within(248).lines(3);
+            b.spot(left + 844, 812, 296, 204).tip(() -> {
+                var tip = Tip.of("师门托付");
+                task.forEach(tip::text);
+                return tip;
+            }).click(() -> chosen = MENTOR);
+        }
+    }
+
+    private void mentor(Board b, double x) {
+        var snapshot = menu.mentorNotes.snapshot();
+        var roster = snapshot.mentorship().roster();
+        var target = MentorPage.person(snapshot, roster.targetId());
+        b.text(x, 104, "师门托付", 44).title();
+        if (target != null) {
+            WorldPage.portrait(b, target, x + 374, 132, 44);
+            b.spot(x + 328, 86, 92, 92).tip(target.name());
+        }
+        b.line(x, 194, x + 420, 194);
+        var task = roster.task();
+        double step = Math.min(124, 620.0 / task.size());
+        for (int i = 0; i < task.size(); i++) {
+            String text = task.get(i);
+            double y = 220 + i * step;
+            b.text(x, y, text, 23).within(420).lines((int) (step / 36)).color(i == 0 ? Board.ACCENT : 0xffe8e4dd);
+            b.spot(x, y, 420, step).tip(() -> Tip.of("师门托付").text(text));
+        }
+        if (roster.targetId() >= 0) MentorTracker.button(b, menu, x, snapshot, target);
     }
 
     private void step(Board b, PanelContext c, double x, int index, int now) {

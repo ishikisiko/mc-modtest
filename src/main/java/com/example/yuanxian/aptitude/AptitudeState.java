@@ -29,8 +29,16 @@ public record AptitudeState(boolean initialized, AptitudeValues scores, Map<Stri
     public long teachingDaysLeft(long day) {
         return Math.max(0, receipts.getOrDefault("teaching/day", 0L) - day);
     }
-    public AptitudeState afterTeaching(long day) {
-        return counter(true, "teaching/day", day + AptitudeRules.get().growth("teaching_cooldown_days"));
+    /** 先准备结算结果，只有成功付费或免单后才安装。灵根和技艺的总点数另由修炼档案保存。 */
+    public AptitudeState afterTeaching(long day, String id, int current, int gain) {
+        var rules = AptitudeRules.get();
+        if (!rules.valid(id) || gain <= 0 || gain > rules.growth("teaching_gain") || teachingDaysLeft(day) > 0)
+            throw new IllegalArgumentException("Invalid aptitude lesson");
+        var next = withTraining(Optional.empty()).counter(true, "teaching/day", day + rules.growth("teaching_cooldown_days"));
+        if (rules.weapons().contains(id)) next = next.withScores(scores.with(id, current + gain));
+        if (rules.weapons().contains(id) || rules.elements().contains(id))
+            next = next.withTrained(id, trained(id, current) + gain);
+        return next;
     }
     /** 培养获得且还留在该项的点数。初始抽取值与尚未结算的实践进度都不计入。 */
     public int trained(String id, int total) {

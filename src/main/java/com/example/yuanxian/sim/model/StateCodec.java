@@ -107,6 +107,7 @@ public final class StateCodec {
     private static JsonObject playerMember(PlayerMember m) {
         JsonObject o = new JsonObject();
         o.addProperty("player", m.playerId);
+        m.mentorship.save(o, GSON);
         o.add("stipend", stipend(m.stipend));
         if (!m.promotionBooks.isEmpty()) o.add("promotion_books", GSON.toJsonTree(m.promotionBooks));
         o.addProperty("elder_trial_passed", m.elderTrialPassed);
@@ -233,6 +234,9 @@ public final class StateCodec {
         JsonObject manuals = new JsonObject();
         p.purchasedManuals.forEach(manuals::addProperty);
         o.add("purchased_manuals", manuals);
+        if (!p.teachings.isEmpty()) o.add("teachings", GSON.toJsonTree(p.teachings));
+        if (p.lastTreatment != Long.MIN_VALUE) o.addProperty("last_treatment", p.lastTreatment);
+        if (p.lastSupplyMonth >= 0) o.addProperty("last_supply_month", p.lastSupplyMonth);
         o.addProperty("surname", p.surname);
         o.addProperty("given", p.given);
         o.addProperty("gender", p.gender);
@@ -516,6 +520,7 @@ public final class StateCodec {
         PlayerMember m = new PlayerMember();
         m.playerId = o.str("player");
         readStipend(o.obj("stipend"), m.stipend);
+        if (o.has("mentorship")) m.mentorship.load(o.obj("mentorship").json, GSON);
         if (o.has("promotion_books")) {
             for (var row : o.objects("promotion_books")) {
                 var book = new com.example.yuanxian.sim.sect.PromotionBook(
@@ -646,6 +651,17 @@ public final class StateCodec {
         Person p = new Person();
         p.id = o.integer("id");
         readStipend(o.obj("stipend"), p.stipend);
+        if (o.has("teachings")) {
+            var studies = o.obj("teachings");
+            for (String id : studies.json.keySet()) {
+                var path = com.example.yuanxian.sim.mentorship.MentorRules.get().path(id);
+                int count = studies.integer(id);
+                if (count <= 0 || count > path.volumes().size()) throw new SimFormatException("无效的师传卷数");
+                p.teachings.put(id, count);
+            }
+        }
+        p.lastTreatment = o.optLong("last_treatment", Long.MIN_VALUE);
+        p.lastSupplyMonth = o.optLong("last_supply_month", -1);
         var manuals = o.obj("purchased_manuals").json;
         if (manuals.size() > Person.PURCHASED_MANUAL_LIMIT) throw new SimFormatException("NPC manual limit");
         manuals.entrySet().forEach(entry -> {

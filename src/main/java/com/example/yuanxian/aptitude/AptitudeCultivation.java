@@ -6,9 +6,20 @@ import com.example.yuanxian.cultivation.CultivationAttachments;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.crafting.CraftingRules;
 import com.example.yuanxian.combat.definition.CombatStyles;
+import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.item.SpiritStoneTags;
+import com.example.yuanxian.npc.NpcDialogue;
+import com.example.yuanxian.sim.WorldSim;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
+import com.example.yuanxian.sim.runtime.WorldSimSavedData;
+import com.example.yuanxian.spiritstone.SpiritStoneSources;
+import com.example.yuanxian.spiritstone.SpiritStoneStorage;
+import java.math.BigInteger;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,14 +30,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -34,6 +43,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** 六类培养的正式服务器入口。每次奖励校验玩家、实际行为与当前课程。 */
 public final class AptitudeCultivation {
     private static final String OWNER = "yuanxian_memory_owner", COURSE = "yuanxian_memory_course";
+    // 只有这次在线交互授权扣费。重登、化身被替换或服务器重启后，存档进度不能单独触发结算。
+    private record LessonSession(NpcEntity master, int quotedCost) { }
+    private static final Map<UUID, LessonSession> LESSONS = new HashMap<>();
     private AptitudeCultivation() { }
     public static void register() {
         NeoForge.EVENT_BUS.addListener(AptitudeCultivation::tick);
@@ -42,6 +54,7 @@ public final class AptitudeCultivation {
         NeoForge.EVENT_BUS.addListener(AptitudeCultivation::landInteract);
         NeoForge.EVENT_BUS.addListener(AptitudeCultivation::repairAtAnvil);
         NeoForge.EVENT_BUS.addListener(AptitudeCultivation::guardDamage);
+        NeoForge.EVENT_BUS.addListener(AptitudeCultivation::lessonDamage);
         NeoForge.EVENT_BUS.addListener(AptitudeCultivation::guardTick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent e) -> {
             if (e.getEntity().getPersistentData().hasUUID(OWNER)) e.setDroppedExperience(0);
@@ -52,6 +65,7 @@ public final class AptitudeCultivation {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) stop(p);
             LAND.clear();
+            LESSONS.clear();
         });
     }
     public static int itemLimit(int tier) {
@@ -84,12 +98,14 @@ public final class AptitudeCultivation {
         if (!p.isCreative()) stack.shrink(1);
         return true;
     }
-    static boolean pay(ServerPlayer player, int amount) {
+    private static boolean lowGrade(ItemStack stack) {
+        return stack.is(SpiritStoneTags.LOW_GRADE_SPIRIT_STONE);
+    }
+    private static boolean pay(ServerPlayer player, int amount) {
         if (player.isCreative()) return true;
-        var source = com.example.yuanxian.spiritstone.SpiritStoneSources.open(player);
+        var source = SpiritStoneSources.open(player);
         var copies = source.copies();
-        return com.example.yuanxian.spiritstone.SpiritStoneStorage.remove(copies,
-                s -> s.is(com.example.yuanxian.item.SpiritStoneTags.LOW_GRADE_SPIRIT_STONE), amount) && source.commit(copies);
+        return SpiritStoneStorage.remove(copies, AptitudeCultivation::lowGrade, amount) && source.commit(copies);
     }
     private static AptitudeTraining training(ServerPlayer p, String kind, String id, String target, int required, int gain, int teacher, int duration, int ceiling) {
         var pos = p.blockPosition();
@@ -101,6 +117,7 @@ public final class AptitudeCultivation {
         CultivationService.replaceAptitudes(p, state.withTraining(Optional.of(course)), true);
     }
     public static void stop(ServerPlayer p) {
+        LESSONS.remove(p.getUUID());
         LAND.remove(p.getUUID()); cleanup(p); CultivationService.replaceAptitudes(p, CultivationService.aptitudes(p).withTraining(Optional.empty()), true);
     }
     private static boolean memory(ServerPlayer p, String id, int limit) {
@@ -181,47 +198,105 @@ public final class AptitudeCultivation {
                 : !recipe.equals("repair") && quality >= AptitudeRules.get().growth("research_quality");
         if (accepted) finish(p, course);
     }
-    static String teachingBlock(ServerPlayer p, NpcEntity npc) {
-        var state = CultivationService.aptitudes(p);
-        if (state.training().isPresent()) return "请先完成或停止当前研习。";
-        long days = state.teachingDaysLeft(WorldSimRuntime.calendarDay(p.getServer()));
-        if (days > 0) return "还需等 " + days + " 天才能再次请教。";
-        var sim = WorldSimRuntime.sim().orElse(null);
+    public record Lesson(String id, String name, int current, int teacher, int gain, int cost, long funds, String blocked) {
+        static Lesson quote(String id, int current, int teacher, boolean free, long funds, long days, boolean busy) {
+            var rules = AptitudeRules.get();
+            String name = AptitudeRuntime.name(id);
+            int gain = rules.teachingGain(current, teacher);
+            int cost = free ? 0 : rules.teachingCost(current);
+            String blocked = "";
+            if (gain == 0) blocked = "你的" + name + "已达到师父能指点的上限。";
+            else if (busy) blocked = "请先完成或停止当前研习。";
+            else if (days > 0) blocked = "还需等 " + days + " 个修行日才能再次请教。";
+            else if (funds < cost) blocked = "还差 " + (cost - funds) + " 枚下品灵石。";
+            return new Lesson(id, name, current, teacher, gain, cost, funds, blocked);
+        }
+
+        String refusal(int quotedCost) {
+            if (!blocked.isEmpty()) return blocked;
+            return cost == quotedCost ? "" : "学费已变化，请重新向师父请教。";
+        }
+    }
+
+    private static String masterBlock(ServerPlayer p, NpcEntity npc, WorldSim sim) {
         if (sim == null) return "命簿尚未就绪，暂时无法请教。";
-        String player = p.getUUID().toString();
-        int sect = npc.isLedgerAvatar() ? sim.sectOf(npc.ledgerPersonId()) : -1;
-        int standing = sect < 0 ? 0 : sim.playerMember(player).map(m -> m.standings().getOrDefault(sect, 0)).orElse(0);
-        var rules = AptitudeRules.get();
-        if (rules.canStudyWith(standing, sim.jianghuReputation(player))) return "";
-        String sectRequirement = sect < 0 ? "" : "与老师所在宗门的交情达到 " + rules.growth("teaching_min_standing") + "，或";
-        return "请教需要" + sectRequirement + "江湖声望达到 " + rules.growth("teaching_min_reputation") + "。";
+        if (!eligible(p)) return "觉醒灵根后才能请教师父。";
+        if (npc == null || !npc.isLedgerAvatar()) return "只能向自己的师父请教。";
+        int master = npc.ledgerPersonId();
+        var member = sim.playerMember(p.getUUID().toString()).orElse(null);
+        if (member == null || !member.inSect() || member.masterId() != master)
+            return "只能向自己的师父请教。";
+        var person = sim.person(master).orElse(null);
+        if (person == null || !person.alive() || person.sectId() != member.sectId()
+                || !"at_sect".equals(person.status()) || sim.sect(member.sectId()).filter(s -> s.state().equals("active")).isEmpty())
+            return "师父现在不在宗门，无法授业。";
+        if (npc.combatEngaged() || npc.getTarget() != null || sim.combatEngaged(master)
+                || CombatSessionManager.hudBusy(p) || p.hurtTime > 0 || npc.hurtTime > 0)
+            return "交战时无法授业。";
+        if (!NpcDialogue.valid(p, npc) || p.distanceToSqr(npc) > Math.pow(AptitudeRules.get().growth("teaching_range"), 2))
+            return "请留在师父身边听讲。";
+        return "";
     }
-    static void teaching(ServerPlayer p, NpcEntity npc, String id, int quotedCost) {
-        var rules = AptitudeRules.get();
-        if (!eligible(p) || !rules.valid(id) || !npc.isAlive() || npc.level() != p.level() || npc.combatEngaged()
-                || p.distanceToSqr(npc) > Math.pow(rules.growth("teaching_range"), 2) || npc.getTarget() != null) return;
-        String block = teachingBlock(p, npc);
-        if (!block.isEmpty()) { reject(p, block); return; }
-        int current = AptitudeRuntime.score(p, id);
-        int teacher = AptitudeRuntime.score(npc, id);
-        int difference = teacher - current;
-        if (difference <= 0) { reject(p, "这位修士当前无法继续指导这一项资质。"); return; }
-        int cost = rules.teachingCost(current);
-        if (quotedCost != cost) { reject(p, "学费已变化，请重新向老师请教。"); return; }
-        if (!pay(p, cost)) { reject(p, "授业需要 " + cost + " 枚下品灵石。"); return; }
-        install(p, training(p, "teaching", id, npc.getUUID().toString(), rules.growth("teaching_duration_ticks"),
-                Math.min(difference, rules.growth("teaching_gain")), npc.ledgerPersonId(),
-                rules.growth("teaching_duration_ticks") * rules.growth("teaching_timeout_multiplier"), teacher));
-        message(p, "开始接受" + npc.getName().getString() + "的" + AptitudeRuntime.name(id) + "指导，请留在老师附近。");
+
+    private static long funds(ServerPlayer p) {
+        return SpiritStoneSources.open(p).copies().stream()
+                .map(stack -> SpiritStoneStorage.count(stack, AptitudeCultivation::lowGrade))
+                .reduce(BigInteger.ZERO, BigInteger::add).min(BigInteger.valueOf(Long.MAX_VALUE)).longValueExact();
     }
+
+    public static List<Lesson> lessons(ServerPlayer p, NpcEntity npc) {
+        var sim = WorldSimRuntime.sim().orElse(null);
+        if (!masterBlock(p, npc, sim).isEmpty()) return List.of();
+        return offers(p, npc, sim);
+    }
+
+    private static List<Lesson> offers(ServerPlayer p, NpcEntity npc, WorldSim sim) {
+        CultivationService.initializeAptitudes(p);
+        CultivationService.initializeCraftingAptitudes(p);
+        var state = CultivationService.aptitudes(p);
+        long days = state.teachingDaysLeft(WorldSimRuntime.calendarDay(p.getServer()));
+        boolean free = p.isCreative() || sim.hasFreeLesson(p.getUUID().toString());
+        long funds = funds(p);
+        var teacher = sim.aptitudes(npc.ledgerPersonId());
+        return AptitudeRules.get().ids().stream()
+                .map(id -> Lesson.quote(id, AptitudeRuntime.score(p, id), teacher.get(id), free, funds, days, state.training().isPresent()))
+                .sorted(Comparator.comparing(lesson -> lesson.gain() == 0))
+                .toList();
+    }
+
+    public static boolean beginLesson(ServerPlayer p, NpcEntity npc, String id, int quotedCost) {
+        var sim = WorldSimRuntime.sim().orElse(null);
+        String block = masterBlock(p, npc, sim);
+        if (!block.isEmpty()) return reject(p, block);
+        var lesson = offers(p, npc, sim).stream().filter(l -> l.id().equals(id)).findFirst().orElse(null);
+        if (lesson == null) return reject(p, "请选择要请教的资质。");
+        String refusal = lesson.refusal(quotedCost);
+        if (!refusal.isEmpty()) return reject(p, refusal);
+        var rules = AptitudeRules.get();
+        int duration = rules.growth("teaching_duration_ticks");
+        var course = training(p, "teaching", id, npc.getUUID().toString(), duration, lesson.gain(),
+                npc.ledgerPersonId(), duration * rules.growth("teaching_timeout_multiplier"), lesson.teacher());
+        LESSONS.put(p.getUUID(), new LessonSession(npc, lesson.cost()));
+        install(p, course);
+        showLesson(p, course);
+        return true;
+    }
+
+    private static void showLesson(ServerPlayer p, AptitudeTraining course) {
+        int seconds = (course.required() - course.progress() + 19) / 20;
+        p.displayClientMessage(Component.literal("师父正在指点" + AptitudeRuntime.name(course.aptitude()) + "，还需 " + seconds + " 秒。"), true);
+    }
+
     private static void interact(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof NpcEntity npc)
-                || !event.getItemStack().is(ModItems.CULTIVATION_HANDBOOK.get()) || !eligible(p) || p.distanceToSqr(npc) > Math.pow(AptitudeRules.get().growth("teaching_range"), 2)) return;
-        CultivationService.initializeAptitudes(p);
-        if (!npc.isAlive() || npc.getTarget() != null || npc.combatEngaged()) return;
-        p.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new AptitudeTeachingMenu(id, p, npc), Component.literal(npc.getName().getString() + " · 资质授业")));
-        event.setCancellationResult(InteractionResult.SUCCESS); event.setCanceled(true);
+                || !event.getItemStack().is(ModItems.CULTIVATION_HANDBOOK.get())) return;
+        String block = masterBlock(p, npc, WorldSimRuntime.sim().orElse(null));
+        if (block.isEmpty()) NpcDialogue.openMentorship(p, npc, "lesson");
+        else reject(p, block);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
     }
+
     private static boolean valid(ServerPlayer p, AptitudeTraining course) {
         return eligible(p) && AptitudeRuntime.clock(p) <= course.deadline()
                 && p.level().dimension().location().toString().equals(course.dimension());
@@ -233,20 +308,97 @@ public final class AptitudeCultivation {
             if (course == null) continue;
             if (!valid(p, course)) { stop(p); message(p, "本次研习已结束。"); continue; }
             if (!course.kind().equals("teaching")) continue;
-            NpcEntity teacher = p.serverLevel().getEntitiesOfClass(NpcEntity.class, p.getBoundingBox().inflate(AptitudeRules.get().growth("teaching_range")),
-                    npc -> npc.isAlive() && (course.teacher() >= 0 ? npc.ledgerPersonId() == course.teacher() : npc.getUUID().toString().equals(course.target())))
-                    .stream().findFirst().orElse(null);
-            if (teacher == null || teacher.getTarget() != null || teacher.combatEngaged()
-                    || p.distanceToSqr(teacher) > Math.pow(AptitudeRules.get().growth("teaching_range"), 2)) {
-                stop(p); message(p, "老师已离开或正在交战，本次授业中止。"); continue;
-            }
-            var next = course.advance(1);
-            if (next.progress() >= next.required()) finish(p, next); else installSilent(p, next);
+            tickLesson(p, course);
         }
     }
-    private static void installSilent(ServerPlayer p, AptitudeTraining course) {
-        CultivationService.replaceAptitudes(p, CultivationService.aptitudes(p).withTraining(Optional.of(course)), course.progress() % 20 == 0);
+
+    private static void lessonDamage(LivingDamageEvent.Post event) {
+        if (LESSONS.isEmpty() || event.getNewDamage() <= 0) return;
+        if (event.getEntity() instanceof ServerPlayer p && LESSONS.containsKey(p.getUUID())) interruptLesson(p, "你受伤了。");
+        if (event.getSource().getEntity() instanceof ServerPlayer p && LESSONS.containsKey(p.getUUID()))
+            interruptLesson(p, "交战时无法授业。");
     }
+
+    private static void interruptLesson(ServerPlayer p, String reason) {
+        LESSONS.remove(p.getUUID());
+        var state = CultivationService.aptitudes(p);
+        CultivationService.replaceAptitudes(p, state.withTraining(Optional.empty()), true);
+        message(p, reason + "授业已中断，未收取学费。");
+    }
+
+    private static void tickLesson(ServerPlayer p, AptitudeTraining course) {
+        var session = LESSONS.get(p.getUUID());
+        if (session == null || session.master().ledgerPersonId() != course.teacher()
+                || !session.master().getUUID().toString().equals(course.target())) {
+            interruptLesson(p, "师父已离开。");
+            return;
+        }
+        var sim = WorldSimRuntime.sim().orElse(null);
+        String block = masterBlock(p, session.master(), sim);
+        if (!block.isEmpty()) {
+            interruptLesson(p, block);
+            return;
+        }
+        int teacher = sim.aptitudes(course.teacher()).get(course.aptitude());
+        int current = AptitudeRuntime.score(p, course.aptitude());
+        if (teacher <= current) {
+            interruptLesson(p, "这项资质已达到师父能指点的上限。");
+            return;
+        }
+        var next = course.advance(1);
+        if (next.progress() == next.required()) {
+            // 最后一刻也通过了上面的身份、距离和交战检查。先撤销授权，避免重入重复结算。
+            LESSONS.remove(p.getUUID());
+            finishLesson(p, sim, session, next, current, teacher);
+            return;
+        }
+        boolean sync = next.progress() % 20 == 0;
+        CultivationService.replaceAptitudes(p, CultivationService.aptitudes(p).withTraining(Optional.of(next)), sync);
+        if (sync) showLesson(p, next);
+    }
+
+    private static void finishLesson(ServerPlayer p, WorldSim sim, LessonSession session, AptitudeTraining course,
+                                     int current, int teacher) {
+        var before = CultivationService.aptitudes(p);
+        long day = WorldSimRuntime.calendarDay(p.getServer());
+        String player = p.getUUID().toString();
+        boolean free = p.isCreative() || sim.hasFreeLesson(player);
+        var lesson = Lesson.quote(course.aptitude(), current, teacher, free, funds(p), before.teachingDaysLeft(day), false);
+        String refusal = lesson.refusal(session.quotedCost());
+        if (!refusal.isEmpty()) {
+            interruptLesson(p, refusal);
+            return;
+        }
+        int gain = Math.min(course.reward(), lesson.gain());
+        String id = lesson.id();
+        var after = before.afterTeaching(day, id, current, gain);
+        var rules = AptitudeRules.get();
+        boolean weapon = rules.weapons().contains(id);
+
+        // 兵器点数与冷却一次替换。灵根和技艺另有写入口，先确认写入成功，付款失败时恢复原值。
+        var profile = CultivationService.getProfile(p);
+        boolean paid = false;
+        try {
+            if (!weapon && !AptitudeRuntime.set(p, id, current + gain)) {
+                interruptLesson(p, "这项资质暂时无法提升。");
+                return;
+            }
+            paid = free ? p.isCreative() || sim.consumeFreeLesson(player, course.teacher()) : pay(p, lesson.cost());
+        } finally {
+            if (!paid && !weapon && AptitudeRuntime.score(p, id) != current) {
+                if (rules.elements().contains(id)) CultivationService.replaceProfile(p, profile);
+                else AptitudeRuntime.set(p, id, current);
+            }
+        }
+        if (!paid) {
+            interruptLesson(p, "灵石或免学费次数已变化。");
+            return;
+        }
+        if (free && !p.isCreative()) WorldSimSavedData.get(p.getServer().overworld()).setDirty();
+        CultivationService.replaceAptitudes(p, after, true);
+        message(p, lesson.name() + "提高了 " + gain + " 点。" + (free ? "本次免收学费。" : "付了 " + lesson.cost() + " 枚下品灵石。"));
+    }
+
     private static void death(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer dead) { stop(dead); return; }
         CompoundTag tag = event.getEntity().getPersistentData(); if (!tag.hasUUID(OWNER)) return;
@@ -287,13 +439,7 @@ public final class AptitudeCultivation {
         CultivationService.replaceAptitudes(p, CultivationService.aptitudes(p).withTraining(Optional.empty()), false);
         cleanup(p);
         int gain = Math.max(0, Math.min(course.reward(), course.ceiling() - AptitudeRuntime.score(p, course.aptitude())));
-        boolean awarded = AptitudeRuntime.add(p, course.aptitude(), gain, switch(course.kind()) {
-            case "teaching" -> "名师授业"; case "memory" -> "战意传承"; default -> "完成研究";
-        });
-        if (awarded && course.kind().equals("teaching")) {
-            var state = CultivationService.aptitudes(p);
-            CultivationService.replaceAptitudes(p, state.afterTeaching(WorldSimRuntime.calendarDay(p.getServer())), true);
-        }
+        AptitudeRuntime.add(p, course.aptitude(), gain, course.kind().equals("memory") ? "战意传承" : "完成研究");
         if (course.kind().equals("research") && course.aptitude().equals("alchemy")) {
             // 按结算后的真实资质和已学丹方选取，避免手记上限或途中学方导致复原落空。
             unknownFormula(p).ifPresent(formula -> {

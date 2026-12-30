@@ -2,6 +2,7 @@ package com.example.yuanxian.client.combat;
 
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.art.LockedSwordDefinition;
+import com.example.yuanxian.combat.art.MentorshipSwordArt;
 import com.example.yuanxian.combat.art.RealmArtTimeline;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatSkillDefinition;
@@ -31,13 +32,13 @@ import net.minecraft.world.phys.Vec3;
 
 import static com.example.yuanxian.client.combat.TechniqueStage.*;
 
-/** 功法演示的时间由悬停时刻起算，不借用战斗会话或向世界添加粒子和实体。 */
+/** 功法界面和比试院共用整招演示；绘制不向世界添加实体。 */
 public final class TechniqueDemo {
     private interface Animation { void draw(GuiGraphics g, double tick); }
     private record Clip(double length, Animation animation) {}
     private final ResourceLocation id;
     private final TechniqueCombatGrowth growth;
-    private final TechniqueActor actor;
+    final TechniqueActor actor;
     private final TechniqueStage stage = new TechniqueStage();
     private final int color;
     private final Clip clip;
@@ -73,6 +74,12 @@ public final class TechniqueDemo {
         draw(g, x, y, width, height, elapsed, 0xff101e28, 0xff2d4845, 0x225e928a);
     }
 
+    /** 比试院直接使用世界坐标；不创建面板、不循环，也不改变正常战斗的姿态。 */
+    void project(GuiGraphics g, double elapsed, int duration) {
+        actor.reset();
+        clip.animation().draw(g, Math.clamp(elapsed / duration, 0, 1) * clip.length());
+    }
+
     /** 底色和地格由所在的界面决定。 */
     public void draw(GuiGraphics g, int x, int y, int width, int height, double elapsed, int sky, int ground, int grid) {
         double tick = elapsed % (clip.length() + 10);
@@ -101,6 +108,7 @@ public final class TechniqueDemo {
         stage.frame(art, growth);
         return new Clip(art.length(), (g, tick) -> {
             actor.perform(RealmArtPoses.at(id.getPath(), (float) tick));
+            actor.attack = new NpcCombatPresentation.Pose(id.getPath(), (float) tick, 0);
             Vec3 position = Vec3.ZERO;
             if (art.ride()) {
                 int i = Math.min((int) tick, art.length() - 1);
@@ -113,6 +121,8 @@ public final class TechniqueDemo {
     }
 
     private Clip weapon(ArtDefinition art) {
+        var sword = MentorshipSwordArt.find(id).orElse(null);
+        if (sword != null) return swordFormation(art, sword);
         record Swing(double start, double z, double distance, AttackMoveDefinition move,
                      List<ArtRibbonShape.Quad> mesh, float scaleX, float scaleZ) {}
         var swings = new ArrayList<Swing>();
@@ -156,12 +166,41 @@ public final class TechniqueDemo {
         });
     }
 
+    /** 亲传卷起手后，飞剑和剑阵仍按各自的持续时间、范围和间隔运行。 */
+    private Clip swordFormation(ArtDefinition art, MentorshipSwordArt sword) {
+        var swing = art.move(0, 1);
+        int duration = Math.max(swing.totalTicks(), swing.activeStartTick() + sword.durationTicks());
+        boolean sweep = sword.kind() == MentorshipSwordArt.Kind.SWEEP;
+        double radius = sweep ? growth.width(sword.radius()) : growth.radius(sword.radius());
+        double range = switch (sword.kind()) {
+            case SWEEP -> growth.reach(sword.range());
+            case SANCTUARY -> Math.min(growth.reach(sword.range()), radius + 2);
+            default -> sword.range();
+        };
+        var wave = sweep ? SwordQiWaveShape.mesh(radius, sword.halfHeight()) : List.<SwordQiWaveShape.Quad>of();
+        stage.area(range, radius, sword.kind() == MentorshipSwordArt.Kind.BARRAGE ? 5 : 3);
+        return new Clip(duration, (g, tick) -> {
+            if (tick < swing.totalTicks()) actor.strike(swing.id(), tick, swing.activeStartTick());
+            figure(g, Vec3.ZERO, -1, true);
+            double age = tick - swing.activeStartTick();
+            if (age < 0 || age >= sword.durationTicks()) return;
+            if (sweep) {
+                g.pose().translate(0, art.phases().getFirst().height(), range * age / sword.durationTicks());
+                wave(g, wave);
+                return;
+            }
+            g.pose().translate(0, 0, range);
+            ribbons(g, MentorshipSwordShape.mesh(sword, radius, age), color, 1);
+        });
+    }
+
     private Clip locked(LockedSwordDefinition lock) {
+        var swing = ArtDefinition.find(id).orElseThrow().phases().getFirst().moveId();
         double radius = growth.radius(lock.radius());
         double target = Math.min(growth.reach(lock.range()), radius + 5);
         stage.area(target, radius, lock.visual().swordTop() + 1);
         return new Clip(lock.totalTicks(), (g, tick) -> {
-            actor.strike(id, tick, lock.firstStrike());
+            actor.strike(swing, tick, lock.firstStrike());
             figure(g, Vec3.ZERO, -1, true);
             g.pose().translate(0, 0, target);
             boolean warning = tick < lock.firstStrike();
@@ -200,7 +239,7 @@ public final class TechniqueDemo {
         boolean aura = spell.role().equals("aura");
         double end = aura ? spell.windup() + ElementalRules.integer("fire_ring_ticks", 1, 1200) : spell.totalTicks();
         return new Clip(end, (g, tick) -> {
-            actor.strike(id, tick, spell.windup());
+            actor.strike(art.phases().getFirst().moveId(), tick, spell.windup());
             figure(g, Vec3.ZERO, -1, false);
             double age = tick - spell.windup();
             if (age < 0) {
@@ -276,7 +315,13 @@ public final class TechniqueDemo {
                     lean = (float) (Math.sin(progress * Math.PI) * (sky ? 78 : 26));
                 }
             }
-            actor.perform(RealmArtPoses.basicPose(clip, (float) (tick - start)));
+            var posture = RealmArtPoses.basicPose(clip, (float) (tick - start));
+            actor.perform(posture);
+            if (posture != null) {
+                float rad = net.minecraft.util.Mth.DEG_TO_RAD;
+                actor.defense = new ClientDefense.Pose(1, posture.lean() * rad, -posture.twist() * rad,
+                        0, posture.right() * rad, posture.left() * rad, -posture.rightRoll() * rad);
+            }
             var poses = g.pose();
             poses.pushPose();
             poses.translate(0, height + 1, reach * progress);

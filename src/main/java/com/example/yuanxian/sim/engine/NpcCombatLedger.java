@@ -32,6 +32,10 @@ public final class NpcCombatLedger {
         if (update.revision() <= old.revision()) return false;
         ctx.state.combat.profiles.put(id, update);
         Person p = ctx.state.persons.get(id);
+        // 近场受伤没有纪事编号。以递增的身体版本区分两次受伤，让旧的疗伤托付永久失效。
+        if (update.health() < old.health() && (update.lastDamageTick() != old.lastDamageTick()
+                || update.maximumHealth() == old.maximumHealth()))
+            p.injuryEventId = -1L - update.revision();
         p.injury = Math.clamp((int) Math.round(100 * (1 - update.health() / update.maximumHealth())), 0, 100);
         // 初次化身的近场记录没有历史攻击回执；仅同步位置／装备／冷却不能擦除命簿旧归属。
         if (update.health() != old.health() || update.maximumHealth() != old.maximumHealth()
@@ -58,6 +62,17 @@ public final class NpcCombatLedger {
     /** Cold injuries/healing update the same saved health; no new body resets them. */
     public static void syncInjury(SimContext ctx, Person p) {
         if (ctx.state.combat.leases.containsKey(p.id)) return;
+        writeInjury(ctx, p);
+    }
+
+    /** 师门疗伤由交付线程同时更新在场化身，不能等下一次化身撤回才更新气血。 */
+    public static void applyTreatment(SimContext ctx, Person p, int points) {
+        p.injury = Math.max(0, p.injury - points);
+        p.lastTreatment = p.injuryEventId;
+        writeInjury(ctx, p);
+    }
+
+    private static void writeInjury(SimContext ctx, Person p) {
         NpcCombatProfile old = ctx.state.combat.profiles.get(p.id);
         if (old == null) return;
         double health = Math.max(Math.min(1, old.maximumHealth()), old.maximumHealth() * (1 - p.injury / 100.0));

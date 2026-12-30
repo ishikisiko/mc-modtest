@@ -39,7 +39,10 @@ public final class CombatPayloads {
             if(c.player() instanceof ServerPlayer player)com.example.yuanxian.combat.runtime.SkillBindingService.edit(player,p);
         }));
         registrar.playToServer(BoundSkillIntentPayload.TYPE,BoundSkillIntentPayload.STREAM_CODEC,(p,c)->c.enqueueWork(()->{
-            if(c.player() instanceof ServerPlayer player)com.example.yuanxian.combat.runtime.SkillBindingService.cast(player,p);
+            if (c.player() instanceof ServerPlayer player) {
+                if (p.slot() == 0 && com.example.yuanxian.sim.runtime.player.MentorTrial.reservesPrimary(player)) return;
+                com.example.yuanxian.combat.runtime.SkillBindingService.cast(player,p);
+            }
         }));
         registrar.playToClient(SkillBindingsSnapshotPayload.TYPE,SkillBindingsSnapshotPayload.STREAM_CODEC,
                 (p,c)->c.enqueueWork(()->SkillBindingsReceiver.receive(p)));

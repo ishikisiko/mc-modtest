@@ -5,6 +5,7 @@ import com.example.yuanxian.client.cultivation.ClientCultivationKeyMappings;
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
 import com.example.yuanxian.client.story.ClientFirstCrafts;
 import com.example.yuanxian.client.story.StoryClient;
+import com.example.yuanxian.sim.runtime.net.WorldSimQuery;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -38,6 +39,7 @@ public final class HMenuScreen extends Screen {
     }
 
     private final Stage stage = new Stage();
+    final MentorData mentorNotes = new MentorData(WorldSimQuery.mentorNotes());
     private final MenuPage[] pages;
     private Skin skin = HMenuConfig.skin();
     private int page;
@@ -124,6 +126,7 @@ public final class HMenuScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g, int x, int y, float partial) { }
 
     @Override public void tick() {
+        if (page == ART || page == TRAIL) mentorNotes.tick();
         pages[page].tick();
         if (++age % 10 == 0) stale = true;
     }

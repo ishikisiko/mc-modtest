@@ -208,7 +208,7 @@ public final class SectTasks {
     }
 
     /** The player becomes the disciple of ledger person {@code masterId} ({@code WorldSim.apprentice}). */
-    static WorldSimPlayers.Result apprentice(ServerPlayer player, int sectId, int masterId) {
+    static WorldSimPlayers.Result apprentice(ServerPlayer player, int sectId, int masterId, String path) {
         String name = name(player);
         Optional<WorldSim> active = WorldSimRuntime.sim();
         if (active.isEmpty()) {
@@ -216,7 +216,7 @@ public final class SectTasks {
         }
         SimEvent e;
         try {
-            e = active.get().apprentice(player.getUUID().toString(), name, masterId);
+            e = active.get().apprentice(player.getUUID().toString(), name, masterId, path);
         } catch (IllegalArgumentException ex) {
             return WorldSimPlayers.logged(name, APPRENTICE, sectId, fail(WorldSimPlayers.reasonOf(ex)));
         } catch (RuntimeException ex) {

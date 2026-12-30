@@ -198,13 +198,20 @@ public class TechniqueManualItem extends Item {
                 && !com.example.yuanxian.cultivation.fate.FateReworkRules.HEART_ID.equals(id);
     }
 
+    /** 通用货架、邪修和残卷共用。保留管理员发书及师父发放完整秘籍的入口。 */
+    public static boolean inGeneralPool(ResourceLocation id) {
+        return !com.example.yuanxian.combat.definition.BasicCombat.manual(id)
+                && com.example.yuanxian.combat.art.MentorshipSwordArt.find(id).isEmpty();
+    }
+
     /**
-     * The techniques that get a creative-tab manual: every one of grade ≥ 1, by category
+     * The techniques that get a creative-tab manual, by category
      * (心法, 绝技, 身法, 炼体), then grade, then id.
      */
     public static List<ResourceLocation> creativeVariants(Map<ResourceLocation, TechniqueDefinition> techniques) {
         return techniques.entrySet().stream()
                 .filter(entry -> hasManual(entry.getKey(), entry.getValue()))
+                .filter(entry -> com.example.yuanxian.combat.art.MentorshipSwordArt.find(entry.getKey()).isEmpty())
                 .sorted(Comparator
                         .<Map.Entry<ResourceLocation, TechniqueDefinition>>comparingInt(
                                 entry -> entry.getValue().category().ordinal())

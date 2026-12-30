@@ -63,7 +63,7 @@ final class EvilCultivatorTechniques {
         var techniques = access.registryOrThrow(ModCultivationRegistries.TECHNIQUES);
         return techniques.entrySet().stream()
                 .filter(entry -> entry.getValue().grade() > 0 && !exclusive.contains(entry.getKey().location())
-                        && !com.example.yuanxian.combat.definition.BasicCombat.manual(entry.getKey().location()))
+                        && TechniqueManualItem.inGeneralPool(entry.getKey().location()))
                 .map(entry -> new Entry(entry.getKey().location(), entry.getValue(),
                         entry.getValue().school().flatMap(id -> ModCultivationRegistries.school(access, id)).orElse(null)))
                 .sorted(Comparator.comparing(Entry::id)).toList();

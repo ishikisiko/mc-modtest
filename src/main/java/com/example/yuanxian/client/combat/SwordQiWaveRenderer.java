@@ -29,6 +29,14 @@ final class SwordQiWaveRenderer {
     }
     private SwordQiWaveRenderer() { }
 
+    /** 普通剑气使用零号键，天命派生波使用正序号，横江剑诀单独占用负序号。 */
+    static void sweep(int entityId, long revision, Vec3 origin, Vec3 direction, double halfWidth, double halfHeight) {
+        var key = new Key(entityId, -revision);
+        var prior = WAVES.get(key);
+        var mesh = prior == null ? SwordQiWaveShape.mesh(halfWidth, halfHeight) : prior.mesh();
+        WAVES.put(key, new Wave(prior == null ? origin : prior.current(), origin, direction, revision, mesh, ClientCombatClock.ticks()));
+    }
+
     static void update(CombatSkillStatePayload payload) {
         var skill = CombatStyles.bundled().skill(payload.skillId()).map(payload::grown).orElse(null);
         if (skill == null) return;

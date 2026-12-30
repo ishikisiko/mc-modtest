@@ -4,6 +4,7 @@ import com.example.yuanxian.player.StarterGear;
 import com.example.yuanxian.drops.BeastMaterialRules;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
+import com.example.yuanxian.sim.runtime.player.MentorCopies;
 import com.example.yuanxian.spiritstone.SpiritStoneDenominations;
 import com.example.yuanxian.spiritstone.SpiritStoneStorage;
 import java.math.BigInteger;
@@ -120,6 +121,7 @@ public final class CommerceInventory {
     private static OrderPlan failedOrder(String result) { return new OrderPlan(result, List.of(), Map.of(), 0); }
 
     public static int orderGrade(ItemStack stack, String kind) {
+        if (MentorCopies.bound(stack)) return 0;
         if (stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.EMPTY).contains("YxCommission")) return 0;
         return switch (kind) {

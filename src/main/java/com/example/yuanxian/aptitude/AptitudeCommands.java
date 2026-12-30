@@ -41,7 +41,7 @@ public final class AptitudeCommands {
         var training = com.example.yuanxian.cultivation.CultivationService.aptitudes(player).training();
         training.ifPresent(c -> text.append("\n当前研习：").append(switch(c.kind()) {
             case "memory" -> "战意试炼";
-            case "teaching" -> "名师授业";
+            case "teaching" -> "师父授业";
             default -> "课题研究";
         }).append(" ").append(c.progress()).append("/").append(c.required()));
         source.sendSuccess(() -> Component.literal(text.toString()), false); return 1;

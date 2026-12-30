@@ -41,6 +41,26 @@ public final class WorldSimSnapshots {
         return WorldSimSnapshot.inactive(query, reason == null || reason.isEmpty() ? "?" : reason);
     }
 
+    /** 不按在宗成员表截取：游历中的师父和托付对象也需要各自的命簿头像。 */
+    static WorldSimSnapshot mentors(WorldSim sim, int daysPerYear, String playerId, WorldSimQuery query,
+                                     MentorRoster source, Function<SectView, Optional<WorldSimSnapshot.Gate>> gate) {
+        Builder b = new Builder(sim, daysPerYear, null, playerId);
+        var roster = query.kind() == WorldSimQuery.Kind.MENTOR_NOTES ? source.notes() : source;
+        var ids = new LinkedHashSet<Integer>();
+        ids.add(roster.masterId());
+        ids.add(roster.targetId());
+        roster.teachers().forEach(t -> ids.add(t.personId()));
+        var people = ids.stream().filter(id -> id >= 0 && b.visible(id)).map(sim::person)
+                .flatMap(Optional::stream).map(b::personSummary).toList();
+        var gates = people.stream().filter(WorldSimSnapshot.PersonSummary::alive)
+                .map(WorldSimSnapshot.PersonSummary::sectId).filter(id -> id >= 0).distinct()
+                .map(sim::sect).flatMap(Optional::stream).filter(WorldSimSnapshots::isActive)
+                .map(gate).flatMap(Optional::stream).toList();
+        return new WorldSimSnapshot(query, true, "", sim.day(), sim.prehistoryDays(), daysPerYear,
+                null, List.of(), null, people, null, List.of(), List.of(), null, b.mySect(playerId),
+                null, new WorldSimSnapshot.Mentorship(roster, gates));
+    }
+
     /**
      * Answers {@code query} from {@code sim}.
      *

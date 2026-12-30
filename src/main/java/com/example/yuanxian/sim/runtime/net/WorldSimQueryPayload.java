@@ -49,6 +49,8 @@ public record WorldSimQueryPayload(WorldSimQuery query) implements CustomPacketP
             case CHRONICLE -> 5;
             case HERE -> 6;
             case ATLAS -> 7;
+            case MENTORS -> 8;
+            case MENTOR_NOTES -> 9;
         };
     }
 
@@ -62,6 +64,8 @@ public record WorldSimQueryPayload(WorldSimQuery query) implements CustomPacketP
             case 5 -> WorldSimQuery.Kind.CHRONICLE;
             case 6 -> WorldSimQuery.Kind.HERE;
             case 7 -> WorldSimQuery.Kind.ATLAS;
+            case 8 -> WorldSimQuery.Kind.MENTORS;
+            case 9 -> WorldSimQuery.Kind.MENTOR_NOTES;
             default -> throw new IllegalArgumentException("Unknown world-sim query kind network id " + networkId);
         };
     }

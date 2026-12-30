@@ -31,7 +31,11 @@ public record WorldSimQuery(Kind kind, int id, String text) {
         /** The asking player's region: seated sects, people present, recent events. */
         HERE,
         /** Frozen overworld geography, independent of the ledger being active. */
-        ATLAS
+        ATLAS,
+        /** The viewer's sect teachers, lessons, task and provenance. */
+        MENTORS,
+        /** Task and provenance only; no teacher catalogue. */
+        MENTOR_NOTES
     }
 
     public WorldSimQuery {
@@ -69,6 +73,12 @@ public record WorldSimQuery(Kind kind, int id, String text) {
     }
 
     public static WorldSimQuery atlas() { return new WorldSimQuery(Kind.ATLAS, -1, ""); }
+
+    public static WorldSimQuery mentors() { return new WorldSimQuery(Kind.MENTORS, -1, ""); }
+
+    public static WorldSimQuery mentorNotes() { return new WorldSimQuery(Kind.MENTOR_NOTES, -1, ""); }
+
+    boolean asksMentorship() { return kind == Kind.MENTORS || kind == Kind.MENTOR_NOTES; }
 
     public static WorldSimQuery here() {
         return new WorldSimQuery(Kind.HERE, -1, "");

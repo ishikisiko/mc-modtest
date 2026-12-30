@@ -2,15 +2,20 @@ package com.example.yuanxian.sim.runtime.net;
 
 import com.example.yuanxian.client.sim.ClientWorldSimState;
 import com.example.yuanxian.region.runtime.RegionRuntimeService;
+import com.example.yuanxian.sim.SectView;
 import com.example.yuanxian.sim.runtime.WorldSimDriver;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
+import com.example.yuanxian.sim.runtime.avatar.GateRealizations;
+import com.example.yuanxian.sim.runtime.player.MentorshipRuntime;
 import com.example.yuanxian.sim.runtime.player.ScriptureHall;
 import com.example.yuanxian.sim.runtime.player.SectDialogue;
+import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -145,11 +150,28 @@ public final class WorldSimPayloads {
             return WorldSimSnapshots.inactive(query, WorldSimRuntime.inactiveReason());
         }
         WorldSimDriver driver = active.get();
+        if (query.asksMentorship()) {
+            return WorldSimSnapshots.mentors(driver.sim(), WorldSimRuntime.daysPerYear(), player.getUUID().toString(),
+                    query, MentorshipRuntime.roster(player, driver.sim()), sect -> gate(server.overworld(), sect));
+        }
         Optional<String> here = query.kind() == WorldSimQuery.Kind.HERE
                 ? RegionRuntimeService.currentRegion(player)
                 : Optional.empty();
         return WorldSimSnapshots.build(driver.sim(), WorldSimRuntime.daysPerYear(),
                 WorldSimRuntime.calendarDay(server), driver.paused(), driver.pendingDays(),
                 WorldSimRuntime::regionName, here, player.getX(), player.getZ(), player.getUUID().toString(), query);
+    }
+
+    private static Optional<WorldSimSnapshot.Gate> gate(ServerLevel level, SectView sect) {
+        if (sect.gateRealized()) {
+            var anchor = GateRealizations.get(level).gate(sect.id()).map(GateRealizations.Gate::anchor)
+                    .filter(pos -> pos.getX() == sect.gateX() && pos.getZ() == sect.gateZ());
+            if (anchor.isPresent()) {
+                return Optional.of(new WorldSimSnapshot.Gate(sect.id(), sect.gateX(), anchor.get().getY(), sect.gateZ()));
+            }
+        }
+        return WorldPlanRuntime.generator(level).flatMap(g -> g.plan().sectAtGate(sect.gateX(), sect.gateZ()))
+                .filter(site -> site.regionId().equals(sect.regionId()))
+                .map(site -> new WorldSimSnapshot.Gate(sect.id(), site.gateX(), site.gateY(), site.gateZ()));
     }
 }

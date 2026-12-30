@@ -134,7 +134,7 @@ public final class SectDialogueScreen extends Screen {
 
     private void choose(SectDialogueScenes.Option option) {
         PacketDistributor.sendToServer(new SectIntentPayload(option, page.entityId(), page.sectId()));
-        if (option == SectDialogueScenes.Option.FAREWELL) {
+        if (option == SectDialogueScenes.Option.FAREWELL || option == SectDialogueScenes.Option.APPRENTICE) {
             onClose();
         }
     }

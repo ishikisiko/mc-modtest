@@ -6,6 +6,7 @@ import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.meditation.MeditationManager;
 import com.example.yuanxian.cultivation.meditation.MeditationStatus;
 import com.example.yuanxian.cultivation.meditation.MeditationStopReason;
+import com.example.yuanxian.sim.runtime.player.MentorCopies;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,7 +65,11 @@ public final class ManualStudy {
                 techniqueId.orElseThrow(),
                 StudyStep.progress(techniqueId.get(), ManualStacks.comprehension(stack), StudyRules.of(definition)));
         if (status.reason() != MeditationStopReason.STUDY_ACCEPTED) {
-            StudyMessages.refused(player, status.reason());
+            if (status.reason() == MeditationStopReason.MANUAL_LOST && MentorCopies.bound(stack)) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("这份抄本不属于你或已失效。"));
+            } else {
+                StudyMessages.refused(player, status.reason());
+            }
             return InteractionResultHolder.fail(stack);
         }
         com.example.yuanxian.cultivation.growth.TechniqueGrowth.support(

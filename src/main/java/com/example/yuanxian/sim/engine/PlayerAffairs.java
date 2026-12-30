@@ -1,5 +1,8 @@
 package com.example.yuanxian.sim.engine;
 
+import com.example.yuanxian.sim.mentorship.Mentorship;
+import com.example.yuanxian.sim.mentorship.MentorState.End;
+
 import com.example.yuanxian.sim.Admission;
 import com.example.yuanxian.sim.PlayerQualification;
 import com.example.yuanxian.sim.SimEvent;
@@ -166,6 +169,7 @@ public final class PlayerAffairs {
         PlayerMember m = requireMember(ctx, playerId);
         int old = m.sectId;
         Sect sect = ctx.sect(old);
+        Mentorship.end(ctx, m, End.LEFT);
         m.playerName = playerName;
         m.leftSectId = old;
         m.leftDay = ctx.day();
@@ -196,6 +200,7 @@ public final class PlayerAffairs {
             return Optional.empty();
         }
         boolean rise = RANKS.indexOf(rank) > RANKS.indexOf(m.rank);
+        if (rank.equals(OUTER)) Mentorship.end(ctx, m, End.LEFT);
         m.rank = rank;
         if (!rise) {
             return Optional.empty();
@@ -502,6 +507,10 @@ public final class PlayerAffairs {
      * {@code has_master} or {@code master_not_here}, checked in that order.
      */
     public static SimEvent apprentice(SimContext ctx, String playerId, String playerName, int masterId) {
+        return apprentice(ctx, playerId, playerName, masterId, "");
+    }
+
+    public static SimEvent apprentice(SimContext ctx, String playerId, String playerName, int masterId, String path) {
         PlayerMember m = requireMember(ctx, playerId);
         if (m.rank.equals(OUTER)) {
             throw new IllegalArgumentException(RANK_TOO_LOW);
@@ -515,8 +524,8 @@ public final class PlayerAffairs {
             throw new IllegalArgumentException(MASTER_NOT_HERE);
         }
         Sect sect = ctx.sect(m.sectId);
+        Mentorship.bind(ctx, m, master, path);
         m.playerName = playerName;
-        m.masterId = masterId;
         long id = ctx.chronicle.event("player_apprentice", 2).actors(masterId).sects(m.sectId)
                 .region(sect == null ? "" : sect.homeRegionId)
                 .say(TextKeys.PLAYER_APPRENTICE, playerName, ctx.sectName(m.sectId), master.name());
@@ -587,7 +596,7 @@ public final class PlayerAffairs {
             if (m.masterId >= 0) {
                 Person master = ctx.state.persons.get(m.masterId);
                 if (master == null || master.sectId != m.sectId) {
-                    m.masterId = -1;
+                    Mentorship.end(ctx, m, End.LEFT);
                 }
             }
         }
@@ -616,7 +625,7 @@ public final class PlayerAffairs {
                 continue;
             }
             int lost = m.masterId;
-            m.masterId = -1;
+            Mentorship.end(ctx, m, End.LEFT);
             Sect sect = ctx.sect(m.sectId);
             Chronicle.Builder b = ctx.chronicle.event("player_master_lost", 2).sects(m.sectId)
                     .region(sect == null ? "" : sect.homeRegionId);
@@ -670,6 +679,7 @@ public final class PlayerAffairs {
 
     /** Out of the sect without an event (a forced move, the sect gone): no rank, master or open task. */
     private static void releaseQuietly(SimContext ctx, PlayerMember m) {
+        Mentorship.end(ctx, m, End.LEFT);
         m.leftSectId = m.sectId;
         m.leftDay = ctx.day();
         m.sectId = -1;

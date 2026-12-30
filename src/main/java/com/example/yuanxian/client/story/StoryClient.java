@@ -25,6 +25,7 @@ public final class StoryClient {
         ClientTownMap.install();
         ClientAtlasNotes.install();
         NpcDialogueScreen.install();
+        com.example.yuanxian.client.combat.ClientMentorTrial.install();
         modBus.addListener(StoryClient::keys);
         modBus.addListener(StoryTracker::register);
         NeoForge.EVENT_BUS.addListener(ClientStory::tick);

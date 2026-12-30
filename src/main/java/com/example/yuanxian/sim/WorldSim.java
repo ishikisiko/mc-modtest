@@ -61,11 +61,13 @@ import java.util.function.BooleanSupplier;
  */
 public final class WorldSim {
     private final SimContext ctx;
+    private final com.example.yuanxian.sim.mentorship.Mentorship mentorship;
     private SimObserver observer;
     private transient boolean physicalGardenCommitActive;
 
     private WorldSim(SimContext ctx, SimObserver observer) {
         this.ctx = ctx;
+        this.mentorship = new com.example.yuanxian.sim.mentorship.Mentorship(ctx);
         this.observer = observer;
         ctx.setObserver(observer);
     }
@@ -124,6 +126,7 @@ public final class WorldSim {
         state.prehistoryDays = (long) data.rules().time().prehistoryYears() * daysPerYear;
         WorldSim sim = new WorldSim(new SimContext(state, data, graph, daysPerYear), observer);
         Engine.genesis(sim.ctx);
+        com.example.yuanxian.sim.mentorship.Mentorship.reconcile(sim.ctx);
         if (observer != null) {
             observer.onDayEnd(sim);
         }
@@ -150,6 +153,7 @@ public final class WorldSim {
         LifeCodec.validate(state, data.lifeRules());
         LifeCodec.validateProfessions(state, data.professionRules());
         com.example.yuanxian.sim.engine.Genesis.allocateOpeningRoster(ctx);
+        com.example.yuanxian.sim.mentorship.Mentorship.reconcile(ctx);
         com.example.yuanxian.sim.commerce.CommerceEngine.reconcileOffers(ctx);
         com.example.yuanxian.sim.economy.PlayerEconomy.validate(ctx);
         return new WorldSim(ctx, null);
@@ -188,6 +192,7 @@ public final class WorldSim {
         requireDaysPerYear(daysPerYear);
         ctx.dpy = daysPerYear;
         List<SimEvent> events = Engine.step(ctx);
+        com.example.yuanxian.sim.mentorship.Mentorship.reconcile(ctx);
         if (observer != null) {
             observer.onDayEnd(this);
         }
@@ -1246,6 +1251,21 @@ public final class WorldSim {
      */
     public SimEvent apprentice(String playerId, String playerName, int masterId) {
         return PlayerAffairs.apprentice(ctx, playerId, playerName, masterId);
+    }
+
+    public SimEvent apprentice(String playerId, String playerName, int masterId, String path) {
+        return PlayerAffairs.apprentice(ctx, playerId, playerName, masterId, path);
+    }
+
+    public com.example.yuanxian.sim.mentorship.Mentorship mentorship() { return mentorship; }
+    public boolean hasFreeLesson(String player) { return mentorship.hasFreeLesson(player); }
+    public boolean consumeFreeLesson(String player, int master) { return mentorship.consumeFreeLesson(player, master); }
+    public boolean validMentorCopy(String player, String key, long serial) {
+        return mentorship.validCopy(player, key, serial);
+    }
+    public boolean learnedMentorSeal(String player, String key) { return mentorship.learnedSeal(player, key); }
+    public boolean learnMentorSeal(String player, String key, long serial) {
+        return mentorship.learnSeal(player, key, serial);
     }
 
     private PlayerMemberView playerMemberView(PlayerMember m) {

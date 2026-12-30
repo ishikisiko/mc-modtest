@@ -426,6 +426,7 @@ public final class CombatSessionManager {
         GoldenCoreActions.tick(server);
         EarlyRealmEffects.tick(server);
         AscendantFields.tick(server);
+        MentorshipSwordFields.tick(server);
         AscendantWards.tick(server);
         CombatArtActions.prune(server.overworld().getGameTime());
         BLOCKED_UNTIL_TICKS.entrySet().removeIf(entry -> {
@@ -746,6 +747,7 @@ public final class CombatSessionManager {
             com.example.yuanxian.combat.elemental.ElementalEffects.forget(player.getUUID());
             ElementalFields.forget(player.getUUID());
             CombatSkillActions.cancelFlight(player);
+            MentorshipSwordFields.forget(player.getUUID());
             MasteryVariants.forget(player.getUUID());
         }
         CombatArtActions.stop(player, reason.name());

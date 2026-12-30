@@ -80,6 +80,7 @@ public final class CombatArtActions {
         EarlyRealmActions.Cast earlyCast;
         AscendantArts.Cast ascendantCast;
         RealmArtCast realmCast;
+        MentorshipSwordFields.Aim swordAim;
         Entry(LivingEntity player,ArtDefinition art,CombatSession session,long spiritSpent) {
             this(player, art, session, spiritSpent, null);
         }
@@ -215,6 +216,13 @@ public final class CombatArtActions {
                     TechniqueCombatGrowth.of(player, art.id()).reach(art.lock().get().range())).orElse(null);
             if(target==null) {refuse(player,"no_target",Component.empty());return Optional.empty();}
         }
+        var sword = MentorshipSwordArt.find(art.id()).orElse(null);
+        var swordAim = sword == null ? null : MentorshipSwordFields.prepare(player, art, sword);
+        if (sword != null && swordAim == null) {
+            CombatCaster.message(player, Component.literal(sword.kind() == MentorshipSwordArt.Kind.SANCTUARY
+                    ? "请瞄准施法范围内的地面。" : "前方没有可布阵的地面。"), true);
+            return Optional.empty();
+        }
         var goldenAim = art.goldenCore().isPresent() ? GoldenCoreActions.prepare(player, session, art) : null;
         var earlyAim = art.earlyRealm().isPresent() ? EarlyRealmActions.prepare(player, session, art) : null;
         var ascendantAim = art.ascendant().isPresent() ? AscendantArts.prepare(player, session, art) : null;
@@ -248,9 +256,10 @@ public final class CombatArtActions {
         }
         Entry e=new Entry(player,art,session,cost);ENTRIES.put(player.getUUID(),e);
         e.travel=travel;
+        e.swordAim = swordAim;
         e.releaseAim = player.getLookAngle();
         e.phaseAim = e.releaseAim;
-        if (art.realmTimeline().isEmpty() && art.lock().isEmpty() && art.elemental().isEmpty()
+        if (sword == null && art.realmTimeline().isEmpty() && art.lock().isEmpty() && art.elemental().isEmpty()
                 && !art.family().equals("legacy")) {
             double aimRange = 0;
             for (int phase = 0; phase < art.phases().size(); phase++) {
@@ -376,6 +385,11 @@ public final class CombatArtActions {
     }
     static void resolve(LivingEntity player,CombatSession session,Optional<CombatHitResolver.StepSweep> step, int frame) {
         Entry e=ENTRIES.get(player.getUUID());if(e==null)return;
+        if (e.swordAim != null) {
+            if (frame == session.currentMove().activeStartTick())
+                MentorshipSwordFields.release(player, e.art, e.swordAim, e.growth, session);
+            return;
+        }
         if (e.realmCast != null) {
             if (e.realmCast.resolve(frame) && ENTRIES.get(player.getUUID()) == e) awardMastery(player, e);
             return;
@@ -704,12 +718,14 @@ public final class CombatArtActions {
         return entry == null ? null : entry.ascendantCast;
     }
     static void remove(UUID player) {
+        MentorshipSwordFields.forget(player);
         ElementalFields.forget(player);
         MasteryVariants.forget(player);
         ENTRIES.remove(player);LAST_REQUEST.remove(player); GoldenCoreActions.forget(player); EarlyRealmEffects.forget(player);
         AscendantFields.forget(player); AscendantWards.forget(player);
     }
     static void clear() {
+        MentorshipSwordFields.clear();
         ElementalFields.clear();
         MasteryVariants.clear();
         ENTRIES.clear();LAST_REQUEST.clear();COOLDOWNS.clear(); GoldenCoreActions.clear(); EarlyRealmEffects.clearAll();

@@ -59,14 +59,26 @@ final class WorldPage extends MenuPage {
     private List<Near> near = List.of();
     private WorldSimSnapshot found;
     private int age, wait, row, turn, event;
+    private final MentorPage mentors;
+    private boolean choosing;
 
-    WorldPage(HMenuScreen menu) { super(menu); }
+    WorldPage(HMenuScreen menu) {
+        super(menu);
+        mentors = new MentorPage(menu, () -> choosing = false, id -> {
+            choosing = false;
+            visit(person(id));
+        });
+    }
 
     // 数据
 
     @Override void tick() {
         age++;
         if (--wait > 0) return;
+        if (choosing) {
+            mentors.tick();
+            return;
+        }
         if (!search.text.isBlank() && ask(WorldSimQuery.personSearch(search.text), 200)) return;
         if (focus != null && ask(focus.query(), 60)) return;
         if (ask(WorldSimQuery.overview(), 100) || ask(WorldSimQuery.sects(), 200)) return;
@@ -110,6 +122,11 @@ final class WorldPage extends MenuPage {
 
     static void look(int sect) { aim(sect(sect)); }
     static void meet(int person) { aim(person(person)); }
+
+    static void clearFocus() {
+        focus = null;
+        BACK.clear();
+    }
 
     private static void aim(Focus next) {
         if (focus != null && !focus.equals(next)) BACK.push(focus);
@@ -237,6 +254,10 @@ final class WorldPage extends MenuPage {
     // 排版
 
     @Override void build(Board b, PanelContext c) {
+        if (choosing) {
+            mentors.build(b, c);
+            return;
+        }
         double x = b.skin.left;
         var over = latest(WorldSimQuery.overview());
         var mine = over == null ? null : over.mine();
@@ -351,6 +372,7 @@ final class WorldPage extends MenuPage {
             b.text(x + 122, 682, "散修", 34).title();
             b.dim(x + 122, 728, "还没有宗门", 22);
             b.text(x + 28, 800, "到山门口找守山执事，可以拜入宗门。", 24).within(330).lines(3).color(Board.SOFT);
+            mentorButton(b, x, 936, "师承记录");
             return;
         }
         b.node(x + 62, 718, 40, Sects.icon(mine.sectName()), Node.PLAIN.rim(b.skin.accent));
@@ -360,28 +382,38 @@ final class WorldPage extends MenuPage {
             var tip = Tip.of(mine.sectName(), WorldSimText.rank(mine.rank()).getString(), Board.ACCENT).icon(Sects.icon(mine.sectName()));
             return tip.pair("入门", date(over, mine.joinedDay())).pair("师父", or(mine.masterName(), "还没有"));
         }).click(() -> visit(sect(mine.sectId())));
+        mentorButton(b, x, 772, "本宗师承");
         String[] icons = {"token", "friend", "herb"}, names = {"贡献", "交情", or(mine.taskName(), "没有事务")};
         for (int i = 0; i < 3; i++) {
-            double y = 814 + i * 64;
+            double y = 852 + i * 58;
             b.icon(icons[i], x + 46, y, 40);
             b.dim(x + 84, y, names[i], 23).middle().shrink(i < 2 ? 120 : mine.taskName().isEmpty() ? 200 : 124);
         }
-        b.text(x + 214, 814, mine.contribution(), 30).middle();
-        b.text(x + 214, 878, signed(mine.standing()), 30).middle().color(mine.standing() < 0 ? Board.BAD : 0xffe8e4dd);
-        b.spot(x + 14, 784, 356, 60).tip(() -> Tip.of("贡献", mine.contribution() + " 点", Board.ACCENT).icon("token").text("做本门事务会涨，用来换藏经阁的功法和宗门库里的东西。"));
-        b.spot(x + 14, 848, 356, 60).tip(() -> Tip.of("交情", signed(mine.standing()), Board.ACCENT).icon("friend").text("照顾本门生意会涨，伤了门里的人会跌。低于零，宗门就不和你做买卖了。"));
+        b.text(x + 214, 852, mine.contribution(), 30).middle();
+        b.text(x + 214, 910, signed(mine.standing()), 30).middle().color(mine.standing() < 0 ? Board.BAD : 0xffe8e4dd);
+        b.spot(x + 14, 823, 356, 58).tip(() -> Tip.of("贡献", mine.contribution() + " 点", Board.ACCENT).icon("token").text("做本门事务会涨，用来换藏经阁的功法和宗门库里的东西。"));
+        b.spot(x + 14, 881, 356, 58).tip(() -> Tip.of("交情", signed(mine.standing()), Board.ACCENT).icon("friend").text("照顾本门生意会涨，伤了门里的人会跌。低于零，宗门就不和你做买卖了。"));
         if (!mine.taskName().isEmpty()) {
             double share = mine.taskCount() <= 0 ? 0 : mine.taskProgress() / (double) mine.taskCount();
-            b.bar(x + 214, 937, 84, 10, share, "#8fe0c8");
-            b.dim(x + 356, 942, mine.taskProgress() + " / " + mine.taskCount(), 22).middle().right();
-            b.spot(x + 14, 912, 356, 60).tip(() -> Tip.of(mine.taskName(), mine.taskProgress() + " / " + mine.taskCount(), Board.ACCENT).icon("herb")
+            b.bar(x + 214, 963, 70, 10, share, "#8fe0c8");
+            b.dim(x + 364, 968, mine.taskProgress() + " / " + mine.taskCount(), 22).middle().right().shrink(74);
+            b.spot(x + 14, 939, 356, 58).tip(() -> Tip.of(mine.taskName(), mine.taskProgress() + " / " + mine.taskCount(), Board.ACCENT).icon("herb")
                     .text(mine.taskProgress() >= mine.taskCount() ? "已经做完，回山门找执事交办。" : "做够数量回山门找执事交办。"));
         }
-        b.dim(x + 28, 990, "入门 " + date(over, mine.joinedDay()), 19).middle();
+    }
+
+    private void mentorButton(Board b, double x, double y, String label) {
+        b.button(x + 22, y, 340, 50, false);
+        b.icon("master", x + 118, y + 25, 34);
+        b.accent(x + 212, y + 25, label, 26).centre().middle();
+        b.spot(x + 22, y, 340, 50).click(() -> {
+            search.focus(false);
+            choosing = true;
+        });
     }
 
     /** 圆形头像，画在圆环里面。 */
-    private static void portrait(Board b, PersonSummary p, double x, double y, double r) {
+    static void portrait(Board b, PersonSummary p, double x, double y, double r) {
         b.live.add(ui -> {
             ui.circle(x, y, r, 0xff3a3a42);
             ui.disc(ui.texture(r < 14 ? PortraitTextures.thumbnail(p.portrait()) : PortraitTextures.texture(p.portrait())), x, y, r, 0, 0, 1, 1);
@@ -628,6 +660,7 @@ final class WorldPage extends MenuPage {
     private double left() { return menu.skin().left; }
 
     @Override boolean press(double x, double y, int button) {
+        if (choosing) return mentors.press(x, y, button);
         if (button == 1) {
             back();
             return true;
@@ -642,6 +675,7 @@ final class WorldPage extends MenuPage {
     }
 
     @Override boolean wheel(double x, double y, double amount) {
+        if (choosing) return mentors.wheel(x, y, amount);
         int by = (int) -Math.signum(amount);
         double px = x - left();
         if (px < 410) {
@@ -654,6 +688,7 @@ final class WorldPage extends MenuPage {
     }
 
     @Override boolean key(int key, int scan, int modifiers) {
+        if (choosing) return mentors.key(key, scan, modifiers);
         if (!search.focused) {
             if (key != GLFW.GLFW_KEY_BACKSPACE || BACK.isEmpty()) return false;
             back();
@@ -667,6 +702,12 @@ final class WorldPage extends MenuPage {
         return true;
     }
 
-    @Override boolean typed(char code, int modifiers) { return search.typed(code); }
-    @Override void leave() { search.focus(false); }
+    @Override boolean typed(char code, int modifiers) {
+        return choosing ? mentors.typed(code, modifiers) : search.typed(code);
+    }
+    @Override void leave() {
+        search.focus(false);
+        mentors.leave();
+        choosing = false;
+    }
 }

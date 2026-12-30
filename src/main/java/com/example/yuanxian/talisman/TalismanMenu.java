@@ -33,7 +33,7 @@ public final class TalismanMenu extends AbstractContainerMenu {
         addDataSlots(d);
         myResult = addDataSlot(FirstCraftOutput.forViewer(c, inv.player));
     }
-    private boolean accepts(int i, ItemStack s) { return i == 0 && s.is(TalismanContent.PAPER.get()) || i == 1 && s.is(TalismanContent.INK.get()); }
+    private boolean accepts(int i, ItemStack s) { return TalismanDeskBlockEntity.acceptsInput(i, s); }
     public int selected() { return data.get(0); }
     public int progress() { return data.get(1); }
     public int required() { return data.get(2); }

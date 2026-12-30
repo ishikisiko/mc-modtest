@@ -23,7 +23,7 @@ import java.util.Objects;
  * </pre>
  *
  * <p>{@code mine} (the asking player's own sect record, 0.41.0) is filled for {@code OVERVIEW} while the
- * player belongs to a sect, and for {@code SECT} only when the sect asked about is the player's own;
+ * player belongs to a sect, for {@code MENTORS} and {@code MENTOR_NOTES}, and for {@code SECT} only when the sect asked about is the player's own;
  * it is null otherwise. A {@link SectSummary#bearing()} is filled only in {@code HERE}.
  *
  * @param query          the query answered; the client caches by it
@@ -52,7 +52,17 @@ public record WorldSimSnapshot(
         List<EventLine> causes,
         Region region,
         MySect mine,
-        com.example.yuanxian.worldplan.atlas.WorldAtlas atlas) {
+        com.example.yuanxian.worldplan.atlas.WorldAtlas atlas,
+        Mentorship mentorship) {
+
+    public record Gate(int sectId, int x, int y, int z) { }
+
+    /** 人物头像沿用 persons，山门只附有关宗门已核准的主世界位置。 */
+    public record Mentorship(MentorRoster roster, List<Gate> gates) {
+        public Mentorship {
+            gates = List.copyOf(gates);
+        }
+    }
 
     /** Existing ledger producers do not carry an atlas. */
     public WorldSimSnapshot(WorldSimQuery query, boolean active, String inactiveReason, long day,
@@ -60,12 +70,12 @@ public record WorldSimSnapshot(
             SectDetail sect, List<PersonSummary> persons, PersonDetail person, List<EventLine> events,
             List<EventLine> causes, Region region, MySect mine) {
         this(query, active, inactiveReason, day, prehistoryDays, daysPerYear, overview, sects, sect,
-                persons, person, events, causes, region, mine, null);
+                persons, person, events, causes, region, mine, null, null);
     }
 
     public static WorldSimSnapshot atlas(com.example.yuanxian.worldplan.atlas.WorldAtlas atlas) {
         return new WorldSimSnapshot(WorldSimQuery.atlas(), true, "", 0, 0, 1, null, List.of(), null,
-                List.of(), null, List.of(), List.of(), null, null, atlas);
+                List.of(), null, List.of(), List.of(), null, null, atlas, null);
     }
 
     /** Most sects in a {@link WorldSimQuery.Kind#SECTS} answer. */

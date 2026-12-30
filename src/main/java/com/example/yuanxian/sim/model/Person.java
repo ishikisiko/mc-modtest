@@ -82,13 +82,17 @@ public final class Person {
     public static final int PURCHASED_MANUAL_LIMIT = 128;
     /** Full technique ID to whether the owner has studied the manual. */
     public final TreeMap<String, Boolean> purchasedManuals = new TreeMap<>();
+    /** 已经研习的各脉卷数；授业和化身读取这份记录，未读的拍卖秘籍不算。 */
+    public final java.util.LinkedHashMap<String, Integer> teachings = new java.util.LinkedHashMap<>();
+    public long lastTreatment = Long.MIN_VALUE;
+    public long lastSupplyMonth = -1;
     /** Fortune event that granted the current technique, or -1 (taught by a sect or bought). */
     public long techniqueEventId = -1;
     /** Artifacts and pending pills. */
     public final List<Boon> boons = new ArrayList<>();
 
     public int injury;
-    /** Event that caused the current injury (a fight, a failed breakthrough), or -1. */
+    /** 远场为纪事编号，近场为 -1 减身体版本，-1 表示没有记录。 */
     public long injuryEventId = -1;
     /** Who dealt the current injury, or -1 (self-inflicted, a beast, a trap). */
     public int injurerId = -1;

@@ -21,7 +21,8 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
     public ArtDefinition { phases = List.copyOf(phases); }
     /** Resolve the same frozen mastery stage for the server session and client playback. */
     public AttackMoveDefinition move(int phase, TechniqueCombatGrowth growth) {
-        if (realmTimeline().isPresent() || lock.isPresent() || elemental.isPresent() || family.equals("legacy")) {
+        if (realmTimeline().isPresent() || lock.isPresent() || elemental.isPresent() || family.equals("legacy")
+                || MentorshipSwordArt.find(id).isPresent()) {
             return move(phase, 1);
         }
         var move = growth.phase(phases.get(phase)).move(CombatStyles.bundled(), 1);
@@ -33,7 +34,7 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
     public AttackMoveDefinition move(int phase, double scale) {
         if (realmTimeline().isPresent()) return CombatStyles.bundled().move(id).orElseThrow().move();
         var base = phases.get(phase).move(CombatStyles.bundled(), scale);
-        if (family.equals("legacy")) return new AttackMoveDefinition(base.id(),base.displayKey(),base.kind(),
+        if (family.equals("legacy") || MentorshipSwordArt.find(id).isPresent()) return new AttackMoveDefinition(base.id(),base.displayKey(),base.kind(),
                 base.totalTicks(),base.activeStartTick(),base.activeEndTick(),base.damageMultiplier(),base.maximumTargets(),base.range(),
                 base.bufferStartTick(),base.chainTick(),base.reaction(),base.animation(),base.hitbox(),Optional.empty(),base.feedback(),base.camera(),base.trail());
         if (goldenCore.isPresent()) return goldenCore.orElseThrow().move(base);
@@ -45,7 +46,9 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
         return realmTimeline().flatMap(RealmArtTimeline::element).or(() -> elemental.map(ElementalSpell::element)).or(() -> goldenCore.flatMap(GoldenCoreArt::element))
                 .or(() -> earlyRealm.flatMap(EarlyRealmArt::element)).or(() -> ascendant.flatMap(AscendantArt::element));
     }
-    public boolean usesServerParticleMarks() { return goldenCore.isPresent() || earlyRealm.isPresent() || ascendant.isPresent(); }
+    public boolean usesServerParticleMarks() {
+        return goldenCore.isPresent() || earlyRealm.isPresent() || ascendant.isPresent() || MentorshipSwordArt.find(id).isPresent();
+    }
     public Optional<RealmArtTimeline> realmTimeline() { return RealmArtTimeline.find(id); }
     public Optional<Double> realmRange() {
         return realmTimeline().map(RealmArtTimeline::range).or(() -> goldenCore.map(GoldenCoreArt::range).or(() -> earlyRealm.map(EarlyRealmArt::range))
@@ -155,6 +158,7 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
                         bool(r,"requires_ground"),bool(r,"interrupt_on_damage"),integer(r,"fx_lifetime_ticks",1,40),
                         (float)number(r,"cast_pitch",.1,2),rgb[0],rgb[1],rgb[2],integer(r,"particle_count",8,64), phases, lock, elemental, golden, early, ascendant));
             }
+            MentorshipSwordArt.register(result, styles, ids);
             for (var spec : RealmArtTimeline.all()) {
                 if (!ids.add(spec.id())) throw new IllegalArgumentException("Duplicate realm art " + spec.id());
                 var move = styles.move(spec.id()).orElseThrow().move();

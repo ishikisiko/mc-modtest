@@ -36,6 +36,7 @@ import com.example.yuanxian.cultivation.time.CultivationTimeStatus;
 import com.example.yuanxian.item.SpiritStoneTags;
 import com.example.yuanxian.sim.SimData;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
+import com.example.yuanxian.sim.runtime.player.MentorCopies;
 import com.example.yuanxian.sim.runtime.player.WorldSimPlayers;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -151,7 +152,9 @@ public final class MeditationManager {
     public static MeditationStatus requestStudy(
             ServerPlayer player, int slot, ResourceLocation techniqueId, StudyProgress initial) {
         Objects.requireNonNull(player, "player");
-        MeditationSession.StudyTarget target = new MeditationSession.StudyTarget(slot, techniqueId);
+        long serial = MentorCopies.studySerial(player, player.getInventory().getItem(slot), techniqueId);
+        if (serial < 0) return reject(player, MeditationStopReason.MANUAL_LOST);
+        MeditationSession.StudyTarget target = new MeditationSession.StudyTarget(slot, techniqueId, serial);
         MeditationSession existing = SESSIONS.get(player.getUUID());
         if (existing != null) {
             return duplicateStatus(player, existing);
@@ -811,12 +814,17 @@ public final class MeditationManager {
 
     /** One study batch: the manual slot is re-read, profile changes go through CultivationService. */
     private static void settleStudyGuarded(ServerPlayer player, MeditationSession session) {
-        var aptitudeDefinition = com.example.yuanxian.cultivation.data.ModCultivationRegistries.technique(player.registryAccess(), session.studyTarget().orElseThrow().techniqueId()).orElse(null);
+        MeditationSession.StudyTarget target = session.studyTarget().orElseThrow();
+        ItemStack manual = player.getInventory().getItem(target.slot());
+        if (MentorCopies.studySerial(player, manual, target.techniqueId()) != target.mentorSerial()) {
+            requestStop(player, MeditationStopReason.MANUAL_LOST);
+            return;
+        }
+        var aptitudeDefinition = ModCultivationRegistries.technique(player.registryAccess(), target.techniqueId()).orElse(null);
         if (aptitudeDefinition != null && !com.example.yuanxian.aptitude.AptitudeLearning.accepts(player, aptitudeDefinition, false)) {
             requestStop(player, MeditationStopReason.STUDY_REQUIREMENTS); return;
         }
 
-        MeditationSession.StudyTarget target = session.studyTarget().orElseThrow();
         Optional<Registry<TechniqueDefinition>> techniques =
                 player.registryAccess().registry(ModCultivationRegistries.TECHNIQUES);
         if (techniques.isEmpty()) {

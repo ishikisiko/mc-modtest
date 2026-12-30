@@ -426,6 +426,29 @@ final class ArtPage extends MenuPage {
         if (!text.isEmpty()) b.text(x, y, text, 20).right().color(Board.SOFT);
     }
 
+    /** 已领取但还没读完的卷不能装配，和已学功法分开列在抄本记录里。 */
+    private void copies(Board b, PanelContext c, double x, double y) {
+        var origins = menu.mentorNotes.roster().origins();
+        if (origins.isEmpty()) return;
+        b.node(x, y, 27, "master", Node.PLAIN);
+        b.circle(x, y, 32).tip(() -> {
+            var tip = Tip.of("师承抄本").icon("master");
+            origins.keySet().stream().sorted().forEach(key -> {
+                var id = ResourceLocation.tryParse(key);
+                if (id != null) tip.text(TechniqueFacts.name(c, id), Board.ACCENT).text(origins.get(key));
+            });
+            return tip;
+        });
+    }
+
+    private void provenance(Board b, Art art, double x, double y, double width) {
+        String origin = menu.mentorNotes.roster().origins().get(art.id.toString());
+        if (origin == null || origin.isBlank()) return;
+        b.icon("master", x + 14, y, 27);
+        b.text(x + 40, y, origin, 21).middle().shrink(width - 40).color(Board.ACCENT);
+        b.spot(x, y - 20, width, 40).tip(() -> Tip.of("《" + art.name + "》的师承").text(origin));
+    }
+
     @Override void build(Board b, PanelContext c) {
         boolean lacquer = b.skin.lacquer();
         if (c.profile() == null) {
@@ -454,6 +477,7 @@ final class ArtPage extends MenuPage {
                 row = 0;
             });
         }
+        copies(b, c, 786, 122);
         session(b, c, 860, 122, 27);
         seek(b, 934, 122, 27);
         realms(b, c, 1008, 122, 27);
@@ -504,7 +528,9 @@ final class ArtPage extends MenuPage {
         var growth = ArtGrowth.of(c, now.id);
         beads(b, c, growth, 1186, 694, 141, 8, 12, 716, 20);
         train(b, c, now, growth, 1158, 142, 1778, 142, 33);
-        b.text(1132, 770, brief(c, now), 25).within(672).lines(3).color(Board.SOFT);
+        boolean copy = menu.mentorNotes.roster().origins().containsKey(now.id.toString());
+        b.text(1132, 770, brief(c, now), 25).within(672).lines(copy ? 2 : 3).color(Board.SOFT);
+        provenance(b, now, 1132, 868, 672);
         keys(b, c, now, 1132, 900, 97.5, 88, 66, -240);
     }
 
@@ -555,6 +581,7 @@ final class ArtPage extends MenuPage {
         realms(b, c, 78, 84, 28);
         seek(b, 78, 996, 28);
         session(b, c, 890, 84, 28);
+        copies(b, c, 890, 996);
         b.line(1088, 416, 1752, 416);
         b.line(1088, 728, 1752, 728);
         double[][] box = new double[16][];
@@ -582,6 +609,7 @@ final class ArtPage extends MenuPage {
         b.text(1088, 448, brief(c, now), 27).within(500).lines(3).color(Board.SOFT);
         train(b, c, now, growth, 1640, 478, 1722, 478, 28);
         keys(b, c, now, 1088, 592, 96, 84, 62, 230);
+        provenance(b, now, 1088, 690, 664);
     }
 
     @Override boolean wheel(double x, double y, double amount) {

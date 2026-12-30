@@ -30,6 +30,8 @@ public final class PlayerMember {
     public long joinedDay = -1;
     /** The player's master (a person id), or -1. */
     public int masterId = -1;
+    public final com.example.yuanxian.sim.mentorship.MentorState mentorship =
+            new com.example.yuanxian.sim.mentorship.MentorState();
     public final TreeMap<Integer, Integer> sectContributions = new TreeMap<>();
     public int townSupplyRep;
     public final TreeMap<Integer, Integer> sectSupplyRep = new TreeMap<>();

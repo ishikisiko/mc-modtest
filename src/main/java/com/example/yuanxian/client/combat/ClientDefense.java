@@ -172,6 +172,8 @@ public final class ClientDefense {
     public record Pose(float weight, float lean, float twist, float roll, float right, float left, float spread) {}
 
     public static Pose pose(LivingEntity actor, float partial, boolean attacking) {
+        var projection = ClientMentorTrial.actor(actor);
+        if (projection != null) return projection.defense;
         var s = STATES.get(actor.getId());
         if (s == null || s.actor != actor) return null;
         double now = ClientCombatClock.now(partial);

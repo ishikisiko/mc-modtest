@@ -42,10 +42,14 @@ public final class NpcSkillRuntime {
     private NpcSkillRuntime() { }
     public static NpcSkillLoadout get(NpcEntity npc) {
         if (npc.isLedgerAvatar()) {
-            var manuals = WorldSimRuntime.sim().map(sim -> sim.npcPurchasedManuals(npc.ledgerPersonId())).orElse(Map.of());
+            var manuals = new LinkedHashMap<String, Boolean>();
+            WorldSimRuntime.sim().ifPresent(sim -> {
+                for (String study : sim.mentorship().studied(npc.ledgerPersonId())) manuals.put(study, true);
+                sim.npcPurchasedManuals(npc.ledgerPersonId()).forEach(manuals::putIfAbsent);
+            });
             var learned = new ArrayList<NpcSkillLoadout.Learned>();
             manuals.forEach((id, studied) -> {
-                if (!studied) return;
+                if (!studied || learned.size() >= NpcSkillLoadout.LIMIT) return;
                 var definition = ModCultivationRegistries.technique(npc.registryAccess(), ResourceLocation.parse(id)).orElse(null);
                 if (definition == null) return;
                 boolean automatic = definition.category() == TechniqueCategory.ACTIVE

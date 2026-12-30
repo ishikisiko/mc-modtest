@@ -5,6 +5,7 @@ import com.example.yuanxian.combat.session.AscendantFields;
 import com.example.yuanxian.combat.session.AscendantWards;
 import com.example.yuanxian.combat.session.CombatArtActions;
 import com.example.yuanxian.combat.session.EarlyRealmEffects;
+import com.example.yuanxian.combat.session.MentorshipSwordFields;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -37,9 +38,13 @@ public final class AdvancedArtEvents {
         AscendantFields.projectile(event);
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
-    public static void projectileImpact(ProjectileImpactEvent event) { AscendantWards.projectileImpact(event); }
+    public static void projectileImpact(ProjectileImpactEvent event) {
+        MentorshipSwordFields.intercept(event);
+        if (!event.isCanceled()) AscendantWards.projectileImpact(event);
+    }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void absorb(LivingDamageEvent.Pre event) {
+        MentorshipSwordFields.protect(event);
         AscendantWards.absorb(event);
         CombatArtActions.guardRetreat(event);
     }

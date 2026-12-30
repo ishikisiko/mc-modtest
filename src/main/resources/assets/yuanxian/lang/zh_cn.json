@@ -7152,5 +7152,13 @@
   "tag.item.yuanxian.beast_hides.spirit_transformation_fine": "化神兽皮（不凡以上）",
   "tag.item.yuanxian.beast_bones.spirit_transformation": "化神兽骨",
   "tag.item.yuanxian.beast_bones.spirit_transformation_fine": "化神兽骨（不凡以上）",
-  "key.yuanxian.skill_r": "技能快捷键 7（默认 R）"
+  "key.yuanxian.skill_r": "技能快捷键 7（默认 R）",
+  "cultivation.technique.yuanxian.hengjiang_jianjue": "横江剑诀",
+  "combat.yuanxian.art.hengjiang_jianjue.description": "持剑向准星方向挥出一道宽阔的剑气，横扫沿途的敌人。",
+  "cultivation.technique.yuanxian.canglang_jianzhen": "沧浪剑阵",
+  "combat.yuanxian.art.canglang_jianzhen.description": "持剑在前方布阵。阵中飞剑接连落下，击伤敌人并将其推离施阵者。",
+  "cultivation.technique.yuanxian.huti_jianzhen": "护体剑阵",
+  "combat.yuanxian.art.huti_jianzhen.description": "持剑召出环身飞剑。飞剑随你移动，替你挡下射来的箭矢。",
+  "cultivation.technique.yuanxian.hushan_jianzhen": "护山剑阵",
+  "combat.yuanxian.art.hushan_jianzhen.description": "持剑瞄准地面布阵。飞剑替阵内的你和同伴挡箭，并减轻敌人造成的伤害。"
 }

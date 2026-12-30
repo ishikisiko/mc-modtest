@@ -187,6 +187,8 @@ public final class YuanxianMod {
         CultivationEvents.register();
         com.example.yuanxian.tide.BeastTideRuntime.register();
         com.example.yuanxian.aptitude.AptitudeCultivation.register();
+        com.example.yuanxian.sim.runtime.player.MentorCopies.register();
+        com.example.yuanxian.sim.runtime.player.MentorTrial.register();
         CombatEvents.register();
         SectStructures.register(modEventBus);
         com.example.yuanxian.regiongen.BayTerracesStructures.register(modEventBus);

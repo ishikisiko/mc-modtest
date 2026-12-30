@@ -18,7 +18,7 @@ final class TechniqueStage {
     private static final Vec3 UP = new Vec3(Math.sin(Y) * Math.sin(P), Math.cos(P), -Math.cos(Y) * Math.sin(P));
     private static final Vec3 EYE = RIGHT.cross(UP).scale(180);
     private double left = -1.5, right = 1.5, low = -.55, high = 2.5;
-    private float actorScale;
+    private float actorScale = 1;
 
     void include(Vec3 point) {
         double x = point.dot(RIGHT), y = point.dot(UP);

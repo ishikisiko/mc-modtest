@@ -4,6 +4,7 @@ import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.crafting.CraftingAptitudes;
 import com.example.yuanxian.cultivation.crafting.CraftingRules;
+import com.example.yuanxian.sim.runtime.player.MentorCopies;
 import java.util.UUID;
 import net.minecraft.core.*;
 import net.minecraft.nbt.*;
@@ -29,7 +30,7 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
     public final ContainerData data = new ContainerData() {
         public int get(int i) { return switch (i) {
             case 0 -> selected; case 1 -> batch == null ? 0 : batch.pulses();
-            case 2 -> batch == null ? TalismanRules.get().draw("pulses") : batch.required();
+            case 2 -> batch == null ? MentorCopies.requiredPulses(liveViewer(), TalismanContent.VARIANTS.get(selected)) : batch.required();
             case 3 -> status; case 4 -> batch == null ? 0 : batch.quality();
             case 5 -> active() ? 1 : 0; case 6 -> batch == null ? 0 : batch.aptitude();
             case 7 -> batch != null && batch.owner().equals(viewer) ? 1 : 0;
@@ -80,10 +81,14 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
         return existing.isEmpty() || ItemStack.isSameItemSameComponents(existing, out)
                 && existing.getCount() + out.getCount() <= Math.min(getMaxStackSize(), out.getMaxStackSize());
     }
+    static boolean acceptsInput(int slot, ItemStack stack) {
+        return slot == 0 && stack.is(TalismanContent.PAPER.get()) && !MentorCopies.bound(stack)
+                || slot == 1 && stack.is(TalismanContent.INK.get());
+    }
     private boolean materials() {
         var r = TalismanRules.get();
-        return items.get(0).is(TalismanContent.PAPER.get()) && items.get(0).getCount() >= r.draw("paper_count")
-                && items.get(1).is(TalismanContent.INK.get()) && items.get(1).getCount() >= r.draw("ink_count");
+        return acceptsInput(0, items.get(0)) && items.get(0).getCount() >= r.draw("paper_count")
+                && acceptsInput(1, items.get(1)) && items.get(1).getCount() >= r.draw("ink_count");
     }
     public static void tick(Level world, BlockPos pos, BlockState state, TalismanDeskBlockEntity desk) { desk.tick(); }
     private void tick() {
@@ -96,7 +101,8 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
         CultivationService.initializeCraftingAptitudes(p);
         var aptitude = CultivationService.craftingAptitudes(p);
         if (!aptitude.talismanInitialized() || CultivationService.getProfile(p).spiritualRoot().isEmpty()) { status = 5; return; }
-        if (!TalismanContent.VARIANTS.get(selected).allows(p)) { status = 9; return; }
+        var variant = TalismanContent.VARIANTS.get(selected);
+        if (!variant.allows(p)) { status = 9; return; }
         int quality = batch == null ? aptitude.qualityCap(CraftingAptitudes.Profession.TALISMAN, CraftingRules.get()) : batch.quality();
         ItemStack result = TalismanContent.result(batch == null ? selected : batch.recipe(), quality);
         if (!outputFits(result)) { status = 3; return; }
@@ -105,7 +111,7 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
         var r = TalismanRules.get();
         // Plan the entire pulse before the service-owned qi commit. No inventory callbacks are interleaved.
         TalismanBatch next = batch == null ? new TalismanBatch(p.getUUID(), selected, aptitude.talisman(), quality, quality,
-                0, r.draw("pulses"), r.draw("power_per_pulse")) : batch;
+                0, MentorCopies.requiredPulses(p, variant), r.draw("power_per_pulse")) : batch;
         boolean accepted = session.pulse(now, r.draw("pulse_ticks"), batch != null || materials(), outputFits(result),
                 () -> CultivationService.spendSpiritualPower(p, next.powerPerPulse()), () -> {
             if (batch == null) { items.get(0).shrink(r.draw("paper_count")); items.get(1).shrink(r.draw("ink_count")); }
@@ -152,7 +158,7 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
         items.set(i, stack); stack.limitSize(Math.min(getMaxStackSize(), stack.getMaxStackSize())); setChanged();
     }
     @Override public boolean canPlaceItem(int i, ItemStack s) {
-        return !active() && (i == 0 && s.is(TalismanContent.PAPER.get()) || i == 1 && s.is(TalismanContent.INK.get()));
+        return !active() && acceptsInput(i, s);
     }
     @Override public boolean stillValid(Player p) { return Container.stillValidBlockEntity(this, p); }
     @Override public void clearContent() { items.clear(); batch = null; corrupt = false; corruptBatch = null; session.reset(); setChanged(); }

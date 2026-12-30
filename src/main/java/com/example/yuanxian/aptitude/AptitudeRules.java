@@ -32,7 +32,7 @@ public final class AptitudeRules {
         data.getAsJsonObject("growth").entrySet().forEach(e -> {
             if (e.getValue().getAsInt() <= 0) throw new IllegalArgumentException("Invalid aptitude growth: " + e.getKey());
         });
-        if (growth("research_quality") > 4 || growth("teaching_min_standing") > 100)
+        if (growth("research_quality") > 4)
             throw new IllegalArgumentException("Invalid aptitude training requirement");
         for (String key : List.of("orchard_fruit_percent", "land_fruit_percent")) {
             var value = data.getAsJsonObject("growth").get(key);
@@ -88,8 +88,8 @@ public final class AptitudeRules {
         long steps = points / growth("teaching_cost_step");
         return (int) Math.min(Integer.MAX_VALUE, growth("teaching_cost") + steps * growth("teaching_cost_increment"));
     }
-    public boolean canStudyWith(int standing, int reputation) {
-        return standing >= growth("teaching_min_standing") || reputation >= growth("teaching_min_reputation");
+    public int teachingGain(int current, int teacher) {
+        return Math.clamp(teacher - current, 0, growth("teaching_gain"));
     }
     public int craftPractice(String qualityTier, int quality) {
         int realm = 1;

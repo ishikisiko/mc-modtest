@@ -361,7 +361,7 @@ public final class TianhengMarkets {
             var id = entry.getKey().location();
             var definition = entry.getValue();
             definition.requirements().minimumRealm().ifPresent(realm -> {
-                if (!exclusive.contains(id) && !com.example.yuanxian.combat.definition.BasicCombat.manual(id) && definition.grade() > 0) {
+                if (!exclusive.contains(id) && TechniqueManualItem.inGeneralPool(id) && definition.grade() > 0) {
                     manuals.add(new Manual(id, definition, realm));
                 }
             });

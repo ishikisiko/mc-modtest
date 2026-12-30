@@ -5,6 +5,7 @@ import com.example.yuanxian.client.cultivation.ClientCultivationState;
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
 import com.example.yuanxian.client.cultivation.panel.TechniqueFacts;
 import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.art.MentorshipSwordArt;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.runtime.AirMovementRules;
 import com.example.yuanxian.combat.runtime.DefenseRules;
@@ -89,7 +90,10 @@ record ArtGrowth(ResourceLocation id, TechniqueDefinition definition, TechniqueG
         if (offer == null) tip.pair("每 " + RULES.practiceTicks() / 20 + " 秒", "修习 +" + spec.practiceGain());
         else tip.pair("用时", offer.price().ticks() / 20 + " 秒");
         tip.pair("耗灵石", stones(price()), affordable(c) ? 0xffdcd7cf : Board.BAD);
-        if (offer == null && spec.hitGain() > 0) tip.pair("实战命中一次", "修习 +" + spec.hitGain());
+        if (offer == null && spec.hitGain() > 0) {
+            boolean ward = MentorshipSwordArt.ward(id).isPresent();
+            tip.pair(ward ? "每阵首次挡下攻击" : "实战命中一次", "修习 +" + spec.hitGain());
+        }
         if (offer != null) {
             if (offer.reference() == null) tip.text("还缺一门" + realm + "的同系功法参证。", Board.BAD);
             else if (offer.shortage() != null) tip.text(offer.shortage().message().getString(), Board.BAD);
@@ -151,6 +155,17 @@ record ArtGrowth(ResourceLocation id, TechniqueDefinition definition, TechniqueG
         }
         if (id.getPath().equals("buhuai_shen")) {
             tip.pair("每击最多损失生命", Math.round(DefenseRules.get().bodyDamageLimit() * 100) + "%");
+            return;
+        }
+        var ward = MentorshipSwordArt.ward(id).orElse(null);
+        if (ward != null) {
+            if (ward.kind() == MentorshipSwordArt.Kind.SANCTUARY) {
+                change(tip, "布阵距离", now.reach(ward.range()), next.reach(ward.range()), " 格");
+                change(tip, "保护半径", now.radius(ward.radius()), next.radius(ward.radius()), " 格");
+            }
+            int cost = definition.effects().flatMap(TechniqueEffects::active).orElseThrow().qiCost();
+            change(tip, "耗灵", TechniqueGrowth.cost(cost, now.costMultiplier()), TechniqueGrowth.cost(cost, next.costMultiplier()), "");
+            change(tip, "冷却", now.cooldown(ward.cooldown()) / 20.0, next.cooldown(ward.cooldown()) / 20.0, " 秒");
             return;
         }
         change(tip, "伤害", now.damage() * 100, next.damage() * 100, "%");

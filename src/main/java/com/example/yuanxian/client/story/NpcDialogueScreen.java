@@ -5,6 +5,7 @@ import com.example.yuanxian.client.cultivation.panel.NpcFateCards;
 import com.example.yuanxian.client.cultivation.panel.NpcFateLayout;
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
 import com.example.yuanxian.client.cultivation.panel.PanelFonts;
+import com.example.yuanxian.npc.MentorPage;
 import com.example.yuanxian.npc.NpcDialogueDetails;
 import com.example.yuanxian.sim.fate.NpcFateRoll;
 import com.example.yuanxian.sim.runtime.player.SectTournamentRuntime;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
-/** A bottom-anchored conversation with an independent read-only detail sheet. */
+/** A conversation and character sheet sharing the same NPC and one server-issued page. */
 public final class NpcDialogueScreen extends Screen {
     private StoryDialoguePayload page;
     private static final ResourceLocation LANDSCAPE =
@@ -49,31 +50,51 @@ public final class NpcDialogueScreen extends Screen {
 
     private NpcFateRoll fates;
     private NpcDialogueDetails details;
+    private MentorPage mentorship;
     private final NpcFateCards fateCards = new NpcFateCards();
     private final UUID entity;
     private final int person;
     private final ClientLevel world;
     private final LocalPlayer viewer;
     private final List<NpcScrollButton> buttons = new ArrayList<>();
+    private final List<NpcScrollButton> behindDialog = new ArrayList<>();
     private StoryLayout.Rect roll, speech;
     private StoryLayout.Dossier dossier;
     private NpcTechniqueBook techniques;
     StoryLayout.Rect detailBody;
     private List<FormattedCharSequence> speechRows = List.of();
     private boolean detailsOpen, awaitingReply;
-    private Section section = Section.TECHNIQUES;
+    private String tab = Section.TECHNIQUES.label;
+    private String focus = "";
+    private int firstRow;
+    private MentorPage.Action confirmation;
+    private StoryLayout.Rect dialog, prompt;
+    private List<FormattedCharSequence> promptRows;
+    private int promptScroll;
     private int speechScroll, detailScroll, contentHeight;
     private boolean closeSent;
     private boolean dismissing;
 
     private NpcDialogueScreen(NpcDialoguePayload payload, NpcEntity npc) {
         super(Component.literal(payload.page().title()));
-        this.page = payload.page();
-        this.fates = payload.fates();
-        this.details = payload.details();
+        applyPage(payload);
         entity = npc.getUUID();
         person = npc.ledgerPersonId();
         world = Minecraft.getInstance().level; viewer = Minecraft.getInstance().player;
+    }
+
+    private void applyPage(NpcDialoguePayload payload) {
+        page = payload.page();
+        fates = payload.fates();
+        details = payload.details();
+        mentorship = payload.mentorship();
+        detailsOpen = !mentorship.openTab().isBlank()
+                && mentorship.rows().stream().anyMatch(row -> row.tab().equals(mentorship.openTab()));
+        tab = detailsOpen ? mentorship.openTab() : Section.TECHNIQUES.label;
+        focus = mentorship.focus();
+        confirmation = null;
+        firstRow = detailScroll = speechScroll = 0;
+        closeSent = awaitingReply = false;
     }
     public static void install() {
         NpcDialoguePayload.installReceiver(NpcDialogueScreen::receive);
@@ -96,12 +117,7 @@ public final class NpcDialogueScreen extends Screen {
         if (npc == null) return;
         if (mc.screen instanceof NpcDialogueScreen open) {
             if (open.valid() && open.entity.equals(npc.getUUID())) {
-                open.page = page;
-                open.fates = payload.fates();
-                open.details = payload.details();
-                open.closeSent = false;
-                open.awaitingReply = false;
-                open.speechScroll = 0;
+                open.applyPage(payload);
                 open.rebuildWidgets();
             } else {
                 open.dismiss(); mc.setScreen(new NpcDialogueScreen(payload, npc));
@@ -124,59 +140,113 @@ public final class NpcDialogueScreen extends Screen {
         speechScroll = StoryLayout.scroll(speechScroll, speechRows.size() * ROW, speech.height());
 
         buttons.clear();
+        behindDialog.clear();
         techniques = null;
         if (detailsOpen) {
             detailWidgets();
             return;
         }
         addRenderableWidget(new NpcScrollButton(roll.x() + 15, roll.bottom() - 26, 44, 17,
-                "详情", true, button -> showDetails(true, section)));
-        int count = page.options().size();
-        if (count > 0) {
-            int choiceWidth = Math.min(101, (right - left - (count - 1) * 3) / count);
-            for (int i = 0; i < count; i++) {
-                var option = page.options().get(i);
-                int x = option.id().equals("close") && i == count - 1 ? right - choiceWidth : left + i * (choiceWidth + 3);
-                var button = new NpcScrollButton(x, roll.bottom() - 28, choiceWidth, 24,
-                        option.text(), false, pressed -> choose(option.id()));
-                button.active = !awaitingReply || option.id().equals("close");
-                if (font.split(button.getMessage(), choiceWidth - 8).size() > 2)
-                    button.setTooltip(Tooltip.create(button.getMessage()));
-                buttons.add(addRenderableWidget(button));
-            }
+                "详情", true, button -> showDetails(true, Section.TECHNIQUES)));
+        var options = page.options();
+        var widths = options.stream().map(option -> font.width(CultivationInkTheme.book(option.text()))).toList();
+        var replies = StoryLayout.replies(speech, widths, !options.isEmpty() && options.getLast().id().equals("close"));
+        for (int i = 0; i < options.size(); i++) {
+            var option = options.get(i);
+            var rect = replies.get(i);
+            var button = new NpcScrollButton(rect.x(), rect.y(), rect.width(), rect.height(),
+                    option.text(), false, pressed -> choose(option.id()));
+            button.active = !awaitingReply || option.id().equals("close");
+            if (font.split(button.getMessage(), rect.width() - 8).size() > 2)
+                button.setTooltip(Tooltip.create(button.getMessage()));
+            buttons.add(addRenderableWidget(button));
         }
     }
 
     private void detailWidgets() {
-        dossier = StoryLayout.dossier(width, height, details.attributes().size());
-        detailBody = dossier.body();
-        if (dossier.sidebar() && section == Section.ATTRIBUTES) section = Section.TECHNIQUES;
-        int x = detailBody.x();
-        int y = detailBody.y() - 27;
-        for (var next : Section.values()) {
-            if (next == Section.ATTRIBUTES && dossier.sidebar()) continue;
-            String label = next == Section.TECHNIQUES ? "功法 " + details.techniques().size() : next.label;
-            int buttonWidth = Math.min(78, Math.max(47, font.width(CultivationInkTheme.book(label)) + 18));
-            addRenderableWidget(new NpcScrollButton(x, y, buttonWidth, 19, label, section == next,
-                    button -> showDetails(true, next)));
-            x += buttonWidth + 4;
+        int stats = details.attributes().size() + (mentorship.specialty().isBlank() ? 0 : 1);
+        var base = StoryLayout.dossier(width, height, stats);
+        var names = new ArrayList<String>();
+        for (var section : Section.values()) {
+            if (section != Section.ATTRIBUTES || !base.sidebar()) names.add(section.label);
         }
-        addRenderableWidget(new NpcScrollButton(detailBody.right() - 64, y, 64, 19,
-                "返回交谈", false, button -> showDetails(false, section)));
-        if (section == Section.TECHNIQUES)
-            techniques = new NpcTechniqueBook(PanelContext.capture(minecraft, font), details, dossier);
-        contentHeight = switch (section) {
-            case ATTRIBUTES -> statHeight();
-            case TECHNIQUES -> 0;
-            case FATES -> fates == null ? ROW : NpcFateLayout.height(detailBody.width() - 5);
-        };
+        mentorship.rows().stream().map(MentorPage.Row::tab).distinct().forEach(names::add);
+        if (!names.contains(tab)) tab = Section.TECHNIQUES.label;
+        var labels = names.stream().map(name -> name.equals(Section.TECHNIQUES.label)
+                ? name + " " + details.techniques().size() : name).toList();
+        var tabs = StoryLayout.tabs(base, labels.stream().map(label -> font.width(CultivationInkTheme.book(label))).toList());
+        dossier = tabs.dossier();
+        detailBody = dossier.body();
+        for (int i = 0; i < names.size(); i++) {
+            String next = names.get(i);
+            control(tabs.buttons().get(i), labels.get(i), tab.equals(next), true, () -> openTab(next));
+        }
+        control(tabs.back(), "返回交谈", false, true, this::onClose);
+        if (tab.equals(Section.ATTRIBUTES.label)) {
+            contentHeight = statHeight();
+        } else if (tab.equals(Section.FATES.label)) {
+            contentHeight = fates == null ? ROW : NpcFateLayout.height(detailBody.width() - 5);
+        } else {
+            var offers = mentorship.rows().stream().filter(row -> row.tab().equals(tab)).toList();
+            techniques = new NpcTechniqueBook(PanelContext.capture(minecraft, font), details, dossier, offers, focus, firstRow);
+            var choices = techniques.choices();
+            for (int i = 0; i < choices.size(); i++) {
+                var action = choices.get(i);
+                control(techniques.button(i), action.label(), i == choices.size() - 1 && action.enabled(),
+                        action.enabled() && !awaitingReply, () -> request(action));
+            }
+            if (confirmation != null) confirmationWidgets();
+            return;
+        }
         detailScroll = StoryLayout.scroll(detailScroll, contentHeight, detailBody.height());
     }
 
+    private void control(StoryLayout.Rect area, String label, boolean marked, boolean enabled, Runnable press) {
+        var button = new NpcScrollButton(area.x(), area.y(), area.width(), area.height(), label, marked, b -> press.run());
+        button.active = enabled;
+        if (font.width(button.getMessage()) > area.width() - 8) button.setTooltip(Tooltip.create(button.getMessage()));
+        if (confirmation == null) addRenderableWidget(button);
+        else behindDialog.add(button);
+    }
+
+    private void request(MentorPage.Action action) {
+        if (!action.enabled() || awaitingReply) return;
+        if (action.confirm().isBlank()) {
+            choose(action.id());
+            return;
+        }
+        confirmation = action;
+        promptScroll = 0;
+        firstRow = techniques.first();
+        rebuildWidgets();
+    }
+
+    private void confirmationWidgets() {
+        int w = Math.min(width - 32, 310);
+        promptRows = wrap(List.of(confirmation.confirm()), w - 28);
+        int h = Math.min(height - 32, Math.max(100, 70 + promptRows.size() * ROW));
+        dialog = new StoryLayout.Rect((width - w) / 2, (height - h) / 2, w, h);
+        prompt = new StoryLayout.Rect(dialog.x() + 14, dialog.y() + 30, w - 28, h - 70);
+        promptScroll = StoryLayout.scroll(promptScroll, promptRows.size() * ROW, prompt.height());
+        addRenderableWidget(new NpcScrollButton(dialog.right() - 152, dialog.bottom() - 32, 64, 21,
+                "取消", false, button -> onClose()));
+        var action = confirmation;
+        addRenderableWidget(new NpcScrollButton(dialog.right() - 82, dialog.bottom() - 32, 70, 21,
+                "确认", true, button -> choose(action.id())));
+    }
+
     void showDetails(boolean open, Section next) {
-        if (!detailsOpen || section != next) detailScroll = 0;
         detailsOpen = open;
-        section = next;
+        openTab(next.label);
+    }
+
+    private void openTab(String next) {
+        if (!tab.equals(next)) {
+            firstRow = detailScroll = 0;
+            focus = mentorship.focus();
+        }
+        tab = next;
+        confirmation = null;
         rebuildWidgets();
     }
 
@@ -192,8 +262,11 @@ public final class NpcDialogueScreen extends Screen {
         if (option.equals("close")) { closeConversation(); return; }
         if (awaitingReply) return;
         if (!valid()) { dismiss(); return; }
-        PacketDistributor.sendToServer(new NpcDialogueIntent(new StoryIntentPayload(page.entityId(), page.nonce(), option)));
+        // Trials and lessons can start without a reply. Do not send "close" for the nonce being used.
         awaitingReply = true;
+        if (option.startsWith("mentor_")) dismiss();
+        PacketDistributor.sendToServer(new NpcDialogueIntent(new StoryIntentPayload(page.entityId(), page.nonce(), option)));
+        if (dismissing) return;
         for (int i = 0; i < buttons.size(); i++) buttons.get(i).active = page.options().get(i).id().equals("close");
         if (option.equals("trade") || option.equals("story") || option.equals("sect_office") || option.equals(NpcDialogueOptions.FIGHT_CONFIRM)
                 || option.equals(SectTournamentRuntime.NEXT_BOUT)) dismiss();
@@ -214,14 +287,35 @@ public final class NpcDialogueScreen extends Screen {
     private void closeConversation() { sendClose(); super.onClose(); }
 
     @Override public void onClose() {
-        if (detailsOpen) showDetails(false, section);
+        if (confirmation != null) {
+            confirmation = null;
+            rebuildWidgets();
+        } else if (detailsOpen) showDetails(false, Section.TECHNIQUES);
         else closeConversation();
     }
 
     @Override public void removed() { sendClose(); super.removed(); }
     @Override public boolean isPauseScreen() { return false; }
 
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        if (button == 0 && confirmation == null && techniques != null) {
+            String next = techniques.clicked(x, y);
+            if (next != null) {
+                firstRow = techniques.first();
+                focus = next;
+                rebuildWidgets();
+                return true;
+            }
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        if (confirmation != null) {
+            promptScroll = StoryLayout.scroll(promptScroll - (int)Math.round(vertical * ROW * 2),
+                    promptRows.size() * ROW, prompt.height());
+            return true;
+        }
         if (techniques != null) return techniques.scroll((int)x, (int)y, vertical);
         if (detailsOpen && detailBody.contains((int)x, (int)y)) {
             detailScroll = StoryLayout.scroll(detailScroll - (int)Math.round(vertical * ROW * 2), contentHeight, detailBody.height());
@@ -239,7 +333,8 @@ public final class NpcDialogueScreen extends Screen {
         if (key != GLFW.GLFW_KEY_PAGE_UP && key != GLFW.GLFW_KEY_PAGE_DOWN
                 && key != GLFW.GLFW_KEY_HOME && key != GLFW.GLFW_KEY_END)
             return super.keyPressed(key, scan, modifiers);
-        if (techniques != null) techniques.page(key);
+        if (confirmation != null) promptScroll = byKey(key, promptScroll, promptRows.size() * ROW, prompt.height());
+        else if (techniques != null) techniques.page(key);
         else if (detailsOpen) detailScroll = byKey(key, detailScroll, contentHeight, detailBody.height());
         else speechScroll = byKey(key, speechScroll, speechRows.size() * ROW, speech.height());
         return true;
@@ -273,6 +368,14 @@ public final class NpcDialogueScreen extends Screen {
         g.fillGradient(right - artWidth, bottom - artHeight, right, bottom, CultivationInkTheme.PAPER, 0x71e9e2ce);
         g.fill(detailBody.x(), detailBody.y() - 5, detailBody.right(), detailBody.y() - 4, CultivationInkTheme.RULE);
         drawIdentity(g);
+        if (confirmation != null) {
+            techniques.draw(g, -1, -1);
+            for (var button : behindDialog) button.render(g, -1, -1, partialTick);
+            g.fill(0, 0, width, height, 0x96101c1a);
+            CultivationInkTheme.paper(g, dialog.x(), dialog.y(), dialog.width(), dialog.height());
+            CultivationInkTheme.title(g, font, confirmation.label(), prompt.x(), dialog.y() + 10, prompt.width());
+            drawRows(g, prompt, promptRows, promptScroll);
+        }
     }
 
     private void drawIdentity(GuiGraphics g) {
@@ -290,9 +393,16 @@ public final class NpcDialogueScreen extends Screen {
             CultivationInkTheme.centered(g, font, page.name(), r.x() + 5, py + size + 6, r.width() - 10, true, PAPER);
             CultivationInkTheme.centered(g, font, role, r.x() + 5, py + size + 22, r.width() - 10, false, 0xffded19e);
             g.fill(r.x() + 10, py + size + 36, r.right() - 10, py + size + 37, 0xff88916f);
-            drawStats(g, r.x() + 10, py + size + 40, r.width() - 20, true);
+            int inset = r.width() < 120 ? 6 : 10;
+            drawStats(g, r.x() + inset, py + size + 40, r.width() - inset * 2, true);
         } else {
-            g.drawString(font, CultivationInkTheme.fit(font, page.name(), r.width() - 55, true), px + 38, py + 1, PAPER, false);
+            int nameWidth = r.width() - 55;
+            if (!mentorship.specialty().isBlank()) {
+                int extra = Math.min(nameWidth / 2, font.width(CultivationInkTheme.book(mentorship.specialty())));
+                CultivationInkTheme.text(g, font, mentorship.specialty(), r.right() - extra - 9, py + 3, extra, PAPER);
+                nameWidth -= extra + 6;
+            }
+            g.drawString(font, CultivationInkTheme.fit(font, page.name(), nameWidth, true), px + 38, py + 1, PAPER, false);
             CultivationInkTheme.text(g, font, role, px + 38, py + 17, r.width() - 55, 0xffded19e);
         }
     }
@@ -332,6 +442,7 @@ public final class NpcDialogueScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        if (confirmation != null) return;
         if (!detailsOpen) {
             drawRows(g, speech, speechRows, speechScroll);
             return;
@@ -344,7 +455,7 @@ public final class NpcDialogueScreen extends Screen {
         boolean over = r.contains(mouseX, mouseY);
         fateCards.reset();
         g.enableScissor(r.x(), r.y(), r.right(), r.bottom());
-        if (section == Section.ATTRIBUTES) {
+        if (tab.equals(Section.ATTRIBUTES.label)) {
             drawStats(g, r.x() + 5, r.y() - detailScroll, r.width() - 15, false);
         } else if (fates != null) {
             fateCards.draw(g, font, world.registryAccess(), fates, r.x(), r.y() - detailScroll,
@@ -358,21 +469,32 @@ public final class NpcDialogueScreen extends Screen {
     }
 
     private int statHeight() {
-        int h = 0;
-        for (var stat : details.attributes()) h += stat.fraction() < 0 ? 16 : 22;
+        int h = mentorship.specialty().isBlank() ? 0 : 20;
+        for (var stat : details.attributes()) h += StoryLayout.statPitch(height) + (stat.fraction() < 0 ? 0 : 6);
         return h;
     }
 
     private void drawStats(GuiGraphics g, int x, int y, int w, boolean dark) {
         for (var stat : details.attributes()) {
-            CultivationInkTheme.pair(g, font, stat.label(), stat.value(), x, y, w, dark ? PAPER : CultivationInkTheme.INK);
+            String value = stat.value();
+            if (stat.fraction() >= 0 && font.width(value) > w * 2 / 3) value = value.replace(" / ", "/");
+            CultivationInkTheme.pair(g, font, stat.label(), value, x, y, w, dark ? PAPER : CultivationInkTheme.INK);
             if (stat.fraction() >= 0) {
                 int color = stat.label().equals("气血") ? 0xffce8163 : 0xff70bdc2;
                 g.fill(x, y + 12, x + w, y + 15, dark ? 0xff577367 : 0xffcfc9b4);
                 g.fill(x, y + 12, x + Math.round(w * stat.fraction()), y + 15, color);
                 y += 6;
             }
-            y += 16;
+            y += StoryLayout.statPitch(height);
+        }
+        String specialty = mentorship.specialty();
+        if (!specialty.isBlank()) {
+            int color = dark ? PAPER : CultivationInkTheme.INK;
+            g.fill(x, y, x + w, y + 1, dark ? 0xff88916f : CultivationInkTheme.RULE);
+            int split = specialty.lastIndexOf(' ');
+            if (split > 0) CultivationInkTheme.pair(g, font, specialty.substring(0, split),
+                    specialty.substring(split + 1), x, y + 5, w, color);
+            else CultivationInkTheme.text(g, font, specialty, x, y + 5, w, color);
         }
     }
 

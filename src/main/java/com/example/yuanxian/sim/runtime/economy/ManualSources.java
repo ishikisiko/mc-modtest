@@ -41,6 +41,10 @@ public final class ManualSources {
                 .map(City::name).collect(Collectors.joining("、"));
         var lines = new ArrayList<String>();
         definition.previous().ifPresent(previous -> lines.add("研读前要先学会《" + name(registry, previous) + "》。"));
+        if (com.example.yuanxian.combat.art.MentorshipSwordArt.find(id).isPresent()) {
+            lines.add("拜入传授这门剑术的师父门下，向师父领取抄本。");
+            return List.copyOf(lines);
+        }
         if (com.example.yuanxian.combat.definition.BasicCombat.manual(id)) {
             lines.add("目前由管理员命令发放。");
             return List.copyOf(lines);

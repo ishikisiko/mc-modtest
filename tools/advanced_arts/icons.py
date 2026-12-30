@@ -9,6 +9,7 @@ ICONS = {'qinglian_jiange':'lotus', 'huifeng_jianzhen':'wind', 'canglong_chushui
 
 WEAPON_ICONS = {f'{family}_{form}' for family in ('sword', 'spear', 'fist')
                 for form in ('direct', 'finish', 'field')}
+WEAPON_ICONS.update({'hengjiang_jianjue', 'canglang_jianzhen', 'huti_jianzhen', 'hushan_jianzhen'})
 
 
 def weapon_icon(draw, kind):
@@ -28,7 +29,41 @@ def weapon_icon(draw, kind):
         fill(color, (x, y-r), (x+2, y-2), (x+r, y), (x+2, y+2),
              (x, y+r), (x-2, y+2), (x-r, y), (x-2, y-2))
 
-    if kind == 'sword_direct':
+    if kind == 'hengjiang_jianjue':
+        fill(deep, (2, 40), (16, 23), (34, 16), (51, 18), (62, 27), (38, 24), (18, 30))
+        fill(ice, (2, 40), (22, 20), (42, 17), (62, 27), (43, 23), (26, 26))
+        line([(7, 34), (24, 20), (42, 18), (56, 23)], white, 3)
+        fill(pine, (5, 49), (20, 35), (40, 29), (58, 34), (37, 35), (17, 41))
+        line([(9, 54), (25, 46), (42, 45)], jade, 3)
+        glint(48, 16, gold, 7)
+    elif kind == 'canglang_jianzhen':
+        for x, y in ((12, 14), (51, 10), (32, 4)):
+            line([(x, y), (x, y+11)], ochre, 4)
+            fill(sky, (x-5, y+9), (x+5, y+9), (x+4, y+27), (x, y+38), (x-4, y+27))
+            fill(white, (x-4, y+9), (x, y+9), (x, y+36), (x-4, y+25))
+            line([(x-8, y+7), (x, y+10), (x+8, y+7)], gold, 3)
+        line([(3, 54), (17, 51), (27, 43), (35, 48), (51, 43), (61, 35)], deep, 7)
+        line([(4, 53), (18, 48), (27, 41), (36, 46), (50, 41), (60, 33)], ice, 3)
+        line([(16, 60), (33, 55), (44, 56), (56, 48)], sky, 3)
+    elif kind == 'huti_jianzhen':
+        draw.ellipse((21, 7, 41, 27), fill=jade)
+        fill(pine, (15, 35), (22, 29), (40, 29), (47, 35), (42, 57), (20, 57))
+        draw.arc((3, 20, 60, 52), 180, 351, fill=gold, width=3)
+        draw.arc((3, 20, 60, 52), 0, 171, fill=white, width=5)
+        for x, y in ((7, 19), (56, 10)):
+            fill(jade, (x-4, y+6), (x+4, y+6), (x, y+27))
+            line([(x, y), (x, y+7)], ochre, 3)
+            line([(x-6, y+5), (x+6, y+5)], gold, 3)
+        glint(36, 51, gold, 7)
+    elif kind == 'hushan_jianzhen':
+        draw.arc((4, 11, 59, 79), 181, 359, fill=gold, width=4)
+        draw.ellipse((3, 39, 60, 58), outline=ochre, width=4)
+        fill(dark, (8, 46), (22, 29), (29, 39), (40, 25), (57, 46), (32, 52))
+        line([(9, 44), (22, 29), (28, 37), (40, 25), (54, 43)], jade, 3)
+        fill(white, (28, 14), (36, 14), (32, 48))
+        line([(32, 2), (32, 14)], ochre, 4)
+        line([(22, 12), (32, 16), (42, 12)], gold, 4)
+    elif kind == 'sword_direct':
         # 照尘剑：平出的剑锋下压着一道贴地的剑光。
         fill(dark, (4, 51), (30, 42), (61, 39), (46, 47), (21, 51))
         fill(jade, (6, 50), (33, 43), (60, 40), (38, 46))

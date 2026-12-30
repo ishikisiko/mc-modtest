@@ -158,7 +158,7 @@ final class TechniqueManualItemTest {
     }
 
     @Test
-    void creativeTabListsEveryReadableManualInOrder() throws Exception {
+    void creativeTabListsReadableManualsExceptFateAndMentorOnlyVolumesInOrder() throws Exception {
         Map<ResourceLocation, TechniqueDefinition> shipped = new TreeMap<>();
         Path directory = Path.of("src/main/resources/data/yuanxian/yuanxian/technique");
         try (var files = Files.list(directory)) {
@@ -173,9 +173,19 @@ final class TechniqueManualItemTest {
 
         ResourceLocation fateOnly = id("sacred_earth_heart");
         assertTrue(shipped.containsKey(fateOnly));
+        Set<ResourceLocation> mentorOnly = Set.of(id("hengjiang_jianjue"), id("canglang_jianzhen"),
+                id("huti_jianzhen"), id("hushan_jianzhen"));
+        for (var techniqueId : mentorOnly) {
+            var definition = shipped.get(techniqueId);
+            assertTrue(TechniqueManualItem.hasManual(techniqueId, definition));
+            assertFalse(TechniqueManualItem.inGeneralPool(techniqueId));
+            assertFalse(com.example.yuanxian.exploration.treasure.TechniqueFragmentItem.eligible(techniqueId, definition));
+        }
+        assertTrue(TechniqueManualItem.inGeneralPool(id("jianqi_jue")));
         Set<ResourceLocation> expected = new HashSet<>();
         shipped.forEach((techniqueId, definition) -> {
-            if (definition.grade() >= 1 && !fateOnly.equals(techniqueId)) expected.add(techniqueId);
+            if (definition.grade() >= 1 && !fateOnly.equals(techniqueId) && !mentorOnly.contains(techniqueId))
+                expected.add(techniqueId);
         });
         assertEquals(expected, new HashSet<>(variants));
         assertFalse(variants.contains(fateOnly));

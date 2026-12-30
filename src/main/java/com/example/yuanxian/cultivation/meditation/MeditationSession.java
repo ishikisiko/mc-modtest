@@ -317,9 +317,14 @@ final class MeditationSession {
         return new MeditationStatus(state, preparationTicksRemaining(), reason);
     }
 
-    /** The manual a study session reads: an inventory slot index and the technique it must teach. */
-    record StudyTarget(int slot, ResourceLocation techniqueId) {
+    /** A replacement copy, even of the same technique, needs its own study session. */
+    record StudyTarget(int slot, ResourceLocation techniqueId, long mentorSerial) {
+        StudyTarget(int slot, ResourceLocation techniqueId) {
+            this(slot, techniqueId, 0);
+        }
+
         StudyTarget {
+            if (mentorSerial < 0) throw new IllegalArgumentException("Invalid mentor copy");
             if (slot < 0) {
                 throw new IllegalArgumentException("Inventory slot must be non-negative, got " + slot);
             }

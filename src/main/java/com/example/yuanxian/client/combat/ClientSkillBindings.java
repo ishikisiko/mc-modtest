@@ -24,6 +24,7 @@ public final class ClientSkillBindings {
     private static String feedback="";
     private ClientSkillBindings(){}
     private static boolean seventhPressed;
+    private static boolean primaryPressed;
 
     static void install() {
         SkillBindingsReceiver.install(ClientSkillBindings::receive);
@@ -42,6 +43,9 @@ public final class ClientSkillBindings {
 
     /** 背包里的 R 留给配方查询。关界面后仍按住按键产生的重复事件不算新按下。 */
     private static void press(InputConstants.Key key, int action) {
+        if (action == InputConstants.PRESS && key.equals(ClientCombatKeyMappings.ART_PRIMARY.getKey())) {
+            primaryPressed = inGame(Minecraft.getInstance());
+        }
         if (action == InputConstants.PRESS && key.equals(ClientCombatKeyMappings.SKILL_SEVENTH.getKey())) {
             seventhPressed = inGame(Minecraft.getInstance());
         }
@@ -116,6 +120,8 @@ public final class ClientSkillBindings {
         var mc=Minecraft.getInstance();
         boolean cultivationInput = inGame(mc) && ClientCombatState.mode() == CombatMode.CULTIVATION;
         boolean allowSeventh = seventhPressed;
+        boolean allowTrial = primaryPressed && inGame(mc);
+        primaryPressed = false;
         seventhPressed = false;
         int heldWave = waveKey;
         if(waveKey>=0) {
@@ -127,6 +133,7 @@ public final class ClientSkillBindings {
         for(int slot=0;slot<SkillBindings.SIZE;slot++) {
             var key=ClientCombatKeyMappings.SKILL_KEYS.get(slot);
             while(key.consumeClick()) {
+                if (slot == 0 && ClientMentorTrial.consumePrimary(allowTrial)) continue;
                 if (key == ClientCombatKeyMappings.SKILL_SEVENTH) {
                     if (!allowSeventh) continue;
                     allowSeventh = false;
@@ -144,5 +151,5 @@ public final class ClientSkillBindings {
             }
         }
     }
-    static void clear(){seventhPressed=false;snapshot=null;pending=null;waveKey=-1;feedback="";}
+    static void clear(){primaryPressed=false;seventhPressed=false;snapshot=null;pending=null;waveKey=-1;feedback="";}
 }

@@ -1,0 +1,10 @@
+{
+  "travel_ticks": 6000,
+  "ready_ticks": 600,
+  "guide_interval_ticks": 40,
+  "guard_ticks": 30,
+  "dodge_recovery_ticks": 12,
+  "air_step_ticks": 34,
+  "flight_ticks": 52,
+  "player_projection_distance": 2.5
+}

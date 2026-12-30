@@ -1,0 +1,25 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.huti_jianzhen",
+  "category": "active",
+  "grade": 3,
+  "elements": [],
+  "school": "yuanxian:sword",
+  "requirements": {
+    "minimum_realm": "yuanxian:foundation_establishment"
+  },
+  "lineage": {
+    "previous": "yuanxian:jianqi_jue"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:huti_jianzhen",
+      "qi_cost": 22,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  }
+}

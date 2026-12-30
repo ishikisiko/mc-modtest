@@ -19,6 +19,7 @@ import com.example.yuanxian.sim.runtime.commerce.NpcCommerce;
 import com.example.yuanxian.sim.runtime.life.NpcLifeInteraction;
 import com.example.yuanxian.sim.runtime.player.SectDialogue;
 import com.example.yuanxian.sim.runtime.player.SectTournamentRuntime;
+import com.example.yuanxian.sim.runtime.player.MentorshipRuntime;
 import com.example.yuanxian.story.StoryRuntime;
 import com.example.yuanxian.story.StorySessions;
 import com.example.yuanxian.story.net.StoryDialoguePayload;
@@ -100,6 +101,12 @@ public final class NpcDialogue {
         else send(p, npc, List.of(greeting), NpcDialogueOptions.home());
     }
 
+    /** 宗门事务和手册也从同一个有距离、视线和化身租约校验的会话进入。 */
+    public static void openMentorship(ServerPlayer p, NpcEntity npc, String tab) {
+        if (!valid(p, npc) || !npc.isLedgerAvatar()) return;
+        send(p, npc, List.of("想问哪件事？"), NpcDialogueOptions.home(), tab, "");
+    }
+
     public static NpcDialogueOptions.Capabilities capabilities(ServerPlayer p, NpcEntity npc) {
         var sim = npc.isLedgerAvatar() ? WorldSimRuntime.sim().orElse(null) : null;
         var person = sim == null ? null : sim.person(npc.ledgerPersonId()).orElse(null);
@@ -135,6 +142,16 @@ public final class NpcDialogue {
         if (consumed == null) {
             if (npc.getUUID().equals(old.identity().entity()))
                 send(p, npc, List.of("眼下情形有些变化，道友想问什么？"), NpcDialogueOptions.home());
+            return;
+        }
+        if (option.startsWith("mentor_")) {
+            var sim = WorldSimRuntime.sim().orElse(null);
+            if (sim == null || !npc.isLedgerAvatar()) return;
+            var answer = MentorshipRuntime.choose(p, sim, npc, option);
+            if (!answer.message().isBlank()) p.sendSystemMessage(Component.literal(answer.message()));
+            if (answer.close()) npc.endConversation(p);
+            else send(p, npc, List.of(answer.message().isBlank() ? "还有什么事？" : answer.message()),
+                    NpcDialogueOptions.home(), answer.tab(), answer.focus());
             return;
         }
         if (option.equals("settle_here")) {
@@ -261,6 +278,10 @@ public final class NpcDialogue {
     }
 
     private static void send(ServerPlayer p, NpcEntity npc, List<String> lines, List<Option> options) {
+        send(p, npc, lines, options, "", "");
+    }
+
+    private static void send(ServerPlayer p, NpcEntity npc, List<String> lines, List<Option> options, String tab, String focus) {
         var registrar = CityResidency.registrar(npc);
         if (registrar.isPresent() && options.equals(NpcDialogueOptions.home())) {
             var site = registrar.get();
@@ -276,12 +297,33 @@ public final class NpcDialogue {
         npc.pauseConversation(rules.pauseTicks(), p, rules.sessionTicks());
         var sim = npc.isLedgerAvatar() ? WorldSimRuntime.sim().orElse(null) : null;
         var person = sim == null ? null : sim.person(npc.ledgerPersonId()).orElse(null);
+        var mentor = MentorshipRuntime.page(p, sim, npc, person, tab, focus);
+        if (!mentor.rows().isEmpty()) {
+            var choices = new ArrayList<>(options);
+            if (options.equals(NpcDialogueOptions.home()) || options.equals(NpcDialogueOptions.homeWithFight())) {
+                // 能切磋时首页已有五项，把近况放进事务页，保留原本的对话能力。
+                if (choices.size() == StoryDialoguePayload.MAX_OPTIONS) choices.removeIf(o -> o.id().equals("status"));
+                String label = switch (mentor.rows().getFirst().tab()) {
+                    case "代办" -> "师门代办";
+                    case "荐书" -> "凭荐书求学";
+                    case "师承" -> "查看师承";
+                    default -> "师门";
+                };
+                choices.add(1, new Option("mentor_home", label));
+            } else if (choices.size() < StoryDialoguePayload.MAX_OPTIONS
+                    && choices.stream().anyMatch(o -> o.id().equals("home"))
+                    && choices.stream().anyMatch(o -> o.id().equals("sect_office") || o.id().equals("sect_topic"))) {
+                choices.add(new Option("status", "询问近况"));
+            }
+            options = List.copyOf(choices);
+        }
         if (sim != null && sim.life(npc.ledgerPersonId()).isPresent()) {
             sim.pauseLife(npc.ledgerPersonId(), rules.pauseTicks());
             WorldSimSavedData.get(p.getServer().overworld()).setDirty();
         }
         npc.getNavigation().stop(); npc.getLookControl().setLookAt(p, 30, 30);
         var ids = new HashSet<String>(); options.forEach(o -> ids.add(o.id())); ids.add("close");
+        for (var row : mentor.rows()) for (var action : row.actions()) if (action.enabled()) ids.add(action.id());
         var session = SESSIONS.open(p.getUUID(), identity(p, npc), p.serverLevel().getGameTime(), rules.sessionTicks(), ids, false);
         var portrait = person == null ? PortraitAssign.of(npc.getUUID().hashCode() & Integer.MAX_VALUE,
                 npc.look().startsWith("f_"), "qi_refining", "rogue", -1, 20,
@@ -297,7 +339,7 @@ public final class NpcDialogue {
         }
         PacketDistributor.sendToPlayer(p, new NpcDialoguePayload(new StoryDialoguePayload(npc.getId(), session.nonce(),
                 clip(role, 64), clip(name, 64), portrait, "与" + clip(name, 60) + "交谈", lines, options),
-                npc.innateFates(), NpcDialogueDetails.capture(npc, person)));
+                npc.innateFates(), NpcDialogueDetails.capture(npc, person), mentor));
     }
     private static String clip(String s, int max) { return s.length() <= max ? s : s.substring(0, max); }
     public static void forget(UUID player) { SESSIONS.forget(player); LAST.remove(player); }

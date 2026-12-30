@@ -12,28 +12,68 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class AptitudePointsTest {
-    @Test void teachingUsesTheCurrentAptitudeAndEitherSocialRequirement() {
+    @Test void teachingPriceStepsAndDurationMatchTheLesson() {
         var rules = AptitudeRules.get();
-        assertEquals(10, rules.teachingCost(0));
-        assertEquals(10, rules.teachingCost(49));
-        assertEquals(30, rules.teachingCost(50));
-        assertEquals(50, rules.teachingCost(100));
+        assertEquals(5, rules.teachingCost(0));
+        assertEquals(5, rules.teachingCost(49));
+        assertEquals(15, rules.teachingCost(50));
+        assertEquals(15, rules.teachingCost(99));
+        assertEquals(25, rules.teachingCost(100));
+        assertEquals(200, rules.growth("teaching_duration_ticks"));
         assertTrue(rules.teachingCost(Integer.MAX_VALUE) > rules.teachingCost(100));
-        assertFalse(rules.canStudyWith(9, 39));
-        assertTrue(rules.canStudyWith(10, 0));
-        assertTrue(rules.canStudyWith(0, 40));
+    }
+
+    @Test void teachingChecksLiveHeadroomInEveryDiscipline() {
+        for (String id : AptitudeRules.get().ids()) {
+            var full = AptitudeCultivation.Lesson.quote(id, 50, 100, false, 15, 0, false);
+            assertEquals(5, full.gain());
+            assertEquals("", full.blocked());
+            assertEquals(2, AptitudeCultivation.Lesson.quote(id, 50, 52, false, 15, 0, false).gain());
+            for (int teacher : new int[]{49, 50}) {
+                var capped = AptitudeCultivation.Lesson.quote(id, 50, teacher, true, 0, 0, false);
+                assertEquals(0, capped.gain());
+                assertFalse(capped.blocked().isEmpty());
+            }
+        }
+    }
+
+    @Test void freeTeachingOnlyWaivesTheFee() {
+        var shortfall = AptitudeCultivation.Lesson.quote("sword", 50, 55, false, 9, 0, false);
+        assertEquals(15, shortfall.cost());
+        assertEquals("还差 6 枚下品灵石。", shortfall.blocked());
+        var free = AptitudeCultivation.Lesson.quote("sword", 50, 55, true, 0, 0, false);
+        assertEquals(0, free.cost());
+        assertEquals("", free.blocked());
+        assertFalse(free.refusal(15).isEmpty());
+        var paid = AptitudeCultivation.Lesson.quote("sword", 50, 55, false, 15, 0, false);
+        assertFalse(paid.refusal(0).isEmpty());
+        assertFalse(paid.refusal(5).isEmpty());
+        assertEquals("", paid.refusal(15));
+        assertFalse(AptitudeCultivation.Lesson.quote("sword", 50, 55, true, 0, 1, false).blocked().isEmpty());
+        assertFalse(AptitudeCultivation.Lesson.quote("sword", 50, 55, true, 0, 0, true).blocked().isEmpty());
     }
 
     @Test void teachingCooldownSurvivesCourseCleanupAndSaving() {
+        var course = new AptitudeTraining("teaching", "sword", "master", 199, 200, 5,
+                600, "minecraft:overworld", 0, 64, 0, 8, 30);
         var state = AptitudeState.EMPTY.withScores(new AptitudeValues(Map.of("sword", 25)))
-                .counter(true, "land/fire", 900);
-        assertEquals(0, state.teachingDaysLeft(0));
-        var finished = state.afterTeaching(12).withTraining(Optional.empty());
+                .counter(true, "land/fire", 900).withTraining(Optional.of(course));
+        var cancelled = state.withTraining(Optional.empty());
+        assertEquals(0, cancelled.teachingDaysLeft(12));
+        assertEquals(25, cancelled.scores().get("sword"));
+        var finished = state.afterTeaching(12, "sword", 25, 2);
         var encoded = AptitudeState.CODEC.encodeStart(JsonOps.INSTANCE, finished).getOrThrow();
         var saved = AptitudeState.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+        assertTrue(saved.training().isEmpty());
+        assertEquals(27, saved.scores().get("sword"));
+        assertEquals(2, saved.trained("sword", 27));
         assertEquals(7, saved.teachingDaysLeft(12));
         assertEquals(1, saved.teachingDaysLeft(18));
+        assertThrows(IllegalArgumentException.class, () -> saved.afterTeaching(18, "wood", 10, 5));
         assertEquals(0, saved.teachingDaysLeft(19));
+        var next = saved.afterTeaching(19, "wood", 10, 5);
+        assertEquals(5, next.trained("wood", 15));
+        assertEquals(saved.scores(), next.scores());
         assertEquals(900L, saved.receipts().get("land/fire").longValue());
     }
 

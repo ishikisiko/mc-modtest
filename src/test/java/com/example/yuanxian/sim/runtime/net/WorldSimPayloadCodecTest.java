@@ -13,6 +13,7 @@ import com.example.yuanxian.sim.WorldSim;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -48,7 +49,8 @@ class WorldSimPayloadCodecTest {
         List<WorldSimQuery> queries = List.of(
                 WorldSimQuery.overview(), WorldSimQuery.sects(), WorldSimQuery.sect(0), WorldSimQuery.sect(12_345),
                 WorldSimQuery.personSearch("韩"), WorldSimQuery.personSearch("一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二"),
-                WorldSimQuery.person(77), WorldSimQuery.person(-1), WorldSimQuery.chronicle(), WorldSimQuery.here(), WorldSimQuery.atlas());
+                WorldSimQuery.person(77), WorldSimQuery.person(-1), WorldSimQuery.chronicle(), WorldSimQuery.here(),
+                WorldSimQuery.atlas(), WorldSimQuery.mentors(), WorldSimQuery.mentorNotes());
         Set<WorldSimQuery.Kind> seen = queries.stream().map(WorldSimQuery::kind).collect(Collectors.toSet());
         assertEquals(Set.of(WorldSimQuery.Kind.values()), seen);
         for (WorldSimQuery q : queries) {
@@ -68,6 +70,8 @@ class WorldSimPayloadCodecTest {
         }
         assertEquals(0, WorldSimQueryPayload.networkId(WorldSimQuery.Kind.OVERVIEW));
         assertEquals(6, WorldSimQueryPayload.networkId(WorldSimQuery.Kind.HERE));
+        assertEquals(8, WorldSimQueryPayload.networkId(WorldSimQuery.Kind.MENTORS));
+        assertEquals(9, WorldSimQueryPayload.networkId(WorldSimQuery.Kind.MENTOR_NOTES));
     }
 
     @Test
@@ -81,14 +85,14 @@ class WorldSimPayloadCodecTest {
         } finally {
             buf.release();
         }
-        FriendlyByteBuf seven = new FriendlyByteBuf(Unpooled.buffer());
+        FriendlyByteBuf next = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            seven.writeByte(8);
-            seven.writeVarInt(-1);
-            seven.writeUtf("");
-            assertThrows(IllegalArgumentException.class, () -> WorldSimQueryPayload.STREAM_CODEC.decode(seven));
+            next.writeByte(10);
+            next.writeVarInt(-1);
+            next.writeUtf("");
+            assertThrows(IllegalArgumentException.class, () -> WorldSimQueryPayload.STREAM_CODEC.decode(next));
         } finally {
-            seven.release();
+            next.release();
         }
     }
 
@@ -113,6 +117,47 @@ class WorldSimPayloadCodecTest {
             assertRoundTrips(WorldSimSnapshot.inactive(new WorldSimQuery(kind, 3, "名"), "data failed: 韩"));
         }
         assertRoundTrips(WorldSimSnapshots.inactive(WorldSimQuery.here(), null));
+    }
+
+    @Test
+    void mentorPathsShareOnePortraitAndTheNotesOmitTheCatalogue() {
+        var sim = NetFixtures.world();
+        var teacher = sim.findPersons("", Integer.MAX_VALUE).stream()
+                .filter(p -> p.alive() && p.sectId() >= 0).findFirst().orElseThrow();
+        var sect = sim.sect(teacher.sectId()).orElseThrow();
+        var book = new MentorRoster.Volume("剑气诀", "yuanxian:sword_manual", "yuanxian:sword", "已领抄本", "挥出剑气");
+        var sword = new MentorRoster.Teacher(teacher.id(), teacher.name(), "长老", "金丹期", "在宗",
+                "剑术", "武技", "剑术资质 200", List.of(book));
+        var pills = new MentorRoster.Teacher(teacher.id(), teacher.name(), "长老", "金丹期", "在宗",
+                "丹方", "炼丹", "炼丹资质 210", List.of(new MentorRoster.Volume("回春丹", "", "", "已学会", "")));
+        var roster = new MentorRoster(teacher.id(), "师父在宗", "已得荐书", List.of(sword, pills),
+                List.of("送药", "回春丹 1 / 1", "答谢：灵石"), teacher.id(), Map.of(book.technique(), "师父所授"));
+        var gate = new WorldSimSnapshot.Gate(sect.id(), sect.gateX(), 85, sect.gateZ());
+        for (var query : List.of(WorldSimQuery.mentors(), WorldSimQuery.mentorNotes())) {
+            var snapshot = WorldSimSnapshots.mentors(sim, NetFixtures.DAYS_PER_YEAR, PLAYER, query, roster,
+                    s -> Optional.of(gate));
+            assertEquals(1, snapshot.persons().size());
+            assertEquals(teacher.id(), snapshot.persons().getFirst().id());
+            assertEquals(List.of(gate), snapshot.mentorship().gates());
+            assertEquals(query.equals(WorldSimQuery.mentors()) ? roster : roster.notes(), snapshot.mentorship().roster());
+            assertRoundTrips(snapshot);
+        }
+    }
+
+    @Test
+    void mentorRosterRejectsInvalidCountsBeforeReadingEntries() {
+        for (int size : List.of(-1, MentorRoster.MAX_TEACHERS + 1)) {
+            var buf = new FriendlyByteBuf(Unpooled.buffer());
+            try {
+                buf.writeVarInt(-1);
+                buf.writeUtf("");
+                buf.writeUtf("");
+                buf.writeVarInt(size);
+                assertThrows(IllegalArgumentException.class, () -> MentorRoster.read(buf));
+            } finally {
+                buf.release();
+            }
+        }
     }
 
     /** 编解码覆盖需要确定的关系与死亡事实，不依赖新宗门实力分布下是否恰好发生击杀。 */

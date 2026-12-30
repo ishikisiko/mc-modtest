@@ -1,0 +1,94 @@
+{
+  "realms": ["qi_refining", "foundation_establishment", "golden_core", "nascent_soul", "spirit_transformation"],
+  "teacherFloor": [65, 120, 210, 300, 400],
+  "remedies": ["pill_zhuji", "pill_ningjin", "pill_ningying", "pill_huashen"],
+  "protection": ["talisman_ward", "talisman_ward_foundation_establishment", "talisman_ward_golden_core", "talisman_ward_nascent_soul"],
+  "healItem": "pill_ningshen",
+  "healQuality": 2,
+  "healPoints": 20,
+  "breakthroughBonus": 0.08,
+  "supplyItem": "pill_huiling",
+  "supplyPower": 40,
+  "sealPulseReduction": 8,
+  "studyExtras": ["liuyun_bu", "jingang_gong", "cuobu_zhan", "juma_qiang", "tingfeng_zhang", "houshi_zhang", "jingang_zhang", "jinmang_shu", "shuiren_shu", "linghuo_shu", "lingzhong_shu", "yandan_shu"],
+  "paths": [
+    {
+      "id":"river", "name":"横江剑法", "category":"武技", "skill":"sword", "kind":"art",
+      "volumes":["jianqi_jue","hengjiang_jianjue","canglang_jianzhen","jiandu_wuguan","wanjian_guifeng"],
+      "gift":{"item":"pill_huiling","count":3}
+    },
+    {
+      "id":"mountain", "name":"护山剑法", "category":"武技", "skill":"sword", "kind":"art",
+      "volumes":["jianqi_jue","huti_jianzhen","hushan_jianzhen","huiying_xiefeng","fengshan_jianguan"],
+      "gift":{"item":"xuantie_ingot","count":4}
+    },
+    {
+      "id":"dragon", "name":"游龙枪法", "category":"武技", "skill":"spear", "kind":"art",
+      "volumes":["canglong_chushui","huiying_bozhen","huima_qiang","qiyun_luozhen","qinglong_juanhe"],
+      "gift":{"item":"xuantie_ingot","count":4}
+    },
+    {
+      "id":"breaker", "name":"崩山拳法", "category":"武技", "skill":"fist", "kind":"art",
+      "volumes":["bengshan_jin","dielang_paoquan","kaibei_cunjin","geshan_toujin","fanhai_dayin"],
+      "gift":{"item":"pill_huiling","count":3}
+    },
+    {
+      "id":"metal", "name":"裂甲金术", "category":"五行术法", "skill":"metal", "kind":"art",
+      "volumes":["jinmang_shu","chuanjia_jinxian","mingjin_lianji","suijia_feixing","liejia_tianqian"],
+      "gift":{"item":"pill_huiling","count":3}
+    },
+    {
+      "id":"wood", "name":"青藤木术", "category":"五行术法", "skill":"wood", "kind":"art",
+      "volumes":["lingzhong_shu","lianzhi_ban","pangen_suo","qianteng_jiuren","baimu_chengchun"],
+      "gift":{"item":"spirit_leaf","count":8}
+    },
+    {
+      "id":"water", "name":"沧海水术", "category":"五行术法", "skill":"water", "kind":"art",
+      "volumes":["shuiren_shu","zhelang_shu","suishuang_ci","tianshuang_daogua","canghai_guixu"],
+      "gift":{"item":"pill_huiling","count":3}
+    },
+    {
+      "id":"fire", "name":"离火术法", "category":"五行术法", "skill":"fire", "kind":"art",
+      "volumes":["linghuo_shu","yanhuo_jue","feihuo_liaoyuan","liluan_sanzhe","jiuyao_zhuitian"],
+      "gift":{"item":"pill_huiling","count":3}
+    },
+    {
+      "id":"earth", "name":"负岳土术", "category":"五行术法", "skill":"earth", "kind":"art",
+      "volumes":["yandan_shu","qishi_ping","luopan_yin","liangyue_jiaguan","daoyue_zhenjiuzhou"],
+      "gift":{"item":"pill_huiling","count":3}
+    },
+    {
+      "id":"heart", "name":"水元心法", "category":"心法与身法", "skill":"water", "kind":"art",
+      "volumes":["shuiyuan_jue","tianyi_shengshui_gong","wanchuan_guihai_jue","tai_ye_gui_yuan_jing","chang_he_gui_fu_jue"],
+      "gift":{"item":"spirit_leaf","count":8}
+    },
+    {
+      "id":"cloud", "name":"踏云身法", "category":"心法与身法", "skill":"water", "kind":"art",
+      "volumes":["liuyun_bu","youlong_shen","takong_bu","lingxu_bu","yukong_jue"],
+      "gift":{"item":"pill_huiling","count":3}
+    },
+    {
+      "id":"healing", "name":"回春丹法", "category":"炼丹", "skill":"alchemy", "kind":"alchemy",
+      "volumes":["ningshen","ningshen_2","ningshen_3"],
+      "gift":{"item":"spirit_leaf","count":8}
+    },
+    {
+      "id":"smith", "name":"铸剑术", "category":"炼器", "skill":"forging", "kind":"forging",
+      "volumes":["qingfeng_sword","zhuji_baiqing_lingyun_sword","jindan_zixiao_sword","yuanying_xinghe_sword","huashen_dari_sword"],
+      "gift":{"item":"xuantie_ingot","count":4}
+    },
+    {
+      "id":"ward", "name":"护身符法", "category":"制符", "skill":"talisman", "kind":"talisman",
+      "volumes":["talisman_ward","talisman_ward_foundation_establishment","talisman_ward_golden_core","talisman_ward_nascent_soul","talisman_ward_spirit_transformation"],
+      "gift":{"item":"talisman_paper","count":12}
+    }
+  ],
+  "schools": [
+    [["river","cloud"], ["mountain","smith"], ["fire","healing"], ["wood","ward"], ["dragon","heart"], ["breaker","metal"]],
+    [["dragon","heart"], ["metal","smith"], ["water","ward"], ["earth","healing"], ["river","cloud"], ["mountain","fire"]],
+    [["breaker","earth"], ["wood","healing"], ["heart","ward"], ["dragon","smith"], ["water","cloud"], ["river","mountain"]],
+    [["mountain","ward"], ["river","healing"], ["water","cloud"], ["fire","smith"], ["dragon","earth"], ["metal","heart"]],
+    [["fire","heart"], ["breaker","smith"], ["metal","healing"], ["wood","ward"], ["mountain","cloud"], ["water","river"]],
+    [["wood","cloud"], ["earth","ward"], ["dragon","healing"], ["water","smith"], ["breaker","heart"], ["river","mountain"]]
+  ]
+}

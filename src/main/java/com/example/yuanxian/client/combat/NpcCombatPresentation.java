@@ -14,6 +14,8 @@ public final class NpcCombatPresentation {
     private NpcCombatPresentation() {}
 
     public static Pose pose(NpcEntity npc, float partialTick) {
+        var projection = ClientMentorTrial.actor(npc);
+        if (projection != null) return projection.attack;
         CompoundTag state = npc.combatState();
         if (!state.contains("move")) {
             if (CLOCKS.remove(npc) != null) CombatWorldTrails.stop(npc.getId());

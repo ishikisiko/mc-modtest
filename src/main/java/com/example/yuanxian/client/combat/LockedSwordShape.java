@@ -56,7 +56,7 @@ public final class LockedSwordShape {
         return List.copyOf(out);
     }
     private static Point point(double a,double r,double y) {return new Point(Math.sin(a)*r,y,Math.cos(a)*r);}
-    private static void ring(List<Quad> out,double r,double y,double width,int segments) {
+    static void ring(List<Quad> out,double r,double y,double width,int segments) {
         for(int i=0;i<segments;i++) {
             double a=2*Math.PI*i/segments,b=2*Math.PI*(i+1)/segments;
             out.add(new Quad(point(a,r,y),point(b,r,y),point(b,Math.max(0,r-width),y),point(a,Math.max(0,r-width),y)));
@@ -72,7 +72,7 @@ public final class LockedSwordShape {
             out.add(new Quad(point(a,r,.11),point(b,r,.11),point(b,r*.2,.11),point(a,r*.2,.11)));
         }
     }
-    private static void sword(List<Quad> out,double x,double z,double top,double length,double width) {
+    static void sword(List<Quad> out,double x,double z,double top,double length,double width) {
         double shoulder=top-length*.7,bottom=top-length;
         // Two bevels and a narrower central ridge give the blade a readable solid profile.
         for(int axis=0;axis<2;axis++) {

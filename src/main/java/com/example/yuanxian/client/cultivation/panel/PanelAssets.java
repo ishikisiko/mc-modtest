@@ -43,7 +43,7 @@ public final class PanelAssets {
         }
     }
 
-    static String brief(ResourceLocation id) {
+    public static String brief(ResourceLocation id) {
         return briefs.getOrDefault(id, "");
     }
 

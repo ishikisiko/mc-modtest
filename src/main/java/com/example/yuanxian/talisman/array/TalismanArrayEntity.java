@@ -1,5 +1,6 @@
 package com.example.yuanxian.talisman.array;
 
+import com.example.yuanxian.sim.runtime.player.MentorCopies;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.crafting.CraftingAptitudes;
 import com.example.yuanxian.cultivation.crafting.CraftingRules;
@@ -78,7 +79,7 @@ public final class TalismanArrayEntity extends BlockEntity implements ChamberHos
             case REDSTONE -> stack.is(Items.REDSTONE);
             case INK_SAC -> stack.is(Items.INK_SAC);
             case STONE -> SpiritStoneTags.isLowGrade(stack);
-            case PAPER -> stack.is(TalismanContent.PAPER.get());
+            case PAPER -> stack.is(TalismanContent.PAPER.get()) && !MentorCopies.bound(stack);
             case INK -> stack.is(TalismanContent.INK.get());
             default -> false;
         };
