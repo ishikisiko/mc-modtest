@@ -689,7 +689,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <a href="#guidance">
                 <i class="i" style="--icon:var(--core)"></i>
                 <strong>请教师父</strong>
-                <span>提升资质，节省授业费用，打坐时获得指点。</span>
+                <span>只有当前师父能指点资质，平时打坐也有修为加成。</span>
               </a>
               <a href="#guidance">
                 <i class="i" style="--icon:var(--gift)"></i>
@@ -764,7 +764,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </tr>
           </tbody>
         </table>
-        <p class="smallprint">本稿先把正式师承放在宗门内。技艺长老和斗法长老都可以收徒，玩家同时只拜一位。向其他修士付费请教资质的途径继续保留。</p>
+        <p class="smallprint">技艺长老和斗法长老都可以收徒。玩家同时只能拜一位师父，想通过授业提升资质，就要找自己的师父。</p>
       </section>
 
       <section class="section" id="choose">
@@ -878,8 +878,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <dd>师父在世且双方同宗时，打坐修为增加 15%。师父外出或闭关时仍然有效。出师或解除当前师徒关系后，这份加成结束。</dd>
           </div>
           <div>
-            <dt><span class="tag">拟新增</span>授业半价</dt>
-            <dd>请师父指点他的专长时，学费减半，弟子无需再满足普通请教的交情或声望要求。师父该项资质必须高于玩家。每次最多提高 5 点，成功后间隔 7 个修行日，换项目或换老师也要等。</dd>
+            <dt><span class="tag">拟变更</span>资质授业</dt>
+            <dd>玩家只能向自己当前的师父请教资质。散修和其他长老不能为你授业，宗门交情和江湖声望也不能代替师徒关系。师父只能指点自己资质高于弟子的项目，每次最多提高 5 点。受教后要隔 7 个修行日才能再次请教，改拜或换项目都不会重置间隔。</dd>
           </div>
           <div>
             <dt><span class="tag">拟新增</span>每月资助</dt>
@@ -892,7 +892,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </dl>
         <form class="quote" id="quote">
           <div>
-            <h3>试算一次资质授业</h3>
+            <h3>资质授业试算</h3>
             <div class="fields">
               <label>玩家资质<input name="pupil" type="number" min="0" max="2147483647" step="1" required value="120"></label>
               <label>师父资质<input name="mentor" type="number" min="0" max="2147483647" step="1" required value="180"></label>
@@ -900,11 +900,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </div>
           <div class="cost" aria-live="polite">
             <div class="gain" id="gain">受教后　120 → 125</div>
-            <p id="fee">通常收 50 枚下品灵石，师父收 <strong>25 枚</strong>。</p>
-            <p class="muted">只试算已满足请教条件的项目。资质接近师父时，最多学到他当前的水平。</p>
+            <p id="fee">本次学费：<strong>25 枚</strong>下品灵石</p>
+            <p class="muted">学费按你当前的资质计算。若已通过师门任务获得免费授业机会，本次免收学费。</p>
           </div>
         </form>
-        <p class="smallprint">普通学费从 10 枚下品灵石起，玩家该项资质每满 50 点加收 20 枚。在师父身边听完 10 秒才获得提升，最多达到师父的当前资质。其他修士照常收取学费。</p>
+        <p class="smallprint">学费从 5 枚下品灵石起，弟子该项资质每满 50 点加收 10 枚。在师父身边听完 10 秒才获得提升，最多达到师父的当前资质。</p>
       </section>
 
       <section class="section" id="requests">
@@ -932,7 +932,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <td>师父获得可研读的典籍。学成后，符合条件的弟子都能请教。交卷的弟子下次找师父授业时免交学费。</td>
             </tr>
             <tr>
-              <th scope="row">代师授业</th>
+              <th scope="row">代传功法</th>
               <td>师父闭关或养伤，同门中有人正好需要学习你会的基础功法。</td>
               <td>找到指定同门，选择「传授」，教出获准代传的一整门功法。</td>
               <td>该同门记下所学，今后可在修行或斗法中使用。代课的弟子下次找师父授业时免交学费。</td>
@@ -1016,8 +1016,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </ol>
         <dl class="rules">
           <div><dt>主动改换方向</dt><dd>学完前也可辞师。已学内容和已获抄本保留，未达出师条件时没有荐书。辞师前会列出当前还可学的内容，以及会停止的待遇。</dd></div>
-          <div><dt>结束当前师承</dt><dd>出师、辞师或退宗后，打坐指点、半价授业和后续月度资助停止。未完成的师命撤销，已结算的答谢仍可取。新师父的指点与旧师父的待遇不会叠加。</dd></div>
-          <div><dt>荐书怎么用</dt><dd>一封荐书只对应一卷，学会后即失效。它不改变宗门身份，也不授予其他借阅或供奉资格。对方已故或离宗时，由执事改荐同脉传人。暂时无人可教，天下页保留求学记录，有人学成后再通知。</dd></div>
+          <div><dt>结束当前师承</dt><dd>出师、辞师或退宗后，打坐指点、资质授业和后续月度资助停止。未完成的师命撤销，已结算的答谢仍可取。重新拜师后，只能向新师父请教资质。</dd></div>
+          <div><dt>荐书怎么用</dt><dd>凭荐书可以向同脉前辈学习指定的一卷，学会后荐书失效。想请这位前辈指点资质，仍须正式拜他为师。荐书不改变宗门身份、借阅或供奉资格。对方已故或离宗时，由执事改荐同脉传人。暂时无人可教，天下页保留求学记录，有人学成后再通知。</dd></div>
         </dl>
       </section>
 
@@ -1044,7 +1044,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <thead><tr><th scope="col" style="width:25%">入口</th><th scope="col" style="width:37%">玩家在这里看什么</th><th scope="col">能做什么</th></tr></thead>
           <tbody>
             <tr><th scope="row">H → 天下</th><td>本宗能收徒的人、各自传承、师父去向、恩师和同门关系。</td><td>筛选师父、追踪人物、查看求学与荐书记录。</td></tr>
-            <tr><th scope="row">右键长老或宗主</th><td>当前能学的内容、缺少的条件、能否当面请教。</td><td>拜师前可试招；拜师后领取抄本、请教、领资助、办理出师或辞师。</td></tr>
+            <tr><th scope="row">右键长老或宗主</th><td>当前能学的内容、缺少的条件、能否拜师。</td><td>拜师前可试招；拜师后找师父领取抄本和资助，办理出师或辞师。</td></tr>
+            <tr><th scope="row">向师父请教资质</th><td>可受教的项目、提升点数、学费和下次请教时间。</td><td>与当前师父交谈，选择「资质授业」，或手持《修行入门录》右键师父。对其他修士使用手册不会打开授业界面。</td></tr>
             <tr><th scope="row">H → 功法</th><td>选中功法的来历、前后卷关系、下一卷的传授者。</td><td>查找下一位老师；学成后沿用原有的修习、装备与按键分配。</td></tr>
             <tr><th scope="row">H → 行迹</th><td>师门任务的目标、进度、交付人和已确定的答谢。</td><td>追踪目标、放弃托付、查看任务结果。</td></tr>
             <tr><th scope="row">守山执事</th><td>师父不在时托管的事务、荐书和遗泽。</td><td>按授权代收代发、补领抄本、查询同脉续学人选。</td></tr>
@@ -1150,12 +1151,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         fee.textContent = "师父无法继续指导这一项，不收学费。";
         return;
       }
-      const cost = 10 + 20 * Math.floor(pupil / 50);
+      const cost = 5 + 10 * Math.floor(pupil / 50);
       const after = Math.min(pupil + 5, mentor);
       gain.textContent = "受教后　" + pupil + " → " + after;
-      const discounted = document.createElement("strong");
-      discounted.textContent = cost / 2 + " 枚";
-      fee.replaceChildren("通常收 " + cost + " 枚下品灵石，师父收 ", discounted, "。");
+      const amount = document.createElement("strong");
+      amount.textContent = cost + " 枚";
+      fee.replaceChildren("本次学费：", amount, "下品灵石");
     }
     quote.addEventListener("input", estimate);
     quote.addEventListener("submit", event => event.preventDefault());
