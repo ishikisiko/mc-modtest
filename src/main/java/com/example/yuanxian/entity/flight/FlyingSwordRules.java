@@ -1,5 +1,6 @@
 package com.example.yuanxian.entity.flight;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.Gson;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -56,7 +57,7 @@ public record FlyingSwordRules(double landingSpeed, double emptyHorizontalSpeed,
     public static FlyingSwordRules get() { return Holder.DATA; }
 
     private static FlyingSwordRules load() {
-        try (var stream = FlyingSwordRules.class.getResourceAsStream("/data/yuanxian/flying_sword/rules.json")) {
+        try (var stream = BuiltinResources.open("data/yuanxian/flying_sword/rules.json")) {
             if (stream == null) throw new IllegalStateException("缺少御剑规则");
             return new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), FlyingSwordRules.class);
         } catch (IOException failure) {

@@ -4,7 +4,9 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import re
 import shutil
+import struct
 import subprocess
 import zipfile
 
@@ -15,6 +17,11 @@ from .files import difference, digest, encode, load, publishing, sha, write
 CONTENT = Path('config/yuanxian/content')
 ROOT = Path(__file__).resolve().parents[2]
 RECEIPT = Path('reports/yx/bundle-source.json')
+BUILTIN = re.compile(r'/?((?:assets|data)/yuanxian/[^\x01]*)')
+# 常量池各类条目在标签之后的字节数，UTF-8 文本另按长度读取。
+CONSTANTS = {3: 4, 4: 4, 5: 8, 6: 8, 7: 2, 8: 2, 9: 4, 10: 4, 11: 4, 12: 4, 15: 3, 16: 2, 17: 4, 18: 4, 19: 2, 20: 2}
+# 这个类用 SimResources 列出外置词条，类路径目录只供离线计算使用。
+EXTERNAL = {('com/example/yuanxian/sim/fate/NpcFatePool.class', 'data/yuanxian/yuanxian/innate_fate')}
 
 
 def source_key(revision, *, require_clean=False):
@@ -37,7 +44,43 @@ def details(name, file):
     return dict(side='client' if name in CLIENT else 'both', bytes=file.stat().st_size, sha256=sha(file))
 
 
+def strings(data):
+    """类文件常量池中的文本。字符串拼接的可变部分在其中记为 \\x01。"""
+    count, at, index = struct.unpack_from('>H', data, 8)[0], 10, 1
+    while index < count:
+        tag = data[at]
+        if tag == 1:
+            size = struct.unpack_from('>H', data, at + 1)[0]
+            yield data[at + 3:at + 3 + size].decode('utf-8', 'replace')
+            at += 3 + size
+        else:
+            at += 1 + CONSTANTS[tag]
+        index += 2 if tag in (5, 6) else 1
+
+
+def check_direct_reads(core):
+    """getResourceAsStream 只能读到核心 JAR，外置文件须改用 BuiltinResources。"""
+    missing = set()
+    with zipfile.ZipFile(core) as source:
+        names = set(source.namelist())
+        for name in sorted(names):
+            if not name.endswith('.class'):
+                continue
+            data = source.read(name)
+            if b'getResourceAsStream' not in data:
+                continue
+            for match in filter(None, map(BUILTIN.match, strings(data))):
+                path = match[1]
+                whole = match.end() == len(match.string) and '.' in path.rsplit('/', 1)[1]
+                found = path in names if whole else any(entry.startswith(path) for entry in names)
+                if not found and (name, path.rstrip('/')) not in EXTERNAL:
+                    missing.add(f'{name} → {path}')
+    if missing:
+        raise ValueError('这些类直接从核心 JAR 读取已外置的文件，请改用 BuiltinResources.open：\n' + '\n'.join(sorted(missing)))
+
+
 def assemble(build, version, core):
+    check_direct_reads(core)
     with publishing(build / 'bundle') as out:
         parts = {}
         for name in PARTS:

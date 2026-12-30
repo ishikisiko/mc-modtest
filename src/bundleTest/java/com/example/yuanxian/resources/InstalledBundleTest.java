@@ -2,6 +2,7 @@ package com.example.yuanxian.resources;
 
 import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.entity.flight.FlyingSwordRules;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.manor.ArchitectureCatalog;
@@ -46,6 +47,7 @@ class InstalledBundleTest {
             assertFalse(ArtDefinition.all().isEmpty());
             assertFalse(ForgingRules.get().recipes().isEmpty());
             assertFalse(KitchenRules.get().meals.isEmpty());
+            assertFalse(FlyingSwordRules.get().swords().isEmpty());
             assertFalse(SupplyRules.get().allGoods().isEmpty());
             assertFalse(NpcFatePool.bundled().entries().isEmpty());
             readOne(server, "data/yuanxian/structure/province_capitals/", ".nbt");
@@ -62,6 +64,9 @@ class InstalledBundleTest {
             readOne(client, "assets/yuanxian/models/equipment/forging/", ".obj");
             readOne(client, "assets/yuanxian/realm_art_fx/", ".rfx");
             readOne(client, "assets/yuanxian/guides/", ".md");
+            // 菜单字体和图标在类初始化时读取，缺一个文件按 H 就会崩溃。
+            for (String name : List.of("Sprites", "Glyphs"))
+                Class.forName("com.example.yuanxian.client.hmenu." + name);
             client.clearCaches();
             readOne(client, "assets/yuanxian/blockstates/", ".json");
             readComponent(PackType.CLIENT_RESOURCES, "blockstates/");

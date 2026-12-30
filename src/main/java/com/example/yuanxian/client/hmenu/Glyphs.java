@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.hmenu;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -22,7 +23,7 @@ import java.util.Map;
 final class Glyphs {
     private record Part(boolean cut, float width, char tone, Path2D path) { }
 
-    private static final String ROOT = "/assets/yuanxian/hmenu/";
+    private static final String ROOT = "assets/yuanxian/hmenu/";
     private static final Map<Character, Color> TONES = Map.ofEntries(
             tone('S', 0xdfe8ec), tone('G', 0xe9c97c), tone('B', 0xb58a62), tone('R', 0xe2705a), tone('O', 0xf2985a), tone('Y', 0xf6de94),
             tone('g', 0x86cf98), tone('T', 0x7fcfc2), tone('U', 0x86b6ea), tone('V', 0xb394e4), tone('P', 0xf2a3b6), tone('C', 0xf1e7d0),
@@ -53,7 +54,7 @@ final class Glyphs {
     private static Map.Entry<Character, Color> tone(char key, int rgb) { return Map.entry(key, new Color(rgb)); }
 
     private static JsonObject read(String name) throws IOException {
-        try (var in = Glyphs.class.getResourceAsStream(ROOT + name)) {
+        try (var in = BuiltinResources.open(ROOT + name)) {
             if (in == null) throw new IOException("缺少 " + name);
             try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) { return JsonParser.parseReader(reader).getAsJsonObject(); }
         }

@@ -1,6 +1,7 @@
 import contextlib
 import io
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -154,6 +155,27 @@ class ContentBundleTest(unittest.TestCase):
             report = load(self.build / 'reports/runtime-resources.json')
             for field in ('logical_files', 'physical_chunks', 'pngs_checked', 'pngs_recompressed', 'png_raw_bytes_saved'):
                 self.assertEqual(stats[field], report[field])
+
+    def test_core_classes_cannot_read_external_files_from_the_jar(self):
+        core = self.build / 'core.jar'
+
+        def check(*texts, name='Rules.class'):
+            # 前面放一个占两格的 long 常量，确认后续文本没有错位。
+            pool = b'\x05' + bytes(8) + b''.join(
+                b'\x01' + struct.pack('>H', len(text.encode())) + text.encode() for text in texts)
+            data = b'\xca\xfe\xba\xbe' + bytes(4) + struct.pack('>H', len(texts) + 3) + pool
+            content.archive(core, [(name, data), ('data/yuanxian/stats/rules.json', b'{}')])
+            bundle.check_direct_reads(core)
+
+        read = 'getResourceAsStream'
+        check(read, '/data/yuanxian/stats/rules.json')
+        check(read, 'data/yuanxian/stats/\x01.json')
+        check('open', '/data/yuanxian/flying_sword/rules.json')
+        for path in ('/data/yuanxian/flying_sword/rules.json', '/assets/yuanxian/font/\x01', 'assets/yuanxian/hmenu/'):
+            with self.assertRaisesRegex(ValueError, 'Rules.class'):
+                check(read, path)
+        owner, folder = next(iter(bundle.EXTERNAL))
+        check(read, folder + '/', name=owner)
 
     def test_logical_parity_distribution_and_stale_files(self):
         self.plan()

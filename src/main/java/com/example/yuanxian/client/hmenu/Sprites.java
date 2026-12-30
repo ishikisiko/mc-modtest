@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.hmenu;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.awt.BasicStroke;
@@ -49,7 +50,7 @@ final class Sprites {
     private Sprites() { }
 
     private static java.awt.Font load(String name) {
-        try (var in = Sprites.class.getResourceAsStream("/assets/yuanxian/font/" + name)) {
+        try (var in = BuiltinResources.open("assets/yuanxian/font/" + name)) {
             if (in == null) throw new IOException("缺少 " + name);
             return java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, in);
         } catch (IOException | java.awt.FontFormatException failure) {

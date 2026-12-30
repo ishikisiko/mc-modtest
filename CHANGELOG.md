@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.259.1
+
+- 修复分包安装时按 H 打开修仙面板会崩溃：菜单字体和图标改从外置资源包读取。
+- 修复分包安装时读不到飞剑数值。JEI 恢复显示飞剑升档及其后的配方，飞剑说明、起飞、升档和祭炼可正常读取。
+
 ## 0.259.0
 
 - 在 H「天下 → 本宗师承」按功法或方向找老师。内门弟子和长老可拜本宗长老或掌门为师，拜师前可去比试院同境试用一整招。
