@@ -234,3 +234,5 @@ NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代�
 州城兽潮：[试演、守军、战损与繁荣说明](../features/beast-tide.md)。
 
 八州奇观：[清单与通天之阶设计](../features/world-wonders.md)，网页三维预览和施工数据由 `tools/wonders` 生成，通天之阶 0.235.0 接入中州野外。
+
+修行节奏与多线沉淀重整：[修为曲线、破境丹三轨获取、丹炉档位与果树收紧、资质世界投放、雷劫固定基准伤与碎丹引劫设计提案](../features/progression-pacing-rework.md)（尚未实装）。
