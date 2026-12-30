@@ -302,7 +302,7 @@
       432,
       464
     ],
-    "sha256": "8e433c61299e1dcf002d686f1139db1405f980f6e4452158503241a7facb4885"
+    "sha256": "409981109a09245c6e33b9877b26571fab23a9548fcc2286e2be0d4b5f1e8ee3"
   },
   "tiles": [],
   "preview_id": "lake_retreat-main",
@@ -1529,8 +1529,8 @@
     ]
   },
   "form": {
-    "sha256": "a8476ae9aea12ff82e34a6f968f8cfac9d249204fe0d8df2ac837c1886c079b2",
-    "runs": 462964,
+    "sha256": "c5f93c92edf3d14fb1ba17a22bfd4a3d1b3cf5a6e2478ea329442de6eefde43b",
+    "runs": 463036,
     "materials": [
       {
         "state": "minecraft:air",

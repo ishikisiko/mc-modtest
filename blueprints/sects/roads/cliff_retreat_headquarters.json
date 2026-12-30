@@ -1,5 +1,27 @@
 {
   "palette": "松崖",
+  "repairs": [
+    {"name": "山门", "copy": [
+      [[55, 46, 186, 56, 50, 186], [55, 46, 195]]
+    ], "fill": [
+      [63, 47, 195, 64, 51, 195, "minecraft:dark_oak_wood"],
+      [63, 52, 195, 64, 52, 195, "minecraft:polished_andesite"]
+    ]},
+    {"name": "议事厅", "copy": [
+      [[300, 67, 169, 300, 79, 169], [300, 67, 188], [300, 67, 194]],
+      [[299, 79, 168, 301, 79, 170], [299, 79, 187], [299, 79, 193]]
+    ]},
+    {"name": "比试院看棚和檐廊柱础", "fill": [
+      [50, 44, 223, 50, 44, 223, "minecraft:stone_bricks"],
+      [50, 44, 237, 50, 44, 237, "minecraft:stone_bricks"],
+      [50, 44, 251, 50, 44, 251, "minecraft:stone_bricks"],
+      [55, 44, 223, 55, 46, 223, "minecraft:stone_bricks"],
+      [55, 46, 237, 55, 46, 237, "minecraft:dark_oak_wood"],
+      [55, 44, 251, 55, 46, 251, "minecraft:stone_bricks"],
+      [64, 46, 254, 64, 46, 254, "minecraft:stone_bricks"],
+      [64, 46, 260, 64, 46, 260, "minecraft:stone_bricks"]
+    ]}
+  ],
   "routes": [
     {"name": "背坡山门", "kind": "main", "nodes": [[40, 45, 191], [59, 47, 191], [71, 53, 191], [105, 68, 191], [288, 68, 191], [301, 68, 191]]},
     {"name": "比试院接阶", "kind": "branch", "nodes": [[71, 53, 191], [71, 53, 196]]},

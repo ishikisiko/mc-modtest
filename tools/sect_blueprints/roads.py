@@ -45,6 +45,7 @@ class Site:
             self.g[y:y + n, z, x] = k + 1
         self.h = self.field['height'].astype(int)
         self.old = self.g.copy(), self.h.copy()
+        self.repaired = {}
         self.deck = {}          # (x, z) → [feet, 路面方块, 种类]
         self.over = {}          # (x, z) → 路面以上的方块
         self.lamps, self.faced = [], {}
@@ -447,6 +448,36 @@ class Site:
         n = self.names[self.g[y, z, x]]
         return n in {self.use(k) for k in ('kerb', 'post', 'pave', 'band', 'wall', 'mark')} or n in ('minecraft:smooth_sandstone', 'minecraft:cut_sandstone')
 
+    def restore(self):
+        """旧稿有些廊柱、窗墙在接地之前就被旧路截断。先从完整开间取样，再让新路绕开。"""
+        def place(x, y, z, state):
+            if not self.inside(x, z) or not 0 <= y < self.H:
+                raise ValueError(f'修缮范围越界：{self.folder.name} {(x, y, z)}')
+            code = self.code(state, state in (AIR, WATER)) if state != AIR or y <= self.h[z, x] else 0
+            self.g[y, z, x] = code
+            self.repaired[x, y, z] = code
+
+        for work in self.plan.get('repairs', ()):
+            for (x0, y0, z0, x1, y1, z1), *targets in work.get('copy', ()):
+                if not (0 <= x0 <= x1 < self.W and 0 <= y0 <= y1 < self.H and 0 <= z0 <= z1 < self.D):
+                    raise ValueError(f"修缮取样范围无效：{work['name']}")
+                # 一律从铺路前的原稿读取，避免后一处取到前一处的修补结果。
+                source = self.old[0][y0:y1+1, z0:z1+1, x0:x1+1]
+                for dy, dz, dx in np.ndindex(source.shape):
+                    code = source[dy, dz, dx]
+                    if code == 0 or self.void[code]:
+                        continue
+                    for x, y, z in targets:
+                        place(x + dx, y + dy, z + dz, self.mats[code-1]['state'])
+            for x0, y0, z0, x1, y1, z1, state in work.get('fill', ()):
+                if x0 > x1 or y0 > y1 or z0 > z1:
+                    raise ValueError(f"修缮填充范围无效：{work['name']}")
+                for y in range(y0, y1+1):
+                    for z in range(z0, z1+1):
+                        for x in range(x0, x1+1):
+                            place(x, y, z, state)
+        self.refresh()
+
     def connect(self, runs):
         # 和最终导出共用陈设、开门和楼梯的判定，避免在还没摆家具的空地上找通路。
         spec = deepcopy(self.spec)
@@ -472,6 +503,9 @@ class Site:
             self.spec['courtyard_cells'][i] = list(point)
 
     def write(self, target):
+        for (x, y, z), expected in self.repaired.items():
+            if self.g[y, z, x] != expected:
+                raise ValueError(f'铺路覆盖修缮构件：{self.folder.name} {(x, y, z)}')
         g0, h0 = self.old
         n = min(len(g0), len(self.g))
         changed = (self.g[:n] != g0[:n]).any(0) | (self.h != h0)
@@ -534,6 +568,7 @@ def build(name, source, target):
     plan['stone'] = json.loads((plans / 'palettes.json').read_bytes())[plan['palette']]
     site = Site(source / name, plan)
     site.build()
+    site.restore()
     rooms = load_assets().furnishings.arrange(site.spec, name.rsplit('_', 1)[0])
     network = Network(site, rooms)
     network.build()

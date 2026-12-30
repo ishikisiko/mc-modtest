@@ -741,8 +741,8 @@
     ]
   },
   "form": {
-    "sha256": "d3c129992537ce095fde6052d75fd6bc0ea9f967e42cf54705765a1ad36b8876",
-    "runs": 57477,
+    "sha256": "eafca526d01adb3294d4cc8549389c302527ab2c60b1e67b566394c256f8d1c3",
+    "runs": 57474,
     "materials": [
       {
         "state": "minecraft:air",

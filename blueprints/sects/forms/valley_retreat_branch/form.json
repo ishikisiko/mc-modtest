@@ -301,7 +301,7 @@
       272,
       304
     ],
-    "sha256": "6bd7c6697b8e44c9026caff26793d4f0209b05b6cccd601d6943bed1a1a18c09"
+    "sha256": "573c43f23cd19e5b08baf496f436fd0ed0ab4f957db9040d92345e34713ed05a"
   },
   "tiles": [],
   "preview_id": "valley_retreat-compact",
@@ -616,8 +616,8 @@
     ]
   },
   "form": {
-    "sha256": "0eb1fe34c38dce1e2df080409b63d8505181638c134a620f030c7bc8aab0de02",
-    "runs": 45045,
+    "sha256": "15897aeeac9448ccd4e14a5fc20386314ceb6a13edd6615132c1c387e5c60d3a",
+    "runs": 45083,
     "materials": [
       {
         "state": "minecraft:air",
@@ -1102,6 +1102,10 @@
       {
         "state": "minecraft:andesite",
         "landform": true
+      },
+      {
+        "state": "minecraft:sandstone",
+        "landform": false
       },
       {
         "state": "yuanxian:manor_town_grey_ashlar",

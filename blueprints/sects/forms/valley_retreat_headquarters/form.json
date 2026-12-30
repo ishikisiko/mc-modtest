@@ -301,7 +301,7 @@
       368,
       384
     ],
-    "sha256": "e390c28fade324945b2db93bb6f9733025422cb89599590a6ae7e8cb7810b0f3"
+    "sha256": "245ebc82629a2b3b3602d589b103447a32d6ad61ab2adc5b074d0bcb47bdfbcc"
   },
   "tiles": [],
   "preview_id": "valley_retreat-headquarters",
@@ -696,8 +696,8 @@
     ]
   },
   "form": {
-    "sha256": "bf3088febb1db4d03249d77daf1de766b6794746b586a8980638796dada1627d",
-    "runs": 122894,
+    "sha256": "0d73f9cd260c0ff2f9cf14926bb2210de9acc30fa1bb8da72cad36e2c641ac8f",
+    "runs": 124097,
     "materials": [
       {
         "state": "minecraft:air",
@@ -2080,6 +2080,10 @@
         "landform": false
       },
       {
+        "state": "minecraft:sandstone",
+        "landform": false
+      },
+      {
         "state": "yuanxian:manor_town_grey_ashlar",
         "landform": false
       },
@@ -2096,15 +2100,15 @@
         "landform": false
       },
       {
+        "state": "yuanxian:manor_town_grey_flagstone",
+        "landform": false
+      },
+      {
         "state": "yuanxian:manor_town_grey_setts",
         "landform": false
       },
       {
         "state": "minecraft:smooth_sandstone_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
-        "landform": false
-      },
-      {
-        "state": "yuanxian:manor_town_grey_flagstone",
         "landform": false
       },
       {

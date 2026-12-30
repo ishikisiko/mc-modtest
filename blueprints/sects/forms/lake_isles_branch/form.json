@@ -302,7 +302,7 @@
       304,
       320
     ],
-    "sha256": "646ec47eac6e38e65e97cbc145852308fa8ede685cf9c0e2bfe65b23d7b7aeeb"
+    "sha256": "80ffa3c8121d48ddcfd33984c531aa8b89b72e1346dc3e5a1db86c5240f33bbb"
   },
   "tiles": [],
   "preview_id": "lake_isles-compact",
@@ -726,8 +726,8 @@
     ]
   },
   "form": {
-    "sha256": "c222623eaff4147ce5f7f8088b69fe83e46e51eb2640c6523caa0060f982c49e",
-    "runs": 139058,
+    "sha256": "0dc549c3923691d7b363939f0c2d4511ca3c996dc582d7acb723432c62729f1e",
+    "runs": 139128,
     "materials": [
       {
         "state": "minecraft:air",

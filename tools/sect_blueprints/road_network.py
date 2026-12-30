@@ -86,6 +86,7 @@ class Network:
         self.foot = set()
         self.center = set()
         self.reserved = set(rooms.blocks)
+        self.reserved.update(site.repaired)
         self.reserved.update(rooms.supports)
         self.reserved.update((x, y + 1, z) for x, y, z in rooms.carpets)
         for lift in site.spec['arena']['lifts']:
@@ -219,6 +220,16 @@ class Network:
         s.g[start:stop, z, x] = self.air
         s.g[stop:end, z, x] = 0
 
+    def supports_building(self, x, y, z):
+        # 听泉的砂岩柱础、墙脚和崖壁同材。墙身与墙脚之间还可能隔着一层窗台。
+        s = self.site
+        if s.names[s.g[y, z, x]] != 'minecraft:sandstone' or y + 2 >= s.H:
+            return False
+        above = y + 1
+        if s.names[s.g[above, z, x]] in ('minecraft:sandstone', 'minecraft:polished_andesite'):
+            above += 1
+        return s.made(x, above, z) and not self.old[s.g[above, z, x]]
+
     def available(self, x, z, tile):
         s, y = self.site, tile.height
         point = x, y, z
@@ -230,6 +241,8 @@ class Network:
         if tile.covered and point not in self.center and not self.floor[under]:
             return False
         if s.made(x, y - 1, z) and not self.floor[under]:
+            return False
+        if self.supports_building(x, y, z):
             return False
         for h in (y, y + 1):
             if s.made(x, h, z) and not self.old[s.g[h, z, x]]:
@@ -254,7 +267,8 @@ class Network:
                 top = min(s.H, desired, *(h - 1 for h in column if h > y))
                 clear_to = y + 3 if (x, y, z) in self.foot else y + 2
                 for h in range(clear_to, top):
-                    if (x, h, z) in self.reserved or s.made(x, h, z) and not self.old[s.g[h, z, x]]:
+                    if ((x, h, z) in self.reserved or self.supports_building(x, h, z)
+                            or s.made(x, h, z) and not self.old[s.g[h, z, x]]):
                         top = h
                         break
                 if (shallow and top == desired and s.names[base] != WATER

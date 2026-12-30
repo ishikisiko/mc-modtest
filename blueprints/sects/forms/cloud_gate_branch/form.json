@@ -302,7 +302,7 @@
       288,
       368
     ],
-    "sha256": "6aaeb0f8b56ed97843cf641a7fb071873924ed6a82c5217750708f8b08fd0986"
+    "sha256": "c18fe9d8982569519b141b9adee73bd305c28549f77df647129e04ba5c5b102a"
   },
   "tiles": [],
   "preview_id": "cloud_gate-compact",
@@ -777,8 +777,8 @@
     ]
   },
   "form": {
-    "sha256": "a2502435165ad885b6315b23c93940882b3c9262c7d84278a193882495ff60ba",
-    "runs": 112141,
+    "sha256": "d7709e5b4eff1a45ed2f03f5c5ceb5f0252c01a12819ef2a14960d886d15bd5a",
+    "runs": 112188,
     "materials": [
       {
         "state": "minecraft:air",
