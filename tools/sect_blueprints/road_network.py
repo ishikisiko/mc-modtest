@@ -12,6 +12,7 @@ HALF = {'main': 4, 'branch': 2, 'path': 1}
 AIR = 'minecraft:air'
 WATER = 'minecraft:water'
 OLD = {'minecraft:smooth_stone', 'minecraft:stone_brick_stairs'}
+BASE_STONES = {'minecraft:sandstone', 'minecraft:polished_andesite'}
 FLOORS = OLD | {'minecraft:spruce_planks', 'minecraft:spruce_stairs', 'minecraft:stone_bricks',
                 'minecraft:cut_sandstone', 'minecraft:smooth_sandstone', 'minecraft:smooth_quartz',
                 'minecraft:polished_deepslate', 'minecraft:polished_andesite', 'minecraft:dark_oak_planks',
@@ -221,14 +222,20 @@ class Network:
         s.g[stop:end, z, x] = 0
 
     def supports_building(self, x, y, z):
-        # 听泉的砂岩柱础、墙脚和崖壁同材。墙身与墙脚之间还可能隔着一层窗台。
+        # 砂岩墙脚、磨制安山岩窗台和吊桥栏柱底座也用崖壁材料，按上方相接的构件区分。
         s = self.site
-        if s.names[s.g[y, z, x]] != 'minecraft:sandstone' or y + 2 >= s.H:
+        if y + 3 >= s.H or s.names[s.g[y, z, x]] not in BASE_STONES:
             return False
         above = y + 1
-        if s.names[s.g[above, z, x]] in ('minecraft:sandstone', 'minecraft:polished_andesite'):
+        if s.names[s.g[above, z, x]] in BASE_STONES:
             above += 1
-        return s.made(x, above, z) and not self.old[s.g[above, z, x]]
+            # 门楣边框的两端各有一列三格高的包边。
+            if s.names[s.g[above, z, x]] == 'minecraft:polished_andesite':
+                above += 1
+        # 桥下的石砖路基仍要给下方的楼梯留净空。
+        code = s.g[above, z, x]
+        return s.made(x, above, z) and (not self.floor[code] or s.names[code] in (
+            'minecraft:smooth_sandstone', 'minecraft:polished_deepslate'))
 
     def available(self, x, z, tile):
         s, y = self.site, tile.height
@@ -242,10 +249,8 @@ class Network:
             return False
         if s.made(x, y - 1, z) and not self.floor[under]:
             return False
-        if self.supports_building(x, y, z):
-            return False
         for h in (y, y + 1):
-            if s.made(x, h, z) and not self.old[s.g[h, z, x]]:
+            if self.supports_building(x, h, z) or s.made(x, h, z) and not self.old[s.g[h, z, x]]:
                 return False
         return True
 
@@ -285,7 +290,7 @@ class Network:
         """深挖段的拱顶收口；仅包覆已有岩土，不在敞开的路面上另起顶棚。"""
         s = self.site
         top = y + HEADROOM
-        if not s.solid(x, top, z) or not s.earth[s.g[top, z, x]]:
+        if not s.solid(x, top, z) or not s.earth[s.g[top, z, x]] or self.supports_building(x, top, z):
             return
         rib = tile.station >= 0 and tile.station % 8 == 0
         s.g[top, z, x] = self.edge if rib else self.stone

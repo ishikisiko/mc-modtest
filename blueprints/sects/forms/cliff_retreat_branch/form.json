@@ -302,7 +302,7 @@
       288,
       320
     ],
-    "sha256": "544de2b00c0619e6e8aeb3105d9e479a5bcd3941fb6a8527edcca7097431c811"
+    "sha256": "190da9b877c2ad79ed7a59cd30c3f0204345e9cba1cac60cd5ed0fab84a44e39"
   },
   "tiles": [],
   "preview_id": "cliff_retreat-compact",
@@ -741,8 +741,8 @@
     ]
   },
   "form": {
-    "sha256": "eafca526d01adb3294d4cc8549389c302527ab2c60b1e67b566394c256f8d1c3",
-    "runs": 57474,
+    "sha256": "072211e46328ac9b8f0d841809edbf91c75b876703a309d7bac71ed94d296b20",
+    "runs": 57477,
     "materials": [
       {
         "state": "minecraft:air",

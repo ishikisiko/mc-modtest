@@ -301,7 +301,7 @@
       304,
       304
     ],
-    "sha256": "6fa4328c08c72d502e4abfa2f8333c862344a29b29ab55ffdf7e298bd99c4a56"
+    "sha256": "379081b13cc834e664cc00e2be656a3cd2dd339c386d39525a9f8f026ef2dcbf"
   },
   "tiles": [],
   "preview_id": "valley_courts-compact",
@@ -806,8 +806,8 @@
     ]
   },
   "form": {
-    "sha256": "41b6a58c3240e4916852fa3b87ca1ea9d2d19fe02f8542b4a2dadb67c05a4f64",
-    "runs": 72792,
+    "sha256": "53cd69594e2842a6523f30e3e918d3095ed751e72f44f9482324c8f3ced4d3fd",
+    "runs": 72807,
     "materials": [
       {
         "state": "minecraft:air",

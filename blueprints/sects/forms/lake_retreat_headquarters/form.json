@@ -1451,8 +1451,8 @@
     ]
   },
   "form": {
-    "sha256": "9c1745b244a621431538d2deb83209f154852ec7713a5e71e3ec813a14ef70cd",
-    "runs": 276902,
+    "sha256": "07907dd0623d0b240d427029f965b501ca0f0fd21b2b760209e8db92298b89c2",
+    "runs": 276868,
     "materials": [
       {
         "state": "minecraft:air",
@@ -2856,10 +2856,6 @@
       },
       {
         "state": "minecraft:prismarine_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]",
-        "landform": false
-      },
-      {
-        "state": "minecraft:prismarine_wall[east=none,north=low,south=low,up=true,waterlogged=false,west=low]",
         "landform": false
       }
     ]

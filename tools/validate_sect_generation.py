@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """校验当前宗门蓝图、形制分段回读、设施连通和正式资源身份。"""
+from collections import deque
 from functools import cache
 import gzip
 import json
@@ -11,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from sect_blueprints.columns import ROW, restore
 from sect_blueprints.court_assets import block_state
+from sect_blueprints.road_network import HALF, profile
 from sect_blueprints.routines import Walks
 from sect_blueprints.runtime import export_catalog
 
@@ -36,12 +38,19 @@ def support_profiles():
 def check_supports(manifest, runs, walks):
     posts, windows = support_profiles()
     names = [m.get('source', m['state']) for m in manifest['form']['materials']]
-    post_count = 0
-    for x, z, y, _, i in ROW.iter_unpack(runs):
-        if names[i] in posts:
-            post_count += 1
+    # 云阙吊桥的栏柱由原版方块拼成，用木柱顶上的黑石压顶将它和横梁区分开。
+    caps = {(x, y, z) for x, z, y, _, i in ROW.iter_unpack(runs)
+            if names[i] == 'minecraft:polished_blackstone_bricks'}
+    post_count = rail_count = 0
+    for x, z, y, height, i in ROW.iter_unpack(runs):
+        post = names[i] in posts
+        rail = names[i] == 'minecraft:spruce_wood' and (x, y+height, z) in caps
+        if post or rail:
+            post_count += int(post)
+            rail_count += int(rail)
             if y == 0 or walks.grid[z, x, y-1] not in (1, 2):
-                raise ValueError(f"{manifest['id']} 柱础悬空：{(x, y, z)}")
+                part = '桥栏柱' if rail else '柱础'
+                raise ValueError(f"{manifest['id']} {part}悬空：{(x, y, z)}")
         if names[i] in windows and y and walks.grid[z, x, y-1] == 0:
             # 山墙上的高窗可以下临敞廊，不能把这些窗下方一律封死。
             floor = y - 1
@@ -49,7 +58,38 @@ def check_supports(manifest, runs, walks):
                 floor -= 1
             if walks.made[z, x, floor] == 2:
                 raise ValueError(f"{manifest['id']} 路面上方的格窗缺少窗台：{(x, y, z)}")
-    return post_count
+    return post_count, rail_count
+
+
+def check_road(layout, road, walks):
+    """山门到房间可能另有通路，单独检查本路段能否走通。"""
+    line = profile(road['nodes'])
+    for a, b in zip(line, line[1:]):
+        if a[1] != b[1] and walks.ok(a) and walks.ok(b) and b not in walks.near(a):
+            raise ValueError(f"{layout} {road['name']} 石阶不通：{a} → {b}")
+    if all(walks.ok(p) for p in line):
+        return
+
+    # 中线偶尔穿过保留的廊柱，允许在路肩以内绕开，但不能借另一座桥绕回终点。
+    def nearby(point, radius):
+        x, y, z = point
+        return {(x+dx, y, z+dz) for dx in range(-radius, radius+1) for dz in range(-radius, radius+1)
+                if abs(dx) + abs(dz) <= radius and walks.ok((x+dx, y, z+dz))}
+
+    radius = HALF[road['kind']] + 1
+    corridor = {q for p in line for q in nearby(p, radius)}
+    start, end = nearby(line[0], 2), nearby(line[-1], 2)
+    queue = deque(start)
+    corridor -= start
+    while queue:
+        p = queue.popleft()
+        if p in end:
+            return
+        for q in walks.near(p):
+            if q in corridor:
+                corridor.remove(q)
+                queue.append(q)
+    raise ValueError(f"{layout} {road['name']} 路面被截断：{line[0]} → {line[-1]}")
 
 
 def check_interiors(target, manifest):
@@ -61,8 +101,11 @@ def check_interiors(target, manifest):
     heights = gzip.decompress((folder/'terrain.bin.gz').read_bytes())
     walks = Walks(manifest, runs, heights)
 
-    posts = check_supports(manifest, runs, walks)
+    posts, rails = check_supports(manifest, runs, walks)
     walks.access(rooms)
+    plan = json.loads((ROOT/'blueprints/sects/roads'/f'{layout}.json').read_bytes())
+    for road in plan.get('routes', ()):
+        check_road(layout, road, walks)
 
     routes = json.loads((ROOT/'src/main/resources/data/yuanxian/sect_routes'/f'{layout}.json').read_bytes())
     for stop in routes['stops']:
@@ -80,7 +123,7 @@ def check_interiors(target, manifest):
                     raise ValueError(f'{layout} 弟子通路受阻：{pos} → {end}')
                 pos = end
     return {'rooms': len(rooms), 'pieces': sum(len(r.get('pieces', ())) for r in rooms),
-            'posts': posts, 'stops': len(routes['stops'])}
+            'posts': posts, 'rail_posts': rails, 'roads': len(plan.get('routes', ())), 'stops': len(routes['stops'])}
 
 
 def main():
@@ -98,7 +141,8 @@ def main():
             assert len(layouts)==18, '正式目录必须覆盖六类三级宗门'
             data={'status':'pass','layouts':layouts,
                   'checks':['terrain_fields','geometry_runs','facility_blocks','facility_clearances','road_port',
-                            'source_identity','column_support','roadside_windows','room_entries','facility_access','disciple_routes'],
+                            'source_identity','column_support','bridge_posts','roadside_windows','road_steps','road_corridors','room_entries',
+                            'facility_access','disciple_routes'],
                   'runtime':'not_run'}
         report.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
         return 0
