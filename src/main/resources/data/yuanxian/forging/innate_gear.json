@@ -447,10 +447,10 @@
     {"name": "迟缓反泄","text": "夜幕抵抗实际削弱一笔减速后，若来源是当前有效的敌人，向其施加固定 10% 移速减益 2 秒。","signal": "SPECIAL","effect": "CUSTOM","value": -0.1,"check": "ANY","duration": 40}
   ],
   "yuanxian:primordial_companion_sword": [
-    {"name": "认主","text": "服务器校验剑上的主人标记、唯一剑标记与玩家天命记录，三者一致时才开放本剑效果。使用形态取当前境界和已解锁剑形中的较低者。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
-    {"name": "不损耗耐久","text": "物品带有不可破坏组件。正常攻击与追剑斩均无耐久支付。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
-    {"name": "形态增伤","text": "从炼气到化神，直接剑伤增幅为 8%／12%／16%／20%／25%。只对本剑已确认归属的直接近战与追剑斩伤害计算。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
-    {"name": "追剑斩","text": "首次施放须找到形态射程内已加载的地面，投影生成且实扣灵力后启动冷却。40 刻内可再次施放追击。炼气至化神的耗灵依次为 10／18／34／48／72 点，射程为 5／7／9／11／14 格，冷却为 200／280／400／520／680 刻，最多命中 1／2／3／3／4 名敌人。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"}
+    {"name": "认主","text": "只有剑主可以使用。剑形受已完成的试剑和主人当前境界限制。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "不损耗耐久","text": "手持挥剑和剑灵出击都不会损耗耐久。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "形态增伤","text": "剑形进化会提高本剑的近战伤害和剑灵伤害。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "驭剑令","text": "灵剑放进快捷栏会自行迎敌。锁定后可派剑追击，再按一次召回。金丹起可传法，化神可唤出旧剑形。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"}
   ],
   "yuanxian:huashen_taixu_pickaxe": [
     {"name": "深矿减耗","text": "同次连锁按成功采出的连续位置计数。头四格照常付费，之后每四格至多抵扣 1 点耐久，并计入当批总减免额度。","signal": "HARVEST","effect": "DURABILITY","value": 1,"check": "ORE","step": 4,"layers": 128},

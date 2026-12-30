@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.combat;
 
 import com.example.yuanxian.combat.CombatMode;
+import com.example.yuanxian.cultivation.fate.FateReworkRules;
 import com.example.yuanxian.client.cultivation.panel.PanelAssets;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
@@ -63,10 +64,13 @@ final class CombatHotbarHud {
             g.fill(x-1,y-1,x+size+1,y+size+1,0xB5000000);
             g.fill(x,y,x+size,y+size,edge);g.fill(x+1,y+1,x+size-1,y+size-1,0xFF15221F);
             var elemental=value.technique().flatMap(com.example.yuanxian.combat.art.ArtDefinition::find).flatMap(com.example.yuanxian.combat.art.ArtDefinition::elementType);
+            var sword = value.technique().filter(FateReworkRules.SWORD_ART::equals).isPresent() ? ClientSwordSpirit.local() : null;
             if (kind == com.example.yuanxian.combat.SkillBindingRules.Kind.ARMOR_SET && supplied.technique().isPresent()) {
                 var rules = com.example.yuanxian.equipment.immortal.ArmorSetRules.skill(supplied.technique().get()).orElseThrow();
                 var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("yuanxian", rules.kind().id() + "_chestplate"));
                 g.renderItem(item.getDefaultInstance(), x + (size - 16) / 2, y + (size - 16) / 2);
+            } else if (sword != null) {
+                g.renderItem(ClientSwordSpirit.model(Math.max(0, sword.form())), x + (size - 16) / 2, y + (size - 16) / 2);
             } else if(kind==com.example.yuanxian.combat.SkillBindingRules.Kind.FATE) {
                 var icon = ClientMartialFates.skillIcon(supplied.technique().orElseThrow(), PanelAssets.category(TechniqueCategory.ACTIVE));
                 PanelAssets.draw(g,icon,x+2,y+2,size-4);
@@ -119,6 +123,19 @@ final class CombatHotbarHud {
                     g.fill(x+1,y+size-3,x+1+(size-2)*value.charge()/100,y+size-1,0xFFFFCF58);
                 }
                 if (index == GUARD_SLOT && ClientDefense.guarding(mc.player)) g.renderOutline(x,y,size,size,0xFF73FFE1);
+            }
+            if (sword != null && sword.ready() && sword.form() >= 0) {
+                var rules = FateReworkRules.get();
+                int capacity = rules.stages().get(sword.form()).capacity();
+                int fill = (size - 2) * Math.min(capacity, sword.bond().power()) / capacity;
+                g.fill(x+1,y+size-3,x+size-1,y+size-1,0xff243648);
+                g.fill(x+1,y+size-3,x+1+fill,y+size-1,0xff70f5e0);
+                if (sword.directed()) g.renderOutline(x, y, size, size, 0xffffce6b);
+                if (mc.player.isShiftKeyDown() && sword.form() == rules.stages().size() - 1) {
+                    long left = sword.volleyReadyAt() - mc.level.getGameTime();
+                    if (left > 0) g.drawCenteredString(mc.font, Long.toString(Math.ceilDiv(left, 20)), x + size / 2, y + 7, 0xffffffff);
+                    else g.renderOutline(x, y, size, size, sword.bond().power() >= rules.sword().volleyCost() ? 0xff70f5e0 : 0xffe07960);
+                }
             }
             var key=index==2?mc.options.keyUse:index==3?ClientCombatKeyMappings.DODGE:index==GUARD_SLOT?ClientCombatKeyMappings.GUARD:
                     ClientCombatKeyMappings.SKILL_KEYS.get(index<2?index:index-2);

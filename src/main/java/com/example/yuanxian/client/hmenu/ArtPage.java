@@ -2,6 +2,7 @@ package com.example.yuanxian.client.hmenu;
 
 import com.example.yuanxian.client.combat.ClientCombatKeyMappings;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
+import com.example.yuanxian.client.combat.ClientSwordSpirit;
 import com.example.yuanxian.client.cultivation.ClientCultivationIntentSender;
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
 import com.example.yuanxian.client.cultivation.panel.TechniqueFacts;
@@ -16,12 +17,15 @@ import com.example.yuanxian.combat.definition.BasicCombat;
 import com.example.yuanxian.combat.elemental.ElementalCombos;
 import com.example.yuanxian.combat.network.SkillBindingPayload;
 import com.example.yuanxian.combat.runtime.AirMovementRules;
+import com.example.yuanxian.combat.session.SwordLesson;
 import com.example.yuanxian.cultivation.data.HeartMethod.Slot;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.RealmDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
+import com.example.yuanxian.cultivation.fate.FateReworkRules;
+import com.example.yuanxian.cultivation.fate.SwordSpiritNetwork;
 import com.example.yuanxian.cultivation.network.MeditationIntentAction;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.equipment.immortal.ArmorSetEquipment;
@@ -59,6 +63,7 @@ final class ArtPage extends MenuPage {
 
     /** 图标、灵根漆色和品阶边。没有条目的神通按玄色处理。 */
     static Tech look(PanelContext c, ResourceLocation id) {
+        if (FateReworkRules.SWORD_ART.equals(id)) return new Tech("swordring", "", 3);
         var d = c.technique(id).orElse(null);
         String element = d == null || d.elements().isEmpty() ? "" : d.elements().getFirst().getPath();
         return new Tech(Glyphs.technique(id.getPath()), element, d == null ? 2 : Math.clamp(d.grade() - 1, 0, 3));
@@ -356,15 +361,86 @@ final class ArtPage extends MenuPage {
     }
 
     private static String kind(PanelContext c, Art art) {
+        if (art.id.equals(FateReworkRules.SWORD_ART)) {
+            var state = ClientSwordSpirit.local();
+            if (state == null || state.form() < 0) return "炼气后可唤出灵剑";
+            var stage = FateReworkRules.get().stages().get(state.form());
+            return c.realmName(stage.realm()).getString() + "　剑灵灵力 "
+                    + Math.min(state.bond().power(), stage.capacity()) + " / " + stage.capacity();
+        }
         if (art.definition == null) return art.kind == Kind.ARMOR_SET ? "法衣特性" : "天命神通";
         return TechniqueTiles.grade(c, art.definition) + "　" + (art.definition.isCore() ? HeartTechniques.slot(art.definition).title() + "心法" : TechniqueTiles.category(c, art.definition));
     }
 
     private static String brief(PanelContext c, Art art) {
+        if (art.id.equals(FateReworkRules.SWORD_ART)) {
+            String lock = key(ClientCombatKeyMappings.TARGET_LOCK);
+            var state = ClientSwordSpirit.local();
+            return "按 " + lock + " 锁定后派剑，再按技能键召回。"
+                    + (state != null && state.form() == FateReworkRules.get().stages().size() - 1 ? "潜行施放可五剑同出。" : "");
+        }
         String text = TechniqueFacts.brief(art.id);
         if (!text.isBlank()) return text;
         var facts = TechniqueFacts.of(c, art.id).facts();
         return facts.isEmpty() ? "" : facts.getFirst().text();
+    }
+
+    private void swordLessons(Board b, PanelContext c, List<Art> all, double x, double y, double width) {
+        var state = ClientSwordSpirit.local();
+        if (state == null || state.form() < 0) return;
+        int slots = FateReworkRules.get().stages().get(state.form()).lessons();
+        if (!state.ready() || slots == 0) {
+            b.text(x + width / 2, y + 32, !state.ready() ? "请将伴生灵剑放进快捷栏。" : "灵剑进化到金丹形态后可传法。", 24)
+                    .centre().middle().color(Board.SOFT);
+            return;
+        }
+        double step = (width + 12) / 3;
+        for (int i = 0; i < slots; i++) {
+            int slot = i;
+            var id = state.bond().lessons().get(i);
+            boolean filled = !id.equals(SkillBindings.EMPTY);
+            double left = x + step * (i + (3 - slots) / 2.0);
+            b.button(left, y, step - 12, 64, filled);
+            if (filled) b.tech(left + 34, y + 32, 46, look(c, id), false);
+            else b.icon("plus", left + 34, y + 32, 30);
+            b.text(left + 65, y + 32, filled ? TechniqueFacts.name(c, id) : "传授剑法", 24).middle()
+                    .shrink(step - 89).color(filled ? Board.ACCENT : Board.SOFT);
+            b.spot(left, y, step - 12, 64).tip(() -> filled ? lessonTip(c, id) : Tip.of("传授剑法").text("从已学剑法中选一门。"))
+                    .click(() -> lessons(c, all, slot, id, x, y));
+        }
+    }
+
+    private Tip lessonTip(PanelContext c, ResourceLocation id) {
+        var tip = Tip.of(TechniqueFacts.name(c, id), "剑灵").tech(look(c, id));
+        var lesson = SwordLesson.learned(c.registries(), c.profile(), id).orElse(null);
+        if (lesson == null) return tip.text("当前无法施展，点击更换。", Board.BAD);
+        String when = switch (lesson.role()) {
+            case WARD -> "有箭射向你时护身。";
+            case SANCTUARY -> "你被围攻、失衡或遇到箭矢时布阵。";
+            case CLOSE -> "优先对近身敌人施展。";
+            case RANGED -> "优先攻击远处敌人。";
+            case AREA -> "优先攻击聚在一起的敌人。";
+        };
+        return tip.text(when).pair("剑灵耗灵", Integer.toString(lesson.cost()))
+                .pair("冷却", java.math.BigDecimal.valueOf(lesson.cooldown() / 20.0).stripTrailingZeros().toPlainString() + " 秒");
+    }
+
+    private void lessons(PanelContext c, List<Art> all, int slot, ResourceLocation current, double x, double y) {
+        List<Popup.Entry> entries = new ArrayList<>();
+        for (var art : all) {
+            if (SwordLesson.learned(c.registries(), c.profile(), art.id).isEmpty()) continue;
+            entries.add(new Popup.Entry(art.look, art.name, current.equals(art.id), () -> lessonTip(c, art.id),
+                    () -> PacketDistributor.sendToServer(new SwordSpiritNetwork.Teach(slot, art.id))));
+        }
+        if (!current.equals(SkillBindings.EMPTY))
+            entries.add(new Popup.Entry("minus", "清空", "", true, () -> Tip.of("清空这一格"),
+                    () -> PacketDistributor.sendToServer(new SwordSpiritNetwork.Teach(slot, SkillBindings.EMPTY))));
+        if (entries.isEmpty()) {
+            entries.add(new Popup.Entry("scroll", "还没有可传授的剑法", "", false, null, null));
+        }
+        int columns = entries.size() <= 8 ? 1 : 6;
+        double height = 70 + 66 * Math.ceilDiv(entries.size(), columns);
+        menu.popup(new Popup("传授剑法", x, y - height - 12, columns, entries));
     }
 
     // 三个小功能：按境界筛、寻卷、正在做的事
@@ -528,6 +604,7 @@ final class ArtPage extends MenuPage {
         var growth = ArtGrowth.of(c, now.id);
         beads(b, c, growth, 1186, 694, 141, 8, 12, 716, 20);
         train(b, c, now, growth, 1158, 142, 1778, 142, 33);
+        if (now.id.equals(FateReworkRules.SWORD_ART)) swordLessons(b, c, all, 1132, 678, 672);
         boolean copy = menu.mentorNotes.roster().origins().containsKey(now.id.toString());
         b.text(1132, 770, brief(c, now), 25).within(672).lines(copy ? 2 : 3).color(Board.SOFT);
         provenance(b, now, 1132, 868, 672);
@@ -606,7 +683,10 @@ final class ArtPage extends MenuPage {
         b.dim(1390, 234, kind(c, now), 25);
         var growth = ArtGrowth.of(c, now.id);
         beads(b, c, growth, 1392, 330, 88, 7, 11, 352, 21);
-        b.text(1088, 448, brief(c, now), 27).within(500).lines(3).color(Board.SOFT);
+        if (now.id.equals(FateReworkRules.SWORD_ART)) {
+            swordLessons(b, c, all, 1088, 438, 664);
+            b.text(1088, 521, brief(c, now), 24).within(664).lines(2).color(Board.SOFT);
+        } else b.text(1088, 448, brief(c, now), 27).within(500).lines(3).color(Board.SOFT);
         train(b, c, now, growth, 1640, 478, 1722, 478, 28);
         keys(b, c, now, 1088, 592, 96, 84, 62, 230);
         provenance(b, now, 1088, 690, 664);

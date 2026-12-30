@@ -35,12 +35,12 @@ import java.util.*;
 /** Presentation only. Accepted server cues create meshes; local key presses create no hits or motion. */
 public final class ClientAdvancedArts {
     private record Stamp(net.minecraft.world.entity.Entity entity,long revision,long tick,int kind,ArtDefinition art,AttackMoveDefinition move) {}
-    private record Glow(int entity,ArtDefinition art,Vec3 origin,float yaw,float pitch,double born,double lifetime,boolean ward,
+    private record Glow(int entity,ArtDefinition art,Vec3 origin,float yaw,float pitch,double born,double lifetime,boolean ward,boolean spirit,
                         List<ArtRibbonShape.Quad> mesh) {}
     private static final Map<Integer,Stamp> STAMPS=new HashMap<>();
     private static final List<Glow> GLOWS=new ArrayList<>();
     private record SwordFrame(CombatArtStatePayload cue, ArtDefinition art, MentorshipSwordArt spec,
-                              double radius, long received) {}
+                              double radius, long received, boolean spirit) {}
     private static final List<SwordFrame> SWORDS = new ArrayList<>();
     private static ClientLevel world;
     private static long activeUntil=Long.MIN_VALUE,pendingUntil=Long.MIN_VALUE,localRevision;
@@ -50,7 +50,8 @@ public final class ClientAdvancedArts {
     private ClientAdvancedArts() {}
     static void install(IEventBus bus) {
         ClientMartialFates.install();
-        CombatArtReceiver.install(ClientAdvancedArts::receive);
+        ClientSwordSpirit.install();
+        CombatArtReceiver.install(payload -> receive(payload, false));
         ImplementMotionPayload.installReceiver(payload -> { ensureWorld(); ClientImplementMotion.receive(payload); });
         CombatHotbarReceiver.install(payload -> { ensureWorld();ClientCombatHotbar.receive(payload); });
         bus.addListener(ClientAdvancedArts::registerHud);
@@ -88,6 +89,7 @@ public final class ClientAdvancedArts {
         ClientRealmArtFx.tick();
         ClientImplementMotion.tick();
         ClientMartialFates.tick();
+        ClientSwordSpirit.tick();
         if(world!=null) STAMPS.entrySet().removeIf(e -> world.getEntity(e.getKey())!=e.getValue().entity());
         var player=Minecraft.getInstance().player;
         if(player==null || !player.isAlive())activeUntil=pendingUntil=Long.MIN_VALUE;
@@ -134,12 +136,12 @@ public final class ClientAdvancedArts {
                 && (spell.element()==DamageType.EARTH || spell.element()==DamageType.WATER)
                 && ClientCombatClock.elapsedSinceServer(stamp.tick()) < spell.pulses();
     }
-    private static void receive(CombatArtStatePayload p) {
+    static void receive(CombatArtStatePayload p, boolean spirit) {
         ensureWorld();Minecraft mc=Minecraft.getInstance();
         if(mc.player==null || mc.level==null) return;
         var art=ArtDefinition.find(p.artId()).orElse(null);
         if(art==null) return;
-        boolean self=p.entityId()==mc.player.getId();
+        boolean self=!spirit && p.entityId()==mc.player.getId();
         long now=ClientCombatClock.ticks();
         if(p.kind()==CombatArtStatePayload.COOLDOWN) {
             return;
@@ -151,19 +153,19 @@ public final class ClientAdvancedArts {
                 var growth = new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(
                         p.masteryStage(), p.refinementSteps(), 10000, 10000);
                 if (spec.kind() == MentorshipSwordArt.Kind.SWEEP) {
-                    SwordQiWaveRenderer.sweep(p.entityId(), p.revision(), p.origin(), Vec3.directionFromRotation(p.pitch(), p.yaw()),
+                    SwordQiWaveRenderer.sweep(p.entityId(), spirit ? Long.MAX_VALUE : p.revision(), p.origin(), Vec3.directionFromRotation(p.pitch(), p.yaw()),
                             growth.width(spec.radius()), spec.halfHeight());
                     return;
                 }
-                SWORDS.removeIf(frame -> frame.cue().entityId() == p.entityId() && frame.art().id().equals(p.artId()));
-                SWORDS.add(new SwordFrame(p, art, spec, growth.radius(spec.radius()), now));
+                SWORDS.removeIf(frame -> frame.spirit() == spirit && frame.cue().entityId() == p.entityId() && frame.art().id().equals(p.artId()));
+                SWORDS.add(new SwordFrame(p, art, spec, growth.radius(spec.radius()), now, spirit));
             });
             return;
         }
         if (p.kind() == CombatArtStatePayload.HIT || p.kind() == CombatArtStatePayload.PHASE_FRAME
                 || p.kind() == CombatArtStatePayload.PART_FRAME) {
             timeline.ifPresent(spec -> {
-                if (p.phase() < spec.phases().size()) ClientRealmArtFx.receive(caster, spec, p);
+                if (p.phase() < spec.phases().size()) ClientRealmArtFx.receive(caster, spec, p, spirit);
             });
             return;
         }
@@ -178,13 +180,13 @@ public final class ClientAdvancedArts {
             if (step == null) step = ElementalCombos.step(art.id(), net.minecraft.world.item.ItemStack.EMPTY, p.phase()).orElse(null);
             if (step == null) return;
         }
-        var old=STAMPS.get(p.entityId());
+        var old=spirit ? null : STAMPS.get(p.entityId());
         if(old!=null && old.entity()==caster && (p.revision()<old.revision() || (p.revision()==old.revision()
                 && (p.serverTick()<old.tick() || (p.serverTick()==old.tick() && p.kind()==old.kind()))))) return;
         var growth = new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(p.masteryStage(), p.refinementSteps(), 10000, 10000);
         var move = art.move(phaseIndex, growth);
         if (step != null) move = step.spell().move(move);
-        STAMPS.put(p.entityId(),new Stamp(caster,p.revision(),p.serverTick(),p.kind(),art,move));
+        if (!spirit) STAMPS.put(p.entityId(),new Stamp(caster,p.revision(),p.serverTick(),p.kind(),art,move));
         var phase=growth.phase(art.phases().get(phaseIndex));
         if(self) {
             if(p.kind()==CombatArtStatePayload.START) {
@@ -198,11 +200,11 @@ public final class ClientAdvancedArts {
             }
         }
         if (timeline.isPresent()) {
-            ClientRealmArtFx.receive(caster, timeline.orElseThrow(), p);
+            ClientRealmArtFx.receive(caster, timeline.orElseThrow(), p, spirit);
             return;
         }
         if(p.kind()==CombatArtStatePayload.STOP) {
-            GLOWS.removeIf(g -> g.entity()==p.entityId() && g.ward());return;
+            GLOWS.removeIf(g -> g.spirit()==spirit && g.entity()==p.entityId() && g.ward());return;
         }
         if(p.kind()==CombatArtStatePayload.START) {
             var soundOrigin = hand ? caster.position() : p.origin();
@@ -217,12 +219,12 @@ public final class ClientAdvancedArts {
         double life=ward && art.elemental().isPresent()?com.example.yuanxian.combat.elemental.ElementalRules.integer("telegraph_interval_ticks",1,20)+1:ward && art.lock().isPresent()?art.lock().get().telegraphInterval()+1:ward?Math.max(0,phase.move(CombatStyles.bundled(),1).activeStartTick()-p.age()
                 -ClientCombatClock.elapsedSinceServer(p.serverTick())):art.fxLifetimeTicks();
         if(life<=0)return;
-        if(ward && (art.lock().isPresent() || art.elemental().isPresent()))GLOWS.removeIf(g->g.entity()==p.entityId() && g.ward());
+        if(ward && (art.lock().isPresent() || art.elemental().isPresent()))GLOWS.removeIf(g->g.spirit()==spirit && g.entity()==p.entityId() && g.ward());
         // A repeated active-frame receipt refreshes the same pulse, rather than stacking opaque meshes.
-        if(!ward)GLOWS.removeIf(g -> g.entity()==p.entityId() && !g.ward() && g.art().id().equals(art.id()));
+        if(!ward)GLOWS.removeIf(g -> g.spirit()==spirit && g.entity()==p.entityId() && !g.ward() && g.art().id().equals(art.id()));
         if(GLOWS.size()>=64) GLOWS.removeFirst();
         var spell = step == null ? art.elemental().orElse(null) : step.spell();
-        GLOWS.add(new Glow(p.entityId(),art,p.origin(),p.yaw(),p.pitch(),now,life,ward,
+        GLOWS.add(new Glow(p.entityId(),art,p.origin(),p.yaw(),p.pitch(),now,life,ward,spirit,
                 spell != null ? ElementalShape.mesh(spell.grown(growth),ward,p.age(),art.particleCount()):
                 art.lock().isPresent()?LockedSwordShape.mesh(art.lock().get(),ward,p.age(),growth.radius(art.lock().get().radius())):
                         ArtRibbonShape.mesh(phase.fx(),phase.reach(),phase.shape().equals("ring")?360:phase.arc(),
@@ -257,7 +259,7 @@ public final class ClientAdvancedArts {
                     : cue.origin();
             var mesh = MentorshipSwordShape.mesh(frame.spec(), frame.radius(), age);
             draw(vertices, new Glow(cue.entityId(), frame.art(), center, cue.yaw(), 0, frame.received(),
-                    frame.spec().intervalTicks(), false, mesh), camera, .8f);
+                    frame.spec().intervalTicks(), false, frame.spirit(), mesh), camera, .8f);
         }
         buffers.endBatch(CombatRenderTypes.WEAPON_TRAIL_TRANSLUCENT);
     }

@@ -128,6 +128,23 @@ public final class TechniqueTiles {
                     .map(fate->c.text(fate.translationKey())).orElse(a.requiredFate().toString());
             lines.add(Component.literal("天命主动能力 · "+fateName));
             lines.add(Component.literal(a.description()));
+            if (id.equals(com.example.yuanxian.cultivation.fate.FateReworkRules.SWORD_ART)) {
+                var rules = com.example.yuanxian.cultivation.fate.FateReworkRules.get();
+                var state = com.example.yuanxian.client.combat.ClientSwordSpirit.local();
+                if (state == null || state.form() < 0) lines.add(Component.literal("炼气后可唤出灵剑。"));
+                else {
+                    var stage = rules.stages().get(state.form());
+                    lines.add(Component.literal("追击范围 " + (int) stage.reach() + " 格，出剑耗灵 " + rules.sword().strikeCost()
+                            + "，主人用剑命中时回灵 " + stage.charge() + "。"));
+                    if (state.form() < rules.stages().size() - 1)
+                        lines.add(Component.translatable("fate.yuanxian.sword.trial",
+                                c.realmName(rules.stages().get(state.form() + 1).realm()), Math.round(rules.trialFraction() * 100)));
+                    else lines.add(Component.literal("潜行时施放可唤出四柄旧剑形，消耗 " + rules.sword().volleyCost()
+                            + " 点剑灵灵力，持续 " + rules.sword().volleyTicks() / 20 + " 秒，冷却 "
+                            + rules.sword().volleyCooldown() / 20 + " 秒。"));
+                }
+                return lines;
+            }
             long cap=c.spiritualPowerCap();
             lines.add(Component.literal(String.format(Locale.ROOT,"耗灵 %d（上限的 %s%%，向上取整，至少 %d） · 冷却 %.1f 秒",
                     a.cost(cap),java.math.BigDecimal.valueOf(a.costFraction()).movePointRight(2).stripTrailingZeros().toPlainString(),

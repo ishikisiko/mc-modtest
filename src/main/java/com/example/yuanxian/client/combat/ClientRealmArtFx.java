@@ -88,7 +88,7 @@ final class ClientRealmArtFx {
         int sounded;
         double lastImpactSound = -100;
 
-        Cast(Entity caster, RealmArtTimeline art, CombatArtStatePayload payload) {
+        Cast(Entity caster, RealmArtTimeline art, CombatArtStatePayload payload, boolean spirit) {
             this.caster = caster;
             this.art = art;
             growth = new TechniqueCombatGrowth(payload.masteryStage(), payload.refinementSteps(), 10000, 10000);
@@ -99,7 +99,7 @@ final class ClientRealmArtFx {
             initial = new Transform(payload.origin(), payload.yaw(), payload.pitch(), true);
             phases = new Transform[art.phases().size()];
             java.util.Arrays.fill(phases, initial);
-            followsCaster = art.id().getPath().equals("rishi_jianlun");
+            followsCaster = !spirit && art.id().getPath().equals("rishi_jianlun");
         }
     }
 
@@ -123,22 +123,24 @@ final class ClientRealmArtFx {
         IMPACTS.clear();
     }
 
-    static void receive(Entity caster, RealmArtTimeline art, CombatArtStatePayload payload) {
+    static void receive(Entity caster, RealmArtTimeline art, CombatArtStatePayload payload, boolean spirit) {
+        // 玩家与剑同时施展同一招时，玩家的收招或闪避只更新自己的时间轴。
+        int key = spirit ? ~caster.getId() : caster.getId();
         if (payload.kind() == CombatArtStatePayload.START) {
-            if (!CASTS.containsKey(caster.getId()) && CASTS.size() >= MAX_CASTS) {
+            if (!CASTS.containsKey(key) && CASTS.size() >= MAX_CASTS) {
                 var oldest = CASTS.keySet().iterator();
                 oldest.next();
                 oldest.remove();
             }
-            var cast = new Cast(caster, art, payload);
-            CASTS.put(caster.getId(), cast);
+            var cast = new Cast(caster, art, payload, spirit);
+            CASTS.put(key, cast);
             LogUtils.getLogger().debug("REALM_ART_FX art={} caster={} phases={}", art.id(), caster.getId(), cast.mesh.phases().size());
             return;
         }
-        Cast cast = CASTS.get(caster.getId());
+        Cast cast = CASTS.get(key);
         if (cast == null || cast.revision != payload.revision() || !cast.art.id().equals(art.id())) return;
         if (payload.kind() == CombatArtStatePayload.STOP) {
-            CASTS.remove(caster.getId());
+            CASTS.remove(key);
         } else if (payload.kind() == CombatArtStatePayload.PHASE_FRAME && payload.phase() < cast.phases.length) {
             cast.phases[payload.phase()] = new Transform(payload.origin(), payload.yaw(), payload.pitch(), payload.age() != 0);
         } else if (payload.kind() == CombatArtStatePayload.PART_FRAME && art.splitFx(payload.phase())) {
