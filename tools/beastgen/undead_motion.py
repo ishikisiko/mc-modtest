@@ -4,7 +4,8 @@ from __future__ import annotations
 import math
 
 from tools.gen_undead_roster import catalogue, entry
-from . import anim, cuboid
+
+from . import anim, cuboid, two_link
 
 # Distance along the local X axis of the bow, in half-scale model units.
 FULL_DRAW = 20.4
@@ -14,55 +15,14 @@ def _sub(a, b):
     return tuple(x-y for x, y in zip(a, b))
 
 
-def _dot(a, b):
-    return sum(x*y for x, y in zip(a, b))
-
-
-def _unit(v):
-    length = math.hypot(*v)
-    return tuple(x / length for x in v)
-
-
-def _align(a, b):
-    """Shortest rotation between two limb vectors, in the same parent space."""
-    x, y, z = _unit(a)
-    u, v, w = _unit(b)
-    axis = (y*w-z*v, z*u-x*w, x*v-y*u)
-    cosine = x*u + y*v + z*w
-    if cosine < -.99999:
-        raise ValueError("arm pose reverses a bone")
-    out = cuboid.mat_identity()
-    for i in range(3):
-        j, k = (i+1) % 3, (i+2) % 3
-        out[i][i] = cosine
-        out[i][j] = -axis[k]
-        out[i][k] = axis[j]
-        for h in range(3):
-            out[i][h] += axis[i] * axis[h] / (1 + cosine)
-    return out
-
-
-def _degrees(m):
-    return tuple(map(math.degrees, (math.atan2(m[2][1], m[2][2]),
-                                    math.atan2(-m[2][0], math.hypot(m[0][0], m[1][0])),
-                                    math.atan2(m[1][0], m[0][0]))))
-
-
 def _arm(model, side, wrist, pole):
     """Find the elbow circle from the actual humerus and forearm; never stretch either bone."""
     arm, fore, hand = ("arm_" + side, "forearm_" + side, "hand_" + side)
     a, b = model.bone(fore).pivot, model.bone(hand).pivot
     ray = _sub(wrist, model.bone(arm).pivot)
-    length = math.hypot(*ray)
-    direction = _unit(ray)
-    bend = _unit(_sub(pole, [v*_dot(pole, direction) for v in direction]))
-    reach = (_dot(a, a) + length*length - _dot(b, b)) / (2*length)
-    radius = math.sqrt(_dot(a, a) - reach*reach)
-    elbow = [v*reach + p*radius for v, p in zip(direction, bend)]
-    upper = _align(a, elbow)
-    lower = _align(b, cuboid.mat_apply_dir(cuboid.mat_inverse_rigid(upper), _sub(ray, elbow)))
+    upper, lower = two_link.solve(a, b, ray, pole)
     palm = cuboid.mat_inverse_rigid(cuboid.mat_mul(upper, lower))
-    return {arm: _degrees(upper), fore: _degrees(lower), hand: _degrees(palm)}
+    return {arm: two_link.degrees(upper), fore: two_link.degrees(lower), hand: two_link.degrees(palm)}
 
 
 def _rotations(**angles):

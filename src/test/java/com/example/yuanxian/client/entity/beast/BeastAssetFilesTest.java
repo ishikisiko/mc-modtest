@@ -20,6 +20,8 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.client.animation.AnimationChannel;
@@ -153,8 +155,14 @@ final class BeastAssetFilesTest {
     @Test
     void fieldBeastsKeepRenderableMeshesAndServerTimedClips() throws Exception {
         var definitions = new BeastDefinitions(BeastDataLoader.load(BeastAssetFilesTest::openMain));
-        for (String name : new String[]{"tide_mud_crab", "hook_jaw_scorpion", "tide_dragon", "stele_ape",
-                "yan_dengzhen", "zhu_jiuyin", "pei_shoudeng", "zhaopo_peacock"}) {
+        var names = new ArrayList<>(List.of("tide_mud_crab", "hook_jaw_scorpion", "tide_dragon", "stele_ape",
+                "yan_dengzhen", "zhu_jiuyin", "pei_shoudeng", "zhaopo_peacock"));
+        for (String group : List.of("fauna", "enemies")) {
+            for (var row : fixture("data/yuanxian/beast/provincial_" + group + ".json").getAsJsonArray(group)) {
+                names.add(row.getAsJsonObject().get("id").getAsString());
+            }
+        }
+        for (String name : names) {
             var id = ResourceLocation.fromNamespaceAndPath("yuanxian", name);
             String assets = "assets/yuanxian/beast/" + name;
             var model = BeastModelFile.parse(assets + "_model.json", id, fixture(assets + "_model.json"));
@@ -170,6 +178,55 @@ final class BeastAssetFilesTest {
                 assertEquals(model.textureWidth(), image.getWidth(), name);
                 assertEquals(model.textureHeight(), image.getHeight(), name);
             }
+        }
+    }
+
+    @Test
+    void fieldLegsPlantSeparatelyAndWingsKeepBeatingAtZeroTravel() throws IOException {
+        var definitions = new BeastDefinitions(BeastDataLoader.load(BeastAssetFilesTest::openMain));
+        for (String name : List.of("tide_mud_crab", "hook_jaw_scorpion", "tidal_hammer_shrimp",
+                "windcut_vulture", "oak_canopy_owl", "rift_eared_bat")) {
+            var id = ResourceLocation.fromNamespaceAndPath("yuanxian", name);
+            String path = "assets/yuanxian/beast/" + name;
+            var file = BeastModelFile.parse(path, id, fixture(path + "_model.json"));
+            var animations = BeastAnimationFile.parse(path, id, fixture(path + "_animations.json"));
+            var mesh = BeastSurfaceMesh.parse(path, file, new java.io.StringReader(fixture(path + "_surface.json").toString()));
+            var gait = BeastGait.rates(file, animations, definitions.require(id), "walk", "run");
+            var clips = animations.toAnimationDefinitions();
+            var model = new BeastModel<>(file.toLayerDefinition().bakeRoot(), file, clips, gait, mesh);
+            var motion = new FieldAnimation(clips, gait);
+            var cycle = new FieldAnimation.Cycle();
+            if (name.equals("windcut_vulture") || name.equals("oak_canopy_owl") || name.equals("rift_eared_bat")) {
+                assertEquals("flight", motion.movement(false, false, false), name);
+                assertNull(motion.movement(true, false, false), name);
+                String joint = name.equals("rift_eared_bat") ? "wingtip_right" : "wingtip1";
+                motion.sample(model, cycle, 0, 0, 0, 0, "flight", 0);
+                var high = model.socket(joint);
+                model.root().getAllParts().forEach(ModelPart::resetPose);
+                float half = clips.get("flight").lengthInSeconds() * 10;
+                motion.sample(model, cycle, half, 0, 0, 0, "flight", 0);
+                assertTrue(high.distance(model.socket(joint)) > .35F, name);
+                continue;
+            }
+            assertTrue(gait.walkFootSpeed() > 0 && gait.runFootSpeed() > gait.walkFootSpeed(), name + gait);
+            for (var detail : List.of(mesh.near(), mesh.far())) {
+                for (String side : List.of("left", "right")) {
+                    for (int i = 0; i < 4; i++) {
+                        String bone = "sole_leg_" + side + "_" + i;
+                        assertTrue(detail.parts().stream().anyMatch(p -> p.bone().equals(bone)), name + bone);
+                    }
+                }
+            }
+            float swing = clips.get("walk").lengthInSeconds() * 20 / gait.walk();
+            motion.sample(model, cycle, 0, 0, 1, 0, null, 0);
+            model.root().getAllParts().forEach(ModelPart::resetPose);
+            motion.sample(model, cycle, 1, swing * .25F, 1, 0, null, 0);
+            var front = model.socket("sole_leg_left_0");
+            var next = model.socket("sole_leg_left_1");
+            assertTrue(Math.abs(front.y - next.y) > .035F, name + " adjacent feet should not lift as one");
+            model.root().getAllParts().forEach(ModelPart::resetPose);
+            motion.sample(model, cycle, 2, swing * .75F, 1, 0, null, 0);
+            assertTrue(front.distance(model.socket("sole_leg_left_0")) > .07F, name);
         }
     }
 

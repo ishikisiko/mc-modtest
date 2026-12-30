@@ -13,37 +13,153 @@
       "cubes": []
     },
     {
-      "name": "leg_left_back",
+      "name": "body",
       "parent": "root",
-      "pivot": [-3.712, -12.2496, 6.496],
+      "pivot": [0.0, -12.848, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "tail",
+      "parent": "body",
+      "pivot": [0.0, -0.544, 9.248],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_left_back",
+      "parent": "body",
+      "pivot": [-3.184, 0.64, 7.392],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_left_front",
-      "parent": "root",
-      "pivot": [-3.712, -12.2496, -6.496],
+      "parent": "body",
+      "pivot": [-3.184, 0.832, -6.672],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_right_back",
-      "parent": "root",
-      "pivot": [3.712, -12.2496, 6.496],
+      "parent": "body",
+      "pivot": [3.184, 0.64, 7.392],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_right_front",
-      "parent": "root",
-      "pivot": [3.712, -12.2496, -6.496],
+      "parent": "body",
+      "pivot": [3.184, 0.832, -6.672],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
-      "parent": "root",
-      "pivot": [0.0, -17.632, -8.4448],
+      "parent": "body",
+      "pivot": [0.0, -4.784, -8.4448],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_left_front",
+      "parent": "leg_left_front",
+      "pivot": [-0.6413, 5.0931, 2.968],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left_front",
+      "parent": "shin_leg_left_front",
+      "pivot": [0.187, 5.7805, -3.368],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.1424, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "shin_leg_left_back",
+      "parent": "leg_left_back",
+      "pivot": [-0.6413, 5.1834, -3.0154],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left_back",
+      "parent": "shin_leg_left_back",
+      "pivot": [0.187, 5.8822, 2.6154],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.1424, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "shin_leg_right_front",
+      "parent": "leg_right_front",
+      "pivot": [0.6413, 5.0931, 2.968],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right_front",
+      "parent": "shin_leg_right_front",
+      "pivot": [-0.187, 5.7805, -3.368],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.1424, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [12, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "shin_leg_right_back",
+      "parent": "leg_right_back",
+      "pivot": [0.6413, 5.1834, -3.0154],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right_back",
+      "parent": "shin_leg_right_back",
+      "pivot": [-0.187, 5.8822, 2.6154],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.1424, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [8, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "ear_left",
+      "parent": "head",
+      "pivot": [-2.544, -2.976, -0.4352],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "ear_right",
+      "parent": "head",
+      "pivot": [2.544, -2.976, -0.4352],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     }

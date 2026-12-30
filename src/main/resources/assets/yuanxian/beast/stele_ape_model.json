@@ -53,6 +53,78 @@
       "pivot": [6.08, -138.88, 54.24],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
+    },
+    {
+      "name": "leg_left",
+      "parent": "hips",
+      "pivot": [-28.544, 0.288, -0.64],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_left",
+      "parent": "leg_left",
+      "pivot": [-7.488, 22.08, -13.472],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left",
+      "parent": "shin_leg_left",
+      "pivot": [-1.024, 19.696, 13.072],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 9.576, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "elbow_left",
+      "parent": "arm_left",
+      "pivot": [-14.336, 39.4469, -12.7526],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_right",
+      "parent": "hips",
+      "pivot": [28.544, 0.288, -0.64],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_right",
+      "parent": "leg_right",
+      "pivot": [7.488, 22.08, -13.472],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right",
+      "parent": "shin_leg_right",
+      "pivot": [1.024, 19.696, 13.072],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 9.576, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "elbow_right",
+      "parent": "arm_right",
+      "pivot": [14.336, 39.4469, -12.7526],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
     }
   ],
   "surface_mesh": "yuanxian:beast/stele_ape_surface.json"

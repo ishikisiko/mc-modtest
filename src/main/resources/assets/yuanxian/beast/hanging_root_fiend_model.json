@@ -15,30 +15,102 @@
     {
       "name": "body",
       "parent": "root",
-      "pivot": [0.0, 0.0, 0.0],
+      "pivot": [0.0, -19.488, -0.336],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
       "parent": "body",
-      "pivot": [0.0, -24.96, -3.2],
+      "pivot": [0.0, -5.472, -2.864],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "arml",
       "parent": "body",
-      "pivot": [-6.88, -23.04, 0.24],
+      "pivot": [-6.88, -3.552, 0.576],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "armr",
       "parent": "body",
-      "pivot": [6.88, -23.04, 0.24],
+      "pivot": [6.88, -3.552, 0.576],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
+    },
+    {
+      "name": "elbow_left",
+      "parent": "arml",
+      "pivot": [-5.824, -6.864, 1.152],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_left",
+      "parent": "body",
+      "pivot": [-3.248, 7.84, 0.88],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_left",
+      "parent": "leg_left",
+      "pivot": [-1.008, 4.848, -3.248],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left",
+      "parent": "shin_leg_left",
+      "pivot": [0.464, 4.8, 1.728],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.968, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "elbow_right",
+      "parent": "armr",
+      "pivot": [5.824, -6.864, 1.152],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_right",
+      "parent": "body",
+      "pivot": [3.248, 7.84, 0.88],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_right",
+      "parent": "leg_right",
+      "pivot": [1.008, 4.848, -3.248],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right",
+      "parent": "shin_leg_right",
+      "pivot": [-0.464, 4.8, 1.728],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.968, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
     }
   ],
   "surface_mesh": "yuanxian:beast/hanging_root_fiend_surface.json"

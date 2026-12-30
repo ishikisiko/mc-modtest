@@ -15,51 +15,123 @@
     {
       "name": "body",
       "parent": "root",
-      "pivot": [0.0, 0.0, 0.0],
+      "pivot": [0.0, -12.1165, 0.0],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "tail",
       "parent": "body",
-      "pivot": [0.0, -8.64, 4.16],
+      "pivot": [0.0, 3.4765, 4.16],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
       "parent": "body",
-      "pivot": [0.0, -16.48, -0.72],
+      "pivot": [0.0, -4.3635, -0.72],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "wing_neg_1",
       "parent": "body",
-      "pivot": [-5.28, -17.088, 1.2],
+      "pivot": [-5.248, -4.416, -0.896],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "foot_neg_1",
       "parent": "body",
-      "pivot": [-3.104, -5.44, -2.576],
+      "pivot": [-3.136, 5.824, -2.496],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "wing1",
       "parent": "body",
-      "pivot": [5.28, -17.088, 1.2],
+      "pivot": [5.248, -4.416, -0.896],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "foot1",
       "parent": "body",
-      "pivot": [3.104, -5.44, -2.576],
+      "pivot": [3.136, 5.824, -2.496],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
+    },
+    {
+      "name": "wingtip_neg_1",
+      "parent": "wing_neg_1",
+      "pivot": [-10.6929, -1.5259, -0.862],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "primary_left",
+      "parent": "wingtip_neg_1",
+      "pivot": [-5.4513, 0.1281, 0.594],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_foot_neg_1",
+      "parent": "foot_neg_1",
+      "pivot": [0.0, 3.184, 2.304],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_foot_neg_1",
+      "parent": "shin_foot_neg_1",
+      "pivot": [0.0, 2.384, -3.424],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.568, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "wingtip1",
+      "parent": "wing1",
+      "pivot": [10.6929, -1.5259, -0.862],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "primary_right",
+      "parent": "wingtip1",
+      "pivot": [5.4513, 0.1281, 0.594],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_foot1",
+      "parent": "foot1",
+      "pivot": [0.0, 3.184, 2.304],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_foot1",
+      "parent": "shin_foot1",
+      "pivot": [0.0, 2.384, -3.424],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.568, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
     }
   ],
   "surface_mesh": "yuanxian:beast/oak_canopy_owl_surface.json"

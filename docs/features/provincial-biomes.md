@@ -46,6 +46,12 @@
 
 敌人属性、群系、攻击和掉落名称维护在 `blueprints/beasts/provincial_enemies/catalogue.json`，同目录保留三维原稿和材料图标。`python3 -m tools.field_encounters.hostiles` 生成出生、物品和战利品资源，`python3 -m tools.beastgen build <敌人 ID>` 生成对应的模型、贴图和动画。
 
+## 生物模型和动作
+
+十四种群系动物、十六种敌人、泥甲潮蟹、钩颚砂蝎和两只群系首领共用 [field.py](../../tools/beastgen/field.py) 的导出入口。各物种在原稿上调整轮廓、材质和关节，近景与远景共用骨架。步足的着地位置在生成时求解，游戏按足底的位移匹配步频。每个招式沿用服务端配置的命中时点和总时长。
+
+客户端的 [FieldAnimation](../../src/main/java/com/example/yuanxian/client/entity/beast/FieldAnimation.java) 根据实体所在环境切换动作。断风鹫和栎冠伏鸮在地面收翅，悬停时持续拍翼；伞翼岩貂离地后展开翼膜。水中划动、攀爬和起跳也有各自的姿态。检查时可用 `python3 -m tools.beastgen build <生物 ID> --check` 回读资源，再用 `python3 -m tools.beastgen preview <生物 ID>` 查看单段动画。
+
 ## 查找群系和维护地貌
 
 管理员可用 `/yuanxian worldplan provincial_biomes` 查看十六组的坐标，`centers` 列出同种群系的全部规划中心，`waterfalls` 列出落水口及方向。也可用 `/locate biome` 搜索已注册的群系。`/yuanxian worldplan provincial_biomes sample <位置>` 显示已加载位置的群系、地表和当前自然补刷条件。

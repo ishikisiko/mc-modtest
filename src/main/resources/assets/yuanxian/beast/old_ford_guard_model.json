@@ -15,49 +15,114 @@
     {
       "name": "body",
       "parent": "root",
-      "pivot": [0.0, 0.0, 0.0],
+      "pivot": [0.0, -20.48, 0.0],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "boot_neg_1",
       "parent": "body",
-      "pivot": [-2.96, -15.088, 0.0],
+      "pivot": [-2.96, 5.392, 0.0],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "arm_neg_1",
       "parent": "body",
-      "pivot": [-7.056, -27.472, -0.336],
+      "pivot": [-7.056, -6.992, -0.336],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "boot1",
       "parent": "body",
-      "pivot": [2.96, -15.088, 0.0],
+      "pivot": [2.96, 5.392, 0.0],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "arm1",
       "parent": "body",
-      "pivot": [7.056, -27.472, -0.336],
-      "rotation": [0.0, 0.0, 0.0],
-      "cubes": []
-    },
-    {
-      "name": "staff",
-      "parent": "arm1",
-      "pivot": [2.784, 8.128, -6.832],
+      "pivot": [7.056, -6.992, -0.336],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
       "parent": "body",
-      "pivot": [0.0, -28.928, -1.056],
+      "pivot": [0.0, -8.448, -1.056],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sash",
+      "parent": "body",
+      "pivot": [1.376, 4.64, -3.584],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_boot_neg_1",
+      "parent": "boot_neg_1",
+      "pivot": [0.0, 5.9115, -3.856],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_boot_neg_1",
+      "parent": "shin_boot_neg_1",
+      "pivot": [0.0, 6.5525, 3.648],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 1.464, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "elbow_left",
+      "parent": "arm_neg_1",
+      "pivot": [-2.432, 6.64, -1.712],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_boot1",
+      "parent": "boot1",
+      "pivot": [0.0, 5.9115, -3.856],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_boot1",
+      "parent": "shin_boot1",
+      "pivot": [0.0, 6.5525, 3.648],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 1.464, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "elbow_right",
+      "parent": "arm1",
+      "pivot": [2.432, 6.64, -1.712],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "staff",
+      "parent": "elbow_right",
+      "pivot": [0.352, 1.488, -5.12],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     }

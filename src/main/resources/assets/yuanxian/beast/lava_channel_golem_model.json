@@ -15,42 +15,100 @@
     {
       "name": "body",
       "parent": "root",
-      "pivot": [0.0, 0.0, 0.0],
+      "pivot": [0.0, -24.128, 0.0],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "foot_neg_1",
       "parent": "body",
-      "pivot": [-4.752, -16.352, -0.16],
+      "pivot": [-4.752, 7.776, -0.16],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "arm_neg_1",
       "parent": "body",
-      "pivot": [-10.944, -31.36, 0.0],
+      "pivot": [-10.944, -7.232, 0.0],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "foot1",
       "parent": "body",
-      "pivot": [4.752, -16.352, -0.16],
+      "pivot": [4.752, 7.776, -0.16],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "arm1",
       "parent": "body",
-      "pivot": [10.944, -31.36, 0.0],
+      "pivot": [10.944, -7.232, 0.0],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
       "parent": "body",
-      "pivot": [0.0, -34.128, -0.72],
+      "pivot": [0.0, -10.0, -0.72],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_foot_neg_1",
+      "parent": "foot_neg_1",
+      "pivot": [0.0, 6.4247, -4.304],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_foot_neg_1",
+      "parent": "shin_foot_neg_1",
+      "pivot": [0.0, 6.6153, 3.888],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 2.184, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "elbow_left",
+      "parent": "arm_neg_1",
+      "pivot": [-2.32, 7.68, -1.616],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_foot1",
+      "parent": "foot1",
+      "pivot": [0.0, 6.4247, -4.304],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_foot1",
+      "parent": "shin_foot1",
+      "pivot": [0.0, 6.6153, 3.888],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 2.184, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "elbow_right",
+      "parent": "arm1",
+      "pivot": [2.32, 7.68, -1.616],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     }

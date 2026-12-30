@@ -13,44 +13,153 @@
       "cubes": []
     },
     {
-      "name": "leg_left_back",
+      "name": "body",
       "parent": "root",
-      "pivot": [-4.224, -7.1808, 7.392],
+      "pivot": [0.0, -8.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_left_back",
+      "parent": "body",
+      "pivot": [-4.736, 0.704, 7.936],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_left_front",
-      "parent": "root",
-      "pivot": [-4.224, -7.1808, -7.392],
+      "parent": "body",
+      "pivot": [-4.736, 0.912, -7.168],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_right_back",
-      "parent": "root",
-      "pivot": [4.224, -7.1808, 7.392],
+      "parent": "body",
+      "pivot": [4.736, 0.704, 7.936],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_right_front",
-      "parent": "root",
-      "pivot": [4.224, -7.1808, -7.392],
+      "parent": "body",
+      "pivot": [4.736, 0.912, -7.168],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "tail",
-      "parent": "root",
-      "pivot": [0.0, -6.7584, 12.144],
+      "parent": "body",
+      "pivot": [0.0, 0.448, 10.08],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
-      "parent": "root",
-      "pivot": [0.0, -9.3984, -9.6096],
+      "parent": "body",
+      "pivot": [0.0, -1.3984, -9.6096],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_left_front",
+      "parent": "leg_left_front",
+      "pivot": [-0.9216, 2.7664, 1.7507],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left_front",
+      "parent": "shin_leg_left_front",
+      "pivot": [0.2688, 3.1574, -2.1507],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.1642, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "shin_leg_left_back",
+      "parent": "leg_left_back",
+      "pivot": [-0.9216, 2.8642, -1.8021],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left_back",
+      "parent": "shin_leg_left_back",
+      "pivot": [0.2688, 3.2677, 1.4021],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.1642, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "shin_leg_right_front",
+      "parent": "leg_right_front",
+      "pivot": [0.9216, 2.7664, 1.7507],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right_front",
+      "parent": "shin_leg_right_front",
+      "pivot": [-0.2688, 3.1574, -2.1507],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.1642, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [12, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "shin_leg_right_back",
+      "parent": "leg_right_back",
+      "pivot": [0.9216, 2.8642, -1.8021],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right_back",
+      "parent": "shin_leg_right_back",
+      "pivot": [-0.2688, 3.2677, 1.4021],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 0.1642, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [8, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "ear_left",
+      "parent": "head",
+      "pivot": [-3.984, -1.9456, 0.0576],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "ear_right",
+      "parent": "head",
+      "pivot": [3.984, -1.9456, 0.0576],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     }

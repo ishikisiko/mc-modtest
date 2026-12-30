@@ -15,42 +15,56 @@
     {
       "name": "body",
       "parent": "root",
-      "pivot": [0.0, 0.0, 0.0],
+      "pivot": [0.0, -11.3988, -0.368],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
       "parent": "body",
-      "pivot": [0.0, -10.4, -8.64],
+      "pivot": [0.0, 0.9988, -8.272],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "fin_neg_1",
       "parent": "body",
-      "pivot": [-6.72, -9.6, -2.56],
+      "pivot": [-6.72, 1.7988, -2.192],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "fin1",
       "parent": "body",
-      "pivot": [6.72, -9.6, -2.56],
+      "pivot": [6.72, 1.7988, -2.192],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "crest",
       "parent": "body",
-      "pivot": [0.0, -15.84, 1.12],
+      "pivot": [0.0, -4.4412, 1.488],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "tail",
       "parent": "body",
-      "pivot": [0.0, -9.12, 8.16],
+      "pivot": [0.0, 2.2788, 8.528],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "fluke",
+      "parent": "tail",
+      "pivot": [0.0, 0.0412, 5.568],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "pivot": [0.0, 2.7772, 0.272],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     }

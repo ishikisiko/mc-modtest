@@ -15,133 +15,98 @@
     {
       "name": "body",
       "parent": "root",
-      "pivot": [0.0, 0.0, 0.0],
-      "rotation": [0.0, 0.0, 0.0],
-      "cubes": []
-    },
-    {
-      "name": "body_mesh_6",
-      "parent": "body",
-      "pivot": [-44.64, -29.44, 248.32],
-      "rotation": [0.0, 0.0, 0.0],
-      "cubes": []
-    },
-    {
-      "name": "body_mesh_7",
-      "parent": "body",
-      "pivot": [-49.12, -19.2, 246.88],
-      "rotation": [0.0, 0.0, 0.0],
-      "cubes": []
-    },
-    {
-      "name": "body_mesh_8",
-      "parent": "body",
-      "pivot": [-59.52, -20.32, 256.0],
-      "rotation": [0.0, 0.0, 0.0],
-      "cubes": []
-    },
-    {
-      "name": "body_mesh_10",
-      "parent": "body",
-      "pivot": [-36.64, -23.36, 246.88],
-      "rotation": [0.0, 0.0, 0.0],
-      "cubes": []
-    },
-    {
-      "name": "body_mesh_11",
-      "parent": "body",
-      "pivot": [-34.88, -26.72, 256.0],
+      "pivot": [0.0, -46.88, -55.536],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "spine_0",
       "parent": "body",
-      "pivot": [0.0, -45.76, -24.8],
+      "pivot": [0.0, 1.12, 30.736],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "spine_1",
       "parent": "body",
-      "pivot": [3.68, -44.16, 17.6],
+      "pivot": [3.68, 2.72, 73.136],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "spine_2",
       "parent": "body",
-      "pivot": [9.92, -41.12, 60.96],
+      "pivot": [9.92, 5.76, 116.496],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "spine_3",
       "parent": "body",
-      "pivot": [12.64, -35.84, 100.16],
+      "pivot": [12.64, 11.04, 155.696],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "spine_4",
       "parent": "body",
-      "pivot": [8.32, -30.4, 135.04],
+      "pivot": [8.32, 16.48, 190.576],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "spine_5",
       "parent": "body",
-      "pivot": [-1.92, -25.28, 168.32],
+      "pivot": [-1.92, 21.6, 223.856],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "spine_6",
       "parent": "body",
-      "pivot": [-15.04, -21.6, 199.04],
+      "pivot": [-15.04, 25.28, 254.576],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "spine_7",
       "parent": "body",
-      "pivot": [-28.8, -20.32, 225.6],
+      "pivot": [-28.8, 26.56, 281.136],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_left_front",
       "parent": "body",
-      "pivot": [-19.84, -47.04, -69.44],
+      "pivot": [-20.32, 1.92, -13.904],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_left_back",
       "parent": "body",
-      "pivot": [-19.84, -47.04, 54.88],
+      "pivot": [-20.32, 1.92, 110.416],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_right_front",
       "parent": "body",
-      "pivot": [19.84, -47.04, -69.44],
+      "pivot": [20.32, 1.92, -13.904],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_right_back",
       "parent": "body",
-      "pivot": [19.84, -47.04, 54.88],
+      "pivot": [20.32, 1.92, 110.416],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
       "parent": "body",
-      "pivot": [0.0, -50.08, -81.28],
+      "pivot": [0.0, -3.2, -25.744],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
@@ -165,6 +130,115 @@
       "pivot": [15.3573, -4.672, -25.5558],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
+    },
+    {
+      "name": "fluke",
+      "parent": "spine_7",
+      "pivot": [-2.256, -1.056, 3.04],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "whisker_left",
+      "parent": "head",
+      "pivot": [-21.76, -5.44, -67.68],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_left_front",
+      "parent": "leg_left_front",
+      "pivot": [-13.952, 16.48, 12.368],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left_front",
+      "parent": "shin_leg_left_front",
+      "pivot": [-2.144, 22.544, -15.232],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 4.936, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "shin_leg_left_back",
+      "parent": "leg_left_back",
+      "pivot": [-13.952, 16.48, -13.28],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left_back",
+      "parent": "shin_leg_left_back",
+      "pivot": [-2.144, 22.544, 10.416],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 4.936, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "whisker_right",
+      "parent": "head",
+      "pivot": [9.28, -5.44, -71.84],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_right_front",
+      "parent": "leg_right_front",
+      "pivot": [13.952, 16.48, 12.368],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right_front",
+      "parent": "shin_leg_right_front",
+      "pivot": [2.144, 22.544, -15.232],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 4.936, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [12, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "shin_leg_right_back",
+      "parent": "leg_right_back",
+      "pivot": [13.952, 16.48, -13.28],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right_back",
+      "parent": "shin_leg_right_back",
+      "pivot": [2.144, 22.544, 10.416],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, 4.936, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [8, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
     }
   ],
   "surface_mesh": "yuanxian:beast/tide_dragon_surface.json"

@@ -13,39 +13,111 @@
       "cubes": []
     },
     {
-      "name": "leg_left",
+      "name": "body",
       "parent": "root",
-      "pivot": [-1.7856, -17.1616, 0.0],
+      "pivot": [0.0, -18.752, 0.56],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "tail",
+      "parent": "body",
+      "pivot": [0.0, 0.0, 5.424],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "leg_left",
+      "parent": "body",
+      "pivot": [-2.032, 1.088, -0.56],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "wing_left",
-      "parent": "root",
-      "pivot": [-2.8768, -18.7488, 1.1904],
+      "parent": "body",
+      "pivot": [-2.944, -1.472, -2.768],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "leg_right",
-      "parent": "root",
-      "pivot": [1.7856, -17.1616, 0.0],
+      "parent": "body",
+      "pivot": [2.032, 1.088, -0.56],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "wing_right",
-      "parent": "root",
-      "pivot": [2.8768, -18.7488, 1.1904],
+      "parent": "body",
+      "pivot": [2.944, -1.472, -2.768],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "head",
-      "parent": "root",
-      "pivot": [0.0, -32.24, -9.0272],
+      "parent": "body",
+      "pivot": [0.0, -13.488, -9.5872],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
+    },
+    {
+      "name": "wingtip_left",
+      "parent": "wing_left",
+      "pivot": [-1.184, 1.472, 4.64],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_left",
+      "parent": "leg_left",
+      "pivot": [0.0, 8.3255, 2.464],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_left",
+      "parent": "shin_leg_left",
+      "pivot": [0.0, 8.5545, -3.888],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, -0.216, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "wingtip_right",
+      "parent": "wing_right",
+      "pivot": [1.184, 1.472, 4.64],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "shin_leg_right",
+      "parent": "leg_right",
+      "pivot": [0.0, 8.3255, 2.464],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "sole_leg_right",
+      "parent": "shin_leg_right",
+      "pivot": [0.0, 8.5545, -3.888],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": [
+        {
+          "origin": [-0.5, -0.216, -0.5],
+          "size": [1.0, 1.0, 1.0],
+          "uv": [4, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
     }
   ],
   "surface_mesh": "yuanxian:beast/stonebank_heron_surface.json"
