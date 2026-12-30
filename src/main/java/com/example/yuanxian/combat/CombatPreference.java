@@ -21,7 +21,8 @@ public record CombatPreference(CombatMode combatMode, SkillBindings skillBinding
                     .apply(instance, CombatPreference::new));
 
     public CombatPreference {
-        Objects.requireNonNull(combatMode, "combatMode");
+        // 已保存的原版模式也统一进入修仙战斗，保留玩家的技能和防御配置。
+        combatMode = CombatMode.CULTIVATION;
         Objects.requireNonNull(skillBindings, "skillBindings");
         Objects.requireNonNull(basicForm, "basicForm");
         // 观察改为潜行触发，释放原先分配给它的槽位。
@@ -47,9 +48,5 @@ public record CombatPreference(CombatMode combatMode, SkillBindings skillBinding
 
     public static CombatPreference defaultPreference() {
         return new CombatPreference(CombatMode.CULTIVATION);
-    }
-
-    public CombatPreference toggled() {
-        return new CombatPreference(combatMode.toggled(),skillBindings,handArt,dodge,guard,basicForm);
     }
 }

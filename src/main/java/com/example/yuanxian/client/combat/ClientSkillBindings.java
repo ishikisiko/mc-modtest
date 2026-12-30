@@ -5,9 +5,13 @@ import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.network.*;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
-import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.*;
 
@@ -19,7 +23,29 @@ public final class ClientSkillBindings {
     private static int waveKey=-1;
     private static String feedback="";
     private ClientSkillBindings(){}
-    static void install(){SkillBindingsReceiver.install(ClientSkillBindings::receive);}
+    private static boolean seventhPressed;
+
+    static void install() {
+        SkillBindingsReceiver.install(ClientSkillBindings::receive);
+        NeoForge.EVENT_BUS.addListener((InputEvent.Key event) ->
+                press(InputConstants.getKey(event.getKey(), event.getScanCode()), event.getAction()));
+        NeoForge.EVENT_BUS.addListener((InputEvent.MouseButton.Post event) ->
+                press(InputConstants.Type.MOUSE.getOrCreate(event.getButton()), event.getAction()));
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening event) -> seventhPressed = false);
+    }
+
+    private static boolean inGame(Minecraft mc) {
+        return mc.player != null && mc.level != null && mc.player.isAlive() && !mc.player.isSpectator()
+                && mc.screen == null && mc.getOverlay() == null && mc.player.containerMenu == mc.player.inventoryMenu
+                && !mc.isPaused() && mc.isWindowActive();
+    }
+
+    /** 背包里的 R 留给配方查询。关界面后仍按住按键产生的重复事件不算新按下。 */
+    private static void press(InputConstants.Key key, int action) {
+        if (action == InputConstants.PRESS && key.equals(ClientCombatKeyMappings.SKILL_SEVENTH.getKey())) {
+            seventhPressed = inGame(Minecraft.getInstance());
+        }
+    }
     private static void receive(SkillBindingsSnapshotPayload value) {
         var mc=Minecraft.getInstance();
         if(mc.player==null || mc.level==null || value.entityId()!=mc.player.getId()
@@ -88,9 +114,9 @@ public final class ClientSkillBindings {
     static boolean chargingByKey(){return waveKey>=0;}
     static void tick() {
         var mc=Minecraft.getInstance();
-        boolean input=mc.player!=null && mc.level!=null && mc.player.isAlive() && !mc.player.isSpectator()
-                && mc.screen==null && !mc.isPaused() && mc.isWindowActive();
-        boolean cultivationInput=input && ClientCombatState.mode()==CombatMode.CULTIVATION;
+        boolean cultivationInput = inGame(mc) && ClientCombatState.mode() == CombatMode.CULTIVATION;
+        boolean allowSeventh = seventhPressed;
+        seventhPressed = false;
         int heldWave = waveKey;
         if(waveKey>=0) {
             if(!cultivationInput) {PacketDistributor.sendToServer(CombatCancelChargeIntentPayload.INSTANCE);waveKey=-1;}
@@ -101,6 +127,10 @@ public final class ClientSkillBindings {
         for(int slot=0;slot<SkillBindings.SIZE;slot++) {
             var key=ClientCombatKeyMappings.SKILL_KEYS.get(slot);
             while(key.consumeClick()) {
+                if (key == ClientCombatKeyMappings.SKILL_SEVENTH) {
+                    if (!allowSeventh) continue;
+                    allowSeventh = false;
+                }
                 // 松键这一刻仍可能积着长按产生的重复按键，不能用它再开一次蓄力。
                 if (slot == heldWave) continue;
                 if(!cultivationInput || waveKey>=0 || ClientSwordQi.chargingLocal() || !ClientAdvancedArts.canStartBoundSkill()
@@ -114,5 +144,5 @@ public final class ClientSkillBindings {
             }
         }
     }
-    static void clear(){snapshot=null;pending=null;waveKey=-1;feedback="";}
+    static void clear(){seventhPressed=false;snapshot=null;pending=null;waveKey=-1;feedback="";}
 }

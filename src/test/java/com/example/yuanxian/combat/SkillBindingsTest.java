@@ -11,15 +11,17 @@ class SkillBindingsTest {
         var old=CombatPreference.CODEC.parse(JsonOps.INSTANCE,JsonParser.parseString("{\"combat_mode\":\"cultivation\"}")).getOrThrow();
         assertEquals(SkillBindings.defaults(),old.skillBindings());
     }
-    @Test void loadoutSurvivesCodecAndModeChanges() {
-        var configured=new CombatPreference(CombatMode.CULTIVATION,SkillBindings.defaults().with(0,id("jianqi_jue")).with(5,id("qinglian_jiange")),id("linghuo_shu"),
+    @Test void loadoutSurvivesCodec() {
+        var configured=new CombatPreference(CombatMode.CULTIVATION,SkillBindings.defaults().with(0,id("jianqi_jue")).with(6,id("qinglian_jiange")),id("linghuo_shu"),
                 id("liuyun_bu"), id("jingang_zhang"));
         var encoded=CombatPreference.CODEC.encodeStart(JsonOps.INSTANCE,configured).getOrThrow();
         assertEquals(configured,CombatPreference.CODEC.parse(JsonOps.INSTANCE,encoded).getOrThrow());
-        assertEquals(configured.skillBindings(),configured.toggled().skillBindings());
-        assertEquals(configured.handArt(),configured.toggled().handArt());
-        assertEquals(configured.dodge(), configured.toggled().dodge());
-        assertEquals(configured.guard(), configured.toggled().guard());
+    }
+    @Test void existingSixKeysKeepTheirOrderAndRStartsEmpty() {
+        var saved = SkillBindings.defaults().with(5, id("qinglian_jiange"));
+        var list = SkillBindings.CODEC.encodeStart(JsonOps.INSTANCE, saved).getOrThrow().getAsJsonArray();
+        list.remove(6);
+        assertEquals(saved, SkillBindings.CODEC.parse(JsonOps.INSTANCE, list).getOrThrow());
     }
     @Test void movingASkillClearsItsPreviousSlotWithoutMutatingOriginal() {
         var before=SkillBindings.defaults().with(2,id("jianqi_jue"));var after=before.with(4,id("jianqi_jue"));
@@ -29,11 +31,11 @@ class SkillBindingsTest {
     @Test void malformedPersistedBindingsCannotGrowOrUseReservedAutoSlots() {
         assertThrows(IllegalArgumentException.class,()->new SkillBindings(List.of()));
         assertThrows(IllegalArgumentException.class,()->SkillBindings.defaults().with(2,SkillBindings.AUTO));
-        assertThrows(IllegalArgumentException.class,()->new SkillBindings(Collections.nCopies(6,id("jianqi_jue"))));
-        assertThrows(IllegalArgumentException.class,()->SkillBindings.defaults().with(6,id("jianqi_jue")));
+        assertThrows(IllegalArgumentException.class,()->new SkillBindings(Collections.nCopies(SkillBindings.SIZE,id("jianqi_jue"))));
+        assertThrows(IllegalArgumentException.class,()->SkillBindings.defaults().with(SkillBindings.SIZE,id("jianqi_jue")));
     }
-    @Test void sixBindingsHaveDistinctHudSlotsBesideNativeActions() {
-        assertEquals(List.of(0,1,4,5,6,7),java.util.stream.IntStream.range(0,6).map(SkillBindings::hudIndex).boxed().toList());
+    @Test void sevenBindingsHaveDistinctHudSlotsBesideNativeActions() {
+        assertEquals(List.of(0,1,4,5,6,7,8),java.util.stream.IntStream.range(0,SkillBindings.SIZE).map(SkillBindings::hudIndex).boxed().toList());
     }
     @Test void fateAbilityUsesExistingSlotsAndCodecWithoutChangingAutomaticDefaults() {
         var original=SkillBindings.defaults();

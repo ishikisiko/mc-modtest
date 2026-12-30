@@ -64,8 +64,6 @@
   "message.yuanxian.cultivation.lifespan_exhausted": "寿元已尽。",
   "message.yuanxian.cultivation.affinity_entry": "%s %s.%s%%",
   "message.yuanxian.cultivation.affinity_separator": "、",
-  "message.yuanxian.combat.mode.cultivation": "已切换为修行战斗。",
-  "message.yuanxian.combat.mode.vanilla": "已恢复原版战斗。",
   "combat.yuanxian.move.basic_sword_01_thrust": "一式：青锋问路",
   "combat.yuanxian.move.basic_sword_02_horizontal_cut": "二式：流云横渡",
   "combat.yuanxian.move.basic_sword_03_rising_cut": "三式：燕返撩月",
@@ -87,7 +85,6 @@
   "commands.yuanxian.cultivation.initiation_result": "%s：%s",
   "key.categories.yuanxian": "源仙",
   "key.yuanxian.beast_tide": "查看兽潮战报",
-  "key.yuanxian.toggle_combat_mode": "切换战斗模式",
   "key.yuanxian.open_cultivation_profile": "打开修仙面板",
   "key.yuanxian.story_journal": "打开行迹（默认 O）",
   "key.yuanxian.story_tracker": "切换任务追踪（默认 Y）",
@@ -7154,5 +7151,6 @@
   "tag.item.yuanxian.beast_hides.spirit_transformation": "化神兽皮",
   "tag.item.yuanxian.beast_hides.spirit_transformation_fine": "化神兽皮（不凡以上）",
   "tag.item.yuanxian.beast_bones.spirit_transformation": "化神兽骨",
-  "tag.item.yuanxian.beast_bones.spirit_transformation_fine": "化神兽骨（不凡以上）"
+  "tag.item.yuanxian.beast_bones.spirit_transformation_fine": "化神兽骨（不凡以上）",
+  "key.yuanxian.skill_r": "技能快捷键 7（默认 R）"
 }

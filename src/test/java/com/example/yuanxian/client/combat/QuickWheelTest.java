@@ -33,12 +33,12 @@ class QuickWheelTest {
         }
     }
 
-    @Test void wheelClearsTheFifthSkillOnNarrowAndWideHud() {
+    @Test void wheelClearsAllSevenSkillsOnNarrowAndWideHud() {
         for (int width : new int[]{320, 354, 410, 466, 480, 854}) {
-            var wheel = ArtHotbarLayout.wheel(width, 240, true);
+            var wheel = ArtHotbarLayout.wheel(width, 240, true, true);
             assertTrue(wheel.x() > 0 && wheel.y() > 0);
             assertTrue(wheel.x() + wheel.size() < width / 2 - 120);
-            for (int i = 0; i < 8; i++) {
+            for (int i = 0; i < 10; i++) {
                 var other = ArtHotbarLayout.slot(width, 240, i);
                 assertTrue(Math.abs(wheel.x() - other.x()) > wheel.size()
                         || Math.abs(wheel.y() - other.y()) > wheel.size());

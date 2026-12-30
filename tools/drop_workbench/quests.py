@@ -29,7 +29,7 @@ COLUMNS = 16
 # 指南和任务里的按键跟随玩家键位，网页显示默认键。
 KEYS = {'key.advancements': 'L', 'open_cultivation_profile': 'H', 'start_normal_meditation': ';',
         'start_spirit_meditation': "'", 'stop_meditation': '.', 'start_advancement': ',',
-        'toggle_combat_mode': 'R', 'art_primary': 'Z', 'art_secondary': 'C', 'quick_wheel': 'B',
+        'skill_r': 'R', 'art_primary': 'Z', 'art_secondary': 'C', 'quick_wheel': 'B',
         'dodge': '左 Alt', 'guard': 'F', 'target_lock': 'G', 'beast_tide': 'F7', 'story_journal': 'O'}
 COLORS = {'7': 'soft', 'e': 'warm'}
 # FTB 的连线控制点按任务图标的左上角算，网页按中心画。单位是任务图的一格。

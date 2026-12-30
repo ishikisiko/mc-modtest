@@ -126,9 +126,9 @@ def parse_float_data(reply: str):
 
 def parse_combat_mode(reply: str) -> str:
     """Combat mode from `data get entity <p> "neoforge:attachments"`. The
-    preference attachment is only written once set; absent means vanilla."""
+    preference attachment is only written once set; the default is cultivation."""
     m = re.search(r'combat_mode:\s*"(\w+)"', reply)
-    return m.group(1) if m else "vanilla"
+    return m.group(1) if m else "cultivation"
 
 
 # ---------------------------------------------------------------- apply
@@ -157,21 +157,15 @@ def combat_mode(session) -> str:
 
 
 def ensure_cultivation(session, timeout: float = 8.0) -> str:
-    """Confirm cultivation combat mode through the player's combat preference;
-    press the toggle key (R) once if it is not, and verify the server agrees."""
-    mode = combat_mode(session)
-    if mode == "cultivation":
-        session.log("combat mode: cultivation (confirmed through combat_preference)")
-        return "already"
-    session.game.key("r")
+    """核对服务器战斗配置，不向已分配的技能键发送输入。"""
     deadline = time.time() + timeout
-    while time.time() < deadline:
-        time.sleep(0.4)
+    while True:
         if combat_mode(session) == "cultivation":
-            session.log("combat mode: vanilla -> cultivation (key R, confirmed through combat_preference)")
-            time.sleep(3.5)  # the action-bar notice fades before any frame is taken
-            return "toggled"
-    raise SceneError("pressed R but the server still reports combat_mode != cultivation")
+            session.log("combat mode: cultivation")
+            return "already"
+        if time.time() >= deadline:
+            raise SceneError("服务器未使用修仙战斗")
+        time.sleep(0.4)
 
 
 def place_targets(session, kind: str, layout_name: str = "default") -> list[dict]:

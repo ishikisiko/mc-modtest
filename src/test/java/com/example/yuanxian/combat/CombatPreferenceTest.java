@@ -9,13 +9,12 @@ import org.junit.jupiter.api.Test;
 
 class CombatPreferenceTest {
     @Test
-    void defaultsToCultivationAndTogglesImmutably() {
-        CombatPreference original = CombatPreference.defaultPreference();
-        CombatPreference toggled = original.toggled();
-
-        assertEquals(CombatMode.CULTIVATION, original.combatMode());
-        assertEquals(CombatMode.VANILLA, toggled.combatMode());
-        assertEquals(CombatMode.CULTIVATION, toggled.toggled().combatMode());
+    void onlyCultivationModeIsAvailable() {
+        assertEquals(CombatMode.CULTIVATION, CombatPreference.defaultPreference().combatMode());
+        var saved = new JsonObject();
+        saved.addProperty("combat_mode", "vanilla");
+        var preference = CombatPreference.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+        assertEquals(CombatMode.CULTIVATION, preference.combatMode());
     }
 
     @Test

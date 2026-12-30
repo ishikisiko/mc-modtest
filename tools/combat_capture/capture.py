@@ -676,20 +676,11 @@ def stop_recording(rec: subprocess.Popen, timeout: float = 30.0) -> int:
         return rec.wait(timeout=10)
 
 
-def wait_mode(session, want: str, timeout: float = 8.0) -> bool:
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        time.sleep(0.3)
-        if scene.combat_mode(session) == want:
-            return True
-    return False
-
-
 def run_motion(session, weapon: Weapon, out_dir: Path, manifest: dict, views: list[str], moves: list[int],
                enter: bool = False, idle: float = 0.0, gap: float = 1.0, log=print) -> list[dict]:
     """Real-time third-person motion from views a real combo cannot hold (the
     quarter views): per view one video of, optionally, the mode-enter
-    animation through the real toggle key (R to vanilla, R back) and `idle`
+    animation through the client playback command and `idle`
     seconds of the ready idle, then each move's PAL animation played on the
     client at game speed with `/yuanxian_pal_smoke move <n>` (typed in chat,
     so the chat line shows briefly). No server action: no hits, no lunge,
@@ -716,15 +707,9 @@ def run_motion(session, weapon: Weapon, out_dir: Path, manifest: dict, views: li
             try:
                 time.sleep(1.5)
                 if enter:
-                    g.key("r")
-                    events.append({"event": "R (to vanilla)", "s": round(time.time() - t0, 2)})
-                    if not wait_mode(session, "vanilla"):
-                        log("  WARNING: server did not report vanilla after R")
-                    time.sleep(1.5)
-                    g.key("r")
-                    events.append({"event": "R (to cultivation: mode enter)", "s": round(time.time() - t0, 2)})
-                    if not wait_mode(session, "cultivation"):
-                        raise RuntimeError("server did not report cultivation after the second R")
+                    m, _ = g.chat("/yuanxian_pal_smoke play", confirm=r"PAL_SMOKE play .*animation=(\S+)")
+                    events.append({"event": "mode enter playback", "animation": m.group(1),
+                                   "s": round(time.time() - t0, 2)})
                     time.sleep(max(idle, 1.0))
                 elif idle:
                     events.append({"event": "ready idle", "s": round(time.time() - t0, 2)})

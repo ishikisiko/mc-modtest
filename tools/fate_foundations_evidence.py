@@ -525,9 +525,7 @@ class FoundationEvidence(ElementalEvidence):
         self.wound()
         self.rc(f'item replace entity {u} hotbar.0 with minecraft:iron_sword')
         target = self.dummy('.5 -60 2.5', tag='foundation_lifesteal')
-        # 原版模式避免功法派生与攻击前摇干扰基础收据；R 键真实切换。
-        if scene.parse_combat_mode(self.rc(f'data get entity {u} "neoforge:attachments"')) == 'cultivation':
-            self.key('r'); time.sleep(.3)
+        scene.ensure_cultivation(self.s)
         self.step(25)
         effects = self.definitions['yuanxian:'+FATE]['effects']
         fraction = effects['lifesteal_fraction']; cap_fraction = effects['lifesteal_cap_fraction']

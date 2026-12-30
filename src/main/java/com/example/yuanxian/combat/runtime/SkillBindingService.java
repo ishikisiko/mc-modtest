@@ -81,6 +81,7 @@ public final class SkillBindingService {
         return Optional.of(id);
     }
     public static boolean cast(ServerPlayer p,BoundSkillIntentPayload intent) {
+        if (p.containerMenu != p.inventoryMenu) return false;
         var selected=resolve(p,intent.slot());if(selected.isEmpty() || !available(p,selected.get()))return false;
         var id=selected.get();
         return switch(kind(p,id)) {

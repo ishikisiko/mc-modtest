@@ -1,7 +1,7 @@
 """Talking to the running client on the session's X display: UI-state probe,
 keys, chat, clicks, F5, F3+T, client-log tailing and stable screen grabs.
 
-Keys typed while no screen is open hit game binds (R toggles combat mode, V/B
+Keys typed while no screen is open hit game binds (R casts a bound skill, V/B
 start meditation, X stops it), and keys typed while a screen is open go into
 that screen. Every keystroke here is preceded by a UI-state check: the game
 holds the X pointer grab only when it is in-game with no screen open.

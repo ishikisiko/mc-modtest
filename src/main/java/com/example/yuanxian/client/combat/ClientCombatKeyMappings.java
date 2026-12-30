@@ -12,11 +12,6 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod(value = YuanxianMod.MOD_ID, dist = Dist.CLIENT)
 public final class ClientCombatKeyMappings {
-    public static final KeyMapping TOGGLE_COMBAT_MODE = new KeyMapping(
-            "key.yuanxian.toggle_combat_mode",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_R,
-            "key.categories.yuanxian");
     /** 身法闪避: the direction comes from the movement keys held when it is pressed. */
     public static final KeyMapping DODGE = new KeyMapping(
             "key.yuanxian.dodge",
@@ -37,8 +32,10 @@ public final class ClientCombatKeyMappings {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.yuanxian");
     public static final KeyMapping SKILL_K=new KeyMapping("key.yuanxian.skill_k",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_K,"key.categories.yuanxian");
     public static final KeyMapping SKILL_M=new KeyMapping("key.yuanxian.skill_m",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_M,"key.categories.yuanxian");
+    public static final KeyMapping SKILL_SEVENTH = new KeyMapping("key.yuanxian.skill_r",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.yuanxian");
     public static final java.util.List<KeyMapping> SKILL_KEYS = java.util.List.of(
-            ART_PRIMARY, ART_SECONDARY, SKILL_THIRD, SKILL_FOURTH, SKILL_K, SKILL_M);
+            ART_PRIMARY, ART_SECONDARY, SKILL_THIRD, SKILL_FOURTH, SKILL_K, SKILL_M, SKILL_SEVENTH);
     public static final KeyMapping QUICK_WHEEL = new KeyMapping("key.yuanxian.quick_wheel",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.yuanxian");
 
@@ -60,7 +57,6 @@ public final class ClientCombatKeyMappings {
     }
 
     private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-        event.register(TOGGLE_COMBAT_MODE);
         event.register(DODGE);
         event.register(GUARD);
         event.register(TARGET_LOCK);

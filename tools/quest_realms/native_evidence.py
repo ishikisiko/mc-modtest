@@ -178,9 +178,7 @@ class Evidence:
         self.rc('effect give '+client.name+' minecraft:regeneration 99999 5 true')
         self.rc('item replace entity '+client.name+' hotbar.0 with yuanxian:qingfeng_sword');client.guard();client.game.xdo('key','1')
         mode=lambda:parse_combat_mode(self.rc('data get entity '+client.name+' "neoforge:attachments"'))
-        if mode()!='cultivation':
-            client.guard();client.game.xdo('key','r');self.action('mapped_combat_mode_key',player=client.name,key='r')
-            wait(mode,lambda value:value=='cultivation',15,'服务器确认修仙战斗模式')
+        wait(mode,lambda value:value=='cultivation',15,'服务器确认修仙战斗模式')
     def snapshot(self,label,**detail):self.report['states'].append(dict(label=label,**detail));self.save()
     def separate(self,a,b,label):
         positions={c.name:read_data(self.rc('data get entity '+c.name+' Pos')) for c in (a,b)};x,y=positions[a.name],positions[b.name]

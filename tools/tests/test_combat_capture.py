@@ -560,7 +560,7 @@ class SceneTest(unittest.TestCase):
         self.assertEqual(scene.ints_to_uuid([0, 0, 0, 1]), "00000000-0000-0000-0000-000000000001")
         self.assertEqual(scene.parse_combat_mode('{"yuanxian:combat_preference": {combat_mode: "cultivation"}}'),
                          "cultivation")
-        self.assertEqual(scene.parse_combat_mode("Player has the following entity data: {}"), "vanilla")
+        self.assertEqual(scene.parse_combat_mode("Player has the following entity data: {}"), "cultivation")
 
     def test_scene_commands(self):
         setup = scene.player_setup("P", "ns:item")

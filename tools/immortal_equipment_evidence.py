@@ -101,7 +101,7 @@ def make_collector():
         def start(self, reuse=False):
             cs.merge_options(cs.CLIENT_DIR/'options.txt', {
                 'key_key.swapOffhand': 'key.keyboard.f',
-                'key_key.yuanxian.toggle_combat_mode': 'key.keyboard.r'})
+                'key_key.yuanxian.skill_r': 'key.keyboard.r'})
             return super().start(reuse)
 
         def hands(self):
@@ -157,31 +157,25 @@ def make_collector():
         def first_person(self):
             from tools.combat_capture.scene import parse_combat_mode
             mode = lambda: parse_combat_mode(self.rc(f'data get entity {self.username} "neoforge:attachments"'))
-            original = mode()
-            if original != 'cultivation': self.key('r')
-            active = self.poll(mode, lambda value: value == 'cultivation', label='映射进入修仙手臂渲染模式')
+            active = self.poll(mode, lambda value: value == 'cultivation', label='核对修仙战斗模式')
             self.check(self.username+'_实际启用武器IK模式', active == 'cultivation', active)
-            try:
-                for design in ('qi_tingyu','jindan_zixiao','yuanying_jiuse','huashen_taixu'):
-                    self.wear([(design,suffix,slot) for suffix,slot in ARMOR],design)
-                    for weapon in ('qingfeng_sword','lingxiao_spear','xuantie_gauntlet'):
-                        identity='yuanxian:'+weapon
-                        self.rc(f'item replace entity {self.username} hotbar.4 with {identity}')
-                        self.key('5')
-                        self.poll(self.hands, lambda value: value == {'main': identity, 'off': None}, label='真实主手与空副手')
-                        label=self.username+'-'+design+'-'+weapon
-                        self.start_video(label+'-第一人称')
-                        self.capture(label+'-持握')
-                        self.hold([], .2, mouse=1, sample=lambda:self.capture(label+'-挥动'))
-                        mapped_swap_hands(self,label+'-移至副手');self.capture(label+'-副手持物')
-                        mapped_swap_hands(self,label+'-返回主手');self.capture(label+'-恢复主手')
-                        self.check(label+'_换手不复制物品',self.count(identity)==1,self.inventory())
-                        self.key('6')
-                        self.poll(self.hands,lambda value: value == {'main':None,'off':None},label='映射切空手')
-                        self.capture(label+'-切空手');self.stop_video()
-            finally:
-                if original != 'cultivation' and mode() == 'cultivation':
-                    self.key('r');self.poll(mode,lambda value:value==original,label='还原采集前战斗模式')
+            for design in ('qi_tingyu','jindan_zixiao','yuanying_jiuse','huashen_taixu'):
+                self.wear([(design,suffix,slot) for suffix,slot in ARMOR],design)
+                for weapon in ('qingfeng_sword','lingxiao_spear','xuantie_gauntlet'):
+                    identity='yuanxian:'+weapon
+                    self.rc(f'item replace entity {self.username} hotbar.4 with {identity}')
+                    self.key('5')
+                    self.poll(self.hands, lambda value: value == {'main': identity, 'off': None}, label='真实主手与空副手')
+                    label=self.username+'-'+design+'-'+weapon
+                    self.start_video(label+'-第一人称')
+                    self.capture(label+'-持握')
+                    self.hold([], .2, mouse=1, sample=lambda:self.capture(label+'-挥动'))
+                    mapped_swap_hands(self,label+'-移至副手');self.capture(label+'-副手持物')
+                    mapped_swap_hands(self,label+'-返回主手');self.capture(label+'-恢复主手')
+                    self.check(label+'_换手不复制物品',self.count(identity)==1,self.inventory())
+                    self.key('6')
+                    self.poll(self.hands,lambda value: value == {'main':None,'off':None},label='映射切空手')
+                    self.capture(label+'-切空手');self.stop_video()
             self.report['first_person_visual']='captured_for_review';self.save()
 
         def poses(self):

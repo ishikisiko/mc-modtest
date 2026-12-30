@@ -2514,7 +2514,7 @@ on both client and server. Place it at the repository root for development and
 beside 源仙 in the instance `mods/` directory for play. PAL is not bundled
 in the 源仙 jar, and the supplied root jar remains untracked.
 
-取得剑后可按 R 切换战斗模式。打开 H → 技能，分别装备闪身和护身。具体用法见[闪身、护身与韧性](guidebook/getting_started/movement.md)。
+玩家默认使用修仙战斗。在 H → 技能中可给第七个技能键 R 分配招式，打开物品栏时 R 仍可查看配方。打开 H → 技能，分别装备闪身和护身。具体用法见[闪身、护身与韧性](guidebook/getting_started/movement.md)。
 
 ```mcfunction
 /give @s yuanxian:qingfeng_sword
@@ -3223,7 +3223,7 @@ support probe; the numbers above are from the second run.
 ### Spiritual Power and Sword Qi (0.46.0)
 
 Spiritual power now has a realm-stage capacity and server-owned recovery.
-0.80.0：庚金剑诀（锁定破甲）、天罡剑典（七段区域剑罡）、太白剑经（延迟追斩）已可通过 **H → 技能** 分配到六键槽。身法无敌窗口逐段全额豁免，余势部分化解；锁定受墙体和距离限制。原有右键剑气与 Z/C 默认武技保留。详见[太白剑脉说明](guidebook/getting_started/locked_sword_arts.md)。
+0.80.0：庚金剑诀（锁定破甲）、天罡剑典（七段区域剑罡）、太白剑经（延迟追斩）已可通过 **H → 技能** 分配到七个技能槽。身法无敌窗口逐段全额豁免，余势部分化解；锁定受墙体和距离限制。原有右键剑气与 Z/C 默认武技保留。详见[太白剑脉说明](guidebook/getting_started/locked_sword_arts.md)。
 
 The public grade-one 剑气诀 (`yuanxian:jianqi_jue`) is the first usable active
 technique. Melee and movement dodge remain free.
@@ -3338,7 +3338,7 @@ launch the game; enter it later to review the following checks.
    At affinity 10, no element match and 20 TPS, preparation plus reading takes
    about 10 seconds. Interrupt once and resume; its comprehension must remain.
    An older book above the new threshold should finish at its next settlement.
-3. Enter cultivation combat mode with `R`; inspect the upper-left HUD at full,
+3. Inspect the upper-left HUD at full,
    empty and charging power, in English and Chinese at GUI 480×270, 427×240 and
    320×240. Its label, seal, value and charge line should remain readable.
 4. Equip a sword-family weapon, aim and hold/release right mouse. Compare tap
@@ -3559,7 +3559,7 @@ inheritance never resets existing mastery.
 
 ### 丹符速用
 
-打开背包，在快捷栏下方勾选速用格。按 `R` 进入战斗模式后，按带青色标记的栏位键直接服丹或施符，滚轮跳过这些格子。按住 `B` 用鼠标选择轮盘里的丹符，松开使用；移回中央取消，轻按复用。技能 3、4 默认改为 `X`、`V`。原版保留玩家已保存的键位，如有冲突，在「控制 → 按键设置」中调整。
+打开背包，在快捷栏下方勾选速用格。按带青色标记的栏位键直接服丹或施符，滚轮跳过这些格子。按住 `B` 用鼠标选择轮盘里的丹符，松开使用；移回中央取消，轻按复用。技能 3、4 默认改为 `X`、`V`。原版保留玩家已保存的键位，如有冲突，在「控制 → 按键设置」中调整。
 
 ### Meditation, Time, And Settlement
 
@@ -4611,7 +4611,7 @@ Focused cloud build: `.venv-modal/bin/python -m tools.modal_runner run --preset 
 
 0.121.0：长生道胎增加50%寿元上限，从炼气起按自然在线时间积累生命上限、肉身防御和自身攻击，每满0.5点入账。年度数表与保存规则见[长生道胎](docs/features/everlasting-embryo.md)。
 
-0.85.0：乙木灵体新增实际主伤害吸血与主动缠根。确认天命后进入 **H → 技能**，将「乙木缠根」分配到已有六键之一；在修炼战斗模式按键释放。冷却跨死亡、重登和重启保留，原先已确认的占位选择直接生效。五块可复用基础能力与未实现边界见[天命基础能力](docs/features/fate-foundations.md)。 聚焦构建与实机结果见[0.85.0 验证记录](docs/testing/2026-10-23-fate-foundations.md)。
+0.85.0：乙木灵体新增实际主伤害吸血与主动缠根。确认天命后进入 **H → 技能**，将「乙木缠根」分配到七个技能键之一，按键释放。冷却跨死亡、重登和重启保留，原先已确认的占位选择直接生效。五块可复用基础能力与未实现边界见[天命基础能力](docs/features/fate-foundations.md)。 聚焦构建与实机结果见[0.85.0 验证记录](docs/testing/2026-10-23-fate-foundations.md)。
 
 0.60.1 activates three previously selectable placeholders: Open Meridians raises qi capacity and refunds one successful paid cast; Pill Aegis enhances Vitality Pills and grants an independent temporary shield; Tempered Bones converts hostile health loss into one enhanced melee hit and knockback. Existing selected IDs work after upgrading without rerolling. See [purple-fate validation](docs/testing/2026-10-17-purple-fates.md) for actual cloud coverage and limits.
 
@@ -5088,7 +5088,7 @@ Sword, spear and fist each gain two learned arts on remappable Z/C keys. The exi
 
 ### 五行法修（0.214.0）
 
-研读本系常用技后，按 R 切入修炼战斗模式，空手或主手持照水镜、赤玉葫芦，按住左键即可掐诀连招。H → 技能右上角可切换或关闭左键掐诀。常用技、爆发、范围技、筑基遁法和金丹绕身火环均可分配到六个技能键，手持兵器时也能施放。五行护体从 0.217.0 起在护身栏装备。[招式与成长](docs/features/elemental-arts.md)，黄阶秘籍配方见游戏指南「五行法修」。管理员可执行 `/function yuanxian:elemental_arts_books` 取得秘籍，仍需研读。
+研读本系常用技后，空手或主手持照水镜、赤玉葫芦，按住左键即可掐诀连招。H → 技能右上角可切换或关闭左键掐诀。常用技、爆发、范围技、筑基遁法和金丹绕身火环均可分配到六个技能键，手持兵器时也能施放。五行护体从 0.217.0 起在护身栏装备。[招式与成长](docs/features/elemental-arts.md)，黄阶秘籍配方见游戏指南「五行法修」。管理员可执行 `/function yuanxian:elemental_arts_books` 取得秘籍，仍需研读。
 
 0.81.0 五行法修的七类定向场景已完成；重启与双客户端范围、保留的旧手臂测试问题及未验收项见[交付记录](docs/testing/2026-10-22-elemental-arts.md)。[当时的实机成长表与下载](https://assets.ishiki333hhh.win/elemental-arts/)。
 

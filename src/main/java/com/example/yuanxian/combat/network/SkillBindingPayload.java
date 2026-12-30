@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** SIZE resets the six keys; HAND changes the independent basic spell, never a castable slot. */
+/** SIZE resets the skill keys; HAND changes the independent basic spell, never a castable slot. */
 public record SkillBindingPayload(int slot,ResourceLocation technique) implements CustomPacketPayload {
     public static final int HAND = SkillBindings.SIZE + 1;
     public static final int DODGE = HAND + 1;

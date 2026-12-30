@@ -1,6 +1,5 @@
 package com.example.yuanxian.combat.network;
 
-import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,10 +66,6 @@ public final class CombatPayloads {
         registrar.playToClient(CombatSkillStatePayload.TYPE, CombatSkillStatePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> CombatSkillReceiver.receive(payload)));
         registrar.playToServer(
-                CombatModeTogglePayload.TYPE,
-                CombatModeTogglePayload.STREAM_CODEC,
-                CombatPayloads::handleModeToggle);
-        registrar.playToServer(
                 SwordAttackIntentPayload.TYPE,
                 SwordAttackIntentPayload.STREAM_CODEC,
                 CombatPayloads::handleAttackIntent);
@@ -116,14 +111,6 @@ public final class CombatPayloads {
             CombatDodgeStartPayload payload,
             IPayloadContext context) {
         context.enqueueWork(() -> CombatDodgeReceiver.receiveStart(payload));
-    }
-
-    private static void handleModeToggle(
-            CombatModeTogglePayload payload,
-            IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player) {
-            context.enqueueWork(() -> CombatService.toggleMode(player));
-        }
     }
 
     private static void handleAttackIntent(

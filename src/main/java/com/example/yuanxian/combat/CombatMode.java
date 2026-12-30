@@ -14,8 +14,4 @@ public enum CombatMode {
                 default -> DataResult.error(() -> "Unknown combat mode: " + value);
             },
             mode -> mode == VANILLA ? "vanilla" : "cultivation");
-
-    public CombatMode toggled() {
-        return this == VANILLA ? CULTIVATION : VANILLA;
-    }
 }

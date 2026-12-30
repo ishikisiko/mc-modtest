@@ -92,7 +92,7 @@ public final class SchoolInsightEvidence {
         target=EntityType.ZOMBIE.create(server.overworld());target.setNoAi(true);target.setPersistenceRequired();target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);target.setHealth(1000);target.moveTo(.5,65,4.5,0,0);server.overworld().addFreshEntity(target);
         player.setOnGround(true);CultivationService.recoverSpiritualPower(player,CultivationService.spiritualPowerCap(player));
         if(com.example.yuanxian.combat.CombatService.getMode(player)!=com.example.yuanxian.combat.CombatMode.CULTIVATION)
-            check("cultivation_combat_mode",com.example.yuanxian.combat.CombatService.toggleMode(player),"切换修仙战斗模式");
+            check("cultivation_combat_mode",com.example.yuanxian.combat.CombatService.getMode(player) == com.example.yuanxian.combat.CombatMode.CULTIVATION,"默认修仙战斗");
         check("actual_fire_field_started",CombatSessionManager.handleArtIntent(player,FIELD),FIELD);
         stage=6;nextTick=server.getTickCount()+100;
     }

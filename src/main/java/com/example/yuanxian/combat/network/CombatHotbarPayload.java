@@ -11,8 +11,8 @@ public record CombatHotbarPayload(int entityId, ResourceLocation dimension, Reso
                                   List<Slot> slots) implements CustomPacketPayload {
     public static final int LOCKED=0, READY=1, COOLDOWN=2, CHARGING=3, RECOVERING=4, BLOCKED=5;
     public static final int MAX_TICKS=12000;
-    public static final int GUARD_SLOT=8;
-    public static final int SLOT_COUNT=9;
+    public static final int GUARD_SLOT = com.example.yuanxian.combat.SkillBindings.SIZE + 2;
+    public static final int SLOT_COUNT = GUARD_SLOT + 1;
     public static final Type<CombatHotbarPayload> TYPE=new Type<>(ResourceLocation.parse("yuanxian:combat_hotbar"));
     public record Slot(Optional<ResourceLocation> technique,int state,boolean power,int remaining,int total,int charge) {
         public Slot {

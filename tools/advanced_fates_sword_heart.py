@@ -219,9 +219,7 @@ def run(e):
             e.rc(f'item replace entity {visitor} weapon.mainhand with minecraft:iron_sword')
             def guest_mode():
                 return scene.parse_combat_mode(e.rc(f'data get entity {visitor} "neoforge:attachments"'))
-            if guest_mode() != 'vanilla':
-                guest.game.key('r')
-            e.poll(guest_mode, lambda mode: mode == 'vanilla', timeout=5, label='guest has vanilla iron-sword attacks')
+            e.poll(guest_mode, lambda mode: mode == 'cultivation', timeout=5, label='访客已进入修仙战斗')
             guest_before = e.one(f'yuanxian cultivation fate status {visitor}', 'FATES')
             # Establish that this exact second client's mapped input can really hit this owner.
             e.rc(f'tp {user} .5 -60 -1.5 0 0')

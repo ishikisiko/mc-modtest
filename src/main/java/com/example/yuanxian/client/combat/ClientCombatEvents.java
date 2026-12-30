@@ -17,7 +17,6 @@ import com.example.yuanxian.combat.network.CombatHitConfirmPayload;
 import com.example.yuanxian.combat.network.CombatImpactPayload;
 import com.example.yuanxian.combat.network.CombatModeSnapshotPayload;
 import com.example.yuanxian.combat.network.CombatModeSnapshotReceiver;
-import com.example.yuanxian.combat.network.CombatModeTogglePayload;
 import com.example.yuanxian.combat.network.SwordAttackIntentPayload;
 import com.example.yuanxian.combat.definition.BasicCombat;
 import com.example.yuanxian.combat.definition.FinisherStep;
@@ -94,11 +93,6 @@ public final class ClientCombatEvents {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         ClientCombatTarget.keys(minecraft);
-        while (ClientCombatKeyMappings.TOGGLE_COMBAT_MODE.consumeClick()) {
-            if (player != null && player.isAlive() && minecraft.screen == null) {
-                PacketDistributor.sendToServer(CombatModeTogglePayload.INSTANCE);
-            }
-        }
         while (ClientCombatKeyMappings.DODGE.consumeClick()) {
             sendDodgeIntent(minecraft, player);
         }

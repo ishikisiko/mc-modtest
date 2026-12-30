@@ -73,11 +73,8 @@ WEAPON_HAND_DISPLAYS = ("thirdperson_righthand", "firstperson_righthand")
 # Model and texture references into these namespaces are vanilla and not part of this jar.
 EXTERNAL_NAMESPACES = ("minecraft",)
 SEPARATE_TRANSFORMS = "neoforge:separate_transforms"
-# Combat UI strings that are not move data (mode toggle and debug command feedback).
+# Combat UI strings independent of weapon moves.
 COMBAT_UI_TRANSLATIONS = (
-    "key.yuanxian.toggle_combat_mode",
-    "message.yuanxian.combat.mode.cultivation",
-    "message.yuanxian.combat.mode.vanilla",
     "commands.yuanxian.combat.debug.on",
     "commands.yuanxian.combat.debug.off",
     "commands.yuanxian.combat.debug.player_only",
@@ -412,7 +409,8 @@ def validate_translations_and_sounds(root: Path, data: combat_data.CombatData, f
             except (json.JSONDecodeError, UnicodeDecodeError) as exc:
                 findings.append(Finding("COMBAT_TRANSLATIONS", f"{path.name}: {exc}"))
                 continue
-            missing = sorted(keys - language.keys())
+            required = keys | {"key.yuanxian.skill_r"} if namespace == "yuanxian" and path.name == "zh_cn.json" else keys
+            missing = sorted(required - language.keys())
             if missing:
                 findings.append(Finding("COMBAT_TRANSLATIONS", f"{namespace}/{path.name}:{','.join(missing)}"))
 

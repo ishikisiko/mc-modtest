@@ -19,7 +19,7 @@ STEP_X, STEP_Y = 2.6, 2.3
 SHAPES = {'修行': 'circle', '跑图': 'diamond', '打架': 'hexagon', '机器': 'gear', '材料': 'rsquare'}
 SIZES = {'小': 1.0, '大': 1.5, '终': 2.0}
 KEYS = {'面板': 'open_cultivation_profile', '打坐': 'start_normal_meditation', '灵石修炼': 'start_spirit_meditation',
-        '收功': 'stop_meditation', '冲关': 'start_advancement', '战斗': 'toggle_combat_mode'}
+        '收功': 'stop_meditation', '冲关': 'start_advancement'}
 GROUP_NAMES = {'5958100000000001': '主线', '5958100000000002': '功法与工坊', '5958100000000003': '图鉴', '5958100000000004': '杂项'}
 MAIN_GROUP = '5958100000000001'
 CHAPTER_BYTES = {'donghuang': '01', 'lingyue': '08', 'donghai': '09', 'nanjiang': '0A', 'zhongzhou': '0B'}

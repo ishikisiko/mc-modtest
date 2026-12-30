@@ -77,7 +77,8 @@ public final class SkillBindingsPage extends PanelPage {
         basicForm = button(x + width - 74, y, 71, 16, "", this::cycleBasicForm);
         widgets.accept(hand);
         widgets.accept(basicForm);
-        int columns=width>=350?6:3,rows=6/columns;
+        int columns = width >= 350 ? SkillBindings.SIZE : 4;
+        int rows = Math.ceilDiv(SkillBindings.SIZE, columns);
         dockHeight=15+rows*24+22;dockY=y+height-dockHeight;
         for(int i=0;i<SkillBindings.SIZE;i++){
             final int slot=i;int left=x+(i%columns)*width/columns,right=x+(i%columns+1)*width/columns-3;

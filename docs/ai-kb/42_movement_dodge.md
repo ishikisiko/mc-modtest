@@ -5,9 +5,9 @@
 ## 功法与输入
 
 - 目录中六门闪身和十三门护身都属于 `movement`。`TechniqueEffects` 中 `movement` 与 `guard` 互斥。非五行身法和配方由 `tools/technique_catalogue/catalogue.json` 维护；五行护体由 `tools/elemental_arts/arts.json` 维护，保留原 ID 和前置常用技。五行遁术仍属主动绝技。专用小图从 `tools/advanced_arts/defense_icons.py` 经 `tools/gen_advanced_art_icons.py` 导出。
-- `H → 技能` 由 `SkillBindingsPage` 分出技能、闪身、护身三个页签。`CombatPreference` 独立保存六键、掐诀、闪身、护身。两种身法可指定、自动或清空。自动闪身按品阶和 ID 排序；自动护身先筛选可用兵器，同品阶优先匹配兵器的招式。改绑不重置冷却。
-- 协议 129。`CombatDodgeIntentPayload` 仅传方向；`DefenseInput` 传抬手、保持、松开和闪身长按状态。服务端校验学习、前置、境界、手持物、资源与窗口。`ClientDefense` 只在修行战斗模式下、护身与交换副手同键时接管交换输入。保持消息只延长已有输入，不能重复触发抬手。切换模式、退出和实体离开时清理姿态及移速修饰。
-- `CombatHotbarPayload` 含六键、右键剑气、闪身、护身共九个状态位。`CombatDodgeStartPayload` 允许零距离。`DefenseState` 通知本人及跟踪者更新动作。`ClientCombatClock` 驱动客户端进度，服务端才决定何时打出原招。
+- `H → 技能` 由 `SkillBindingsPage` 分出技能、闪身、护身三个页签。`CombatPreference` 独立保存七键、掐诀、闪身、护身。两种身法可指定、自动或清空。自动闪身按品阶和 ID 排序；自动护身先筛选可用兵器，同品阶优先匹配兵器的招式。改绑不重置冷却。
+- 协议 140。`CombatDodgeIntentPayload` 仅传方向；`DefenseInput` 传抬手、保持、松开和闪身长按状态。服务端校验学习、前置、境界、手持物、资源与窗口。`ClientDefense` 只在修行战斗模式下、护身与交换副手同键时接管交换输入。保持消息只延长已有输入，不能重复触发抬手。退出和实体离开时清理姿态及移速修饰。
+- `CombatHotbarPayload` 含七个技能键、右键剑气、闪身、护身共十个状态位。`CombatDodgeStartPayload` 允许零距离。`DefenseState` 通知本人及跟踪者更新动作。`ClientCombatClock` 驱动客户端进度，服务端才决定何时打出原招。
 
 ## 韧性和伤害
 

@@ -1,5 +1,7 @@
 package com.example.yuanxian.client.combat;
 
+import com.example.yuanxian.combat.network.CombatHotbarPayload;
+
 /** Fill each side outwards before wrapping upwards, clear of the hotbar and offhand. */
 public final class ArtHotbarLayout {
     public static final int SIZE = 24;
@@ -7,13 +9,18 @@ public final class ArtHotbarLayout {
     private ArtHotbarLayout() {}
     public record Slot(int x,int y,int size) {}
     public static Slot slot(int width,int height,int index) {
-        if (index < 0 || index > 8) throw new IllegalArgumentException("Invalid skill slot");
-        // 右侧紧邻闪身放护身；保留左边第 6/8 位给快捷服药轮盘。
-        int display = switch (index) { case 8 -> 5; case 5, 7 -> index + 2; default -> index; };
+        if (index < 0 || index >= CombatHotbarPayload.SLOT_COUNT) throw new IllegalArgumentException("Invalid skill slot");
+        // 右侧紧邻闪身放护身，左侧依次为 Z、右键、X、K、R。
+        int display = switch (index) {
+            case CombatHotbarPayload.GUARD_SLOT -> 5;
+            case 5, 7 -> index + 2;
+            default -> index;
+        };
         return position(width, height, display);
     }
-    public static Slot wheel(int width, int height, boolean fifthSkillBound) {
-        return position(width, height, fifthSkillBound ? 8 : 6);
+    public static Slot wheel(int width, int height, boolean fifthSkillBound, boolean seventhSkillBound) {
+        if (!fifthSkillBound) return position(width, height, 6);
+        return position(width, height, seventhSkillBound ? 10 : 8);
     }
     private static Slot position(int width, int height, int index) {
         int columns = columns(width), ordinal = index/2;

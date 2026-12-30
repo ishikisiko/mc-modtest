@@ -2,6 +2,7 @@ package com.example.yuanxian.client.combat;
 
 import com.example.yuanxian.client.item.PillCooldownOverlay;
 import com.example.yuanxian.combat.CombatMode;
+import com.example.yuanxian.combat.SkillBindings;
 import com.example.yuanxian.quickuse.QuickSlots;
 import com.example.yuanxian.quickuse.QuickUseItems;
 import com.example.yuanxian.quickuse.QuickUseSnapshot;
@@ -40,9 +41,10 @@ final class QuickUseHud {
         }
         if (!ArtHotbarLayout.fits(g.guiWidth(), g.guiHeight())) return;
         var hotbar = ClientCombatHotbar.latest();
-        boolean occupied = ClientCombatState.mode() == CombatMode.CULTIVATION && hotbar != null
-                && hotbar.slots().get(6).technique().isPresent();
-        var box = ArtHotbarLayout.wheel(g.guiWidth(), g.guiHeight(), occupied);
+        boolean active = ClientCombatState.mode() == CombatMode.CULTIVATION && hotbar != null;
+        var box = ArtHotbarLayout.wheel(g.guiWidth(), g.guiHeight(),
+                active && hotbar.slots().get(SkillBindings.hudIndex(4)).technique().isPresent(),
+                active && hotbar.slots().get(SkillBindings.hudIndex(6)).technique().isPresent());
         var item = QuickUseItems.wheelItem(slots.wheel());
         int x = box.x(), y = box.y(), size = box.size();
         g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xB5000000);

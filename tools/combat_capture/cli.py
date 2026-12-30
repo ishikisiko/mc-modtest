@@ -625,7 +625,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--views", type=parse_views, default=None,
                    help="third-person views (default: the weapon's default views without fp)")
     p.add_argument("--moves", help="comma list of move numbers (default all)")
-    p.add_argument("--enter", action="store_true", help="first record the mode-enter animation (R, R)")
+    p.add_argument("--enter", action="store_true", help="first record the mode-enter animation (client playback)")
     p.add_argument("--idle", type=float, default=0.0, help="seconds of ready idle before the moves")
     p.add_argument("--gap", type=float, default=1.0, help="seconds between moves")
     p.set_defaults(func=cmd_motion)
