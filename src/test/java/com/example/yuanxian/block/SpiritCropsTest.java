@@ -13,6 +13,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforge.common.util.TriState;
 import org.junit.jupiter.api.BeforeAll;
@@ -78,10 +79,13 @@ class SpiritCropsTest {
             assertFalse(plant.isBonemealSuccess(null, random, BlockPos.ZERO, plant.defaultBlockState()));
             assertEquals(0, plant.getBonemealAgeIncrease(null));
         }
+        var guarded = assertInstanceOf(BooleanProperty.class, branch.getStateDefinition().getProperty("guarded"));
         for (var state : branch.getStateDefinition().getPossibleStates()) {
             assertFalse(branch.isValidBonemealTarget(null, BlockPos.ZERO, state));
             assertFalse(branch.isBonemealSuccess(null, random, BlockPos.ZERO, state));
-            assertEquals(state.getValue(NingyuanFruitBlock.AGE) < 2, state.isRandomlyTicking());
+            assertFalse(state.setValue(guarded, true).isRandomlyTicking());
+            assertEquals(state.getValue(NingyuanFruitBlock.AGE) < 2,
+                    state.setValue(guarded, false).isRandomlyTicking());
         }
     }
     @Test void spiritPlantsRequireSpiritSoilAndVanillaPlantsAreRejected() {

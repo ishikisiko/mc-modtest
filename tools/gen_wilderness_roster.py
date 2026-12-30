@@ -35,6 +35,7 @@ def outputs(root=ROOT):
     medicine_recipes={}
     fr=json.loads((res/'data/yuanxian/forging/rules.json').read_text())
     langs={loc:json.loads((res/f'assets/yuanxian/lang/{loc}.json').read_text()) for loc in ('zh_cn','en_us')}
+    other_pills = {}
     def name(key,value):
         for lang in langs.values():lang[key]=value
     for m in c['mobs']:
@@ -48,7 +49,13 @@ def outputs(root=ROOT):
             out[res/f'assets/yuanxian/textures/item/{item}.png']=encode_png(pill_icon(pill)) if kind=='pill' else encode_png(formula_rows(pill,root)) if kind=='formula' else png(kind)
         name('entity.yuanxian.'+id,m['name']);name('item.yuanxian.'+id+'_spawn_egg',m['name']+'刷怪蛋')
         name('tooltip.yuanxian.alchemy.pill_'+pill,('立即清除中毒，并在 %2$s 秒内持续清毒。' if c['medicines'][pill].get('quality_duration',False) else m['pillEffect']+' 强度：%s；持续 %s 秒。'))
-        name('tooltip.yuanxian.wilderness.'+mid,m['material']+'：可炼制'+m['pill']+'，或炼灵为「'+m['trait']+'」。')
+        other_pills[mid] = list(dict.fromkeys(
+            langs['zh_cn']['item.' + recipe['output'].replace(':', '.')]
+            for recipe in ar['recipes']
+            if recipe['id'] != pill and 'yuanxian:' + mid in recipe['ingredients']
+        ))
+        uses = '、'.join([m['pill'], *other_pills[mid]])
+        name('tooltip.yuanxian.wilderness.'+mid,m['material']+'：可炼制'+uses+'，或炼灵为「'+m['trait']+'」。')
         name('forging.yuanxian.trait.'+trait,m['trait'])
         name('screen.yuanxian.forging.trait.'+trait,m['traitEffect'])
         name('tooltip.yuanxian.forging.'+trait,m['traitEffect'])
@@ -85,7 +92,11 @@ def outputs(root=ROOT):
     for loc,lang in langs.items():add(f'assets/yuanxian/lang/{loc}.json',lang)
     guide=['---','navigation:','  title: 野外历练与战利品','  parent: topics/wilds.md','  position: 20','  icon: yuanxian:qingfeng_sword','---','','# 野外历练与战利品','','六种普通敌对生物按群系自然出现。出生境界由当地地区确定，搬迁和重载不重抽。','','主材稳定掉落；每种既能炼丹，也能为青锋剑或凌霄枪选择一种专长。新旧专长互斥，已有炼灵器物不会自动重铸。','','战备丹方可从古迹宝箱、商行特供或宗门琳琅阁取得，也能用炼丹研究手记复原。学会后，用青铜丹炉或丹炉阵炼制。丹药按种类冷却，同种药效结束后才能再服用该丹。当前药效显示在生命条上方。','']
     for m in c['mobs']:
-        guide += ['## '+m['name'],'',m['habitat'], '',m['fight']+' 应对：'+m['counter'],'','- 主材：'+m['material'],'- 炼丹：'+m['pill']+'。'+m['pillEffect'],'- 炼器：'+m['trait']+'。'+m['traitEffect'],'']
+        extra = other_pills[m['material_id']]
+        medicine = '- 炼丹：' + m['pill'] + '。' + m['pillEffect']
+        if extra:
+            medicine += m['material'] + '还可用来炼制' + '、'.join(extra) + '。'
+        guide += ['## '+m['name'],'',m['habitat'], '',m['fight']+' 应对：'+m['counter'],'','- 主材：'+m['material'],medicine,'- 炼器：'+m['trait']+'。'+m['traitEffect'],'']
     out[root/'guidebook/getting_started/wilderness_roster.md']=('\n'.join(guide)+'\n').encode()
     return out
 

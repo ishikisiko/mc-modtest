@@ -2227,7 +2227,7 @@
   "entity.yuanxian.frostplume_pheasant": "寒翎雉",
   "item.yuanxian.frostplume_pheasant_spawn_egg": "寒翎雉刷怪蛋",
   "tooltip.yuanxian.alchemy.pill_qingshen": "短时移速与缓冲坠落，服务追击和地形探索。 强度：%s；持续 %s 秒。",
-  "tooltip.yuanxian.wilderness.frost_plume": "寒翎：可炼制轻身丹，或炼灵为「寒锋」。",
+  "tooltip.yuanxian.wilderness.frost_plume": "寒翎：可炼制轻身丹、拓基丹，或炼灵为「寒锋」。",
   "item.yuanxian.forging.trait.frost_edge": "寒锋",
   "tooltip.yuanxian.forging.frost_edge": "有效直接命中施加短暂迟滞；有冷却，同来源不能叠层。",
   "item.yuanxian.lantern_spore": "灯孢囊",
