@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.258.1
+
+- 紫霄雷宸两件的击退抗性改为韧性上限 +20%，与炼骨加成相加。
+- 玄极天尊四件架守成功时，自己或身后受保护的队友在这一击中不损失韧性。
+- H →「自身」显示韧性上限。悬停可查看境界基础值、炼骨和套装加成，以及慢招期间的上限。
+
 ## 0.258.0
 
 - 保留感气到炼气三层的进度，从炼气四层开始提高修为和稳定度上限。三档聚灵阵使用同品灵石时，每批额外增加 35%、80%、140% 修为。

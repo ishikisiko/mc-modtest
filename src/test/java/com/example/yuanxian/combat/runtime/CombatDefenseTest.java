@@ -6,10 +6,13 @@ import com.example.yuanxian.combat.session.CombatSession;
 import com.example.yuanxian.cultivation.data.TechniqueEffects;
 import com.example.yuanxian.cultivation.fate.WindStepState;
 import com.example.yuanxian.entity.beast.BeastDefinitions;
+import com.example.yuanxian.equipment.immortal.ArmorSetRules;
 import com.example.yuanxian.stats.RealmKey;
 import com.example.yuanxian.stats.StatsRules;
+import com.example.yuanxian.tempering.BodyTempering;
 import java.util.stream.Collectors;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -63,6 +66,35 @@ class CombatDefenseTest {
             assertFalse(meter.hit(1, 8 * factor, 24 * factor, 14, rules));
             assertTrue(meter.hit(2, 8 * factor, 24 * factor, 14, rules));
         }
+    }
+
+    @Test void zixiaoAndBoneBothScaleTheRealmBase() {
+        var rules = PoiseRules.get();
+        var realm = new RealmKey("golden_core", 1);
+        double bone = new BodyTempering(0, 9, 0, 0).poise();
+        double set = ArmorSetRules.get(ArmorSetRules.Kind.ZIXIAO).two();
+        assertEquals(.2, set);
+        assertEquals(144, rules.playerCapacity(realm, 0, set).total(), 1e-6);
+        assertEquals(156, rules.playerCapacity(realm, bone, 0).total(), 1e-6);
+        var combined = rules.playerCapacity(realm, bone, set);
+        assertEquals(120, combined.base());
+        assertEquals(180, combined.total(), 1e-6);
+        assertEquals(270, combined.total() * rules.heavyFactor(), 1e-6);
+    }
+
+    @Test void xuanjiProtectsOnlyTheBracedHitAndKeepsTheOriginalGuard() {
+        var braced = new DamageContainer(null, 20);
+        var nested = new DamageContainer(null, 20);
+        var xuanji = ArmorSetRules.Kind.XUANJI.source();
+        CombatGuardService.preventPoiseLoss(braced, xuanji);
+        assertNull(CombatGuardService.takeReceipt(nested));
+        assertEquals(new CombatGuardService.Receipt(0, xuanji), CombatGuardService.takeReceipt(braced));
+        assertNull(CombatGuardService.takeReceipt(braced));
+
+        var guard = ResourceLocation.parse("yuanxian:qingmu_yi");
+        CombatGuardService.preventPoiseLoss(nested, guard);
+        CombatGuardService.preventPoiseLoss(nested, xuanji);
+        assertEquals(new CombatGuardService.Receipt(0, guard), CombatGuardService.takeReceipt(nested));
     }
 
     private static int swordHits(PoiseRules rules, double capacity) {

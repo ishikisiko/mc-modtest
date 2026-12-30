@@ -8,6 +8,7 @@ import com.example.yuanxian.combat.foundation.ShieldRuntime;
 import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
+import com.example.yuanxian.combat.runtime.CombatGuardService;
 import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.cultivation.CultivationService;
@@ -17,6 +18,7 @@ import com.example.yuanxian.cultivation.meditation.MeditationManager;
 import com.example.yuanxian.equipment.immortal.ArmorSetRules.Definition;
 import com.example.yuanxian.equipment.immortal.ArmorSetRules.Kind;
 import com.example.yuanxian.stats.DamageType;
+import com.example.yuanxian.stats.runtime.RealmArmorRuntime;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -327,7 +329,11 @@ public final class ArmorSetAbilities {
                 .min(Comparator.comparingDouble((ServerPlayer p) -> victim.distanceToSqr(p)).thenComparingInt(LivingEntity::getId)).orElse(null);
         if (wearer == null) return damage;
         double blocked = Math.min(damage * rules.number("reduction"), wearer.getMaxHealth() * rules.number("health_cap"));
+        if (blocked <= 0) return damage;
         EFFECTS.remove(wearer.getUUID());
+        var container = RealmArmorRuntime.currentContainer(victim);
+        if (container != null && container.getSource() == source)
+            CombatGuardService.preventPoiseLoss(container, Kind.XUANJI.source());
         if (wearer != victim) {
             // The ally's normal mitigation already ran. Apply the wearer's two-piece once to their share.
             double owed = blocked * (1 - ArmorSetEquipment.two(wearer, Kind.XUANJI));

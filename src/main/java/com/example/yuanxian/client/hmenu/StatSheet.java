@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.hmenu;
 
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
+import com.example.yuanxian.combat.runtime.PoiseRules;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.CultivationStats;
 import com.example.yuanxian.cultivation.fate.EverlastingRules;
@@ -202,6 +203,31 @@ final class StatSheet {
                 new Resist("火系抗性", ModStatsAttributes.FIRE_RESISTANCE), new Resist("土系抗性", ModStatsAttributes.EARTH_RESISTANCE)))
             if (value(c, each.attribute) != 0) tip.pair(each.name, number(value(c, each.attribute) * 100) + "%");
         return tip;
+    }
+
+    static PoiseRules.PlayerCapacity poise(PanelContext c, double boneBonus) {
+        var profile = c.profile();
+        RealmKey realm;
+        try {
+            realm = StatsRules.bundled().playerKey(profile.realmId().toString(), profile.stageId().toString());
+        } catch (IllegalArgumentException unsupported) {
+            realm = new RealmKey("mortal", 0);
+        }
+        var kind = ArmorSetRules.Kind.ZIXIAO;
+        double bonus = ArmorSetEquipment.eligible(c.minecraft().player, profile, kind, 2) ? ArmorSetRules.get(kind).two() : 0;
+        return PoiseRules.get().playerCapacity(realm, boneBonus, bonus);
+    }
+
+    static Tip poiseTip(PanelContext c, PoiseRules.PlayerCapacity poise) {
+        var tip = Tip.of("韧性", "耗尽时会失衡，打断当前招式").icon("rock");
+        tip.pair(c.stageName(c.profile().realmId(), c.profile().stageId()).getString(), number(poise.base()));
+        if (poise.boneBonus() > 0)
+            tip.pair("炼骨 " + percent(poise.boneBonus()), signed(poise.base() * poise.boneBonus()));
+        if (poise.setBonus() > 0)
+            tip.pair(ArmorSetRules.get(ArmorSetRules.Kind.ZIXIAO).name() + "两件 " + percent(poise.setBonus()),
+                    signed(poise.base() * poise.setBonus()));
+        return tip.total("韧性上限", number(poise.total()))
+                .pair("慢招期间", number(poise.total() * PoiseRules.get().heavyFactor()));
     }
 
     static Tip powerTip(PanelContext c) {

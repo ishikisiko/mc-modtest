@@ -7,8 +7,11 @@ import com.example.yuanxian.combat.network.PoiseState;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.equipment.immortal.ArmorSetEquipment;
+import com.example.yuanxian.equipment.immortal.ArmorSetRules.Kind;
 import com.example.yuanxian.stats.RealmKey;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
+import com.example.yuanxian.tempering.BodyTempering;
 import net.minecraft.world.entity.EntityType;
 import com.example.yuanxian.combat.session.CombatArtActions;
 import com.example.yuanxian.stats.DamageType;
@@ -84,15 +87,17 @@ public final class CombatReactionService {
         var rules = PoiseRules.get();
         var tier = target instanceof NpcEntity ? rules.tiers().get("cultivator") : rules.tier(EntityType.getKey(target.getType()));
         boolean boss = tier == rules.tiers().get("boss");
-        double base = (target instanceof Player player
-                ? rules.player() * (1 + com.example.yuanxian.tempering.BodyTempering.of(player).poise()) : tier.capacity()) * growth(target, rules);
+        RealmKey realm = realm(target);
+        double base = target instanceof Player player
+                ? rules.playerCapacity(realm, BodyTempering.of(player).poise(), ArmorSetEquipment.two(player, Kind.ZIXIAO)).total()
+                : tier.capacity() * rules.growth(realm);
         boolean slowMove = heavy(target, rules);
         double capacity = slowMove ? base * rules.heavyFactor() : base;
         boolean resists = StaggerResistant.resists(target) || CombatSessionManager.braced(target)
                 || CombatArtActions.traveling(target, DamageType.WATER)
                 || com.example.yuanxian.cultivation.fate.FateDefenses.immune(target);
         if (resists) points = 0;
-        else points *= growth(attacker, rules);
+        else points *= rules.growth(realm(attacker));
         int stun = boss ? rules.bossStunTicks() : rules.stunTicks();
         long begin = Math.max(now + freeze, r.freezeUntil);
         int held = Math.toIntExact(begin - now) + stun;
@@ -120,8 +125,8 @@ public final class CombatReactionService {
     }
 
     /** 没有境界记录的生物按凡人计算。 */
-    private static double growth(LivingEntity entity, PoiseRules rules) {
-        return rules.growth(StatsRuntime.assignedRealm(entity).orElse(MORTAL));
+    private static RealmKey realm(LivingEntity entity) {
+        return StatsRuntime.assignedRealm(entity).orElse(MORTAL);
     }
 
     /** 原版受击冲量和妖兽自带的替代冲量均服从本次失衡结果。 */

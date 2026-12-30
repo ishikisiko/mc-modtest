@@ -32,20 +32,20 @@ FURNACE_NAMES = {'none': '普通鼎或玄枢鼎', 'condensed': '凝火鼎', 'ste
 # 每套在所属境界中的定位标签（画布副标签与副标题）及一句话说明，依据实际防具属性与套装/兵器规则撰写。
 ROLES = {
     'qi_tingyu': ('涉水防箭', '炼气起步档，本境护甲最高，适合涉水、雨战和潜行抵挡箭矢。'),
-    'qi_moqing': ('机动拉扯', '炼气进阶档，本境韧性最高，侧重疾跑、闪避提速和游走拉扯。'),
+    'qi_moqing': ('机动拉扯', '炼气进阶档，本境护甲韧性最高，侧重疾跑、闪避提速和游走拉扯。'),
     'qi_chixia': ('血盾护友', '炼气高档，本境肉身防御最高，兼顾生命上限和受击给队友套盾。'),
-    'zhuji_baiqing_lingyun': ('轻灵身法', '筑基起步档，本境韧性最高，围绕高低差接身法位移与兵器省灵护体。'),
+    'zhuji_baiqing_lingyun': ('轻灵身法', '筑基起步档，本境护甲韧性最高，围绕高低差接身法位移与兵器省灵护体。'),
     'zhuji_yuheng_yizhuang': ('绝技回灵', '筑基进阶档，侧重提高灵力上限、双绝技连招返灵和压制敌方护盾。'),
     'zhuji_wuyao_yeque': ('重甲守阵', '筑基高档，本境护甲与肉身防御最高，适合背墙扛近战并压制敌方回复。'),
     'jindan_jinwu': ('火法近战', '金丹起步档，本境护甲最高，以火法铺垫接贴身近战火浪与灼蚀破盾。'),
     'jindan_taiyin': ('水法控场', '金丹进阶档，以水法命中接后撤闪避留霜，持续减速、降攻速并削弱治疗。'),
-    'jindan_zixiao': ('抗压反打', '金丹高档，本境韧性与肉身防御最高，抗击退接招后强化绝技反击并泄灵。'),
+    'jindan_zixiao': ('抗压反打', '金丹高档，本境护甲韧性与肉身防御最高。两件提高韧性上限，穿齐后挨重击可强化绝技反击。'),
     'yuanying_qingdi': ('治疗续航', '元婴起步档，强化受疗效果，穿齐后可主动种下灵芽持续治疗友方。'),
     'yuanying_xinghe': ('回灵星门', '元婴进阶档，本境护甲最高，兼顾自然回灵与主动立星门调度全队走位。'),
-    'yuanying_jiuse': ('五行法盾', '元婴高档，本境韧性与肉身防御最高，双系法术出盾并按受击元素叠抗反制。'),
+    'yuanying_jiuse': ('五行法盾', '元婴高档，本境护甲韧性与肉身防御最高，双系法术出盾并按受击元素叠抗反制。'),
     'huashen_xuanji': ('架守援护', '化神起步档，护甲全境最高，两件减最终伤害，四件主动架守替身后友方承伤。'),
     'huashen_dari': ('蓄热反击', '化神进阶档，主动蓄热储存失血后再放高倍率火浪，兵器同步压盾减疗。'),
-    'huashen_taixu': ('延伤闪避', '化神高档，韧性与肉身防御全境最高，借暂缓失血和闪避消伤应对高爆发。'),
+    'huashen_taixu': ('延伤闪避', '化神高档，护甲韧性与肉身防御全境最高，借暂缓失血和闪避消伤应对高爆发。'),
 }
 
 GUIDE_BUTTON = json.dumps({
@@ -83,7 +83,7 @@ def two_description(set_id, two):
         'zhuji_baiqing_lingyun': f'安全落差 +{v} 格',
         'zhuji_yuheng_yizhuang': f'灵力上限 +{v}',
         'jindan_jinwu': f'火属性抗性 +{p}',
-        'jindan_zixiao': f'击退抗性 +{v}',
+        'jindan_zixiao': f'韧性上限 +{p}',
         'jindan_taiyin': f'水属性抗性 +{p}',
         'yuanying_xinghe': f'每次自然回灵 +{v}',
         'yuanying_jiuse': f'五行抗性各 +{p}',
@@ -112,7 +112,7 @@ def four_description(set_id, four):
         'yuanying_xinghe': lambda: f'在两处相距 {v("minimum_range")} 至 {v("range")} 格的落脚点按技能键立星门，维持 {s("duration")} 秒，自己和队友潜行空手右击各可通行一次',
         'yuanying_jiuse': lambda: f'{s("record_window")} 秒内用两种不同五行法术命中，获得最大生命 {p("shield")} 的五行护盾，持续 {s("duration")} 秒',
         'yuanying_qingdi': lambda: f'种下灵芽，每 {s("pulse")} 秒治疗 {v("range")} 格内伤势最重的友方自身最大生命的 {p("heal")}，持续 {s("duration")} 秒',
-        'huashen_xuanji': lambda: f'架守 {s("duration")} 秒，抵掉下一次正面攻击的 {p("reduction")}，也可替 {v("range")} 格内身后友方承担这一部分，最多为自身最大生命的 {p("health_cap")}',
+        'huashen_xuanji': lambda: f'架守 {s("duration")} 秒，抵挡下一次正面攻击的 {p("reduction")} 伤害，也可替身后 {v("range")} 格内的友方承担这部分伤害，上限为自身最大生命的 {p("health_cap")}。架守成功时，受击者这一击不损失韧性',
         'huashen_taixu': lambda: f'开启后 {s("duration")} 秒内，首击的 {p("fraction")} 失血延后 {s("delay")} 秒，上限为自身最大生命的 {p("health_cap")}，实际闪避可消去暂缓部分的一半',
         'huashen_dari': lambda: f'蓄热 {s("duration")} 秒储存 {p("heat_fraction")} 的失血（最多为最大生命的 {p("health_cap")}），再次按键释放火浪，倍率随蓄热取基础攻击的 {p("attack_fraction")} 至 {p("max_attack_fraction")}',
     }
@@ -297,7 +297,7 @@ def generate():
         )
         text[f'quest.{quest_id}.quest_desc'] = [
             role_summary,
-            f'&e四件防具&r：护甲 {armor_total}、韧性 {tough_total}、肉身防御 {fmt(body_total)}～{fmt(best_body)}（下品至极品）。',
+            f'&e四件防具&r：护甲 {armor_total}、护甲韧性 {tough_total}、肉身防御 {fmt(body_total)}～{fmt(best_body)}（下品至极品）。',
             f'&e两件效果&r：{two_description(set_id, entry["bonuses"]["two"])}。',
             f'&e四件效果&r：{four_description(set_id, four)}。',
             f'&e主锭与炼制&r：{furnace}炼{ingot_name}（定阶件：{part_name}），四件共需 {total_ingots} 锭'

@@ -74,6 +74,15 @@ public record PoiseRules(int recoveryTicks, int graceTicks, int stunTicks, int b
 
     public boolean boss(ResourceLocation id) { return tier(id) == tiers.get("boss"); }
 
+    /** 炼骨和套装都按境界基础值加成，慢招的临时倍率在受击时另算。 */
+    public record PlayerCapacity(double base, double boneBonus, double setBonus) {
+        public double total() { return base * (1 + boneBonus + setBonus); }
+    }
+
+    public PlayerCapacity playerCapacity(RealmKey realm, double boneBonus, double setBonus) {
+        return new PlayerCapacity(player * growth(realm), boneBonus, setBonus);
+    }
+
     /** 掐诀按段削韧，收尾最重。段数与连段数据逐项对应。 */
     public double hand(ResourceLocation book, int step) { return hands.get(book.getPath()).get(step - 1); }
 

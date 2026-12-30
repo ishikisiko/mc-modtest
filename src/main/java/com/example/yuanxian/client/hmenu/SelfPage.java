@@ -191,10 +191,12 @@ final class SelfPage extends MenuPage implements AutoCloseable {
     private record Stat(String icon, String value, Supplier<Tip> tip) { }
 
     private static List<Stat> stats(PanelContext c) {
+        var poise = StatSheet.poise(c, body().poise());
         return List.of(new Stat("hp", short_(StatSheet.health(c)), () -> StatSheet.healthTip(c)),
                 new Stat("qi", short_(c.spiritualPowerCap()), () -> StatSheet.powerTip(c)),
                 new Stat("atk", short_(StatSheet.attack(c)), () -> StatSheet.attackTip(c)),
                 new Stat("def", short_(StatSheet.defense(c)), () -> StatSheet.defenseTip(c)),
+                new Stat("rock", StatSheet.number(poise.total()), () -> StatSheet.poiseTip(c, poise)),
                 new Stat("life", StatSheet.life(c), () -> StatSheet.lifeTip(c)));
     }
 
@@ -358,9 +360,10 @@ final class SelfPage extends MenuPage implements AutoCloseable {
         var stats = stats(c);
         for (int i = 0; i < stats.size(); i++) {
             var stat = stats.get(i);
-            b.icon(stat.icon, 1142 + i * 141, 714, 54);
-            b.text(1176 + i * 141, 714, stat.value, 36).middle().shrink(92);
-            b.spot(1112 + i * 141, 682, 136, 64).tip(stat.tip);
+            double x = 1178 + i * 116;
+            b.icon(stat.icon, x, 691, 50);
+            b.text(x, 742, stat.value, 36).centre().middle().shrink(108);
+            b.spot(x - 56, 662, 112, 104).tip(stat.tip);
         }
         b.line(1120, 774, 1816, 774);
         for (int i = 0; i < 5; i++) {

@@ -294,7 +294,7 @@
         }
       },
       "bonuses": {
-        "two": 0.15,
+        "two": 0.2,
         "four": {
           "loss_threshold": 0.03,
           "skill_bonus": 0.2,

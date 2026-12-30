@@ -104,7 +104,7 @@ public final class ArmorSetRules {
                 case BAIQING -> "安全落差 +" + display(two) + " 格";
                 case YUHENG -> "灵力上限 +" + display(two);
                 case JINWU -> "火属性抗性 +" + percent;
-                case ZIXIAO -> "击退抗性 +" + display(two);
+                case ZIXIAO -> "韧性上限 +" + percent;
                 case TAIYIN -> "水属性抗性 +" + percent;
                 case XINGHE -> "每次自然回灵 +" + display(two);
                 case JIUSE -> "五行抗性各 +" + percent;
@@ -141,8 +141,9 @@ public final class ArmorSetRules {
                         "获得最大生命 " + percent("shield") + " 的五行护盾，持续 " + seconds("duration") + " 秒");
                 case QINGDI -> List.of("种下灵芽，每 " + seconds("pulse") + " 秒治疗附近伤势最重的友方",
                         "每跳治疗自身最大生命的 " + percent("heal") + "，持续 " + seconds("duration") + " 秒");
-                case XUANJI -> List.of("架守 " + seconds("duration") + " 秒，抵掉下一次正面攻击的 " + percent("reduction"),
-                        "也可替身后友方承担这一部分，最多为自身最大生命的 " + percent("health_cap"));
+                case XUANJI -> List.of("架守 " + seconds("duration") + " 秒，抵挡下一次正面攻击的 " + percent("reduction") + " 伤害",
+                        "也可替身后友方承担这部分伤害，上限为自身最大生命的 " + percent("health_cap"),
+                        "架守成功时，受击者这一击不损失韧性");
                 case TAIXU -> List.of("开启后 " + seconds("duration") + " 秒内，首击的 " + percent("fraction") + " 失血延后 " + seconds("delay") + " 秒",
                         "上限为自身最大生命的 " + percent("health_cap") + "，实际闪避可消去暂缓部分的一半");
                 case DARI -> List.of("蓄热期间储存 " + percent("heat_fraction") + " 的失血，最多为最大生命的 " + percent("health_cap"),

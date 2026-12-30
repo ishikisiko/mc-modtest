@@ -46,7 +46,7 @@ public final class CombatGuardService {
     public static final int INPUT_LEASE = 15;
     private static final ResourceLocation SPEED = ResourceLocation.parse("yuanxian:guard_speed");
     private static final Map<UUID, Hold> HOLDS = new HashMap<>();
-    private record Receipt(double poiseScale, ResourceLocation technique) {}
+    record Receipt(double poiseScale, ResourceLocation technique) {}
     private static final Map<DamageContainer, Receipt> RECEIPTS = new WeakHashMap<>();
 
     private CombatGuardService() {}
@@ -210,6 +210,15 @@ public final class CombatGuardService {
         }
     }
 
+    /** 架守只改这一击的削韧，保留同时生效的护身功法及其治疗或限伤。 */
+    public static void preventPoiseLoss(DamageContainer container, ResourceLocation source) {
+        RECEIPTS.compute(container, (key, prior) -> new Receipt(0, prior == null ? source : prior.technique()));
+    }
+
+    static Receipt takeReceipt(DamageContainer container) {
+        return container == null ? null : RECEIPTS.remove(container);
+    }
+
     /** 护身后还可能有符印等易伤修饰。不坏身对本次实际扣血也有上限。 */
     public static float limitHealthLoss(LivingEntity actor, DamageContainer container, float amount) {
         if (RECEIPTS.isEmpty()) return amount;
@@ -221,8 +230,7 @@ public final class CombatGuardService {
     /** 同一笔来伤只结算一次。满血时也要先受伤，青木衣才能恢复这次损失的生命。 */
     public static double settle(LivingEntity actor) {
         if (RECEIPTS.isEmpty()) return 1;
-        var container = RealmArmorRuntime.currentContainer(actor);
-        var receipt = container == null ? null : RECEIPTS.remove(container);
+        var receipt = takeReceipt(RealmArmorRuntime.currentContainer(actor));
         if (receipt == null) return 1;
         if (receipt.technique().getPath().equals("qingmu_yi"))
             HealingRuntime.healCapped(actor, (float) DefenseRules.get().guardHeal(), receipt.technique());

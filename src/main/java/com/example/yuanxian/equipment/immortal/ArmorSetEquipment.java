@@ -85,7 +85,6 @@ public final class ArmorSetEquipment {
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         add(player, Attributes.MAX_HEALTH, Kind.CHIXIA, amount(sets, Kind.CHIXIA));
         add(player, Attributes.SAFE_FALL_DISTANCE, Kind.BAIQING, amount(sets, Kind.BAIQING));
-        add(player, Attributes.KNOCKBACK_RESISTANCE, Kind.ZIXIAO, amount(sets, Kind.ZIXIAO));
         add(player, ModStatsAttributes.FIRE_RESISTANCE, Kind.JINWU, amount(sets, Kind.JINWU));
         add(player, ModStatsAttributes.WATER_RESISTANCE, Kind.TAIYIN, amount(sets, Kind.TAIYIN));
         double elements = amount(sets, Kind.JIUSE);
