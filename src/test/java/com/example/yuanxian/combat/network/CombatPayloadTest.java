@@ -130,6 +130,11 @@ class CombatPayloadTest {
 
     @Test
     void observationTransmitsOnlyVisibleLabelsAndTargetIdentities() {
+        // 文本组件编解码器会读取原版注册表。
+        if (net.neoforged.fml.loading.LoadingModList.get() == null)
+            net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
         var level = ResourceLocation.parse("minecraft:overworld");
         var exact = new ObservationState.Entry(11, java.util.UUID.randomUUID(),
                 net.minecraft.network.chat.Component.translatable("exploration.yuanxian.qi", 2));
