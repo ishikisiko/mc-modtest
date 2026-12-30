@@ -52,7 +52,7 @@ class InstalledBundleTest {
             assertFalse(NpcFatePool.bundled().entries().isEmpty());
             readOne(server, "data/yuanxian/structure/province_capitals/", ".nbt");
             assertFalse(server.paths("assets/yuanxian/blockstates/").iterator().hasNext());
-            try (var ordinary = BuiltinResources.open("data/yuanxian/loot_table/blocks/qianji_glass.json")) {
+            try (var ordinary = BuiltinResources.open("data/yuanxian/loot_table/blocks/alchemy_array_casing.json")) {
                 assertNotNull(ordinary);
                 assertTrue(ordinary.read() >= 0);
             }
