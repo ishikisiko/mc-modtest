@@ -8,10 +8,10 @@ import net.minecraft.network.FriendlyByteBuf;
 
 /** 只发给提问玩家的师承记录。一个人可以教多脉，人物资料和山门按命簿编号另附。 */
 public record MentorRoster(int masterId, String relationship, String history, List<Teacher> teachers,
-                           List<String> task, int targetId, Map<String, String> origins) {
-    public static final MentorRoster EMPTY = new MentorRoster(-1, "", "", List.of(), List.of(), -1, Map.of());
+                           List<String> task, int targetId, long orderSerial, Map<String, String> origins) {
+    public static final MentorRoster EMPTY = new MentorRoster(-1, "", "", List.of(), List.of(), -1, 0, Map.of());
     static final int MAX_TEACHERS = 64;
-    private static final int MAX_VOLUMES = 6, MAX_TASK = 8, MAX_ORIGINS = 128;
+    private static final int MAX_VOLUMES = 12, MAX_TASK = 8, MAX_ORIGINS = 128;
     private static final int NAME = 64, ID = 96, NOTE = 192;
 
     public MentorRoster {
@@ -36,7 +36,7 @@ public record MentorRoster(int masterId, String relationship, String history, Li
 
     /** 行迹和功法不传整份选师名册。 */
     MentorRoster notes() {
-        return new MentorRoster(masterId, relationship, history, List.of(), task, targetId, origins);
+        return new MentorRoster(masterId, relationship, history, List.of(), task, targetId, orderSerial, origins);
     }
 
     private static void text(FriendlyByteBuf buf, String value, int max) {
@@ -75,6 +75,7 @@ public record MentorRoster(int masterId, String relationship, String history, Li
         buf.writeVarInt(task.size());
         for (String line : task) text(buf, line, NOTE);
         buf.writeVarInt(targetId);
+        buf.writeVarLong(orderSerial);
         buf.writeVarInt(origins.size());
         origins.forEach((id, origin) -> {
             buf.writeUtf(id, ID);
@@ -101,8 +102,9 @@ public record MentorRoster(int masterId, String relationship, String history, Li
         var task = new ArrayList<String>();
         for (int i = count(buf, MAX_TASK); i > 0; i--) task.add(buf.readUtf(NOTE));
         int targetId = buf.readVarInt();
+        long serial = buf.readVarLong();
         var origins = new LinkedHashMap<String, String>();
         for (int i = count(buf, MAX_ORIGINS); i > 0; i--) origins.put(buf.readUtf(ID), buf.readUtf(NOTE));
-        return new MentorRoster(masterId, relationship, history, teachers, task, targetId, origins);
+        return new MentorRoster(masterId, relationship, history, teachers, task, targetId, serial, origins);
     }
 }

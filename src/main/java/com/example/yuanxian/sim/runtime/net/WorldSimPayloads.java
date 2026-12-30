@@ -58,6 +58,8 @@ public final class WorldSimPayloads {
                 WorldSimQueryPayload.TYPE,
                 WorldSimQueryPayload.STREAM_CODEC,
                 WorldSimPayloads::handleQuery);
+        registrar.playToServer(MentorCancelPayload.TYPE, MentorCancelPayload.STREAM_CODEC,
+                WorldSimPayloads::handleMentorCancel);
         registrar.playToClient(
                 WorldSimSnapshotPayload.TYPE,
                 WorldSimSnapshotPayload.STREAM_CODEC,
@@ -80,6 +82,19 @@ public final class WorldSimPayloads {
                 WorldSimPayloads::handleScriptureBorrow);
         // ClientWorldSimState holds no client-only types; on a dedicated server the sender is never invoked.
         ClientWorldSimState.installSender(query -> PacketDistributor.sendToServer(new WorldSimQueryPayload(query)));
+    }
+
+    private static void handleMentorCancel(MentorCancelPayload payload, IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player) || payload.serial() <= 0) return;
+        context.enqueueWork(() -> {
+            var server = player.getServer();
+            var sim = WorldSimRuntime.sim().orElse(null);
+            if (server == null || sim == null) return;
+            if (!MentorshipRuntime.cancelOrder(player, sim, payload.serial())
+                    && !allow(player.getUUID(), server.getTickCount())) return;
+            var snapshot = answer(server, player, WorldSimQuery.mentorNotes());
+            PacketDistributor.sendToPlayer(player, new WorldSimSnapshotPayload(snapshot));
+        });
     }
 
     private static void handleSectDialogue(SectDialoguePayload payload, IPayloadContext context) {
@@ -152,7 +167,8 @@ public final class WorldSimPayloads {
         WorldSimDriver driver = active.get();
         if (query.asksMentorship()) {
             return WorldSimSnapshots.mentors(driver.sim(), WorldSimRuntime.daysPerYear(), player.getUUID().toString(),
-                    query, MentorshipRuntime.roster(player, driver.sim()), sect -> gate(server.overworld(), sect));
+                    query, MentorshipRuntime.roster(player, driver.sim(), query.kind() == WorldSimQuery.Kind.MENTORS),
+                    sect -> gate(server.overworld(), sect));
         }
         Optional<String> here = query.kind() == WorldSimQuery.Kind.HERE
                 ? RegionRuntimeService.currentRegion(player)

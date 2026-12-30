@@ -358,6 +358,11 @@ public final class NpcDialogueScreen extends Screen {
             return;
         }
         var sheet = dossier.sheet();
+        // 演示模型和物品都写深度。确认时把整张人物页移到弹窗和按钮后面。
+        if (confirmation != null) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, -400);
+        }
         g.fill(0, 0, width, height, 0x76101c1a);
         g.fill(sheet.x() + 3, sheet.y() + 4, sheet.right() + 3, sheet.bottom() + 4, 0x60111a17);
         CultivationInkTheme.paper(g, sheet.x(), sheet.y(), sheet.width(), sheet.height());
@@ -371,6 +376,8 @@ public final class NpcDialogueScreen extends Screen {
         if (confirmation != null) {
             techniques.draw(g, -1, -1);
             for (var button : behindDialog) button.render(g, -1, -1, partialTick);
+            g.flush();
+            g.pose().popPose();
             g.fill(0, 0, width, height, 0x96101c1a);
             CultivationInkTheme.paper(g, dialog.x(), dialog.y(), dialog.width(), dialog.height());
             CultivationInkTheme.title(g, font, confirmation.label(), prompt.x(), dialog.y() + 10, prompt.width());

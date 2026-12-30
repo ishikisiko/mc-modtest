@@ -10,6 +10,7 @@ import com.example.yuanxian.client.hmenu.Skin.Tile;
 import com.example.yuanxian.client.story.ClientFirstCrafts;
 import com.example.yuanxian.cultivation.data.RealmStageDefinition;
 import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
+import com.example.yuanxian.sim.runtime.net.MentorCancelPayload;
 import com.example.yuanxian.story.craft.FirstCraft;
 import com.example.yuanxian.story.net.FirstCraftIntentPayload;
 import com.example.yuanxian.story.realm.RealmIdentity;
@@ -293,12 +294,21 @@ final class TrailPage extends MenuPage {
         }
         b.line(x, 194, x + 420, 194);
         var task = roster.task();
-        double step = Math.min(124, 620.0 / task.size());
+        double step = Math.min(124, (roster.orderSerial() > 0 ? 530.0 : 620.0) / Math.max(1, task.size()));
         for (int i = 0; i < task.size(); i++) {
             String text = task.get(i);
             double y = 220 + i * step;
             b.text(x, y, text, 23).within(420).lines((int) (step / 36)).color(i == 0 ? Board.ACCENT : 0xffe8e4dd);
             b.spot(x, y, 420, step).tip(() -> Tip.of("师门托付").text(text));
+        }
+        if (roster.orderSerial() > 0 && !task.isEmpty()) {
+            b.button(x, 770, 420, 62, false);
+            b.text(x + 210, 801, "放弃托付", 26).centre().middle();
+            b.spot(x, 770, 420, 62).click(() -> menu.popup(new Popup("放弃「" + task.getFirst() + "」？",
+                    x, 680, 1, List.of(
+                    new Popup.Entry("back", "保留托付", "", true, null, () -> {}),
+                    new Popup.Entry("scroll", "确认放弃", "物品会留在背包里", true, null, () ->
+                            PacketDistributor.sendToServer(new MentorCancelPayload(roster.orderSerial())))))));
         }
         if (roster.targetId() >= 0) MentorTracker.button(b, menu, x, snapshot, target);
     }

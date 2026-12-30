@@ -144,8 +144,7 @@ final class MentorPage extends MenuPage {
         b.tile(x, 778, 384, 238, Tile.PLAIN);
         b.node(x + 56, 841, 36, master == null ? "master" : null, Node.PLAIN);
         if (master != null) WorldPage.portrait(b, master, x + 56, 841, 32);
-        b.accent(x + 110, 797, master == null ? "我的师父" : "师父 · " + master.name(), 26).shrink(254);
-        b.text(x + 110, 838, relationship, 22).within(254).lines(2);
+        b.accent(x + 110, 841, relationship, 25).middle().shrink(254);
         b.line(x + 20, 918, x + 364, 918);
         if (!roster.history().isBlank()) b.dim(x + 20, 964, roster.history(), 21).middle().within(344).lines(2);
         else if (snapshot.mine() != null) {

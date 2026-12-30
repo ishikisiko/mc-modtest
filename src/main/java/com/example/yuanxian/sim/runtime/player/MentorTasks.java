@@ -124,13 +124,15 @@ final class MentorTasks {
         return order.tuition() ? "下次授业免学费" : goods(order.thanks());
     }
 
-    record Notes(List<String> lines, int target) {}
+    record Notes(List<String> lines, int target, long serial) {}
 
     static Notes notes(ServerPlayer p, WorldSim sim, MentorState.View state) {
         var order = state.order();
         var lines = new ArrayList<String>();
         int target = -1;
+        long serial = 0;
         if (order != null && sim.mentorship().current(p.getStringUUID(), order)) {
+            serial = state.orderSerial();
             String blocked = ready(p, sim, order);
             lines.add(title(order.duty()));
             lines.add(objective(p, sim, order));
@@ -142,10 +144,11 @@ final class MentorTasks {
                 var m = sim.playerMember(p.getStringUUID());
                 target = m.flatMap(v -> sim.stewardOf(v.sectId())).map(PersonView::id).orElse(-1);
             }
-        } else if (!state.result().isEmpty()) lines.add(state.result());
+        } else if (order != null) lines.add("此事已经解决，无须再交物品。");
+        else if (!state.result().isEmpty()) lines.add(state.result());
         if (state.pending() != null) lines.add("待领答谢：" + goods(state.pending()));
         if (state.free() > 0) lines.add("可免学费 " + state.free() + " 次");
-        return new Notes(List.copyOf(lines), target);
+        return new Notes(List.copyOf(lines), target, serial);
     }
 
     static void show(MentorshipRuntime c) {
@@ -201,11 +204,12 @@ final class MentorTasks {
             boolean place = order.duty() != Duty.TEACH || c.speaker.id() == order.target();
             if (!reason.isBlank()) labels.add("!" + reason);
             status = reason.isBlank() && place ? "可以交付" : "进行中";
-            buttons.add(c.action("cancel_" + slot, "放弃", "放弃「" + title(order.duty()) + "」？物品会留在背包里。",
-                    true, () -> c.school.cancel(c.id, order) ? c.saved(tab, "", "已放弃托付。") : changed()));
+            long serial = c.state.orderSerial();
+            buttons.add(c.action("cancel_" + serial, "放弃", "放弃「" + title(order.duty()) + "」？物品会留在背包里。",
+                    true, () -> c.school.cancel(c.id, serial) ? c.saved(tab, "", "已放弃托付。") : changed()));
             if (place) {
                 String submit = order.duty() == Duty.TEACH ? "传授" : order.duty() == Duty.HUNT ? "复命" : "交付";
-                buttons.add(c.action("finish_" + slot, submit, "", reason.isEmpty(), () -> complete(c, order, tab)));
+                buttons.add(c.action("finish_" + serial, submit, "", reason.isEmpty(), () -> complete(c, order, tab)));
             }
         }
         String icon = switch (order.duty()) {

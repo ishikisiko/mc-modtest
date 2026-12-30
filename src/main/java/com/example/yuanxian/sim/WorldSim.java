@@ -191,6 +191,7 @@ public final class WorldSim {
     public List<SimEvent> step(int daysPerYear) {
         requireDaysPerYear(daysPerYear);
         ctx.dpy = daysPerYear;
+        mentorship.beforeDay();
         List<SimEvent> events = Engine.step(ctx);
         com.example.yuanxian.sim.mentorship.Mentorship.reconcile(ctx);
         if (observer != null) {

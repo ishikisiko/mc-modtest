@@ -42,7 +42,7 @@ public final class MentorState {
     }
 
     public record View(String path, long since, long claimed, int free, Set<String> protectedRealms,
-                       Order order, Gift pending, Map<String,Copy> copies, Map<Integer,History> history,
+                       long orderSerial, Order order, Gift pending, Map<String,Copy> copies, Map<Integer,History> history,
                        Set<String> seals, String result) {
         public View {
             protectedRealms = Set.copyOf(protectedRealms);
@@ -52,7 +52,8 @@ public final class MentorState {
             if (path == null || since < -1 || claimed < -1 || free < 0 || result == null || result.length() > 256)
                 throw new IllegalArgumentException("无效的师承数据");
             if (!path.isEmpty()) MentorRules.get().path(path);
-            if (path.isEmpty() && order != null) throw new IllegalArgumentException("无师承的托付");
+            if (orderSerial < 0 || order != null && (path.isEmpty() || orderSerial == 0))
+                throw new IllegalArgumentException("无效的师门托付记录");
             for (var entry : copies.entrySet()) {
                 if (!entry.getKey().matches("(art|alchemy|forging|talisman):[a-z0-9_]{1,80}") || entry.getValue() == null)
                     throw new IllegalArgumentException("无效的抄本记录");
@@ -69,6 +70,7 @@ public final class MentorState {
     long since = -1, claimed = -1;
     int free;
     final TreeSet<String> protectedRealms = new TreeSet<>();
+    long orderSerial;
     Order order;
     Gift pending;
     final TreeMap<String, Copy> copies = new TreeMap<>();
@@ -77,7 +79,7 @@ public final class MentorState {
     String result = "";
 
     public View view() {
-        return new View(path, since, claimed, free, protectedRealms, order, pending, copies, history, seals, result);
+        return new View(path, since, claimed, free, protectedRealms, orderSerial, order, pending, copies, history, seals, result);
     }
     public boolean empty() {
         return path.isEmpty() && history.isEmpty() && copies.isEmpty() && free == 0 && pending == null
@@ -92,7 +94,7 @@ public final class MentorState {
         var v = gson.fromJson(object, View.class);
         path = v.path; since = v.since; claimed = v.claimed; free = v.free;
         protectedRealms.addAll(v.protectedRealms);
-        order = v.order; pending = v.pending;
+        orderSerial = v.orderSerial; order = v.order; pending = v.pending;
         copies.putAll(v.copies); history.putAll(v.history); seals.addAll(v.seals); result = v.result;
     }
 }

@@ -141,7 +141,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
     @Nullable public net.minecraft.core.BlockPos headedFor() { return headedFor; }
     public void headFor(@Nullable net.minecraft.core.BlockPos cell) { headedFor = cell; }
     public long combatEpoch() { return combatEpoch; }
-    public void pauseConversation(int ticks) { conversationUntil = level().getGameTime() + ticks; }
+    public void pauseConversation(int ticks) { conversationUntil = Math.max(conversationUntil, level().getGameTime() + ticks); }
     public void pauseConversation(int ticks, ServerPlayer player, int sessionTicks) {
         pauseConversation(ticks);
         conversationPartner = player;

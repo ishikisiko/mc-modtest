@@ -224,7 +224,7 @@ public final class AptitudeCultivation {
         if (npc == null || !npc.isLedgerAvatar()) return "只能向自己的师父请教。";
         int master = npc.ledgerPersonId();
         var member = sim.playerMember(p.getUUID().toString()).orElse(null);
-        if (member == null || !member.inSect() || member.masterId() != master)
+        if (member == null || !sim.mentorship().active(p.getStringUUID(), master))
             return "只能向自己的师父请教。";
         var person = sim.person(master).orElse(null);
         if (person == null || !person.alive() || person.sectId() != member.sectId()
@@ -339,6 +339,8 @@ public final class AptitudeCultivation {
             interruptLesson(p, block);
             return;
         }
+        // 对话窗在开讲时已关闭，听讲期间让师父留在原地。中断后下一刻恢复日常行动。
+        session.master().pauseConversation(2);
         int teacher = sim.aptitudes(course.teacher()).get(course.aptitude());
         int current = AptitudeRuntime.score(p, course.aptitude());
         if (teacher <= current) {

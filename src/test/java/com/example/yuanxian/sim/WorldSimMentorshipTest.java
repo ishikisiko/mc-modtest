@@ -193,6 +193,22 @@ class WorldSimMentorshipTest {
     }
 
     @Test
+    void cancellingFromAnOldTrailPageCannotDropAReacceptedOrder() {
+        apprentice(ALICE);
+        var order = offer(ALICE, Duty.BOOK, true);
+        assertTrue(sim.mentorship().take(ALICE, order, true));
+        long first = sim.mentorship().view(ALICE).orderSerial();
+        assertTrue(first > 0);
+        reload();
+        assertTrue(sim.mentorship().cancel(ALICE, first));
+        assertFalse(sim.mentorship().cancel(ALICE, first));
+        assertTrue(sim.mentorship().take(ALICE, order, true));
+        assertFalse(sim.mentorship().cancel(ALICE, first));
+        assertTrue(sim.mentorship().current(ALICE, order));
+        assertFalse(sim.hasFreeLesson(ALICE));
+    }
+
+    @Test
     void twoDisciplesAcceptTheSameBookOnlyOnePaysAndEarnsTuition() {
         apprentice(ALICE);
         apprentice(BOB);
@@ -258,7 +274,28 @@ class WorldSimMentorshipTest {
         sim.step(DPY);
         assertEquals(Boolean.TRUE, sim.npcPurchasedManuals(elder).get(item));
         assertTrue(teacher(elder).extras().contains(key));
+        var news = sim.mentorship().notice(ALICE);
+        assertTrue(news.returned());
+        assertTrue(news.newBooks().contains(key));
+        assertFalse(news.withdrawn(), "读档时已清退旧托付，日结不应重复提醒");
         assertTrue(sim.mentorship().grant(ALICE, elder, "", key, -1, true, () -> true));
+        sim.step(DPY);
+        assertFalse(sim.mentorship().notice(ALICE).newBooks().contains(key));
+    }
+
+    @Test
+    void onlyTheOtherDiscipleIsNotifiedWhenSomeoneElseFillsARequest() {
+        apprentice(ALICE);
+        apprentice(BOB);
+        var order = offer(ALICE, Duty.BOOK, true);
+        assertTrue(sim.mentorship().take(ALICE, order, true));
+        assertTrue(sim.mentorship().take(BOB, order, true));
+        assertTrue(sim.mentorship().complete(ALICE, order, () -> true));
+        sim.step(DPY);
+        assertFalse(sim.mentorship().notice(ALICE).withdrawn());
+        assertTrue(sim.mentorship().notice(BOB).withdrawn());
+        sim.step(DPY);
+        assertFalse(sim.mentorship().notice(BOB).withdrawn());
     }
 
     @Test

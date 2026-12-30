@@ -7,15 +7,60 @@ import com.example.yuanxian.sim.mentorship.MentorState.End;
 import com.example.yuanxian.sim.mentorship.MentorState.History;
 import com.example.yuanxian.sim.model.Person;
 import com.example.yuanxian.sim.model.PlayerMember;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 /** 由 WorldSim 持有。所有写操作在服务器线程重查当下的师徒、卷目与收据。 */
 public final class Mentorship {
     private final SimContext ctx;
+    private final Map<String, BeforeDay> before = new HashMap<>();
 
     public Mentorship(SimContext ctx) { this.ctx = ctx; }
+
+    private record BeforeDay(int master, boolean atHome, Set<String> books, boolean hadOrder,
+                             List<History> waiting) {}
+    public record Notice(boolean returned, List<String> newBooks, boolean withdrawn, boolean successorFound) {}
+
+    private static Set<String> subjects(Person master) {
+        var books = new LinkedHashSet<>(MentorSchools.teacher(master).extras());
+        master.teachings.forEach((id, count) -> {
+            var path = MentorRules.get().path(id);
+            for (int i = 0; i < count; i++) books.add(path.key(i));
+        });
+        return books;
+    }
+
+    /** 只比较这次日结前后的命簿，不把提醒写成重复的天下纪事。 */
+    public void beforeDay() {
+        before.clear();
+        for (var m : ctx.state.playerMembers.values()) {
+            if (m.masterId < 0 && m.mentorship.history.isEmpty()) continue;
+            var teacher = master(ctx, m);
+            var waiting = m.mentorship.history.values().stream()
+                    .filter(h -> h.next() >= 0 && successor(h) < 0).toList();
+            if (teacher == null && waiting.isEmpty()) continue;
+            before.put(m.playerId, new BeforeDay(m.masterId, teacher != null && teacher.status.equals("at_sect"),
+                    teacher == null ? Set.of() : subjects(teacher), m.mentorship.order != null, waiting));
+        }
+    }
+
+    public Notice notice(String player) {
+        var prior = before.get(player);
+        var m = ctx.state.playerMembers.get(player);
+        if (prior == null || m == null) return new Notice(false, List.of(), false, false);
+        boolean found = prior.waiting.stream().anyMatch(h -> successor(h) >= 0);
+        var teacher = master(ctx, m);
+        if (teacher == null || teacher.id != prior.master) return new Notice(false, List.of(), false, found);
+        var books = subjects(teacher);
+        books.removeAll(prior.books);
+        return new Notice(!prior.atHome && teacher.status.equals("at_sect"), List.copyOf(books),
+                prior.hadOrder && m.mentorship.order == null, found);
+    }
 
     public static void bind(SimContext ctx, PlayerMember member, Person master, String path) {
         if (master.teachings.isEmpty()) MentorSchools.staff(ctx);
@@ -228,13 +273,16 @@ public final class Mentorship {
         var m = ctx.state.playerMembers.get(player);
         if (m == null || m.mentorship.pending != null || !offers(player, canImprove).contains(order)) return false;
         if (current(player, m.mentorship.order)) return false;
+        m.mentorship.orderSerial = Math.incrementExact(m.mentorship.orderSerial);
         m.mentorship.order = order;
         m.mentorship.result = "";
         return true;
     }
-    public boolean cancel(String player, MentorState.Order order) {
+    /** 同一份托付放弃再接也有新的收据，行迹页的旧确认不能撤掉新单。 */
+    public boolean cancel(String player, long serial) {
         var member = ctx.state.playerMembers.get(player);
-        if (member == null || order == null || !order.equals(member.mentorship.order)) return false;
+        if (member == null || serial <= 0 || serial != member.mentorship.orderSerial
+                || !current(player, member.mentorship.order)) return false;
         member.mentorship.order = null;
         member.mentorship.result = "";
         return true;

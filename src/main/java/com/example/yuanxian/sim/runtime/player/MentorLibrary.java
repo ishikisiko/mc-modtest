@@ -2,6 +2,7 @@ package com.example.yuanxian.sim.runtime.player;
 
 import com.example.yuanxian.aptitude.AptitudeRuntime;
 import com.example.yuanxian.cultivation.CultivationService;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.npc.MentorPage.Action;
 import com.example.yuanxian.npc.MentorPage.Row;
 import com.example.yuanxian.npc.NpcDialogueText;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 import static com.example.yuanxian.sim.runtime.player.MentorshipRuntime.*;
@@ -70,7 +72,11 @@ final class MentorLibrary {
     }
 
     Volume volume(Path path, int index, int teacher) {
-        String key = path.key(index);
+        return assess(path.key(index), teacher, path, index);
+    }
+
+    /** 兼授的单卷没有本脉卷次，仍需满足功法自己的境界、前置和资质要求。 */
+    private Volume assess(String key, int teacher, Path path, int index) {
         String status, reason = "";
         boolean available = false;
         var old = state.copies().get(key);
@@ -85,10 +91,10 @@ final class MentorLibrary {
             status = "需改拜";
             reason = "你已拜" + member.masterName() + "为师。";
         } else {
-            reason = missing(path, index, key);
+            reason = path == null ? MentorCopies.blocked(player, key) : missing(path, index, key);
             available = reason.isEmpty();
             if (available) status = member.masterId() == teacher ? "可学" : "拜师可学";
-            else if (tier < index) status = realm(index) + "期";
+            else if (tier < index) status = "境界不足";
             else status = index > 0 && !MentorCopies.known(player, path.key(index - 1)) ? "未学前卷" : "条件不足";
         }
         return new Volume(technique(key).isEmpty() ? MentorCopies.icon(player, key) : "", technique(key),
@@ -99,14 +105,14 @@ final class MentorLibrary {
         String name = MentorCopies.name(player, key);
         if (name.isEmpty()) return;
         String slot = "extra_" + key.substring(4);
-        var old = state.copies().get(key);
-        boolean known = MentorCopies.known(player, key);
-        String status = known ? "已学会" : old != null ? old.held() ? "待研读" : "已寄存" : "兼授";
-        String reason = known || old != null ? "" : MentorCopies.blocked(player, key);
-        var choices = page.own && !known && old == null && reason.isEmpty()
+        var book = assess(key, page.speaker.id(), null, -1);
+        var choices = page.own && book.available()
                 ? List.of(grantButton(page, "", key, slot, -1)) : List.<Action>of();
-        page.rows.add(new Row(page.own ? "传法" : "师承", slot, name, status, "", technique(key),
-                page.speaker.name() + "另授", reason.isEmpty() ? List.of() : List.of("!" + reason), choices));
+        var lines = new ArrayList<String>();
+        if (!book.reason().isEmpty()) lines.add("!" + book.reason());
+        if (!page.own && book.available()) lines.add("选定一脉拜师后，也可以请教这一卷。");
+        page.rows.add(new Row(page.own ? "传法" : "师承", slot, name, book.status(), "", book.technique(),
+                page.speaker.name() + "兼授", lines, choices));
     }
 
     Action grantButton(MentorshipRuntime page, String path, String key, String slot, int referrer) {
@@ -131,7 +137,8 @@ final class MentorLibrary {
             if (MentorCopies.known(player, key)) continue;
             String name = MentorCopies.name(player, key);
             if (name.isEmpty()) continue;
-            String slot = "copy_" + key;
+            String slot = copy.path().isEmpty() ? "copy_" + key
+                    : "copy_" + copy.path() + "_" + rules.path(copy.path()).index(key);
             String blocked = MentorCopies.blocked(player, key);
             var button = page.action(slot + "_" + copy.serial(), copy.held() ? "补领抄本" : "取回抄本",
                     copy.held() ? "补领《" + name + "》后，旧抄本会失效。" : "", blocked.isEmpty(), () -> {
@@ -220,12 +227,35 @@ final class MentorLibrary {
         return NpcDialogueText.of(WorldSimText.status(teacher.status())) + (region.isBlank() ? "" : " · " + region);
     }
 
-    MentorRoster roster() {
+    private void appendExtras(List<MentorRoster.Teacher> roster, PersonView person, List<String> extras) {
+        var groups = new LinkedHashMap<String, List<MentorRoster.Volume>>();
+        for (String key : extras) {
+            var book = assess(key, person.id(), null, -1);
+            var def = ModCultivationRegistries.technique(player.registryAccess(), ResourceLocation.parse(book.technique()));
+            if (def.isEmpty()) continue;
+            String category = switch (def.get().category()) {
+                case CORE, MOVEMENT -> "心法与身法";
+                case ACTIVE -> def.get().elements().isEmpty() ? "武技" : "五行术法";
+                case BODY -> "武技";
+            };
+            groups.computeIfAbsent(category, ignored -> new ArrayList<>()).add(new MentorRoster.Volume(
+                    MentorCopies.name(player, key), "", book.technique(), book.status(), book.reason()));
+        }
+        groups.forEach((category, books) -> roster.add(new MentorRoster.Teacher(person.id(), person.name(),
+                NpcDialogueText.of(WorldSimText.rank(person.rank())),
+                NpcDialogueText.of(WorldSimText.stage(person.realmId(), person.stage())), location(person),
+                "兼授" + category, category, "兼授 " + books.size() + " 卷", books)));
+    }
+
+    private List<MentorRoster.Teacher> catalogue() {
         var roster = new ArrayList<MentorRoster.Teacher>();
         for (var teacher : school.teachers(member.sectId())) {
             var person = sim.person(teacher.id()).orElseThrow();
             var aptitudes = sim.aptitudes(person.id());
-            for (var track : teacher.tracks().entrySet()) {
+            var tracks = new ArrayList<>(teacher.tracks().entrySet());
+            if (teacher.id() == member.masterId())
+                tracks.sort(Comparator.comparing(t -> !t.getKey().equals(state.path())));
+            for (var track : tracks) {
                 var path = rules.path(track.getKey());
                 var books = new ArrayList<MentorRoster.Volume>();
                 for (int i = 0; i < track.getValue(); i++) {
@@ -245,7 +275,13 @@ final class MentorLibrary {
                         NpcDialogueText.of(WorldSimText.stage(person.realmId(), person.stage())), location(person),
                         path.name(), path.category(), skill, books));
             }
+            appendExtras(roster, person, teacher.extras());
         }
+        return roster;
+    }
+
+    MentorRoster roster(boolean withCatalogue) {
+        List<MentorRoster.Teacher> roster = withCatalogue ? catalogue() : List.of();
         var origins = new LinkedHashMap<String, String>();
         state.copies().forEach((key, copy) -> {
             if (!key.startsWith("art:")) return;
@@ -262,6 +298,7 @@ final class MentorLibrary {
         var task = MentorTasks.notes(player, sim, state);
         String relationship = member.masterId() < 0 ? "尚未拜师" : "师父：" + member.masterName();
         if (!state.path().isBlank()) relationship += " · " + rules.path(state.path()).name();
-        return new MentorRoster(member.masterId(), relationship, record(), roster, task.lines(), task.target(), origins);
+        return new MentorRoster(member.masterId(), relationship, record(), roster, task.lines(), task.target(),
+                task.serial(), origins);
     }
 }

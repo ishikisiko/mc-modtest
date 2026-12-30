@@ -160,20 +160,20 @@ final class NpcTechniqueBook {
     private void describeOffer(MentorPage.Row row, int indent) {
         append(row.heading(), indent, 0xff805932);
         finishHeading();
+        for (var line : row.lines()) offerLine(line);
         var id = row.technique().isBlank() ? null : ResourceLocation.tryParse(row.technique());
-        int first = 0;
-        if (id != null) {
-            String brief = PanelAssets.brief(id);
-            if (!brief.isBlank()) offerLine(brief);
-            else if (!row.lines().isEmpty() && !row.lines().getFirst().matches("[!+=].*")) {
-                offerLine(row.lines().getFirst());
-                first = 1;
-            }
-            var technique = details.techniques().stream().filter(t -> t.id().equals(id)).findFirst()
-                    .orElseGet(() -> new NpcDialogueDetails.Technique(id, row.title(), false, Optional.empty(), Optional.empty()));
-            stage(TechniqueTiles.npcDetails(context, technique, details.realm()).demo());
+        if (id == null) return;
+        // 传法页给弟子看刚学会时的效果，不能把师父的熟练度和境界套进来。
+        var technique = new NpcDialogueDetails.Technique(id, row.title(), false, Optional.empty(), Optional.empty());
+        var realm = context.profile() == null ? details.realm() : context.profile().realmId();
+        var reading = TechniqueTiles.npcDetails(context, technique, realm);
+        String brief = PanelAssets.brief(id);
+        if (!brief.isBlank()) offerLine(brief);
+        stage(reading.demo());
+        for (var line : reading.effects()) {
+            String value = line.getString();
+            if (!value.equals(brief)) append(value, 2, CultivationInkTheme.INK);
         }
-        for (int i = first; i < row.lines().size(); i++) offerLine(row.lines().get(i));
     }
 
     private void offerLine(String line) {

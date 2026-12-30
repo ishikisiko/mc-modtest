@@ -131,7 +131,7 @@ class WorldSimPayloadCodecTest {
         var pills = new MentorRoster.Teacher(teacher.id(), teacher.name(), "长老", "金丹期", "在宗",
                 "丹方", "炼丹", "炼丹资质 210", List.of(new MentorRoster.Volume("回春丹", "", "", "已学会", "")));
         var roster = new MentorRoster(teacher.id(), "师父在宗", "已得荐书", List.of(sword, pills),
-                List.of("送药", "回春丹 1 / 1", "答谢：灵石"), teacher.id(), Map.of(book.technique(), "师父所授"));
+                List.of("送药", "回春丹 1 / 1", "答谢：灵石"), teacher.id(), 52L, Map.of(book.technique(), "师父所授"));
         var gate = new WorldSimSnapshot.Gate(sect.id(), sect.gateX(), 85, sect.gateZ());
         for (var query : List.of(WorldSimQuery.mentors(), WorldSimQuery.mentorNotes())) {
             var snapshot = WorldSimSnapshots.mentors(sim, NetFixtures.DAYS_PER_YEAR, PLAYER, query, roster,

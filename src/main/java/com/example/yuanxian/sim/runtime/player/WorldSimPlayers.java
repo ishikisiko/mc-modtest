@@ -90,6 +90,17 @@ public final class WorldSimPlayers {
     static void onDaySettled(MinecraftServer server, WorldSim sim, List<SimEvent> events) {
         registerOnline(server, sim);
         announce(server, sim, events);
+        for (var player : server.getPlayerList().getPlayers()) {
+            var news = sim.mentorship().notice(player.getStringUUID());
+            if (news.returned()) player.sendSystemMessage(Component.literal("师父已经回宗。"));
+            if (!news.newBooks().isEmpty()) {
+                var titles = news.newBooks().stream().filter(key -> !MentorCopies.known(player, key))
+                        .map(key -> "《" + MentorCopies.name(player, key) + "》").toList();
+                if (!titles.isEmpty()) player.sendSystemMessage(Component.literal("师父可以传授新卷了：" + String.join("、", titles) + "。"));
+            }
+            if (news.withdrawn()) player.sendSystemMessage(Component.literal("师门托付已经撤下，物品仍由你保管。"));
+            if (news.successorFound()) player.sendSystemMessage(Component.literal("有同脉前辈可以接着教你了，去「天下」查看师承记录。"));
+        }
     }
 
     /**
@@ -123,7 +134,9 @@ public final class WorldSimPlayers {
                     if (!e.params().isEmpty() && e.params().get(0).equals(name)) {
                         player.sendSystemMessage(WorldSimText.event(e));
                     }
-                } else if (me.isPresent() && SectNews.relevant(e, me.get())) {
+                } else if (me.isPresent() && (SectNews.relevant(e, me.get())
+                        || me.get().masterId() >= 0 && e.subject() == me.get().masterId()
+                        && (e.type().equals("breakthrough") || e.type().equals("breakthrough_fail")))) {
                     player.sendSystemMessage(Component.translatable(SectNews.NEWS_KEY, WorldSimText.event(e)));
                     LOGGER.info("SECT_NEWS player={} event={} type={} sects={}", name, e.id(), e.type(), e.sects());
                 }

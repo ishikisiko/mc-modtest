@@ -104,12 +104,20 @@ public final class MentorshipRuntime {
         return new Reply("师承", "", "师门事务已有变化，请重新查看。", false);
     }
 
-    public static MentorRoster roster(ServerPlayer player, WorldSim sim) {
+    public static MentorRoster roster(ServerPlayer player, WorldSim sim, boolean withCatalogue) {
         String id = player.getStringUUID();
         var member = sim.playerMember(id).orElse(null);
         if (member == null) return MentorRoster.EMPTY;
         var state = sim.mentorship().view(id);
-        return new MentorLibrary(player, sim, member, state).roster();
+        return new MentorLibrary(player, sim, member, state).roster(withCatalogue);
+    }
+
+    public static boolean cancelOrder(ServerPlayer player, WorldSim sim, long serial) {
+        if (!player.isAlive() || player.isSpectator() || !sim.mentorship().cancel(player.getStringUUID(), serial))
+            return false;
+        WorldSimPlayers.markDirty(player.getServer());
+        player.displayClientMessage(Component.literal("已放弃师门托付。"), true);
+        return true;
     }
 
     private void populate() {
