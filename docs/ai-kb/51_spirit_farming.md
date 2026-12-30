@@ -4,7 +4,7 @@
 
 赤炉藤及熔灰土会在绯红菌林的新区块生成，星露草及星砂土会在末地外岛的高地和内陆新区块生成。成熟野生植株长在各自的专土上。用对应药材可在任意维度的专土上复种。专土不干涸，异界药材在黑暗里也可以生长。成熟植株按原有灵植标准收获 2～4 份。
 
-现有丹炉和药铺配方的更新另行安排。异界药材纳入材料储物袋分类，土壤制作说明见[游戏指南](../../guidebook/getting_started/spirit_farming.md#异界药材)。正式模型、贴图、掉落、工作台配方、自然生成和标签均由 `tools/gen_spirit_crops.py` 从 `art/spirit-crops/otherworld/` 发布。
+0.258.0 起，赤炉藤和星露草只能在各自专土上自然生长，原版骨粉无效。丹方用途见[丹炉与丹药](../../guidebook/getting_started/alchemy.md)。异界药材纳入材料储物袋分类，土壤制作说明见[游戏指南](../../guidebook/getting_started/spirit_farming.md#异界药材)。正式模型、贴图、掉落、工作台配方、自然生成和标签均由 `tools/gen_spirit_crops.py` 从 `art/spirit-crops/otherworld/` 发布。
 
 ## 六味基础灵植
 
@@ -23,8 +23,7 @@ Loot tables own yield. Explosion decay remains vanilla. Soil itself drops soil.
 
 Every crop has exactly `age=0,1,2`: seedling, growing, mature. Growth uses
 CropBlock's server random ticks, loaded-area check, light threshold, spacing,
-fertile-soil multiplier and NeoForge crop growth events. Bone meal advances one
-stage. Age persists in normal blockstate/chunk saves; unloaded areas do not grow.
+fertile-soil multiplier and NeoForge crop growth events. Age persists in normal blockstate/chunk saves; unloaded areas do not grow.
 Spirit lotus uses the same soil and needs no standing water.
 
 `tools/gen_spirit_crops.py` owns 18 distinct 3D stage models, six plant atlases,
@@ -32,6 +31,8 @@ soil textures/models, blockstates, loot, recipe, plant block names and tag entri
 Each plant is modeled from stems, layered leaves and its own flower/root/berry/
 mushroom/lotus geometry. `tools/gen_alchemy_assets.py` still owns existing herb
 inventory icons and alchemy language hints. Do not edit generated files.
+
+六味基础药材每次使用骨粉有 25% 概率长一阶，概率由 `orchard/rules.json` 中的 `basic_herb_bonemeal_success` 控制。凝元果枝不接受骨粉。
 
 泥土加一枚下品灵石仍可制作一份灵土。六味初始药材通过药铺购买或探索取得，
 原版植物加灵石的六份药材配方已删除。商店每七个游戏日补货，种植仍使用同一种

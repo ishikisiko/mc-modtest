@@ -235,4 +235,4 @@ NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代�
 
 八州奇观：[清单与通天之阶设计](../features/world-wonders.md)，网页三维预览和施工数据由 `tools/wonders` 生成，通天之阶 0.235.0 接入中州野外。
 
-修行节奏与多线沉淀重整：[修为曲线、破境丹三轨获取、丹炉档位与果树收紧、资质世界投放、雷劫固定基准伤与碎丹引劫设计提案](../features/progression-pacing-rework.md)（尚未实装）。
+0.258.0 [修行节奏调整](../features/progression-pacing-rework.md)：五境修为、破境丹自炼与限购、丹炉和果树、资质来源、潜行碎丹引劫及移除冲关键后的操作。

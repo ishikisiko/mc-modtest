@@ -175,8 +175,12 @@ public final class TribulationEvidence {
                     && pill.getCount() == 1, CultivationService.getProfile(player));
             player.setHealth(1);
             for (int tick = 0; tick < SpiritTrialRules.get().preparationTicks(); tick++) SpiritTrial.tick(player);
+            check(route.id() + "_first_strike_is_lethal", !player.isAlive() && pill.getCount() == 1,
+                    player.getHealth());
+            // FakePlayer.die 不派发真实玩家的死亡事件，下一次试炼更新会清理死亡角色。
+            SpiritTrial.tick(player);
             check(route.id() + "_lethal_stops_without_refund", !SpiritTrial.active(player)
-                    && !player.isAlive() && pill.getCount() == 1,
+                    && !player.isAlive() && pill.getCount() == 1 && later.getCount() == 1,
                     TribulationManager.statusJson(player));
         }
         DONE.add("spirit_pill");

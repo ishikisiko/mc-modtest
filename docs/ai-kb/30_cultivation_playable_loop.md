@@ -1,6 +1,6 @@
 # Cultivation Playable Loop
 
-0.96.0：筑基后期到金丹初期改为[正式金丹雷劫](../features/tribulation.md)，冲关键或突破按钮主动引劫；独立流程允许走位、用符、服丹，保存同一次雷序并且仅结算一次。下文静坐确定性突破描述此过渡以外的阶段及历史机制；既有金丹角色不补劫。
+0.258.0：[境界修为和丹药获取](../features/progression-pacing-rework.md)已调整。天道筑基要求潜行捏碎中品及以上筑基丹，结丹、结婴和化神从「自身 → 突破」发起。掉境后打坐补满修为自动复境。详见[雷劫](../features/tribulation.md)。下文静坐确定性突破描述此过渡以外的阶段及历史机制；既有金丹角色不补劫。
 
 0.75.0：炼气九层到筑基改为服筑基丹概率突破；其余阶段保留确定性突破。根基与补全规则见[筑基丹](../features/foundation-pills.md)，下文 deterministic 仅描述其余阶段及历史机制。
 
@@ -149,7 +149,7 @@ IDLE
   (0.38.0 study: PREPARING_NORMAL -> MEDITATING_NORMAL with study progress)
 ```
 
-普通打坐、灵石修炼、收功、冲关依次默认使用分号、单引号、句点、逗号。H 打开修仙面板。 Start requires an awakened root, learned Basic Breathing,
+普通打坐、灵石修炼、收功依次默认使用分号、单引号、句点。H 打开修仙面板。 Start requires an awakened root, learned Basic Breathing,
 survival/adventure, life remaining, stable support, no mount/swim/flight/sleep/
 item-use conflict, and no positive damage in the previous 100 ticks. Server-
 observed movement beyond `0.01` block on any axis, jump, damage, attack/swing,
@@ -278,8 +278,7 @@ The 0.48.0 chain contract is shared by the core/gain/advancement Python validato
 through `tools/cultivation_progression_contract.py`. It checks the complete
 ordered player chain, required old IDs, no skips/cycles/premature terminal,
 source bounds and the original four transition baselines.
-Bounded mapped-client evidence is `python3 tools/golden_core_evidence.py`; run
-clean acceptance stage 1 first. See [the measured report](../testing/2026-10-14-golden-core.md).
+`tools/golden_core_evidence.py` 对应[旧版金丹流程](../testing/2026-10-14-golden-core.md)，依赖已移除的逗号键。当前试炼入口和检查见[雷劫规则](../features/tribulation.md)。
 
 
 ## 0.100.1 人物打坐动作

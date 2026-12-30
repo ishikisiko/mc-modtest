@@ -2763,7 +2763,7 @@
 		""
 		"从元婴期起，完整的元婴会替你挡一次掉境。重凝之前再死，就会掉境。"
 		""
-		"[\"\",\"修回原境界时只要补满修为。能自动晋层的阶段继续打坐，其他阶段按 \",{\"keybind\":\"key.yuanxian.start_advancement\",\"color\":\"gold\"},\" 复境。\"]"
+		"[\"\",\"打坐补满修为后会自动复境，也可以按 \",{\"keybind\":\"key.yuanxian.open_cultivation_profile\",\"color\":\"gold\"},\" 在「自身 → 突破」手动恢复。\"]"
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
 	]
