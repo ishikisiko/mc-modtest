@@ -40,10 +40,10 @@ class FateAbilityDefinitionTest {
         assertEquals(400, ability.cooldownTicks());
         assertEquals(5, ability.radius());
         assertEquals(10, ability.cost(100));
-        var pursuit = FateAbilityDefinition.find(id("companion_sword_pursuit")).orElseThrow();
-        assertEquals(id("primordial_sword_bone"), pursuit.requiredFate());
-        var first = com.example.yuanxian.cultivation.fate.FateReworkRules.get().stages().getFirst();
-        assertEquals(first.power(), pursuit.cost(10000));
+        var command = FateAbilityDefinition.find(id("sword_command")).orElseThrow();
+        assertEquals(id("primordial_sword_bone"), command.requiredFate());
+        assertEquals(0, command.cost(10000));
+        assertEquals(com.example.yuanxian.cultivation.fate.FateReworkRules.get().sword().commandTicks(), command.cooldownTicks());
         var muster = FateAbilityDefinition.find(id("muster")).orElseThrow();
         assertEquals(id("general_star"), muster.requiredFate());
         assertEquals(600, muster.cooldownTicks());
@@ -52,7 +52,7 @@ class FateAbilityDefinitionTest {
         assertEquals(id("beast_forms"), forms.requiredFate());
         assertEquals(400, forms.cooldownTicks());
         assertEquals(11, forms.cost(101));
-        assertEquals(List.of(ability, pursuit, muster, forms), FateAbilityDefinition.all());
+        assertEquals(List.of(ability, command, muster, forms), FateAbilityDefinition.all());
         assertTrue(FateAbilityDefinition.find(id("metal_spirit_body")).isEmpty());
         assertFalse(ability.name().isBlank());
         assertFalse(ability.description().isBlank());

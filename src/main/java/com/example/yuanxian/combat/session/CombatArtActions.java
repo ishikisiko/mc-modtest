@@ -657,6 +657,7 @@ public final class CombatArtActions {
                 }
             }
         }
+        if (com.example.yuanxian.cultivation.fate.CompanionSwordRuntime.guard(event)) return;
         if(e==null)return;
         if (!player.isAlive() || !valid(player) || !e.session.hasActiveAction()) return;
         int age=e.session.actionTick(CombatCaster.level(player).getGameTime());
@@ -664,12 +665,14 @@ public final class CombatArtActions {
         var source=event.getSource();
         if (source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || source.getEntity()==null || source.getSourcePosition()==null || !(event.getAmount()>0)) return;
-        Vec3 delta=source.getEntity().position().subtract(player.position());
+        Vec3 delta=source instanceof com.example.yuanxian.combat.runtime.CombatImpact.SpiritSword sword
+                ? sword.getSourcePosition().subtract(player.position()) : source.getEntity().position().subtract(player.position());
         if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile
                 && projectile.getDeltaMovement().horizontalDistanceSqr()>.0001)
             delta=projectile.getDeltaMovement().scale(-1);
         if (!ArtMath.inArc(delta.x,delta.z,e.session.facingYaw(),e.art.guardArc())) return;
         event.setAmount((float)(event.getAmount()*(1-e.art.guardReduction())));
+        if (source instanceof com.example.yuanxian.combat.runtime.CombatImpact.SpiritSword sword) sword.deflect();
         e.guardedSource=source;e.guardedTick=CombatCaster.level(player).getGameTime();
     }
 
@@ -689,6 +692,7 @@ public final class CombatArtActions {
                 return;
             }
         }
+        com.example.yuanxian.cultivation.fate.CompanionSwordRuntime.intercept(arrow, attacker);
     }
 
     public static void guardRetreat(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {

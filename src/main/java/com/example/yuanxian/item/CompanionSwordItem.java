@@ -43,8 +43,16 @@ public final class CompanionSwordItem extends CombatWeaponItem {
                 Component.translatable("cultivation.realm.yuanxian." + stage.realm().getPath()),
                 Math.round(stage.swordBonus() * 100)).withStyle(ChatFormatting.GOLD));
         lines.add(Component.translatable("fate.yuanxian.sword.owner").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("fate.yuanxian.sword.art_stats", stage.power(), stage.reach(), stage.targets(),
-                stage.cooldown() / 20).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("fate.yuanxian.sword.art_stats", stage.capacity(), (int) stage.reach(),
+                stage.charge()).withStyle(ChatFormatting.GRAY));
+        if (stage.lessons() > 0) lines.add(Component.literal("可在「功法 → 驭剑令」传授 " + stage.lessons() + " 门剑法。")
+                .withStyle(ChatFormatting.AQUA));
+        if (mark.form() < FateReworkRules.get().stages().size() - 1) {
+            var next = FateReworkRules.get().stages().get(mark.form() + 1);
+            lines.add(Component.translatable("fate.yuanxian.sword.trial",
+                    Component.translatable("cultivation.realm.yuanxian." + next.realm().getPath()),
+                    Math.round(FateReworkRules.get().trialFraction() * 100)).withStyle(ChatFormatting.DARK_AQUA));
+        }
         for (String victory : mark.victories()) lines.add(Component.literal(victory).withStyle(ChatFormatting.DARK_AQUA));
     }
 }

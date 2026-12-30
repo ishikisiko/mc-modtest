@@ -68,8 +68,7 @@ public final class FateSenses {
         var difference = enemy.position().subtract(player.position());
         float angle = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-difference.x, difference.z)) - player.getYRot());
         int sector = Math.floorMod(Math.round(angle / 45), DIRECTIONS.length);
-        if (!CompanionSwordRuntime.armed(player))
-            player.displayClientMessage(Component.translatable("fate.yuanxian.hearing_hint", DIRECTIONS[sector]), true);
+        player.displayClientMessage(Component.translatable("fate.yuanxian.hearing_hint", DIRECTIONS[sector]), true);
     }
 
     private static void seek(ServerPlayer player,long now) {

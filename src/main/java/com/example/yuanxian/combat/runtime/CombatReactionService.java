@@ -61,10 +61,12 @@ public final class CombatReactionService {
         if (target.level().isClientSide() || !target.isAlive() || !CombatImpact.direct(target, source)
                 || !(source.getEntity() instanceof LivingEntity attacker)) return;
         var hit = CombatDamageService.primary(target, source);
-        if (hit == null && !(target instanceof BeastEntity || target instanceof NpcEntity || target instanceof Player
+        if (hit == null && !(source instanceof CombatImpact.SpiritSword)
+                && !(target instanceof BeastEntity || target instanceof NpcEntity || target instanceof Player
                 || attacker instanceof BeastEntity || attacker instanceof NpcEntity)) return;
         var rules = PoiseRules.get();
         double points = hit != null ? hit.poise(rules)
+                : source instanceof CombatImpact.SpiritSword sword ? sword.poise(rules, target)
                 : CombatImpact.projectile(source) ? rules.projectile()
                 : attacker instanceof BeastEntity beast && heavy(beast, rules) ? rules.heavy()
                 : attacker instanceof Player ? rules.basic(rules.melee()) : rules.melee();

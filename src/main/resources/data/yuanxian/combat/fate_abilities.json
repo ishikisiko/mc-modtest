@@ -12,10 +12,10 @@
       "radius": 5.0
     },
     {
-      "id": "yuanxian:companion_sword_pursuit",
+      "id": "yuanxian:sword_command",
       "required_fate": "yuanxian:primordial_sword_bone",
-      "name": "追剑斩",
-      "description": "持伴生灵剑瞄准地面施放。两秒内再按一次，沿地面追向剑并斩过沿途敌人。耗灵和冷却随剑的形态变化。"
+      "name": "驭剑令",
+      "description": "灵剑放在快捷栏时会自行迎敌。锁定后按键派剑，再按召回。用剑命中可为灵剑补充灵力。"
     },
     {
       "id": "yuanxian:muster",

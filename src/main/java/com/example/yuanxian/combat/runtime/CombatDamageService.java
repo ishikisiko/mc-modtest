@@ -447,11 +447,23 @@ public final class CombatDamageService {
 
     /** 额外一击仍从真正命中的部位进入。击退由招式控制，避开原版 hurt 的第二份冲量。 */
     public static boolean martialHit(LivingEntity attacker, Entity contact, float damage) {
+        return martialHit(attacker, contact, CombatActors.source(attacker), damage);
+    }
+
+    public static boolean spiritHit(ServerPlayer player, Entity contact, CombatImpact.SpiritSword sword,
+                                    double attack, double multiplier) {
+        if (!CombatHitResolver.legalTarget(player, contact, null) || !permitted(player, contact)) return false;
+        if (CombatTargets.owner(contact) instanceof LivingEntity target && target.isDamageSourceBlocked(sword))
+            sword.deflect();
+        return martialHit(player, contact, sword, StatsRuntime.outgoing(player, attack, multiplier));
+    }
+
+    private static boolean martialHit(LivingEntity attacker, Entity contact, DamageSource source, float damage) {
         if (!(CombatTargets.owner(contact) instanceof LivingEntity owner)) return false;
         Entity previous = RESOLVING_TARGET.get();
         RESOLVING_TARGET.set(owner);
         try {
-            return hurtSecondary(attacker, contact, owner, CombatActors.source(attacker), damage);
+            return hurtSecondary(attacker, contact, owner, source, damage);
         } finally {
             if (previous == null) RESOLVING_TARGET.remove(); else RESOLVING_TARGET.set(previous);
         }

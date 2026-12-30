@@ -444,6 +444,7 @@ public final class StatsRuntime {
                     && scope.containerDepth() == RealmArmorRuntime.containerDepth(event.getEntity())
                     ? scope.contact() : event.getEntity();
             CombatDamageService.showLoss(player, event.getEntity(), contact, event.getSource(), (float) loss);
+            com.example.yuanxian.cultivation.fate.CompanionSwordRuntime.damage(player, event.getEntity(), event.getSource(), loss);
             if (event.getEntity() instanceof FinalBossEntity boss) boss.received(event.getSource(), (float) loss);
         }
         LAST_DAMAGE.put(event.getEntity(), new DamageTrace(trace.tick(), trace.sourceId(), trace.type(),

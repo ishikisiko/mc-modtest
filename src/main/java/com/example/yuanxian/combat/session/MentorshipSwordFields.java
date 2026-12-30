@@ -37,7 +37,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** 起手仍属于兵器会话。出剑后沿用本次施放的心法和耐久记录，后续普攻不会重置剑阵。 */
 public final class MentorshipSwordFields {
-    private record Key(UUID owner, ResourceLocation art) {}
+    private record Key(UUID owner, ResourceLocation art, boolean spirit) {}
     record Aim(MentorshipSwordArt spec, Vec3 center, Vec3 direction) {}
     private static final Map<Key, Field> ACTIVE = new LinkedHashMap<>();
 
@@ -66,7 +66,13 @@ public final class MentorshipSwordFields {
         var kind = aim.spec().kind();
         if ((kind == Kind.SANCTUARY || kind == Kind.BARRAGE)
                 && !GoldenCoreGeometry.clear(actor, actor.getEyePosition(), aim.center().add(0, .35, 0))) return;
-        var field = new Field(actor, art, aim, growth, session.waveLedger());
+        var field = new Field(actor, art, aim, growth, session.waveLedger(), null);
+        ACTIVE.put(field.key, field);
+    }
+
+    static void releaseSpirit(ServerPlayer owner, ArtDefinition art, Aim aim, TechniqueCombatGrowth growth,
+                              CombatSession session, SwordSpell sword) {
+        var field = new Field(owner, art, aim, growth, session.waveLedger(), sword);
         ACTIVE.put(field.key, field);
     }
 
@@ -79,6 +85,9 @@ public final class MentorshipSwordFields {
     }
 
     static void forget(UUID actor) { ACTIVE.keySet().removeIf(key -> key.owner().equals(actor)); }
+    public static void forgetSpirit(UUID actor) {
+        ACTIVE.keySet().removeIf(key -> key.spirit() && key.owner().equals(actor));
+    }
     static void clear() { ACTIVE.clear(); }
 
     /** 按真实撞击对象扣一柄飞剑，擦过、射出、射中墙面及友军的箭都不扣。 */
@@ -121,6 +130,7 @@ public final class MentorshipSwordFields {
         final MentorshipSwordArt spec;
         final TechniqueCombatGrowth growth;
         final CombatSession hits;
+        final SwordSpell sword;
         final Vec3 direction;
         final ItemStack held;
         final int slot;
@@ -131,8 +141,9 @@ public final class MentorshipSwordFields {
         int remaining;
         boolean awarded;
 
-        Field(LivingEntity actor, ArtDefinition art, Aim aim, TechniqueCombatGrowth growth, CombatSession hits) {
-            this.key = new Key(actor.getUUID(), art.id());
+        Field(LivingEntity actor, ArtDefinition art, Aim aim, TechniqueCombatGrowth growth, CombatSession hits, SwordSpell sword) {
+            this.key = new Key(actor.getUUID(), art.id(), sword != null);
+            this.sword = sword;
             this.actor = actor;
             this.art = art;
             this.spec = aim.spec();
@@ -144,14 +155,16 @@ public final class MentorshipSwordFields {
             this.level = CombatCaster.level(actor);
             this.born = level.getGameTime();
             this.radius = spec.kind() == Kind.SWEEP ? growth.width(spec.radius()) : growth.radius(spec.radius());
-            this.center = spec.kind() == Kind.SWEEP ? actor.position().add(0, art.phases().getFirst().height(), 0) : aim.center();
+            this.center = spec.kind() == Kind.SWEEP && sword == null ? actor.position().add(0, art.phases().getFirst().height(), 0) : aim.center();
             this.remaining = spec.arrows();
         }
 
         boolean valid() {
-            return ACTIVE.get(key) == this && level == actor.level() && level.getGameTime() - born < spec.durationTicks()
-                    && CombatCaster.active(actor) && actor.getMainHandItem() == held && CombatCaster.slot(actor) == slot
-                    && level.hasChunkAt(BlockPos.containing(center)) && CombatArtActions.authorized(actor, art);
+            if (ACTIVE.get(key) != this || level != actor.level() || level.getGameTime() - born >= spec.durationTicks()
+                    || !level.hasChunkAt(BlockPos.containing(center))) return false;
+            if (sword != null) return sword.valid();
+            return CombatCaster.active(actor) && actor.getMainHandItem() == held && CombatCaster.slot(actor) == slot
+                    && CombatArtActions.authorized(actor, art);
         }
 
         boolean covers(LivingEntity target) {
@@ -169,7 +182,7 @@ public final class MentorshipSwordFields {
         }
 
         void award() {
-            if (awarded) return;
+            if (awarded || sword != null) return;
             awarded = true;
             TechniqueGrowthRuntime.hit(actor, art.id());
         }
@@ -207,19 +220,29 @@ public final class MentorshipSwordFields {
 
         void strike(Entity target) {
             if (!valid()) return;
+            if (sword != null) {
+                if (sword.damage(target, spec.damage() * growth.damage()) > 0 && valid()) push(target);
+                return;
+            }
             TechniqueGrowthRuntime.withCombatAction(hits.heartContact(), () -> {
                 float dealt = RealmArtCombat.hit(actor, target, art, hits, spec.damage() * growth.damage(), 0, !awarded);
                 if (dealt <= 0 || !valid()) return;
                 award();
-                if (spec.push() > 0 && target instanceof LivingEntity living && RealmArtCombat.canDisplace(actor, living))
-                    GoldenCoreGeometry.step(living, direction, spec.push() * RealmArtCombat.displacementFactor(actor, living));
+                push(target);
             });
         }
 
+        void push(Entity target) {
+            if (spec.push() > 0 && target instanceof LivingEntity living && RealmArtCombat.canDisplace(actor, living))
+                GoldenCoreGeometry.step(living, direction, spec.push() * RealmArtCombat.displacementFactor(actor, living));
+        }
+
         void cue(int age) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor, new CombatArtStatePayload(
+            var cue = new CombatArtStatePayload(
                     actor.getId(), art.id(), CombatArtStatePayload.PHASE_FRAME, 0, age, hits.revision(),
-                    level.getGameTime(), center, hits.facingYaw(), 0, growth.stage(), growth.steps(), CombatAim.pitch(direction)));
+                    level.getGameTime(), center, hits.facingYaw(), 0, growth.stage(), growth.steps(), CombatAim.pitch(direction));
+            if (sword == null) PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor, cue);
+            else sword.send(cue);
         }
     }
 }

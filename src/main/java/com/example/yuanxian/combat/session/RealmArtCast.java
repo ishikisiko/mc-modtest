@@ -66,6 +66,7 @@ final class RealmArtCast {
     final ArtDefinition art;
     final RealmArtTimeline spec;
     final CombatSession session;
+    private final SwordSpell sword;
     RealmArtGeometry.Plane start;
     private final Map<Integer,Integer> hits = new HashMap<>();
     private final Map<Integer,Map<Integer,Integer>> groupHits = new HashMap<>();
@@ -96,7 +97,12 @@ final class RealmArtCast {
     private int currentFrame;
 
     RealmArtCast(LivingEntity caster, ArtDefinition art, CombatSession session, boolean paid) {
+        this(caster, art, session, paid, null);
+    }
+
+    RealmArtCast(LivingEntity caster, ArtDefinition art, CombatSession session, boolean paid, SwordSpell sword) {
         this.caster = caster;
+        this.sword = sword;
         this.art = art;
         this.spec = art.realmTimeline().orElseThrow();
         this.session = session;
@@ -108,11 +114,11 @@ final class RealmArtCast {
         for (int i = 1; i < spec.movement().size(); i++)
             total += spec.movement().get(i).subtract(spec.movement().get(i - 1)).horizontalDistance();
         moveFactor = total > 1e-6 ? growth.step(total) / total : 1;
-        start = new RealmArtGeometry.Plane(caster.position(), caster.getYRot());
+        start = sword == null ? new RealmArtGeometry.Plane(caster.position(), caster.getYRot()) : sword.plane();
         stillPosition = start.origin();
-        targeting = new RealmArtTargeting(caster, spec, growth);
+        targeting = new RealmArtTargeting(caster, spec, growth, sword);
         elementalBase = art.elementType().map(element -> RealmArtCombat.base(caster, element, paid)).orElse(0.0);
-        mirroredStep = named("cuobu_zhan") && com.example.yuanxian.combat.runtime.AirMovement.sneaking(caster);
+        mirroredStep = sword == null && named("cuobu_zhan") && com.example.yuanxian.combat.runtime.AirMovement.sneaking(caster);
         groundedAtStart = caster.onGround();
         if (spec.strikes().stream().anyMatch(s -> s.condition() == RealmArtTimeline.Peak.CHARGING)) {
             for (var actor : CombatCaster.level(caster).getEntities(caster, caster.getBoundingBox().inflate(15),
@@ -203,6 +209,12 @@ final class RealmArtCast {
         Vec3 from = moveSample(frame - 1);
         Vec3 to = moveSample(frame);
         Vec3 requested = start.world(to).subtract(start.world(from));
+        if (sword != null) {
+            // 踏剑、错步等位移只推进剑身，不能带走正在打另一场战斗的主人。
+            if (!movedIntoWall && !sword.move(requested)) movedIntoWall = true;
+            stillPosition = sword.plane().origin();
+            return;
+        }
         if (requested.lengthSqr() < 1e-6 || caster.isPassenger() || caster.isVehicle()) return;
         if (movedIntoWall) requested = new Vec3(0, Math.min(0, requested.y), 0);
         if (!groundedAtStart) requested = requested.multiply(1, 0, 1);
@@ -241,7 +253,8 @@ final class RealmArtCast {
     private RealmArtGeometry.Plane basePlane(Phase phase) {
         if (targeting.air != null && reflection == null) return start;
         if (displacedPhases.containsKey(phase)) return displacedPhases.get(phase);
-        if (named("rishi_jianlun")) return new RealmArtGeometry.Plane(caster.position(), start.yaw());
+        if (named("rishi_jianlun")) return sword == null
+                ? new RealmArtGeometry.Plane(caster.position(), start.yaw()) : sword.plane();
         if (reflection != null && spec.phases().indexOf(phase) == 1) return reflection.returning();
         if (!spec.ride()) return start;
         if (named("yiqiang_pingguan") || named("cuobu_zhan") || named("tiejian_kao")
@@ -331,10 +344,10 @@ final class RealmArtCast {
             ElementalFields.vine(caster,area.plane().world(area.parts().getFirst().center()));
         }
         if (named("jiandu_wuguan") && movedIntoWall
-                && area.plane().local(caster.position()).z + 1.5 < area.parts().getFirst().center().z) return;
+                && area.plane().local(sword == null ? caster.position() : stillPosition).z + 1.5 < area.parts().getFirst().center().z) return;
         if (strike.trigger() == Trigger.TIMED) {
             var ledger = groupHits.getOrDefault(strike.group(), Map.of());
-            com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(caster, caster.getEyePosition(), (actor, box) ->
+            com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(caster, eye(), (actor, box) ->
                     hits.getOrDefault(actor.getId(), 0) < spec.perEnemy()
                             && (hits.containsKey(actor.getId()) || hits.size() < growth.targets(spec.targets()))
                             && ledger.getOrDefault(actor.getId(), 0) < strike.perEnemy() && area.contact(box) != null);
@@ -357,7 +370,9 @@ final class RealmArtCast {
                     || count == 0 && hits.size() >= growth.targets(spec.targets()) || !attempted.add(id)) continue;
             boolean peak = contact.peak() && peaks < strike.peakTargets();
             int percent = peak ? strike.peak() : strike.base();
-            float damage = RealmArtCombat.hit(caster, target, art, session, percent / 100.0 * growth.damage(), elementalBase, !anyDamage);
+            double multiplier = percent / 100.0 * growth.damage();
+            float damage = sword == null ? RealmArtCombat.hit(caster, target, art, session, multiplier, elementalBase, !anyDamage)
+                    : sword.damage(target, multiplier);
             if (!(damage > 0) || !session.hasActiveAction()) continue;
             hits.put(id, count + 1);
             perGroup.merge(id, 1, Integer::sum);
@@ -387,7 +402,7 @@ final class RealmArtCast {
             }
             cue(CombatArtStatePayload.HIT, strike.phase(), contact.point(), caster.getYRot(), currentFrame);
         }
-        if (terminal && !variantUsed && growth.mastered() && strike == spec.strikes().getLast() && session.hasActiveAction()) {
+        if (sword == null && terminal && !variantUsed && growth.mastered() && strike == spec.strikes().getLast() && session.hasActiveAction()) {
             var footprint = area.parts().getFirst();
             boolean field = variant != null && variant.form().equals("field");
             Vec3 center = area.plane().world(field ? footprint.center() : footprint.start());
@@ -463,13 +478,15 @@ final class RealmArtCast {
         };
     }
 
+    private Vec3 eye() { return sword == null ? caster.getEyePosition() : sword.focus(); }
+
     private boolean reachable(Entity target, Phase phase, RealmArtGeometry.Area area, Footprint part) {
         Vec3 point = GoldenCoreGeometry.point(target);
         var anchored = area.plane();
         var footprint = phase.area();
         if (named("geshan_toujin")) return RealmArtGeometry.throughOrdinaryStone(caster, caster.getEyePosition(), point);
         if (phase.effect().equals("detour")) {
-            if (!RealmArtGeometry.clear(caster, caster.getEyePosition(), anchored.world(footprint.start()).add(0, .8, 0)))
+            if (!RealmArtGeometry.clear(caster, eye(), anchored.world(footprint.start()).add(0, .8, 0)))
                 return false;
             for (var segment : area.parts()) {
                 if (!RealmArtGeometry.clear(caster, anchored.world(segment.start()).add(0, .8, 0),
@@ -506,7 +523,7 @@ final class RealmArtCast {
         Vec3 ray = anchored.world(part.form() == Form.LINE ? part.start() : part.center()).add(0, .92, 0);
         if (phase.effect().equals("returnMirror") || named("zhelang_shu") && reflection != null)
             return RealmArtGeometry.clear(caster, ray, point);
-        return RealmArtGeometry.clear(caster, caster.getEyePosition(), point);
+        return RealmArtGeometry.clear(caster, eye(), point);
     }
 
     private void afterContact(LivingEntity target, Phase phase, RealmArtGeometry.Area area, boolean frontBreak) {
@@ -715,7 +732,7 @@ final class RealmArtCast {
     }
 
     private void partCue(Strike strike, RealmArtGeometry.Plane transform) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new CombatArtStatePayload(
+        send(new CombatArtStatePayload(
                 caster.getId(), art.id(), CombatArtStatePayload.PART_FRAME, strike.phase(), strike.wave(), session.revision(),
                 CombatCaster.level(caster).getGameTime(), transform.origin(), (float) transform.yaw(), 0,
                 growth.stage(), growth.steps(), (float) transform.pitch()));
@@ -817,14 +834,19 @@ final class RealmArtCast {
     }
 
     private void phaseCue(int phase, RealmArtGeometry.Plane transform) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new CombatArtStatePayload(
+        send(new CombatArtStatePayload(
                 caster.getId(), art.id(), CombatArtStatePayload.PHASE_FRAME, phase, 1, session.revision(),
                 CombatCaster.level(caster).getGameTime(), transform.origin(), (float) transform.yaw(), 0,
                 growth.stage(), growth.steps(), (float) transform.pitch()));
     }
 
+    private void send(CombatArtStatePayload payload) {
+        if (sword == null) PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, payload);
+        else sword.send(payload);
+    }
+
     private void cue(int kind, int phase, Vec3 at, float yaw, int age) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new CombatArtStatePayload(
+        send(new CombatArtStatePayload(
                 caster.getId(), art.id(), kind, phase, age, session.revision(),
                 CombatCaster.level(caster).getGameTime(), at, yaw, 0, growth.stage(), growth.steps()));
     }

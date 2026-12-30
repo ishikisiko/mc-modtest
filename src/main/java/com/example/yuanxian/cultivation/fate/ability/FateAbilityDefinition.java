@@ -31,7 +31,8 @@ public record FateAbilityDefinition(ResourceLocation id, ResourceLocation requir
                 || cooldownTicks < 1 || cooldownTicks > 12000
                 || !Double.isFinite(costFraction) || costFraction < 0 || costFraction > 1
                 || costFraction == 0 && !FateReworkRules.SWORD_ART.equals(id)
-                || minimumCost < 1 || !Double.isFinite(radius) || radius <= 0 || radius > 32) {
+                || minimumCost < (FateReworkRules.SWORD_ART.equals(id) ? 0 : 1)
+                || !Double.isFinite(radius) || radius <= 0 || radius > 32) {
             throw new IllegalArgumentException("天命主动能力配置越界");
         }
     }
@@ -88,9 +89,9 @@ public record FateAbilityDefinition(ResourceLocation id, ResourceLocation requir
             String name = string(row, "name"), description = string(row, "description");
             FateAbilityDefinition definition;
             if (FateReworkRules.SWORD_ART.equals(id)) {
-                var stage = FateReworkRules.get().stages().getFirst();
+                var rules = FateReworkRules.get();
                 definition = new FateAbilityDefinition(id, fate, name, description,
-                        stage.cooldown(), 0, stage.power(), stage.reach());
+                        rules.sword().commandTicks(), 0, 0, rules.stages().getFirst().reach());
             } else {
                 definition = new FateAbilityDefinition(id, fate, name, description, (int) integer(row, "cooldown_ticks", 1, 12000),
                         number(row, "cost_fraction"), integer(row, "minimum_cost", 1, Long.MAX_VALUE), number(row, "radius"));

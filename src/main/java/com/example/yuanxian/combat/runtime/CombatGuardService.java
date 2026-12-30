@@ -239,6 +239,7 @@ public final class CombatGuardService {
 
     static boolean frontal(LivingEntity actor, DamageSource source, LivingEntity enemy) {
         Vec3 origin = source instanceof CombatImpact.RangedMob impact ? impact.origin() : enemy.position();
+        if (source instanceof CombatImpact.SpiritSword sword) origin = sword.getSourcePosition();
         Vec3 toward = origin.subtract(actor.position());
         if (source.getDirectEntity() instanceof Projectile shot && shot.getDeltaMovement().horizontalDistanceSqr() > 1e-6)
             toward = shot.getDeltaMovement().scale(-1);
@@ -273,7 +274,7 @@ public final class CombatGuardService {
                 || CombatDodgeService.isDodging(actor) || !CombatImpact.direct(actor, source)
                 || source.is(DamageTypeTags.BYPASSES_SHIELD)
                 || !(source.getEntity() instanceof LivingEntity enemy) || !CombatImpact.enemy(actor, enemy)) return;
-        if (CombatImpact.melee(actor, source) && frontal(actor, source, enemy)
+        if (!(source instanceof CombatImpact.SpiritSword) && CombatImpact.melee(actor, source) && frontal(actor, source, enemy)
                 && FistFates.counter(event, enemy, () -> guardCap(actor, currentChoice(actor)
                         .filter(choice -> choice.usable(actor)).orElse(null)))) {
             if (!event.isCanceled()) RECEIPTS.put(event.getContainer(), new Receipt(0, MartialFate.COURAGE.id));
@@ -317,6 +318,11 @@ public final class CombatGuardService {
         if (choice.element() != null) ElementalEffects.storeWard(actor, choice.element(), choice.effect().reserveTicks());
         DefenseRules.award(actor, choice.id());
         CombatFeedbackService.block(actor, choice.id(), parry);
+        if (source instanceof CombatImpact.SpiritSword sword) {
+            if (parry || left <= 0) sword.deflect();
+            if (parry) CombatDisciplines.gainFromArt(actor, "sword");
+            return;
+        }
         react(actor, enemy, choice, melee, parry);
     }
 

@@ -61,12 +61,10 @@ public final class FateAbilityRuntime {
     }
 
     public static long cost(LivingEntity player, ResourceLocation id) {
-        if (FateReworkRules.SWORD_ART.equals(id)) return CompanionSwordRuntime.cost(player);
         return FateAbilityDefinition.find(id).map(definition -> definition.cost(CombatCaster.capacity(player))).orElse(0L);
     }
 
     public static int cooldownRemaining(LivingEntity player, ResourceLocation id) {
-        if (FateReworkRules.SWORD_ART.equals(id) && CompanionSwordRuntime.armed(player)) return 0;
         return (int) Math.min(Integer.MAX_VALUE, cooldowns(player).remaining(player.getUUID(), id, now(player)));
     }
 

@@ -3,7 +3,10 @@ package com.example.yuanxian.combat.runtime;
 import com.example.yuanxian.cultivation.fate.JingangRuntime;
 import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.combat.foundation.ShieldRuntime;
+import com.example.yuanxian.combat.session.CombatSession;
+import com.example.yuanxian.cultivation.fate.CompanionSwordRuntime;
 import com.example.yuanxian.cultivation.tribulation.TribulationDamage;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -28,6 +31,31 @@ public final class CombatImpact {
         public Vec3 origin() { return origin; }
     }
 
+    /** 归属仍是主人，但格挡、招架和削韧都认这一剑的来向与施法记录。 */
+    public static final class SpiritSword extends DamageSource {
+        private final Vec3 origin;
+        private final CombatSession.HeartContact spell;
+        private boolean deflected;
+
+        public SpiritSword(ServerPlayer owner, Vec3 origin, CombatSession.HeartContact spell) {
+            super(owner.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                    .getHolderOrThrow(CompanionSwordRuntime.DAMAGE), owner);
+            this.origin = origin;
+            this.spell = spell;
+        }
+
+        @Override public Vec3 getSourcePosition() { return origin; }
+        public boolean blade() { return spell == null; }
+        public boolean deflected() { return deflected; }
+        public void deflect() { if (blade()) deflected = true; }
+
+        double poise(PoiseRules rules, LivingEntity target) {
+            if (blade()) return rules.basic(rules.melee());
+            double points = rules.techniques().getOrDefault(spell.technique().getPath(), rules.projectile());
+            return spell.claimPoise(target.getId(), points, rules.castLimit(points));
+        }
+    }
+
     public static boolean bypasses(DamageSource source) {
         return ShieldRuntime.bypassesShields(source) || source.is(DamageTypes.FALL)
                 || TribulationDamage.bypassesDodge(source);
@@ -39,7 +67,7 @@ public final class CombatImpact {
                 || !(source.getEntity() instanceof LivingEntity attacker) || attacker == target
                 || source.is(DamageTypes.THORNS) || source.is(DamageTypeTags.IS_FIRE)
                 && !source.is(DamageTypeTags.IS_PROJECTILE) && ElementalRules.type(source).isEmpty()) return false;
-        if (CombatDamageService.primary(target, source) != null) return true;
+        if (source instanceof SpiritSword || CombatDamageService.primary(target, source) != null) return true;
         if (CombatDamageService.isDerivedHit(target)) return false;
         return source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK)
                 || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.STING)
@@ -59,6 +87,7 @@ public final class CombatImpact {
     }
 
     public static boolean melee(LivingEntity target, DamageSource source) {
+        if (source instanceof SpiritSword sword) return sword.blade();
         if (projectile(source) || ElementalRules.type(source).isPresent()) return false;
         var primary = CombatDamageService.primary(target, source);
         if (primary != null && primary.external()) return primary.closeCombat();

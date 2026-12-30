@@ -171,7 +171,7 @@ public final class FateRuntime {
             refresh(player);
             tickActor(player);
             FateSenses.tick(player);
-            CompanionSwordRuntime.tick(player);
+            if (event.getServer().tickRateManager().runsNormally()) CompanionSwordRuntime.tick(player);
         }
     }
     public static void tickActor(LivingEntity actor) {

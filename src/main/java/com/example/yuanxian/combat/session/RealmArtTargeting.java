@@ -39,6 +39,7 @@ final class RealmArtTargeting {
     private final Entity primary;
     private final TechniqueCombatGrowth growth;
     private final boolean missedLock;
+    private final SwordSpell sword;
     private final List<Entity> initialCandidates;
     final AirArtAim air;
     private final Map<Integer, Integer> assigned = new HashMap<>();
@@ -48,15 +49,25 @@ final class RealmArtTargeting {
     private final Map<Strike, Frame> strikes = new HashMap<>();
     private final Map<Integer, Frame> phases = new HashMap<>();
 
-    RealmArtTargeting(LivingEntity caster, RealmArtTimeline art, TechniqueCombatGrowth growth) {
+    RealmArtTargeting(LivingEntity caster, RealmArtTimeline art, TechniqueCombatGrowth growth, SwordSpell sword) {
         this.caster = caster;
         this.art = art;
         this.growth = growth;
-        eye = caster.getEyePosition();
-        look = caster.getLookAngle();
-        baseYaw = caster.getYRot();
+        this.sword = sword;
+        eye = sword == null ? caster.getEyePosition() : sword.focus();
+        look = sword == null ? caster.getLookAngle() : sword.direction();
+        baseYaw = sword == null ? caster.getYRot() : sword.yaw();
         range = Math.min(112, growth.reach(art.range()));
         tuning = CombatTargetingRules.tuning(art.realm() + growth.steps());
+        if (sword != null) {
+            // 剑灵的目标独立于玩家当前的锁定，施法期间不可借用主人的空中身法。
+            primary = sword.target();
+            missedLock = false;
+            air = null;
+            manualGround = null;
+            initialCandidates = List.of(primary);
+            return;
+        }
         boolean above = AirMovement.airborne(caster) && !art.id().getPath().equals("wanmu_tongxian")
                 && !art.id().getPath().equals("hetu_cangfeng");
         boolean selects = above, split = false;
@@ -81,7 +92,11 @@ final class RealmArtTargeting {
     void contact(Entity target) { if (lastHit == null) lastHit = CombatTargets.owner(target); }
     CombatTargetingRules.Tuning tuning() { return tuning; }
     double range() { return range; }
-    Entity visiblePrimary() { return CombatTargetLock.visible(caster, primary, range) ? primary : null; }
+    private boolean visible(Entity enemy) {
+        return sword == null ? CombatTargetLock.visible(caster, enemy, range) : sword.visible(enemy, range);
+    }
+
+    Entity visiblePrimary() { return visible(primary) ? primary : null; }
 
     boolean due(Strike strike, int age) {
         if (strikes.containsKey(strike)) return false;
@@ -113,7 +128,7 @@ final class RealmArtTargeting {
             int wave = strike == null ? 0 : splitIndex(strike);
             enemy = wave < distinct.size() ? distinct.get(wave) : null;
         }
-        if (!CombatTargetLock.visible(caster, enemy, range)) enemy = null;
+        if (!visible(enemy)) enemy = null;
         Vec3 at = enemy == null ? null : CombatTargetLock.point(enemy);
         if (rule.has(ALLY) && (air == null || enemy == null)) {
             at = CombatCaster.level(caster).getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range),
@@ -192,9 +207,9 @@ final class RealmArtTargeting {
         var bounds = art.phases().getFirst().area();
         boolean groundEnemies = art.id().getPath().equals("dingjun_sanzhuang");
         var result = new java.util.ArrayList<>(air == null ? candidates() : initialCandidates);
-        result.removeIf(enemy -> !CombatTargetLock.visible(caster, enemy, range));
+        result.removeIf(enemy -> !visible(enemy));
         result.remove(primary);
-        if (CombatTargetLock.visible(caster, primary, range)) result.addFirst(primary);
+        if (visible(primary)) result.addFirst(primary);
         var available = result.stream()
                 .filter(enemy -> !groundEnemies || GoldenCoreGeometry.isGrounded(enemy))
                 .filter(enemy -> !stars || bounds.contains(arenaPlane.local(CombatTargetLock.point(enemy)), 0))
@@ -244,6 +259,7 @@ final class RealmArtTargeting {
 
     private List<Entity> candidates() {
         if (missedLock) return List.of();
+        if (sword != null) return List.of(primary);
         return CombatTargetLock.candidates(caster, eye, look, range,
                 air == null ? tuning.halfAngle() : AirMovementRules.get().aim().halfAngle());
     }
