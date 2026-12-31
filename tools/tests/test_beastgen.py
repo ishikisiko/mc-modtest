@@ -1,6 +1,6 @@
 """tools/beastgen: schema, model, atlas, clips and server timing, ground contact, determinism.
 
-Standard library only:  /usr/bin/python3 -m unittest tools.tests.test_beastgen
+python3 -m unittest tools.tests.test_beastgen
 """
 from __future__ import annotations
 
@@ -10,6 +10,8 @@ import json
 import math
 import re
 import unittest
+
+import numpy as np
 
 from tools.beastgen import anim, build, cuboid
 from tools.beastgen.defs import demon_wolf
@@ -173,35 +175,39 @@ class BeastgenTest(unittest.TestCase):
                                     f"{c.name} texel corner {v[3:]} is not the mirror of {c.uv_from}")
 
     def test_glow_layer_eyes_mane_tips_and_tail_tip(self):
-        tex, glow = self.built.texture, self.built.glow
-        lit = [(x, y) for y, row in enumerate(glow) for x, px in enumerate(row) if px[3]]
-        self.assertTrue(lit)
-        self.assertEqual(len(tex), len(glow))
-        self.assertEqual(len(tex[0]), len(glow[0]))
-        by_uv = {(t.u, t.v): t for t in self.built.texels}
-        eyes = 0
-        for x, y in lit:
-            t = by_uv[(x, y)]
-            self.assertTrue(t.cube == "skull" or t.bone.startswith("mane_") or t.cube == "tail_tip", t.cube)
-            if t.cube == "skull":
-                eyes += 1
-                self.assertIn(t.face, ("NORTH", "WEST", "EAST"))
-                self.assertLess(t.local[1], 0.0)  # above the muzzle line
-        self.assertEqual(6, eyes)  # two texels on the face and one wrapped onto each side
+        glow = self.built.glow
+        self.assertEqual(self.built.texture.shape, glow.shape)
+        expected = np.zeros(glow.shape[:2], dtype=bool)
+        for region in self.built.surface_regions:
+            if region.material in {"eyes", "glint", "edge", "hook_tip"}:
+                expected[region.area] = True
+        np.testing.assert_array_equal(glow[:, :, 3] != 0, expected)
+        for level in ("parts", "far_parts"):
+            lit = {part["bone"] for part in self.built.surface[level] if part["glow"]}
+            self.assertEqual(lit, {"head", "tail_2", *demon_wolf.PLATE_BONES})
+            head = next(p for p in self.built.surface[level] if p["bone"] == "head")
+            eyes = [head["quads"][i] for i in head["glow"]]
+            # 两侧眼睛都在鼻梁上方，背面不应有发光面。
+            self.assertEqual({-1, 1}, {np.sign(q[0]) for q in eyes})
+            for quad in eyes:
+                self.assertLess(max(quad[1::5]), 0)
+                self.assertLess(max(quad[2::5]), 0)
 
     def test_eyes_nose_teeth_on_the_right_faces(self):
-        by = {}
-        for t in self.built.texels:
-            by.setdefault((t.cube, t.face), []).append(self.built.texture[t.v][t.u])
-        eye = demon_wolf._hexc(demon_wolf.EYE[0])
-        self.assertIn(eye + (255,), by[("skull", "NORTH")])
-        self.assertNotIn(eye + (255,), by[("skull", "SOUTH")])
-        tooth = set(c + (255,) for c in demon_wolf.TOOTH)
-        self.assertTrue(tooth & set(by[("jaw_cube", "WEST")]))  # the closed lip shows a glint of tooth
-        self.assertTrue(tooth & set(by[("muzzle", "UP")]))  # full teeth on the palate rim, seen open
-        self.assertTrue(set(by[("fang_right", "NORTH")]) <= tooth)
-        nose = set(c + (255,) for c in demon_wolf.NOSE)
-        self.assertTrue(set(by[("nose", "NORTH")]) <= nose)
+        regions = self.built.surface_regions
+
+        def pixels(material, bones):
+            selected = [r for r in regions if r.material == material]
+            self.assertEqual({r.bone for r in selected}, bones)
+            return np.concatenate([self.built.texture[r.area].reshape(-1, 4) for r in selected])[:, :3]
+
+        eyes = pixels("eyes", {"head"})
+        self.assertTrue(np.all(eyes[:, 1] > eyes[:, 0]))
+        self.assertTrue(np.all(eyes[:, 2] > eyes[:, 0]))
+        nose = pixels("nose", {"head"})
+        teeth = pixels("fang", {"head", "jaw"})
+        self.assertLess(nose.max(), teeth.min())
+        self.assertGreater(teeth.max(), 225)
 
     # -------------------------------------------------------------- clips and server timing
     def test_move_clips_follow_server_ticks(self):

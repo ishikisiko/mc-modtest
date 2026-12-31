@@ -1,11 +1,15 @@
-"""redplate_lizard owned model, material and animation adapter."""
+"""赤甲蜥的骨架与动作。外形和材质由 wild_forms/redplate_lizard.py 生成。"""
+
 from .. import roster
+
 ID = "yuanxian:redplate_lizard"
 NAME = "redplate_lizard"
-HITBOX = tuple(roster.entry(NAME)["dimensions"][k] for k in ("width","height"))
-def build_model(): return roster.build_model(NAME)
-def paint(t): return roster.painter(NAME)(t)
-def glow(t): return (35,25,5,255) if t.cube=="talisman_paper" else roster.glow(NAME)(t)
-def clips(model,server): return roster.clips(model,server)
-def authored_texture(model,fallback): return roster.authored_texture(NAME,model,fallback)
-SKIP_CREASE = tuple(c.name for _,c in build_model().cubes())
+HITBOX = tuple(roster.entry(NAME)["dimensions"][k] for k in ("width", "height"))
+
+
+def build_model():
+    return roster.build_model(NAME)
+
+
+def clips(model, server):
+    return roster.clips(model, server)

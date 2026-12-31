@@ -1,18 +1,16 @@
 # Beast art generator
 
-Builds a beast's cuboid model, texture, glow layer and keyframe clips from one Python definition,
-and renders offline previews of them. Run from the repository root:
+从项目根目录生成、检查和预览妖兽的骨架、表面网格、贴图和动作：
 
 ```bash
-python3 -m tools.beastgen build demon_wolf            # write the four runtime files
+python3 -m tools.beastgen build demon_wolf
 python3 -m tools.beastgen build demon_wolf --check    # fail when the files on disk differ
 python3 -m tools.beastgen preview demon_wolf          # out/preview/demon_wolf/ (sheets, GIFs, index.html)
-/usr/bin/python3 -m unittest tools.tests.test_beastgen
+python3 -m unittest tools.tests.test_beastgen
 ```
 
-`build` and the tests use the standard library only. `preview` needs numpy and Pillow and re-runs
-itself under `.venv-preview/bin/python` (or `$MC_PREVIEW_PYTHON`), like `tools.combat_preview`;
-`--only views,atlas,sheets,gifs,index` renders a subset (the GIFs take about a minute).
+四足兽的表面生成和测试需要 NumPy，预览另需 Pillow。构建和预览命令会在缺少依赖时尝试
+`.venv-preview/bin/python` 或 `$MC_PREVIEW_PYTHON`。用 `--only views,atlas,sheets,gifs,index` 选择预览内容。
 
 Outputs (schema 1, see the beast contract):
 
@@ -28,8 +26,9 @@ Never hand-edit them; change the definition and rebuild. A model may set `model.
 the optional `scale` field, omitted at 1): the renderer scales the whole model by it, which is how
 `tools/npcgen` authors a humanoid at twice the texel density.
 
-表面网格由 definition 的 `finalize` 与 `extra_outputs` 钩子输出，骨骼与动画仍使用
-同一 Model。离线 Mesh 读取相同顶点和 UV，不把绑定盒体当作可见外观。
+四足兽清单在 [wild_forms](wild_forms/__init__.py)。各物种的 `sculpt` 按静止姿态的格坐标建模（Y 向上、Z 向前），
+`paint` 按三维位置着色。表面导出器反算绑定旋转，近远景共用一张 512×512 图集。骨架、接地参考盒和动作仍由原定义提供。
+松烟双尾狐和荆背獾另有精英皮肤，雷角山君另有二阶段雷纹。其他表面模型沿用定义的 `finalize` 和 `extra_outputs` 钩子。
 `stele_guardian` 的连续截面、UV 及 OBJ 器物入口在 `tools/legacy_encounters/stone_models.py`。
 
 ## Modules
@@ -42,12 +41,8 @@ the optional `scale` field, omitted at 1): the renderer scales the whole model b
 | `anim.py` | clips and keys, the animations JSON, a port of `KeyframeAnimations.animate` and the pose chain |
 | `quadruped.py` | planar two-bone leg IK with a held paw angle, foot paths and looping gait sampling; `lunge_flight`/`move_flight`, a port of the server's `BeastMotion` (vanilla gravity and drag), which gives the landing tick the clips key on and the path the previews move the beast along |
 | `preview.py` | numpy renders through `tools/combat_preview`'s rasteriser, with `LivingEntityRenderer`'s placement; `render(..., cull=True)` skips faces turned away from the camera, and `cull=False` draws them too (shaded from their own outward normal), as `entityCutoutNoCull` does, which `tools/npcgen` uses so cut-out shells show their inside |
-| `defs/<beast>.py` | the beast: `build_model()`, `legs()`, `paint(texel)`, `glow(texel)`, `clips(model, server)` |
-
-A second quadruped is a new `defs/<name>.py` plus its name in `build.DEFINITIONS`. The painter
-colours texels from where they sit in 3D, so markings continue across cube seams; details (eyes,
-nose, teeth, claws) are pinned by bone-local coordinates plus face. Mirrored twins (`uv_from`) share
-the source island and get `mirror: true`, which vanilla turns into the mirror image.
+| `defs/<beast>.py` | 绑定骨骼和动作；盒体生物还在这里定义 `paint` 和 `glow` |
+| `wild_forms/<beast>.py` | 四足兽的外形、体表纹理和发光区域 |
 
 Move clips read their ticks from `data/yuanxian/beast/<beast>.json` at build time; every key pose of
 a move sits on a server tick (`turn_lock_tick`, `lunge.tick`, `active_ticks`, `total_ticks`, and for a

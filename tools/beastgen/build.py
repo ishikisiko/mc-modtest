@@ -1,8 +1,4 @@
-"""Writes a beast's four runtime files (model JSON, animations JSON, texture, glow layer) or checks them.
-
-Standard library only. The PNG encoder is the stdlib one the item generators share
-(tools/gen_qingfeng_sword_model.py), so the bytes are deterministic for a given zlib.
-"""
+"""生成和核对妖兽的骨架、动作、表面网格及各状态图集。"""
 from __future__ import annotations
 
 import importlib
@@ -10,7 +6,7 @@ import json
 from pathlib import Path
 
 from .. import gen_qingfeng_sword_model as pngio
-from . import anim, cuboid, mobility, paint
+from . import anim, cuboid, mobility, paint, wild_forms
 
 REPO = Path(__file__).resolve().parents[2]
 RESOURCES = REPO / "src/main/resources"
@@ -83,16 +79,21 @@ class Built:
         if problems:
             raise SystemExit("model problems:\n  " + "\n  ".join(problems))
         cuboid.pack(self.model)
+        self.clips = list(self.d.clips(self.model, self.server))
+        self.clips.extend(mobility.clips(self.server))
+        self.model_doc = cuboid.model_json(self.model)
+        self.anim_doc = anim.clips_json(self.model.id, self.clips)
+        if name in wild_forms.NAMES:
+            # 保留接地、动作与头部目标使用的参考盒。可见表面只绘制一次。
+            wild_forms.build_surface(self)
+            return
+
         self.texels = paint.texels(self.model, getattr(self.d, "SKIP_CREASE", ()))
         self.texture = paint.image(self.model, self.d.paint, self.texels)
         # Definitions with an authored, reviewed atlas retain geometry/UV ownership here.
         if hasattr(self.d, "authored_texture"):
             self.texture = self.d.authored_texture(self.model, self.texture)
         self.glow = paint.image(self.model, self.d.glow, self.texels)
-        self.clips = list(self.d.clips(self.model, self.server))
-        self.clips.extend(mobility.clips(self.server))
-        self.model_doc = cuboid.model_json(self.model)
-        self.anim_doc = anim.clips_json(self.model.id, self.clips)
         if hasattr(self.d, "finalize"):
             self.d.finalize(self)
 
@@ -104,7 +105,14 @@ class Built:
             p["texture"]: pngio.encode_png(self.texture),
             p["glow"]: pngio.encode_png(self.glow),
         }
-        if hasattr(self.d, "extra_outputs"):
+        if self.name in wild_forms.NAMES:
+            mesh = p["model"].with_name(f"{self.name}_surface.json")
+            outputs[mesh] = (json.dumps(self.surface, separators=(",", ":"), allow_nan=False) + "\n").encode()
+            for suffix, image in self.variants.items():
+                outputs[p["texture"].with_stem(f"{self.name}_{suffix}")] = pngio.encode_png(image)
+            if self.name == "thunder_tiger":
+                outputs[self.d.ART / "source_texture.png"] = outputs[p["texture"]]
+        elif hasattr(self.d, "extra_outputs"):
             outputs.update(self.d.extra_outputs(self))
         return outputs
 

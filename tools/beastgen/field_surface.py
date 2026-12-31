@@ -44,21 +44,17 @@ def grain(kind, x, y, size, seed):
     return 0
 
 
-def atlas(rig, palette=None):
+def atlas(rig):
     data = rig.data
     tile = data.get("tile_size", 32)
     width, height = 4 * tile, math.ceil(len(data["materials"]) / 4) * tile
     texture = [[(0, 0, 0, 0)] * width for _ in range(height)]
     glow = [[(0, 0, 0, 0)] * width for _ in range(height)]
     for i, material in enumerate(data["materials"]):
-        if palette is not None and not material["light"]:
-            pixels = bytes((*paint.hex_rgb(palette[i]), 255)) * (tile * tile)
-            style = rig.grain.get(i, "fur")
-        else:
-            w, h, pixels = decode_png_rgba(b64decode(material["rgba"]))
-            if (w, h) != (tile, tile):
-                raise ValueError(f"图集格应为 {tile}×{tile}")
-            style = rig.grain.get(i)
+        w, h, pixels = decode_png_rgba(b64decode(material["rgba"]))
+        if (w, h) != (tile, tile):
+            raise ValueError(f"图集格应为 {tile}×{tile}")
+        style = rig.grain.get(i)
         for j, pixel in enumerate(zip(*[pixels[k::4] for k in range(4)])):
             x, y = j % tile, j // tile
             col, row = (i % 4) * tile + x, (i // 4) * tile + y

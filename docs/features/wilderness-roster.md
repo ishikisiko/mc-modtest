@@ -34,8 +34,8 @@
 ## 作者与权威边界
 
 - `tools/wilderness_roster/catalogue.json` 拥有本批参数、获取与配方关系；`python3 -m tools.gen_wilderness_roster` 导出规则、战利品、生成配对、物品资源与中文指南。原炼丹／炼器规则中的旧条目保留原有作者归属。
-- `beastgen/roster.py` 拥有四种非人形；`npcgen/wilderness.py` 拥有两种人形的几何和材质。劫修由 npcgen 输出并复用玩家剑招重定向；术士通过 beastgen 适配到同一客户端骨架格式与妖兽施法时序。没有新增 GeckoLib 依赖。
-- `art/entities/<id>/` 保存可编辑模型、UV 真相、二值遮罩、内置 imagegen 材质候选的归一化结果与 provenance。材质候选只在遮罩内、按最近邻缩放进入受限明暗处理；面部／眼睛和关键边界由原生像素绘制保留。概念图不能代替实机证据。
+- `beastgen/roster.py` 维护四种非人形的骨架和动作。荆背獾和赤甲蜥的外形、纹理与发光面由 `beastgen/wild_forms/` 下的同名文件生成。其他盒体模型的材质输入和遮罩保留在 `art/entities/<id>/`。
+- `npcgen/wilderness.py` 拥有两种人形的几何和材质。劫修由 npcgen 输出并复用玩家剑招重定向；术士通过 beastgen 适配到同一客户端骨架格式与妖兽施法时序。没有新增 GeckoLib 依赖。
 - 人形劫修是独立普通实体，不是命簿化身，也不改变城镇居民敌友。其 AI 提交基础攻击意图，共用 `CombatSessionManager` 的时间轴、碰撞、伤害和装备损耗。
 - 其余五种复用 `BeastEntity` 招式、锁向、硬直和冷却；`RosterBeastEntity` 加有界符弹／羽矢和孢区。投射轨迹逐段与方块、实体相交，区域查询有目标数、频率和寿命上限。所有伤害经 `StatsRuntime` 和原版减免一次。
 - 灰符术士和寒翎雉等招时在 `spacing_hold` 格的弧线上左右换位，超过 `spacing_far` 格就追上去。符弹和羽矢在锁向时按目标的移动速度算提前量，系数为 `projectile_lead`，最多偏移 `projectile_lead_limit` 格，锁向之后不再修正。劫修只在对手进入 `guard_range` 格且看得见时举剑格挡。

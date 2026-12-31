@@ -2,6 +2,7 @@
 import copy,json,unittest,sys
 from pathlib import Path
 from tools import gen_legacy_encounters as gen
+from tools.beastgen import wild_forms
 from tools.beastgen.build import Built
 
 class LegacyResourcesTest(unittest.TestCase):
@@ -24,8 +25,10 @@ class LegacyResourcesTest(unittest.TestCase):
             for directory in ['structure','structure_set','template_pool']:
                 self.assertTrue((gen.RES/f'data/yuanxian/worldgen/{directory}/legacy_{kind}_ruin.json').is_file())
         pipeline=(gen.ROOT/'tools/generate_all_structures.py').read_text()
-        self.assertLess(pipeline.index('clean_nbt_tree(output_dir)'),pipeline.index('"tools.gen_legacy_encounters"'))
-        self.assertLess(pipeline.index('"tools.gen_legacy_encounters"'),pipeline.index('copy_default_output(output_dir)'))
+        helper = pipeline[pipeline.index('def generate_encounters()'):pipeline.index('def main()')]
+        self.assertIn('"tools.gen_legacy_encounters"', helper)
+        clean = pipeline.index('clean_nbt_tree(output_dir)')
+        self.assertLess(pipeline.index('generate_encounters()', clean), pipeline.index('copy_default_output(output_dir)'))
 
     def test_only_environmental_mobs_have_spawn_injection(self):
         for m in gen.catalogue()['mobs']:
@@ -57,6 +60,13 @@ class LegacyResourcesTest(unittest.TestCase):
     def test_uv_masks_and_native_material_alpha_are_exact(self):
         from PIL import Image
         for m in gen.catalogue()['mobs']:
+            if m['id'] in wild_forms.NAMES:
+                built = Built(m['id'])
+                mask = Image.new('L', built.model.texture_size)
+                for region in built.surface_regions:
+                    mask.paste(255, (region.x, region.y, region.x+region.width, region.y+region.height))
+                self.assertEqual(mask.tobytes(), built.texture[:, :, 3].tobytes())
+                continue
             root=gen.ROOT/'art/entities'/m['id'];mask=Image.open(root/'uv_islands_mask.png').convert('L');mat=Image.open(root/'material_tones.png').convert('RGBA')
             self.assertEqual(mask.size,mat.size);self.assertEqual(mask.tobytes(),mat.getchannel('A').tobytes())
             self.assertLessEqual(set(mask.getdata()),{0,255})

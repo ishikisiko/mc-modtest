@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from tools.gen_legacy_encounters import ROOT,catalogue
 from tools.beastgen.build import Built
-from tools.beastgen import cuboid,anim,paint,legacy
+from tools.beastgen import cuboid,anim,paint,legacy,wild_forms
 from tools.gen_qingfeng_sword_model import encode_png
 
 WORK=ROOT/'work/entity-art/legacy_encounters'
@@ -32,6 +32,8 @@ def remap_material(name,source_dir):
 
 def prepare():
     for m in catalogue()['mobs']:
+        if m['id'] in wild_forms.NAMES:
+            continue  # 四足兽直接在静止体表着色，不再导出盒体工作图。
         if m['id']=='stele_guardian':
             from tools.legacy_encounters.stone_materials import prepare as prepare_surface
             from tools.legacy_encounters.stone_models import guardian_surface

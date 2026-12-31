@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "yuanxian:ochre_badger",
-  "texture": {"width": 128, "height": 64},
+  "texture": {"width": 512, "height": 512},
   "look": {"bone": "head", "max_yaw": 12, "max_pitch": 9},
   "shadow_radius": 0.4956,
   "bones": [

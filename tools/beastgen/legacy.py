@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from pathlib import Path
 from functools import lru_cache
 from .builder import Builder
-from . import anim,paint,cuboid
+from . import anim,paint,cuboid,wild_forms
 from tools.gen_legacy_encounters import catalogue,ROOT
 
 def names():return tuple(m['id'] for m in catalogue()['mobs'])
@@ -39,6 +39,7 @@ def build_model(name):
             b.box_local('arm_'+side,'sleeve_'+side,(-2.5,0,-4),(5,20,8))
             b.box_local('arm_'+side,'hand_'+side,(-2,19,-2),(4,3,4))
     elif name=='ember_toad':
+        b.model.surface_texture_size = (wild_forms.ATLAS_SIZE, wild_forms.ATLAS_SIZE)
         b.bone('belly','body',at=(0,-12,-5))
         b.box('belly','belly',(-15,-20,-18),(30,17,30))
         b.bone('head','body',at=(0,-16,-9))
@@ -72,13 +73,6 @@ def painter(name):
             elif t.cube=='robe' and t.face in ('NORTH','SOUTH'):
                 if v>.55 and abs(u-(.5+.22*math.sin(v*25)))<.12:base=colors[1]
                 elif int(u*8)%3==0:base=(32,54,69)
-        elif name=='ember_toad':
-            if t.cube=='belly' and t.face=='NORTH':base=(224,143,49) if edge>.18 else colors[1]
-            elif t.cube.startswith('eye'):
-                base=(248,185,45) if t.face in ('NORTH','WEST','EAST') else colors[0]
-                if .35<u<.6 and .25<v<.8 and t.face=='NORTH':base=(28,22,14)
-            elif t.cube=='mouth' and t.face=='NORTH':base=(61,37,17)
-            elif (int(t.p[0]/3)*7+int(t.p[1]/3)*11+int(t.p[2]/3)*3)%13<3:base=colors[1]
         else:
             base=colors[0]
             if t.face=='DOWN' or (int(t.p[0])//3+int(t.p[1])//4)%7==0:base=(83,102,55)
@@ -97,8 +91,7 @@ def glow(name):
     color=painter(name)
     def value(t):
         p=color(t)
-        bright=(name=='ember_toad' and t.cube=='belly' and t.face=='NORTH' and .2<t.fu<.8 and .15<t.fv<.85)
-        bright|=(name=='wandering_sword' and t.cube=='blade' and .1<t.fv<.23 and (t.fu<.3 or t.fu>.7) and t.face=='NORTH')
+        bright=(name=='wandering_sword' and t.cube=='blade' and .1<t.fv<.23 and (t.fu<.3 or t.fu>.7) and t.face=='NORTH')
         bright|=(name=='mirror_wraith' and t.cube=='face' and t.face=='NORTH' and .32<t.fv<.55 and (.1<t.fu<.35 or .65<t.fu<.9))
         bright|=(name=='stele_guardian' and t.cube=='stone_head' and t.face=='NORTH' and .25<t.fv<.42 and (.1<t.fu<.4 or .6<t.fu<.9))
         return tuple(round(v*.32) for v in p[:3])+(255,) if bright else (0,0,0,0)
@@ -147,6 +140,11 @@ def clips(name,model,server):
 
 def definition(name):
     m=entry(name)
+    if name in wild_forms.NAMES:
+        return SimpleNamespace(
+            NAME=name, ID='yuanxian:'+name, HITBOX=(m['physical']['width'], m['physical']['height']),
+            build_model=lambda: build_model(name), clips=lambda model, server: clips(name, model, server),
+        )
     if name=='stele_guardian':
         from tools.legacy_encounters.stone_models import finalize_guardian,guardian_extra_outputs
         return SimpleNamespace(NAME=name,ID='yuanxian:'+name,HITBOX=(m['physical']['width'],m['physical']['height']),build_model=lambda:build_model(name),paint=painter(name),glow=glow(name),clips=lambda model,server:clips(name,model,server),finalize=finalize_guardian,extra_outputs=guardian_extra_outputs,SKIP_CREASE=tuple(c.name for _,c in build_model(name).cubes()))

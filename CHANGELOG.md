@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.263.1
+
+- 重做风脊霜狼、松烟双尾狐、雷角山君等 19 种野兽的近景和远景模型，细化了眉眼、口鼻、爪蹄、毛色和鳞甲。守树的精英荆背獾保留金色背甲，精英双尾狐保留银灰毛色。
+- 叶颈麂和苔角雪羚的眼睛移向脸侧，前腿站得更直。两种动物都按新的关节位置调整了走、跑和出招时的步态。
+- 雷角山君断角后仍能看到角根，第二阶段的雷纹沿肋部和后胯亮起。
+
 ## 0.263.0
 
 - 新增「源仙树木」「源仙地表」「源仙工作方块」三个内置资源包，首次加载默认启用，以后可单独开关或调整顺序。三组贴图都带 LabPBR 法线、高度和材质图。

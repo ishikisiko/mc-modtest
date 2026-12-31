@@ -76,15 +76,10 @@ def painter(name):
         n=t.cube;c=palette[0]
         if n.startswith(('bark','armor','cap','feather','ear','chest')):c=palette[1] if n.startswith(('bark','feather')) else palette[0]
         if n.startswith(('paw','claw','nose','leg','shin','cord')):c=(64,58,49)
-        if name=='redplate_lizard' and n in ('body','chest'):c=(68,71,73)
-        if name=='redplate_lizard' and n.startswith('tail_'):c=palette[0]
         if name=='frostplume_pheasant' and n=='beak':c=(77,87,97)
         if n.startswith(('muzzle','throat','gill','beak')):c=palette[2]
         if n.startswith('eye'):return (194,132,48,255) if name!='frostplume_pheasant' else (173,204,216,255)
         if n.startswith('glow'):return (248,192,85,255)
-        # Badger face stripes live on geometry coordinates and run continuously across faces.
-        if name=='thornback_badger' and n=='skull':
-            c=(220,210,178) if abs(t.local[0])<1.8 else (53,44,35)
         if name=='frostplume_pheasant' and n in ('neck','skull') and t.face!='SOUTH':
             if t.local[1]>-3:c=(214,219,210)
         if name=='frostplume_pheasant' and n.startswith('feather_tail') and t.local[2]>10:c=palette[2]

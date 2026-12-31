@@ -1,9 +1,4 @@
-"""Thunderhorn Tiger: owned cuboid geometry, UV truth, native details and original clips.
-
-Design space: ground y=0, up -Y, front -Z. Model scale 2 makes one unit 1/8 block.
-Grey-white coat and black stripes are the owner-confirmed palette. The editable source is this
-module plus art/entities/thunder_tiger/source_texture.png, never the runtime exports.
-"""
+"""雷角山君的绑定骨架、接地参考盒和动作。可见外形与雷纹见 wild_forms/thunder_tiger.py。"""
 from __future__ import annotations
 
 import json
@@ -12,21 +7,12 @@ from pathlib import Path
 
 from .. import anim, cuboid, quadruped as quad
 from ..builder import Builder
-from ..paint import hex_rgb, pick, ramp, value_noise
 
 ID = "yuanxian:thunder_tiger"
 NAME = "thunder_tiger"
 HITBOX = (2.8, 3.0)
 SCALE = 2.0
 ART = Path(__file__).resolve().parents[3] / "art/entities/thunder_tiger"
-COAT = ramp("#747F89", "#929DA7", "#B4BEC6", "#CFD5DA", "#E4E7E7", "#F1F1EC")
-WHITE = ramp("#9CA7AF", "#C1CBD0", "#DCE1DF", "#F1F0E8")
-BLACK = ramp("#171C22", "#252B32", "#333C45")
-HORN = ramp("#647C8A", "#91A5AF", "#BACBD0", "#DDE5DF")
-BLUE = hex_rgb("#81D5EE")
-EYE = hex_rgb("#B5E7ED")
-NOSE = hex_rgb("#30323C")
-MOUTH = hex_rgb("#492B37")
 LEGS = tuple((f"{p}_{s}", f"{p}_{s}_upper", f"{p}_{s}_lower", f"{p}_{s}_paw", "back" if p == "front" else "forward")
              for p in ("front", "hind") for s in ("right", "left"))
 
@@ -103,135 +89,6 @@ def legs(model):
         c = next(c for c in model.bone(paw).cubes if c.name.endswith("_paw_cube"))
         out.append(quad.Leg(n, up, lo, paw, (0, c.origin[1] + c.size[1], c.origin[2] + c.size[2] / 2), knee))
     return out
-
-
-def _scar(t):
-    if t.cube != "barrel" or t.face not in ("WEST", "EAST"):
-        return False
-    x, y, z = t.p
-    return -13 < z < -5 and abs(y - (3 + 0.9 * (z + 10))) < 0.65
-
-
-def _detail(t):
-    x, y, z = t.local
-    if t.cube == "nose":
-        return NOSE
-    if t.cube.startswith("fang"):
-        return WHITE[-1]
-    if t.cube == "skull" and t.face == "NORTH":
-        if -2.5 < y < -0.5 and 3 < abs(x) < 7:
-            return EYE if abs(x) > 4 else BLACK[0]
-        if -3.5 < y < -2.5 and abs(x) > 3:
-            return BLACK[0]
-    if t.cube == "muzzle":
-        if t.face == "NORTH":
-            if abs(x) < 0.8 or y > 2.5:
-                return BLACK[1]
-            if 1.5 < y < 2.5 and int(abs(x)) in (2, 4):
-                return BLACK[1]
-        return WHITE[-1 if t.face != "UP" else 1]
-    if t.cube == "jaw_cube":
-        return MOUTH if t.face == "DOWN" else WHITE[2]
-    if "brow" in t.cube:
-        return WHITE[3] if t.face in ("NORTH", "DOWN") else COAT[1]
-    if t.bone.startswith("ear"):
-        return WHITE[2] if t.face == "NORTH" and abs(x) < 1.5 and y > -3 else BLACK[1]
-    if t.cube.endswith("_paw_cube") and t.face == "NORTH" and y > t.cube_bottom - 2:
-        return WHITE[3] if int(x + 4) % 2 else BLACK[1]
-    return None
-
-
-def paint(t):
-    d = _detail(t)
-    if d is not None:
-        return d
-    x, y, z = t.p
-    lx, ly, lz = t.local
-    if t.bone in ("horn_base", "horn_tip"):
-        if (int(lx - ly + lz) % 6) == 0:
-            return BLUE
-        return pick(HORN, 2.6 + (-0.8 if t.n[1] > 0.5 else 0))
-    if "_paw" in t.bone:
-        return pick(WHITE,3 if t.n[1]<-0.5 else 2)
-    if _scar(t):
-        return BLUE
-    shade = (0.5 if t.n[1] < -0.5 else -0.6 if t.n[1] > 0.5 else 0)
-    cluster = (value_noise((x, y, z), 2.0, 31) - 0.5) * 1.1
-    pale = t.n[1] > 0.5 or (t.bone in ("ribcage", "hip", "neck") and t.height < 14)
-    if "cheek" in t.cube:
-        pale = ly > 0 or t.face == "NORTH"
-    if pale:
-        return pick(WHITE, 2.2 + shade + cluster)
-    # Model-space stripes run across seams. Large angular bands keep a tiger reading from distance.
-    if t.bone.startswith("tail"):
-        stripe = int((lz + 1) / 2) % 3 == 0
-    elif "_upper" in t.bone or "_lower" in t.bone:
-        stripe = math.sin(ly * 1.15 + lz * 0.28) > 0.5
-    elif t.bone == "head":
-        stripe = (abs(lx) < 1.2 and ly < -3) or (math.sin(ly * 1.3 + abs(lx) * 0.42) > 0.48 and ly < 1)
-    else:
-        stripe = math.sin(z * 0.78 + y * 0.18 + abs(x) * 0.10) > 0.47 + 0.13 * math.sin(z * 0.24)
-    return pick(BLACK, 1 + shade * 0.4) if stripe else pick(COAT, 3.4 + shade + cluster)
-
-
-def glow(t):
-    if _scar(t):
-        return BLUE + (255,)
-    if t.bone in ("horn_base", "horn_tip") and int(sum(t.local[:1]) - t.local[1] + t.local[2]) % 6 == 0:
-        return BLUE + (255,)
-    if t.cube == "skull" and t.face == "NORTH":
-        x, y, _ = t.local
-        if -2.5 < y < -0.5 and 4 < abs(x) < 7:
-            return EYE + (255,)
-    return None
-
-
-def phase2_glow(t):
-    """Additional thin lightning fractures, visible only after the synced phase transition."""
-    x,y,z=t.p
-    if t.cube in ("barrel","haunch") and t.face in ("WEST","EAST"):
-        if -7<z<13 and abs(y-(4+0.45*z+1.3*math.sin(z*.7)))<0.55:
-            return (72,149,179,255)
-    return None
-
-
-def extra_outputs(built):
-    from .. import paint as painter
-    from ...gen_qingfeng_sword_model import encode_png
-    from ..build import RESOURCES
-    rows=painter.image(built.model,phase2_glow,built.texels)
-    path=RESOURCES/"assets/yuanxian/textures/entity/thunder_tiger/thunder_tiger_phase2.png"
-    return {path:encode_png(rows), ART/"source_texture.png":encode_png(built.texture)}
-
-
-SKIP_CREASE = tuple(c.name for b, c in build_model().cubes())  # pixel clusters carry form, no noisy AO specks
-
-
-def authored_texture(model, fallback):
-    path = ART / "material_tones.png"
-    if not path.exists():
-        return fallback
-    from ...gen_qingfeng_sword_model import decode_png_rgba
-    w, h, raw = decode_png_rgba(path.read_bytes())
-    faces = json.loads((ART/"material_faces.json").read_text())["faces"]
-    face_by_id = {f["id"]:f["rect"] for f in faces}
-    from ..paint import texels
-    rows = [list(row) for row in fallback]
-    for t in texels(model,SKIP_CREASE):
-        color=rows[t.v][t.u][:3]
-        palette=COAT if color in COAT else WHITE if color in WHITE else None
-        if palette is None or t.bone in ("head","jaw") or t.bone.startswith("ear") or "_paw" in t.bone:
-            continue
-        rect=face_by_id[t.cube+"."+t.face.lower()]
-        x=rect[0]+min(rect[2]-1,int(t.fu*rect[2])); y=rect[1]+min(rect[3]-1,int(t.fv*rect[3]))
-        material=tuple(raw[(y*w+x)*4:(y*w+x)*4+3])
-        if max(material)-min(material)>32 or sum(material)/3<110:
-            continue
-        difference=sum(material)/3-sum(color)/3
-        step=1 if difference>24 else -1 if difference<-24 else 0
-        index=max(0,min(len(palette)-1,palette.index(color)+step))
-        rows[t.v][t.u]=palette[index]+(255,)
-    return rows
 
 
 def _merge(*parts):
@@ -394,30 +251,31 @@ def clips(model,server):
 
 
 def export_uv():
-    """Write exact filled UV truth for skill mask/composite/validator consumers (Pillow required)."""
-    from PIL import Image, ImageDraw
-    m=build_model(); cuboid.pack(m); w,h=m.texture_size
-    parts=[]; faces=[]; regions=[]; mask=Image.new("L",(w,h),0); draw=ImageDraw.Draw(mask)
-    for bone,c in m.cubes():
-        if c.uv_from: continue
-        semantic=c.name
-        parts.append({"id":c.name,"bone":bone.name,"semantic_region":semantic,"tex_offset":list(c.uv),"box":[int(v) for v in c.size]})
-        rs=cuboid.uv_regions(c)
-        for f,r in rs.items():
-            x,y,rw,rh=r; draw.rectangle((x,y,x+rw-1,y+rh-1),fill=255)
-            faces.append({"id":c.name+"."+f.lower(),"part":c.name,"face":f.lower(),"semantic_region":semantic,"rect":list(r)})
-        iw,ih=cuboid.island_size(c)
-        regions.append({"id":semantic,"label":c.name,"rect":[*c.uv,iw,ih],"prompt_role":bone.name+" pixel tiger fur; preserve face direction"})
-    ART.mkdir(parents=True,exist_ok=True)
-    docs={"uv_truth.json":{"schema_version":1,"entity_id":NAME,"canvas":{"width":w,"height":h},"parts":parts},"texture_faces.json":{"schema_version":1,"entity_id":NAME,"canvas":{"width":w,"height":h},"faces":faces},"texture_regions.json":{"schema_version":1,"entity_id":NAME,"canvas":{"width":w,"height":h},"regions":regions}}
-    for n,doc in docs.items(): (ART/n).write_text(json.dumps(doc,indent=2)+"\n")
-    mask.save(ART/"uv_islands_mask.png")
-    from .. import paint as painter
-    from ...gen_qingfeng_sword_model import encode_png
-    rows=painter.image(m,paint,painter.texels(m,SKIP_CREASE))
-    (ART/"source_texture.png").write_bytes(encode_png(authored_texture(m,rows)))
-    print(f"UV truth: {w}x{h}, {len(parts)} cubes, {len(faces)} faces")
+    """导出近远景共用的面片布局和填充遮罩，保留材质工作流的独立入口。"""
+    from PIL import Image
+    from ..build import Built
+
+    beast = Built(NAME)
+    header = {"schema_version": 1, "entity_id": NAME, "canvas": beast.model_doc["texture"]}
+    parts, faces, regions = {}, [], []
+    for region in beast.surface_regions:
+        key = f"{region.bone}.{region.material}"
+        parts[key] = {"id": key, "bone": region.bone, "semantic_region": region.material}
+        rect = list(map(int, (region.x, region.y, region.width, region.height)))
+        face = f"{key}.{len(faces)}"
+        faces.append({"id": face, "part": key, "face": "surface", "semantic_region": region.material, "rect": rect})
+        regions.append({"id": face, "label": region.material, "rect": rect})
+    ART.mkdir(parents=True, exist_ok=True)
+    for file, field, items in (
+        ("uv_truth", "parts", list(parts.values())),
+        ("texture_faces", "faces", faces),
+        ("texture_regions", "regions", regions),
+    ):
+        doc = {**header, field: items}
+        (ART / f"{file}.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    Image.fromarray(beast.texture[:, :, 3]).save(ART / "uv_islands_mask.png")
+    (ART / "source_texture.png").write_bytes(beast.outputs()[ART / "source_texture.png"])
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     export_uv()

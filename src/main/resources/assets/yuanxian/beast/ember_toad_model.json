@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "yuanxian:ember_toad",
-  "texture": {"width": 256, "height": 128},
+  "texture": {"width": 512, "height": 512},
   "look": {"bone": "head", "max_yaw": 20, "max_pitch": 15},
   "shadow_radius": 1.05,
   "bones": [
@@ -158,5 +158,6 @@
         }
       ]
     }
-  ]
+  ],
+  "surface_mesh": "yuanxian:beast/ember_toad_surface.json"
 }

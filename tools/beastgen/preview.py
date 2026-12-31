@@ -522,6 +522,18 @@ def scaled_model_views(beast, out, size):
 
 def texture_atlas(beast, out, scale=10):
     tw, th = beast.model.texture_size
+    if hasattr(beast.built, "surface_regions"):
+        layers = [("基础材质", beast.built.texture), ("发光层", beast.built.glow)]
+        labels = {"elite": "精英形态", "phase2": "第二阶段雷纹"}
+        layers.extend((labels[state], layer) for state, layer in beast.built.variants.items())
+        cells = []
+        for label, image in layers:
+            tile = Image.new("RGBA", (tw, th), (30, 36, 43, 255))
+            tile.alpha_composite(Image.fromarray(image))
+            cells.append(sheets.labelled(tile.convert("RGB"), [label], tw))
+        sheet = sheets.grid([cells], [f"{beast.name} · 表面图集 {tw}×{th}", _stamp(beast)])
+        sheet.save(out / "texture_atlas.png")
+        return
     tex = Image.fromarray(np.asarray(beast.built.texture, np.uint8), "RGBA")
     bg = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
     for y in range(th):  # checker under transparent texels

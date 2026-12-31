@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "yuanxian:demon_wolf",
-  "texture": {"width": 128, "height": 64},
+  "texture": {"width": 512, "height": 512},
   "look": {"bone": "head", "max_yaw": 50.0, "max_pitch": 30.0},
   "shadow_radius": 0.9,
   "bones": [
@@ -623,5 +623,6 @@
         }
       ]
     }
-  ]
+  ],
+  "surface_mesh": "yuanxian:beast/demon_wolf_surface.json"
 }

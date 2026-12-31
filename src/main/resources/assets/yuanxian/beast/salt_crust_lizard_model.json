@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "yuanxian:salt_crust_lizard",
-  "texture": {"width": 96, "height": 48},
+  "texture": {"width": 512, "height": 512},
   "look": {"bone": "head", "max_yaw": 12, "max_pitch": 9},
   "shadow_radius": 0.4158,
   "bones": [

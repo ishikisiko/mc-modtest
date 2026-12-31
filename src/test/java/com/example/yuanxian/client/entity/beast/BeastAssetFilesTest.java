@@ -156,7 +156,8 @@ final class BeastAssetFilesTest {
     void fieldBeastsKeepRenderableMeshesAndServerTimedClips() throws Exception {
         var definitions = new BeastDefinitions(BeastDataLoader.load(BeastAssetFilesTest::openMain));
         var names = new ArrayList<>(List.of("tide_mud_crab", "hook_jaw_scorpion", "tide_dragon", "stele_ape",
-                "yan_dengzhen", "zhu_jiuyin", "pei_shoudeng", "zhaopo_peacock"));
+                "yan_dengzhen", "zhu_jiuyin", "pei_shoudeng", "zhaopo_peacock",
+                "demon_wolf", "thunder_tiger", "thornback_badger", "redplate_lizard", "ember_toad"));
         for (String group : List.of("fauna", "enemies")) {
             for (var row : fixture("data/yuanxian/beast/provincial_" + group + ".json").getAsJsonArray(group)) {
                 names.add(row.getAsJsonObject().get("id").getAsString());
@@ -166,6 +167,7 @@ final class BeastAssetFilesTest {
             var id = ResourceLocation.fromNamespaceAndPath("yuanxian", name);
             String assets = "assets/yuanxian/beast/" + name;
             var model = BeastModelFile.parse(assets + "_model.json", id, fixture(assets + "_model.json"));
+            assertEquals(id.withPath("beast/" + name + "_surface.json"), model.surfaceMesh(), name);
             var animations = BeastAnimationFile.parse(assets + "_animations.json", id, fixture(assets + "_animations.json"));
             animations.check(assets + "_animations.json", model, definitions.require(id));
             var mesh = BeastSurfaceMesh.parse(assets + "_surface.json", model,

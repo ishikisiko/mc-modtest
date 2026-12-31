@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "yuanxian:redplate_lizard",
-  "texture": {"width": 128, "height": 128},
+  "texture": {"width": 512, "height": 512},
   "look": {"bone": "head", "max_yaw": 28.0, "max_pitch": 22.0},
   "shadow_radius": 0.9487,
   "scale": 1.5,
@@ -486,5 +486,6 @@
         }
       ]
     }
-  ]
+  ],
+  "surface_mesh": "yuanxian:beast/redplate_lizard_surface.json"
 }

@@ -1,11 +1,10 @@
 """python3 -m tools.beastgen build <beast> [--check] | preview <beast> [options]
 
-build writes (or with --check verifies) the beast's model JSON, animations JSON, texture and glow
-layer under src/main/resources; standard library only. preview renders the offline sheets, GIFs and
-index.html under out/preview/<beast>/; it needs numpy and Pillow and re-runs itself under the
-preview interpreter (.venv-preview, or $MC_PREVIEW_PYTHON) when the current one lacks them.
+build 写入或检查骨架、表面、动作和材质。四足兽表面需要 NumPy，preview 另需 Pillow。
+依赖缺失时会尝试使用 .venv-preview 或 MC_PREVIEW_PYTHON 指定的解释器。
 """
 import argparse
+import importlib.util
 import os
 import sys
 
@@ -24,6 +23,9 @@ def main(argv=None):
     p.add_argument("--size", type=int, default=0, help="override the frame size (pixels)")
     a = ap.parse_args(argv)
     if a.cmd == "build":
+        from . import wild_forms
+        if a.beast in wild_forms.NAMES and importlib.util.find_spec("numpy") is None:
+            _ensure_preview_interpreter(argv)
         from .build import run
         return run(a.beast, check=a.check)
     _ensure_preview_interpreter(argv)

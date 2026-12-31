@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "yuanxian:leafneck_muntjac",
-  "texture": {"width": 128, "height": 64},
+  "texture": {"width": 512, "height": 512},
   "look": {"bone": "head", "max_yaw": 12, "max_pitch": 9},
   "shadow_radius": 0.3192,
   "bones": [
@@ -64,14 +64,14 @@
     {
       "name": "shin_leg_left_front",
       "parent": "leg_left_front",
-      "pivot": [-0.6413, 5.0931, 2.968],
+      "pivot": [-0.32, 5.056, 0.704],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "sole_leg_left_front",
       "parent": "shin_leg_left_front",
-      "pivot": [0.187, 5.7805, -3.368],
+      "pivot": [-0.1342, 5.8176, -1.104],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": [
         {
@@ -86,14 +86,14 @@
     {
       "name": "shin_leg_left_back",
       "parent": "leg_left_back",
-      "pivot": [-0.6413, 5.1834, -3.0154],
+      "pivot": [-0.32, 5.248, -1.728],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "sole_leg_left_back",
       "parent": "shin_leg_left_back",
-      "pivot": [0.187, 5.8822, 2.6154],
+      "pivot": [-0.1342, 5.8176, 1.328],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": [
         {
@@ -108,14 +108,14 @@
     {
       "name": "shin_leg_right_front",
       "parent": "leg_right_front",
-      "pivot": [0.6413, 5.0931, 2.968],
+      "pivot": [0.32, 5.056, 0.704],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "sole_leg_right_front",
       "parent": "shin_leg_right_front",
-      "pivot": [-0.187, 5.7805, -3.368],
+      "pivot": [0.1342, 5.8176, -1.104],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": [
         {
@@ -130,14 +130,14 @@
     {
       "name": "shin_leg_right_back",
       "parent": "leg_right_back",
-      "pivot": [0.6413, 5.1834, -3.0154],
+      "pivot": [0.32, 5.248, -1.728],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": []
     },
     {
       "name": "sole_leg_right_back",
       "parent": "shin_leg_right_back",
-      "pivot": [-0.187, 5.8822, 2.6154],
+      "pivot": [0.1342, 5.8176, 1.328],
       "rotation": [0.0, 0.0, 0.0],
       "cubes": [
         {

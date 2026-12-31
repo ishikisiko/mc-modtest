@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse,base64,io,json,uuid
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
-from tools.beastgen import anim,cuboid
+from tools.beastgen import anim,cuboid,wild_forms
 from tools.beastgen.build import Built as BeastBuilt
 from tools.npcgen.build import Built as NpcBuilt
 from tools.gen_wilderness_roster import catalogue,ROOT
@@ -15,6 +15,8 @@ def prepare():
     OUT.mkdir(parents=True,exist_ok=True)
     sheet=Image.new('RGBA',(384,256),(34,36,40,255));mask=Image.new('L',sheet.size,0);manifest=[]
     for i,m in enumerate(catalogue()['mobs']):
+        if m['id'] in wild_forms.NAMES:
+            continue  # 独立表面在静止姿势上投影，不使用 128 方格的盒体模板。
         name=m['id'];b=built(name);p=ROOT/'art/entities'/name;p.mkdir(parents=True,exist_ok=True)
         from tools.gen_qingfeng_sword_model import encode_png
         tex=Image.open(io.BytesIO(encode_png(b.texture))).convert('RGBA');w,h=tex.size

@@ -50,6 +50,8 @@
 
 十四种群系动物、十六种敌人、泥甲潮蟹、钩颚砂蝎和两只群系首领共用 [field.py](../../tools/beastgen/field.py) 的导出入口。各物种在原稿上调整轮廓、材质和关节，近景与远景共用骨架。步足的着地位置在生成时求解，游戏按足底的位移匹配步频。每个招式沿用服务端配置的命中时点和总时长。
 
+风脊霜狼、松烟双尾狐等四足兽的可见外形和像素纹理分别维护在 [wild_forms](../../tools/beastgen/wild_forms/) 的同名文件里。叶颈麂与苔角雪羚使用单独的膝关节位置，沿用原有蹄底接触点和步幅。
+
 客户端的 [FieldAnimation](../../src/main/java/com/example/yuanxian/client/entity/beast/FieldAnimation.java) 根据实体所在环境切换动作。断风鹫和栎冠伏鸮在地面收翅，悬停时持续拍翼；伞翼岩貂离地后展开翼膜。水中划动、攀爬和起跳也有各自的姿态。检查时可用 `python3 -m tools.beastgen build <生物 ID> --check` 回读资源，再用 `python3 -m tools.beastgen preview <生物 ID>` 查看单段动画。
 
 ## 查找群系和维护地貌

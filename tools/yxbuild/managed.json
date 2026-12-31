@@ -34,7 +34,7 @@
     "files": {
       "guidebook/getting_started": ["legacy_encounters.md"],
       "src/main/java/com/example/yuanxian/courtyard": ["CourtyardBlocks.java"],
-      "src/main/resources/assets/yuanxian/beast": ["ember_toad_animations.json", "ember_toad_model.json", "mirror_wraith_animations.json", "mirror_wraith_model.json", "stele_guardian_animations.json", "stele_guardian_model.json", "stele_guardian_surface.json", "wandering_sword_animations.json", "wandering_sword_model.json"],
+      "src/main/resources/assets/yuanxian/beast": ["ember_toad_animations.json", "ember_toad_model.json", "ember_toad_surface.json", "mirror_wraith_animations.json", "mirror_wraith_model.json", "stele_guardian_animations.json", "stele_guardian_model.json", "stele_guardian_surface.json", "wandering_sword_animations.json", "wandering_sword_model.json"],
       "src/main/resources/assets/yuanxian/blockstates": ["battle_cache.json", "demon_trial_core.json", "mountain_stele.json", "ruin_core.json", "sword_inscription.json", "thunder_tiger_lair_anchor.json"],
       "src/main/resources/assets/yuanxian/combat": ["zhenyue_ruler_geometry.json"],
       "src/main/resources/assets/yuanxian/models/block": ["battle_cache_false.json", "battle_cache_true.json", "demon_trial_core_false.json", "demon_trial_core_true.json", "mountain_stele.json", "ruin_core_false.json", "ruin_core_true.json", "sword_inscription.json", "thunder_tiger_lair_anchor.json"],

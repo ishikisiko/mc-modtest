@@ -7,7 +7,6 @@ from types import SimpleNamespace
 from ..field_encounters.hostiles import SOURCE as HOSTILE_SOURCE
 from ..field_encounters.hostiles import catalogue as hostile_catalogue
 from ..field_encounters.provincial import catalogue
-from ..gen_qingfeng_sword_model import encode_png
 from . import (
     cuboid,
     field_aqua,
@@ -16,8 +15,9 @@ from . import (
     field_upright,
     field_wildlife,
     field_wings,
+    wild_forms,
 )
-from .build import REPO, RESOURCES, paths
+from .build import REPO, RESOURCES
 from .field_motion import clips
 from .field_rig import Rig, xyz
 
@@ -94,7 +94,8 @@ def model(name):
     origins = {}
     bones = []
     feet = {leg.foot for leg in creature.legs}
-    for part in field_surface.local_parts(creature):
+    parts = creature.ordered() if name in wild_forms.NAMES else field_surface.local_parts(creature)
+    for part in parts:
         key, parent = part["name"], part["parent"]
         base = origins[parent] if parent else (0, 0, 0)
         origins[key] = part["origin"]
@@ -121,11 +122,4 @@ def model(name):
 
 def extra_outputs(built):
     path = RESOURCES / f"assets/yuanxian/beast/{built.name}_surface.json"
-    outputs = {path: (json.dumps(built.surface, separators=(",", ":"), allow_nan=False) + "\n").encode()}
-    if built.name == "pine_smoke_fox":
-        # 背毛、双尾、颈毛、爪鼻、尾环、尾梢。两级网格共用这套材质，眼睛沿用原发光层。
-        palette = ("8c9da9", "cedddf", "f4efe4", "363942", "576575", "354353")
-        skin, _ = field_surface.atlas(built.model.rig, palette)
-        texture = paths(built.name)["texture"].with_stem(built.name + "_elite")
-        outputs[texture] = encode_png(skin)
-    return outputs
+    return {path: (json.dumps(built.surface, separators=(",", ":"), allow_nan=False) + "\n").encode()}

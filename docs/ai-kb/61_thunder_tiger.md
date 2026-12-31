@@ -68,7 +68,7 @@
 | 洞府布局、柱脚中心、触发和自然分布 | `data/yuanxian/boss/thunder_tiger_lair.json` |
 | 洞府生成资源 | `tools/gen_thunder_tiger_lair.py`；native structure、structure_set、template_pool、biome tag 和 NBT |
 | 单一首领槽及回执 | `boss/lair/ThunderTigerLairBlockEntity.java`、`LairProgress.java`、既有 `BattleReceipts` |
-| 灰白黑纹模型、UV、贴图和动画 | `tools/beastgen/defs/thunder_tiger.py`、`art/entities/thunder_tiger/`；`tools.beastgen` 生成运行时资源 |
+| 灰白黑纹模型、UV、贴图和动画 | `tools/beastgen/defs/thunder_tiger.py` 维护骨架和动作；`tools/beastgen/wild_forms/thunder_tiger.py` 维护外形、虎纹和两阶段发光层。由 `tools.beastgen` 生成运行时资源 |
 | 蛋模型、空掉落表、名称和声音字幕别名 | `tools/gen_thunder_tiger_support.py` |
 | 声音注册 | `entity/beast/ThunderTigerSounds.java`；录音复用原版，Boss 专用中英文字幕 |
 | 采集与证据判定工具 | `tools/thunder_tiger_evidence.py`、对应工具测试；实际运行证据另行记录 |

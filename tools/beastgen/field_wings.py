@@ -208,30 +208,19 @@ def bat(r):
 
 def marten(r):
     r.torso((0, 0.414, -0.11))
-    r.grain = {0: "fur", 1: "fur", 2: "leaf", 3: "down"}
     r.steps(0.162, 0.106)
-    r.box("body", 3, (0, 0.313, 0.052), (0.431, 0.211, 0.949), taper=1.15)
-    r.box("body", 0, (0, 0.475, 0.395), (0.505, 0.298, 0.387), (-11, 0, 0), taper=0.87)
-    r.box("head", 0, (0, 0.553, 0.708), (0.39, 0.115, 0.331), (9, 0, 0), taper=0.81)
-    r.split("tail", "tailtip", (0.163, 0.362, -1.438), [1])
+    r.joint("tailtip", "tail", (0.163, 0.362, -1.438))
     for s, side in SIDES:
-        r.split("head", "ear_" + side, (s * 0.175, 0.552, 0.635), [6 if s < 0 else 7])
+        r.joint("ear_" + side, "head", (s * 0.175, 0.552, 0.635))
         w = "wing_" + side
-        tip = r.split(w, "wingtip_" + side, (s * 0.641, 0.302, 0.07), [4, 5])
-        r.take(w, [0, 1])
-        r.beam(w, 0, (s * 0.207, 0.367, 0.347), (s * 0.661, 0.327, 0.302), 0.094, 0.098, taper=0.76)
-        r.beam(tip, 0, (s * 0.642, 0.32, 0.302), (s * 1.174, 0.275, 0.241), 0.071, 0.083, taper=0.54)
-        r.beam(tip, 1, (s * 0.664, 0.29, -0.408), (s * 1.147, 0.248, -0.331), 0.061, taper=0.60)
+        r.joint("wingtip_" + side, w, (s * 0.641, 0.302, 0.07))
         for i, z in enumerate((0.341, -0.472)):
             hip, knee, ankle = (
                 (s * 0.214, 0.333, z),
                 (s * 0.274, 0.17, z + (-0.116 if i == 0 else 0.132)),
                 (s * 0.248, 0.049, z + 0.038),
             )
-            upper, lower, foot = r.leg(f"leg_{side}_{i}", s, i, hip, knee, ankle)
-            r.beam(upper, 0, hip, knee, 0.114, 0.16, taper=0.81)
-            r.beam(lower, 1, knee, ankle, 0.085, taper=0.75)
-            r.box(foot, 1, (s * 0.248, 0.044, z + 0.082), (0.098, 0.088, 0.161), taper=0.75)
+            r.leg(f"leg_{side}_{i}", s, i, hip, knee, ankle)
 
 
 def wader(r):

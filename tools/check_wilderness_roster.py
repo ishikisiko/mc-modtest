@@ -3,6 +3,7 @@
 from __future__ import annotations
 import json
 from pathlib import Path
+from tools.beastgen import build, wild_forms
 from tools.gen_wilderness_roster import ROOT,catalogue,outputs
 from tools.validate_custom_entities import read_png_rgba,validate
 
@@ -20,14 +21,21 @@ def check(root=ROOT):
         if not any(trait in r['traits'] for r in fr['recipes']):errors.append('unselectable trait:'+trait)
         tex=res/f'assets/yuanxian/textures/entity/{id}/{id}.png';w,h,rgba=read_png_rgba(tex)
         if set(rgba[3::4])-{0,255}:errors.append('nonbinary alpha:'+id)
-        art=root/'art/entities'/id
-        if not (art/(id+'.bbmodel')).exists():errors.append('missing model source:'+id)
-        truth=json.loads((art/'uv_truth.json').read_text())
-        if truth['size']!=[w,h]:errors.append('UV size:'+id)
-        for f in truth['faces']:
-            x,y,fw,fh=f['rect']
-            if x<0 or y<0 or x+fw>w or y+fh>h:errors.append('UV bounds:'+id+':'+f['id'])
-        if not (art/'texture_provenance.json').exists():errors.append('missing texture provenance:'+id)
+        if id in wild_forms.NAMES:
+            # 逐项比对排版后的 UV、模型及实际像素，旧盒体模板不再描述这些生物。
+            for path, data in build.Built(id).outputs().items():
+                relative = path.relative_to(build.REPO)
+                if not build.same_file(root / relative, data):
+                    errors.append('stale:' + str(relative))
+        else:
+            art=root/'art/entities'/id
+            if not (art/(id+'.bbmodel')).exists():errors.append('missing model source:'+id)
+            truth=json.loads((art/'uv_truth.json').read_text())
+            if truth['size']!=[w,h]:errors.append('UV size:'+id)
+            for f in truth['faces']:
+                x,y,fw,fh=f['rect']
+                if x<0 or y<0 or x+fw>w or y+fh>h:errors.append('UV bounds:'+id+':'+f['id'])
+            if not (art/'texture_provenance.json').exists():errors.append('missing texture provenance:'+id)
         loot=json.loads((res/f'data/yuanxian/loot_table/entities/{id}.json').read_text())
         entries=[e for pool in loot['pools'] for e in pool['entries']]
         if not any(e['name']==material for e in entries):errors.append('missing loot material:'+id)
