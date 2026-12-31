@@ -21,6 +21,9 @@ def elite(t):
     coat = (55, 59, 65)
     if part.startswith("eye"):
         return (247, 167, 57)
+    # 鼻尖压住吻部前沿的半格。两块顶面交叠的部分共用一排深色像素。
+    if part in ("nose", "muzzle") and t.face == "DOWN" and z < -7 and abs(x) < 2:
+        return (43, 45, 50)
     if part.startswith("bark_plate"):
         # 相邻甲片在侧面共面，侧沿统一用一条旧金色，亮边和暗面留在上下两面。
         if t.face in ("EAST", "WEST"):
