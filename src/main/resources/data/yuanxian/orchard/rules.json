@@ -44,6 +44,13 @@
   "worldgen": {
     "rarity": 72,
     "minimum_spacing": 64,
+    "structure_salt": 48147329,
+    "village_clearance_chunks": 4,
+    "sanctuaries": [
+      {"apron": 4, "max_relief": 6},
+      {"apron": 6, "max_relief": 10},
+      {"apron": 9, "max_relief": 19}
+    ],
     "biomes": [
       "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest",
       "minecraft:old_growth_birch_forest", "minecraft:meadow", "minecraft:plains",

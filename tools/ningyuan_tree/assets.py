@@ -11,6 +11,7 @@ from tools.gen_alchemy_assets import Canvas, FRUITS, png
 from tools.gen_spirit_crops import BLOCK_ITEM_DISPLAY
 from tools.item_icons import rows as item_rows
 from tools.namespace_migration import tag_values
+from tools.ningyuan_tree.sanctuaries import layouts
 
 ROOT=Path(__file__).resolve().parents[2]
 RES=Path('src/main/resources')
@@ -402,6 +403,21 @@ def outputs(rename_namespace_from=None):
         {'type':'minecraft:surface_water_depth_filter','max_water_depth':0},{'type':'minecraft:heightmap','heightmap':'OCEAN_FLOOR'},
         {'type':'minecraft:biome'}]})
     put(DATA/'yuanxian/neoforge/biome_modifier/ningyuan_tree.json',{'type':'neoforge:add_features','biomes':rules['worldgen']['biomes'],'features':'yuanxian:ningyuan_tree','step':'vegetal_decoration'})
+    world = rules['worldgen']
+    sanctuary = 'yuanxian:ningyuan_sanctuary'
+    put(DATA/'yuanxian/worldgen/structure/ningyuan_sanctuary.json', {
+        'type': sanctuary, 'biomes': world['biomes'], 'step': 'surface_structures',
+        'terrain_adaptation': 'none', 'spawn_overrides': {},
+    })
+    # 交给同一套树根候选算法抽取稀有度；结构集本身不再抽第二次。
+    put(DATA/'yuanxian/worldgen/structure_set/ningyuan_sanctuary.json', {
+        'structures': [{'structure': sanctuary, 'weight': 1}],
+        'placement': {'type': 'minecraft:random_spread', 'spacing': 1, 'separation': 0,
+                      'salt': world['structure_salt'], 'exclusion_zone': {
+                          'other_set': 'minecraft:villages', 'chunk_count': world['village_clearance_chunks']}},
+    })
+    sites = {'layouts': layouts(world['sanctuaries'])}
+    out[DATA/'yuanxian/orchard/sanctuaries.json'] = (json.dumps(sites, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
     zhpath=ASSET/'lang/zh_cn.json';zh=json.loads((ROOT/zhpath).read_text())
     for name,label in NAMES.items():zh[('item' if name in NON_BLOCK else 'block')+'.yuanxian.'+name]=label
     for tier,sapling in enumerate(SAPLINGS,1):

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Shared tuning for saplings, adult grafts, fruit, basic herbs and wild encounters. */
-public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard guard,
+public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard guard, WildTreeSites sites,
         int minimumLight, int fruitChanceTicks, int newClusterChance, int harvestCount,
         int lanternLight, double basicHerbBonemealChance) {
     public record Tier(int saplingChance, int fertileSaplingChance, float bonemealChance,
@@ -89,6 +89,7 @@ public record OrchardRules(List<Tier> tiers, Map<String, Odds> byCeiling, Guard 
         return new OrchardRules(List.copyOf(tiers), Map.copyOf(odds),
                 new Guard(integer(guard, "check_ticks", 1, 1200), integer(guard, "trigger_radius", outer, 64),
                         inner, outer, integer(guard, "patrol_radius", inner, leash), leash),
+                new WildTreeSites(integer(world, "rarity", 1, Integer.MAX_VALUE), integer(world, "minimum_spacing", 1, 256)),
                 integer(g, "minimum_light", 0, 15), integer(g, "fruit_tick_chance", 1, 1000),
                 integer(g, "new_cluster_tick_chance", 1, 10000), integer(h, "count", 1, 4),
                 integer(root, "lantern_light", 0, 15),

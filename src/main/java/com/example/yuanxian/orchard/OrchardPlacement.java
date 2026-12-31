@@ -148,7 +148,10 @@ final class OrchardPlacement {
                         && level.getBlockState(pos.below(2)).isAir()) return "树根下方悬空。";
                 original.put(pos, old);
             }
-            BlockState target = state(cell, piece, wild, random);
+            // 嫁接时已有的果枝只换境界，保留这一轮的生长和培元状态。
+            BlockState target = piece.kind() == Kind.FRUIT && !fruit.isEmpty()
+                    ? fruit.removeFirst().setValue(TIER, next.tier())
+                    : state(next, cell, piece, wild, random);
             if (checkEntities && piece.kind().wood() && level instanceof ServerLevel server
                     && !server.isUnobstructed(target, pos, CollisionContext.empty())) return "请让开树干伸展的位置。";
             changes.put(pos, target);
@@ -178,7 +181,7 @@ final class OrchardPlacement {
         return pillar.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis).setValue(NingyuanLogBlock.GROWN, true);
     }
 
-    private BlockState state(Cell cell, Piece piece, boolean wild, RandomSource random) {
+    static BlockState state(NingyuanTreePlan next, Cell cell, Piece piece, boolean wild, RandomSource random) {
         if (cell.equals(NingyuanTreePlan.ROOT)) return NingyuanRootBlock.create(next, wild);
         return switch (piece.kind()) {
             case LOG, WOOD_X, WOOD_Y, WOOD_Z -> wood(piece.kind());
@@ -191,8 +194,6 @@ final class OrchardPlacement {
                         .setValue(NingyuanLeavesBlock.BEARING, below != null && below.kind() == Kind.FRUIT);
             }
             case FRUIT -> {
-                // Transferred branches keep their growth and fertilizer, but belong to the new canopy.
-                if (!fruit.isEmpty()) yield fruit.removeFirst().setValue(TIER, next.tier());
                 int age = 0;
                 if (wild) age = random.nextDouble() < OrchardRules.get().tier(next.tier()).wildMatureChance()
                         ? 2 : random.nextInt(2);

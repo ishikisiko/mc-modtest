@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.262.0
+
+- 野外凝元果树随境界分别生成石隙圃、井下药院和悬渠洞府。玩家可以沿水渠下到药院，或穿过桥洞、登上悬渠寻找树下的守兽。每境有两种布局，树形、守兽、取芽和结果规则沿用原设定。
+- 玩家种树和嫁接时不生成秘境。关闭结构生成的世界仍可找到独立的野树。
+
 ## 0.261.1
 
 - 主世界其他群系的地表下 8～40 格也能找到少量锡石。东荒赭溪兽道和灵岳层瀑石海仍是富矿区，适合在地表下 4～20 格寻找。普通矿井和东荒大矿洞的二层铜矿旁也有机会露出锡石。JEI 和入门指南已标明这些位置。

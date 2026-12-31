@@ -1,7 +1,6 @@
 package com.example.yuanxian.mixin;
 
-import com.example.yuanxian.regiongen.BayTerracesPiece;
-import com.example.yuanxian.regiongen.BayTerracesStructure;
+import com.example.yuanxian.regiongen.GradedPiece;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.WorldGenRegion;
@@ -21,15 +20,15 @@ public abstract class BayTerracesTerrainMixin {
             + "Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;"
             + "Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;"
             + "Lnet/minecraft/world/level/levelgen/GenerationStep$Carving;)V"))
-    private static void yuanxian$prepareNativeBay(ChunkGenerator generator, WorldGenRegion region, long seed,
+    private static void yuanxian$prepareGradedStructures(ChunkGenerator generator, WorldGenRegion region, long seed,
             RandomState random, BiomeManager biomes, StructureManager structures, ChunkAccess chunk,
             GenerationStep.Carving step, Operation<Void> original) {
         original.call(generator, region, seed, random, biomes, structures, chunk, step);
         if (!structures.shouldGenerateStructures()
-                || chunk.getAllReferences().keySet().stream().noneMatch(BayTerracesStructure.class::isInstance)) return;
-        for (var start : structures.startsForStructure(chunk.getPos(), BayTerracesStructure.class::isInstance)) {
-            for (var piece : start.getPieces()) if (piece instanceof BayTerracesPiece bay) {
-                bay.prepareTerrain(region, generator, chunk);
+                || chunk.getAllReferences().keySet().stream().noneMatch(GradedPiece::handles)) return;
+        for (var start : structures.startsForStructure(chunk.getPos(), GradedPiece::handles)) {
+            for (var piece : start.getPieces()) if (piece instanceof GradedPiece surface) {
+                surface.prepareTerrain(region, generator, chunk);
             }
         }
     }

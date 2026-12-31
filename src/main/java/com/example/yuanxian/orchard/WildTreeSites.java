@@ -52,6 +52,10 @@ record WildTreeSites(int chance, int minimumSpacing) {
         }
 
         @Override public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos origin) {
+            // 开启结构时，秘境按同一批候选点生成整树；仅在关闭结构的世界保留独立野树。
+            if (context.getLevel().getLevel().getServer().getWorldData().worldGenOptions().generateStructures()) {
+                return Stream.empty();
+            }
             Site site = sites.select(context.getLevel().getSeed(), origin.getX() >> 4, origin.getZ() >> 4);
             return site == null ? Stream.empty() : Stream.of(new BlockPos(site.x, origin.getY(), site.z));
         }

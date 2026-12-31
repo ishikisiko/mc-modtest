@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -32,6 +34,14 @@ public final class OrchardContent {
             DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, YuanxianMod.MOD_ID);
     static final Supplier<PlacementModifierType<WildTreeSites.Placement>> TREE_SITES =
             PLACEMENTS.register("ningyuan_tree_sites", () -> () -> WildTreeSites.Placement.CODEC);
+    private static final DeferredRegister<StructureType<?>> STRUCTURES =
+            DeferredRegister.create(Registries.STRUCTURE_TYPE, YuanxianMod.MOD_ID);
+    private static final DeferredRegister<StructurePieceType> PIECES =
+            DeferredRegister.create(Registries.STRUCTURE_PIECE, YuanxianMod.MOD_ID);
+    static final Supplier<StructureType<OrchardSanctuary>> SANCTUARY =
+            STRUCTURES.register("ningyuan_sanctuary", () -> () -> OrchardSanctuary.CODEC);
+    static final Supplier<StructurePieceType> SANCTUARY_PIECE =
+            PIECES.register("ningyuan_sanctuary", () -> (StructurePieceType.ContextlessType) OrchardSanctuaryPiece::new);
     private static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,YuanxianMod.MOD_ID);
     private static final List<Supplier<? extends Item>> DISPLAY=new ArrayList<>();
     public static final BlockSetType SET=BlockSetType.register(new BlockSetType("yuanxian:ningyuan"));
@@ -129,6 +139,8 @@ public final class OrchardContent {
     }
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);ITEMS.register(bus);FEATURES.register(bus);PLACEMENTS.register(bus);TABS.register(bus);
+        STRUCTURES.register(bus);
+        PIECES.register(bus);
         bus.addListener(OrchardContent::setup);bus.addListener(OrchardContent::signTypes);
     }
     private static void signTypes(BlockEntityTypeAddBlocksEvent event) {

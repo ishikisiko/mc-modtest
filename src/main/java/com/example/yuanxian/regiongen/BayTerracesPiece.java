@@ -30,7 +30,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 
 /** Writes one chunk column per callback; never acquires a neighbouring chunk or rebuilds FULL chunks. */
-public final class BayTerracesPiece extends StructurePiece {
+public final class BayTerracesPiece extends StructurePiece implements GradedPiece {
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private final BlockPos origin;
     private final long siteSeed;
@@ -115,14 +115,6 @@ public final class BayTerracesPiece extends StructurePiece {
                     var local=layout.inverse(at.getX()-origin.getX(),at.getZ()-origin.getZ(),rotation);
                     return layout.decorationColumns.contains(local.x(),local.z());
                 });
-    }
-
-    private BoundingBox ownedBounds(BoundingBox box, ChunkPos chunk) {
-        int minX = Math.max(box.minX(), Math.max(chunk.getMinBlockX(), boundingBox.minX()));
-        int maxX = Math.min(box.maxX(), Math.min(chunk.getMaxBlockX(), boundingBox.maxX()));
-        int minZ = Math.max(box.minZ(), Math.max(chunk.getMinBlockZ(), boundingBox.minZ()));
-        int maxZ = Math.min(box.maxZ(), Math.min(chunk.getMaxBlockZ(), boundingBox.maxZ()));
-        return minX>maxX||minZ>maxZ ? null : new BoundingBox(minX,box.minY(),minZ,maxX,box.maxY(),maxZ);
     }
 
     private void placeTerrain(WorldGenLevel level, int seaLevel, BoundingBox clip, IntBinaryOperator surfaceBeforeGrading,

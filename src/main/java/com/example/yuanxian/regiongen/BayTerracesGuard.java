@@ -11,6 +11,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /** Reservations exist only during decoration. Player writes never pass through this guard. */
 public final class BayTerracesGuard {
@@ -29,22 +30,21 @@ public final class BayTerracesGuard {
     public static Scope decorating(WorldGenLevel level, ChunkAccess center) {
         List<Reservation> reservations = new ArrayList<>();
         if (level instanceof WorldGenRegion region) {
-            var seen = new HashSet<Long>();var cp = center.getPos();
+            var seen = new HashSet<StructureStart>();var cp = center.getPos();
             // FEATURES already requires CARVERS in this 3x3 area and STRUCTURE_STARTS within eight chunks.
             // A core's radius is at most six chunks, so neighbouring writes never need an uncached start.
             for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
                 ChunkAccess chunk = region.getChunk(cp.x + dx, cp.z + dz, ChunkStatus.STRUCTURE_REFERENCES, false);
                 if (chunk == null) continue;
                 for (var entry : chunk.getAllReferences().entrySet()) {
-                    if (!(entry.getKey() instanceof BayTerracesStructure)) continue;
+                    if (!GradedPiece.handles(entry.getKey())) continue;
                     for (long reference : entry.getValue()) {
-                        if (!seen.add(reference)) continue;
                         ChunkPos pos = new ChunkPos(reference);
                         if (!region.hasChunk(pos.x, pos.z)) continue;
                         var startChunk = region.getChunk(pos.x, pos.z, ChunkStatus.STRUCTURE_STARTS, false);
                         var start = startChunk == null ? null : startChunk.getStartForStructure(entry.getKey());
-                        if (start != null && start.isValid()) for (var piece : start.getPieces()) {
-                            if (piece instanceof BayTerracesPiece bay) reservations.add(bay.reservation());
+                        if (start != null && start.isValid() && seen.add(start)) for (var piece : start.getPieces()) {
+                            if (piece instanceof GradedPiece surface) reservations.add(surface.reservation());
                         }
                     }
                 }
