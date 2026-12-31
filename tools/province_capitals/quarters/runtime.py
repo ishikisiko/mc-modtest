@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from province_capitals.game.compile import decode_streets, encode_streets, resource_file, write
+from province_capitals.vegetation import plant_trees
 
 from tools.architecture_kit.catalogue import openable
 from tools.tianheng.runtime import Tiles
@@ -27,7 +28,7 @@ def sources():
             *(trees.ROOT / name for name in trees.planting.SOURCES)]
 
 
-def assemble(w, out, street_floors=None):
+def build_quarter(w, street_floors=None):
     build_hall(w)
     smithy.furnish(w)
     rooms = set(w.changes)
@@ -48,6 +49,10 @@ def assemble(w, out, street_floors=None):
                 continue
             if (x,y,z) in w.changes:
                 w.put(x,y,z,state)
+    return rooms
+
+
+def finish(w, out, rooms):
     count = trees.plant(w)
     w.seat_lintels()
     trades = w.trades()
@@ -94,7 +99,7 @@ def adjust_figures(w, field, cells):
     field["actors"] = np.asarray(figures, dtype=field["actors"].dtype).reshape(-1, 8)
 
 
-def install(world, field, out, cells, original):
+def install(world, field, out, cells, blocked):
     def lookup(pos):
         x, y, z = pos
         code = world.blocks[y, z, x]
@@ -103,13 +108,20 @@ def install(world, field, out, cells, original):
         if (x % 16, y, z % 16) in world.cuts.get((x // 16, z // 16), ()):
             return AIR
 
-    w = District(world.city, world.ground, world.h, lookup, original, field, cells.keys())
+    w = District(world.city, world.ground, world.h, lookup, set(), field, cells.keys())
     for site in world.guardhouses:
         guardhouse(w.frame(*site))
     # 过溪石拱桥有独立的拱顶和两道半砖引坡，不在它的桥面上叠铺木踏板。
     for pos in getattr(world,"decks",{}):
         world.treads.pop(pos,None)
-    changes, trades = assemble(w, out, world.treads)
+    rooms = build_quarter(w, world.treads)
+    # 街市新檐口会伸出旧摊位的范围。先按实际构件及通道净空选整株，再安排新增树池。
+    for x, y, z in w.changes:
+        blocked[y, z, x] = True
+        if y == world.ground[z, x] and y + 1 < world.h:
+            blocked[y + 1, z, x] = True
+    w.protect_trees(plant_trees(world, blocked))
+    changes, trades = finish(w, out, rooms)
     for (x, z), (y, state) in w.entrance.items():
         world.street[z, x] = y
         if (x, z) in world.walkways:
@@ -211,7 +223,8 @@ def central(out):
         if trees.base(s).endswith(("_leaves", "_log", "_wood", ":bamboo")) and "stripped_" not in s
     }
     w = District(city, ground, height, tiles.get, original)
-    changes, _ = assemble(w, out)
+    rooms = build_quarter(w)
+    changes, _ = finish(w, out, rooms)
     for pos, state in sorted(changes.items()):
         x, y, z = pos
         if not state and not tiles.get(pos) and y > ground[z, x]:

@@ -258,7 +258,7 @@ def fits(world, blocked, cells, root_y):
 def plant_trees(world, blocked):
     """城墙、道路、院墙和摊架都落成后才种树。任一构件冲突就换整株或放弃，不按列削枝。"""
     planted = 0
-    original = set()
+    original = {}
     for tree in world.trees:
         cells = next((shape for shape in scenery_choices(world, tree)
                       if fits(world, blocked, shape, tree.roots[0][0])), None)
@@ -268,7 +268,11 @@ def plant_trees(world, blocked):
             world.blocks[y-1,z,x] = world.code('minecraft:dirt')
         for (y,z,x), state in cells.items():
             world.blocks[y,z,x] = world.code(state)
-            original.add((x,y,z))
+            original[x, y, z] = state
         planted += 1
+    planting.settle_canopies(original)
+    for (x, y, z), state in original.items():
+        if '[distance=' in state:
+            world.blocks[y, z, x] = world.code(state)
     world.city['coverage']['scenery_trees'] = planted
-    return original
+    return set(original)

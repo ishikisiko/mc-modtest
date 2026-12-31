@@ -31,6 +31,7 @@ TREE_SHAPES = ['tools/texture_pack/__init__.py', 'tools/texture_pack/tree_shapes
 MANOR = [*TREE_SHAPES, 'tools/lord_manors/**', 'tools/architecture_kit/**', 'tools/block_relief.py', 'tools/gen_alchemy_assets.py', 'blueprints/lord_manors/**',
          DATA + 'decoration/demon_pact_pillar.json']
 CENTRAL = [*TREE_SHAPES, 'blueprints/province_capitals/central/**', 'web/yunshan-city/src/**',
+           'blueprints/player_estates/zhongzhou_placement.json', 'blueprints/qianji/zhongzhou_infill.json',
            'web/yunshan-city/package*.json', 'tools/province_capitals/central/**',
            'tools/province_capitals/blueprint_plan/central.py',
            'tools/province_capitals/schema.py', 'tools/province_capitals/vegetation.py']

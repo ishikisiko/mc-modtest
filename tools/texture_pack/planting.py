@@ -48,11 +48,10 @@ def shaped(cells, scale=1, pivot=0):
     return logs, leaves
 
 
-def leaf_states(logs, leaves):
-    """按原版六面邻接计算叶距，保留自然衰减；不让断开的叶团进蓝图。"""
+def leaf_steps(logs, leaves):
+    """按原版六面邻接计算叶距；不让断开的叶团进蓝图。"""
     queue = list(logs)
     distance = dict.fromkeys(queue, 0)
-    states = {}
     for x, y, z in queue:
         steps = distance[x, y, z] + 1
         if steps > 6:
@@ -63,13 +62,31 @@ def leaf_states(logs, leaves):
                 continue
             distance[pos] = steps
             queue.append(pos)
-            name = leaves[pos]
-            if name in MAPLE:
-                block = "yuanxian:dungeon_" + name
-            else:
-                block = "minecraft:" + ("dark_oak_leaves" if name == "elder_leaves" else name)
-            states[pos] = f"{block}[distance={steps},persistent=false,waterlogged=false]"
+            yield pos, steps
+
+
+def leaf_states(logs, leaves):
+    states = {}
+    for pos, steps in leaf_steps(logs, leaves):
+        name = leaves[pos]
+        if name in MAPLE:
+            block = "yuanxian:dungeon_" + name
+        else:
+            block = "minecraft:" + ("dark_oak_leaves" if name == "elder_leaves" else name)
+        states[pos] = f"{block}[distance={steps},persistent=false,waterlogged=false]"
     return states
+
+
+def settle_canopies(planted):
+    """成片种植时，接壤的两株可以共用更近的枝干。保留各叶块原有颜色。"""
+    logs = [p for p, state in planted.items() if "_log[" in state or "_wood[" in state]
+    leaves = {p for p, state in planted.items() if "[distance=" in state and "persistent=false" in state}
+    for pos, steps in leaf_steps(logs, leaves):
+        name = planted[pos].partition("[")[0]
+        planted[pos] = f"{name}[distance={steps},persistent=false,waterlogged=false]"
+        leaves.remove(pos)
+    if leaves:
+        raise ValueError(("有树叶未连回枝干", min(leaves)))
 
 
 @lru_cache(None)

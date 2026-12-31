@@ -17,18 +17,21 @@ class District:
         self.height = height
         self.lookup = lookup
         self.ornaments = ornaments
-        self.original = original
-        self.original_roots = {
-            (x, z)
-            for (x, y, z) in original
-            if base(lookup((x, y, z))).endswith(("_log", ":bamboo")) and (x, y - 1, z) not in original
-        }
-        self.tree_roots = self.original_roots.copy()
+        self.protect_trees(original)
         self.field = field
         self.beds = {}
         self.changes = {}
         self.tags = {}
         self.entrance = {}
+
+    def protect_trees(self, original):
+        self.original = original
+        self.original_roots = {
+            (x, z)
+            for (x, y, z) in original
+            if base(self.lookup((x, y, z))).endswith(("_log", ":bamboo")) and (x, y - 1, z) not in original
+        }
+        self.tree_roots = self.original_roots.copy()
 
     def frame(self, x, y, z, q=0):
         return Frame(self, x, y, z, q)

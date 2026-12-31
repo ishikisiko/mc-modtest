@@ -8,6 +8,8 @@ import math
 
 import numpy as np
 
+from tools.texture_pack.planting import candidates
+
 from .geometry import AIR, Estate, state
 
 
@@ -323,17 +325,23 @@ class TerraceEstate(Estate):
         # The bridge is a real timber deck above the closed water basin.
         for x in range(cx-rx-1,cx+rx+2):
             for z in range(cz-1,cz+2):self.put(x,floor+3,z,'wood','garden')
+        width, height, depth = self.c['size']
+
+        def clear(u, level, v):
+            return (0 <= u < width and 0 <= v < depth and self.terrain[v, u] < level < height
+                    and (u, level, v) not in self.blocks and (u, v) not in self.path_field)
+
         for x,z,h in self.cfg['garden']['trees']:
             x+=3;z+=3;y=int(self.terrain[z,x])+1
             if any((xx,zz)in self.path_field for xx in range(x-3,x+4)for zz in range(z-3,z+4)):continue
-            if any((x,yy,z)in self.blocks for yy in range(y,y+h+4)):continue
-            for yy in range(y,y+h):self.put(x,yy,z,state('oak_log',axis='y'),'vegetation')
-            for dx in range(-2,3):
-                for dz in range(-2,3):
-                    for dy in range(-2,2):
-                        if dx*dx+dz*dz+2*dy*dy>8:continue
-                        p=x+dx,y+h+dy,z+dz
-                        if p not in self.blocks:self.put(*p,state('oak_leaves',distance=1,persistent=False,waterlogged=False),'vegetation')
+            if (x, y - 1, z) in self.blocks:
+                continue
+            variants = candidates('oak', (x, y, z), (x, z), max_height=h + 2, planter=True)
+            tree = next((cells for cells in variants if all(clear(*p) for p in cells)), None)
+            if tree:
+                self.put(x, y - 1, z, 'minecraft:dirt', 'vegetation')
+                for pos, block in tree.items():
+                    self.put(*pos, block, 'vegetation')
         return self
 
 

@@ -23,6 +23,8 @@ from game_world import World, TileSpool, i16_bytes, sha
 from province_capitals.game.compile import encode_streets
 
 SPEC=ROOT/'blueprints/province_capitals/central/game-spec.json'
+ESTATE = 'blueprints/player_estates/zhongzhou_placement.json'
+HEADQUARTERS = 'blueprints/qianji/zhongzhou_infill.json'
 PREVIEW=ROOT/'out/preview/province-capitals/central'
 DEFAULT_OUT=ROOT/'build/generated/province_capitals/resources'
 
@@ -61,7 +63,7 @@ def source_hashes(spec):
         'tools/province_capitals/central/export_game.py','tools/province_capitals/central/game_models.py',
         'tools/province_capitals/central/game_world.py','tools/province_capitals/central/source_game.mjs',
         'tools/province_capitals/game/compile.py',
-        'tools/province_capitals/vegetation.py', *TREE_SOURCES,
+        'tools/province_capitals/vegetation.py', *TREE_SOURCES, ESTATE, HEADQUARTERS,
         'web/yunshan-city/src/world/plan.js','web/yunshan-city/src/world/field.js',
         'web/yunshan-city/src/world/geo.js','web/yunshan-city/src/world/geom.js',
         'web/yunshan-city/src/world/noise.js','web/yunshan-city/src/world/materials.js',
@@ -127,6 +129,22 @@ def prepare_buildings(spec,source,world,factory,adapt):
         rows.append(row);models.append(model);transforms.append(trans)
         if kind not in ('archbridge','langqiao'):world.reserve(row,model,trans)
     return rows,models,transforms
+
+
+def tree_reservations(world, rows):
+    """挑檐伸出地基。后续庄园、千机阁还要整列清理各自地块和撤并民居的完整外框。"""
+    estate = json.loads((ROOT / ESTATE).read_bytes())
+    plot = next(c['plot'] for c in estate['candidates'] if c['id'] == estate['selected'])
+    plots = [plot, json.loads((ROOT / HEADQUARTERS).read_bytes())['plot']]
+    for row in rows:
+        lo, hi = row['bounds']['min'], row['bounds']['max']
+        plots.append((lo[0], lo[2], hi[0] + 1, hi[2] + 1))
+    reserved = bytearray(world.w * world.d)
+    for x0, z0, x1, z1 in plots:
+        for z in range(max(0, z0), min(world.d, z1)):
+            for x in range(max(0, x0), min(world.w, x1)):
+                reserved[world.index(x, z)] = 1
+    return reserved
 
 
 def write_buildings(spec,world,rows,models,transforms):
@@ -235,7 +253,7 @@ def export(out,run):
         world.connect(row,row['entry'])
     print(f'已生成 {len(world.access)} 条建筑入口接驳；补入宫后/崖阶/峰顶路线',flush=True)
     world.prepare_water();world.emit_surfaces();world.emit_falls();world.emit_roads();world.emit_walls()
-    world.landscape()
+    world.landscape(tree_reservations(world, rows))
     places,services=write_buildings(spec,world,rows,models,transforms)
     gate=next(row for row in rows if row['source_template']=='gate_south')
     # A public, supported cultivation/social landing beside the south gate.

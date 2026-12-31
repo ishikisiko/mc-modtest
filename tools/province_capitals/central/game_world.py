@@ -14,7 +14,7 @@ import sys
 
 import json_to_nbt as nbt
 from province_capitals.vegetation import enclosed_columns
-from tools.texture_pack.planting import candidates
+from tools.texture_pack.planting import candidates, settle_canopies
 
 AIR='minecraft:air'
 NONE=-32768
@@ -418,17 +418,18 @@ class World:
                         self.spool.put(x,top,z,f'minecraft:stone_brick_stairs[facing={face},half=bottom,shape=straight,waterlogged=false]')
             else:self.spool.put(x,top+1,z,'minecraft:sandstone_slab[type=bottom,waterlogged=false]')
 
-    def landscape(self):
+    def landscape(self, reserved):
         species = {'pine': 'spruce', 'cypress': 'spruce', 'broad': 'oak', 'blossom': 'cherry',
-                   'maple': 'azalea', 'willow': 'mangrove', 'bamboo': 'bamboo'}
+                   'maple': 'maple', 'willow': 'mangrove', 'bamboo': 'bamboo'}
         enclosed = enclosed_columns(self.w, self.d, self.city_polygon)
-        planted = set()
+        planted = {}
 
         def clear(x, y, z):
             if not self.inside(x, z) or y >= self.spec['bounds']['height'] or self.ground(x, z) >= y:
                 return False
             i = self.index(x, z)
-            return not (self.owners[i] or i in self.roads or i in self.wall_columns or (x, y, z) in planted)
+            return not (reserved[i] or self.owners[i] or self.water[i] >= y or i in self.roads
+                        or i in self.wall_columns or (x, y, z) in planted)
 
         for tree in self.source['trees']:
             x, _, z = self.local((tree['x'], 0, tree['z']))
@@ -443,7 +444,6 @@ class World:
             if any(self.owners[j] or j in self.roads or j in self.wall_columns or self.water[j] != NONE for j in nearby):
                 self.omitted_trees += 1
                 continue
-            # 总图里的 maple 是种杜鹃的树位。红枫另用古迹的五色叶块。
             kind = species[self.source['tree_models'][tree['id']]['species']]
             base = self.ground(x, z) + 1
             choices = candidates(kind, (x, base, z), (x, z), turns=tree['rot'])
@@ -452,10 +452,11 @@ class World:
                 self.omitted_trees += 1
                 continue
             self.spool.put(x, base - 1, z, 'minecraft:dirt')
-            for (u, y, v), state in cells.items():
-                self.spool.put(u, y, v, state)
             planted.update(cells)
             self.tree_count += 1
+        settle_canopies(planted)
+        for pos, state in planted.items():
+            self.spool.put(*pos, state)
         for lamp in self.source['lamps']:
             x,_,z=self.local((lamp['x'],0,lamp['z']))
             if not self.inside(x,z):continue

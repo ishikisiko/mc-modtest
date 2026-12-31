@@ -16,7 +16,6 @@ import struct
 
 import numpy as np
 from PIL import Image
-from province_capitals.vegetation import plant_trees
 
 from .landmarks import save_png, write_json
 from .terrain import SOURCE
@@ -436,13 +435,12 @@ def install(w,field,out,layers=None):
     retired = detach_market(w, field, layers)
     blocked = exempt(w)
     cells,shapes,lighting = split_boxes(w,field,blocked)
-    # 原有树木按原街廓的生长净空落位。新建筑在这些树和原有设施之间施工。
+    # 旧街廓、保留的细木作和新建筑都要给整株树冠留好净空。
     for x,y,z in cells:
         blocked[y,z,x] = True
     for x, y, z, dx, dy, dz, _ in retired.tolist():
         blocked[y//UNIT:(y+dy-1)//UNIT+1, z//UNIT:(z+dz-1)//UNIT+1, x//UNIT:(x+dx-1)//UNIT+1] = True
-    original = plant_trees(w, blocked)
-    quarters.install(w, field, out, cells, original)
+    quarters.install(w, field, out, cells, blocked)
     for panel in w.gate_panels:
         panel.check(cells, lighting)
     # 同一页的亮度相同，原版光照引擎从方块状态直接取值。
