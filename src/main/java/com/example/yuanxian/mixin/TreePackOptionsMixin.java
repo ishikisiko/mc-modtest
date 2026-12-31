@@ -28,8 +28,18 @@ public abstract class TreePackOptionsMixin {
         String id = SharedResourcePack.TREE_PACK_ID;
         if (yuanxian$treePackSeen || repository.getPack(id) == null) return;
         yuanxian$treePackSeen = true;
-        if (!resourcePacks.contains(id)) {
-            resourcePacks.add(resourcePacks.indexOf(ResourcePackLoader.MOD_RESOURCES_ID) + 1, id);
+        if (resourcePacks.contains(id)) return;
+
+        // 新配置没有记录必选的模组资源。让 NeoForge 事后补到列表顶部会盖住整包内的枫叶。
+        int index = resourcePacks.indexOf("vanilla") + 1;
+        String mods = ResourcePackLoader.MOD_RESOURCES_ID;
+        int current = resourcePacks.indexOf(mods);
+        if (current < 0 && repository.getPack(mods) != null) {
+            resourcePacks.add(index, mods);
+            index++;
+        } else if (current == index) {
+            index++;
         }
+        resourcePacks.add(index, id);
     }
 }
