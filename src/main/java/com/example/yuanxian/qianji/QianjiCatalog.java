@@ -7,7 +7,7 @@ import java.util.*;
 
 /** 总舵构件由作者几何生成，材质、模型与碰撞共用同一目录。 */
 public final class QianjiCatalog {
-    public record Material(String id,String name,String role,boolean collides,boolean opaque,String sound,int light) { }
+    public record Material(String id,String name,String role,boolean collides,boolean opaque,String sound,int light,boolean maple) { }
     public record Bank(String id,List<ManorCatalog.Profile> profiles,List<Integer> lights,Map<Integer,ProceduralBookcaseOutline> bookcases) {
         public ManorCatalog.Profile profile(int shape){return profiles.get(shape);}
     }
@@ -22,7 +22,9 @@ public final class QianjiCatalog {
         List<Material> mm=new ArrayList<>();List<Bank> bb=new ArrayList<>();Set<String> ids=new HashSet<>();
         for(var e:root.getAsJsonArray("materials")){
             var m=e.getAsJsonObject();String id=m.get("id").getAsString();if(!ids.add(id))throw new IllegalArgumentException("千机阁材质重复");
-            mm.add(new Material(id,m.get("name").getAsString(),m.get("role").getAsString(),m.get("collides").getAsBoolean(),m.get("opaque").getAsBoolean(),m.get("sound").getAsString(),m.get("light_level").getAsInt()));
+            mm.add(new Material(id,m.get("name").getAsString(),m.get("role").getAsString(),m.get("collides").getAsBoolean(),
+                    m.get("opaque").getAsBoolean(),m.get("sound").getAsString(),m.get("light_level").getAsInt(),
+                    m.has("maple") && m.get("maple").getAsBoolean()));
         }
         for(var e:root.getAsJsonArray("banks")){
             var b=e.getAsJsonObject();String id=b.get("id").getAsString();if(!ids.add(id))throw new IllegalArgumentException("千机阁构件重复");

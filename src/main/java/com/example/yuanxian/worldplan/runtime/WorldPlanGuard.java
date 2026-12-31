@@ -42,6 +42,10 @@ public final class WorldPlanGuard {
         @Override public void close(){if(previous==null)DECORATING.remove();else DECORATING.set(previous);}
     }
     public static Scope ownSlice(WorldGenLevel world,BoundingBox clip){Scope s=new Scope(world,clip,ACTIVE.get());ACTIVE.set(s);return s;}
+    static boolean insideSlice(WorldGenLevel world, BlockPos pos) {
+        Scope scope = ACTIVE.get();
+        return scope == null || scope.world != world || scope.clip.isInside(pos);
+    }
     public static boolean allows(WorldGenRegion world,BlockPos at){
         if(!(world.getLevel().getChunkSource().getGenerator() instanceof PlannedChunkGenerator generator))return true;
         Scope scope=ACTIVE.get();if(scope!=null&&scope.world==world)return scope.clip.isInside(at);

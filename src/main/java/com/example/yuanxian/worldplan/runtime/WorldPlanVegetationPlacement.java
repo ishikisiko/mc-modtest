@@ -126,6 +126,9 @@ public final class WorldPlanVegetationPlacement {
     public static boolean stage(WorldGenRegion world, BlockPos pos, BlockState state, int flags, int recursion) {
         var scope = ACTIVE.get();
         if (scope == null || scope.world() != world) return false;
+        // 原版竹竿在碰到障碍后仍会尝试把顶叶写到停止的那一格。
+        if (state.is(Blocks.BAMBOO) && scope.writes().stateAt(pos) == null && !world.getBlockState(pos).isAir())
+            scope.writes().obstruct();
         scope.writes().add(pos, state, flags, recursion);
         return true;
     }

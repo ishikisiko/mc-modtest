@@ -1,0 +1,53 @@
+{
+  "forms": {
+    "oak": {
+      "shape": "wind_oak", "heights": [8, 10, 8, 10, 8, 10, 7, 9], "seed": 2,
+      "features": ["oak", "oak_bees_0002", "oak_bees_002", "oak_bees_005", "fancy_oak", "fancy_oak_bees", "fancy_oak_bees_0002", "fancy_oak_bees_002", "fancy_oak_bees_005"]
+    },
+    "dark_oak": {
+      "shape": "elder_oak", "heights": [15, 16, 17, 18, 16, 15, 19, 17], "seed": 3,
+      "features": ["dark_oak"]
+    },
+    "birch": {
+      "shape": "birch", "heights": [11, 13, 11, 13, 11, 13, 11, 13, 11, 14], "seed": 3,
+      "features": ["birch", "birch_bees_0002", "birch_bees_002", "birch_bees_005", "super_birch_bees", "super_birch_bees_0002"]
+    },
+    "spruce": {
+      "shape": "fir", "heights": [12, 15, 13, 16, 14, 12, 15, 13, 16, 14], "seed": 2,
+      "features": ["spruce", "pine"]
+    },
+    "cliff": {
+      "shape": "pine", "heights": [5, 6, 5, 4, 6, 5, 4, 5], "seed": 1,
+      "features": []
+    },
+    "maple": {
+      "shape": "maple", "heights": [10, 12, 10, 12, 10, 12, 10, 11], "seed": 4,
+      "features": []
+    },
+    "cherry": {
+      "shape": "cherry", "heights": [8, 8, 9, 9, 8, 9, 8, 8], "seed": 1,
+      "features": ["cherry", "cherry_bees_005"]
+    },
+    "mangrove": {
+      "shape": "willow", "heights": [9, 10, 10, 9, 9, 10, 11, 10], "seed": 1,
+      "features": ["mangrove", "tall_mangrove"]
+    },
+    "azalea": {
+      "shape": "azalea", "heights": [6, 6, 7, 6, 7, 7, 6, 7], "seed": 1,
+      "bloom": [0.1, 0.7, 0.7, 0.05, 0.6, 0.5, 0.4, 0.35],
+      "features": ["azalea_tree"]
+    },
+    "acacia": {
+      "shape": "acacia", "heights": [8, 8, 9, 7, 8, 9, 8, 9], "seed": 1,
+      "features": ["acacia"]
+    },
+    "jungle": {
+      "shape": "banyan", "heights": [12, 13, 11, 12, 14, 13, 11, 12], "seed": 1,
+      "features": ["jungle_tree", "jungle_tree_no_vine", "mega_jungle_tree"]
+    }
+  },
+  "courtyard_scale": [0.75, 0.55, 0.4],
+  "donghuang_maple_share": 0.07,
+  "cliff_drop": 4,
+  "bamboo": {"first_leaf": 0.4, "leaf_chance": 0.7}
+}

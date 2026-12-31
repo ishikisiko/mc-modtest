@@ -176,6 +176,14 @@
       "src/main/resources/assets/yuanxian/lang/zh_cn.json": ["message.yuanxian.cultivation.session.practice_accepted", "message.yuanxian.cultivation.session.practice_complete", "message.yuanxian.cultivation.session.practice_resources_exhausted", "message.yuanxian.cultivation.session.practice_unavailable", "message.yuanxian.cultivation.study.previous_insight_required", "message.yuanxian.cultivation.study.previous_mastery_required", "screen.yuanxian.cultivation.practice.preparing", "screen.yuanxian.cultivation.practice.training"]
     }
   },
+  "tree_pack": {
+    "files": {
+    },
+    "shared": {
+      "src/main/resources/data/minecraft/tags/block/leaves.json": ["yuanxian:dungeon_redleaf", "yuanxian:dungeon_vermilion", "yuanxian:dungeon_russet", "yuanxian:dungeon_autumn", "yuanxian:dungeon_ochreleaf"],
+      "src/main/resources/data/minecraft/tags/item/leaves.json": ["yuanxian:dungeon_redleaf", "yuanxian:dungeon_vermilion", "yuanxian:dungeon_russet", "yuanxian:dungeon_autumn", "yuanxian:dungeon_ochreleaf"]
+    }
+  },
   "workstation": {
     "files": {
     },

@@ -45,6 +45,12 @@ public final class WorkshopChainHarvest {
     private static final Map<UUID,ArrayDeque<Harvest>> ACTIVE = new HashMap<>();
     private static final Set<UUID> BREAKING = new HashSet<>();
     private static final Map<ServerLevel,Set<BlockPos>> CHECK_REMOVED_LOGS = new HashMap<>();
+    // 枝梢和板根露出截面的位置用六面带皮的木块，仍属于同一棵树。去皮木料不在此列。
+    private static final Map<Block, Block> BRANCH_LOGS = Map.of(
+            Blocks.OAK_WOOD, Blocks.OAK_LOG, Blocks.DARK_OAK_WOOD, Blocks.DARK_OAK_LOG,
+            Blocks.SPRUCE_WOOD, Blocks.SPRUCE_LOG, Blocks.BIRCH_WOOD, Blocks.BIRCH_LOG,
+            Blocks.CHERRY_WOOD, Blocks.CHERRY_LOG, Blocks.MANGROVE_WOOD, Blocks.MANGROVE_LOG,
+            Blocks.ACACIA_WOOD, Blocks.ACACIA_LOG, Blocks.JUNGLE_WOOD, Blocks.JUNGLE_LOG);
 
     private record Target(BlockPos pos,BlockState state) {}
     private record Replant(BlockItem sapling,List<BlockPos> roots) {}
@@ -288,21 +294,28 @@ public final class WorkshopChainHarvest {
         SealToolDrops.routeHarvest(player, job.axeAtStart, job.origin, job.innateDrops);
     }
 
+    static Block treeLog(BlockState state) {
+        return BRANCH_LOGS.getOrDefault(state.getBlock(), state.getBlock());
+    }
+
     private static WorkshopHarvestSearch.TreePlan tree(Harvest job){
         var level=job.level;
         var ledger=WorkshopHarvestLedger.get(level);
         BlockState trunk=job.initial;
         boolean orchard = NingyuanRootBlock.treeWood(trunk);
-        boolean mangrove=trunk.is(Blocks.MANGROVE_LOG);
+        Block log = treeLog(trunk);
+        boolean mangrove=log == Blocks.MANGROVE_LOG;
         boolean fungus=trunk.is(Blocks.CRIMSON_STEM) || trunk.is(Blocks.WARPED_STEM);
-        boolean thick=trunk.is(Blocks.DARK_OAK_LOG) || trunk.is(Blocks.SPRUCE_LOG) || trunk.is(Blocks.JUNGLE_LOG);
+        boolean thick=log == Blocks.DARK_OAK_LOG || log == Blocks.SPRUCE_LOG || log == Blocks.JUNGLE_LOG;
         var missingRoots = new HashSet<BlockPos>();
         var tree = WorkshopHarvestSearch.tree(job.origin,pos -> {
             if (!level.hasChunkAt(pos) || ledger.playerPlacedLog(pos)) return false;
             var state = level.getBlockState(pos);
-            return orchard ? NingyuanRootBlock.treeWood(state) : state.is(trunk.getBlock());
+            return orchard ? NingyuanRootBlock.treeWood(state) : treeLog(state) == log;
         },pos -> {
-            if (orchard) return (pos.equals(job.origin) ? trunk : level.getBlockState(pos)).getBlock() instanceof NingyuanRootBlock;
+            var current = pos.equals(job.origin) ? trunk : level.getBlockState(pos);
+            if (orchard) return current.getBlock() instanceof NingyuanRootBlock;
+            if (!current.is(log)) return false; // 落地气根不能再分出一棵树。
             var below = level.getBlockState(pos.below());
             if (supportsTrunk(below, mangrove)) return true;
             // 先用普通工具砍走最下面一节时，保留剩余树干的独立归属和原来的补种位置。
@@ -336,7 +349,7 @@ public final class WorkshopChainHarvest {
             var root = pos.equals(job.origin) ? job.initial : job.level.getBlockState(pos);
             return root.getBlock() instanceof NingyuanRootBlock ? (BlockItem)NingyuanRootBlock.sapling(root).asItem() : null;
         }
-        var log=BuiltInRegistries.BLOCK.getKey(job.initial.getBlock());
+        var log=BuiltInRegistries.BLOCK.getKey(treeLog(job.initial));
         var choices=WorkshopSpecialtyRules.get().saplings().stream().filter(s -> s.log().equals(log)).toList();
         if (choices.isEmpty()) return null;
         var choice=choices.getFirst();

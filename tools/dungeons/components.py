@@ -16,6 +16,7 @@ from tools.lord_manors.surfaces import bind_materials, layer
 from tools.lord_manors.geometry import FULL, canonical, cells
 from tools.qianji.generate_assets import png, texture
 from tools.tianheng.components import ASSETS, DATA, Output
+from tools.texture_pack.planting import MAPLE
 
 from . import AUTHOR, trees
 from .geometry import MATERIAL, PALETTE, SCENERY
@@ -148,6 +149,8 @@ def identifier(role):
 
 
 def solid_state(role):
+    if role in MAPLE:
+        return "yuanxian:" + identifier(role) + "[persistent=true]"
     return "minecraft:" + NATURAL[role] if role in NATURAL else "yuanxian:" + identifier(role)
 
 
@@ -305,13 +308,32 @@ def translucent_parts(parts, surfaces):
     return volumes
 
 
+def leaf_drop(ident):
+    # 古迹和玩家摆放的叶块保留原掉落。自然树冠用剪刀、精准采集可取原色，衰减随深色橡树掉落。
+    return {
+        "type": "minecraft:alternatives",
+        "children": [
+            {"type": "minecraft:item", "name": "yuanxian:" + ident, "conditions": [
+                {"condition": "minecraft:any_of", "terms": [
+                    {"condition": "minecraft:block_state_property", "block": "yuanxian:" + ident,
+                     "properties": {"persistent": "true"}},
+                    {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
+                    {"condition": "minecraft:match_tool", "predicate": {"predicates": {
+                        "minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}},
+                ]},
+            ]},
+            {"type": "minecraft:loot_table", "value": "minecraft:blocks/dark_oak_leaves"},
+        ],
+    }
+
+
 def export(out: Output, bank, roles, settings, write_language):
     names = {"block.yuanxian.dungeon_seal": settings["names"]["seal"]}
     signal_models(out, settings)
     materials = {}
     palette = PALETTE[1:]
     for role, color, kind, light in palette:
-        if role not in roles:
+        if role not in roles and role not in MAPLE:
             continue
         ident = identifier(role)
         sound = (
@@ -329,6 +351,8 @@ def export(out: Output, bank, roles, settings, write_language):
             sound="glass" if kind == "clear_ice" else sound,
             light_level=min(settings["max_light"], round(light * settings["max_light"])),
         )
+        if role in MAPLE:
+            mat["maple"] = True
         materials[role] = mat
         names["block.yuanxian." + ident] = name
         ref = "yuanxian:block/" + ident
@@ -340,11 +364,12 @@ def export(out: Output, bank, roles, settings, write_language):
         block_relief.cube(out, ASSETS, ident, model, lambda i: surface(role, color, kind, settings, i),
                           finish(role, kind))
         out.json(ASSETS / f"models/item/{ident}.json", {"parent": ref})
+        drop = leaf_drop(ident) if role in MAPLE else {"type": "minecraft:item", "name": "yuanxian:" + ident}
         out.json(
             DATA / f"loot_table/blocks/{ident}.json",
             {
                 "type": "minecraft:block",
-                "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "yuanxian:" + ident}]}],
+                "pools": [{"rolls": 1, "entries": [drop]}],
             },
         )
     # 水边蕨叶与垂藤也会和石木共用一个模型。给共享烘焙器传叶片语义，保留各自的材质名。

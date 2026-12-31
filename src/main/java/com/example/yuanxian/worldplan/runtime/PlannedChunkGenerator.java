@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -89,6 +90,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
     private volatile List<RejectedSectSite> rejectedSectSites;
     private final PlannedBiomeSource plannedSource;
     private final NoiseBasedChunkGenerator terrain;
+    private volatile Map<TreeConfiguration, String> treeKinds;
     private volatile WorldPlan plan;
     private String surfaceFingerprint;
     private volatile RandomState terrainState;
@@ -114,6 +116,11 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
     @Override protected MapCodec<? extends ChunkGenerator> codec(){return CODEC_V11;}
     public WorldPlan plan(){WorldPlan p=plan;if(p==null)throw new IllegalStateException("Worldplan requested before createState seed binding");return p;}
     public WorldPlanRules rules(){return rules;}
+    String treeKind(WorldGenLevel level, TreeConfiguration config) {
+        var kinds = treeKinds;
+        if (kinds == null) treeKinds = kinds = TreeForms.get().bind(level.registryAccess());
+        return kinds.get(config);
+    }
     String surfaceFingerprint() { return surfaceFingerprint; }
     public RoadGeneration roads(){return roads;}
     public StarterMineGeneration starterMine(){return starterMine;}

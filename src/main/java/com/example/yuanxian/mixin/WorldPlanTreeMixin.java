@@ -1,9 +1,11 @@
 package com.example.yuanxian.mixin;
 
 import com.example.yuanxian.worldplan.runtime.WorldPlanVegetationPlacement;
+import com.example.yuanxian.worldplan.runtime.LandscapeTrees;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
@@ -26,10 +28,8 @@ public abstract class WorldPlanTreeMixin {
     private boolean yuanxian$placeWholeTree(TreeFeature tree, WorldGenLevel level, RandomSource random, BlockPos origin,
             BiConsumer<BlockPos, BlockState> roots, BiConsumer<BlockPos, BlockState> trunk,
             FoliagePlacer.FoliageSetter foliage, TreeConfiguration config, Operation<Boolean> original) {
-        if (level instanceof WorldGenRegion region) {
-            return WorldPlanVegetationPlacement.grow(region,
-                    () -> original.call(tree, level, random, origin, roots, trunk, foliage, config));
-        }
-        return original.call(tree, level, random, origin, roots, trunk, foliage, config);
+        BooleanSupplier grow = () -> LandscapeTrees.place(level, random, origin, trunk, foliage, config)
+                || original.call(tree, level, random, origin, roots, trunk, foliage, config);
+        return level instanceof WorldGenRegion region ? WorldPlanVegetationPlacement.grow(region, grow) : grow.getAsBoolean();
     }
 }

@@ -26,9 +26,11 @@ BUILDING_BLOCKS = [ASSET + kind + '/' + name + '.json'
                    for name in ('alchemy_furnace', 'forging_table', 'spirit_soil', 'spirit_testing_stele',
                                 'technique_inheritance_stele')]
 LANGUAGE = ['tools/language_assets.py', LANG]
-MANOR = ['tools/lord_manors/**', 'tools/architecture_kit/**', 'tools/block_relief.py', 'tools/gen_alchemy_assets.py', 'blueprints/lord_manors/**',
+TREE_SHAPES = ['tools/texture_pack/__init__.py', 'tools/texture_pack/tree_shapes.py',
+               'tools/texture_pack/planting.py', 'tools/texture_pack/trees.json']
+MANOR = [*TREE_SHAPES, 'tools/lord_manors/**', 'tools/architecture_kit/**', 'tools/block_relief.py', 'tools/gen_alchemy_assets.py', 'blueprints/lord_manors/**',
          DATA + 'decoration/demon_pact_pillar.json']
-CENTRAL = ['blueprints/province_capitals/central/**', 'web/yunshan-city/src/**',
+CENTRAL = [*TREE_SHAPES, 'blueprints/province_capitals/central/**', 'web/yunshan-city/src/**',
            'web/yunshan-city/package*.json', 'tools/province_capitals/central/**',
            'tools/province_capitals/blueprint_plan/central.py',
            'tools/province_capitals/schema.py', 'tools/province_capitals/vegetation.py']
@@ -82,7 +84,7 @@ ARTS = ['tools/realm_arts_runtime/**', 'tools/realm_arts_preview/**', 'tools/ear
         'tools/golden_core_arts/arts.json', 'tools/ascendant_arts/arts.json', 'tools/elemental_arts/arts.json']
 EXCLUDE = ['**/__pycache__/**', '**/*.pyc', '**/*.pyo', '**/.pytest_cache/**', '**/node_modules/**', '**/.DS_Store']
 JOBS = {}
-FRAGMENTS = {'lord_manors', 'qianji', 'housing', 'kitchen', 'beast_materials', 'bags',
+FRAGMENTS = {'lord_manors', 'qianji', 'housing', 'kitchen', 'beast_materials', 'bags', 'tree_pack',
              'technique_growth', 'street_furniture', 'roads', 'encounters'}
 
 
@@ -116,6 +118,9 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
         JOBS[owner]['engine'] = [s for s in properties if s.startswith(('minecraft_version=', 'neo_version='))]
 
 
+job('yxTreePack', 'tree_pack', '-m tools.texture_pack.generate',
+    [*TREE_SHAPES, 'tools/texture_pack/generate.py', 'tools/texture_pack/pack.py',
+     'tools/texture_pack/paths.py', 'tools/texture_pack/textures/trees/**'], tracked=True)
 job('yxStructureLibrary', 'structures',
     'tools/generate_all_structures.py --library-only --mc-version 1.21.1 --output src/main/resources/data/yuanxian/structure',
     [*MODSET, 'tools/generate_*library.py', 'tools/generate_mod_block_fallbacks.py',

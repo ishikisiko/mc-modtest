@@ -11,12 +11,11 @@ import numpy as np
 from PIL import Image
 
 from . import paths
-from .workblocks import DRAWN
+from .planting import MAPLE
 
 REPO = paths.HERE.parents[1]
 OUT = REPO / "build/texture_pack/yuanxian-textures.zip"
 MC, YX = "assets/minecraft/", "assets/yuanxian/"
-MAPLE = ("redleaf", "vermilion", "russet", "autumn", "ochreleaf")
 LEAVES = ("cherry", "acacia", "mangrove", "azalea", "flowering_azalea", "jungle", "oak", "dark_oak", "birch", "spruce", *MAPLE)
 SINGLE = ("bamboo_stalk", "bamboo_large_leaves", "bamboo_small_leaves", "bamboo_stage0", "bamboo_singleleaf", "azalea_plant", "azalea_top", "azalea_side", "flowering_azalea_top", "flowering_azalea_side")
 
@@ -33,36 +32,104 @@ def minecraft_jar():
 def text(value): return json.dumps(value, indent=1).encode()
 
 
-def trees(vanilla, files):
-    read = lambda name: json.loads(vanilla.read(MC + name + ".json"))
+def crossed_leaves(first, second, *, drop=0, diagonal=False):
+    """两面交叉的枝叶。竹叶沿格子中线，树梢顺对角线。"""
+    planes = []
+    for flat, sides, texture in ((2, ("north", "south"), first), (0, ("west", "east"), second)):
+        lo, hi = [-8, -8 - drop, -8], [24, 24 - drop, 24]
+        lo[flat] = hi[flat] = 8
+        faces = {side: {"uv": [0, 0, 16, 16], "texture": texture} for side in sides}
+        plane = {"from": lo, "to": hi, "shade": False, "faces": faces}
+        if diagonal:
+            plane["rotation"] = {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True}
+        planes.append(plane)
+    return planes
+
+
+def log_models(files, log):
+    # 樱木的三个方向各有锁定 UV 的父模型，其他原木的横放模型要在方块状态里转向。
+    variants = {}
+    for axis in "xyz":
+        if log == "cherry_log":
+            suffix, parent, turn = "_" + axis, "_uv_locked_" + axis, {}
+        elif axis == "y":
+            suffix, parent, turn = "", "", {}
+        else:
+            suffix = parent = "_horizontal"
+            turn = {"x": 90, "y": 90} if axis == "x" else {"x": 90}
+        name = log + suffix
+        model = f"minecraft:block/{name}"
+        files[f"{MC}models/block/{name}_yx1.json"] = text({
+            "parent": "minecraft:block/cube_column" + parent,
+            "textures": {"end": f"minecraft:block/{log}_top", "side": f"minecraft:block/{log}_yx1"},
+        })
+        variants["axis=" + axis] = [{"model": model + tail, **turn} for tail in ("", "_yx1")]
+    files[f"{MC}blockstates/{log}.json"] = text({"variants": variants})
+
+
+def trees(files):
+    """试用包与内置包共享同一组贴图、方块状态和模型。构建服务端时也不依赖客户端 JAR。"""
     def image(source, name, root=MC):
-        for t in ("", "_n", "_s"): files[f"{root}textures/block/{name}{t}.png"] = paths.file("trees", source + t).read_bytes()
-    cube = read("models/block/leaves")["elements"][0]; faces = {k: {a: b for a, b in v.items() if a != "tintindex"} for k, v in cube["faces"].items()}
-    side = lambda t: {"uv": [0, 0, 16, 16], "texture": t}; turn = {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True}
-    for s in LEAVES:
-        leaf = s + "_leaves"; every, dn = 2 if s in ("mangrove", "spruce") else 3, {"mangrove": 8, "birch": 4}.get(s, 0); mine = s in MAPLE
-        space, root, folder, out = ("yuanxian", YX, "dungeon/", "dungeon_" + s) if mine else ("minecraft", MC, "", leaf)
+        for tail in ("", "_n", "_s"):
+            files[f"{root}textures/block/{name}{tail}.png"] = paths.file("trees", source + tail).read_bytes()
+
+    faces = {side: {"uv": [0, 0, 16, 16], "texture": "#all", "cullface": side}
+             for side in ("down", "up", "north", "south", "west", "east")}
+    cube = {"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}
+    for species in LEAVES:
+        leaf = species + "_leaves"
+        every = 2 if species in ("mangrove", "spruce") else 3
+        drop = {"mangrove": 8, "birch": 4}.get(species, 0)
+        if species in MAPLE:
+            space, root, folder, out = "yuanxian", YX, "dungeon/", "dungeon_" + species
+        else:
+            space, root, folder, out = "minecraft", MC, "", leaf
+        variants = []
         for i in range(3):
-            name = folder + (f"{out}_yx{i}" if i else out); image(f"{leaf}_{i}", name, root); image(f"{leaf}_bush_{i}", f"{folder}{out}_yxbush{i}", root)
-            base = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout_mipped", "textures": {"particle": "#all", "all": f"{space}:block/{name}"}, "elements": [{**cube, "faces": faces}]}
+            name = folder + (f"{out}_yx{i}" if i else out)
+            image(f"{leaf}_{i}", name, root)
+            image(f"{leaf}_bush_{i}", f"{folder}{out}_yxbush{i}", root)
+            textures = {"particle": "#all", "all": f"{space}:block/{name}"}
+            base = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout_mipped",
+                    "textures": textures, "elements": [cube]}
             files[f"{root}models/block/{out}_yxv{i}.json"] = text(base)
-            if i == 0: files[f"{root}models/block/{out}.json"] = text(base)          # 手里拿的树叶走这个模型，一样不染色
-            files[f"{root}models/block/{out}_yxb{i}.json"] = text({**base, "textures": {**base["textures"], "bush": f"{space}:block/{folder}{out}_yxbush{i}", "bush2": f"{space}:block/{folder}{out}_yxbush{(i + 1) % 3}"}, "elements": base["elements"] + [
-                {"from": [-8, -8 - dn, 8], "to": [24, 24 - dn, 8], "rotation": turn, "shade": False, "faces": {"north": side("#bush"), "south": side("#bush")}},
-                {"from": [8, -8 - dn, -8], "to": [8, 24 - dn, 24], "rotation": turn, "shade": False, "faces": {"west": side("#bush2"), "east": side("#bush2")}}]})
-        if not mine: assert list(read(f"blockstates/{leaf}")["variants"]) == [""], leaf
-        files[f"{root}blockstates/{out}.json"] = text({"variants": {"": [{"model": f"{space}:block/{out}_yx{t}{i}", "weight": w} for i in range(3) for t, w in (("v", every - 1), ("b", 1))]}})
-        if mine or "azalea" in s: continue
-        log = s + "_log"; image(log + "_top", log + "_top"); image(log + "_0", log); image(log + "_1", log + "_yx1"); state = read(f"blockstates/{log}")
-        for k, v in state["variants"].items():
-            m = v["model"].split("/")[-1]; d = read(f"models/block/{m}"); d["textures"] = {a: b + "_yx1" if b.endswith("block/" + log) else b for a, b in d["textures"].items()}
-            files[f"{MC}models/block/{m}_yx1.json"] = text(d); state["variants"][k] = [v, {**v, "model": f"minecraft:block/{m}_yx1"}]
-        files[f"{MC}blockstates/{log}.json"] = text(state)
-    for n in SINGLE: image(n, n)
-    for n in ("bamboo_large_leaves", "bamboo_small_leaves"):
-        d = read(f"models/block/{n}")
-        for e in d["elements"]: flat = 0 if e["from"][0] == e["to"][0] else 2; e["from"], e["to"] = [[8 if a == flat else b for a in range(3)] for b in (-8, 24)]
-        files[f"{MC}models/block/{n}.json"] = text(d)
+            if i == 0:
+                # 物品模型也不染色。
+                files[f"{root}models/block/{out}.json"] = text(base)
+            bush = {**textures, "bush": f"{space}:block/{folder}{out}_yxbush{i}",
+                    "bush2": f"{space}:block/{folder}{out}_yxbush{(i + 1) % 3}"}
+            planes = crossed_leaves("#bush", "#bush2", drop=drop, diagonal=True)
+            files[f"{root}models/block/{out}_yxb{i}.json"] = text({
+                **base, "textures": bush, "elements": [cube, *planes]})
+            variants.extend([{"model": f"{space}:block/{out}_yxv{i}", "weight": every - 1},
+                             {"model": f"{space}:block/{out}_yxb{i}", "weight": 1}])
+        files[f"{root}blockstates/{out}.json"] = text({"variants": {"": variants}})
+        if species not in MAPLE and "azalea" not in species:
+            log = species + "_log"
+            image(log + "_top", log + "_top")
+            image(log + "_0", log)
+            image(log + "_1", log + "_yx1")
+            log_models(files, log)
+
+    for name in SINGLE:
+        image(name, name)
+    for name in ("bamboo_large_leaves", "bamboo_small_leaves"):
+        files[f"{MC}models/block/{name}.json"] = text({
+            "ambientocclusion": False,
+            "textures": {"texture": "block/" + name, "particle": "block/" + name},
+            "elements": crossed_leaves("#texture", "#texture"),
+        })
+
+
+def tree_pack():
+    files = {}
+    trees(files)
+    files["pack.mcmeta"] = json.dumps({"pack": {"pack_format": 34, "description": "源仙树木（32×32，带 LabPBR）"}},
+                                     ensure_ascii=False).encode()
+    icon = io.BytesIO()
+    Image.open(paths.file("trees", "cherry_leaves_0")).resize((128, 128), 0).save(icon, "PNG")
+    files["pack.png"] = icon.getvalue()
+    return files
 
 
 def blocks(vanilla, files):
@@ -75,11 +142,10 @@ def blocks(vanilla, files):
 
 
 def build(jar=None, out=OUT):
-    files = {}
+    files = tree_pack()
     with zipfile.ZipFile(jar or minecraft_jar()) as vanilla:
-        trees(vanilla, files); blocks(vanilla, files)
+        blocks(vanilla, files)
         files["pack.mcmeta"] = json.dumps({"pack": {"pack_format": 34, "description": "源仙：树和工作方块（32×32，带 LabPBR）"}}, ensure_ascii=False).encode()
-        b = io.BytesIO(); Image.open(paths.file("trees", "cherry_leaves_0")).resize((128, 128), 0).save(b, "PNG"); files["pack.png"] = b.getvalue()
         out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             for k in sorted(files): i = zipfile.ZipInfo(k, (2026, 12, 31, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, files[k])
@@ -90,6 +156,7 @@ def build(jar=None, out=OUT):
 
 def check(path, vanilla):
     """引用都找得到；颜色图、法线图、材质图尺寸一致且取值合法；工作方块的尺寸和镂空对得上原版。"""
+    from .workblocks import DRAWN
     bad, old = [], set(vanilla.namelist()); own = {MC + "textures/" + p + ".png" for p in DRAWN}
     with zipfile.ZipFile(path) as z:
         names = set(z.namelist()); picture = lambda n: np.array(Image.open(io.BytesIO(z.read(n))))

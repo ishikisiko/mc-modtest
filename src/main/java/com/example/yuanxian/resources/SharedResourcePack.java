@@ -31,6 +31,9 @@ import org.jetbrains.annotations.Nullable;
 /** 共享组和外置配套资源使用同一层级；整合包作者只需提供要覆盖的标准资源。 */
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class SharedResourcePack extends AbstractPackResources {
+    private static final ResourceLocation TREE_PACK = ResourceLocation.fromNamespaceAndPath(
+            YuanxianMod.MOD_ID, "resourcepacks/trees");
+    public static final String TREE_PACK_ID = "mod/" + TREE_PACK;
     private final PackedResourceStore store;
     private final PackType type;
     private final ContentBundle bundle;
@@ -58,6 +61,8 @@ public final class SharedResourcePack extends AbstractPackResources {
 
     @SubscribeEvent public static void find(AddPackFindersEvent event) {
         PackType type = event.getPackType();
+        event.addPackFinders(TREE_PACK, PackType.CLIENT_RESOURCES, Component.literal("源仙树木"),
+                PackSource.BUILT_IN, false, Pack.Position.BOTTOM);
         event.addRepositorySource(consumer -> {
             var location = location("shared_resources", "源仙配套资源");
             Pack pack = Pack.readMetaAndCreate(location, new Pack.ResourcesSupplier() {
