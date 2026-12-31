@@ -69,6 +69,14 @@ class NingyuanResourcesTest(unittest.TestCase):
                           'minimum_spacing': criteria['minimum_spacing']}, first)
         self.assertEqual(['minecraft:surface_water_depth_filter', 'minecraft:heightmap', 'minecraft:biome'],
                          [check['type'] for check in checks])
+        structure = self.read('data/yuanxian/worldgen/structure/ningyuan_sanctuary.json')
+        group = self.read('data/yuanxian/worldgen/structure_set/ningyuan_sanctuary.json')
+        self.assertEqual(criteria['biomes'], structure['biomes'])
+        self.assertEqual([{'structure': structure['type'], 'weight': 1}], group['structures'])
+        placement = group['placement']
+        self.assertEqual((1, 0), (placement['spacing'], placement['separation']))
+        self.assertNotIn('frequency', placement)
+        self.assertEqual(criteria['village_clearance_chunks'], placement['exclusion_zone']['chunk_count'])
 
     def test_fruit_break_loot_requires_maturity_and_matches_one_harvest(self):
         r=json.loads((a.ROOT/a.RES/'data/yuanxian/orchard/rules.json').read_text())
