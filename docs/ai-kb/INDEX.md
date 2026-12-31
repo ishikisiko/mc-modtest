@@ -238,3 +238,5 @@ NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代�
 八州奇观：[清单与通天之阶设计](../features/world-wonders.md)，网页三维预览和施工数据由 `tools/wonders` 生成，通天之阶 0.235.0 接入中州野外。
 
 0.258.0 [修行节奏调整](../features/progression-pacing-rework.md)：五境修为、破境丹自炼与限购、丹炉和果树、资质来源、潜行碎丹引劫及移除冲关键后的操作。
+
+原版方块贴图：[树、工作方块和野外地面的画图脚本、成品与配套树形](../../tools/texture_pack/README.md)，可导出带 LabPBR 的资源包，尚未接进模组。
