@@ -26,7 +26,8 @@ final class FoxScene {
         frame = boss.frame(0);
         previous = boss.frame(1);
         boolean same = previous.sequence() == frame.sequence();
-        body = frame.body() == null ? boss.rest(this.partial) : blend(same ? previous.body() : null, frame.body());
+        body = frame.body() == null ? boss.rest(this.partial)
+                : boss.alignGrip(blend(same ? previous.body() : null, frame.body()), this.partial);
         air = blend(same ? previous.air() : null, frame.air());
         flank = blend(same ? previous.flank() : null, frame.flank());
         avatar = blend(previous.avatar(), frame.avatar());

@@ -15,8 +15,19 @@ import net.minecraft.world.phys.Vec3;
  * 只传脚点、时钟、命中体和已发生的反馈；骨骼、尾迹与粒子不走网络。
  */
 public record FoxFrame(long sequence, FoxPose body, FoxPose air, FoxPose flank, FoxPose avatar,
-                       Vec3 aim, Vec3 palm, boolean bound, List<Blade> blades, List<Orb> flames,
+                       Vec3 aim, Vec3 palm, Grip grip, List<Blade> blades, List<Orb> flames,
                        Beam breath, Beam ray, List<Link> links, List<Impact> impacts) {
+    public record Grip(int id, Vec3 anchor) {
+        /** 对齐本地插值后的受缚者。跨维度、传送或跟踪中断不能把狐尾拉出场外。 */
+        FoxPose align(FoxPose pose, Grip before, Vec3 displayedFeet, float partial) {
+            Vec3 expected = before != null && before.id == id ? before.anchor.lerp(anchor, partial) : anchor;
+            Vec3 offset = displayedFeet.subtract(expected);
+            if (offset.lengthSqr() > 36 || offset.lengthSqr() < 1.e-10) return pose;
+            return new FoxPose(pose.clip(), pose.time(), pose.feet(), pose.yaw(), pose.pitch(),
+                    pose.alpha(), pose.pull().add(offset));
+        }
+    }
+
     public record Blade(int index, Vec3 center, Vec3 direction, double radius, double power) {}
     public record Orb(int index, Vec3 at, double power) {}
     public record Beam(Vec3 from, Vec3 to, double power) {}
@@ -24,7 +35,7 @@ public record FoxFrame(long sequence, FoxPose body, FoxPose air, FoxPose flank, 
     public record Impact(String type, Vec3 at, Vec3 normal, double age) {}
     static final int MAX_IMPACTS = 32;
     public static final FoxFrame EMPTY = new FoxFrame(0, null, null, null, null, Vec3.ZERO, Vec3.ZERO,
-            false, List.of(), List.of(), null, null, List.of(), List.of());
+            null, List.of(), List.of(), null, null, List.of(), List.of());
 
     public FoxFrame {
         blades = List.copyOf(blades);
@@ -34,6 +45,8 @@ public record FoxFrame(long sequence, FoxPose body, FoxPose air, FoxPose flank, 
         if (blades.size() > 5 || flames.size() > FoxRules.TAILS || links.size() > 32 || impacts.size() > MAX_IMPACTS)
             throw new IllegalArgumentException("九尾妖狐快照超出上限");
     }
+
+    public boolean bound() { return grip != null; }
 
     public Orb orb(int index) {
         for (Orb orb : flames) if (orb.index == index) return orb;
@@ -52,7 +65,11 @@ public record FoxFrame(long sequence, FoxPose body, FoxPose air, FoxPose flank, 
             pose(out, avatar);
             point(out, aim);
             point(out, palm);
-            out.writeBoolean(bound);
+            out.writeBoolean(bound());
+            if (bound()) {
+                out.writeInt(grip.id);
+                point(out, grip.anchor);
+            }
             out.writeByte(blades.size());
             for (Blade blade : blades) {
                 out.writeByte(blade.index);
@@ -96,7 +113,7 @@ public record FoxFrame(long sequence, FoxPose body, FoxPose air, FoxPose flank, 
             long sequence = in.readLong();
             FoxPose body = pose(in), air = pose(in), flank = pose(in), avatar = pose(in);
             Vec3 aim = point(in), palm = point(in);
-            boolean bound = in.readBoolean();
+            Grip grip = in.readBoolean() ? new Grip(in.readInt(), point(in)) : null;
             var blades = new ArrayList<Blade>();
             for (int n = in.readUnsignedByte(); n > 0; n--) {
                 blades.add(new Blade(in.readUnsignedByte(), point(in), vector(in), in.readFloat(), in.readFloat()));
@@ -115,7 +132,7 @@ public record FoxFrame(long sequence, FoxPose body, FoxPose air, FoxPose flank, 
                 impacts.add(new Impact(in.readUTF(), point(in), vector(in), in.readFloat()));
             }
             if (in.read() != -1) throw new IOException("快照包含额外字段");
-            return new FoxFrame(sequence, body, air, flank, avatar, aim, palm, bound, blades, flames,
+            return new FoxFrame(sequence, body, air, flank, avatar, aim, palm, grip, blades, flames,
                     breath, ray, links, impacts);
         } catch (IOException e) {
             throw new IllegalArgumentException("九尾妖狐战斗快照损坏", e);

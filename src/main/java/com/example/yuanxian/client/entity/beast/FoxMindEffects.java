@@ -35,10 +35,13 @@ final class FoxMindEffects {
             double broken = clamp(link.broken());
             double power = (1 - broken) * (gazing ? smooth(time, 2.1, 2.65) : 1);
             if (power <= .001) continue;
-            veil(art, body.brow(), link.head(), time, power, broken);
-            flower(art, link.head(), time, power, broken);
-            soulMark(art, link.head().add(0, .34, 0), time, power);
-            if (broken > 0) release(art, body.brow(), link.head(), time, broken);
+            var target = scene.boss().level().getEntity(link.id());
+            Vec3 head = target == null ? link.head() : target.getEyePosition(scene.partial());
+            if (head.distanceToSqr(link.head()) > 36) head = link.head();
+            veil(art, body.brow(), head, time, power, broken);
+            flower(art, head, time, power, broken);
+            soulMark(art, head.add(0, .34, 0), time, power);
+            if (broken > 0) release(art, body.brow(), head, time, broken);
         }
         if ("copies".equals(scene.move())) {
             double realMark = envelope(time, .5, 1.1, 11.3, 12);

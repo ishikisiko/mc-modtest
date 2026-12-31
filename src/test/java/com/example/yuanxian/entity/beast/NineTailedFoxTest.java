@@ -64,17 +64,33 @@ class NineTailedFoxTest {
         for (int i = 0; i < 9; i++) if (i != 5) assertEquals(moved.tip(i), rest.tip(i));
         var giant = FoxPose.body("ray", 3.83, new Vec3(8, 14, 12), 31);
         var beam = new FoxFrame.Beam(giant.mouth(), giant.mouth().add(giant.headAxis().scale(64)), 1);
-        var frame = new FoxFrame(71, moved, null, null, giant, Vec3.ZERO, Vec3.ZERO, true,
+        var grip = new FoxFrame.Grip(23, new Vec3(1, 65, 8));
+        var frame = new FoxFrame(71, moved, null, null, giant, Vec3.ZERO, Vec3.ZERO, grip,
                 List.of(), List.of(), null, beam, List.of(),
                 List.of(new FoxFrame.Impact("relay", giant.near(), Vec3.ZERO, .1)));
         var copy = FoxFrame.decode(frame.encode());
         assertEquals(71, copy.sequence());
         assertTrue(copy.bound());
+        assertEquals(grip, copy.grip());
         assertEquals(0, copy.body().tip(5).distanceTo(moved.tip(5)), .0001);
         assertEquals(0, copy.avatar().mouth().distanceTo(copy.ray().from()), .0001);
         assertEquals(64, copy.ray().from().distanceTo(copy.ray().to()), .001);
         assertEquals("relay", copy.impacts().getFirst().type());
         assertSame(FoxFrame.EMPTY, FoxFrame.decode(new CompoundTag()));
+    }
+
+    @Test void fallingCaptiveKeepsTheLoopWithoutMovingTheFoxOrOtherTails() {
+        var pose = FoxPose.body("snare", 4.4, new Vec3(.5, 64, .5), -72);
+        var before = new FoxFrame.Grip(11, new Vec3(1, 67, 11));
+        var now = new FoxFrame.Grip(11, new Vec3(1, 65, 10));
+        var rendered = new Vec3(1, 68, 11.5);
+        var display = now.align(pose, before, rendered, .5F);
+        assertEquals(0, display.tip(5).distanceTo(pose.tip(5).add(0, 2, 1)), 1.e-5);
+        assertEquals(pose.tail(5, 0), display.tail(5, 0));
+        assertEquals(pose.tip(0), display.tip(0));
+        assertEquals(pose.mouth(), display.mouth());
+        assertSame(pose, now.align(pose, before, rendered.add(30, 0, 0), 1));
+        assertSame(pose, now.align(pose, new FoxFrame.Grip(41, before.anchor()), now.anchor(), .5F));
     }
 
     @Test void allNineOrbsRetainIdentityAndTheSweepDoesNotSkipAThinTarget() {
@@ -85,7 +101,7 @@ class NineTailedFoxTest {
         var flank = FoxPose.body("mindSide", 5.98, new Vec3(9, 0, 0), -44);
         var beam = new FoxFrame.Beam(air.mouth(), Vec3.ZERO, .5);
         var packet = new FoxFrame(9, pose, air, flank, null, Vec3.ZERO, Vec3.ZERO,
-                false, List.of(), orbs, beam, null, List.of(), List.of());
+                null, List.of(), orbs, beam, null, List.of(), List.of());
         var received = FoxFrame.decode(packet.encode());
         for (var orb : orbs) assertEquals(orb, received.orb(orb.index()));
         assertEquals(0, received.air().mouth().distanceTo(received.breath().from()), .001);

@@ -17,7 +17,7 @@ final class FoxGrip {
     private final FoxArena space;
     private final FoxCombat battle;
     private LivingEntity captive;
-    private Vec3 locked, start, forward, floor;
+    private Vec3 locked, start, forward, floor, anchor;
     private double height;
     private int brokenAt = -1;
 
@@ -33,7 +33,11 @@ final class FoxGrip {
         brokenAt = -1;
     }
 
-    boolean bound() { return captive != null; }
+    private boolean bound() { return captive != null; }
+
+    FoxFrame.Grip snapshot() {
+        return bound() ? new FoxFrame.Grip(captive.getId(), anchor) : null;
+    }
 
     boolean cut(Vec3 point) {
         if (!bound()) return false;
@@ -85,7 +89,7 @@ final class FoxGrip {
         desired = desired.lerp(floor, slam);
         if (bound()) carry(move, tick, desired);
         double reach = ease(t, .65, 1.72) * (1 - ease(t, 4.66, 6.6));
-        Vec3 anchor = bound() ? captive.position().lerp(desired, .46) : desired;
+        anchor = bound() ? captive.position().lerp(desired, .46) : desired;
         Vec3 adjustment = anchor.subtract(start.add(reference(Math.min(t, 4.56))))
                 .add(0, height - RULES.gripHeight(), 0).scale(ease(reach, .24, 1));
         return new FoxPose("snare", t, fox.position(), fox.lockedMoveYaw(), 0, 1, adjustment);

@@ -98,7 +98,7 @@ final class FoxCombat {
     FoxFrame frame() {
         if (body == null && !avatar.active() && impacts.isEmpty()) return FoxFrame.EMPTY;
         return new FoxFrame(fox.runningMoveSequence(), body, air, flank, avatar.pose(), focus, avatar.palm(),
-                grip.bound(), blades, orbs.state(), breath, avatar.beam(), links, impacts);
+                grip.snapshot(), blades, orbs.state(), breath, avatar.beam(), links, impacts);
     }
 
     void cast(BeastMoveDefinition move, int tick) {

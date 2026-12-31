@@ -176,6 +176,17 @@ public final class NineTailedFoxEntity extends MultipartBossEntity {
         return frames[Math.floorMod(newest - age, HISTORY)];
     }
 
+    /** 客户端的尾部选框和渲染都跟随受缚者，服务器不使用显示位置结算。 */
+    public FoxPose alignGrip(FoxPose pose, float partial) {
+        var current = frame(0);
+        var grip = current.grip();
+        if (grip == null || !level().isClientSide()
+                || !(level().getEntity(grip.id()) instanceof LivingEntity target) || !target.isAlive()) return pose;
+        var previous = frame(1);
+        return grip.align(pose, previous.sequence() == current.sequence() ? previous.grip() : null,
+                target.getPosition(partial), partial);
+    }
+
     @Override public String debugStatus() {
         var frame = frame(0);
         FoxPose giant = frame.avatar();
@@ -243,6 +254,7 @@ public final class NineTailedFoxEntity extends MultipartBossEntity {
             parts[GIANT_FAR].place(AABB.ofSize(giant.far().add(0, 1.1, 0), 4.4, 3.9, 4.4));
         }
         if (frame.bound()) {
+            real = alignGrip(real, 1);
             for (int i = TAIL; i < FIRE; i++) {
                 double t = (i - TAIL) / (double) (FIRE - TAIL);
                 Vec3 a = real.tail(5, t), b = real.tail(5, t + 1.0 / (FIRE - TAIL));
