@@ -57,14 +57,14 @@ final class OrchardGuard {
         if (level.getEntity(id) instanceof BeastEntity existing) {
             if (!"alive".equals(receipts.status(id))) receipts.register(id);
             boolean idle = existing.getTarget() == null;
-            existing.restrictTo(root, idle ? rules.patrolRadius() : rules.leashRadius());
+            // 大树的根格埋在粗枝中。巡逻和脱战返程共用树下的落脚点，交战时仍以树根限距。
+            var home = idle ? patrolCenter(existing, root) : root;
+            existing.restrictTo(home, idle ? rules.patrolRadius() : rules.leashRadius());
             if (!root.closerThan(existing.blockPosition(), rules.leashRadius()) && place(level, root, existing, rules)) {
                 existing.setTarget(null);
                 existing.getNavigation().stop();
-            } else if (idle && !existing.isWithinRestriction() && existing.getNavigation().isDone()) {
-                // 脱战后走回原本的落脚点，避免让寻路器把树干顶部当作目的地。
-                existing.wildernessBirth().ifPresent(home ->
-                        existing.getNavigation().moveTo(home.x() + .5, home.y(), home.z() + .5, 1));
+            } else if (idle && !home.equals(root) && !existing.isWithinRestriction() && existing.getNavigation().isDone()) {
+                existing.getNavigation().moveTo(home.getX() + .5, home.getY(), home.getZ() + .5, 1);
             }
             return true;
         }
@@ -74,7 +74,6 @@ final class OrchardGuard {
         if (!(BuiltInRegistries.ENTITY_TYPE.get(type).create(level) instanceof BeastEntity beast)
                 || !place(level, root, beast, rules)) return false;
         beast.setUUID(id);
-        beast.restrictTo(root, rules.patrolRadius());
         beast.setPersistenceRequired();
         // 无州属的普通世界也会长一境树，守兽使用自身的基础属性。
         String profile = WildernessRuntime.regionAt(level, root).orElse("");
@@ -87,10 +86,15 @@ final class OrchardGuard {
             beast.assignWildernessBirth(new BeastBirth(realm, profile,
                     beast.getBlockX(), beast.getBlockY(), beast.getBlockZ(), false));
         });
+        beast.restrictTo(patrolCenter(beast, root), rules.patrolRadius());
         receipts.register(id);
         if (level.addFreshEntity(beast)) return true;
         receipts.forget(id);
         return false;
+    }
+
+    private static BlockPos patrolCenter(BeastEntity beast, BlockPos root) {
+        return beast.wildernessBirth().map(b -> new BlockPos(b.x(), b.y(), b.z())).orElse(root);
     }
 
     private static boolean place(ServerLevel level, BlockPos root, BeastEntity beast, OrchardRules.Guard rules) {
