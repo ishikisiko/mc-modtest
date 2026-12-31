@@ -181,7 +181,7 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 [细部施工器](../../tools/province_capitals/renovation/street_details.py)保留各地城门、住宅和桥栏等细部，按页号和区块内列号读取外露面与碰撞。东荒、灵岳、北原的独立街市稿提供铺位和人物落点；另四城在同名整城 JSON 的 `market_detail_layers` 里按左闭右开的行号区间指定要替换的 NPZ `details` 图层。重排原稿时同步区间，避免裁到隔壁住宅。街坊人物只在客户端附近显示，正式岗位仍绑定 WorldSim。
 
-[街市构件](../../src/main/java/com/example/yuanxian/market/QuarterBlock.java)在服务端用城内坐标、方块和形制确定所属店铺，柜身与柜面货品共用货单，见[物品配置](../../src/main/resources/data/yuanxian/market/catalog.json)的 `shops` 和 `street_offers`。在其他地点摆放同形制不会开店。[新增树位](../../blueprints/province_capitals/quarters/trees.json)由 `generateQuarterNativeTrees` 调用原版树种生成器采集，施工前保留原树占格。新树树冠碰到檐廊或根部占用通道时整株跳过。
+[街市构件](../../src/main/java/com/example/yuanxian/market/QuarterBlock.java)在服务端用城内坐标、方块和形制确定所属店铺，柜身与柜面货品共用货单，见[物品配置](../../src/main/resources/data/yuanxian/market/catalog.json)的 `shops` 和 `street_offers`。在其他地点摆放同形制不会开店。[新增树位](../../blueprints/province_capitals/quarters/trees.json)由 `generateQuarterNativeTrees` 采集原版种植土和备选树形。施工器先确定店面、挑檐、台阶和通路净空，再给总图上的树和新增树池选整株树形。各朝向和尺寸都放不下时，新增树池还会尝试原版备选树形。
 
 以下为原街市稿的来源与落位历史，当前铺面以街区施工器为准。
 
@@ -207,7 +207,9 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 0.209.0 起，[街道定坡](../../tools/province_capitals/renovation/steps.py)按通行轴线和门台定半格标高，整排投到路肩。单级缓坡用底半砖。连续陡坡至少三格宽，左右各留整石封边，转弯前铺平台。非通行侧保留整石挡墙。半砖和楼梯从[道路构件表](../../config/roads/prototype.json)按整砖取同一纹理。陈设落位后，[接坡器](../../tools/province_capitals/renovation/approaches.py)将落在高差地形上的巷尾延伸到能从陆门走到的街面。[检查器](../../tools/province_capitals/renovation/checks.py)按实际踏面、朝向和净空逐段核对，另查室内岗位可达性。
 
-州城[景观树](../../tools/province_capitals/vegetation.py)用泥土承托，树叶按六面邻接计算到原木的距离。对角相接的枝叶补齐连接，过长的树梢沿树冠内部延长枝干。整树采伐仍排除玩家放置的原木。中州在[整城施工](../../tools/province_capitals/central/game_world.py)时按树种选树干，独立街区的原版树沿用各自的生成器。
+0.263.0 起，州城[景观树](../../tools/province_capitals/vegetation.py)、[中州庭树](../../tools/province_capitals/central/game_world.py)、七府和千机阁与野外共用[树形和叶距生成器](../../tools/texture_pack/planting.py)。中州在种树前预留千机阁、西坡庄园和原有建筑的外框，避免后续改建截断邻树。树池、房檐和道路有冲突时按整株选择朝向和大小。六面带皮的木块用于横枝、气根和板根，整树采伐按同种原木归属处理，排除玩家放置的木料。
+
+[野外树形](../../src/main/java/com/example/yuanxian/worldplan/runtime/LandscapeTrees.java)按规划世界注册表中的树种匹配。原版树特征仍负责选址、附属物和叶距更新；区块装饰使用整株暂存和保留区检查。通天之阶在本区块内试放。古迹的枫叶和野外红枫共用五种方块，树冠按六面邻接设置自然叶距，作为建筑材料使用的叶块保留。客户端资源包独立于服务器施工，入口和导出见[源仙树木](../../tools/texture_pack/README.md)。
 
 东荒溪流从北向南逐排取两岸的低点，按[整城配置](../../blueprints/province_capitals/renovation/cities.json)中 `river.runout` 的距离在低岸上游降水位，再按 `river.depth` 下挖河床。拱桥和水关沿用这条水线。检查沿河街巷时也要查看游戏中水流更新后的地面。
 
