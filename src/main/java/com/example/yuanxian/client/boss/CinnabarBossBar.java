@@ -61,11 +61,17 @@ public final class CinnabarBossBar {
 
     private static void paint(GuiGraphics g, Font font, BossBarLayout b, BossBarPresentation data, float hp, float trail) {
         int x = b.x(), y = b.barY(), w = b.width();
+        // 用一层薄墨托住小首领的名字。只在两端按列淡出，避免整行文字逐列绘制。
+        if (data.compact()) g.fill(x, b.top() + 2, x + w + 1, y - 1, 0xA4111B1C);
         // Thin, irregular dry-ink silhouette. No changing noise or particles during combat.
         for (int column = -10; column < w + 11; column++) {
             int tip = column < 0 ? -column : Math.max(0, column - w);
             int fringe = Math.floorMod(column * 17, 7) == 0 ? 1 : 0;
             int inset = tip == 0 ? 0 : Math.min(4, tip / 2);
+            if (data.compact() && tip > 0) {
+                int alpha = 164 - tip * 16;
+                g.fill(x + column, b.top() + 2 + fringe + inset, x + column + 1, y - 1, alpha << 24 | 0x111B1C);
+            }
             g.fill(x + column, y - 2 + inset - fringe, x + column + 1, y + 7 - inset, 0xE51B2523);
         }
         g.fill(x - 2, y - 2, x + w - 1, y - 1, 0xB5D0BE91);

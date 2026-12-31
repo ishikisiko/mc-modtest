@@ -97,6 +97,12 @@ public class BeastRenderer<T extends BeastEntity> extends MobRenderer<T, BeastMo
         return EliteGuard.isElite(beast) ? eliteTexture : texture;
     }
 
+    @Override
+    protected boolean shouldShowName(T beast) {
+        // 准星对准守兽时顶部已有名字；仍尊重显式开启的名字显示。
+        return super.shouldShowName(beast) && (beast.shouldShowName() || !EliteGuard.isElite(beast));
+    }
+
     /** The model file's {@code scale}: applied before vanilla seats the model on the ground. */
     @Override
     protected void scale(T beast, PoseStack poseStack, float partialTick) {

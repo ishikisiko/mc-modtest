@@ -6,6 +6,7 @@ import com.example.yuanxian.combat.network.PoiseState;
 import com.example.yuanxian.cultivation.observation.ObservationRules;
 import com.example.yuanxian.combat.runtime.PoiseRules;
 import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.EliteGuard;
 import com.example.yuanxian.entity.beast.YanDengzhenEntity;
 import com.example.yuanxian.entity.beast.ZhuJiuyinEntity;
 import com.example.yuanxian.entity.npc.NpcEntity;
@@ -74,7 +75,8 @@ final class EnemyBars {
     }
 
     private static EnemyBar open(Mob mob, float before) {
-        boolean boss = !(mob instanceof NpcEntity) && PoiseRules.get().boss(EntityType.getKey(mob.getType()));
+        boolean boss = (mob instanceof BeastEntity beast && EliteGuard.isElite(beast))
+                || (!(mob instanceof NpcEntity) && PoiseRules.get().boss(EntityType.getKey(mob.getType())));
         return BARS.computeIfAbsent(mob.getId(), id -> new EnemyBar(before, boss));
     }
 

@@ -64,7 +64,9 @@ final class OrchardGuard {
             if (!root.closerThan(existing.blockPosition(), rules.leashRadius()) && place(level, root, existing, rules)) {
                 existing.setTarget(null);
                 existing.getNavigation().stop();
-            } else if (idle && !home.equals(root) && !existing.isWithinRestriction() && existing.getNavigation().isDone()) {
+            } else if (idle && !home.equals(root) && existing.getNavigation().isDone()
+                    && (!existing.isWithinRestriction() || existing.getY() > home.getY())) {
+                // 矮栏和粗根就在巡逻半径内。走上去后也要回到树下，避免一直停在栏顶。
                 existing.getNavigation().moveTo(home.getX() + .5, home.getY(), home.getZ() + .5, 1);
             }
             return true;

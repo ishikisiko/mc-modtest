@@ -22,6 +22,9 @@ def elite(t):
     if part.startswith("eye"):
         return (247, 167, 57)
     if part.startswith("bark_plate"):
+        # 相邻甲片在侧面共面，侧沿统一用一条旧金色，亮边和暗面留在上下两面。
+        if t.face in ("EAST", "WEST"):
+            return (176, 124, 65)
         if y > -0.5:
             coat = (105, 73, 46)
         elif abs(x) > 2 or z > 2:
