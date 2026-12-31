@@ -25,6 +25,7 @@ from province_capitals.game.compile import encode_streets
 SPEC=ROOT/'blueprints/province_capitals/central/game-spec.json'
 ESTATE = 'blueprints/player_estates/zhongzhou_placement.json'
 HEADQUARTERS = 'blueprints/qianji/zhongzhou_infill.json'
+TIANHENG = 'blueprints/tianheng/sites.json'
 PREVIEW=ROOT/'out/preview/province-capitals/central'
 DEFAULT_OUT=ROOT/'build/generated/province_capitals/resources'
 
@@ -63,7 +64,7 @@ def source_hashes(spec):
         'tools/province_capitals/central/export_game.py','tools/province_capitals/central/game_models.py',
         'tools/province_capitals/central/game_world.py','tools/province_capitals/central/source_game.mjs',
         'tools/province_capitals/game/compile.py',
-        'tools/province_capitals/vegetation.py', *TREE_SOURCES, ESTATE, HEADQUARTERS,
+        'tools/province_capitals/vegetation.py', *TREE_SOURCES, ESTATE, HEADQUARTERS, TIANHENG,
         'web/yunshan-city/src/world/plan.js','web/yunshan-city/src/world/field.js',
         'web/yunshan-city/src/world/geo.js','web/yunshan-city/src/world/geom.js',
         'web/yunshan-city/src/world/noise.js','web/yunshan-city/src/world/materials.js',
@@ -132,13 +133,16 @@ def prepare_buildings(spec,source,world,factory,adapt):
 
 
 def tree_reservations(world, rows):
-    """挑檐伸出地基。后续庄园、千机阁还要整列清理各自地块和撤并民居的完整外框。"""
+    """后续庄园、千机阁和天衡殿会整列清理各自地块和撤并民居的外框。"""
     estate = json.loads((ROOT / ESTATE).read_bytes())
     plot = next(c['plot'] for c in estate['candidates'] if c['id'] == estate['selected'])
-    plots = [plot, json.loads((ROOT / HEADQUARTERS).read_bytes())['plot']]
+    hall = json.loads((ROOT / TIANHENG).read_bytes())['zhongzhou']
+    plots = [plot, json.loads((ROOT / HEADQUARTERS).read_bytes())['plot'], hall['bounds']]
+    plots.extend((x, z, u + 1, v + 1) for x, z, u, v in hall['central_houses'].values())
     for row in rows:
         lo, hi = row['bounds']['min'], row['bounds']['max']
-        plots.append((lo[0], lo[2], hi[0] + 1, hi[2] + 1))
+        # 叶面伸出方块半格，紧靠檐口时还会把屋柱识别为相邻树干。
+        plots.append((lo[0] - 1, lo[2] - 1, hi[0] + 2, hi[2] + 2))
     reserved = bytearray(world.w * world.d)
     for x0, z0, x1, z1 in plots:
         for z in range(max(0, z0), min(world.d, z1)):

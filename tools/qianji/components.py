@@ -14,7 +14,8 @@ from . import bookcases
 
 SOURCE=ROOT/'blueprints/qianji/headquarters_materials.json'
 FACINGS=('north','east','south','west')
-SITE_SIZE=json.loads((ROOT/'blueprints/qianji/zhongzhou_infill.json').read_text())['size']
+SITE = json.loads((ROOT / 'blueprints/qianji/zhongzhou_infill.json').read_bytes())
+SITE_SIZE = SITE['size']
 
 class ConstructionScene(Scene):
     procedural_bookcases=True
@@ -129,25 +130,40 @@ def carve_openings(raw,openings):
                     if parts:raw[key]=parts
                     else:del raw[key]
 
-def native_tree(site, occupied=()):
-    x, y, z = math.floor(site['x']-.5), round(site['y']+1), math.floor(site['z']-.5)
-    h, kind = site['height'], site['kind']
-    if kind == 'bamboo':
-        out = {}
-        for dx, dz, height in [(-1,0,h), (0,1,h-1), (1,0,h)]:
-            out[x+dx, y-1, z+dz] = 'minecraft:dirt'
-            for i, state in enumerate(planting.bamboo(height, f'{x+dx}:{z+dz}')):
-                out[x+dx, y+i, z+dz] = state
-        return out
-    root = x, y, z
-    choices = planting.candidates(kind, root, (root, site['seed']), max_height=h+3)
-    for shape in choices:
-        if any(not (0 <= a < SITE_SIZE[0] and 0 <= b < SITE_SIZE[1])
-               or (a, j, b) != root and (a, j, b) in occupied for a, j, b in shape):
-            continue
-        shape[x, y-1, z] = 'minecraft:dirt'
-        return shape
-    raise ValueError(('总舵树位放不下完整树冠', site))
+def plant_garden(model):
+    """廊道下的垫石会占用斜坡。先建路和檐廊，再按实际坡面和通行净空种整株。"""
+    width, depth = SITE_SIZE
+    blocks, ground = model['blocks'], model['terrain']
+
+    def clear(x, y, z):
+        if not (0 <= x < width and 0 <= z < depth) or y <= ground[z * width + x] or (x, y, z) in blocks:
+            return False
+        feet = model['path_field'].get((x, z))
+        return feet is None or not feet <= y < feet + SITE['route_headroom']
+
+    for site in model['scene']['tree_sites']:
+        x, z = math.floor(site['x'] - .5), math.floor(site['z'] - .5)
+        kind, height = site['kind'], site['height']
+        stems = [(-1, 0, height), (0, 1, height - 1), (1, 0, height)] if kind == 'bamboo' else [(0, 0, height)]
+        for dx, dz, h in stems:
+            u, v = x + dx, z + dz
+            if not (0 <= u < width and 0 <= v < depth):
+                raise ValueError(('总舵树位超出地块', site))
+            y = ground[v * width + u] + 1
+            root, soil = (u, y, v), (u, y - 1, v)
+            if not blocks.get(soil, '').startswith('minecraft:grass_block') or (u, v) in model['path_field']:
+                raise ValueError(('总舵树位没有可用种植土', site, soil, blocks.get(soil)))
+            if kind == 'bamboo':
+                states = planting.bamboo(h, f'{u}:{v}')
+                choices = [{(u, y + j, v): state for j, state in enumerate(states)}]
+            else:
+                choices = planting.candidates(kind, root, (root, site['seed']), max_height=h + 3, planter=True)
+            tree = next((shape for shape in choices if all(clear(*p) for p in shape)), None)
+            if not tree:
+                raise ValueError(('总舵树位放不下完整树冠', site, root))
+            blocks[soil] = 'minecraft:dirt'
+            blocks.update(tree)
+        site['trimmed_leaf_blocks'] = 0
 
 def identity():
     paths=[SOURCE,bookcases.SOURCE,Path(bookcases.__file__),ROOT/'blueprints/qianji/headquarters_design.json',ROOT/'blueprints/qianji/zhongzhou_headquarters.json',ROOT/'blueprints/qianji/zhongzhou_infill.json',ROOT/'blueprints/qianji/lighting.json',ROOT/'tools/qianji/headquarters.py',ROOT/'tools/qianji/infill.py',Path(__file__),ROOT/'tools/lord_manors/geometry.py']
@@ -233,20 +249,6 @@ def compile_components():
             for z in range(math.ceil(b[2]-b[5]/2),math.floor(b[2]+b[5]/2)):
                 position=x,math.floor(b[1]+1),z
                 if position not in blocks:blocks[position]='minecraft:water[level=0]'
-    occupied = set(blocks) | {(x,y,z) for x,y,z,_,_ in scene["kit"]}
-    for site in scene['tree_sites']:
-        tree = native_tree(site, occupied)
-        occupied.update(tree)
-        site['trimmed_leaf_blocks'] = 0
-        for p,state in tree.items():
-            if not(0<=p[0]<SITE_SIZE[0] and 0<=p[2]<SITE_SIZE[1]):raise ValueError('总舵原版树越出地块')
-            # 原木根部可替换种植土，树冠不能侵入屋面/梁架。
-            if p in converted and state.split('[',1)[0].endswith(('_leaves','_log','_wood')):
-                existing={b[6] for b in converted[p][0]}
-                root=(math.floor(site['x']-.5),round(site['y']+1),math.floor(site['z']-.5))
-                thin_planting_surface=p==root and all(b[4]<=4 for b in converted[p][0])
-                if not thin_planting_surface and existing-{'grass','moss','soil','stone','stone_dark','paving'}:raise ValueError(f'原版树侵入总舵构件 {site} {p} {existing}')
-            blocks[p]=state
     # 委托榜保留真实交互，锚点控制同一座总舵的客户端动效。
     blocks[tuple(access['board'])]='yuanxian:jianghu_board[facing=north]'
     blocks[tuple(access['atmosphere_anchor'])]='yuanxian:qianji_atmosphere_anchor[facing=north]'
@@ -259,6 +261,7 @@ def compile_components():
     for x, y, z, state, owner in scene["kit"]:
         if result["blocks"].get((x, y, z)) != state:
             raise ValueError(("总舵接路覆盖建材", owner, x, y, z, state))
+    plant_garden(result)
     result["construction_checks"]["shared_cells"] = len(scene["kit"])
     return result
 

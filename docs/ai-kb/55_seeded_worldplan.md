@@ -207,7 +207,7 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 0.209.0 起，[街道定坡](../../tools/province_capitals/renovation/steps.py)按通行轴线和门台定半格标高，整排投到路肩。单级缓坡用底半砖。连续陡坡至少三格宽，左右各留整石封边，转弯前铺平台。非通行侧保留整石挡墙。半砖和楼梯从[道路构件表](../../config/roads/prototype.json)按整砖取同一纹理。陈设落位后，[接坡器](../../tools/province_capitals/renovation/approaches.py)将落在高差地形上的巷尾延伸到能从陆门走到的街面。[检查器](../../tools/province_capitals/renovation/checks.py)按实际踏面、朝向和净空逐段核对，另查室内岗位可达性。
 
-0.263.0 起，州城[景观树](../../tools/province_capitals/vegetation.py)、[中州庭树](../../tools/province_capitals/central/game_world.py)、七府和千机阁与野外共用[树形和叶距生成器](../../tools/texture_pack/planting.py)。中州在种树前预留千机阁、西坡庄园和原有建筑的外框，避免后续改建截断邻树。树池、房檐和道路有冲突时按整株选择朝向和大小。六面带皮的木块用于横枝、气根和板根，整树采伐按同种原木归属处理，排除玩家放置的木料。
+0.263.0 起，州城[景观树](../../tools/province_capitals/vegetation.py)、[中州庭树](../../tools/province_capitals/central/game_world.py)、七府和千机阁与野外共用[树形和叶距生成器](../../tools/texture_pack/planting.py)。中州在种树前预留千机阁、西坡庄园、天衡殿和原有建筑的外框，避免后续改建截断邻树。总舵先建阶廊和路基，再按成品坡面检查每株树的种植土和枝冠。树池、房檐和道路有冲突时按整株选择朝向和大小。六面带皮的木块用于横枝、气根和板根，整树采伐按同种原木归属处理，排除玩家放置的木料。
 
 [野外树形](../../src/main/java/com/example/yuanxian/worldplan/runtime/LandscapeTrees.java)按规划世界注册表中的树种匹配。原版树特征仍负责选址、附属物和叶距更新；区块装饰使用整株暂存和保留区检查。通天之阶在本区块内试放。古迹的枫叶和野外红枫共用五种方块，树冠按六面邻接设置自然叶距，作为建筑材料使用的叶块保留。客户端资源包独立于服务器施工，入口和导出见[源仙树木](../../tools/texture_pack/README.md)。
 
