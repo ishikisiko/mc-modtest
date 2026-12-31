@@ -15,7 +15,7 @@
     "MeditationHeldItemMixin",
     "MeditationCameraAccess",
     "NewWorldPresetMixin",
-    "TreePackOptionsMixin",
+    "ArtworkOptionsMixin",
     "LegacyHeldItemMixin",
     "GauntletHandRendererAccess",
     "GauntletItemInHandLayerMixin",

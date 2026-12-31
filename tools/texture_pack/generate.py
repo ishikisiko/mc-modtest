@@ -1,9 +1,9 @@
-"""yxTreePack：只打包树木；资源包留在核心的独立目录，树形由服务端分包读取。"""
+"""yxTreePack：三组可独立开关的贴图放在核心里，树形由服务端分包读取。"""
 import gzip
 import json
 from pathlib import Path
 
-from .pack import tree_pack
+from .pack import ground_pack, tree_pack, work_pack
 from .planting import CONFIG, FORMS, MAPLE, template
 
 
@@ -32,10 +32,11 @@ def forest():
 
 
 def generate(out):
-    for name, data in tree_pack().items():
-        path = out / "resourcepacks/trees" / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+    for folder, pack in (("trees", tree_pack), ("ground", ground_pack), ("workblocks", work_pack)):
+        for name, data in pack().items():
+            path = out / "resourcepacks" / folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
     path = out / "data/yuanxian/worldgen/trees.json.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
     data = json.dumps(forest(), separators=(",", ":")).encode()

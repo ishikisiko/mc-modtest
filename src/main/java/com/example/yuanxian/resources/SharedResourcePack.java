@@ -31,9 +31,21 @@ import org.jetbrains.annotations.Nullable;
 /** 共享组和外置配套资源使用同一层级；整合包作者只需提供要覆盖的标准资源。 */
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class SharedResourcePack extends AbstractPackResources {
-    private static final ResourceLocation TREE_PACK = ResourceLocation.fromNamespaceAndPath(
-            YuanxianMod.MOD_ID, "resourcepacks/trees");
-    public static final String TREE_PACK_ID = "mod/" + TREE_PACK;
+    public enum Artwork {
+        TREES("trees", "源仙树木"),
+        GROUND("ground", "源仙地表"),
+        WORKBLOCKS("workblocks", "源仙工作方块");
+
+        private final ResourceLocation location;
+        private final String title;
+
+        Artwork(String folder, String title) {
+            this.location = ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID, "resourcepacks/" + folder);
+            this.title = title;
+        }
+
+        public String id() { return "mod/" + location; }
+    }
     private final PackedResourceStore store;
     private final PackType type;
     private final ContentBundle bundle;
@@ -61,8 +73,12 @@ public final class SharedResourcePack extends AbstractPackResources {
 
     @SubscribeEvent public static void find(AddPackFindersEvent event) {
         PackType type = event.getPackType();
-        event.addPackFinders(TREE_PACK, PackType.CLIENT_RESOURCES, Component.literal("源仙树木"),
-                PackSource.BUILT_IN, false, Pack.Position.BOTTOM);
+        if (type == PackType.CLIENT_RESOURCES) {
+            for (var pack : Artwork.values()) {
+                event.addPackFinders(pack.location, type, Component.literal(pack.title),
+                        PackSource.BUILT_IN, false, Pack.Position.BOTTOM);
+            }
+        }
         event.addRepositorySource(consumer -> {
             var location = location("shared_resources", "源仙配套资源");
             Pack pack = Pack.readMetaAndCreate(location, new Pack.ResourcesSupplier() {

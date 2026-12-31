@@ -122,7 +122,7 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
 
 job('yxTreePack', 'tree_pack', '-m tools.texture_pack.generate',
     [*TREE_SHAPES, 'tools/texture_pack/generate.py', 'tools/texture_pack/pack.py',
-     'tools/texture_pack/paths.py', 'tools/texture_pack/textures/trees/**'], tracked=True)
+     'tools/texture_pack/paths.py', 'tools/texture_pack/textures/**'], tracked=True)
 job('yxStructureLibrary', 'structures',
     'tools/generate_all_structures.py --library-only --mc-version 1.21.1 --output src/main/resources/data/yuanxian/structure',
     [*MODSET, 'tools/generate_*library.py', 'tools/generate_mod_block_fallbacks.py',

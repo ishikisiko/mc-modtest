@@ -1,7 +1,7 @@
 """把树和工作方块打成一个资源包，并对照原版检查。
 
 叶子每种三张混用，不跟群系变色；两三块里有一块另插一对两格宽的枝叶面，柳往下挂半格、白桦挂四分之一格；原木两张混用；竹叶放大到两格宽。
-地面那组不进包：岩石和泥土是 4×4 格的整幅图，原版模型不能按坐标取其中一格。"""
+模组另外提供地表包。岩石和泥土的 4×4 格大图由客户端按坐标取样。"""
 import io
 import json
 import zipfile
@@ -121,30 +121,111 @@ def trees(files):
         })
 
 
-def tree_pack():
-    files = {}
-    trees(files)
-    files["pack.mcmeta"] = json.dumps({"pack": {"pack_format": 34, "description": "源仙树木（32×32，带 LabPBR）"}},
+def described(files, description, icon):
+    files["pack.mcmeta"] = json.dumps({"pack": {"pack_format": 34, "description": description}},
                                      ensure_ascii=False).encode()
-    icon = io.BytesIO()
-    Image.open(paths.file("trees", "cherry_leaves_0")).resize((128, 128), 0).save(icon, "PNG")
-    files["pack.png"] = icon.getvalue()
+    buffer = io.BytesIO()
+    with Image.open(icon) as image:
+        image.resize((128, 128), Image.Resampling.NEAREST).save(buffer, "PNG")
+    files["pack.png"] = buffer.getvalue()
     return files
 
 
-def blocks(vanilla, files):
+def tree_pack():
+    files = {}
+    trees(files)
+    return described(files, "树皮、枝叶和竹林，32×32，含 LabPBR", paths.file("trees", "cherry_leaves_0"))
+
+
+def blocks(files):
     root = paths.ROOT / "blocks"
     for p in sorted(root.rglob("*")):
-        if p.is_file(): files[MC + "textures/" + p.relative_to(root).as_posix()] = p.read_bytes()
-    for n in ("dispenser", "dropper"):                                       # 原版借用熔炉的侧面和顶面，这里改指石匣
-        for tail, swap in (("", dict(side="minecraft:block/dispenser_side", top="minecraft:block/dispenser_top")), ("_vertical", dict(side="minecraft:block/dispenser_top"))):
-            m = json.loads(vanilla.read(f"{MC}models/block/{n}{tail}.json")); m["textures"].update(swap); files[f"{MC}models/block/{n}{tail}.json"] = text(m)
+        if p.is_file():
+            files[MC + "textures/" + p.relative_to(root).as_posix()] = p.read_bytes()
+    # 发射器与投掷器的侧面、顶面改用石匣，避免跟着熔炉变成青砖灶。
+    for name in ("dispenser", "dropper"):
+        for suffix in ("", "_vertical"):
+            textures = {"front": f"minecraft:block/{name}_front{suffix}",
+                        "side": "minecraft:block/dispenser_top" if suffix else "minecraft:block/dispenser_side"}
+            if not suffix:
+                textures["top"] = "minecraft:block/dispenser_top"
+            files[f"{MC}models/block/{name}{suffix}.json"] = text({
+                "parent": "minecraft:block/orientable" + suffix, "textures": textures})
+
+
+def work_pack():
+    files = {}
+    blocks(files)
+    return described(files, "炉灶、箱柜和工位，32×32，含 LabPBR", paths.file("blocks", "block/crafting_table_front"))
+
+
+def ground_pack():
+    files = {}
+
+    def image(source, target):
+        for tail in ("", "_n", "_s"):
+            files[f"{MC}textures/block/{target}{tail}.png"] = paths.file("ground", source + tail).read_bytes()
+
+    def states(block, variants):
+        files[f"{MC}blockstates/{block}.json"] = text({"variants": variants})
+
+    def variants(name, count, parent):
+        choices = []
+        for i in range(count):
+            model = name if i == 0 else f"{name}_yx{i}"
+            image(f"{name}_{i}", model)
+            key = "all" if parent == "cube_all" else "cross"
+            files[f"{MC}models/block/{model}.json"] = text({
+                "parent": "minecraft:block/" + parent, "textures": {key: "minecraft:block/" + model}})
+            choices.append({"model": "minecraft:block/" + model})
+        return choices
+
+    for name in ("poppy", "dandelion", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
+                 "red_mushroom", "brown_mushroom", "mushroom_stem"):
+        image(name, name)
+    for name, count in (("short_grass", 4), ("fern", 2)):
+        states(name, {"": variants(name, count, "tinted_cross")})
+    states("tall_grass", {"half=lower": variants("tall_grass_bottom", 2, "tinted_cross"),
+                          "half=upper": variants("tall_grass_top", 2, "tinted_cross")})
+    states("gravel", {"": variants("gravel", 2, "cube_all")})
+
+    # 大图完整进入图集，法线和材质图共用每个面的 UV。物品和破坏粒子使用同一个模型的材质。
+    for name in ("stone", "andesite", "tuff", "mossy_cobblestone", "moss_block", "dirt", "coarse_dirt",
+                 "red_mushroom_block", "brown_mushroom_block"):
+        rock = name in ("stone", "andesite", "tuff", "mossy_cobblestone")
+        mushroom = name.endswith("_mushroom_block")
+        image(name + "_wall", name)
+        textures = {"side": "minecraft:block/" + name, "particle": "#side"}
+        if rock:
+            image(name + "_top_wall", name + "_yx_top")
+            textures["cap"] = f"minecraft:block/{name}_yx_top"
+        block = {"parent": "minecraft:block/block", "loader": "yuanxian:terrain",
+                 "textures": textures, "single_face": mushroom}
+        files[f"{MC}models/block/{name}.json"] = text(block)
+        if mushroom:
+            # 大蘑菇保留原版 multipart，只有外皮使用跨格图，断开的内面仍显示菌肉。
+            files[f"{MC}models/block/{name}_inventory.json"] = text({**block, "single_face": False})
+        else:
+            # 泥土和石头的原版随机旋转会打断相邻岩脊和土层。
+            states(name, {"": {"model": "minecraft:block/" + name}})
+
+    grass = {"side": "minecraft:block/dirt", "particle": "#side"}
+    for slot, name, count in (("top", "grass_block_top", 4), ("edge", "grass_block_side_overlay", 3)):
+        for i in range(count):
+            texture = name if i == 0 else f"{name}_yx{i}"
+            image(f"{name}_{i}", texture)
+            grass[slot + str(i)] = "minecraft:block/" + texture
+    files[f"{MC}models/block/grass_block.json"] = text({
+        "parent": "minecraft:block/block", "loader": "yuanxian:terrain", "textures": grass})
+    states("grass_block", {"snowy=false": {"model": "minecraft:block/grass_block"},
+                           "snowy=true": {"model": "minecraft:block/grass_block_snow"}})
+    return described(files, "山石、泥土、花草和菌类，含 LabPBR", paths.file("ground", "mossy_cobblestone_wall"))
 
 
 def build(jar=None, out=OUT):
     files = tree_pack()
     with zipfile.ZipFile(jar or minecraft_jar()) as vanilla:
-        blocks(vanilla, files)
+        blocks(files)
         files["pack.mcmeta"] = json.dumps({"pack": {"pack_format": 34, "description": "源仙：树和工作方块（32×32，带 LabPBR）"}}, ensure_ascii=False).encode()
         out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
