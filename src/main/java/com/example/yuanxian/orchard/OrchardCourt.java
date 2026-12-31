@@ -74,7 +74,7 @@ final class OrchardCourt {
             x1 = Math.max(x1, row[0]);
             z0 = Math.min(z0, row[1]);
             z1 = Math.max(z1, row[1]);
-            y0 = Math.min(y0, row[2]);
+            y0 = Math.min(y0, row.length == 4 ? row[2] : row[4]);
             y1 = Math.max(y1, row[row.length - 2]);
         }
         lower = new BlockPos(x0, y0 - 3, z0);

@@ -94,6 +94,15 @@ class OrchardSanctuariesTest(unittest.TestCase):
                         self.assertIn((-7, 1, 6), seen)
                         self.assertIn((-7, 11, 6), seen)
                         self.assertIn((11, 11, -3), seen)
+                        self.assertIn((-6, 1, -5), seen)
+
+    def test_columns_bear_on_the_terrace_even_at_the_edge_of_a_court(self):
+        for make in (s.stone_cleft, s.well_court, s.hanging_court):
+            for other in (False, True):
+                m = make(other)
+                for (x, y, z), piece in m.frame.pieces.items():
+                    if piece.cut in ("foot", "plinth"):
+                        self.assertEqual(y - 1, m.ground[x, z][0], (m.name, other, x, y, z))
 
     def test_water_sources_have_a_bed_and_closed_banks(self):
         for make in (s.stone_cleft, s.well_court, s.hanging_court):
