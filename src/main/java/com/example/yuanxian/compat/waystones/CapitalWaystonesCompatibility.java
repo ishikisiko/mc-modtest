@@ -2,9 +2,14 @@ package com.example.yuanxian.compat.waystones;
 
 import com.example.yuanxian.worldplan.capital.CapitalCity;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.waystones.api.MutableWaystone;
 import net.blay09.mods.waystones.api.WaystoneOrigin;
+import net.blay09.mods.waystones.api.WaystoneStyles;
+import net.blay09.mods.waystones.api.WaystonesAPI;
 import net.blay09.mods.waystones.api.event.WaystoneInitializedEvent;
 import net.blay09.mods.waystones.block.WaystoneBlock;
 import net.blay09.mods.waystones.block.WaystoneBlockBase;
@@ -14,6 +19,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -86,5 +93,45 @@ public final class CapitalWaystonesCompatibility {
                 return;
             }
         }
+    }
+
+    static boolean ensureDongtianStone(ServerLevel level, BlockPos preferred, List<BlockPos> fallbacks,
+                                       String name, @Nullable ServerPlayer owner, boolean allowPlace) {
+        var candidates = new ArrayList<BlockPos>(fallbacks.size() + 1);
+        candidates.add(preferred);
+        candidates.addAll(fallbacks);
+        for (var pos : candidates) {
+            if (!level.hasChunkAt(pos)) continue;
+            var existing = WaystonesAPI.getWaystoneAt(level, pos)
+                    .filter(stone -> stone.isValidInLevel(level));
+            if (existing.isEmpty()) continue;
+            var stone = existing.get();
+            if (owner != null) {
+                if (stone instanceof MutableWaystone mutable
+                        && ("洞天浮岛".equals(stone.getName().getString()) || stone.getName().getString().isBlank())) {
+                    mutable.setName(Component.literal(name));
+                }
+                WaystonesAPI.activateWaystone(owner, stone);
+            }
+            return true;
+        }
+        if (!allowPlace) return false;
+        for (var pos : candidates) {
+            if (!level.hasChunkAt(pos) || !level.isInWorldBounds(pos)
+                    || !level.getWorldBorder().isWithinBounds(pos)) continue;
+            if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) continue;
+            var floor = level.getBlockState(pos.below());
+            if (floor.isAir() || !floor.getFluidState().isEmpty()
+                    || floor.getCollisionShape(level, pos.below()).isEmpty()) continue;
+            var placed = WaystonesAPI.placeWaystone(level, pos, WaystoneStyles.DEFAULT);
+            if (placed.isEmpty()) continue;
+            var stone = placed.get();
+            if (stone instanceof MutableWaystone mutable) {
+                mutable.setName(Component.literal(name));
+            }
+            if (owner != null) WaystonesAPI.activateWaystone(owner, stone);
+            return true;
+        }
+        return false;
     }
 }

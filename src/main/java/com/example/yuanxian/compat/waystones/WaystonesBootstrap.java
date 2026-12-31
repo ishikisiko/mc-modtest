@@ -33,4 +33,19 @@ public final class WaystonesBootstrap {
                                           net.minecraft.world.level.chunk.ChunkAccess chunk) {
         if (ModList.get().isLoaded("waystones")) CapitalWaystonesCompatibility.place(city, level, chunk);
     }
+
+    public static boolean isLoaded() {
+        return ModList.get().isLoaded("waystones");
+    }
+
+    /** 在洞天浮岛放置或激活传送石碑；未安装 Waystones 时返回 false。 */
+    public static boolean ensureDongtianStone(net.minecraft.server.level.ServerLevel level,
+                                              net.minecraft.core.BlockPos preferred,
+                                              java.util.List<net.minecraft.core.BlockPos> fallbacks,
+                                              String name,
+                                              @javax.annotation.Nullable net.minecraft.server.level.ServerPlayer owner,
+                                              boolean allowPlace) {
+        return ModList.get().isLoaded("waystones")
+                && CapitalWaystonesCompatibility.ensureDongtianStone(level, preferred, fallbacks, name, owner, allowPlace);
+    }
 }

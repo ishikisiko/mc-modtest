@@ -13,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** 石坪上的选房与回程共用服务端的一次报价；平面取自实际施工单。 */
+/** 洞天管家的选房、离岛运转与回程共用服务端的一次报价；平面取自实际施工单。 */
 public final class HousingScreen extends Screen {
     private final List<HousingTemplates.Info> houses = HousingTemplates.players();
     private HousingOffer offer;

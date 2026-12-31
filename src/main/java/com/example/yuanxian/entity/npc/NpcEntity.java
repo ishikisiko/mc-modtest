@@ -463,6 +463,7 @@ public abstract class NpcEntity extends PathfinderMob implements MotionCue.Track
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand == InteractionHand.MAIN_HAND
+                && !com.example.yuanxian.housing.HousingRuntime.isSteward(this)
                 && player.getMainHandItem().is(com.example.yuanxian.item.ModItems.FIVE_COLOR_GOLDEN_LOTUS.get())) {
             if (player instanceof ServerPlayer serverPlayer)
                 NpcNascentRuntime.give(serverPlayer, this, serverPlayer.getMainHandItem());

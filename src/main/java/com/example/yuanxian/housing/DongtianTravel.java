@@ -1,5 +1,6 @@
 package com.example.yuanxian.housing;
 
+import com.example.yuanxian.compat.waystones.WaystonesBootstrap;
 import com.example.yuanxian.housing.HousingSavedData.Island;
 import com.example.yuanxian.talisman.TalismanContent;
 import com.example.yuanxian.talisman.TalismanTravel;
@@ -36,7 +37,9 @@ public final class DongtianTravel {
         var stack = player.getItemInHand(hand);
         if (!TalismanTravel.usable(player) || !stack.is(TalismanContent.DONGTIAN.get())) return false;
         if (player.level().dimension() == LEVEL) {
-            message(player, "已在洞天，空手右键石坪即可返回出发地。");
+            message(player, WaystonesBootstrap.isLoaded()
+                    ? "已在洞天，右键洞天管家可选房或返回出发地，也可使用一旁的传送石碑。"
+                    : "已在洞天，右键洞天管家可选房或返回出发地。");
             return false;
         }
         if (PENDING.containsKey(player.getUUID())) return true;
@@ -170,7 +173,11 @@ public final class DongtianTravel {
         if (!player.getAbilities().instabuild) trip.stack.shrink(1);
         player.getInventory().setChanged();
         player.containerMenu.broadcastChanges();
-        finish(trip, "空手右键石坪可选房，或免费返回出发地。");
+        boolean waystone = HousingRuntime.ensureFacility(trip.target, player.getUUID(), trip.island, player);
+        finish(trip, "");
+        player.displayClientMessage(Component.literal(waystone
+                ? "已抵达洞天。右键洞天管家可选房、设置离岛运转或返回来处，一旁的传送石碑已激活。"
+                : "已抵达洞天。右键洞天管家可选房、设置离岛运转或返回来处。"), false);
     }
 
     private static void depart(Trip trip) {

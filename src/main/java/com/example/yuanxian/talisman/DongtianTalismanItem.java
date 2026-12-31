@@ -19,7 +19,7 @@ public final class DongtianTalismanItem extends Item {
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> out, TooltipFlag flag) {
         out.add(Component.literal("右键回到自己的洞天，到达后消耗一张"));
-        out.add(Component.literal("空手右键石坪可选房，也可免费返回出发地"));
+        out.add(Component.literal("右键洞天管家可选房或免费返回出发地，也可用岛上传送石碑往返"));
     }
 
     @Override public InteractionResult useOn(UseOnContext context) {

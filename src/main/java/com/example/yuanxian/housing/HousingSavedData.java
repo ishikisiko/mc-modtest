@@ -53,6 +53,7 @@ public final class HousingSavedData extends SavedData {
     static final class Island {
         final int index;
         int terrainCursor;
+        boolean waystonePlaced;
         TravelPoint outside;
         Build build;
         final Set<Long> edits = new HashSet<>();
@@ -124,9 +125,10 @@ public final class HousingSavedData extends SavedData {
                     throw new IllegalArgumentException("洞天回程点不能指向洞天");
             }
             if (row.contains("build")) island.build = Build.read(row.getCompound("build"));
+            island.waystonePlaced = row.getBoolean("waystone_placed");
             for (long pos : row.getLongArray("edits")) island.edits.add(pos);
-            if (!island.ready() && (island.build != null || island.outside != null))
-                throw new IllegalArgumentException("未建成的浮岛已有住宅或回程点");
+            if (!island.ready() && (island.build != null || island.outside != null || island.waystonePlaced))
+                throw new IllegalArgumentException("未建成的浮岛已有住宅、石碑或回程点");
         }
         for (var entry : root.getList("running_islands", Tag.TAG_INT_ARRAY)) {
             var owner = NbtUtils.loadUUID(entry);
@@ -149,6 +151,7 @@ public final class HousingSavedData extends SavedData {
             if (island.outside != null)
                 row.put("outside", TravelPoint.CODEC.encodeStart(NbtOps.INSTANCE, island.outside).getOrThrow());
             if (island.build != null) row.put("build", island.build.save());
+            if (island.waystonePlaced) row.putBoolean("waystone_placed", true);
             row.putLongArray("edits", island.edits.stream().mapToLong(Long::longValue).sorted().toArray());
             list.add(row);
         });

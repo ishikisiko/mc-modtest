@@ -86,6 +86,12 @@ class HousingTest {
         assertEquals(new BlockPos(1024, 96, 0), plan.origin(1));
         assertEquals(new BlockPos(0, 96, 1024), plan.origin(plan.perRow()));
         assertTrue(plan.landing().contains(plan.arrival().getX(), plan.arrival().getZ()));
+        assertTrue(plan.landing().contains(plan.steward().getX(), plan.steward().getZ()));
+        assertTrue(plan.landing().contains(plan.waystone().getX(), plan.waystone().getZ()));
+        assertNotEquals(plan.arrival(), plan.steward());
+        assertNotEquals(plan.arrival(), plan.waystone());
+        assertNotEquals(plan.steward(), plan.waystone());
+        assertNotEquals(HousingRuntime.stewardId(UUID.randomUUID()), HousingRuntime.stewardId(UUID.randomUUID()));
         for (var h : HousingTemplates.players()) for (int turn = 0; turn < 4; turn++) {
             int w = turn % 2 == 0 ? h.width() : h.depth();
             int d = turn % 2 == 0 ? h.depth() : h.width();
@@ -201,6 +207,7 @@ class HousingTest {
         assertFalse(data.requested(owner));
         assertSame(island, data.reserve(owner));
         island.terrainCursor = IslandPlan.get().runs().size();
+        island.waystonePlaced = true;
         data.setRunning(owner, true);
         island.outside = new TravelPoint(ResourceLocation.parse("minecraft:overworld"), -12.25, 74.5, 31.7, 55, 23);
         island.build = new HousingSavedData.Build("shanlang", 3, 6, 11);
@@ -213,7 +220,9 @@ class HousingTest {
         var loaded = HousingSavedData.load(raw, null);
         var result = loaded.reserve(owner);
         assertTrue(loaded.requested(owner));
+        assertTrue(result.waystonePlaced);
         assertFalse(loaded.requested(friend));
+        assertFalse(loaded.reserve(friend).waystonePlaced);
         assertEquals(island.origin(), result.origin());
         assertEquals(island.outside, result.outside);
         assertEquals("shanlang", result.build.house);

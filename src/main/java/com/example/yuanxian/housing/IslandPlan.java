@@ -31,6 +31,14 @@ record IslandPlan(int width, int depth, int height, int spacing, int perRow, int
         return ChunkPos.rangeClosed(new ChunkPos(base), new ChunkPos(base.offset(width - 1, 0, depth - 1))).toList();
     }
 
+    BlockPos steward() {
+        return new BlockPos(landing.maxX - 2, 0, arrival.getZ());
+    }
+
+    BlockPos waystone() {
+        return new BlockPos(landing.minX + 1, 0, arrival.getZ());
+    }
+
     boolean nearLanding(BlockPos base, BlockPos p) {
         int x = p.getX() - base.getX(), z = p.getZ() - base.getZ();
         return Math.abs(p.getY() - base.getY()) <= 5
@@ -61,7 +69,8 @@ record IslandPlan(int width, int depth, int height, int spacing, int perRow, int
                 || spacing < 256 || spacing > 65536 || perRow < 1 || perRow > 1024
                 || budget < 128 || budget > 65536 || timeout < 1 || rescueY < -64 || rescueY >= height
                 || !pad.contains(arrival.getX(), arrival.getZ()) || arrival.getY() != 0
-                || pad.minX < 0 || pad.minZ < 0 || pad.maxX > width || pad.maxZ > houseZ || houseZ > depth)
+                || pad.minX < 0 || pad.minZ < 0 || pad.maxX > width || pad.maxZ > houseZ || houseZ > depth
+                || pad.maxX - pad.minX < 5)
             throw new IllegalArgumentException("洞天岛距、石坪或施工参数无效");
         var runs = new ArrayList<Run>();
         BlockPos low = BlockPos.ZERO, high = BlockPos.ZERO;

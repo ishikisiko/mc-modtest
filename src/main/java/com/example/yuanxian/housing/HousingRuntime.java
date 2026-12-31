@@ -1,11 +1,17 @@
 package com.example.yuanxian.housing;
 
 import com.example.yuanxian.command.ModCommands;
+import com.example.yuanxian.compat.waystones.WaystonesBootstrap;
+import com.example.yuanxian.entity.ModEntities;
+import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.housing.HousingSavedData.Build;
 import com.example.yuanxian.housing.HousingSavedData.Island;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
 import com.example.yuanxian.spiritstone.SpiritStoneStorage;
+import com.example.yuanxian.talisman.TalismanTravel;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import javax.annotation.Nullable;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,10 +19,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -29,7 +34,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.LoggerFactory;
 
-/** 石坪只给本人报价。建房事务在服务器预检后扣款，已付款的施工单可以跨重启续建。 */
+/** 洞天管家只给岛主本人报价。建房事务在服务器预检后扣款，已付款的施工单可以跨重启续建。 */
 public final class HousingRuntime {
     private record Session(UUID nonce, long expires, int cost, String currency, HousingOffer.Operation operation) {}
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
@@ -97,7 +102,7 @@ public final class HousingRuntime {
         var island = data.islands.get(owner);
         if (!DongtianTravel.atLanding(p, island)) return;
         if (session.expires < p.serverLevel().getGameTime()) {
-            p.displayClientMessage(Component.literal("请重新右键石坪。"), true);
+            p.displayClientMessage(Component.literal("请重新右键洞天管家。"), true);
             return;
         }
         switch (intent.action()) {
@@ -156,7 +161,7 @@ public final class HousingRuntime {
             var p = level.getServer().getPlayerList().getPlayer(job.owner);
             if (p == null || !DongtianTravel.atLanding(p, job.island)
                     || job.cost != HousingConfig.BUILD_COST.get() || !job.currency.equals(HousingConfig.CURRENCY.get())) {
-                finish(level, job, "离开石坪或费用发生变化，已取消建房，未扣款。");
+                finish(level, job, "离开洞天管家过远或费用发生变化，已取消建房，未扣款。");
                 return;
             }
             String error = job.preflight(level);
@@ -228,18 +233,107 @@ public final class HousingRuntime {
 
     private static void rightClick(PlayerInteractEvent.RightClickBlock e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || p.level().dimension() != DongtianTravel.LEVEL || e.isCanceled()) return;
-        if (locked(p.serverLevel(), e.getPos())) {
-            e.setCanceled(true);
-            return;
+        if (locked(p.serverLevel(), e.getPos())) e.setCanceled(true);
+    }
+
+    public static UUID stewardId(UUID owner) {
+        return UUID.nameUUIDFromBytes(("yuanxian:dongtian_steward:" + owner).getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static boolean isSteward(NpcEntity npc) {
+        if (!(npc.level() instanceof ServerLevel level) || level.dimension() != DongtianTravel.LEVEL || npc.isLedgerAvatar())
+            return false;
+        var data = HousingSavedData.get(level.getServer());
+        for (var owner : data.islands.keySet()) {
+            if (stewardId(owner).equals(npc.getUUID())) return true;
         }
-        if (e.getHand() != InteractionHand.MAIN_HAND || !p.getMainHandItem().isEmpty() || p.isShiftKeyDown()) return;
-        var island = HousingSavedData.get(p.getServer()).islands.get(p.getUUID());
-        if (!DongtianTravel.atLanding(p, island)) return;
-        var local = e.getPos().subtract(island.origin());
-        if (local.getY() != -1 || !IslandPlan.get().landing().contains(local.getX(), local.getZ())) return;
-        e.setCancellationResult(InteractionResult.SUCCESS);
-        e.setCanceled(true);
-        offer(p, island, true, "");
+        return false;
+    }
+
+    public static boolean interactSteward(ServerPlayer player, NpcEntity npc) {
+        if (npc.level().dimension() != DongtianTravel.LEVEL || npc.isLedgerAvatar()) return false;
+        var data = HousingSavedData.get(player.getServer());
+        for (var entry : data.islands.entrySet()) {
+            if (!stewardId(entry.getKey()).equals(npc.getUUID())) continue;
+            if (!entry.getKey().equals(player.getUUID())) {
+                player.displayClientMessage(Component.literal("我是这座洞天的管家，只有岛主可以布置洞天。"), true);
+                return true;
+            }
+            var island = entry.getValue();
+            if (island.ready() && TalismanTravel.usable(player)) {
+                offer(player, island, true, "");
+            }
+            return true;
+        }
+        return false;
+    }
+
+    static boolean ensureFacility(ServerLevel level, UUID owner, Island island, @Nullable ServerPlayer onlineOwner) {
+        if (!island.ready()) return false;
+        ensureSteward(level, owner, island);
+        return ensureWaystone(level, island, onlineOwner);
+    }
+
+    private static void ensureSteward(ServerLevel level, UUID owner, Island island) {
+        BlockPos at = island.origin().offset(IslandPlan.get().steward());
+        if (!level.isPositionEntityTicking(at)) return;
+        UUID id = stewardId(owner);
+        var existing = level.getEntity(id);
+        NpcEntity npc;
+        if (existing == null) {
+            npc = ModEntities.CULTIVATOR.get().create(level);
+            if (npc == null) throw new IllegalStateException("无法创建洞天管家");
+            npc.setUUID(id);
+            npc.setPersistenceRequired();
+            npc.setNoAi(true);
+            npc.setInvulnerable(true);
+            npc.setCustomName(Component.literal("洞天管家"));
+            npc.setCustomNameVisible(true);
+            npc.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 90.0f, 0.0f);
+            npc.setYHeadRot(90.0f);
+            npc.setYBodyRot(90.0f);
+            if (!level.addFreshEntity(npc)) throw new IllegalStateException("洞天管家加入失败");
+        } else if (existing instanceof NpcEntity n) {
+            npc = n;
+        } else {
+            throw new IllegalStateException("洞天管家身份冲突");
+        }
+        npc.setNoAi(true);
+        npc.setInvulnerable(true);
+        npc.setDeltaMovement(Vec3.ZERO);
+        if (npc.distanceToSqr(Vec3.atBottomCenterOf(at)) > 0.01) {
+            npc.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        }
+        npc.setYRot(90.0f);
+        npc.setYHeadRot(90.0f);
+        npc.setYBodyRot(90.0f);
+    }
+
+    private static boolean ensureWaystone(ServerLevel level, Island island, @Nullable ServerPlayer onlineOwner) {
+        if (!WaystonesBootstrap.isLoaded()) return false;
+        var plan = IslandPlan.get();
+        var base = island.origin();
+        var preferred = base.offset(plan.waystone());
+        if (!level.hasChunkAt(preferred)) return false;
+        var steward = base.offset(plan.steward());
+        var arrival = base.offset(plan.arrival());
+        var pad = plan.landing();
+        var fallbacks = new ArrayList<BlockPos>();
+        for (int x = pad.minX(); x < pad.maxX(); x++) {
+            for (int z = pad.minZ(); z < pad.maxZ(); z++) {
+                var pos = base.offset(x, 0, z);
+                if (pos.equals(preferred) || pos.equals(steward) || pos.equals(arrival)) continue;
+                fallbacks.add(pos);
+            }
+        }
+        fallbacks.sort(Comparator.comparingDouble(pos -> pos.distSqr(preferred)));
+        String name = onlineOwner != null ? onlineOwner.getGameProfile().getName() + "的洞天" : "洞天浮岛";
+        boolean present = WaystonesBootstrap.ensureDongtianStone(level, preferred, fallbacks, name, onlineOwner, !island.waystonePlaced);
+        if (present && !island.waystonePlaced) {
+            island.waystonePlaced = true;
+            HousingSavedData.get(level.getServer()).setDirty();
+        }
+        return present;
     }
 
     private static void explode(ExplosionEvent.Detonate e) {
@@ -258,11 +352,12 @@ public final class HousingRuntime {
             var data = HousingSavedData.get(server);
             IslandLoading.sync(level, data);
             data.islands.forEach((owner, island) -> {
+                var player = server.getPlayerList().getPlayer(owner);
+                ensureFacility(level, owner, island, player);
                 if (island.build != null && island.build.status.equals("building") && !JOBS.containsKey(owner))
                     JOBS.put(owner, new HouseConstruction(level, owner, island, island.build, 0, ""));
                 var session = SESSIONS.get(owner);
                 if (session != null && session.operation != IslandLoading.status(owner, data)) {
-                    var player = server.getPlayerList().getPlayer(owner);
                     if (player != null && DongtianTravel.atLanding(player, island)) offer(player, island, false, "");
                 }
             });
@@ -283,11 +378,11 @@ public final class HousingRuntime {
             if (source.getEntity() instanceof ServerPlayer player && source.getLevel().dimension() == DongtianTravel.LEVEL) {
                 var island = HousingSavedData.get(source.getServer()).islands.get(player.getUUID());
                 if (DongtianTravel.atLanding(player, island)) offer(player, island, true, "");
-                else if (island != null) source.sendSuccess(() -> Component.literal("你的洞天石坪位于 "
-                        + island.origin().offset(IslandPlan.get().arrival()).toShortString()), false);
+                else if (island != null) source.sendSuccess(() -> Component.literal("你的洞天管家位于 "
+                        + island.origin().offset(IslandPlan.get().steward()).toShortString()), false);
                 return 1;
             }
-            source.sendSuccess(() -> Component.literal("使用归府符进入洞天，空手右键石坪可选房、设置离岛运转或返回来处。"), false);
+            source.sendSuccess(() -> Component.literal("使用归府符进入洞天，右键洞天管家可选房、设置离岛运转或返回来处，也可用岛上传送石碑往返。"), false);
             for (var site : CityResidency.sites(source.getServer().overworld())) {
                 source.sendSuccess(() -> Component.literal(site.city().bundle().displayName + "：户籍执事 "
                         + site.steward().toShortString() + "，留地 " + site.origin().toShortString()

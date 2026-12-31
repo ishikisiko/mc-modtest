@@ -53,7 +53,7 @@ final class IslandLoading {
                 data.setRunning(owner, false);
                 LoggerFactory.getLogger(IslandLoading.class).error("洞天区块加载失败 {}", owner, failure);
                 var player = level.getServer().getPlayerList().getPlayer(owner);
-                if (player != null) player.displayClientMessage(Component.literal("浮岛加载失败，已关闭离岛运转。请稍后在石坪重试。"), false);
+                if (player != null) player.displayClientMessage(Component.literal("浮岛加载失败，已关闭离岛运转。请稍后在洞天管家处重试。"), false);
             }
         }
     }

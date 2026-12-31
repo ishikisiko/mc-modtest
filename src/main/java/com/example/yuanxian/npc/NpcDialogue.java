@@ -76,6 +76,7 @@ public final class NpcDialogue {
 
     public static void open(ServerPlayer p, NpcEntity npc) {
         if (!valid(p, npc) || !allow(p)) return;
+        if (com.example.yuanxian.housing.HousingRuntime.interactSteward(p, npc)) return;
         var tournament = SectTournamentRuntime.interact(p, npc, "");
         if (tournament.isPresent()) {
             send(p, npc, tournament.get().lines(), tournament.get().options());
@@ -286,7 +287,7 @@ public final class NpcDialogue {
         if (registrar.isPresent() && options.equals(NpcDialogueOptions.home())) {
             var site = registrar.get();
             lines = List.of("你可以在" + site.city().bundle().displayName + "登记定居。兽潮来袭时，这里就是你的定居城。",
-                    "街坊留地在 " + site.origin().toShortString() + "，可自由使用。用归府符回洞天，在石坪上选住宅。");
+                    "街坊留地在 " + site.origin().toShortString() + "，可自由使用。用归府符回洞天，右键洞天管家可选住宅。");
             options = List.of(new Option("settle_here", "在本城定居"), new Option("close", "告辞"));
         } else if (options.equals(NpcDialogueOptions.home())) {
             var estate = com.example.yuanxian.estate.EstateRuntime.interact(p,npc,"estate_home");
