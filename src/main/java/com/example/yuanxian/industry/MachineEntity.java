@@ -120,6 +120,11 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
         if (worker == null || !(level instanceof ServerLevel server)) return null;
         return server.getEntity(worker) instanceof WorkshopGolem golem && golem.assignedTo(owner, worldPosition) ? golem : null;
     }
+
+    public boolean operatedBy(WorkshopGolem golem) {
+        return !paused && status == State.RUNNING && operator() == golem;
+    }
+
     boolean hasWorker() { return worker != null; }
 
     void releaseWorker() {

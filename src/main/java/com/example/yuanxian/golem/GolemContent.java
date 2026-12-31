@@ -26,7 +26,7 @@ public final class GolemContent {
 
     public static final net.neoforged.neoforge.registries.DeferredHolder<EntityType<?>, EntityType<WorkshopGolem>> GOLEM =
             TYPES.register("workshop_golem", id -> EntityType.Builder.of(WorkshopGolem::new, MobCategory.MISC)
-                    .sized(.88F, 1.99F).clientTrackingRange(8).build(id.toString()));
+                    .sized(.88F, 1.0F).eyeHeight(.74F).clientTrackingRange(8).build(id.toString()));
     public static final java.util.function.Supplier<GolemSocket> SOCKET = BLOCKS.register("golem_socket",
             () -> new GolemSocket(BlockBehaviour.Properties.of().strength(3, 6).noOcclusion().pushReaction(PushReaction.BLOCK)));
     public static final java.util.function.Supplier<Item> WAND = ITEMS.register("golem_wand", GolemWand::new);

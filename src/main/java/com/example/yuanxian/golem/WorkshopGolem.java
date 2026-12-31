@@ -3,6 +3,7 @@ package com.example.yuanxian.golem;
 import com.example.yuanxian.alchemy.array.AlchemyArrayBlockEntity;
 import com.example.yuanxian.forging.ForgingCosts;
 import com.example.yuanxian.forging.array.ForgingArrayBlockEntity;
+import com.example.yuanxian.industry.MachineEntity;
 import com.example.yuanxian.qiankun.QiankunCoreEntity;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
 import net.minecraft.core.BlockPos;
@@ -36,12 +37,19 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 public final class WorkshopGolem extends PathfinderMob {
     private static final EntityDataAccessor<Integer> GRADE = SynchedEntityData.defineId(WorkshopGolem.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> WORKING = SynchedEntityData.defineId(WorkshopGolem.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> APPEARANCE = SynchedEntityData.defineId(WorkshopGolem.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> WORK_START = SynchedEntityData.defineId(WorkshopGolem.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> GREET_START = SynchedEntityData.defineId(WorkshopGolem.class, EntityDataSerializers.LONG);
+
+    public record Appearance(String key, String name) {}
+    public static final List<Appearance> APPEARANCES = List.of(
+            new Appearance("suanni", "吞火狻猊"), new Appearance("bronze", "青铜灵童"), new Appearance("owl", "青花瓷鸮"));
 
     public enum Status {
         IDLE("等待工单"), PORT("请绑定完整生产阵的傀儡接口"), STORAGE("储存不可用"),
@@ -80,14 +88,37 @@ public final class WorkshopGolem extends PathfinderMob {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(GRADE, 1);
-        builder.define(WORKING, false);
+        builder.define(APPEARANCE, 0);
+        builder.define(WORK_START, -1L);
+        builder.define(GREET_START, -1L);
     }
 
     public int grade() { return entityData.get(GRADE); }
-    public boolean working() { return entityData.get(WORKING); }
+    public boolean working() { return workStart() >= 0; }
+    public long workStart() { return entityData.get(WORK_START); }
+    public long greetStart() { return entityData.get(GREET_START); }
+    public int appearance() { return entityData.get(APPEARANCE); }
     public Status status() { return status; }
     public boolean owned(Player player) { return isAlive() && player.getUUID().equals(owner) && !player.isSpectator(); }
-    void claim(ServerPlayer player) { if (owner == null) owner = player.getUUID(); }
+    void claim(ServerPlayer player) {
+        if (owner != null) return;
+        owner = player.getUUID();
+        face(player.getX(), player.getZ());
+    }
+
+    void acknowledge(ServerPlayer player) {
+        if (!owned(player) || working() || !getNavigation().isDone()) return;
+        face(player.getX(), player.getZ());
+        entityData.set(GREET_START, level().getGameTime());
+    }
+
+    private void face(double x, double z) {
+        float yaw = (float) Math.toDegrees(Math.atan2(getX() - x, z - getZ()));
+        setYRot(yaw);
+        setYHeadRot(yaw);
+        setYBodyRot(yaw);
+    }
+
     int orderCount() { return orders.size(); }
     GolemOrders.Order order(int index) { return index >= 0 && index < orders.size() ? orders.get(index) : null; }
     int activeOrder() { return active; }
@@ -253,8 +284,23 @@ public final class WorkshopGolem extends PathfinderMob {
                 Component.literal("机关傀儡")));
     }
 
+    InteractionResult cycleAppearance(ServerPlayer player) {
+        if (!owned(player)) {
+            player.displayClientMessage(Component.literal("只有主人能更换傀儡外观。"), true);
+            return InteractionResult.FAIL;
+        }
+        int next = (appearance() + 1) % APPEARANCES.size();
+        entityData.set(APPEARANCE, next);
+        player.displayClientMessage(Component.literal("已切换为" + APPEARANCES.get(next).name() + "。"), true);
+        return InteractionResult.CONSUME;
+    }
+
     @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (player.getItemInHand(hand).is(GolemContent.WAND.get())) return InteractionResult.PASS;
+        // 潜行换装时让副手魔杖接手，平时仍可用空主手打开工单。
+        if (player.getItemInHand(hand).is(GolemContent.WAND.get())
+                || (player.isShiftKeyDown() && player.getOffhandItem().is(GolemContent.WAND.get()))) {
+            return InteractionResult.PASS;
+        }
         if (!(player instanceof ServerPlayer server)) return InteractionResult.SUCCESS;
         if (owned(server)) open(server, null);
         else server.displayClientMessage(Component.literal("此傀儡由它的主人派工。"), true);
@@ -265,8 +311,24 @@ public final class WorkshopGolem extends PathfinderMob {
         super.tick();
         if (level() instanceof ServerLevel && isAlive() && tickCount % 10 == 0) {
             status = work();
-            entityData.set(WORKING, status == Status.HEATING);
+            updateWorkPose();
         }
+    }
+
+    private void updateWorkPose() {
+        BlockPos target = status == Status.HEATING ? port : null;
+        // 工坊可在本地范围内远程派工，只有站在运行设备旁才伸手操作。
+        if (line != null && line.closerToCenterThan(position(), 1.5) && level().hasChunkAt(line)
+                && level().getBlockEntity(line) instanceof MachineEntity machine && machine.operatedBy(this)) {
+            target = line;
+        }
+        if (target != null) {
+            face(target.getX() + .5, target.getZ() + .5);
+            if (!working()) entityData.set(WORK_START, level().getGameTime());
+        } else if (working()) {
+            entityData.set(WORK_START, -1L);
+        }
+        if ((target != null || status == Status.MOVING) && greetStart() >= 0) entityData.set(GREET_START, -1L);
     }
 
     private Status work() {
@@ -351,6 +413,7 @@ public final class WorkshopGolem extends PathfinderMob {
         }
         if (line != null) tag.putLong("Line", line.asLong());
         tag.putInt("Grade", grade());
+        tag.putInt("Appearance", appearance());
         tag.putBoolean("Forging", forgingStation);
         tag.putInt("WorkingOrder", active);
         tag.putBoolean("Precursor", precursor);
@@ -368,6 +431,8 @@ public final class WorkshopGolem extends PathfinderMob {
         coreId = tag.hasUUID("CentralId") ? tag.getUUID("CentralId") : null;
         core = coreId != null ? BlockPos.of(tag.getLong("Central")) : null;
         entityData.set(GRADE, Math.clamp(tag.getInt("Grade"), 1, 4));
+        int appearance = tag.getInt("Appearance");
+        entityData.set(APPEARANCE, appearance >= 0 && appearance < APPEARANCES.size() ? appearance : 0);
         forgingStation = tag.getBoolean("Forging");
         orders.clear();
         for (var entry : tag.getList("Orders", Tag.TAG_COMPOUND)) {

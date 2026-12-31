@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.262.1
+
+- 机关傀儡换成矮身造型。吞火狻猊、青铜灵童和青花瓷鸮各有四阶外观。主人手持傀儡魔杖潜行右键即可切换，阶级、工位、储存绑定和工单保持不变。
+- 空闲的傀儡被主人用魔杖选中后会转身作揖。平时它会侧头张望，走路时交替迈步，在炉阵接口或运转的工坊设备旁工作时会俯身按压。
+
 ## 0.262.0
 
 - 野外凝元果树随境界分别生成石隙圃、井下药院和悬渠洞府。玩家可以沿水渠下到药院，或穿过桥洞、登上悬渠寻找树下的守兽。每境有两种布局，树形、取芽和结果规则沿用原设定。

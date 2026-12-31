@@ -1,32 +1,33 @@
-"""Export the workshop preview cuboids and pixel textures for the vanilla renderer."""
-from pathlib import Path
+"""运行 python3 tools/workshop_golem/generate.py [--check] 生成或校验傀儡、接口和魔杖。"""
+import argparse
+from io import BytesIO
 import json
+from pathlib import Path
 import sys
 from PIL import Image, ImageDraw
 
 root = Path(__file__).resolve().parents[2]
 assets = root / "src/main/resources/assets/yuanxian"
+if str(root) not in sys.path:
+    sys.path.insert(0, str(root))
+
+from tools.held_gear.relics import accessory
+from tools.item_icons import png
+from tools.workshop_golem.appearance import animations, appearances
+
+outputs = {}
 
 
 def write(relative, value):
-    target = assets / relative
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    outputs[assets / relative] = (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
 def texture(relative, size, painter):
-    dest = assets / "textures" / relative
-    dest.parent.mkdir(parents=True, exist_ok=True)
     image = Image.new("RGBA", size)
     painter(ImageDraw.Draw(image))
-    image.save(dest)
-
-
-def grain(draw):
-    shades = ["#ffffff", "#f5f2ec", "#e5e4e0", "#eeede7", "#f9f9f5"]
-    for y in range(64):
-        for x in range(64):
-            draw.point((x, y), fill=shades[((x // 2) * 13 + (y // 4) * 17 + x * y % 3) % len(shades)])
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    outputs[assets / "textures" / relative] = buffer.getvalue()
 
 
 def socket(draw):
@@ -40,23 +41,21 @@ def socket(draw):
         draw.point((x,y), fill="#ddb877")
 
 
-parts = json.loads(Path(__file__).with_name("model.json").read_text())
-assert {p["bone"] for p in parts} == {"head", "body", "left_arm", "right_arm", "left_leg", "right_leg"}
-assert all(len(p["box"]) == 6 and min(p["box"][3:]) > 0 and len(p["color"]) == 6 for p in parts)
-write("workshop_golem/body.json", parts)
-texture(Path("entity/workshop_golem.png"), (64, 64), grain)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--check", action="store_true", help="只比对，不写入资源")
+args = parser.parse_args()
+models = {}
+for name, (geometry, atlas) in appearances().items():
+    models[name] = geometry
+    outputs[assets / f"textures/entity/workshop_golem/{name}.png"] = atlas
+write("workshop_golem/body.json", models)
+outputs[assets / "workshop_golem/motion.json"] = animations(models)
 texture(Path("block/golem_socket.png"), (16, 16), socket)
-if str(root) not in sys.path:
-    sys.path.insert(0, str(root))
-from tools.held_gear.relics import accessory
-from tools.item_icons import png
 for icon in ("golem_wand", "dormant_golem"):
-    (assets / f"textures/item/{icon}.png").write_bytes(png(icon))
+    outputs[assets / f"textures/item/{icon}.png"] = png(icon)
 files, tool = accessory("golem_wand", "yuanxian:item/golem_wand")
 for name, data in files.items():
-    path = root/"src/main/resources"/name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    outputs[root / "src/main/resources" / name] = data
 write("models/item/golem_wand.json", tool)
 write("models/item/dormant_golem.json", {"parent":"minecraft:item/generated", "textures":{"layer0":"yuanxian:item/dormant_golem"}})
 write("models/item/golem_socket.json", {"parent": "yuanxian:block/golem_socket"})
@@ -75,3 +74,11 @@ write("models/block/golem_socket.json", {
          "faces": {**faces, "up": {"texture": "#front"}, "north": {"texture": "#front"}}},
     ]
 })
+
+changed = [path for path, data in outputs.items() if not path.is_file() or path.read_bytes() != data]
+if args.check and changed:
+    raise SystemExit("傀儡资源与生成器不一致：\n" + "\n".join(str(path.relative_to(root)) for path in changed))
+for path in changed:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(outputs[path])
+print(f"机关傀儡：{len(models)} 套模型，{len(outputs)} 份资源，更新 {len(changed)} 份。")

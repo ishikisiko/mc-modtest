@@ -1,6 +1,7 @@
 package com.example.yuanxian.golem;
 
 import com.example.yuanxian.qiankun.QiankunCoreEntity;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -11,20 +12,30 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
+
+import java.util.List;
 
 final class GolemWand extends Item {
     GolemWand() { super(new Properties().stacksTo(1)); }
 
+    @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, context, lines, flag);
+        lines.add(Component.literal("潜行时右键自己的傀儡可切换外观。").withStyle(ChatFormatting.GRAY));
+    }
+
     @Override public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity entity, InteractionHand hand) {
         if (!(entity instanceof WorkshopGolem golem)) return InteractionResult.PASS;
         if (player instanceof ServerPlayer server) {
+            if (server.isShiftKeyDown()) return golem.cycleAppearance(server);
             if (!golem.owned(player)) return InteractionResult.FAIL;
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
                 tag.putUUID("Worker", golem.getUUID());
                 tag.putString("Dimension", player.level().dimension().location().toString());
             });
+            golem.acknowledge(server);
             server.displayClientMessage(Component.literal("已选中机关傀儡。右键工位接口或储存进行绑定。"), true);
         }
         return InteractionResult.sidedSuccess(player.level().isClientSide());

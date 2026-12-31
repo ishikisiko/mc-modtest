@@ -110,7 +110,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 本地物流：[传输管与物流接口](../../guidebook/getting_started/logistics.md)。动态管形、外壳及插件资源由 `tools/logistics` 生成。服务端沿已加载的相邻管网查询设备面的物品能力，过滤插件使接口上的规则生效，暂未交付的堆叠保存在抽取的接口中。
 
-机关傀儡：[玩家操作](../../guidebook/getting_started/logistics.md#机关傀儡)。工单由 `golem/WorkshopGolem` 排程，投入和待交付物由两类炉阵的 `GolemFurnace` 保存。工具柄规格及升阶费用见 `data/yuanxian/workshop_golem/rules.json`。
+机关傀儡：[玩家操作](../../guidebook/getting_started/logistics.md#机关傀儡)。工单由 `golem/WorkshopGolem` 排程，投入和待交付物由两类炉阵的 `GolemFurnace` 保存。工具柄规格及升阶费用见 `data/yuanxian/workshop_golem/rules.json`。三款四阶共用生产逻辑。造型入口为 [model.cjs](../../tools/workshop_golem/model.cjs)，[motion.cjs](../../tools/workshop_golem/motion.cjs) 按各款骨骼计算动作，运行 [generate.py](../../tools/workshop_golem/generate.py) 导出模型、图集和动作曲线。
 
 乾坤阵：[搭建和扩建](../../guidebook/getting_started/alchemy_array.md#用终端搭建乾坤阵)。搭建终端按相连的阵段生成蓝图，服务端登记阵段及核心归属。
 
