@@ -6,6 +6,8 @@ import math
 from PIL import Image, ImageDraw
 import numpy as np
 
+from tools.texture_pack import planting
+
 
 def enclosed_columns(width, depth, points):
     mask = Image.new('1', (width, depth))
@@ -18,6 +20,7 @@ class Tree:
     # 和 Volume.blocks 一样按 y,z,x 记坐标。树冠、树干和枝头积雪一起落位。
     roots: list
     cells: dict
+    species: str | None = None
 
 
 FACES = ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
@@ -152,7 +155,7 @@ def boxed_tree(world, boxes, scale, lift, wood):
                 pending.remove(p)
                 connected.append(p)
     if not pending:
-        world.trees.append(Tree([root], cells))
+        world.trees.append(Tree([root], cells, wood))
 
 
 def prune_tree_scenery(blocks, palette, ground, inside):
@@ -202,29 +205,64 @@ def collect_trees(world, blocks, palette, ground, inside, lookup, lift=0):
         for y,z,x in group:
             cells[int(y)+lift,int(z),int(x)] = lookup[blocks[y,z,x]]
             blocks[y,z,x] = 0
-        world.trees.append(Tree([(int(y)+lift,int(z),int(x)) for y,z,x in roots], cells))
+        roots = sorted((int(y)+lift, int(z), int(x)) for y,z,x in roots)
+        # 棕榈树是西漠单独设计的树形，树干和栈桥共用作者色号；不把它改成南疆榕树。
+        if 'leafSun' in palette:
+            world.trees.append(Tree(roots, cells))
+            continue
+        for root in roots:
+            kind = world.states[cells[root]].split(':')[1].split('_log')[0]
+            world.trees.append(Tree([root], cells, kind))
+
+
+def scenery_choices(world, tree):
+    """整城占格稿和盒式稿给出种植点。雪冠按新树梢重排，避免留在旧树顶的高度。"""
+    if not tree.species:
+        yield natural_tree(tree.roots, {p: world.states[code] for p, code in tree.cells.items()})
+        return
+    y, z, x = tree.roots[0]
+    snow = next((world.states[c] for c in tree.cells.values() if world.states[c].startswith('minecraft:snow[')), None)
+    for variant in planting.candidates(tree.species, (x, y, z), (x, z)):
+        cells = {(h, v, u): s for (u, h, v), s in variant.items()}
+        if snow:
+            tops = {}
+            for h, v, u in cells:
+                tops[v, u] = max(tops.get((v, u), h), h)
+            for (v, u), h in tops.items():
+                if '_leaves[' in cells[h, v, u] and (u + v) % 3 == 0:
+                    cells[h+1, v, u] = snow
+        yield cells
+
+
+def fits(world, blocked, cells, root_y):
+    for (y, z, x), state in cells.items():
+        if not (0 < y < world.h and 0 <= z < world.d and 0 <= x < world.w):
+            return False
+        if blocked[y,z,x] or world.blocks[y,z,x]:
+            return False
+        if '_log[' not in state and '_wood[' not in state:
+            continue
+        if y == root_y:
+            if y != world.ground[z,x]+1 and world.states[world.blocks[y-1,z,x]] != 'minecraft:grass_block':
+                return False
+            if hasattr(world, 'street') and world.street[z,x] >= 0:
+                return False
+        # 同种木料必须与建筑和别的树隔开，避免整树采伐碰到梁柱。
+        family = state.partition('[')[0].rsplit('_', 1)[0]
+        nearby = world.blocks[y-1:y+2, max(0,z-1):z+2, max(0,x-1):x+2]
+        if any(world.states[c].partition('[')[0] in (family + '_log', family + '_wood') for c in np.unique(nearby) if c):
+            return False
+    return bool(cells)
 
 
 def plant_trees(world, blocked):
-    """城墙、道路、院墙和摊架都落成后才种树。任一构件冲突就放弃该株，不按列削枝。"""
+    """城墙、道路、院墙和摊架都落成后才种树。任一构件冲突就换整株或放弃，不按列削枝。"""
     planted = 0
     original = set()
     for tree in world.trees:
-        if any(not (0 <= y < world.h and 0 <= z < world.d and 0 <= x < world.w)
-               or blocked[y,z,x] or world.blocks[y,z,x] for y,z,x in tree.cells):
-            continue
-        # 浮岛的草面不在底层高度场中。其他点必须仍落在原地表，且不能在新铺的路上生根。
-        if any((y != world.ground[z,x]+1 and world.states[world.blocks[y-1,z,x]] != 'minecraft:grass_block')
-               or (hasattr(world, 'street') and world.street[z,x] >= 0)
-               for y,z,x in tree.roots):
-            continue
-        cells = natural_tree(tree.roots, {p: world.states[code] for p,code in tree.cells.items()})
-        if not cells or any(blocked[p] or world.blocks[p] for p in cells.keys() - tree.cells.keys()):
-            continue
-        # 不把建筑上相邻的同种原木纳入一棵树的连砍范围。
-        if any(any(world.states[code].partition('[')[0] == state.partition('[')[0]
-                   for code in np.unique(world.blocks[y-1:y+2,max(0,z-1):z+2,max(0,x-1):x+2]) if code)
-               for (y,z,x),state in cells.items() if '_log[' in state):
+        cells = next((shape for shape in scenery_choices(world, tree)
+                      if fits(world, blocked, shape, tree.roots[0][0])), None)
+        if not cells:
             continue
         for y,z,x in tree.roots:
             world.blocks[y-1,z,x] = world.code('minecraft:dirt')

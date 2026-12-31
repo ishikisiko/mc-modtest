@@ -5,25 +5,29 @@ from scipy import ndimage
 from .plan import DIR, FACES, rotate, route
 from .ground import UnconnectedCourt
 from province_capitals.central.game_models import rotate_state
+from tools.texture_pack import planting
 
 
 def slab(kind):
     return "minecraft:"+kind+"_slab[type=bottom,waterlogged=false]"
 
 
-def plant_tree(c,x,z,y,kind,tall=False):
-    h=8 if tall else 6
-    log=c.code("minecraft:"+kind+"_log[axis=y]")
-    c.blocks[y,z,x]=c.code("minecraft:dirt")
-    c.blocks[y+1:y+h+1,z,x]=log
-    crown=((3,2),(4,3),(5,2),(6,2),(7,1),(8,1)) if kind=="spruce" else ((h-3,2),(h-2,3),(h-1,3),(h,2),(h+1,1))
-    for level,r in crown:
-        for dx in range(-r,r+1):
-            for dz in range(-r,r+1):
-                if abs(dx)+abs(dz)>r+1 or (not dx and not dz and level<=h):continue
-                distance=abs(dx)+abs(dz)+max(0,level-h)
-                c.blocks[y+level,z+dz,x+dx]=c.code(
-                    f"minecraft:{kind}_leaves[distance={distance},persistent=false,waterlogged=false]")
+def plant_tree(c, x, z, y, kind, tall=False):
+    """街坊树池预留 7×7。树冠必须落在预留范围内，避开窗、檐和已布置的座位。"""
+    root = x, y+1, z
+
+    def fits(shape):
+        return all(abs(a-x) <= 3 and abs(b-z) <= 3 and 0 <= a < c.w and 0 <= b < c.d
+                   and h < c.h and h > c.ground[b, a] and not c.blocks[h, b, a]
+                   for a, h, b in shape)
+
+    choices = planting.candidates(kind, root, (x, z), max_height=9 if tall else 7, planter=True)
+    shape = next((variant for variant in choices if fits(variant)), None)
+    if shape is None:
+        return
+    c.blocks[y,z,x] = c.code("minecraft:dirt")
+    for (a, h, b), state in shape.items():
+        c.blocks[h,b,a] = c.code(state)
 
 
 class PublicCourt:

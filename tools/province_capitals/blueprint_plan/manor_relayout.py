@@ -198,7 +198,7 @@ class ManorPlanner:
                 for yy in range(math.floor(y-bh/2),math.ceil(y+bh/2)):
                     for zz in range(za,ze):
                         for xx in range(xa,xe):mask.add((xx,yy,zz))
-        mask.update(scene['native_tree_cells'])
+        mask.update(scene['native_tree_soil'])
         for text,x,y,z,bw in scene.get('signs',[]):
             for yy in range(math.floor(y-.65),math.ceil(y+.65)):
                 for zz in range(math.floor(z-.125),math.ceil(z+.125)):
@@ -219,7 +219,10 @@ class ManorPlanner:
             _,nbt=read_gzipped_nbt(str(path));palette=[state_string(v) for v in nbt['palette']]
             for cell in nbt['blocks']:
                 x,y,z=[a+b for a,b in zip(cell['pos'],tile['offset'])];world_src=(x+minimum[0],y+minimum[1],z+minimum[2])
-                if world_src not in mask:continue
+                # 保留正式切片里的整株新树，原版采集只决定种植点，不再用原树外轮廓裁剪。
+                name = palette[cell['state']].partition('[')[0]
+                tree = name.startswith('minecraft:') and name.endswith(('_log', '_wood', '_leaves'))
+                if world_src not in mask and not tree:continue
                 if world_src in kit.pieces:
                     if palette[cell['state']] != kit.pieces[world_src].state():
                         raise ValueError(("府内建材方向或款式与施工图不符", self.region, world_src))

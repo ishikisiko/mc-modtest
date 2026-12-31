@@ -56,6 +56,7 @@ def lifted(source, depth):
     offset = partial(moved, target=(0, depth, 0))
     other.parts = [move_part(part, 0, offset) for part in source.parts]
     other.plantings = [(x, y + depth, z, h, kind, lean) for x, y, z, h, kind, lean in source.plantings]
+    other.tree_states = {(x, y + depth, z): s for (x, y, z), s in source.tree_states.items()}
     other.entry = tuple(offset(source.entry))
     other.treasure = deepcopy(source.treasure)
     for chest in other.treasure:

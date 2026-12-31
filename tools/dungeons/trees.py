@@ -1,7 +1,8 @@
 """古迹的原木分枝、分层树冠和整株避让。"""
 
-from math import cos, pi, sin
 from random import Random
+
+from tools.texture_pack import planting
 
 from .geometry import LAND, MATERIAL, octarea
 
@@ -28,66 +29,49 @@ def limb(wood, start, end):
         wood.setdefault(tuple(at), ("bark_x", "bark", "bark_z")[axis])
 
 
-def crown(leaves, tip, radius, angle, colors, rng, conifer):
-    # 枝端的叶簇顺枝条伸出，向一侧略偏。底部只垂一两撮叶子。
-    x, y, z = tip
-    reach = round(radius + 1)
-    for dz in range(-reach, reach + 1):
-        for dx in range(-reach, reach + 1):
-            u = dx * cos(angle) + dz * sin(angle)
-            v = dz * cos(angle) - dx * sin(angle)
-            d = ((u - .25) ** 2 + (v * 1.23) ** 2) ** .5
-            edge = radius + .34 * sin(2.2 * u + v) + rng.uniform(-.52, .48)
-            if d > edge:
-                continue
-            high = 1 if d < edge * .72 else 0
-            if d < edge * .32 and not conifer:
-                high += 1
-            low = -1 if d > .72 * radius and rng.random() < .36 else 0
-            for i in range(low, high + 1):
-                shade = min(2, max(0, i + rng.choice((0, 1, 1))))
-                leaves[x + dx, y + i, z + dz] = colors[shade]
-
-
 def silhouette(kind, height, lean, seed):
-    """先做完整的树形，缩小或挪动时连枝带叶一起试放。"""
-    rng = Random(seed)
-    conifer = kind == "pine"
-    colors = FOLIAGE[kind]
-    wood, leaves = {(0, 0, 0): "bark"}, {}
-    leader = (0, 0, 0)
-    count = max(5, height // 2) if conifer else 4
-    turn = rng.random() * 2 * pi
-    for i in range(count + 1):
-        t = i / count
-        level = round(height * (.38 + .55 * t))
-        joint = (round(lean * t), level, 0)
-        limb(wood, leader, joint)
-        leader = joint
-        angle = turn + 2.4 * i + rng.uniform(-.28, .28)
-        if i == count:
-            tip = leader
-            radius = 1.55 if conifer else height * .23
+    """古迹保留原有的叶色分区、树高和横枝朝向，整株缩放与其他庭树共用一份树形。"""
+    species = {"gold": "maple", "red": "maple", "pine": "spruce"}.get(kind, "oak")
+    heights = planting.FORMS[species]["heights"]
+    index = Random(seed).randrange(len(heights))
+    shape = planting.sample(species, index)
+    logs, leaves = planting.shaped(shape, min(1, height / heights[index]))
+    turn = 2 if lean < 0 else 0
+    blocks = {}
+    for x, y, z in logs:
+        u, v = planting.rotate(x, z, turn)
+        if (x, y-1, z) in logs or (x, y+1, z) in logs:
+            role = "bark"
+        elif (x-1, y, z) in logs or (x+1, y, z) in logs:
+            role = "bark_x"
         else:
-            length = height * ((.2 - .13 * t) if conifer else (.39 - .16 * t))
-            rise = 1 if conifer else max(1, round(length * rng.uniform(.22, .44)))
-            tip = (joint[0] + round(length * cos(angle)), level + rise, round(length * sin(angle)))
-            radius = max(1.3, length * .92) if conifer else height * rng.uniform(.22, .27)
-            limb(wood, joint, tip)
-        crown(leaves, tip, radius, angle, colors, rng, conifer)
-        if not conifer and i < count:
-            inner = tuple(round(.5 * (a + b)) for a, b in zip(joint, tip))
-            crown(leaves, inner, radius * .61, angle, colors, rng, False)
-    # 镂空边缘可能留下只斜对角接触的叶片。只保留从原木能沿格面走到的部分。
-    blocks = dict(wood)
-    queue = list(wood)
-    while queue:
-        x, y, z = queue.pop()
-        for pos in ((x-1, y, z), (x+1, y, z), (x, y, z-1), (x, y, z+1), (x, y-1, z), (x, y+1, z)):
-            if pos in leaves and pos not in blocks:
-                blocks[pos] = leaves[pos]
-                queue.append(pos)
+            role = "bark_z"
+        blocks[u, y, v] = role
+    gold = {"redleaf": "ochreleaf", "vermilion": "autumn", "russet": "russet", "autumn": "autumn"}
+    for (x, y, z), color in leaves.items():
+        u, v = planting.rotate(x, z, turn)
+        if kind == "gold":
+            role = gold[color]
+        elif kind == "red":
+            role = color
+        else:
+            role = FOLIAGE[kind][(y + (x + z) // 4) % 3]
+        blocks.setdefault((u, y, v), role)
     return blocks
+
+
+def natural_states(kind, shape):
+    """树木落位后再导出实际的树皮和叶距。其他园林植被仍沿用古迹材质。"""
+    species = {"red": "dark_oak", "gold": "dark_oak", "pine": "spruce"}[kind]
+    logs, leaves = {}, {}
+    for (x, y, z), role in shape.items():
+        if role in ("bark", "bark_x", "bark_z"):
+            capped = y > 0 and (shape.get((x, y-1, z)) != "bark" or shape.get((x, y+1, z)) != "bark")
+            block = "wood" if capped else "log"
+            logs[x, y, z] = f"minecraft:{species}_{block}[axis=y]"
+        else:
+            leaves[x, y, z] = "spruce_leaves" if kind == "pine" else role
+    return logs | planting.leaf_states(logs, leaves)
 
 
 def plant(scene, occupied):
@@ -107,6 +91,7 @@ def plant(scene, occupied):
                 return False
         return True
 
+    scene.tree_states = {}
     for x, y, z, height, kind, lean in scene.plantings:
         roots = []
         for dx, dz in offsets:
@@ -136,6 +121,9 @@ def plant(scene, occupied):
         if chosen is None:
             raise ValueError((scene.key, kind, (x, y, z), "古迹树木没有可用的完整空间"))
         (u, ground, v), shape = chosen
+        if kind in ("red", "gold", "pine"):
+            for (dx, dy, dz), state in natural_states(kind, shape).items():
+                scene.tree_states[u + dx, ground + dy, v + dz] = state
         with scene.layer(LAND):
             for (dx, dy, dz), role in shape.items():
                 scene.set(role, u + dx, ground + dy, v + dz)

@@ -14,9 +14,11 @@ import sys
 import traceback
 
 ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/'tools'))
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from game_models import Factory, rotate_point, rotate_state
+from tools.texture_pack.planting import SOURCES as TREE_SOURCES
 from game_world import World, TileSpool, i16_bytes, sha
 from province_capitals.game.compile import encode_streets
 
@@ -59,7 +61,7 @@ def source_hashes(spec):
         'tools/province_capitals/central/export_game.py','tools/province_capitals/central/game_models.py',
         'tools/province_capitals/central/game_world.py','tools/province_capitals/central/source_game.mjs',
         'tools/province_capitals/game/compile.py',
-        'tools/province_capitals/vegetation.py',
+        'tools/province_capitals/vegetation.py', *TREE_SOURCES,
         'web/yunshan-city/src/world/plan.js','web/yunshan-city/src/world/field.js',
         'web/yunshan-city/src/world/geo.js','web/yunshan-city/src/world/geom.js',
         'web/yunshan-city/src/world/noise.js','web/yunshan-city/src/world/materials.js',
@@ -233,7 +235,7 @@ def export(out,run):
         world.connect(row,row['entry'])
     print(f'已生成 {len(world.access)} 条建筑入口接驳；补入宫后/崖阶/峰顶路线',flush=True)
     world.prepare_water();world.emit_surfaces();world.emit_falls();world.emit_roads();world.emit_walls()
-    world.landscape(rotate_point)
+    world.landscape()
     places,services=write_buildings(spec,world,rows,models,transforms)
     gate=next(row for row in rows if row['source_template']=='gate_south')
     # A public, supported cultivation/social landing beside the south gate.

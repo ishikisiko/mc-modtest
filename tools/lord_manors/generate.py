@@ -23,6 +23,7 @@ from tools.lord_manors.native_trees import attach as native_trees,place as place
 from tools.lord_manors import presentation
 from tools.lord_manors.refit import project
 from tools.lord_manors import town_materials
+from tools.texture_pack import planting
 from tools import block_relief
 from tools.buildgen.groups import get_group
 from tools.buildgen.modset import load_modset
@@ -208,6 +209,41 @@ def material_recipe(writer,ident,recipe):
         'requirements':[['has_material','has_recipe']], 'rewards':{'recipes':[rid]}})
 
 
+def landscape(scene, blocks):
+    """树池和土层取自原生采集。整棵新树必须在地块内，不与完工后的屋檐、匾额和梁架相交。"""
+    low, high = scene['native_tree_bounds']
+    trees = scene['native_tree_records']
+    soil = scene['native_tree_soil']
+    planted = dict.fromkeys(soil, 'minecraft:dirt')
+    for row in trees:
+        root = tuple(row['root'])
+        # 原生采集已处理树池两侧的高差。保留它实际长出的第一层原木，第二层以上由新树形接续。
+        bases = {(x, y+1, z) for x, y, z in row['soil']}
+        foot = {pos: scene['native_tree_cells'][pos] for pos in bases if pos in scene['native_tree_cells']}
+
+        def fits(cells):
+            if cells.keys() & blocks.keys() or cells.keys() & planted.keys():
+                return False
+            for x, y, z in cells:
+                if not (low[0] <= x < high[0] and low[1] <= y < high[1] and low[2] <= z < high[2]):
+                    return False
+                if y == root[1] and (x, y-1, z) not in soil and (x, y-1, z) not in blocks:
+                    return False
+            return True
+
+        choices = planting.candidates(row['species'], root, row['seed'], planter=True)
+        for shape in choices:
+            for pos in bases:
+                shape.pop(pos, None)
+            shape.update(foot)
+            if fits(shape):
+                planted.update(shape)
+                break
+        else:
+            raise ValueError(('府内树位无完整树形', row['id'], root))
+    scene['native_tree_cells'] = planted
+
+
 def construct_city(city,cfg,writer,names,display_rules,display):
     scene=read(INPUT/f'cities/{city}.json');identity=scene['identity']
     if identity['group']!='civic' or identity['archetype'] not in get_group('civic').archetype_roster:raise ValueError('七府必须经现有 civic/lord_manor 家族')
@@ -261,9 +297,10 @@ def construct_city(city,cfg,writer,names,display_rules,display):
         for root in scene['edict_roots']:
             for index,part in enumerate(pillar['parts']):
                 p=tuple(a+b for a,b in zip(root,part['offset']));blocks[p]=f'yuanxian:demon_pact_pillar[facing=north,part={index}]'
-    if plan.pieces.keys() & (blocks.keys() | scene['native_tree_cells'].keys()):
+    if plan.pieces.keys() & (blocks.keys() | scene['native_tree_soil']):
         raise ValueError("府内建材侵入原生树或镇魔柱：" + city)
     blocks.update((pos, piece.state()) for pos, piece in plan.pieces.items())
+    landscape(scene, blocks)
     place_trees(blocks,scene)
     known={'yuanxian:'+m['id'] for m in materials}|{'yuanxian:'+b['id'] for b in banks}|{'yuanxian:demon_pact_pillar'}
     known.update(state.split('[',1)[0] for state in scene['native_tree_cells'].values())
@@ -280,7 +317,7 @@ def construct_city(city,cfg,writer,names,display_rules,display):
     manifest['construction']={**construction,'rules_sha256':sha((ROOT/INPUT/'structure_rules.json').read_bytes()),'checks':'pass'}
     manifest['kit'] = plan.manifest()
     manifest['native_trees']={'source_sha256':sha((ROOT/TREE_SOURCE).read_bytes()),'trees':scene['native_tree_records'],
-                              'blocks':len(scene['native_tree_cells']),'kind':'minecraft_configured_features','checks':'pass'}
+                              'blocks':len(scene['native_tree_cells']),'kind':'yuanxian_tree_forms','checks':'pass'}
     for (x,z),states in sorted(tiles.items()):
         template=f'lord_manors/{city}/tile_{x}_{z}';path=DATA/f'structure/{template}.nbt'
         digest=write_nbt(writer,path,states,[16,size[1],16]);manifest['tiles'].append({'template':'yuanxian:'+template,'offset':[x*16,0,z*16],'blocks':len(states),'sha256':digest})

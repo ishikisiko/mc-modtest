@@ -176,6 +176,7 @@ class World:
         self.terrain = np.zeros(self.cells.shape[1:], dtype=np.uint8)
         self.parts = []
         self.plantings = []
+        self.tree_states = {}
         self.standards = {}
         self.treasure = []
         self.rng = random.Random(seed)

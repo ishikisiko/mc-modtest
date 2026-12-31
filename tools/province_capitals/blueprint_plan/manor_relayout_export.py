@@ -6,6 +6,7 @@ from .manor_relayout import ROOT,read,rotate_cell
 from .nbt_entities import write_tile
 from .atomic_blocks import collect
 from buildgen.nbtread import read_gzipped_nbt,state_string
+from tools.texture_pack.planting import SOURCES as TREE_SOURCES
 
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def write(p,value):p=Path(p);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
@@ -20,6 +21,7 @@ def source_hashes(spec_path,spec):
     files.add(ROOT/'blueprints/lord_manors/structure_rules.json')
     files.add(ROOT/'blueprints/lord_manors/native_trees.json')
     files.add(ROOT/'tools/lord_manors/generated/native_trees.json')
+    files.update(ROOT / path for path in TREE_SOURCES)
     files.add(ROOT/'tools/lord_manors/treegen/NativeTreeCapture.java')
     files.update(p for p in (ROOT/'tools/lord_manors').glob('*.py') if not p.name.startswith('test_'))
     files.update((ROOT/'tools/architecture_kit').glob('*.py'))

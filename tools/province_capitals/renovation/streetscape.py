@@ -9,6 +9,7 @@ from . import access, masonry, streets, steps
 from .street_details import install
 from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WATER, route, route_rows, wall_points
 from province_capitals.vegetation import collect_trees, enclosed_columns
+from tools.texture_pack.planting import bamboo
 
 DIRECTIONS = ('south', 'east', 'north', 'west')
 STEPS = ((0, 1), (1, 0), (0, -1), (-1, 0))
@@ -81,11 +82,10 @@ def layout(w, cfg, region):
             if not inside[z,x]:
                 continue
             y = int(w.ground[z,x])+1
-            if w.blocks[y:y+height,z,x].any():
+            if y + height > w.h or w.blocks[y:y+height,z,x].any():
                 continue
-            for i in range(height):
-                leaves = 'large' if i >= height-2 else 'small' if i == height-3 else 'none'
-                w.set(x,y+i,z,f'minecraft:bamboo[age=1,leaves={leaves},stage={int(i == height-1)}]')
+            for i, state in enumerate(bamboo(height, f'{x}:{z}')):
+                w.set(x, y+i, z, state)
     w.routes = data['routes']
     route_rows(w,cfg['scale'],cfg['lift'])
     # 横街经过殿前平台时，先按门前整段的标高接平，缓坡移到平台外。

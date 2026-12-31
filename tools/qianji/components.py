@@ -1,6 +1,6 @@
 """将总舵作者几何裁入真实方块格；模型、选框与碰撞共用同一组 1/16 格构件。"""
 from __future__ import annotations
-from collections import defaultdict,deque
+from collections import defaultdict
 from functools import lru_cache
 import gzip,hashlib,json,math
 from pathlib import Path
@@ -9,6 +9,7 @@ from tools.architecture_kit.catalogue import variant_state
 from tools.architecture_kit.drawing import subtract_box
 from .headquarters import Scene,ROOT
 from tools.lord_manors.geometry import canonical,normalize,FULL
+from tools.texture_pack import planting
 from . import bookcases
 
 SOURCE=ROOT/'blueprints/qianji/headquarters_materials.json'
@@ -128,42 +129,31 @@ def carve_openings(raw,openings):
                     if parts:raw[key]=parts
                     else:del raw[key]
 
-def native_tree(site):
-    x,z=math.floor(site['x']-.5),math.floor(site['z']-.5);y=round(site['y']+1);h=site['height'];kind=site['kind'];out={}
-    if kind=='bamboo':
-        for dx,dz,hh in [(-1,0,h),(0,1,h-1),(1,0,h)]:
-            out[x+dx,y-1,z+dz]='minecraft:dirt'
-            for i in range(hh):out[x+dx,y+i,z+dz]=f'minecraft:bamboo[age=1,leaves={"large" if i>=hh-2 else "small" if i==hh-3 else "none"},stage={1 if i==hh-1 else 0}]'
+def native_tree(site, occupied=()):
+    x, y, z = math.floor(site['x']-.5), round(site['y']+1), math.floor(site['z']-.5)
+    h, kind = site['height'], site['kind']
+    if kind == 'bamboo':
+        out = {}
+        for dx, dz, height in [(-1,0,h), (0,1,h-1), (1,0,h)]:
+            out[x+dx, y-1, z+dz] = 'minecraft:dirt'
+            for i, state in enumerate(planting.bamboo(height, f'{x+dx}:{z+dz}')):
+                out[x+dx, y+i, z+dz] = state
         return out
-    logs={(x,y+i,z) for i in range(h)}
-    if kind=='cherry':
-        for dx,dz in [(-1,0),(1,1),(0,-1)]:
-            for n in range(1,3):logs.add((x+dx*n,y+h-3+n//2,z+dz*n))
-    leaves=set()
-    layers=[(i,max(1,round((h-i)*.48))) for i in range(3,h+1)] if kind=='spruce' else [(h-1,3),(h,3),(h+1,2)]
-    for i,r in layers:
-        for dx in range(-r,r+1):
-            for dz in range(-r,r+1):
-                if abs(dx)==r and abs(dz)==r and (i+dx*3+dz*7)%3:continue
-                p=x+dx,y+i,z+dz
-                if p not in logs:leaves.add(p)
-    distance={p:0 for p in logs};q=deque(logs)
-    while q:
-        p=q.popleft();d=distance[p]
-        if d>=6:continue
-        for delta in [(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]:
-            n=tuple(a+b for a,b in zip(p,delta))
-            if n in leaves and n not in distance:distance[n]=d+1;q.append(n)
-    out[x,y-1,z]='minecraft:dirt'
-    for p in logs:out[p]=f'minecraft:{kind}_log[axis=y]'
-    for p in leaves:
-        if p in distance:out[p]=f'minecraft:{kind}_leaves[distance={distance[p]},persistent=false,waterlogged=false]'
-    return out
+    root = x, y, z
+    choices = planting.candidates(kind, root, (root, site['seed']), max_height=h+3)
+    for shape in choices:
+        if any(not (0 <= a < SITE_SIZE[0] and 0 <= b < SITE_SIZE[1])
+               or (a, j, b) != root and (a, j, b) in occupied for a, j, b in shape):
+            continue
+        shape[x, y-1, z] = 'minecraft:dirt'
+        return shape
+    raise ValueError(('总舵树位放不下完整树冠', site))
 
 def identity():
     paths=[SOURCE,bookcases.SOURCE,Path(bookcases.__file__),ROOT/'blueprints/qianji/headquarters_design.json',ROOT/'blueprints/qianji/zhongzhou_headquarters.json',ROOT/'blueprints/qianji/zhongzhou_infill.json',ROOT/'blueprints/qianji/lighting.json',ROOT/'tools/qianji/headquarters.py',ROOT/'tools/qianji/infill.py',Path(__file__),ROOT/'tools/lord_manors/geometry.py']
     paths.extend(ROOT/p for p in ['tools/player_estates/zhongzhou_plan.py','tools/player_estates/build_terraces.py'])
     paths.extend((ROOT/'tools/qianji/joinery.py', ROOT/'tools/qianji/tower.py'))
+    paths.extend(ROOT / p for p in planting.SOURCES)
     paths.extend(sorted((ROOT/'tools/architecture_kit').glob('*.py')))
     from .infill import site
     return {**site()['geometry'].hashes,**{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}}
@@ -243,26 +233,15 @@ def compile_components():
             for z in range(math.ceil(b[2]-b[5]/2),math.floor(b[2]+b[5]/2)):
                 position=x,math.floor(b[1]+1),z
                 if position not in blocks:blocks[position]='minecraft:water[level=0]'
+    occupied = set(blocks) | {(x,y,z) for x,y,z,_,_ in scene["kit"]}
     for site in scene['tree_sites']:
-        tree=native_tree(site);leaves={p for p,s in tree.items() if '_leaves[' in s};removed=leaves.intersection(converted)
-        if leaves and len(removed)/len(leaves)>cfg['native_tree_prune_max_share']:raise ValueError(f'庭院树冠无法在既定净空内保留完整形态 {site} {len(removed)}/{len(leaves)}')
-        for p in removed:del tree[p]
-        # 花园树冠修剪不能残留与真实树干断连的装饰树叶。
-        live_leaves=leaves-removed;distance={p:0 for p,s in tree.items() if '_log[' in s};queue=deque(distance)
-        while queue:
-            p=queue.popleft();dist=distance[p]
-            if dist>=6:continue
-            for delta in [(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]:
-                q=tuple(a+b for a,b in zip(p,delta))
-                if q in live_leaves and q not in distance:distance[q]=dist+1;queue.append(q)
-        for p in live_leaves:
-            if p not in distance:del tree[p]
-            else:tree[p]=f'minecraft:{site["kind"]}_leaves[distance={distance[p]},persistent=false,waterlogged=false]'
-        site['trimmed_leaf_blocks']=len(leaves)-sum('_leaves[' in s for s in tree.values())
+        tree = native_tree(site, occupied)
+        occupied.update(tree)
+        site['trimmed_leaf_blocks'] = 0
         for p,state in tree.items():
             if not(0<=p[0]<SITE_SIZE[0] and 0<=p[2]<SITE_SIZE[1]):raise ValueError('总舵原版树越出地块')
             # 原木根部可替换种植土，树冠不能侵入屋面/梁架。
-            if p in converted and state.split('[',1)[0].endswith(('_leaves','_log')):
+            if p in converted and state.split('[',1)[0].endswith(('_leaves','_log','_wood')):
                 existing={b[6] for b in converted[p][0]}
                 root=(math.floor(site['x']-.5),round(site['y']+1),math.floor(site['z']-.5))
                 thin_planting_surface=p==root and all(b[4]<=4 for b in converted[p][0])

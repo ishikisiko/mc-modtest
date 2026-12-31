@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.263.0
+
+- 新增内置资源包「源仙树木」。橡树、深色橡树、白桦、云杉、枫树、樱花、垂柳、杜鹃、金合欢、榕树和竹子都采用了新贴图，包含 LabPBR 法线、高度和材质图。资源包首次加载默认启用，以后可在资源包列表中关闭或调整顺序。
+- 修仙大陆新生成的树林和州城庭院采用分枝树形。陡坡上有探向崖外的松树，东荒的橡树林里会夹生红枫。树池按空间选择树冠，种植时避开建筑、道路和设施。
+- 炼器斧能沿着同种原木和六面带皮的木块砍到树梢。天然枫叶会在失去枝干后消退，玩家放置的叶块保留。
+
 ## 0.262.1
 
 - 机关傀儡换成矮身造型。吞火狻猊、青铜灵童和青花瓷鸮各有四阶外观。主人手持傀儡魔杖潜行右键即可切换，阶级、工位、储存绑定和工单保持不变。

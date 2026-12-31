@@ -21,12 +21,14 @@ def rotate(x, z, turns, pivot=0):
 
 
 @lru_cache(None)
-def sample(kind, index):
+def sample(kind, index, planter=False):
     profile = FORMS[kind]
     shape = getattr(tree_shapes, profile["shape"])
     args = [profile["seed"] + index, profile["heights"][index]]
     if "bloom" in profile:
         args.append(profile["bloom"][index])
+    if planter and kind in ("dark_oak", "jungle"):
+        return shape(*args, planter=True)
     return shape(*args)
 
 
@@ -71,10 +73,10 @@ def leaf_states(logs, leaves):
 
 
 @lru_cache(None)
-def template(kind, index, scale=1):
+def template(kind, index, scale=1, planter=False):
     """保留预览的六面树皮。板根和气根的末端用木块，主干根位用原木，便于整树采伐区分。"""
-    thick = kind in ("dark_oak", "jungle")
-    logs, leaves = shaped(sample(kind, index), scale, int(thick))
+    thick = kind == "dark_oak" or (kind == "jungle" and not planter)
+    logs, leaves = shaped(sample(kind, index, planter), scale, int(thick))
     states = {}
     for (x, y, z), name in logs.items():
         wood, axis = name.rsplit("_", 1)
@@ -102,7 +104,7 @@ def bamboo(height, seed):
         yield f"minecraft:bamboo[age=1,leaves={leaves},stage={int(gap == 1)}]"
 
 
-def candidates(kind, root, seed, *, turns=None, max_height=None, scales=None):
+def candidates(kind, root, seed, *, turns=None, max_height=None, scales=None, planter=False):
     """按原树位试放，先转向再缩尺，调用方对整株执行场地检查。"""
     x, y, z = root
     rng = Random(str(seed))
@@ -112,17 +114,19 @@ def candidates(kind, root, seed, *, turns=None, max_height=None, scales=None):
         return
     kind = {"pine": "spruce", "fancy_oak": "oak"}.get(kind, kind)
     count = len(FORMS[kind]["heights"])
-    index = rng.randrange(count)
+    start = rng.randrange(count)
     if turns is None:
         turns = rng.randrange(4)
-    pivot = int(kind in ("dark_oak", "jungle"))
+    pivot = int(kind == "dark_oak" or (kind == "jungle" and not planter))
     for scale in scales or (1, *CONFIG["courtyard_scale"]):
-        cells = template(kind, index, scale)
-        if max_height is not None and any(dy >= max_height for _, dy, _ in cells):
-            continue
-        for turn in range(turns, turns + 4):
-            result = {}
-            for (dx, dy, dz), state in cells.items():
-                u, v = rotate(dx, dz, turn, pivot)
-                result[x + u, y + dy, z + v] = state
-            yield result
+        # 独立树池的位置固定，可以多试几种分枝，尽量保持树高。
+        for offset in range(count if planter else 1):
+            cells = template(kind, (start + offset) % count, scale, planter)
+            if max_height is not None and any(dy >= max_height for _, dy, _ in cells):
+                continue
+            for turn in range(turns, turns + 4):
+                result = {}
+                for (dx, dy, dz), state in cells.items():
+                    u, v = rotate(dx, dz, turn, pivot)
+                    result[x + u, y + dy, z + v] = state
+                yield result

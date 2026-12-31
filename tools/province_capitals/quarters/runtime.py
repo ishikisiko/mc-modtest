@@ -23,7 +23,8 @@ from .regions import AREAS, market_patch, verify_markets
 def sources():
     return [*sorted(Path(__file__).parent.glob("*.py")),
             *sorted((trees.ROOT / "tools/architecture_kit").glob("*.py")),
-            trees.ROOT / trees.PLANTING, trees.ROOT / trees.SHAPES]
+            trees.ROOT / trees.PLANTING, trees.ROOT / trees.SHAPES,
+            *(trees.ROOT / name for name in trees.planting.SOURCES)]
 
 
 def assemble(w, out, street_floors=None):
@@ -206,7 +207,8 @@ def central(out):
     a, b, A, B = city["tianheng"]["bounds"]
     area = {(x, z) for x in range(a - 12, A + 12) for z in range(b - 12, B + 12)}
     original = {
-        p for p, s, _ in tiles.subset(area) if trees.base(s).endswith(("_leaves", "_log")) and "stripped_" not in s
+        p for p, s, _ in tiles.subset(area)
+        if trees.base(s).endswith(("_leaves", "_log", "_wood", ":bamboo")) and "stripped_" not in s
     }
     w = District(city, ground, height, tiles.get, original)
     changes, _ = assemble(w, out)

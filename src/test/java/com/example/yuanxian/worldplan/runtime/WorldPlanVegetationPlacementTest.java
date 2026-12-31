@@ -15,6 +15,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.HugeBrownMushroomFeature;
 import net.minecraft.world.level.levelgen.feature.HugeRedMushroomFeature;
@@ -98,6 +100,28 @@ class WorldPlanVegetationPlacementTest {
         recordVanillaMushroom(false, new BlockPos(15, 65, 7), pos -> true, batch);
         batch.obstruct();
         assertFalse(batch.replay(pos -> true, List.of(), write -> fail("obstructed giant mushroom wrote a block")));
+    }
+
+    @Test void rotatedCanopyIsCheckedBeforeAnyWriteAcrossChunkEdges() {
+        var origin = new BlockPos(15, 70, 8);
+        var tip = origin.east(4).above(5);
+        var existing = new java.util.HashMap<BlockPos, BlockState>();
+        var level = (WorldGenLevel) Proxy.newProxyInstance(WorldGenLevel.class.getClassLoader(),
+                new Class<?>[] {WorldGenLevel.class}, (self, method, args) -> switch (method.getName()) {
+                    case "getBlockState" -> existing.getOrDefault((BlockPos)args[0], Blocks.AIR.defaultBlockState());
+                    case "isOutsideBuildHeight" -> false;
+                    case "hasChunkAt", "ensureCanWrite" -> true;
+                    default -> throw new AssertionError("预检不得写入：" + method);
+                });
+        var shape = List.of(
+                new TreeForms.Cell(new BlockPos(0, 4, 0), Blocks.CHERRY_WOOD.defaultBlockState(), false),
+                new TreeForms.Cell(new BlockPos(0, 5, -4), Blocks.CHERRY_LEAVES.defaultBlockState(), true));
+        assertTrue(LandscapeTrees.fits(level, origin, Rotation.CLOCKWISE_90, shape));
+        existing.put(tip, Blocks.STONE_BRICKS.defaultBlockState());
+        assertFalse(LandscapeTrees.fits(level, origin, Rotation.CLOCKWISE_90, shape));
+        assertTrue(LandscapeTrees.fits(level, origin, Rotation.NONE, shape));
+        existing.put(tip, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        assertFalse(LandscapeTrees.fits(level, origin, Rotation.CLOCKWISE_90, shape));
     }
 
     private static void recordVanillaMushroom(boolean red, BlockPos origin, Predicate<BlockPos> allowed,

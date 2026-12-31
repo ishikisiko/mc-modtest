@@ -92,14 +92,14 @@ def wind_oak(seed, h=8):
     return barked(clean(w, l))
 
 
-def elder_oak(seed, h=17):
+def elder_oak(seed, h=17, *, planter=False):
     """古栎：灵脉沿线的大树。两格粗的干，板根，几条横枝各托一片大叶冠。"""
     r = Random(f"elder{seed}")
     w, l = {}, {}
     for x in (0, 1):
         for z in (0, 1):
             limb(w, (x, -1, z), (x, round(h * .55), z), "dark_oak")
-    for i in range(7):
+    for i in range(0 if planter else 7):
         a = i * 2 * pi / 7 + r.uniform(-.3, .3)
         n = r.uniform(2.4, 4.2)
         limb(w, (round(.5 + cos(a)), r.randint(2, 4), round(.5 + sin(a))), (round(.5 + n * cos(a)), -1, round(.5 + n * sin(a))), "dark_oak")
@@ -222,25 +222,32 @@ def acacia(seed, h=8):
     return barked(clean(w, l))
 
 
-def banyan(seed, h=12):
+def banyan(seed, h=12, *, planter=False):
     """榕：两格见方的粗干，板根张开；五六根大枝平着伸出去，叶冠连成宽宽的一大片，枝上落下几根气根扎进土里。"""
     r = Random(f"banyan{seed}")
     w, l = {}, {}
     top = round(h * .55); turn = r.random() * 6.28
     for x in (0, 1):
-        for z in (0, 1): limb(w, (x, -1, z), (x, top - (x ^ z), z), "jungle")
+        for z in (0, 1):
+            # 单格树池的榕树从上段才开始分叉，板根和落地的气根留给野外大树。
+            base = top - 2 if planter and (x or z) else -1
+            limb(w, (x, base, z), (x, top - (x ^ z), z), "jungle")
     for x, z, ox, oz in ((-1, r.randint(0, 1), -1, 0), (2, r.randint(0, 1), 1, 0), (r.randint(0, 1), -1, 0, -1), (r.randint(0, 1), 2, 0, 1)):      # 板根：贴着干从高到低，一格一级，底下不留空
         for k, t in enumerate((r.randint(3, 4), r.randint(1, 2), r.choice((0, 0, 1)))):
-            for y in range(-1, t): w.setdefault((x + ox * k, y, z + oz * k), "jungle_y")
+            if not planter:
+                for y in range(-1, t): w.setdefault((x + ox * k, y, z + oz * k), "jungle_y")
     for x, z in r.sample(((-1, 0), (2, 1), (0, 2), (1, -1)), 2):                # 早年落地的气根长在了干上，一直通到分枝处
-        for y in range(-1, top + 1): w[x, y, z] = "jungle_y"
+        if not planter:
+            for y in range(-1, top + 1): w[x, y, z] = "jungle_y"
     tips = [(limb(w, (0, top, 0), (0, h - 1, 1), "jungle"), r.uniform(3.4, 4.0))]
     for i in range(6):
         a = turn + .4 + i * 2 * pi / 6 + r.uniform(-.25, .25); n = r.uniform(4.6, 7); y = top + (i % 3) - 1; at = (round(.5 + .6 * cos(a)), y, round(.5 + .6 * sin(a)))
         for k in range(top - 1, y + 1): w.setdefault((at[0], k, at[2]), "jungle_y")                # 大枝从干里长出来，不留缝
         m = limb(w, at, (round(n * .55 * cos(a)), y + 1, round(n * .55 * sin(a))), "jungle")
         t = limb(w, m, (round(n * cos(a)), y + 2 + r.randint(0, 1), round(n * sin(a))), "jungle"); tips.append((t, r.uniform(2.9, 3.7)))
-        if i == 4: [w.setdefault((t[0], k, t[2]), "jungle_y") for k in range(-1, t[1])]
+        if i == 4 and not planter:
+            for k in range(-1, t[1]):
+                w.setdefault((t[0], k, t[2]), "jungle_y")
     for t, s in tips: pad(l, t, s, "jungle_leaves", r, 2.1, hang=.06)
     return barked(clean(w, l))
 

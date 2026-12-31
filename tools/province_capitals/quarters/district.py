@@ -21,7 +21,7 @@ class District:
         self.original_roots = {
             (x, z)
             for (x, y, z) in original
-            if base(lookup((x, y, z))).endswith("_log") and (x, y - 1, z) not in original
+            if base(lookup((x, y, z))).endswith(("_log", ":bamboo")) and (x, y - 1, z) not in original
         }
         self.tree_roots = self.original_roots.copy()
         self.field = field

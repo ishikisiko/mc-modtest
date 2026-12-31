@@ -65,6 +65,8 @@ def state_grid(scene, form, parts, standards, indices, palette):
         x, y, z = pos
         states[y, z - scene.z0, x - scene.x0] = code(state)
 
+    for pos, state in scene.tree_states.items():
+        put(pos, state)
     for pos, (profile, turn) in sorted(parts.items()):
         put(pos, components.carved_state(indices[profile], turn, len(indices)))
     for room in form["rooms"]:

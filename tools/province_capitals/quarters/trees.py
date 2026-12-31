@@ -1,4 +1,4 @@
-"""原版树生成器只取完整树形。施工时先留出原树，再逐棵核对树池、整株枝叶和檐廊。"""
+"""按树位选择完整枝冠。施工时先留出原树，再逐棵核对树池、整株枝叶和檐廊。"""
 
 import json
 import sys
@@ -8,6 +8,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from tools.lord_manors import native_trees
+from tools.texture_pack import planting
 
 from .kit import GRASS, WATER, slab
 
@@ -137,6 +138,28 @@ def border(w, center, size, protected, tree):
         return
 
 
+def fits(w, shape, root):
+    x, y, z = root
+    if shape.keys() & w.ornaments:
+        return False
+    # 树池上只留一处种植穴。带板根的榕树要长在有连续地面的地方。
+    tops = {}
+    for (a, h, b), state in shape.items():
+        if h < y:
+            continue
+        if not (0 <= a < w.ground.shape[1] and 0 <= b < w.ground.shape[0] and h < w.height):
+            return False
+        if (a, b) not in tops:
+            tops[a, b] = w.top(a, b, SOFT)
+        if tops[a, b] >= h:
+            return False
+        if h == y and (a, b) != (x, z) and (root in w.beds or base(w.get((a, y - 1, b))) not in SOIL):
+            return False
+        if any(w.tags.get((a + i, h, b + j)) == 2 for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            return False
+    return True
+
+
 def plant(w):
     cfg, records = read_shapes()
     group = records.get(w.r, {"trees": [], "blocks": []})
@@ -150,7 +173,7 @@ def plant(w):
         forms[root][tuple(p)] = state
     protected = reserve(w)
     planted = 0
-    for root in roots:
+    for root, record in zip(roots, group["trees"], strict=True):
         x, y, z = root
         shape = forms[root]
         if root not in shape or (x, y - 1, z) not in shape:
@@ -161,15 +184,13 @@ def plant(w):
             or any((x - a) ** 2 + (z - b) ** 2 < cfg["minimum_spacing"] ** 2 for a, b in w.tree_roots)
         ):
             continue
-        # 不在旁边补种。包括树顶、枝下和檐口，逐格留出空隙。
-        if shape.keys() & w.ornaments:
-            continue
-        if any(
-            w.top(a, b, SOFT) >= h
-            or any(w.tags.get((a + i, h, b + j)) == 2 for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            for (a, h, b) in shape
-            if h >= y
-        ):
+        # 若连小号树形都不合适，仍可使用在同一树位采集的原版树。
+        choices = planting.candidates(record["species"], root, record["seed"], planter=True)
+        selected = next((tree for tree in choices if fits(w, tree, root)), None)
+        if selected:
+            selected[x, y - 1, z] = shape[x, y - 1, z]
+            shape = selected
+        elif not fits(w, shape, root):
             continue
         size = w.beds.pop(root, None)
         if not size and base(w.get((x, y - 1, z))) not in SOIL:
