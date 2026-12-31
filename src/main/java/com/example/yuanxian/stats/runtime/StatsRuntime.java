@@ -8,6 +8,7 @@ import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.EliteGuard;
 import com.example.yuanxian.entity.beast.FinalBossEntity;
+import com.example.yuanxian.entity.beast.SkyBattleRules;
 import com.example.yuanxian.entity.beast.NascentRules;
 import com.example.yuanxian.exploration.boss.BossRuntime;
 import com.example.yuanxian.enchanting.SealCombat;
@@ -167,8 +168,8 @@ public final class StatsRuntime {
         double baseHealth = health.getBaseValue(), baseAttack = attack == null ? 0 : attack.getBaseValue();
         boolean eliteGuard = entity instanceof BeastEntity beast && EliteGuard.isElite(beast);
         var growth = MonsterGrowthRules.growth(EntityType.getKey(entity.getType()).toString(), key, eliteGuard);
-        RealmStats.Derived derived = entity instanceof FinalBossEntity boss
-                ? boss.derived(growth.orElseThrow(), baseHealth, baseAttack)
+        RealmStats.Derived derived = SkyBattleRules.applies(entity)
+                ? SkyBattleRules.get().derived(growth.orElseThrow(), baseHealth, baseAttack)
                 : growth.isPresent()
                 ? RealmStats.monster(rules, growth.get(), baseHealth, baseAttack)
                 : (vanilla || baseHealth > rules.limits().maxBaseHealth() || baseAttack > rules.limits().maxBaseAttack())
@@ -193,7 +194,7 @@ public final class StatsRuntime {
         float oldHealth = entity.getHealth();
         remove(health, FOUNDATION_HEALTH); remove(attack, FOUNDATION_ATTACK);
         // 专属首领修饰让两端和存档读取都采用现有的首领生命上限。
-        RealmAttributeModifiers.replace(health, entity instanceof FinalBossEntity || NascentRules.fixedHealth(entity) ? BossRuntime.HEALTH : REALM_HEALTH, healthAddition);
+        RealmAttributeModifiers.replace(health, SkyBattleRules.applies(entity) || NascentRules.fixedHealth(entity) ? BossRuntime.HEALTH : REALM_HEALTH, healthAddition);
         RealmAttributeModifiers.replace(attack, REALM_ATTACK, attackAddition);
         AttributeInstance defense = entity.getAttribute(ModStatsAttributes.BODY_DEFENSE);
         RealmAttributeModifiers.replace(defense, REALM_DEFENSE, defenseAddition);
@@ -241,7 +242,7 @@ public final class StatsRuntime {
         float health = entity.getHealth();
         remove(entity.getAttribute(Attributes.MAX_HEALTH), FOUNDATION_HEALTH);
         remove(entity.getAttribute(Attributes.ATTACK_DAMAGE), FOUNDATION_ATTACK);
-        remove(entity.getAttribute(Attributes.MAX_HEALTH), entity instanceof FinalBossEntity || NascentRules.fixedHealth(entity) ? BossRuntime.HEALTH : REALM_HEALTH);
+        remove(entity.getAttribute(Attributes.MAX_HEALTH), SkyBattleRules.applies(entity) || NascentRules.fixedHealth(entity) ? BossRuntime.HEALTH : REALM_HEALTH);
         remove(entity.getAttribute(Attributes.ATTACK_DAMAGE), REALM_ATTACK);
         remove(entity.getAttribute(ModStatsAttributes.BODY_DEFENSE), REALM_DEFENSE);
         remove(entity.getAttribute(Attributes.MAX_HEALTH), HEART_HEALTH);

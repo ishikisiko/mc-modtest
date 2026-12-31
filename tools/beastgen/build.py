@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from .. import gen_qingfeng_sword_model as pngio
-from . import anim, cuboid, mobility, paint, wild_forms
+from . import anim, cuboid, mobility, nine_tails, paint, wild_forms
 
 REPO = Path(__file__).resolve().parents[2]
 RESOURCES = REPO / "src/main/resources"
@@ -130,6 +130,9 @@ def same_file(path, data):
 
 
 def run(name, check=False):
+    if name == nine_tails.NAME:
+        from .nine_tails.__main__ import run as build_fox
+        return build_fox(check=check)
     built = Built(name)
     outs = built.outputs()
     if check:

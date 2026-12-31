@@ -49,7 +49,7 @@ final class BeastTactics {
         this.beast = beast;
         slots = new ApproachSlots(beast);
         boss = beast instanceof ThunderTigerEntity || beast instanceof FieldEncounterBoss || beast instanceof HumanBossEntity;
-        enabled = !(beast instanceof ProvincialAnimal || beast instanceof FinalBossEntity || beast instanceof NascentBossEntity
+        enabled = !(beast instanceof ProvincialAnimal || SkyBattleRules.applies(beast) || beast instanceof NascentBossEntity
                 || beast instanceof LotusGuardEntity || beast instanceof TombCorpseKingEntity);
     }
 

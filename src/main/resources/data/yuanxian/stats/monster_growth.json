@@ -146,7 +146,7 @@
     },
     "boss": {
       "name": "首领", "health": "boss", "attack": "fast", "defense": "medium",
-      "entities": ["thunder_tiger", "lotus_guard", "tide_dragon", "stele_ape", "zhu_jiuyin", "pei_shoudeng", "zhaopo_peacock"]
+      "entities": ["thunder_tiger", "lotus_guard", "tide_dragon", "stele_ape", "zhu_jiuyin", "nine_tailed_fox", "pei_shoudeng", "zhaopo_peacock"]
     },
     "stone_boss": {
       "name": "半身石化", "health": "boss", "attack": "fast", "defense": "fast",

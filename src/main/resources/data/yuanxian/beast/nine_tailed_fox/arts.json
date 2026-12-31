@@ -1,0 +1,88 @@
+{
+  "scale": 1.2,
+  "pursuit": 0.57,
+  "clawSpread": 0.17,
+  "clawSpeed": 0.49,
+  "grabLift": 49,
+  "grabSlam": 91,
+  "gripHeight": 1.24,
+  "orbitTicks": 46,
+  "orbFlight": 28,
+  "orbInterval": 1.3,
+  "burnSeconds": 3,
+  "pulseInterval": 11,
+  "breathSpread": 0.28,
+  "lotusHeight": 9,
+  "gazeHalfAngle": 0.62,
+  "pullSpeed": 0.21,
+  "mirage": {
+    "air": [
+      -2.7,
+      5.3,
+      -6.2
+    ],
+    "flank": [
+      -2.7,
+      0,
+      9.3
+    ],
+    "breath": 62,
+    "orbs": 66,
+    "launch": 74,
+    "interval": 4.5,
+    "dash": 48,
+    "pounce": 123,
+    "jab": 193,
+    "fade": 229
+  },
+  "avatar": {
+    "threshold": 0.5,
+    "lifetime": 400,
+    "open": 72,
+    "fade": 10,
+    "relay": 0.35,
+    "scale": [
+      8.0,
+      6.25,
+      8.5
+    ],
+    "offset": [
+      9,
+      0,
+      -16
+    ],
+    "palm": {
+      "length": 96,
+      "start": 56,
+      "end": 56,
+      "radius": 10,
+      "damage": 1.83,
+      "push": {
+        "strength": 1.1,
+        "lift": 1.0
+      }
+    },
+    "skyTails": {
+      "length": 104,
+      "start": 38,
+      "end": 72,
+      "radius": 2.6,
+      "damage": 1.28,
+      "push": {
+        "strength": 1.48,
+        "lift": 0.91
+      }
+    },
+    "ray": {
+      "length": 118,
+      "start": 43,
+      "end": 122,
+      "radius": 3.5,
+      "damage": 0.83,
+      "push": {
+        "strength": 0.59,
+        "lift": 0.15
+      }
+    }
+  }
+}

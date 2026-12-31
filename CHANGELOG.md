@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.264.0
+
+- 新增化神后期首领九尾妖狐。可从创造栏取刷怪蛋，或用 `/summon yuanxian:nine_tailed_fox ~ ~ ~16` 召出。
+- 九尾妖狐会用五道爪刃追击空中对手，伸长一条尾巴缠住修士，也会施放妖火、摄魂瞳和幻身诀。击碎狐火、攻击缠身的狐尾、用身法挣脱魅惑都能化解对应招式。
+- 生命低于一半时，九尾妖狐可显化天狐法相。法相独立拍击、横扫和喷射离火；攻击法相的头部或前爪能伤到真身。
+
 ## 0.263.1
 
 - 重做风脊霜狼、松烟双尾狐、雷角山君等 19 种野兽的近景和远景模型，细化了眉眼、口鼻、爪蹄、毛色和鳞甲。守树的精英荆背獾保留金色背甲，精英双尾狐保留银灰毛色。

@@ -48,10 +48,15 @@ public record BossBarPresentation(Component title, Component realm, Component st
             return Optional.empty();
         if (ELITE_KEY.equals(text.getKey()) && args.length == 2)
             return Optional.of(new BossBarPresentation(title, realm, Component.empty(), false, Optional.empty(), true));
-        if (args.length < 3 || !(args[2] instanceof Component status)) return Optional.empty();
-        if (SKY_KEY.equals(text.getKey()) && args.length == 4 && args[3] instanceof Component hp)
+        if (SKY_KEY.equals(text.getKey()) && args.length == 4 && args[3] instanceof Component hp) {
+            // 待机时空文本组件经过原版网络编解码会变成空字符串。
+            if ("".equals(args[2]))
+                return Optional.of(new BossBarPresentation(title, realm, Component.empty(), false, Optional.of(hp), false));
+            if (!(args[2] instanceof Component status)) return Optional.empty();
             return Optional.of(new BossBarPresentation(title, realm, status,
                     key(status, "hud.yuanxian.sky_boss.open"), Optional.of(hp), false));
+        }
+        if (args.length < 3 || !(args[2] instanceof Component status)) return Optional.empty();
         if ((HUMAN_KEY.equals(text.getKey()) || TOMB_KEY.equals(text.getKey())) && args.length == 3)
             return Optional.of(new BossBarPresentation(title, realm, status, false));
         if (KEY.equals(text.getKey()) && args.length == 4 && args[3] instanceof Component horn

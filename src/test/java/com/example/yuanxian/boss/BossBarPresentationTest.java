@@ -5,6 +5,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BossBarPresentationTest {
+    @Test void idleSkyBossKeepsItsBarWithTheWireFormatOfAnEmptyComponent() {
+        var title = Component.translatable("entity.yuanxian.nine_tailed_fox");
+        var realm = Component.translatable("world_sim.stage.spirit_transformation.3");
+        var hp = Component.translatable("hud.yuanxian.sky_boss.health", 5700, 5700);
+        var key = BossBarPresentation.SKY_KEY;
+        var idle = BossBarPresentation.read(Component.translatable(key, title, realm, "", hp)).orElseThrow();
+        assertEquals(Component.empty(), idle.status());
+        assertEquals(hp, idle.health().orElseThrow());
+        assertFalse(idle.emphasized());
+        assertTrue(BossBarPresentation.read(Component.translatable(key, title, realm, "unknown", hp)).isEmpty());
+    }
+
     @Test void onlyTheTwoFieldEliteEventUsesTheCompactRow() {
         var title = Component.literal("精英·松烟双尾狐");
         var realm = Component.translatable("world_sim.stage.golden_core.3");

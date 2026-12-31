@@ -75,6 +75,8 @@ public final class ModEntityEvents {
                 BeastEntity.createAttributes(BeastDefinitions.bundled().require(ModEntities.YAN_DENGZHEN.getId())).build());
         event.put(ModEntities.ZHU_JIUYIN.get(),
                 BeastEntity.createAttributes(BeastDefinitions.bundled().require(ModEntities.ZHU_JIUYIN.getId())).build());
+        event.put(ModEntities.NINE_TAILED_FOX.get(),
+                BeastEntity.createAttributes(BeastDefinitions.bundled().require(ModEntities.NINE_TAILED_FOX.getId())).build());
         for (var type : ModEntities.HUMAN_BOSSES.values()) {
             var definition = BeastDefinitions.bundled().require(type.getId());
             HumanBossRules.get().check(definition);

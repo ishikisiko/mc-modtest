@@ -1,0 +1,125 @@
+schema_version: 1
+project:
+  mod_id: yuanxian
+  java_package: com.example.yuanxian
+  minecraft_version: 1.21.1
+  neoforge_version: 21.1.233
+  java_version: 21
+data_sources:
+  server_data: data/yuanxian/beast/nine_tailed_fox.json
+  encounter: blueprints/beasts/nine_tailed_fox.json
+entity:
+  id: nine_tailed_fox
+  resource_location: yuanxian:nine_tailed_fox
+  display_name:
+    zh_cn: 九尾妖狐
+  kind: fox
+  base_class: com.example.yuanxian.entity.beast.MultipartBossEntity
+  java_class: com.example.yuanxian.entity.beast.NineTailedFoxEntity
+  mob_category: monster
+  temperament: boss
+physical:
+  width: 2.1
+  height: 3.4
+  eye_height: 2.9
+  shadow_radius: 1.6
+  client_tracking_range: 16
+  summonable: true
+  saveable: true
+attributes:
+  source: data/yuanxian/beast/nine_tailed_fox.json#attributes
+  registered:
+    - max_health
+    - attack_damage
+    - movement_speed
+    - follow_range
+    - armor
+    - knockback_resistance
+    - step_height
+behavior:
+  goals: [{priority: 2, id: beast_attack}]
+  target_goals: [{priority: 1, id: retaliate}, {priority: 2, id: nearest_player}]
+  combat:
+    source: blueprints/beasts/nine_tailed_fox.json
+    policy: 化神后期。八招共用真身的冷却；幻身分头施法。半血以下可展开独立行动的天狐法相，法相头爪受击向真身传伤。
+  moves:
+    - id: yuanxian:nine_tailed_fox_claw
+      animation: claw
+    - id: yuanxian:nine_tailed_fox_chase
+      animation: chase
+    - id: yuanxian:nine_tailed_fox_snare
+      animation: snare
+    - id: yuanxian:nine_tailed_fox_sparks
+      animation: sparks
+    - id: yuanxian:nine_tailed_fox_breath
+      animation: breath
+    - id: yuanxian:nine_tailed_fox_lotus
+      animation: lotus
+    - id: yuanxian:nine_tailed_fox_gaze
+      animation: gaze
+    - id: yuanxian:nine_tailed_fox_copies
+      animation: copies
+    - id: yuanxian:nine_tailed_fox_descent
+      animation: descent
+  stagger:
+    animation: stagger
+state:
+  synced: [{name: move}, {name: move_tick}, {name: cast}, {name: flames}, {name: avatar}]
+  persisted: [assigned_realm, health, cooldowns]
+  transient: [targets, victims, snare, flames, illusions, avatar, observers]
+rendering:
+  route: skinned_surface
+  renderer: NineTailedFoxRenderer
+  geo: yuanxian:beast/nine_tailed_fox/skin.bin
+  animation: data/yuanxian/beast/nine_tailed_fox/motion.bin
+  base_texture: yuanxian:textures/entity/nine_tailed_fox/nine_tailed_fox.png
+  mirage_texture: yuanxian:textures/entity/nine_tailed_fox/mirage.png
+  light_texture: yuanxian:textures/entity/nine_tailed_fox/light.png
+  animations:
+    - id: idle
+    - id: walk
+    - id: run
+    - id: stagger
+    - id: death
+    - id: claw
+    - id: chase
+    - id: snare
+    - id: sparks
+    - id: breath
+    - id: lotus
+    - id: gaze
+    - id: copies
+    - id: descent
+    - id: mindAir
+    - id: mindSide
+    - id: palm
+    - id: skyTails
+    - id: ray
+    - id: avatarReal
+    - id: avatarFree
+  authoring: tools/beastgen/nine_tails
+  geometry: 预览原稿的 22345 顶点、36100 三角面和 200 骨双权重蒙皮。
+  texture: 白毛、朱砂卷云、金瞳沿用已确认的七层像素图集。
+  animation: 真身、幻身与法相分别采样。客户端特效和服务端部位共用骨架时钟。
+spawn:
+  natural: false
+  spawn_placement: null
+  biome_modifier: null
+  route: 刷怪蛋及召唤命令
+  spawn_egg: yuanxian:nine_tailed_fox_spawn_egg
+  rationale: 独立首领经指令和创造栏召出，不替换双尾狐及果树守卫。
+items:
+  primary_color: "FFF3EB"
+  secondary_color: "B6223D"
+loot:
+  pools: []
+sound:
+  source: 原版狐鸣、燃烧、冲击和施法声。
+acceptance:
+  human_verdict_status: human_review_pending
+  preview: https://assets.ishiki333hhh.win/previews/fox-arts-20270101-1cfb9a96b9/
+  human_verdict_required: true
+  runtime_visual: captured_for_review
+assumptions:
+  - 境界和成长沿用化神首领参数。掉落只发放首领经验。
+  - 本次授权的模型和招式均沿用预览原稿；不生成或替换概念图。

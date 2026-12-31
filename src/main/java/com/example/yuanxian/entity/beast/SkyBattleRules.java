@@ -79,6 +79,10 @@ public record SkyBattleRules(String realm, int stage, double healthScale, double
         return new Vec3(values.get(0), values.get(1), values.get(2));
     }
 
+    public static boolean applies(net.minecraft.world.entity.LivingEntity entity) {
+        return entity instanceof FinalBossEntity || entity instanceof NineTailedFoxEntity;
+    }
+
     public static SkyBattleRules get() { return Holder.VALUE; }
 
     private static final class Holder {

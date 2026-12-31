@@ -1263,6 +1263,56 @@ def check_provincial_enemy(root: Path, entity_id: str, row: dict, data: dict, lo
         found.append(f"provincial_enemy_moves:{name}")
 
 
+def check_nine_tails(root: Path, entity_id: str, data: dict, found: list[str]) -> dict[str, Any]:
+    """双权重骨架直接读取三角面和关节矩阵，发光由面材质及柔光图集给出。"""
+    from tools.beastgen.nine_tails.validation import read_motion, read_skin
+
+    _, name = split_id(entity_id)
+    assets = root / RESOURCE_ROOT / "assets/yuanxian"
+    server = root / RESOURCE_ROOT / "data/yuanxian/beast" / name
+    java = root / JAVA_ROOT
+    lang, loot = check_entity_resources(root, entity_id, found, ("zh_cn",))
+    contract = require_text(root / f"genops/contracts/entities/{name}.yaml", ["route: skinned_surface"], found)
+    found.extend(check_beast_contract(contract, entity_id, data, lang))
+    found.extend(check_entity_registration(root, entity_id, contract))
+    found.extend(check_spawn_egg(root, entity_id, contract))
+    found.extend(check_no_natural_spawning(root, entity_id, contract, "beast"))
+    if loot and loot.get("pools") != []:
+        found.append("nine_tails_unexpected_loot")
+    require_text(java / "entity/beast/NineTailedFoxEntity.java", ["extends MultipartBossEntity", f'"{name}"'], found)
+    require_text(java / "entity/beast/MultipartBossEntity.java", ["extends BeastEntity"], found)
+    require_text(java / "entity/ModEntityEvents.java", ["event.put(ModEntities.NINE_TAILED_FOX.get()"], found)
+    require_text(java / "client/YuanxianClient.java", [
+        "value = Dist.CLIENT", "event.registerEntityRenderer(ModEntities.NINE_TAILED_FOX.get(), NineTailedFoxRenderer::new)"
+    ], found)
+    require_text(java / "client/entity/beast/NineTailedFoxRenderer.java",
+                 [f"Fox{group}Effects.draw(" for group in ("Body", "Fire", "Mind", "Avatar")], found)
+    require_text(root / "tools/beastgen/nine_tails/__main__.py", ["motion.bin", "skin.bin"], found)
+    require_json(server / "arts.json", found)
+    report = {"moves": [m.get("id") for m in data.get("moves", []) if isinstance(m, dict)]}
+    try:
+        vertices, triangles, bones = read_skin(assets / "beast" / name / "skin.bin")
+        clips = read_motion(server / "motion.bin", bones)
+        required = set(re.findall(r"^\s*-\s+id:\s*(\w+)\s*$", yaml_block(contract, "rendering"), re.MULTILINE))
+        if required != set(clips):
+            found.append(f"nine_tails_clip_mismatch:{sorted(required ^ set(clips))}")
+        for move in data.get("moves", []):
+            duration = clips.get(move["animation"], 0)
+            if abs(duration * TICKS_PER_SECOND - move["total_ticks"]) > CLIP_LENGTH_TOLERANCE:
+                found.append("nine_tails_clip_duration:" + move["animation"])
+        textures = {}
+        for file, expected in ((name, (1568, 432)), ("mirage", (1568, 432)), ("light", (64, 64))):
+            width, height, rgba = read_png_rgba(assets / f"textures/entity/{name}/{file}.png")
+            textures[file] = [width, height]
+            if (width, height) != expected or not any(rgba[3::4]) or file == "light" and all(rgba[3::4]):
+                found.append("nine_tails_invalid_atlas:" + file)
+        report.update(vertices=vertices, triangles=triangles, bones=bones, clips=sorted(clips), textures=textures)
+    except (OSError, ValueError, TypeError, KeyError, EOFError, struct.error, zlib.error) as error:
+        found.append(f"nine_tails_assets:{error}")
+    report["errors"] = len(found)
+    return report
+
+
 def validate_beast(root: Path, entity_id: str, errors: list[str], provincial_enemy: dict | None = None) -> dict[str, Any]:
     """One beast: data, client files, contract, registration, resources, spawning."""
     namespace, name = split_id(entity_id)
@@ -1278,6 +1328,10 @@ def validate_beast(root: Path, entity_id: str, errors: list[str], provincial_ene
     data = require_json(data_path, found)
     if data:
         add("beast_data", check_beast_data(data, entity_id))
+    if entity_id == "yuanxian:nine_tailed_fox":
+        report = check_nine_tails(root, entity_id, data if isinstance(data, dict) else {}, found)
+        errors.extend(found)
+        return report
     model = require_json(assets / f"beast/{name}_model.json", found)
     bones: set[str] = set()
     if model:

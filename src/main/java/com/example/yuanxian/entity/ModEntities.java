@@ -21,6 +21,7 @@ import com.example.yuanxian.entity.beast.PeiShoudengEntity;
 import com.example.yuanxian.entity.beast.ZhaopoPeacockEntity;
 import com.example.yuanxian.entity.beast.YanDengzhenEntity;
 import com.example.yuanxian.entity.beast.ZhuJiuyinEntity;
+import com.example.yuanxian.entity.beast.NineTailedFoxEntity;
 import com.example.yuanxian.entity.beast.FieldEncounterRules;
 import com.example.yuanxian.entity.beast.ProvincialFauna;
 import com.example.yuanxian.entity.beast.ProvincialAnimal;
@@ -107,6 +108,12 @@ public final class ModEntities {
             ENTITY_TYPES.register("zhu_jiuyin", id -> EntityType.Builder
                     .of(ZhuJiuyinEntity::new, MobCategory.MONSTER)
                     .sized(3.9F, 4.4F).eyeHeight(2.45F)
+                    .clientTrackingRange(16).updateInterval(1).build(id.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<NineTailedFoxEntity>> NINE_TAILED_FOX =
+            ENTITY_TYPES.register("nine_tailed_fox", id -> EntityType.Builder
+                    .of(NineTailedFoxEntity::new, MobCategory.MONSTER)
+                    .sized(2.1F, 3.4F).eyeHeight(2.9F)
                     .clientTrackingRange(16).updateInterval(1).build(id.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<TombCorpseKingEntity>> TOMB_CORPSE_KING =

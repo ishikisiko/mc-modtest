@@ -23,8 +23,8 @@ def main(argv=None):
     p.add_argument("--size", type=int, default=0, help="override the frame size (pixels)")
     a = ap.parse_args(argv)
     if a.cmd == "build":
-        from . import wild_forms
-        if a.beast in wild_forms.NAMES and importlib.util.find_spec("numpy") is None:
+        from . import nine_tails, wild_forms
+        if a.beast == nine_tails.NAME or (a.beast in wild_forms.NAMES and importlib.util.find_spec("numpy") is None):
             _ensure_preview_interpreter(argv)
         from .build import run
         return run(a.beast, check=a.check)

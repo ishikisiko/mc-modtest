@@ -1,0 +1,55 @@
+{
+  "title": "九尾妖狐",
+  "attributes": {
+    "max_health": 1350,
+    "attack_damage": 23,
+    "movement_speed": 0.36,
+    "follow_range": 96,
+    "armor": 0,
+    "knockback_resistance": 1,
+    "step_height": 1.25
+  },
+  "chase": {"speed_modifier": 1.14, "move_gap_ticks": 7, "cancelled_cooldown_ticks": 36},
+  "maximumTargets": 8,
+  "moves": {
+    "claw":    {"title": "裂空爪", "active": [22,59], "lock": 18, "reach": 18, "radius": 2.17, "use": [0,19], "cooldown": 60, "damage": 1.18, "weight": 22, "knock": [0.53,0.19]},
+    "chase":   {"title": "逐月", "active": [13,55], "lock": 12, "reach": 32, "radius": 1.55, "use": [4,32], "cooldown": 120, "damage": 1.34, "weight": 18, "knock": [0.85,0.37]},
+    "snare":   {"title": "擒龙尾", "active": [42,93], "lock": 22, "reach": 24, "radius": 1.19, "use": [4,24], "cooldown": 240, "damage": 1.68, "weight": 13, "knock": [0.58,0.24]},
+    "sparks":  {"title": "九曜狐火", "active": [10,106], "lock": 10, "reach": 42, "radius": 0.58, "use": [3,40], "cooldown": 180, "damage": 0.47, "weight": 18, "knock": [0.11,0.04]},
+    "breath":  {"title": "离火吐息", "active": [27,86], "lock": 22, "reach": 28, "radius": 3.4, "use": [1,29], "cooldown": 240, "damage": 0.48, "weight": 14, "knock": [0.19,0.07]},
+    "lotus":   {"title": "红莲业火", "active": [32,151], "lock": 18, "reach": 36, "radius": 8, "use": [0,36], "cooldown": 360, "damage": 0.54, "weight": 14, "knock": [0.08,0.13]},
+    "gaze":    {"title": "摄魂瞳", "active": [52,101], "lock": 41, "reach": 20, "radius": 1.3, "use": [4,20], "cooldown": 320, "damage": 0.53, "weight": 12, "knock": [0,0]},
+    "copies":  {"title": "幻身诀", "active": [13,239], "lock": 13, "reach": 26, "radius": 2.0, "use": [3,23], "cooldown": 560, "damage": 1.08, "weight": 19, "knock": [0.42,0.15]},
+    "descent": {"title": "天狐法相", "active": [21,149], "lock": 15, "reach": 64, "radius": 7, "use": [0,88], "cooldown": 1200, "damage": 1, "weight": 1, "knock": [0.77,0.26]}
+  },
+  "rules": {
+    "scale": 1.2,
+    "pursuit": 0.57,
+    "clawSpread": 0.17,
+    "clawSpeed": 0.49,
+    "grabLift": 49,
+    "grabSlam": 91,
+    "gripHeight": 1.24,
+    "orbitTicks": 46,
+    "orbFlight": 28,
+    "orbInterval": 1.3,
+    "burnSeconds": 3,
+    "pulseInterval": 11,
+    "breathSpread": 0.28,
+    "lotusHeight": 9,
+    "gazeHalfAngle": 0.62,
+    "pullSpeed": 0.21,
+    "mirage": {
+      "air":[-2.7,5.3,-6.2], "flank":[-2.7,0,9.3],
+      "breath":62, "orbs":66, "launch":74, "interval":4.5,
+      "dash":48, "pounce":123, "jab":193, "fade":229
+    },
+    "avatar": {
+      "threshold":0.5, "lifetime":400, "open":72, "fade":10, "relay":0.35,
+      "scale":[8.0,6.25,8.5], "offset":[9,0,-16],
+      "palm":{"title":"镇岳神爪", "length":96, "start":56, "end":56, "radius":10, "damage":1.83, "knock":[1.1,1.0]},
+      "skyTails":{"title":"九尾横天", "length":104, "start":38, "end":72, "radius":2.6, "damage":1.28, "knock":[1.48,0.91]},
+      "ray":{"title":"焚天离火", "length":118, "start":43, "end":122, "radius":3.5, "damage":0.83, "knock":[0.59,0.15]}
+    }
+  }
+}

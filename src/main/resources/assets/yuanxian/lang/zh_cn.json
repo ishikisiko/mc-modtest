@@ -7160,5 +7160,19 @@
   "death.attack.companion_sword": "%1$s 败于 %2$s 的伴生灵剑",
   "death.attack.companion_sword.player": "%1$s 败于 %2$s 的伴生灵剑",
   "entity.yuanxian.orchard.elite": "精英·%s",
-  "hud.yuanxian.orchard.elite_bar": "%1$s · %2$s"
+  "hud.yuanxian.orchard.elite_bar": "%1$s · %2$s",
+  "entity.yuanxian.nine_tailed_fox": "九尾妖狐",
+  "item.yuanxian.nine_tailed_fox_spawn_egg": "九尾妖狐刷怪蛋",
+  "move.yuanxian.nine_tailed_fox_claw": "裂空爪",
+  "move.yuanxian.nine_tailed_fox_chase": "逐月",
+  "move.yuanxian.nine_tailed_fox_snare": "擒龙尾",
+  "move.yuanxian.nine_tailed_fox_sparks": "九曜狐火",
+  "move.yuanxian.nine_tailed_fox_breath": "离火吐息",
+  "move.yuanxian.nine_tailed_fox_lotus": "红莲业火",
+  "move.yuanxian.nine_tailed_fox_gaze": "摄魂瞳",
+  "move.yuanxian.nine_tailed_fox_copies": "幻身诀",
+  "move.yuanxian.nine_tailed_fox_descent": "天狐法相",
+  "move.yuanxian.nine_tailed_fox_palm": "镇岳神爪",
+  "move.yuanxian.nine_tailed_fox_skytails": "九尾横天",
+  "move.yuanxian.nine_tailed_fox_ray": "焚天离火"
 }
