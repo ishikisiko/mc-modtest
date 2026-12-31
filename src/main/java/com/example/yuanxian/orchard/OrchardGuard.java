@@ -1,6 +1,7 @@
 package com.example.yuanxian.orchard;
 
 import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.EliteGuard;
 import com.example.yuanxian.ruins.BattleReceipts;
 import com.example.yuanxian.wilderness.BeastBirth;
 import com.example.yuanxian.wilderness.WildernessRules;
@@ -70,9 +71,12 @@ final class OrchardGuard {
         }
         if ("alive".equals(receipts.status(id))) return true;
         int tier = state.getValue(NingyuanRootBlock.TIER);
-        var type = ResourceLocation.parse(OrchardRules.get().tier(tier).guardian());
-        if (!(BuiltInRegistries.ENTITY_TYPE.get(type).create(level) instanceof BeastEntity beast)
-                || !place(level, root, beast, rules)) return false;
+        var tree = OrchardRules.get().tier(tier);
+        var type = ResourceLocation.parse(tree.guardian());
+        if (!(BuiltInRegistries.ENTITY_TYPE.get(type).create(level) instanceof BeastEntity beast)) return false;
+        // 先放大，再用实际碰撞箱检查地面、树根和水面。读档时由原版恢复永久属性。
+        tree.eliteScale().ifPresent(scale -> EliteGuard.promote(beast, scale));
+        if (!place(level, root, beast, rules)) return false;
         beast.setUUID(id);
         beast.setPersistenceRequired();
         // 无州属的普通世界也会长一境树，守兽使用自身的基础属性。

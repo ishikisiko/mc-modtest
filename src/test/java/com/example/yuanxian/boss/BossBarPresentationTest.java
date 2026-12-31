@@ -5,6 +5,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BossBarPresentationTest {
+    @Test void onlyTheTwoFieldEliteEventUsesTheCompactRow() {
+        var title = Component.literal("精英·松烟双尾狐");
+        var realm = Component.translatable("world_sim.stage.golden_core.3");
+        var key = BossBarPresentation.ELITE_KEY;
+        var data = BossBarPresentation.read(Component.translatable(key, title, realm)).orElseThrow();
+        assertTrue(data.compact());
+        assertEquals(title, data.title());
+        assertEquals(realm, data.realm());
+        assertFalse(BossBarPresentation.read(BossBarPresentation.name(title, realm, false, false)).orElseThrow().compact());
+        assertTrue(BossBarPresentation.read(Component.translatable(key, title)).isEmpty());
+        assertTrue(BossBarPresentation.read(Component.translatable(key, title, realm, title)).isEmpty());
+        assertTrue(BossBarPresentation.read(title).isEmpty());
+    }
+
     @Test void preservesCustomTitleRealmAndIndependentServerStates() {
         var title = Component.literal("山谷守卫 · 自定义");
         var realm = Component.translatable("world_sim.stage.foundation.1");

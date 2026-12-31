@@ -88,6 +88,13 @@ class OrchardSanctuariesTest(unittest.TestCase):
                     inner, outer = guard["spawn_inner"], guard["spawn_outer"]
                     self.assertTrue(any(y == ry and inner**2 <= (x - rx)**2 + (z - rz)**2 <= outer**2
                                         for x, y, z in seen))
+                    if m.tier > 1:
+                        # 两种精英在方块中心落地时，碰撞箱会跨过四边和四角。
+                        self.assertTrue(any(
+                            y == ry and inner <= max(abs(x - rx), abs(z - rz))
+                            and (x - rx)**2 + (z - rz)**2 <= outer**2
+                            and all((x + dx, y, z + dz) in seen for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+                            for x, y, z in seen), "树旁没有足够宽的精英落脚点")
                     if m.tier == 2:
                         self.assertIn((0, 1, 1), seen)
                     if m.tier == 3:

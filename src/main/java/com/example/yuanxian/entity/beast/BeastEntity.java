@@ -29,6 +29,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
@@ -133,6 +134,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant, M
     private int staggerShowTicks;
     private boolean wasStunned;
     private BeastBirth wildernessBirth;
+    @Nullable private EliteGuard eliteGuard;
     private final BeastTactics tactics = new BeastTactics(this);
     private LivingEntity moveOpponent;
     private boolean controlledTravel;
@@ -340,12 +342,39 @@ public abstract class BeastEntity extends Monster implements StaggerResistant, M
     }
 
     @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        if (!isAlive() || !EliteGuard.isElite(this)) return;
+        if (eliteGuard == null) eliteGuard = new EliteGuard(this);
+        eliteGuard.track(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        if (eliteGuard != null && eliteGuard.untrack(player)) eliteGuard = null;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (eliteGuard != null) eliteGuard.close();
+        super.remove(reason);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (level().isClientSide()) {
             animationTicks++;
             animationTickedAt = tickCount;
             idleAnimationState.startIfStopped(animationTicks);
+        } else if (eliteGuard != null) {
+            if (isAlive()) {
+                eliteGuard.update(this);
+            } else {
+                eliteGuard.close();
+                eliteGuard = null;
+            }
         }
     }
 

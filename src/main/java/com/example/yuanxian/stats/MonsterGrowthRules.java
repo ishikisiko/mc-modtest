@@ -61,13 +61,18 @@ public record MonsterGrowthRules(Map<String, Map<String, List<Double>>> health,
 
     /** 该实体在指定境界的增量。没有登记曲线的实体返回空，继续使用原有规则。 */
     public static Optional<Growth> growth(String entity, RealmKey realm) {
-        if (!entity.startsWith("yuanxian:")) return Optional.empty();
-        String id = entity.substring("yuanxian:".length());
-        return Optional.ofNullable(Holder.ENTITIES.get(id)).map(curve -> get().at(id, curve, realm));
+        return growth(entity, realm, false);
     }
 
-    Growth at(String id, Curve curve, RealmKey realm) {
-        boolean strong = elite.entities().contains(id);
+    /** 精英变体与天生精英共用一套倍率，二者只计一次。 */
+    public static Optional<Growth> growth(String entity, RealmKey realm, boolean eliteVariant) {
+        if (!entity.startsWith("yuanxian:")) return Optional.empty();
+        String id = entity.substring("yuanxian:".length());
+        return Optional.ofNullable(Holder.ENTITIES.get(id)).map(curve -> get().at(id, curve, realm, eliteVariant));
+    }
+
+    private Growth at(String id, Curve curve, RealmKey realm, boolean eliteVariant) {
+        boolean strong = eliteVariant || elite.entities().contains(id);
         return new Growth(value(health.get(curve.health()), realm) * (strong ? elite.health() : 1),
                 value(attack.get(curve.attack()), realm) * (strong ? elite.attack() : 1),
                 value(defense.get(curve.defense()), realm) * (strong ? elite.defense() : 1));

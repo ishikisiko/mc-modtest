@@ -4,6 +4,7 @@ import com.example.yuanxian.entity.beast.BeastDefinition;
 import com.example.yuanxian.entity.beast.BeastDefinitions;
 import com.example.yuanxian.entity.beast.BeastDataException;
 import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.EliteGuard;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
 import com.example.yuanxian.entity.beast.TombCorpseKingEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -42,6 +43,7 @@ import org.slf4j.LoggerFactory;
 public class BeastRenderer<T extends BeastEntity> extends MobRenderer<T, BeastModel<T>> {
     private static final Logger LOGGER = LoggerFactory.getLogger(BeastRenderer.class);
     private final ResourceLocation texture;
+    private final ResourceLocation eliteTexture;
     protected final float modelScale;
 
     public BeastRenderer(EntityRendererProvider.Context context, ResourceLocation beastId) {
@@ -51,6 +53,7 @@ public class BeastRenderer<T extends BeastEntity> extends MobRenderer<T, BeastMo
     private BeastRenderer(EntityRendererProvider.Context context, ResourceLocation beastId, Loaded<T> loaded) {
         super(context, loaded.model(), loaded.shadowRadius());
         this.texture = texture(beastId);
+        this.eliteTexture = beastId.withPath("textures/entity/" + beastId.getPath() + "/" + beastId.getPath() + "_elite.png");
         this.modelScale = loaded.scale();
         RenderType eyes = RenderType.eyes(eyesTexture(beastId));
         if (model.hasDistanceLevels()) {
@@ -91,7 +94,7 @@ public class BeastRenderer<T extends BeastEntity> extends MobRenderer<T, BeastMo
 
     @Override
     public ResourceLocation getTextureLocation(T beast) {
-        return texture;
+        return EliteGuard.isElite(beast) ? eliteTexture : texture;
     }
 
     /** The model file's {@code scale}: applied before vanilla seats the model on the ground. */

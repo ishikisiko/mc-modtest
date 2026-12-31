@@ -4,6 +4,17 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BossBarLayoutTest {
+    @Test void compactGuardLeavesRoomForTheCornerAndTheFollowingBoss() {
+        for (int width : new int[]{320, 427, 480, 640, 960}) {
+            var guard = BossBarLayout.at(width, 12, true, 138, 46, true);
+            var next = BossBarLayout.at(width, 12 + guard.increment(), true, 138, 46);
+            assertTrue(guard.x() - 10 >= 142 || guard.top() >= 50);
+            assertTrue(guard.barY() + 8 <= guard.top() + BossBarLayout.COMPACT_HEIGHT);
+            assertTrue(next.top() >= guard.top() + BossBarLayout.COMPACT_HEIGHT + 6);
+            assertTrue(BossBarLayout.COMPACT_HEIGHT < BossBarLayout.HEIGHT);
+        }
+    }
+
     @Test void centeredBarReservesQiCornerAndFollowingNativeRowsAtGuiScales() {
         for (int width : new int[]{320, 427, 480, 640, 960}) {
             for (boolean qi : new boolean[]{false, true}) {

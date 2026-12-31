@@ -299,7 +299,7 @@ def lantern_model(hanging=False):
 
 def validate_growth(rules):
     tiers = rules['tiers']
-    if rules['schema'] != 4 or len(tiers) != 3 or 'mature_fruit_chance' in rules['worldgen']:
+    if rules['schema'] != 5 or len(tiers) != 3 or 'mature_fruit_chance' in rules['worldgen']:
         raise ValueError('野生凝元果成熟概率须分三境配置')
     growth = rules['growth']
     for chance in [growth['basic_herb_bonemeal_success'],
@@ -310,6 +310,8 @@ def validate_growth(rules):
         raise ValueError('二、三境野树生成时只能挂花芽或未熟果')
     if any(not tier.get('guardian') for tier in tiers):
         raise ValueError('每一境野树都需要配置守兽')
+    if ['elite_scale' in tier for tier in tiers] != [False, True, True]:
+        raise ValueError('仅二境、三境野树配置精英守兽')
     # Two advances, three random positions per 16³ section each game tick.
     interval = growth['fruit_tick_chance']
     if type(interval) is not int or not 24000 <= 2 * interval * 4096 / 3 <= 48000:
@@ -419,6 +421,8 @@ def outputs(rename_namespace_from=None):
     sites = {'layouts': layouts(world['sanctuaries'])}
     out[DATA/'yuanxian/orchard/sanctuaries.json'] = (json.dumps(sites, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
     zhpath=ASSET/'lang/zh_cn.json';zh=json.loads((ROOT/zhpath).read_text())
+    zh['entity.yuanxian.orchard.elite']='精英·%s'
+    zh['hud.yuanxian.orchard.elite_bar']='%1$s · %2$s'
     for name,label in NAMES.items():zh[('item' if name in NON_BLOCK else 'block')+'.yuanxian.'+name]=label
     for tier,sapling in enumerate(SAPLINGS,1):
         hint=f'在工作台培育成{NAMES[sapling]}。'

@@ -69,6 +69,22 @@ class MonsterGrowthRulesTest {
         assertEquals(plain.defense() * elite.defense(), scorpion.defense(), 1e-9);
     }
 
+    @Test void eliteGuardUsesTheSpeciesCurveWithoutChangingAnOrdinaryOrInnatelyEliteBeast() {
+        var realm = new RealmKey("golden_core", 2);
+        var elite = MonsterGrowthRules.get().elite();
+        for (var id : Set.of("yuanxian:thornback_badger", "yuanxian:pine_smoke_fox")) {
+            var plain = MonsterGrowthRules.growth(id, realm).orElseThrow();
+            var guard = MonsterGrowthRules.growth(id, realm, true).orElseThrow();
+            assertEquals(plain.health() * elite.health(), guard.health(), 1e-9);
+            assertEquals(plain.attack() * elite.attack(), guard.attack(), 1e-9);
+            assertEquals(plain.defense() * elite.defense(), guard.defense(), 1e-9);
+            assertEquals(plain, MonsterGrowthRules.growth(id, realm, false).orElseThrow());
+        }
+        for (var id : elite.entities())
+            assertEquals(MonsterGrowthRules.growth("yuanxian:" + id, realm),
+                    MonsterGrowthRules.growth("yuanxian:" + id, realm, true));
+    }
+
     @Test void derivedStatsKeepTheSpeciesBaseAndTheHealthCeiling() {
         var wolf = growth("demon_wolf", "nascent_soul", 1);
         var body = RealmStats.monster(rules, wolf, 70, 4);

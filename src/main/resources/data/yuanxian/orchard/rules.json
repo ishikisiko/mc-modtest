@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "tiers": [
     {
       "sapling_tick_chance": 7,
@@ -19,7 +19,8 @@
       "low_item": "yuanxian:ningyuan_fruit_low_2",
       "high_item": "yuanxian:ningyuan_fruit_high_2",
       "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal", "yuanxian:calm_lotus", "yuanxian:medium_grade_spirit_stone"],
-      "guardian": "yuanxian:thornback_badger"
+      "guardian": "yuanxian:thornback_badger",
+      "elite_scale": 1.24
     },
     {
       "sapling_tick_chance": 18,
@@ -29,7 +30,8 @@
       "low_item": "yuanxian:ningyuan_fruit_low_3",
       "high_item": "yuanxian:ningyuan_fruit_high_3",
       "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal", "yuanxian:calm_lotus", "yuanxian:star_dew_grass", "yuanxian:high_grade_spirit_stone"],
-      "guardian": "yuanxian:pine_smoke_fox"
+      "guardian": "yuanxian:pine_smoke_fox",
+      "elite_scale": 1.32
     }
   ],
   "growth": {

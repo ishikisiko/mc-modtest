@@ -5,6 +5,8 @@ import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.combat.runtime.CombatTargets;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
+import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.beast.EliteGuard;
 import com.example.yuanxian.entity.beast.FinalBossEntity;
 import com.example.yuanxian.entity.beast.NascentRules;
 import com.example.yuanxian.exploration.boss.BossRuntime;
@@ -163,7 +165,8 @@ public final class StatsRuntime {
             throw new IllegalArgumentException("Entity has no max health attribute");
         }
         double baseHealth = health.getBaseValue(), baseAttack = attack == null ? 0 : attack.getBaseValue();
-        var growth = MonsterGrowthRules.growth(EntityType.getKey(entity.getType()).toString(), key);
+        boolean eliteGuard = entity instanceof BeastEntity beast && EliteGuard.isElite(beast);
+        var growth = MonsterGrowthRules.growth(EntityType.getKey(entity.getType()).toString(), key, eliteGuard);
         RealmStats.Derived derived = entity instanceof FinalBossEntity boss
                 ? boss.derived(growth.orElseThrow(), baseHealth, baseAttack)
                 : growth.isPresent()

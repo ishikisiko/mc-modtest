@@ -6,9 +6,9 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 
 /** Structured presentation carried by vanilla boss-name packets; no entity/name guessing. */
 public record BossBarPresentation(Component title, Component realm, Component status, boolean emphasized,
-                                  Optional<Component> health) {
+                                  Optional<Component> health, boolean compact) {
     public BossBarPresentation(Component title, Component realm, Component status, boolean emphasized) {
-        this(title, realm, status, emphasized, Optional.empty());
+        this(title, realm, status, emphasized, Optional.empty(), false);
     }
 
     public static final String SKY_KEY = "entity.yuanxian.sky_boss.bossbar";
@@ -20,6 +20,7 @@ public record BossBarPresentation(Component title, Component realm, Component st
     public static final String LOTUS_KEY = "entity.yuanxian.lotus_guard.bossbar";
     public static final String HUMAN_KEY = "entity.yuanxian.human_boss.bossbar";
     public static final String TOMB_KEY = "entity.yuanxian.tomb_corpse_king.bossbar";
+    public static final String ELITE_KEY = "hud.yuanxian.orchard.elite_bar";
     public static final String LOTUS_PROTECTED = "hud.yuanxian.boss.lotus_guard.protected";
     public static final String LOTUS_LEFT_EXPOSED = "hud.yuanxian.boss.lotus_guard.left_exposed";
     public static final String LOTUS_RIGHT_EXPOSED = "hud.yuanxian.boss.lotus_guard.right_exposed";
@@ -43,11 +44,14 @@ public record BossBarPresentation(Component title, Component realm, Component st
         if (!(name.getContents() instanceof TranslatableContents text)
                 || !name.getSiblings().isEmpty()) return Optional.empty();
         Object[] args = text.getArgs();
-        if (args.length < 3 || !(args[0] instanceof Component title) || !(args[1] instanceof Component realm)
-                || !(args[2] instanceof Component status)) return Optional.empty();
+        if (args.length < 2 || !(args[0] instanceof Component title) || !(args[1] instanceof Component realm))
+            return Optional.empty();
+        if (ELITE_KEY.equals(text.getKey()) && args.length == 2)
+            return Optional.of(new BossBarPresentation(title, realm, Component.empty(), false, Optional.empty(), true));
+        if (args.length < 3 || !(args[2] instanceof Component status)) return Optional.empty();
         if (SKY_KEY.equals(text.getKey()) && args.length == 4 && args[3] instanceof Component hp)
             return Optional.of(new BossBarPresentation(title, realm, status,
-                    key(status, "hud.yuanxian.sky_boss.open"), Optional.of(hp)));
+                    key(status, "hud.yuanxian.sky_boss.open"), Optional.of(hp), false));
         if ((HUMAN_KEY.equals(text.getKey()) || TOMB_KEY.equals(text.getKey())) && args.length == 3)
             return Optional.of(new BossBarPresentation(title, realm, status, false));
         if (KEY.equals(text.getKey()) && args.length == 4 && args[3] instanceof Component horn

@@ -41,6 +41,23 @@ class OrchardRulesTest {
         assertThrows(IllegalArgumentException.class, () -> OrchardRules.parse(root));
     }
 
+    @Test void onlyUpperTierTreesHaveEnlargedEliteGuardsWithSkins() {
+        var rules = OrchardRules.get();
+        assertTrue(rules.tier(1).eliteScale().isEmpty());
+        for (int number : new int[]{2, 3}) {
+            var tier = rules.tier(number);
+            assertTrue(tier.eliteScale().orElseThrow() > 1);
+            String id = tier.guardian().split(":")[1];
+            assertNotNull(getClass().getResource("/assets/yuanxian/textures/entity/" + id + "/" + id + "_elite.png"));
+            var root = OrchardRules.read("rules");
+            root.getAsJsonArray("tiers").get(number - 1).getAsJsonObject().remove("elite_scale");
+            assertThrows(IllegalArgumentException.class, () -> OrchardRules.parse(root));
+        }
+        var root = OrchardRules.read("rules");
+        root.getAsJsonArray("tiers").get(0).getAsJsonObject().addProperty("elite_scale", 1.2);
+        assertThrows(IllegalArgumentException.class, () -> OrchardRules.parse(root));
+    }
+
     @Test void guardsPatrolUnderTheCanopyButCanChaseFarther() {
         var guard = OrchardRules.get().guard();
         assertTrue(guard.patrolRadius() >= guard.spawnInner());

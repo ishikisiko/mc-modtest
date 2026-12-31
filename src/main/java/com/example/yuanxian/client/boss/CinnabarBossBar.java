@@ -48,7 +48,7 @@ public final class CinnabarBossBar {
         GuiGraphics g = event.getGuiGraphics();
         var qi = QiBarLayout.at(g.guiWidth(), g.guiHeight());
         var layout = BossBarLayout.at(g.guiWidth(), event.getY(), QiBarLayer.isCornerVisible(),
-                qi.frameX() + qi.frameWidth(), qi.frameY() + qi.frameHeight());
+                qi.frameX() + qi.frameWidth(), qi.frameY() + qi.frameHeight(), data.get().compact());
         event.setCanceled(true);
         event.setIncrement(layout.increment());
         float health = BossBarLayout.fraction(event.getBossEvent().getProgress());
@@ -82,6 +82,22 @@ public final class CinnabarBossBar {
         g.fill(x - 10, y + 3, x - 3, y + 4, 0xA0D0BE91);
         g.fill(x + w + 3, y + 1, x + w + 10, y + 2, 0xA0D0BE91);
 
+        if (!data.compact()) paintTitle(g, font, b, data);
+        Component percent = data.health().orElseGet(() -> Component.literal(Math.round(hp * 100) + "%"))
+                .copy().withStyle(DETAIL);
+        Component realm = fit(font, data.realm().getString(), w / 4, DETAIL);
+        int left = x + font.width(realm) + 8, right = x + w - font.width(percent) - 8;
+        int row = data.compact() ? b.top() + 9 : b.detailsY();
+        Component middle = data.compact() ? data.title() : data.status();
+        Component label = fit(font, middle.getString(), Math.max(1, right - left), data.compact() ? TITLE : DETAIL);
+        int center = Math.clamp(x + (w - font.width(label)) / 2, left, Math.max(left, right - font.width(label)));
+        drawText(g, font, realm, x, row, 0xFFE1D8C1);
+        drawText(g, font, label, center, data.compact() ? row - 1 : row, data.emphasized() ? 0xFFEAA58E : 0xFFE1D8C1);
+        drawText(g, font, percent, x + w - font.width(percent), row, 0xFFF1E7D0);
+    }
+
+    private static void paintTitle(GuiGraphics g, Font font, BossBarLayout b, BossBarPresentation data) {
+        int x = b.x(), w = b.width();
         Component title = fit(font, data.title().getString(), w - 36, TITLE);
         int titleWidth = font.width(title), titleX = x + (w - titleWidth) / 2;
         drawText(g, font, title, titleX, b.top() + 8, 0xFFF1E7D0);
@@ -90,16 +106,6 @@ public final class CinnabarBossBar {
         g.renderOutline(sealX, b.top() + 3, 14, 14, 0xBFD6AC86);
         Component seal = Component.translatable("hud.yuanxian.boss.seal").withStyle(DETAIL);
         g.drawString(font, seal, sealX + (14 - font.width(seal)) / 2, b.top() + 6, 0xFFF3DFBB, false);
-
-        Component percent = data.health().orElseGet(() -> Component.literal(Math.round(hp * 100) + "%"))
-                .copy().withStyle(DETAIL);
-        Component realm = fit(font, data.realm().getString(), w / 4, DETAIL);
-        int left = x + font.width(realm) + 8, right = x + w - font.width(percent) - 8;
-        Component status = fit(font, data.status().getString(), Math.max(1, right - left), DETAIL);
-        int statusX = Math.clamp(x + (w - font.width(status)) / 2, left, Math.max(left, right - font.width(status)));
-        drawText(g, font, realm, x, b.detailsY(), 0xFFE1D8C1);
-        drawText(g, font, status, statusX, b.detailsY(), data.emphasized() ? 0xFFEAA58E : 0xFFE1D8C1);
-        drawText(g, font, percent, x + w - font.width(percent), b.detailsY(), 0xFFF1E7D0);
     }
     private static Component fit(Font font, String value, int width, Style style) {
         Component text = Component.literal(value).withStyle(style);

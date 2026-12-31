@@ -7158,5 +7158,7 @@
   "combat.yuanxian.art.hushan_jianzhen.description": "持剑瞄准地面布阵。飞剑替阵内的你和同伴挡箭，并减轻敌人造成的伤害。",
   "fate.yuanxian.sword.trial": "试剑：你和灵剑各用剑击伤同一名%s或更强的敌人，合计打掉至少 %s%% 最大生命并击败它。",
   "death.attack.companion_sword": "%1$s 败于 %2$s 的伴生灵剑",
-  "death.attack.companion_sword.player": "%1$s 败于 %2$s 的伴生灵剑"
+  "death.attack.companion_sword.player": "%1$s 败于 %2$s 的伴生灵剑",
+  "entity.yuanxian.orchard.elite": "精英·%s",
+  "hud.yuanxian.orchard.elite_bar": "%1$s · %2$s"
 }
