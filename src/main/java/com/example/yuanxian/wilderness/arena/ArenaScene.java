@@ -25,6 +25,23 @@ import net.minecraft.world.phys.Vec3;
 final class ArenaScene {
     private ArenaScene() {}
 
+    /** 只认原位的照壁或已点亮的浮雕，玩家在缺口补的方块不能触发邀战。 */
+    static boolean screen(ServerLevel level, ArenaLayout layout, Site site, BlockPos pos) {
+        var slice=layout.slice(new net.minecraft.world.level.ChunkPos(pos));
+        if (slice==null) return false;
+        var work=slice.at[ArenaLayout.Slice.index(pos.getX(),pos.getZ())];
+        if (work==null || work.site()!=site) return false;
+        var state=level.getBlockState(pos);
+        int y=pos.getY()-site.center().getY();
+        int[] runs=work.column().runs();
+        for (int i=0;i<runs.length;i+=3) {
+            if (runs[i]<=y && y<runs[i+1] && state==layout.palette.state(level.registryAccess(),site,runs[i+2]))
+                return true;
+        }
+        return site.form().changes().stream().anyMatch(change -> site.block(change.at()).equals(pos)
+                && state==layout.palette.state(level.registryAccess(),site,change.active()));
+    }
+
     static void apply(ServerLevel level, ArenaLayout layout, Site site, Round round, Predicate<BlockPos> selected) {
         var changes=site.form().changes();
         for (int i=0; i<changes.size(); i++) {

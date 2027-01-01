@@ -1,4 +1,4 @@
-"""七处首胜信物及两件成品法器。材质用现有矿材、丹药的 32 像素画布。"""
+"""地图首领的首胜信物及成品法器。材质用现有矿材、丹药的 32 像素画布。"""
 import math
 
 from tools.forging.mineral_icons import FROST, GOLD, RUBY, TIDE, edge, finish, ramp
@@ -38,6 +38,15 @@ def notes(kind, color):
         c.ellipse(17, 8, 1, 1, G[6])
         c.ellipse(17, 14, 2, 2, R[4])
         c.put(16, 13, R[8])
+    elif kind == "fire":
+        c.poly([(12, 8), (16, 11), (18, 11), (22, 8), (21, 15), (17, 19), (13, 15)], B[8])
+        for side in (-1, 1):
+            x = 17 + side * 3
+            c.line(x, 11, x, 12, R[5])
+            c.line(x, 14, x - side, 15, R[1])
+        edge(c, G[7], (16, 9), (17, 6), (18, 9))
+        c.line(17, 11, 17, 13, R[6])
+        c.put(17, 17, R[1])
     else:
         c.line(13, 18, 21, 8, G[4], 2)
         c.line(15, 15, 21, 7, B[8], 2)
@@ -150,6 +159,7 @@ def outputs(resources, labels):
         "fushan_fist_notes": ("伏山拳谱", notes("fist", B)),
         "cinnabar_notes": ("丹砂炼丹心得", notes("alchemy", R)),
         "tide_sword_notes": ("听潮剑札", notes("sword", J)),
+        "qingqiu_fire_notes": ("青丘离火录", notes("fire", R)),
         "heaven_stair_core": ("天阶石髓", stair()),
         "daynight_lamp": ("昼夜烛灯", lamp()),
         "cracked_corpse_bell": ("裂口役尸铃", bell(True)),

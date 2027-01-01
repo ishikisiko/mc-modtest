@@ -270,7 +270,7 @@ public final class NineTailedFoxEntity extends MultipartBossEntity {
         int index = part.weakPoint();
         if (index < GIANT_HEAD) return hurt(source, amount);
         if (level().isClientSide() || amount <= 0 || !(source.getEntity() instanceof LivingEntity actor)
-                || !CombatActors.mayHarm(actor, this)) return false;
+                || !ArenaRuntime.opponent(this, actor) || !CombatActors.mayHarm(actor, this)) return false;
         Vec3 point = part.getBoundingBox().getCenter();
         if (index >= FIRE) return battle.shatter(index - FIRE);
         if (index >= TAIL) return battle.cut(point);

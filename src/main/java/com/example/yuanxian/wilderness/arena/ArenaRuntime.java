@@ -94,7 +94,7 @@ public final class ArenaRuntime {
     }
 
     static int reach(Site site,ArenaRules.Encounter rules) {
-        return site.form().sky() ? rules.skyRadius() : site.form().human() ? rules.humanRadius() : rules.fieldRadius();
+        return site.form().requiresHuashen() ? rules.skyRadius() : site.form().human() ? rules.humanRadius() : rules.fieldRadius();
     }
 
     static List<ServerPlayer> nearby(ServerLevel level, Site site, Round r) {
@@ -212,11 +212,12 @@ public final class ArenaRuntime {
         if (layout==null) return;
         for (Site site:layout.sites()) {
             if (!site.trigger().isInside(event.getPos()) || level.getBlockState(event.getPos()).isAir()) continue;
+            if (site.kind()==Landform.MOON_POOL && !ArenaScene.screen(level,layout,site,event.getPos())) continue;
             if (site.kind()==Landform.RIFT && !site.block(-7,1,-20).closerThan(event.getPos(),3)
                     && !site.block(6,1,-20).closerThan(event.getPos(),3)) continue;
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
-            invite(level,site,player);
+            invite(level,layout,site,player);
             return;
         }
     }
@@ -246,7 +247,7 @@ public final class ArenaRuntime {
         tell(p,problem==LandmarkProblem.NONE ? "已换得养元丹。" : problem.message);
     }
 
-    private static void invite(ServerLevel level,Site site,ServerPlayer player) {
+    private static void invite(ServerLevel level,ArenaLayout layout,Site site,ServerPlayer player) {
         var ledger=ArenaLedger.get(level);
         var r=ledger.round(site);
         var rule=rules(level);
@@ -254,8 +255,12 @@ public final class ArenaRuntime {
             tell(player,"和平难度下无法发起挑战。");
             return;
         }
-        if (site.form().sky() && !CultivationService.getProfile(player).realmId().toString().equals(SkyBattleRules.get().realm())) {
-            tell(player,site.kind()==Landform.LAKE ? "冰下传来一声长吟。踏入化神后才能唤醒烛九阴。" : "踏入化神后才能接下峰外的邀战。");
+        if (site.form().requiresHuashen() && !CultivationService.getProfile(player).realmId().toString().equals(SkyBattleRules.get().realm())) {
+            tell(player,switch (site.kind()) {
+                case LAKE -> "冰下传来一声长吟。踏入化神后才能唤醒烛九阴。";
+                case MOON_POOL -> "踏入化神后才能唤醒九尾妖狐。";
+                default -> "踏入化神后才能接下峰外的邀战。";
+            });
             return;
         }
         if (site.form().sky() && !com.example.yuanxian.combat.runtime.AirMovement.learnedSky(player)) {
@@ -277,10 +282,13 @@ public final class ArenaRuntime {
             return;
         }
         var boss=loaded(level,r);
-        if (boss==null) boss=spawn(level,site,r,site.home());
-        if (boss==null || !ready(level,site.start())) {
-            tell(player,"场地尚未就绪，请等周围区块载入。");
-            return;
+        // 照壁距湖心超过百格。先登记邀战，等玩家走上浅水、湖心区块自然载入后再召出妖狐。
+        if (site.kind()!=Landform.MOON_POOL) {
+            if (boss==null) boss=spawn(level,site,r,site.home());
+            if (boss==null || !ready(level,site.start())) {
+                tell(player,"场地尚未就绪，请等周围区块载入。");
+                return;
+            }
         }
         if (site.kind()==Landform.LAKE && !CultivationService.spendSpiritualPower(player,rule.wakeCost())) {
             tell(player,"唤醒烛九阴需要 "+rule.wakeCost()+" 点灵力。");
@@ -310,6 +318,11 @@ public final class ArenaRuntime {
             }
             case PEAK -> tell(player,"踏上升起的石阶，走到双阙前迎战晏登真。");
             case LAKE -> tell(player,"铜盘上的八盏灯正在逐一亮起。");
+            case MOON_POOL -> {
+                ArenaScene.apply(level,layout,site,r,p -> true);
+                level.playSound(null,site.trigger().getCenter(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.BLOCKS,2,.8f);
+                tell(player,"照壁上的九尾狐亮了起来，走向湖心迎战。");
+            }
             case RIFT -> {
                 level.playSound(null,site.home(),SoundEvents.CHAIN_BREAK,SoundSource.BLOCKS,3,.55f);
                 tell(player,"朱棺落地，裴守灯开始摇铃。");
@@ -396,6 +409,24 @@ public final class ArenaRuntime {
     private static void introduce(ServerLevel level,ArenaLayout layout,Site site,Round r,ArenaRules.Encounter rule,long now) {
         long age=now-r.since;
         var boss=loaded(level,r);
+        if (site.kind()==Landform.MOON_POOL && r.primary==null) {
+            var players=nearby(level,site,r);
+            if (age>=rule.stepTimeout() || players.isEmpty() && now-r.lastPresent>=rule.resetTicks()) {
+                players.forEach(p -> tell(p,"照壁的光消散了，可回到青丘祠重新邀战。"));
+                ArenaCombat.end(level,site,r,false);
+                return;
+            }
+            if (players.isEmpty()) return;
+            r.lastPresent=now;
+            if (!ready(level,site.start()) || players.stream().noneMatch(p ->
+                    site.start().closerThan(p.blockPosition(),site.form().lakeRadius()))) return;
+            boss=spawn(level,site,r,site.start());
+            if (boss==null) {
+                players.forEach(p -> tell(p,"湖心无法落脚，清出空地后再邀战。"));
+                ArenaCombat.end(level,site,r,false);
+                return;
+            }
+        }
         if (boss==null) {
             if (age>rule.stepTimeout() || missing(level,r,now,rule.resetTicks())) ArenaCombat.end(level,site,r,false);
             return;
@@ -456,7 +487,7 @@ public final class ArenaRuntime {
         }
         boss.getNavigation().stop();
         var target=players.getFirst();
-        if (site.kind()==Landform.PEAK)
+        if (site.kind()==Landform.PEAK || site.kind()==Landform.MOON_POOL)
             target=players.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(site.home().getCenter()))).orElseThrow();
         float yaw=(float)Math.toDegrees(Math.atan2(site.start().getX()+.5-target.getX(),target.getZ()-site.start().getZ()-.5));
         if (!stand(level,boss,site.start(),yaw)) {

@@ -3,12 +3,21 @@ package com.example.yuanxian.wilderness.arena;
 import com.example.yuanxian.wilderness.arena.ArenaLedger.Phase;
 import com.example.yuanxian.wilderness.arena.ArenaLedger.Reward;
 import com.example.yuanxian.wilderness.arena.ArenaLedger.Round;
+import com.example.yuanxian.wilderness.dungeon.DungeonPlanner;
+import com.example.yuanxian.wilderness.habitat.HabitatLayout;
+import com.example.yuanxian.wilderness.landmark.LandmarkLayout;
+import com.example.yuanxian.worldplan.FieldBiomeLayout;
 import com.example.yuanxian.worldplan.FrozenRulesEncoding;
+import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.WorldPlanRules;
+import com.example.yuanxian.worldplan.mine.StarterMineGeneration;
+import com.example.yuanxian.worldplan.roads.RoadLayout;
+import com.example.yuanxian.worldplan.roads.RoadRules;
 import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -31,7 +40,7 @@ class ArenaGroundsTest {
             var rules = new WorldPlanRules(FrozenRulesEncoding.decode(generator.get("rules").getAsString()));
             var forms = rules.dungeons.arenas().grounds();
             assertEquals(Set.of("han_fushan","wen_jiansu","lu_tingzhou","yan_dengzhen","zhu_jiuyin",
-                    "pei_shoudeng","zhaopo_peacock"), forms.stream().map(ArenaRules.Form::id).collect(Collectors.toSet()));
+                    "pei_shoudeng","zhaopo_peacock","nine_tailed_fox"), forms.stream().map(ArenaRules.Form::id).collect(Collectors.toSet()));
             assertEquals(forms.size(), forms.stream().map(ArenaRules.Form::reward).distinct().count());
             var center = new BlockPos(-17, 100, 15);
             for (var form : forms) {
@@ -50,6 +59,7 @@ class ArenaGroundsTest {
                 assertFalse(form.palette().stream().anyMatch(name -> name.startsWith("minecraft:")
                         && (name.contains("_leaves") || name.contains("_log"))), form.id());
                 if (form.landform() == ArenaRules.Landform.RIFT) checkFoundations(form);
+                if (form.landform() == ArenaRules.Landform.MOON_POOL) checkMoonPool(form, rules);
                 if (form.landform() == ArenaRules.Landform.LAKE) {
                     assertFalse(form.palette().contains("minecraft:light_blue_stained_glass"));
                     var sheet = form.changes().stream().filter(change -> change.at().getY() == -1).toList();
@@ -97,6 +107,40 @@ class ArenaGroundsTest {
                 }
             }
         }
+    }
+
+    private static void checkMoonPool(ArenaRules.Form form, WorldPlanRules rules) {
+        assertEquals("nine_tailed_fox", form.id());
+        assertTrue(form.requiresHuashen());
+        assertFalse(form.sky());
+        assertEquals(90, form.lakeRadius());
+        int slab = form.palette().indexOf("minecraft:prismarine_slab[type=bottom,waterlogged=true]");
+        assertTrue(slab > 0);
+        int count = 0;
+        for (var c : form.columns()) {
+            if (c.x()*c.x() + c.z()*c.z() > form.lakeRadius()*form.lakeRadius()) continue;
+            assertTrue(c.owns());
+            assertEquals(-1,c.height());
+            assertArrayEquals(new int[]{-1,0,slab},c.runs());
+            count++;
+        }
+        assertEquals(25445, count);
+
+        // 只做布局演算，确认大场地能避开古迹并在对应州域群系内落下。
+        var world = new WorldPlan(42,rules);
+        var roads = RoadLayout.empty(world,RoadRules.load());
+        var mines = new StarterMineGeneration(Optional.empty(),Optional.of(List.of()));
+        mines.bind(world,roads);
+        var habitats = HabitatLayout.plan(world,roads,mines);
+        var fields = new FieldBiomeLayout(world,roads,mines,habitats).withProvincial(List.of(),null,null);
+        var planner = new DungeonPlanner(world,fields,roads,mines,habitats,null,null,List.of(),LandmarkLayout.empty(),-64,320);
+        var site = new ArenaPlanner(fields,planner,planner.plan()).plan().sites().stream()
+                .filter(s -> s.kind()==ArenaRules.Landform.MOON_POOL).findFirst().orElseThrow();
+        assertEquals("lingyue",world.coreRegionAt(site.center().getX(),site.center().getZ()).orElseThrow().id());
+        assertEquals("yuanxian:cascade_steps",fields.surface(site.center().getX(),site.center().getZ()).biome());
+        assertFalse(form.changes().isEmpty());
+        assertTrue(form.changes().stream().allMatch(c -> site.trigger().isInside(site.block(c.at()))));
+        assertTrue(site.near(site.trigger().getCenter(),ArenaRuntime.reach(site,rules.dungeons.arenas().encounter())));
     }
 
     private static void checkFoundations(ArenaRules.Form form) {

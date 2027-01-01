@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.265.0
+
+- 灵岳层瀑石海新增青丘月泽。月洞门通向浅湖，湖畔有青丘祠、九尾照壁、三孔石桥和白梨林。舆图勾选「首领」即可找入口。
+- 化神后右击九尾照壁，走向湖心可迎战化神后期的九尾妖狐。首胜获得《青丘离火录》，研读可提升火灵根资质。
+- 进入地区时，聊天栏不再自动显示建议境界和探索贴士。需要时可用 `/exploration` 查询。
+
 ## 0.264.0
 
 - 新增化神后期首领九尾妖狐。可从创造栏取刷怪蛋，或用 `/summon yuanxian:nine_tailed_fox ~ ~ ~16` 召出。

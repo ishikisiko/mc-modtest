@@ -43,6 +43,9 @@ WHOLE = {
     "ironstone": "terracotta",
     "clay": "orange_terracotta",
     "peach": "white_terracotta",
+    "moon_water": "prismarine_slab[type=bottom,waterlogged=true]",
+    "pool_lily": "lily_pad",
+    "pear_flower": "oxeye_daisy",
 }
 
 
@@ -200,6 +203,15 @@ def compile_sites(bank, roles):
         kind = spec["landform"]
         if kind == "peak":
             sites.append(Drawing(spec, {}, {}, {}))
+            continue
+        if kind == "moon_pool":
+            from . import qingqiu
+
+            grade, original, changed = qingqiu.build(spec)
+            shape(spec, original, changed)
+            drawing = Drawing(spec, skirt(grade, cfg["survey"]["rim"]), original, changed)
+            drawing.catalogue(bank, roles)
+            sites.append(drawing)
             continue
         module, y0 = PLACES[kind]
         g = module.build()

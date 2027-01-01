@@ -94,14 +94,19 @@ ferry_silk ca4331 qianji_cloth
 duskstone 515365 qianji_paving_dark
 onyx 1f262f qianji_wood_dark
 glint 9ddfc4 qianji_lamp 0.41
+pear_bloom f2ede1 leaves
+pear_shade c0d2c2 leaves
 """.strip().splitlines():
     key, tint, tex, *light = line.split()
     if key not in MATERIAL:
         geo.material(key, tint, tex, float(light[0]) if light else 0)
 
-for ch in "伏山拳场丹砂别院沉舟剑坞药房":
+for ch in "伏山拳场丹砂别院沉舟剑坞药房青丘祠":
     if "glyph_" + ch not in MATERIAL:
         geo.material("glyph_" + ch, "272427", "sign")
+for ch in "青丘月泽":
+    if "ink_" + ch not in MATERIAL:
+        geo.material("ink_" + ch, "e3dac4", "sign")
 assert len(PALETTE) < 256
 TAU = 2 * pi
 

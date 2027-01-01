@@ -27,7 +27,7 @@ for the numerical rules, spawn contract and evidence commands.
 
 ## 九尾妖狐
 
-[召唤和攻防](../../README.md#九尾妖狐02640)。九尾妖狐使用 `MultipartBossEntity` 的真实部位和化神首领成长。八招与显化登记在妖兽招式表；法相三招独立选敌，不占真身的招式槽。外观和动作由[九尾生成器](../../tools/beastgen/nine_tails/)维护，招式数值取自[战斗参数](../../blueprints/beasts/nine_tailed_fox.json)。运行 `python3 -m tools.beastgen build nine_tailed_fox` 同步，追加 `--check` 逐字节核对。仅调整战斗参数时可运行 `python3 -m tools.beastgen.nine_tails --data-only`。
+[邀战和攻防](../../README.md#九尾妖狐02650)。灵岳青丘月泽的九尾照壁接入地图首领邀战，要求化神境界，可步行迎战。九尾妖狐使用 `MultipartBossEntity` 的真实部位和化神首领成长。八招与显化登记在妖兽招式表；法相三招独立选敌，不占真身的招式槽。外观和动作由[九尾生成器](../../tools/beastgen/nine_tails/)维护，招式数值取自[战斗参数](../../blueprints/beasts/nine_tailed_fox.json)。运行 `python3 -m tools.beastgen build nine_tailed_fox` 同步，追加 `--check` 逐字节核对。仅调整战斗参数时可运行 `python3 -m tools.beastgen.nine_tails --data-only`。
 
 `FoxRig` 从 `motion.bin` 读取双端共用矩阵和挂点，`FoxPose` 将原稿的 −X 前向转换到世界坐标。服务端在 `FoxCombat`、`FoxGrip`、`FoxOrbs`、`FoxAvatar` 中结算目标、位移和伤害。`FoxFrame` 只向跟踪者同步当前快照；`NineTailedFoxRenderer` 在客户端读取 `skin.bin`，从最近的快照重建姿势、火尾和巨尾光幕。存档沿用妖兽的境界、生命和剩余冷却；缠绕、幻身、法相和离体火焰随战斗中断清除。
 

@@ -83,7 +83,8 @@ The owner-facing rules, creation instructions, CLI, safety model, constraints an
 ## 地图首领（0.244.1）
 
 - 场地、邀战点、群系和奖励由 `blueprints/wilderness/dungeons/boss_grounds.json` 定义。`tools/dungeons/arenas/` 复用古迹组件库，编出施工列和开战前后的方块差分，摘要进入世界规则。双阙复用通天之阶的原点和旋转。
-- `ArenaPlanner` 在既有聚落、道路、矿场、生态据点、奇观和古迹规划完成后选址。`ArenaPlacement` 按施工列接坡，保留外缘原土和植被；新增乔木和通天之阶的树木都由 `WorldPlanVegetationPlacement.plant` 调用原版树木特征。舆图和 `/yuanxian worldplan arenas` 读取同一布局。
+- `ArenaPlanner` 在既有聚落、道路、矿场、生态据点、奇观和古迹规划完成后选址。`ArenaPlacement` 按施工列接坡，保留外缘原土和植被；配置在 `trees` 的乔木和通天之阶的树木由 `WorldPlanVegetationPlacement.plant` 调用原版树木特征。舆图和 `/yuanxian worldplan arenas` 读取同一布局。
+- 青丘月泽位于灵岳层瀑石海。`tools/dungeons/arenas/qingqiu/` 将山涧、白梨林和祠院一起编入施工列，湖心使用含水的下半砖。九尾照壁与湖心相距较远，先记录参战者、点亮石刻，等参战者进入浅湖且湖心区块已能处理实体时再召出九尾妖狐。战斗范围以湖心为圆心。
 - `ArenaRuntime` 处理守场、邀战和脱战。`ArenaLedger` 记录场次、双方实体 UUID、参战者、首胜者和本场换过的方块。复原时比对现场，玩家改过的方块保留。`ArenaCombat` 用最终损血判断切磋，禁止场外干预。
 - 拳场木桩和剑坞桅杆用 `SCENERY` 层绘制，不参与碰撞或场景换块。同格的甲板照常承重。裴守灯在尸王冲阵时、照魄孔雀在收翎时，均由 `NascentBossEntity.hurt` 在本体实际损血后处理失衡。孔雀只保留本体命中部位，落翎不遮挡羽雨。
 - 元婴首领参数在 `blueprints/beasts/nascent_bosses.json`，外观在 `art/entities/pei_shoudeng/` 和 `art/entities/zhaopo_peacock/`。运行 `python3 -m tools.beastgen.nascent` 更新两名首领、首胜物品和法器；三位修士的住处动作仍由 `tools.beastgen.human` 生成。

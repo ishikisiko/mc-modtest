@@ -27,7 +27,7 @@ public final class ArenaLayout {
             return BoundingBox.fromCorners(block(a[0],a[1],a[2]), block(a[3],a[4],a[5]));
         }
         public boolean near(BlockPos pos, int radius) {
-            return start().closerThan(pos,radius) || entrance().closerThan(pos,radius);
+            return start().closerThan(pos,radius) || kind()!=Landform.MOON_POOL && entrance().closerThan(pos,radius);
         }
     }
 

@@ -25,7 +25,7 @@ public final class ExplorationRules {
     public record Milestone(String id, RealmKey minimum, List<String> flags, List<String> tips) { }
     public record SideRoute(String id, String entity, List<String> tips) { }
     public record PortalGates(boolean enabled, RealmKey netherMinimum, RealmKey endMinimum) { }
-    public record Settings(int checkTicks, int noticeTicks, int guideCooldownTicks, double guideRange, int contextRadius) { }
+    public record Settings(int noticeTicks, int guideCooldownTicks, double guideRange, int contextRadius) { }
     private final List<RealmKey> ladder;
     private final List<Location> locations;
     private final Map<String, Location> byId;
@@ -49,8 +49,8 @@ public final class ExplorationRules {
         var keys = new ArrayList<RealmKey>();
         stats.realms().forEach(r -> { for (int s = 0; s < r.stages(); s++) keys.add(stats.realmKey(r.id(), s)); });
         ladder = List.copyOf(keys);
-        var s = object(root, "settings"); fields(s, "check_ticks", "notice_ticks", "guide_cooldown_ticks", "guide_range", "context_radius");
-        settings = new Settings(integer(s, "check_ticks", 20, 1200), integer(s, "notice_ticks", 100, 72000),
+        var s = object(root, "settings"); fields(s, "notice_ticks", "guide_cooldown_ticks", "guide_range", "context_radius");
+        settings = new Settings(integer(s, "notice_ticks", 100, 72000),
                 integer(s, "guide_cooldown_ticks", 20, 1200), integer(s, "guide_range", 2, 8), integer(s, "context_radius", 1, 24));
         var gates = object(root, "portal_gates"); fields(gates, "enabled", "nether_minimum", "end_minimum");
         portalGates = new PortalGates(bool(gates, "enabled"), key(object(gates, "nether_minimum")), key(object(gates, "end_minimum")));

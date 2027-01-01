@@ -1,7 +1,6 @@
 {
   "schema": 1,
   "settings": {
-    "check_ticks": 40,
     "notice_ticks": 1200,
     "guide_cooldown_ticks": 40,
     "guide_range": 6,

@@ -32,10 +32,10 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** 三部手记用资质系统结算。战利品材料只参与合成，成品法器可重复使用。 */
+/** 首胜手记用资质系统结算。战利品材料只参与合成，成品法器可重复使用。 */
 public final class ArenaRelicItem extends Item {
     private enum Kind {
-        FUSHAN_FIST_NOTES("fist"), CINNABAR_NOTES("alchemy"), TIDE_SWORD_NOTES("sword"),
+        FUSHAN_FIST_NOTES("fist"), CINNABAR_NOTES("alchemy"), TIDE_SWORD_NOTES("sword"), QINGQIU_FIRE_NOTES("fire"),
         HEAVEN_STAIR_CORE, DAYNIGHT_LAMP, CRACKED_CORPSE_BELL, SOUL_EYE_PLUME, CORPSE_BELL, SOUL_EYE_FAN;
 
         final String aptitude;
@@ -58,7 +58,7 @@ public final class ArenaRelicItem extends Item {
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         var rules = NascentRules.get().artifacts();
         String message = switch (kind) {
-            case FUSHAN_FIST_NOTES, CINNABAR_NOTES, TIDE_SWORD_NOTES ->
+            case FUSHAN_FIST_NOTES, CINNABAR_NOTES, TIDE_SWORD_NOTES, QINGQIU_FIRE_NOTES ->
                     "右击研读，" + AptitudeRuntime.name(kind.aptitude) + "资质提高 " + rules.notesGain() + " 点。";
             case CRACKED_CORPSE_BELL -> "与赤铜锭、下品灵石一同放入工作台，修复役尸铃。";
             case SOUL_EYE_PLUME -> "与竹子、玄铁锭一同放入工作台，制成照魄翎扇。";
@@ -79,7 +79,7 @@ public final class ArenaRelicItem extends Item {
         var rules = NascentRules.get().artifacts();
         int cooldown;
         switch (kind) {
-            case FUSHAN_FIST_NOTES, CINNABAR_NOTES, TIDE_SWORD_NOTES -> {
+            case FUSHAN_FIST_NOTES, CINNABAR_NOTES, TIDE_SWORD_NOTES, QINGQIU_FIRE_NOTES -> {
                 if (!CultivationService.getProfile(server).awakened()) return fail(server, stack, "开灵后才能研读。");
                 if (!AptitudeRuntime.add(server, kind.aptitude, rules.notesGain(), "研读首胜手记"))
                     return fail(server, stack, AptitudeRuntime.name(kind.aptitude) + "资质已达上限。");

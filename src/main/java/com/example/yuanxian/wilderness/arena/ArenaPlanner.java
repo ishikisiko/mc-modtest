@@ -74,8 +74,12 @@ public final class ArenaPlanner {
 
     private Site find(Form form) {
         var points = new ArrayList<Point>();
-        int radius = 0;
-        for (var c : form.columns()) radius = Math.max(radius,Math.max(Math.abs(c.x()),Math.abs(c.z())));
+        int radius = 0, top = 52;
+        for (var c : form.columns()) {
+            radius = Math.max(radius,Math.max(Math.abs(c.x()),Math.abs(c.z())));
+            int[] runs = c.runs();
+            if (runs.length > 0) top = Math.max(top,runs[runs.length-2]);
+        }
         int separation = radius + survey.edge();
         var random = new SplittableRandom(WildernessRules.mix(world.seed() ^ form.id().hashCode()));
         if (form.landform() == Landform.SHORE) {
@@ -101,7 +105,7 @@ public final class ArenaPlanner {
         int found = 0;
         for (Point p : points) {
             if (!compatible(form,p.x(),p.z()) || !free(form,p.x(),p.z(),separation)) continue;
-            var best = evaluate(form,p.x(),p.z(),radius);
+            var best = evaluate(form,p.x(),p.z(),radius,top);
             if (best == null) continue;
             choices.add(best);
             if (++found == survey.maxSamples()) break;
@@ -116,7 +120,7 @@ public final class ArenaPlanner {
                 if (u==0 && v==0) continue;
                 int x=center.getX()+u*refine, z=center.getZ()+v*refine;
                 if (!compatible(form,x,z) || !free(form,x,z,separation)) continue;
-                var next = evaluate(form,x,z,radius);
+                var next = evaluate(form,x,z,radius,top);
                 if (next != null && next.cost() < best.cost()) best=next;
             }
         }
@@ -144,7 +148,7 @@ public final class ArenaPlanner {
         return true;
     }
 
-    private Candidate evaluate(Form form,int x,int z,int radius) {
+    private Candidate evaluate(Form form,int x,int z,int radius,int top) {
         var kind = form.landform();
         int[] levels = new int[25];
         int wet=0, highestWater=Integer.MIN_VALUE;
@@ -168,7 +172,7 @@ public final class ArenaPlanner {
             case FEN -> wet>0 ? highestWater+1 : middle+1;
             default -> Math.max(middle,highestWater);
         };
-        if (kind == Landform.SHORE && (wet<6 || wet==levels.length)) return null;
+        if (base+top>320 || kind == Landform.SHORE && (wet<6 || wet==levels.length)) return null;
         int waterCost = switch (kind) {
             case FEN,LAKE -> (levels.length-wet)*2;
             case SHORE -> 0;
@@ -207,7 +211,7 @@ public final class ArenaPlanner {
                 cost+=Math.abs(desired-Math.max(ground.height(),ground.liquidY()))/8.;
             }
             if (best==null || cost<best.cost()) {
-                var bounds=new BoundingBox(x-radius,base-34,z-radius,x+radius,base+52,z+radius);
+                var bounds=new BoundingBox(x-radius,base-34,z-radius,x+radius,base+top,z+radius);
                 best=new Candidate(new Site(form,origin,turn,bounds),cost);
             }
         }

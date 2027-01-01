@@ -145,7 +145,7 @@ def row_xs(count: int, step: float = COL_STEP) -> list[float]:
 
 # 固定节点顺序，确保任务 ID 稳定不变，支持互相链接与增量维护。
 NODE_ORDER = (
-    # 排 1：7 位地图首领（按境界从筑基后期至化神后期）
+    # 排 1：地图首领（按境界从筑基后期至化神后期）
     'boss_han_fushan',
     'boss_wen_jiansu',
     'boss_lu_tingzhou',
@@ -177,6 +177,8 @@ NODE_ORDER = (
     'site_expedition_beast',
     'site_mines',
     'site_wilderness_landmarks',
+    # 新节点在末尾分配编号，画到第一排。
+    'boss_nine_tailed_fox',
 )
 
 
@@ -220,7 +222,8 @@ def generate():
         return '、'.join(zh[f'move.yuanxian.{prefix}_{k}'] for k in keys)
 
     # 校验全部地图首领均已收录。
-    expected_grounds = {'han_fushan', 'wen_jiansu', 'lu_tingzhou', 'zhaopo_peacock', 'pei_shoudeng', 'yan_dengzhen', 'zhu_jiuyin'}
+    expected_grounds = {'han_fushan', 'wen_jiansu', 'lu_tingzhou', 'zhaopo_peacock', 'pei_shoudeng',
+                        'yan_dengzhen', 'zhu_jiuyin', 'nine_tailed_fox'}
     if set(grounds) != expected_grounds:
         raise ValueError(f'首领场地清单与图鉴不符：{set(grounds) ^ expected_grounds}')
 
@@ -241,7 +244,7 @@ def generate():
     fuyao_manual = technique_name(zh, src['fuyao']['manual'])
 
     entries: dict[str, dict] = {
-        # -------------------- 排 1：7 位地图首领 --------------------
+        # -------------------- 排 1：8 位地图首领 --------------------
         'boss_han_fushan': {
             'title': entity_name(zh, 'yuanxian:han_fushan'),
             'canvas_sub': f'{han_realm} · 伏山拳场',
@@ -351,6 +354,23 @@ def generate():
                 f'&e邀战&r：先学会《御空诀》。{grounds["zhu_jiuyin"]["hint"]}御空诀大成后，接近龙背或冰峰时按跳跃可以借力。',
                 f'&e招式与应对&r：{sky_moves("zhu_jiuyin", ("see", "shut", "winter", "summer", "coil"))}。打灭角上八盏灯可降低其攻击力；收招露出「破绽」时肉身防御减半。',
                 f'&e首胜奖励&r：{item_name(zh, grounds["zhu_jiuyin"]["reward"])}（右击获得 {sec(nascent_art["lampDuration"])} 秒夜视，并高亮 {nascent_art["lampRadius"]} 格内敌人轮廓）。',
+                '',
+                guide_exploration,
+            ],
+        },
+
+        'boss_nine_tailed_fox': {
+            'title': entity_name(zh, 'yuanxian:nine_tailed_fox'),
+            'canvas_sub': f'{sky_realm} · 青丘月泽',
+            'subtitle': f'{sky_realm} · 地图首领 · 湖心迎战',
+            'icon': grounds['nine_tailed_fox']['reward'],
+            'shape': 'hexagon',
+            'tasks': [{'type': 'item', 'item': grounds['nine_tailed_fox']['reward']}],
+            'desc': [
+                f'&e地点&r：{ground_place("nine_tailed_fox")}。舆图的首领星标指向月洞门。',
+                f'&e邀战&r：{grounds["nine_tailed_fox"]["hint"]}同伴也要右击照壁加入。此战无需学会《御空诀》。',
+                '&e招式与应对&r：看额间朱纹辨认真身。被擒龙尾缠住时，打中身边的狐尾就能脱身。天狐法相显化后，攻击法相的头和前爪也能伤到真身。',
+                f'&e首胜奖励&r：{item_name(zh, grounds["nine_tailed_fox"]["reward"])}，右击研读可提升火灵根资质 {notes_gain} 点。',
                 '',
                 guide_exploration,
             ],
@@ -713,7 +733,7 @@ def generate():
             0.0,
             '&7地图首领 · 舆图勾选「首领」看星标，场内右击邀战（六边形）',
             -1.25,
-            NODE_ORDER[0:7],
+            (*NODE_ORDER[0:7], 'boss_nine_tailed_fox'),
         ),
         (
             3.45,
@@ -768,7 +788,11 @@ def generate():
     add_image(0.0, -2.4, '&e一、首领图鉴', 0.5)
     add_image(0.0, 6.2, '&e二、大探索结构图鉴', 0.5)
 
-    task_seq = 0
+    task_offsets = {}
+    task_count = 0
+    for key in NODE_ORDER:
+        task_offsets[key] = task_count
+        task_count += len(entries[key]['tasks'])
     for y, heading, heading_y, keys in rows:
         add_image(0.0, heading_y, heading, 0.36)
         xs = row_xs(len(keys))
@@ -776,8 +800,7 @@ def generate():
             entry = entries[key]
             quest_id = qids[key]
             tasks = []
-            for spec in entry['tasks']:
-                task_seq += 1
+            for task_seq, spec in enumerate(entry['tasks'], task_offsets[key] + 1):
                 tid = f'{PREFIX}02{task_seq:08X}'
                 kind = spec['type']
                 if kind == 'item':

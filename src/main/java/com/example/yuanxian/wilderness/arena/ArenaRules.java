@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** 落点和遭遇读取同一份施工数据。世界预设通过古迹清单锁定这份资源。 */
 public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds) {
-    public enum Landform { RIDGE, SALT, SHORE, PEAK, LAKE, RIFT, FEN }
+    public enum Landform { RIDGE, SALT, SHORE, PEAK, LAKE, RIFT, FEN, MOON_POOL }
 
     public record Survey(int step, int edge, int maxSamples, int rim, int beam) {
         public Survey {
@@ -42,7 +42,7 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
 
     public record Tree(ResourceLocation feature, int x, int z) {}
 
-    /** 坐标相对于场地基准点。runs 只含建筑和特殊地面，不把周边空气、树木烘在图纸里。 */
+    /** 坐标相对于场地基准点。runs 保存建筑、特制地貌及林带，不写空气和地下填方。 */
     public record Column(int x, int z, int height, int distance, int[] runs) {
         boolean owns() { return distance == 0; }
     }
@@ -65,13 +65,14 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
     public record Form(String id, String title, String region, String biome, Landform landform,
                        BlockPos entry, BlockPos home, BlockPos start, BlockPos airEntry, int[] trigger, String hint,
                        List<Tree> trees, ResourceLocation reward, Treatise treatise, List<String> palette,
-                       List<Column> columns, List<Change> changes) {
+                       List<Column> columns, List<Change> changes, int lakeRadius) {
         public Form {
             trees = List.copyOf(trees);
             palette = List.copyOf(palette);
             columns = List.copyOf(columns);
             changes = List.copyOf(changes);
             if ((landform == Landform.PEAK) != (airEntry != null)) throw new IllegalArgumentException("峰侧空战入口无效");
+            if ((landform == Landform.MOON_POOL) != (lakeRadius > 0)) throw new IllegalArgumentException("青丘月泽水面范围无效");
             if (trigger.length != 6 || reward == null || treatise == null || palette.isEmpty() || !palette.getFirst().equals("minecraft:air")
                     || !id.matches("[a-z0-9_]+") || (landform == Landform.PEAK) != columns.isEmpty())
                 throw new IllegalArgumentException("首领场地定义无效：" + id);
@@ -100,6 +101,8 @@ public record ArenaRules(Survey survey, Encounter encounter, List<Form> grounds)
         }
 
         public boolean sky() { return landform == Landform.PEAK || landform == Landform.LAKE; }
+
+        public boolean requiresHuashen() { return sky() || landform == Landform.MOON_POOL; }
     }
 
     public ArenaRules {

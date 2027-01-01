@@ -47,8 +47,6 @@ public final class ExplorationRuntime {
     private static final Gson JSON = new Gson();
     public record Context(ExplorationRules.Location location, String region, String profile,
                           RealmRange recommended, RealmRange encounters, String reward) { }
-    private record Notice(String key, long tick) { }
-    private static final Map<UUID, Notice> NOTICES = new HashMap<>();
     private static final Map<UUID, Integer> TIPS = new HashMap<>();
     private static final Map<UUID, Long> GATE_NOTICES = new HashMap<>();
     private ExplorationRuntime() { }
@@ -57,10 +55,12 @@ public final class ExplorationRuntime {
         ExplorationRules.get();
         NeoForge.EVENT_BUS.addListener(ExplorationRuntime::validateRegistries);
         NeoForge.EVENT_BUS.addListener(ExplorationRuntime::commands);
-        NeoForge.EVENT_BUS.addListener(ExplorationRuntime::tick);
         NeoForge.EVENT_BUS.addListener(ExplorationRuntime::portalTick);
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> { NOTICES.remove(e.getEntity().getUUID()); TIPS.remove(e.getEntity().getUUID()); GATE_NOTICES.remove(e.getEntity().getUUID()); });
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { NOTICES.clear(); TIPS.clear(); GATE_NOTICES.clear(); });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            TIPS.remove(e.getEntity().getUUID());
+            GATE_NOTICES.remove(e.getEntity().getUUID());
+        });
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { TIPS.clear(); GATE_NOTICES.clear(); });
     }
 
     private static void validateRegistries(ServerStartedEvent event) {
@@ -185,20 +185,6 @@ public final class ExplorationRuntime {
             player.sendSystemMessage(Component.translatable("exploration.yuanxian.portal.denied", realmText(minimum.get())));
         }
         return true;
-    }
-
-    private static void tick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator() || !player.isAlive()) return;
-        var settings = ExplorationRules.get().settings(); if (player.tickCount % settings.checkTicks() != 0) return;
-        var context = current(player); if (context.isEmpty()) return;
-        var c = context.get(); long now = player.serverLevel().getServer().overworld().getGameTime();
-        String key = player.level().dimension().location() + "/" + c.region() + "/" + c.location().id();
-        Notice previous = NOTICES.get(player.getUUID());
-        // Keep the last announced key while cooling down: a change is announced once it remains relevant.
-        if (previous != null && (previous.key().equals(key) || now - previous.tick() < settings.noticeTicks())) return;
-        NOTICES.put(player.getUUID(), new Notice(key, now));
-        player.sendSystemMessage(summary(c));
-        player.sendSystemMessage(prepare(c));
     }
 
     public static Component realmText(RealmKey key) {

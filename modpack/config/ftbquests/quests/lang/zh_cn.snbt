@@ -2390,13 +2390,25 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
-	image.5958060300000012.title: "&7野外与古迹首领 · 自然地貌或古迹遭遇（菱形）"
+	image.5958060300000012.title: "九尾妖狐"
+	image.5958060300000013.title: "&7化神后期 · 青丘月泽"
+	quest.595806010000001D.title: "九尾妖狐"
+	quest.595806010000001D.quest_subtitle: "化神后期 · 地图首领 · 湖心迎战"
+	quest.595806010000001D.quest_desc: [
+		"&e地点&r：灵岳 · 层瀑石海 · 青丘月泽。舆图的首领星标指向月洞门。"
+		"&e邀战&r：化神后右击青丘祠旁的九尾照壁，前往湖心迎战。同伴也要右击照壁加入。此战无需学会《御空诀》。"
+		"&e招式与应对&r：看额间朱纹辨认真身。被擒龙尾缠住时，打中身边的狐尾就能脱身。天狐法相显化后，攻击法相的头和前爪也能伤到真身。"
+		"&e首胜奖励&r：青丘离火录，右击研读可提升火灵根资质 10 点。"
+		""
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
+	]
+	image.5958060300000014.title: "&7野外与古迹首领 · 自然地貌或古迹遭遇（菱形）"
 	task.5958060200000008.title: "击败游剑妖"
 	task.5958060200000009.title: "击败照影妖"
 	task.595806020000000A.title: "击败吞火蟾"
 	task.595806020000000B.title: "击败守碑石灵"
-	image.5958060300000013.title: "四灵传承守卫"
-	image.5958060300000014.title: "&7炼气四层 · 四组传承"
+	image.5958060300000015.title: "四灵传承守卫"
+	image.5958060300000016.title: "&7炼气四层 · 四组传承"
 	quest.5958060100000008.title: "四灵传承守卫"
 	quest.5958060100000008.quest_subtitle: "炼气四层起 · 遗迹传承守卫（四位）"
 	quest.5958060100000008.quest_desc: [
@@ -2410,8 +2422,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/legacy_encounters.md\",\"tooltip\":\"打开「遗迹传承」\"}"
 	]
 	task.595806020000000C.title: "击败伏莲兽"
-	image.5958060300000015.title: "伏莲兽"
-	image.5958060300000016.title: "&7炼气九层 · 石莲山"
+	image.5958060300000017.title: "伏莲兽"
+	image.5958060300000018.title: "&7炼气九层 · 石莲山"
 	quest.5958060100000009.title: "伏莲兽"
 	quest.5958060100000009.quest_subtitle: "炼气九层 · 野外首领 · 东荒唯一战台"
 	quest.5958060100000009.quest_desc: [
@@ -2424,8 +2436,8 @@
 	]
 	task.595806020000000D.title: "探访雷角山君巢穴"
 	task.595806020000000E.title: "击败雷角山君"
-	image.5958060300000017.title: "雷角山君"
-	image.5958060300000018.title: "&7筑基初期 · 山地洞府"
+	image.5958060300000019.title: "雷角山君"
+	image.595806030000001A.title: "&7筑基初期 · 山地洞府"
 	quest.595806010000000A.title: "雷角山君"
 	quest.595806010000000A.quest_subtitle: "筑基初期 · 野外首领 · 石谷巢穴"
 	quest.595806010000000A.quest_desc: [
@@ -2436,8 +2448,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ruins_and_bosses.md\",\"tooltip\":\"打开「遗迹与雷角山君」\"}"
 	]
 	task.595806020000000F.title: "击败回潮螭"
-	image.5958060300000019.title: "回潮螭"
-	image.595806030000001A.title: "&7金丹中期 · 三汊潮滩"
+	image.595806030000001B.title: "回潮螭"
+	image.595806030000001C.title: "&7金丹中期 · 三汊潮滩"
 	quest.595806010000000B.title: "回潮螭"
 	quest.595806010000000B.quest_subtitle: "金丹中期 · 野外首领 · 东海特色地貌"
 	quest.595806010000000B.quest_desc: [
@@ -2449,8 +2461,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000010.title: "击败背碑石猿"
-	image.595806030000001B.title: "背碑石猿"
-	image.595806030000001C.title: "&7金丹中期 · 赤砾风槽"
+	image.595806030000001D.title: "背碑石猿"
+	image.595806030000001E.title: "&7金丹中期 · 赤砾风槽"
 	quest.595806010000000C.title: "背碑石猿"
 	quest.595806010000000C.quest_subtitle: "金丹中期 · 野外首领 · 西漠特色地貌"
 	quest.595806010000000C.quest_desc: [
@@ -2462,8 +2474,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000011.title: "击败镇陵尸王"
-	image.595806030000001D.title: "镇陵尸王"
-	image.595806030000001E.title: "&7随州定境 · 古陵深墓"
+	image.595806030000001F.title: "镇陵尸王"
+	image.5958060300000020.title: "&7随州定境 · 古陵深墓"
 	quest.595806010000000D.title: "镇陵尸王"
 	quest.595806010000000D.quest_subtitle: "境界随古陵所在州 · 沉渊古陵地宫首领"
 	quest.595806010000000D.quest_desc: [
@@ -2474,10 +2486,10 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
-	image.595806030000001F.title: "&7八州古迹与大陆奇观地貌（圆角方形）"
+	image.5958060300000021.title: "&7八州古迹与大陆奇观地貌（圆角方形）"
 	task.5958060200000012.title: "已探访镇妖浮屠塔院"
-	image.5958060300000020.title: "镇妖浮屠塔院"
-	image.5958060300000021.title: "&7八州古迹 · 每州 2 座"
+	image.5958060300000022.title: "镇妖浮屠塔院"
+	image.5958060300000023.title: "&7八州古迹 · 每州 2 座"
 	quest.595806010000000E.title: "镇妖浮屠塔院"
 	quest.595806010000000E.quest_subtitle: "八州古迹 · 镇塔剑灵 · 14 处战区"
 	quest.595806010000000E.quest_desc: [
@@ -2489,8 +2501,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000013.title: "已探访沉渊古陵地宫"
-	image.5958060300000022.title: "沉渊古陵地宫"
-	image.5958060300000023.title: "&7八州古迹 · 四种布局"
+	image.5958060300000024.title: "沉渊古陵地宫"
+	image.5958060300000025.title: "&7八州古迹 · 四种布局"
 	quest.595806010000000F.title: "沉渊古陵地宫"
 	quest.595806010000000F.quest_subtitle: "八州古迹 · 镇陵尸王 · 每州 2 座"
 	quest.595806010000000F.quest_desc: [
@@ -2502,8 +2514,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000014.title: "已探访黑风悬崖大寨"
-	image.5958060300000024.title: "黑风悬崖大寨"
-	image.5958060300000025.title: "&7八州古迹 · 每州 2 座"
+	image.5958060300000026.title: "黑风悬崖大寨"
+	image.5958060300000027.title: "&7八州古迹 · 每州 2 座"
 	quest.5958060100000010.title: "黑风悬崖大寨"
 	quest.5958060100000010.quest_subtitle: "八州古迹 · 黑风寨主 · 16 处战区"
 	quest.5958060100000010.quest_desc: [
@@ -2515,8 +2527,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000015.title: "踏上通天峰"
-	image.5958060300000026.title: "通天之阶"
-	image.5958060300000027.title: "&7中州奇观 · 190 级石阶"
+	image.5958060300000028.title: "通天之阶"
+	image.5958060300000029.title: "&7中州奇观 · 190 级石阶"
 	quest.5958060100000011.title: "通天之阶"
 	quest.5958060100000011.quest_subtitle: "中州唯一奇观 · 九台五战台 · 峰外双阙"
 	quest.5958060100000011.quest_desc: [
@@ -2527,8 +2539,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000016.title: "已探访东荒石莲山"
-	image.5958060300000028.title: "石莲山"
-	image.5958060300000029.title: "&7东荒唯一地貌 · 莲池战台"
+	image.595806030000002A.title: "石莲山"
+	image.595806030000002B.title: "&7东荒唯一地貌 · 莲池战台"
 	quest.5958060100000012.title: "石莲山"
 	quest.5958060100000012.quest_subtitle: "东荒特色地貌 · 伏莲兽栖息地"
 	quest.5958060100000012.quest_desc: [
@@ -2539,8 +2551,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000017.title: "踏入折山岭"
-	image.595806030000002A.title: "折山岭"
-	image.595806030000002B.title: "&7灵岳唯一地貌 · 叠层岩壁"
+	image.595806030000002C.title: "折山岭"
+	image.595806030000002D.title: "&7灵岳唯一地貌 · 叠层岩壁"
 	quest.5958060100000013.title: "折山岭"
 	quest.5958060100000013.quest_subtitle: "灵岳特色地貌 · 灯妖与岩鳐栖息地"
 	quest.5958060100000013.quest_desc: [
@@ -2552,8 +2564,8 @@
 	]
 	task.5958060200000018.title: "踏入三汊潮滩"
 	task.5958060200000019.title: "踏入赤砾风槽"
-	image.595806030000002C.title: "潮滩与风槽"
-	image.595806030000002D.title: "&7东海 / 西漠 · 首领地貌"
+	image.595806030000002E.title: "潮滩与风槽"
+	image.595806030000002F.title: "&7东海 / 西漠 · 首领地貌"
 	quest.5958060100000014.title: "潮滩与风槽"
 	quest.5958060100000014.quest_subtitle: "三汊潮滩（东海）· 赤砾风槽（西漠）"
 	quest.5958060100000014.quest_desc: [
@@ -2563,10 +2575,10 @@
 		""
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
-	image.595806030000002E.title: "&7原生遗迹、江湖榜远征与矿洞地标（圆角方形）"
+	image.5958060300000030.title: "&7原生遗迹、江湖榜远征与矿洞地标（圆角方形）"
 	task.595806020000001A.title: "探访丹霞旧观"
-	image.595806030000002F.title: "丹霞旧观"
-	image.5958060300000030.title: "&7原生遗迹 · 药园/内库"
+	image.5958060300000031.title: "丹霞旧观"
+	image.5958060300000032.title: "&7原生遗迹 · 药园/内库"
 	quest.5958060100000015.title: "丹霞旧观"
 	quest.5958060100000015.quest_subtitle: "主世界林地与平原 · 共享残阵二选一"
 	quest.5958060100000015.quest_desc: [
@@ -2577,8 +2589,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ruins_and_bosses.md\",\"tooltip\":\"打开「遗迹与雷角山君」\"}"
 	]
 	task.595806020000001B.title: "探访断戈营垒"
-	image.5958060300000031.title: "断戈营垒"
-	image.5958060300000032.title: "&7原生遗迹 · 三段推进战"
+	image.5958060300000033.title: "断戈营垒"
+	image.5958060300000034.title: "&7原生遗迹 · 三段推进战"
 	quest.5958060100000016.title: "断戈营垒"
 	quest.5958060100000016.quest_subtitle: "主世界平原与草甸 · 建议炼气一至三层"
 	quest.5958060100000016.quest_desc: [
@@ -2589,8 +2601,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/ruins_and_bosses.md\",\"tooltip\":\"打开「遗迹与雷角山君」\"}"
 	]
 	task.595806020000001C.title: "探访伏妖残殿"
-	image.5958060300000033.title: "伏妖残殿"
-	image.5958060300000034.title: "&7原生遗迹 · 三波试炼"
+	image.5958060300000035.title: "伏妖残殿"
+	image.5958060300000036.title: "&7原生遗迹 · 三波试炼"
 	quest.5958060100000017.title: "伏妖残殿"
 	quest.5958060100000017.quest_subtitle: "主世界林地 · 建议炼气四至六层"
 	quest.5958060100000017.quest_desc: [
@@ -2602,8 +2614,8 @@
 	]
 	task.595806020000001D.title: "探访剑痕碑遗址"
 	task.595806020000001E.title: "探访镇岳碑遗址"
-	image.5958060300000035.title: "剑痕与镇岳碑"
-	image.5958060300000036.title: "&7原生小遗址 · 拓印传承"
+	image.5958060300000037.title: "剑痕与镇岳碑"
+	image.5958060300000038.title: "&7原生小遗址 · 拓印传承"
 	quest.5958060100000018.title: "剑痕与镇岳碑"
 	quest.5958060100000018.quest_subtitle: "主世界林地与平原 · 剑痕碑与镇岳碑"
 	quest.5958060100000018.quest_desc: [
@@ -2615,8 +2627,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/legacy_encounters.md\",\"tooltip\":\"打开「遗迹传承」\"}"
 	]
 	task.595806020000001F.title: "已完成一次山寨清剿远征"
-	image.5958060300000037.title: "远征·山寨清剿"
-	image.5958060300000038.title: "&7江湖榜秘境 · 四种布局"
+	image.5958060300000039.title: "远征·山寨清剿"
+	image.595806030000003A.title: "&7江湖榜秘境 · 四种布局"
 	quest.5958060100000019.title: "远征·山寨清剿"
 	quest.5958060100000019.quest_subtitle: "千机阁江湖榜第二页 · 独立维度远征"
 	quest.5958060100000019.quest_desc: [
@@ -2627,8 +2639,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000020.title: "已完成一次兽巢讨伐远征"
-	image.5958060300000039.title: "远征·兽巢讨伐"
-	image.595806030000003A.title: "&7江湖榜秘境 · 四种布局"
+	image.595806030000003B.title: "远征·兽巢讨伐"
+	image.595806030000003C.title: "&7江湖榜秘境 · 四种布局"
 	quest.595806010000001A.title: "远征·兽巢讨伐"
 	quest.595806010000001A.quest_subtitle: "千机阁江湖榜第二页 · 独立维度远征"
 	quest.595806010000001A.quest_desc: [
@@ -2639,8 +2651,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000021.title: "已探访大矿洞或各州矿口"
-	image.595806030000003B.title: "大矿洞与矿口"
-	image.595806030000003C.title: "&7修仙大陆 · 竖井与洞厅"
+	image.595806030000003D.title: "大矿洞与矿口"
+	image.595806030000003E.title: "&7修仙大陆 · 竖井与洞厅"
 	quest.595806010000001B.title: "大矿洞与矿口"
 	quest.595806010000001B.quest_subtitle: "东荒天然大矿洞 · 城郊矿场与各州矿口"
 	quest.595806010000001B.quest_desc: [
@@ -2651,8 +2663,8 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/exploration.md\",\"tooltip\":\"打开「探索、境界与城镇向导」\"}"
 	]
 	task.5958060200000022.title: "已探访八州行旅地标"
-	image.595806030000003D.title: "八州行旅地标"
-	image.595806030000003E.title: "&7修仙大陆 · 29 种结构"
+	image.595806030000003F.title: "八州行旅地标"
+	image.5958060300000040.title: "&7修仙大陆 · 29 种结构"
 	quest.595806010000001C.title: "八州行旅地标"
 	quest.595806010000001C.quest_subtitle: "修仙大陆八州 · 29 种行旅与观光小结构"
 	quest.595806010000001C.quest_desc: [

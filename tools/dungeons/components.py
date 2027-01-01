@@ -70,7 +70,7 @@ def boxes(scene, *, scenery=False):
 
 
 def profiles(scene, *, clearance=()):
-    glyphs = [key for key in MATERIAL if key.startswith("glyph_")]
+    glyphs = [key for key in MATERIAL if key.startswith(("glyph_", "ink_"))]
     pieces = cells({"boxes": boxes(scene)}, engraved_roles=glyphs)
     if any(part[0] & SCENERY for part in scene.parts):
         # 先分别切格，防止整格装饰覆盖实物。标记随体积参与去重，在输出模型前剥离。
@@ -145,6 +145,8 @@ def collision(profile):
 
 
 def identifier(role):
+    if role.startswith("ink_"):
+        return "dungeon_ink_" + format(ord(role[-1]), "x")
     return "dungeon_" + ("glyph_" + format(ord(role[-1]), "x") if role.startswith("glyph_") else role)
 
 
@@ -226,11 +228,12 @@ def surface(role, color, kind, settings, variant=0):
     if kind == "leaves":
         from tools.foliage import foliage
         return foliage(color, identifier(role))
-    if role.startswith("glyph_"):
-        im = Image.new("RGB", (64, 64), "#24262a")
+    if role.startswith(("glyph_", "ink_")):
+        stone = role.startswith("ink_")
+        im = Image.new("RGB", (64, 64), "#e3dac4" if stone else "#24262a")
         brush = ImageDraw.Draw(im)
         font = ImageFont.truetype(str(ROOT / settings["font"]), 58)
-        brush.text((32, 32), role[-1], font=font, anchor="mm", fill="#f3ce82")
+        brush.text((32, 32), role[-1], font=font, anchor="mm", fill="#222728" if stone else "#f3ce82")
         return png(im)
     pattern = finish(role, kind)
     if pattern:
@@ -341,7 +344,7 @@ def export(out: Output, bank, roles, settings, write_language):
             if "wood" in kind or kind in ("bark", "slats", "books", "qianji_floor")
             else ("grass" if kind in ("grass", "leaves") else "stone")
         )
-        name = "题匾·" + role[-1] if role.startswith("glyph_") else settings["names"][role]
+        name = "题匾·" + role[-1] if role.startswith(("glyph_", "ink_")) else settings["names"][role]
         mat = dict(
             id=ident,
             name=name,
