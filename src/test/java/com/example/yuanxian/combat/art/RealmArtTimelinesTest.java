@@ -60,10 +60,19 @@ class RealmArtTimelinesTest {
     }
 
     @Test void allBundledPhasesHaveBoundedMeshData() throws Exception {
-        int events = 0, hits = 0, conditional = 0;
+        int events = 0, hits = 0, conditional = 0, scenes = 0;
         for (var art : RealmArtTimeline.all()) {
-            String f = "/assets/yuanxian/realm_art_fx/" + art.id().getPath() + ".rfx";
-            try (var source = getClass().getResourceAsStream(f);
+            String base = "/assets/yuanxian/realm_art_fx/" + art.id().getPath(), f = base + ".rfx";
+            if (getClass().getResource(f) == null) {
+                // 单独制作的招式换成场景文件和贴图，读取规则在客户端
+                try (var source = getClass().getResourceAsStream(base + ".scene");
+                     var in = new DataInputStream(new GZIPInputStream(Objects.requireNonNull(source, base)))) {
+                    assertEquals(0x59584131, in.readInt(), base);
+                }
+                assertNotNull(getClass().getResource("/assets/yuanxian/textures/effect/realm_art/" + art.id().getPath() + ".png"), base);
+                scenes++;
+                events += art.phases().size();
+            } else try (var source = getClass().getResourceAsStream(f);
                  var in = new DataInputStream(new GZIPInputStream(Objects.requireNonNull(source, f)))) {
                 assertEquals(0x59585232, in.readInt());
                 var tracks = art.tracks();
@@ -98,6 +107,7 @@ class RealmArtTimelinesTest {
                 } else conditional++;
             }
         }
+        assertEquals(3, scenes);
         assertEquals(245, events);
         assertEquals(253, hits + conditional);
         assertEquals(3, conditional);

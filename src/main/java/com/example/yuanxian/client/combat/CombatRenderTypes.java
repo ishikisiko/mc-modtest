@@ -3,8 +3,12 @@ package com.example.yuanxian.client.combat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.function.Function;
+import net.minecraft.Util;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
 
 final class CombatRenderTypes {
@@ -42,6 +46,55 @@ final class CombatRenderTypes {
                     .setCullState(RenderStateShard.NO_CULL)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .createCompositeState(false));
+
+    /** 剑刃光边、阵纹和余火：叠加发光，不写深度。光影包把眼睛类材质一律当叠加光，效果与原版一致。 */
+    private static final Function<ResourceLocation, RenderType> SCENE_GLOW = Util.memoize(texture ->
+            RenderType.create("yuanxian_realm_art_scene_glow", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 65_536, false, false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RenderStateShard.RENDERTYPE_EYES_SHADER)
+                            .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                            .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
+                            .setCullState(RenderStateShard.NO_CULL)
+                            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                            .createCompositeState(false)));
+    /** 铺在地面上的阵图、焦痕和指印。 */
+    private static final Function<ResourceLocation, RenderType> SCENE_GROUND = Util.memoize(texture ->
+            RenderType.create("yuanxian_realm_art_scene_ground", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 65_536, false, false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                            .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                            .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(RenderStateShard.NO_CULL)
+                            .setLightmapState(RenderStateShard.LIGHTMAP)
+                            .setOverlayState(RenderStateShard.OVERLAY)
+                            .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
+                            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                            .createCompositeState(false)));
+    private static final Function<ResourceLocation, RenderType> PANEL = Util.memoize(texture ->
+            panel("solid", texture, RenderStateShard.NO_TRANSPARENCY, RenderStateShard.COLOR_DEPTH_WRITE));
+    private static final Function<ResourceLocation, RenderType> PANEL_GROUND = Util.memoize(texture ->
+            panel("ground", texture, RenderStateShard.TRANSLUCENT_TRANSPARENCY, RenderStateShard.COLOR_WRITE));
+    private static final Function<ResourceLocation, RenderType> PANEL_GLOW = Util.memoize(texture ->
+            panel("glow", texture, RenderStateShard.LIGHTNING_TRANSPARENCY, RenderStateShard.COLOR_WRITE));
+
+    static RenderType realmArtGlow(ResourceLocation texture) { return SCENE_GLOW.apply(texture); }
+    static RenderType realmArtGround(ResourceLocation texture) { return SCENE_GROUND.apply(texture); }
+    /** 功法界面里的三层，没有世界光照。 */
+    static RenderType realmArtPanel(ResourceLocation texture) { return PANEL.apply(texture); }
+    static RenderType realmArtPanelGround(ResourceLocation texture) { return PANEL_GROUND.apply(texture); }
+    static RenderType realmArtPanelGlow(ResourceLocation texture) { return PANEL_GLOW.apply(texture); }
+
+    private static RenderType panel(String name, ResourceLocation texture, RenderStateShard.TransparencyStateShard blend,
+                                    RenderStateShard.WriteMaskStateShard mask) {
+        return RenderType.create("yuanxian_realm_art_panel_" + name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 65_536, false, false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionTexColorShader))
+                        .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                        .setTransparencyState(blend)
+                        .setCullState(RenderStateShard.NO_CULL)
+                        .setWriteMaskState(mask)
+                        .createCompositeState(false));
+    }
 
     /** Near-white edge along the tip's path. */
     static final int EDGE_RED = 235;

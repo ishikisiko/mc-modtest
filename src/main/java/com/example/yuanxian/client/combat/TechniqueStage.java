@@ -101,6 +101,11 @@ final class TechniqueStage {
     float actorScale() { return actorScale; }
 
     static void realm(GuiGraphics g, RealmArtTimeline art, double tick, TechniqueCombatGrowth growth) {
+        var scene = RealmArtScene.get(art);
+        if (scene.isPresent()) {
+            RealmArtScenePlayer.preview(g, scene.get(), art, tick, growth, EYE);
+            return;
+        }
         var mesh = RealmArtMeshes.get(art);
         if (mesh.phases().isEmpty()) return;
         var matrix = g.pose().last().pose();

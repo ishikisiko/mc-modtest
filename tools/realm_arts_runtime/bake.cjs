@@ -6,6 +6,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
 const zlib = require('node:zlib')
+const {SCENES} = require('./scenes/arts.cjs')
 
 const [, , source, output, posesOnly] = process.argv
 const catalogue = JSON.parse(fs.readFileSync(0, 'utf8'))
@@ -359,7 +360,8 @@ for(const art of catalogue.arts) {
     return [...rounded(pose.values),...rounded(pose.at),Math.round(pose.twist*18000/Math.PI)/100]
   })
   areas[art.id]=context.hitAreas(art)
-  if (posesOnly) continue
+  // 有专门场景的招式由 scenes/bake.cjs 另外写出模型、动作和贴图
+  if (posesOnly || SCENES.includes(art.id)) continue
   // 各颗落星、地桩和根团有独立终点。保留原事件下标和每一击的时刻。
   const tracks=art.events.flatMap((event,index)=>{
     if ((art.id==='jiuyao_zhuitian' && event.fx==='meteor') ||

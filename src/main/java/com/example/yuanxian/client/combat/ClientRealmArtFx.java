@@ -26,10 +26,12 @@ final class ClientRealmArtFx {
     private static final int MAX_CASTS = 24;
     private static final int MAX_IMPACTS = 80;
     private static final int MAX_VERTICES = 88_000;
+    /** 同屏的场景贴片上限，近处的招式先画。 */
+    private static final int MAX_SCENE_QUADS = 36_000;
     private static final Map<Integer, Cast> CASTS = new LinkedHashMap<>();
     private static final List<Impact> IMPACTS = new ArrayList<>();
 
-    private record Transform(Vec3 at, float yaw, float pitch, boolean visible) {}
+    record Transform(Vec3 at, float yaw, float pitch, boolean visible) {}
     private record Impact(Vec3 point, int rgb, int realm, double start, int style) {}
     private record Draw(Transform transform, RealmArtMeshes.Frame a, RealmArtMeshes.Frame b,
                         double blend, double alpha, double distance,
@@ -78,7 +80,9 @@ final class ClientRealmArtFx {
         final long revision;
         double started;
         final RealmArtTimeline art;
+        /** 有专门场景的招式不再用旧网格，两者只有一个非空。 */
         final RealmArtMeshes.Mesh mesh;
+        final RealmArtScenePlayer scene;
         final Transform initial;
         final Transform[] phases;
         final List<RealmArtTimeline.FxTrack> tracks;
@@ -94,11 +98,12 @@ final class ClientRealmArtFx {
             growth = new TechniqueCombatGrowth(payload.masteryStage(), payload.refinementSteps(), 10000, 10000);
             revision = payload.revision();
             started = ClientCombatClock.ticks() - ClientCombatClock.elapsedSinceServer(payload.serverTick());
-            mesh = RealmArtMeshes.get(art);
             tracks = art.tracks();
             initial = new Transform(payload.origin(), payload.yaw(), payload.pitch(), true);
             phases = new Transform[art.phases().size()];
             java.util.Arrays.fill(phases, initial);
+            scene = RealmArtScene.get(art).map(data -> new RealmArtScenePlayer(data, art, growth, initial, phases)).orElse(null);
+            mesh = scene == null ? RealmArtMeshes.get(art) : null;
             followsCaster = !spirit && art.id().getPath().equals("rishi_jianlun");
         }
     }
@@ -121,6 +126,7 @@ final class ClientRealmArtFx {
     static void clear() {
         CASTS.clear();
         IMPACTS.clear();
+        RealmArtDebris.clear();
     }
 
     static void receive(Entity caster, RealmArtTimeline art, CombatArtStatePayload payload, boolean spirit) {
@@ -134,7 +140,7 @@ final class ClientRealmArtFx {
             }
             var cast = new Cast(caster, art, payload, spirit);
             CASTS.put(key, cast);
-            LogUtils.getLogger().debug("REALM_ART_FX art={} caster={} phases={}", art.id(), caster.getId(), cast.mesh.phases().size());
+            LogUtils.getLogger().debug("REALM_ART_FX art={} caster={} phases={}", art.id(), caster.getId(), cast.phases.length);
             return;
         }
         Cast cast = CASTS.get(key);
@@ -146,8 +152,15 @@ final class ClientRealmArtFx {
         } else if (payload.kind() == CombatArtStatePayload.PART_FRAME && art.splitFx(payload.phase())) {
             cast.parts.put(payload.age(), new Transform(payload.origin(), payload.yaw(), payload.pitch(), true));
         } else if (payload.kind() == CombatArtStatePayload.HIT) {
-            if (IMPACTS.size() >= MAX_IMPACTS) IMPACTS.removeFirst();
             double now = ClientCombatClock.ticks();
+            if (cast.scene != null) {
+                boolean audible = now - cast.lastImpactSound >= 5;
+                if (audible) cast.lastImpactSound = now;
+                cast.scene.struck(payload.phase(), now);
+                cast.scene.hit(payload.origin(), audible);
+                return;
+            }
+            if (IMPACTS.size() >= MAX_IMPACTS) IMPACTS.removeFirst();
             IMPACTS.add(new Impact(payload.origin(), art.rgb(), art.realm(), now, art.route().hashCode() ^ payload.phase()));
             if (now - cast.lastImpactSound >= 5) {
                 cast.lastImpactSound = now;
@@ -163,6 +176,10 @@ final class ClientRealmArtFx {
         CASTS.values().removeIf(cast -> cast.caster.isRemoved() || !cast.caster.isAlive()
                 || cast.caster.level() != mc.level || now - cast.started > cast.art.length() + 3);
         for (Cast cast : CASTS.values()) {
+            if (cast.scene != null) {
+                cast.scene.cues(now - cast.started);
+                continue;
+            }
             for (int i = 0; i < cast.art.phases().size(); i++) {
                 var phase = cast.art.phases().get(i);
                 int bit = 1 << i;
@@ -175,6 +192,7 @@ final class ClientRealmArtFx {
             }
         }
         IMPACTS.removeIf(hit -> now - hit.start() >= 9 + hit.realm());
+        RealmArtDebris.tick(mc.level);
     }
 
     private static void sound(Vec3 from, RealmArtTimeline art, RealmArtTimeline.Phase phase, boolean hit) {
@@ -203,6 +221,8 @@ final class ClientRealmArtFx {
     }
 
     static void render(RenderLevelStageEvent event) {
+        boolean solidStage = event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES;
+        if (solidStage || event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) scenes(event, !solidStage);
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || CASTS.isEmpty() && IMPACTS.isEmpty()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double now = ClientCombatClock.now(partial);
@@ -210,7 +230,7 @@ final class ClientRealmArtFx {
         var draws = new ArrayList<Draw>();
         for (Cast cast : CASTS.values()) {
             double ticks = now - cast.started;
-            if (ticks < 0 || ticks > cast.art.length()) continue;
+            if (cast.scene != null || ticks < 0 || ticks > cast.art.length()) continue;
             for (int i = 0; i < cast.mesh.phases().size(); i++) {
                 var track = cast.tracks.get(i);
                 var phase = cast.art.phases().get(track.phase());
@@ -256,6 +276,19 @@ final class ClientRealmArtFx {
                 impact(glow, hit, hit.point().subtract(camera), now - hit.start(), horizontal, vertical);
         }
         buffers.endBatch(CombatRenderTypes.REALM_ART_GLOW);
+    }
+
+    private static void scenes(RenderLevelStageEvent event, boolean glow) {
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double now = ClientCombatClock.now(partial);
+        Vec3 camera = event.getCamera().getPosition();
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        int budget = MAX_SCENE_QUADS;
+        var active = CASTS.values().stream().filter(cast -> cast.scene != null && now >= cast.started && now - cast.started <= cast.art.length())
+                .sorted(Comparator.comparingDouble(cast -> cast.initial.at().distanceToSqr(camera))).toList();
+        for (Cast cast : active)
+            budget -= cast.scene.draw(glow, now - cast.started, now, camera, event.getFrustum(), buffers, budget);
+        if (!glow) RealmArtDebris.render(buffers, camera, event.getFrustum(), partial);
     }
 
     private static Transform transform(Cast cast, int phase, float partial) {

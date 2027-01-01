@@ -70,6 +70,7 @@ public final class ClientCombatBootstrap {
             CombatHotbarHud.reloadIcons(resources);
             RealmArtPoses.reload();
             RealmArtMeshes.clear();
+            RealmArtScene.clear();
             ClientImplementMotion.clearGeometry();
         });
     }

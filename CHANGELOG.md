@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.266.0
+
+- 重做《天河剑瀑》《云崩二指》《离火围场》的特效。天河下坠的飞剑、云中按落的玉石巨指、火墙和火鸟都换成带贴图的方块模型，河水、云团和火焰随拍子变形，画面在两拍之间平滑过渡。
+- 剑阵、指印和焦痕贴着地面起伏铺开，只在施法期间显示，不改动地形。飞剑、火墙和尘团按落点的地面高低摆放。
+- 巨指和飞剑砸地时，会扬起落点方块的碎块。起手、命中和收尾各有声响，靠近落点时镜头会震动。击中敌人的一刻，特效停顿两拍后追回。
+- 《离火围场》缺口两侧的火柱压到约一半高，施法者能看清场内，远处火墙仍保持原来的高度。三招的伤害、范围和出伤时间没有变化。
+- 功法界面的招式演示同步换成新画面。
+
 ## 0.265.0
 
 - 灵岳层瀑石海新增青丘月泽。月洞门通向浅湖，湖畔有青丘祠、九尾照壁、三孔石桥和白梨林。舆图勾选「首领」即可找入口。

@@ -4,6 +4,8 @@
 
 - 五境逐招数据位于 `tools/realm_arts_preview/arts/`。招式时间、形状、阶段效果和倍率上限从这里生成。运行 `python3 tools/realm_arts_runtime/generate.py --data` 更新秘籍、配方、语言和游戏指南，`--check` 检查它们。
 - `generateRealmArtAssets` 使用 Python 3 和 Node.js 从同一份设计导出 `realm_art_timelines.json`、PAL 动作、第一人称姿态和分段世界网格。Node.js 在构建时运行。网格进 JAR 后由客户端在玩家身边的实际世界坐标绘制。
+- 天河剑瀑、云崩二指和离火围场有单独制作的场景（0.266.0），作者脚本在 `tools/realm_arts_runtime/scenes/`，`arts.cjs` 的 `ARTS` 登记招式。`node tools/realm_arts_runtime/scenes/bake.cjs <资源根> [招式…]` 写出 `realm_art_fx/<招式>.scene` 和 `textures/effect/realm_art/<招式>.png`，登记过的招式不再生成 `.rfx`。`RealmArtScene` 读文件，`RealmArtScenePlayer` 摆放和绘制，`RealmArtDebris` 管碎块。
+- 场景里的实心模型用实体镂空材质，满亮度靠光照值给出。光影包把 `rendertype_eyes` 和 `entity_translucent_emissive` 一律当叠加光，深色或需要遮挡的部分不能用这两种材质，只有剑刃光边、阵纹和余火走叠加层。
 - `CombatArtActions` 在现有战斗会话校验、扣灵和冷却之后建立 `RealmArtCast`。服务器在每一段检查地形、敌友、目标数量和每敌段数。已有伤害系统负责属性、护甲和控制免疫。
 - H 菜单可以看每段倍率和人数上限。一个技能键只启动一次动作，后续攻击由该次动作自行推进。客户端按服务端的起手时间和碰撞回执播放动作及特效。
 - 快速回归使用 `./gradlew test --tests '*RealmArtTimelinesTest'`。实际游戏画面仍需客户端采集，收势、遮挡和密集战斗帧率应按不同机位验收。

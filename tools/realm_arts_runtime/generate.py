@@ -262,6 +262,7 @@ def main():
     command = ["node", str(Path(__file__).with_name("bake.cjs")), str(PREVIEW), str(fx_path)]
     captured = subprocess.run(command, input=json.dumps(data, ensure_ascii=False), encoding="utf-8",
                               stdout=subprocess.PIPE, check=True)
+    subprocess.run(["node", str(Path(__file__).with_name("scenes") / "bake.cjs"), str(args.out)], check=True)
     baked = json.loads(captured.stdout)
     poses, colors = baked["poses"], baked["colors"]
     routes = load("tools/golden_core_arts/arts.json")["routes"]

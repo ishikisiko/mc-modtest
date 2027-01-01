@@ -63,6 +63,7 @@ class InstalledBundleTest {
             readOne(client, "assets/yuanxian/models/block/", ".json");
             readOne(client, "assets/yuanxian/models/equipment/forging/", ".obj");
             readOne(client, "assets/yuanxian/realm_art_fx/", ".rfx");
+            readOne(client, "assets/yuanxian/realm_art_fx/", ".scene");
             readOne(client, "assets/yuanxian/guides/", ".md");
             // 菜单字体和图标在类初始化时读取，缺一个文件按 H 就会崩溃。
             for (String name : List.of("Sprites", "Glyphs"))
