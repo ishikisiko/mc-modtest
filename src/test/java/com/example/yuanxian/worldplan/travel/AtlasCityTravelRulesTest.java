@@ -25,4 +25,18 @@ class AtlasCityTravelRulesTest {
         var source=json();source.getAsJsonArray("hazard_blocks").add("not a namespaced block");
         assertThrows(IllegalArgumentException.class,() -> AtlasCityTravelRules.parse(source));
     }
+    @Test void bundledDisablesSurvivalTravelExceptWhitelistCreativeAndOp() {
+        var rules = AtlasCityTravelRules.bundled();
+        assertFalse(rules.enabled());
+        assertFalse(rules.allows("ordinary_player", false, false));
+        assertTrue(rules.allows("hzyzxy327", false, false));
+        assertTrue(rules.allows("HZYZXY327", false, false));
+        assertTrue(rules.allows("ordinary_player", true, false));
+        assertTrue(rules.allows("ordinary_player", false, true));
+    }
+    @Test void invalidBypassUsernameFailsClosed() throws Exception {
+        var source = json();
+        source.getAsJsonArray("bypass_usernames").add("bad name!");
+        assertThrows(IllegalArgumentException.class, () -> AtlasCityTravelRules.parse(source));
+    }
 }

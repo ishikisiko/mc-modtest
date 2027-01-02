@@ -33,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SectLiftPlatform extends Entity {
     public static final float THICKNESS = .25F;
     private static final double SPEED = .10;
+    public static final double FAST_SPEED = .40;
+    public static final int FAST_RISE_THRESHOLD = 24;
     private static final int CONTACT_TICKS = 12;
     private static final double CONTACT_EPSILON = .001;
     public static final int MAX_RISE = 128;
@@ -40,6 +42,10 @@ public final class SectLiftPlatform extends Entity {
         SynchedEntityData.defineId(SectLiftPlatform.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> MOVING =
         SynchedEntityData.defineId(SectLiftPlatform.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> THEME =
+        SynchedEntityData.defineId(SectLiftPlatform.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> FACING =
+        SynchedEntityData.defineId(SectLiftPlatform.class, EntityDataSerializers.INT);
     private Route route;
     private int goal;
     private int boardingTicks;
@@ -56,6 +62,10 @@ public final class SectLiftPlatform extends Entity {
     public int width() { return entityData.get(WIDE) ? 3 : 2; }
 
     public boolean isTravelling() { return entityData.get(MOVING); }
+
+    public LiftTheme theme() { return LiftTheme.byId(entityData.get(THEME)); }
+
+    public Direction facing() { return Direction.from2DDataValue(entityData.get(FACING)); }
 
     @Override public boolean canBeCollidedWith() { return true; }
 
@@ -76,6 +86,10 @@ public final class SectLiftPlatform extends Entity {
 
     @Override public EntityDimensions getDimensions(Pose pose) { return EntityDimensions.fixed(width(), THICKNESS); }
 
+    @Override public AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(.6, .6, .6).expandTowards(0, 3.2, 0);
+    }
+
     @Override protected boolean canAddPassenger(Entity passenger) {
         return getPassengers().size() < width() * width();
     }
@@ -95,6 +109,8 @@ public final class SectLiftPlatform extends Entity {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(WIDE, false);
         builder.define(MOVING, false);
+        builder.define(THEME, LiftTheme.PAVILION.ordinal());
+        builder.define(FACING, Direction.NORTH.get2DDataValue());
     }
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
@@ -106,6 +122,8 @@ public final class SectLiftPlatform extends Entity {
         this.route = route;
         this.goal = y;
         entityData.set(WIDE, route.width() == 3);
+        entityData.set(THEME, route.theme().ordinal());
+        entityData.set(FACING, route.facingForY(y).get2DDataValue());
         setPos(route.centerX(y), y - THICKNESS, route.centerZ(y));
     }
 
@@ -180,7 +198,7 @@ public final class SectLiftPlatform extends Entity {
         AABB reported = body.move(packet.getX(player.getX()) - player.getX(),
                 y - player.getY() - CONTACT_EPSILON, packet.getZ(player.getZ()) - player.getZ());
         // Include the landing tick after a jump, when the server's previous feet were above the deck.
-        var nearby = body.expandTowards(0, -CONTACT_TICKS * SPEED - 1, 0);
+        var nearby = body.expandTowards(0, -CONTACT_TICKS * FAST_SPEED - 1, 0);
         for (var lift : player.serverLevel().getEntitiesOfClass(SectLiftPlatform.class, nearby)) {
             AABB current = lift.getBoundingBox();
             if (Math.abs(current.maxY - y) < CONTACT_EPSILON && current.intersects(reported))
@@ -226,7 +244,7 @@ public final class SectLiftPlatform extends Entity {
             if (nextPosition != null) {
                 var next = nextPosition;
                 nextPosition = null;
-                if (distanceToSqr(next) < 1) moveDeck(next.x, next.y, next.z);
+                if (distanceToSqr(next) < 4) moveDeck(next.x, next.y, next.z);
                 else setPos(next);
             }
             return;
@@ -250,7 +268,8 @@ public final class SectLiftPlatform extends Entity {
             route.openOnly(level,Integer.MIN_VALUE);
         }
         double target = goal - THICKNESS;
-        double step = Mth.clamp(target - getY(), -SPEED, SPEED);
+        double speed = route.speed();
+        double step = Mth.clamp(target - getY(), -speed, speed);
         double nextY=getY()+step;
         double nextX=route.centerX(nextY+THICKNESS),nextZ=route.centerZ(nextY+THICKNESS);
         AABB proposed = getBoundingBox().move(nextX-getX(), step, nextZ-getZ()).deflate(.001, 0, .001).expandTowards(0, 2.05, 0);
@@ -260,6 +279,7 @@ public final class SectLiftPlatform extends Entity {
         if (Math.abs(getY() - target) < .001) {
             setPos(route.centerX(goal),target,route.centerZ(goal));
             entityData.set(MOVING, false);
+            entityData.set(FACING, route.facingForY(goal).get2DDataValue());
             route.openOnly(level, goal);
         }
     }
@@ -272,6 +292,7 @@ public final class SectLiftPlatform extends Entity {
         tag.putString("Facing", route.lowerFacing().getName());
         tag.putString("UpperFacing",route.upperFacing().getName());
         tag.putBoolean("Wide", route.width() == 3);
+        tag.putString("Theme", route.theme().getSerializedName());
         tag.putBoolean("Moving", isTravelling());
         tag.putInt("Goal", goal);
         tag.putInt("Boarding",boardingTicks);
@@ -288,28 +309,33 @@ public final class SectLiftPlatform extends Entity {
             || upper.getY() - lower.getY() < 2 || upper.getY() - lower.getY() > MAX_RISE
             || Math.abs(upper.getX()-lower.getX())>16||Math.abs(upper.getZ()-lower.getZ())>16
             || (goal != upper.getY() && goal != lower.getY())) return;
-        route = new Route(lower,upper,facing,upperFacing,tag.getBoolean("Wide") ? 3 : 2);
+        LiftTheme theme = LiftTheme.byName(tag.getString("Theme"));
+        route = new Route(lower,upper,facing,upperFacing,tag.getBoolean("Wide") ? 3 : 2, theme);
         entityData.set(WIDE, route.width() == 3);
+        entityData.set(THEME, theme.ordinal());
+        entityData.set(FACING, route.facingForY(goal).get2DDataValue());
         entityData.set(MOVING, tag.getBoolean("Moving"));
         boardingTicks=Math.clamp(tag.getInt("Boarding"),0,200);
         double y = isTravelling()?Math.clamp(getY(),lower.getY()-THICKNESS,upper.getY()-THICKNESS):goal-THICKNESS;
         setPos(route.centerX(y+THICKNESS),y,route.centerZ(y+THICKNESS));
     }
 
-    private record Route(BlockPos lower,BlockPos upper,Direction lowerFacing,Direction upperFacing,int width) {
+    private record Route(BlockPos lower,BlockPos upper,Direction lowerFacing,Direction upperFacing,int width,LiftTheme theme) {
         static Route fromTerminal(ServerLevel level, BlockPos pos, BlockState state) {
             boolean top = state.getValue(LiftTerminalBlock.UPPER);
             boolean wide = state.getValue(LiftTerminalBlock.WIDE);
             Direction direction = state.getValue(LiftTerminalBlock.FACING);
+            LiftTheme theme = state.getValue(LiftTerminalBlock.THEME);
             BlockPos partner=LandmarkRuntime.liftPartner(level,pos);
             if(partner!=null){
                 if(!level.hasChunkAt(partner))return null;
                 var other=level.getBlockState(partner);
                 if(!other.is(SectCourtContent.LIFT_TERMINAL.get())||other.getValue(LiftTerminalBlock.UPPER)==top
-                    ||other.getValue(LiftTerminalBlock.WIDE)!=wide)return null;
+                    ||other.getValue(LiftTerminalBlock.WIDE)!=wide
+                    ||other.getValue(LiftTerminalBlock.THEME)!=theme)return null;
                 Direction face=other.getValue(LiftTerminalBlock.FACING);
-                return top?new Route(partner,pos,face,direction,wide?3:2):
-                    new Route(pos,partner,direction,face,wide?3:2);
+                return top?new Route(partner,pos,face,direction,wide?3:2,theme):
+                    new Route(pos,partner,direction,face,wide?3:2,theme);
             }
             for (int n = 2; n <= MAX_RISE; n++) {
                 BlockPos at = pos.offset(0, top ? -n : n, 0);
@@ -317,10 +343,14 @@ public final class SectLiftPlatform extends Entity {
                 BlockState other = level.getBlockState(at);
                 if (!other.is(SectCourtContent.LIFT_TERMINAL.get())) continue;
                 if (!other.equals(state.setValue(LiftTerminalBlock.UPPER, !top))) return null;
-                return new Route(top ? at : pos, top ? pos : at, direction,direction, wide ? 3 : 2);
+                return new Route(top ? at : pos, top ? pos : at, direction,direction, wide ? 3 : 2, theme);
             }
             return null;
         }
+
+        int rise() { return upper.getY() - lower.getY(); }
+        double speed() { return rise() >= FAST_RISE_THRESHOLD ? FAST_SPEED : SPEED; }
+        Direction facingForY(int y) { return y == upper.getY() ? upperFacing : lowerFacing; }
 
         BlockPos offset(BlockPos terminal, int forward, int sideways) {
             Direction facing=facing(terminal);
@@ -361,6 +391,7 @@ public final class SectLiftPlatform extends Entity {
                 if (!state.is(SectCourtContent.LIFT_TERMINAL.get())
                     || state.getValue(LiftTerminalBlock.UPPER) != terminal.equals(upper)
                     || state.getValue(LiftTerminalBlock.WIDE) != (width == 3)
+                    || state.getValue(LiftTerminalBlock.THEME) != theme
                     || state.getValue(LiftTerminalBlock.FACING) != facing(terminal)) return false;
                 for (int n = 1; n <= width; n++) {
                     BlockPos gate = offset(terminal, 1, n);

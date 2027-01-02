@@ -13,6 +13,7 @@ import com.example.yuanxian.worldplan.atlas.AtlasNotes;
 import com.example.yuanxian.worldplan.atlas.AtlasPinIntent;
 import com.example.yuanxian.worldplan.atlas.AtlasRelief;
 import com.example.yuanxian.worldplan.atlas.WorldAtlas;
+import com.example.yuanxian.worldplan.travel.AtlasCityTravelRules;
 import com.example.yuanxian.network.AtlasCityTravelPayload;
 import com.example.yuanxian.network.AtlasSectTravelPayload;
 import java.awt.BasicStroke;
@@ -334,7 +335,10 @@ final class MapPage extends MenuPage {
         boolean tracking = target != null && target.id().equals(mark.id);
         record Act(String icon, String label, String note, boolean on, Runnable run) { }
         var acts = new ArrayList<Act>();
-        if (mark.layer == Layer.CITY || mark.layer == Layer.SECT) acts.add(new Act("go", "传送", "传送到入口附近的安全处", false, () -> travel(mark)));
+        boolean canTravel = mc().player != null && AtlasCityTravelRules.bundled().allows(
+                mc().player.getGameProfile().getName(), mc().player.isCreative(), mc().player.hasPermissions(2));
+        if (canTravel && (mark.layer == Layer.CITY || mark.layer == Layer.SECT))
+            acts.add(new Act("go", "传送", "传送到入口附近的安全处", false, () -> travel(mark)));
         acts.add(new Act("target", tracking ? "停止" : "追踪", tracking ? "停止追踪" : "在画面上方指方向", tracking, () -> {
             if (tracking) ClientTownMap.stop();
             else ClientTownMap.follow(mark.id, mark.name, position(mark));

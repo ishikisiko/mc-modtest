@@ -96,7 +96,8 @@ def ruleData = tasks.register('yxRuleData', Sync) {
                 'data/yuanxian/wilderness/roster.json', 'data/yuanxian/orchard/rules.json', 'data/yuanxian/aptitudes/rules.json',
                 'data/yuanxian/tags/block/herbal_lore_plants.json',
                 'data/yuanxian/yuanxian/innate_fate/herbal_lore.json',
-                'data/yuanxian/equipment/catalogue.json', 'data/yuanxian/immortal_equipment/catalogue.json'
+                'data/yuanxian/equipment/catalogue.json', 'data/yuanxian/immortal_equipment/catalogue.json',
+                'data/yuanxian/worldplan/atlas_city_travel.json'
     }
     into buildDirProvider.dir('yx/test/rules')
 }
@@ -105,7 +106,10 @@ smallSuite('Rules', [
     'block/ForgingDingTest.java', 'cultivation/fate/HerbalLoreTest.java',
     'forging/ForgingCostsTest.java', 'forging/ForgingJeiRecipeTest.java', 'forging/ForgingTagCostsTest.java',
     'forging/ForgingTest.java', 'forging/FoundryMathTest.java', 'forging/WorkshopTest.java',
-    'forging/array/DingCraftingTest.java', 'kitchen/KitchenTierTest.java', 'sim/runtime/WorldSimAlchemySourceTest.java'
+    'forging/array/DingCraftingTest.java', 'kitchen/KitchenTierTest.java', 'sect/LiftThemeTest.java',
+    'sim/runtime/WorldSimAlchemySourceTest.java',
+    'worldplan/travel/AtlasCityLandingTest.java', 'worldplan/travel/AtlasCityTravelLimiterTest.java',
+    'worldplan/travel/AtlasCityTravelRulesTest.java'
 ], ruleData)
 
 // 重载时天衡殿还按各境界的专属招式数量校验货架容量，只取正式时间轴。

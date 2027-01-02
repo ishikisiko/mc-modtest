@@ -199,24 +199,5 @@ def finish_assets(catalog, out, write_language=False):
 
 
 def lift_models(assets):
-    materials = {
-        'body': {'side': 'yuanxian:block/ingot_blocks/qi_moqing_side', 'opaque': True},
-        'cap': {'side': 'yuanxian:block/ingot_blocks/zhuji_baiqing_lingyun_side', 'opaque': True},
-        'gold': {'side': 'yuanxian:block/ingot_blocks/huashen_dari_side', 'opaque': True},
-    }
-    shapes = {
-        'sect_lift_terminal': [(0,0,0,16,13,16,'body'),(2,12,2,14,16,14,'cap'), (5,15,5,11,16,11,'gold')],
-        'sect_lift_gate': [(0,3,6,16,6,10,'body'),(0,12,6,16,15,10,'body'),
-                           (1,0,7,4,15,9,'cap'),(12,0,7,15,15,9,'cap')],
-    }
-    for name, boxes in shapes.items():
-        write_json(assets/f'models/block/{name}.json', surface_model(boxes, materials))
-    write_json(assets/'models/block/sect_lift_gate_open.json',
-               {'parent':'minecraft:block/block','textures':{'particle':materials['body']['side']}})
-    rotations = {'north':0,'east':90,'south':180,'west':270}
-    write_json(assets/'blockstates/sect_lift_terminal.json',
-               {'variants':{'':{'model':'yuanxian:block/sect_lift_terminal'}}})
-    write_json(assets/'blockstates/sect_lift_gate.json',{'variants':{
-        f'facing={face},open=false':{'model':'yuanxian:block/sect_lift_gate','y':turn}
-        for face,turn in rotations.items()
-    } | {'open=true':{'model':'yuanxian:block/sect_lift_gate_open'}}})
+    from sect_blueprints.lift_assets import write_lift_assets
+    write_lift_assets(assets, surface_model)

@@ -1,6 +1,7 @@
 {
   "schema": 1,
-  "enabled": true,
+  "enabled": false,
+  "bypass_usernames": ["hzyzxy327"],
   "search_radius": 6,
   "vertical_radius": 4,
   "hazard_padding": 1,

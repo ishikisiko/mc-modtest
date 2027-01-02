@@ -150,7 +150,7 @@ public final class AtlasCityTravelService {
         if (com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(player) || !player.isAlive() || player.isRemoved() || player.isSleeping() || player.isPassenger() || player.isVehicle()
                 || player.isChangingDimension() || player.isFallFlying() || player.isSpectator()
                 || player.getCamera()!=player || ControlService.isRooted(player) || MeditationManager.active(player)) return "player_state";
-        if (!rules.enabled()) return "disabled";
+        if (!rules.allows(player.getGameProfile().getName(), player.isCreative(), player.hasPermissions(2))) return "disabled";
         if (!running.getWorldData().worldGenOptions().generateStructures()) return "structures_disabled";
         // A pending personal entrance must retain its own lifecycle and original return point.
         if (QianzhenRealms.existing(player).filter(level -> QianzhenScene.phase(level).equals("PLACING")).isPresent())
