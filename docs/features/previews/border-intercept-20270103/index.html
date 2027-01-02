@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>州界 · 沉浸式自然拦阻预览</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>州界 · 沉浸式自然拦阻</h1>
+  <p>地火烧裂方块、下界式倒水蒸发、热浪碎珠与御剑逆风实景演示</p>
+  <nav>
+    <a href="#demo">五幕三维演示</a>
+    <a href="#triad">三类州界自然法则对照</a>
+    <a href="../border-rift-20270103/">返回岩浆裂隙全景</a>
+  </nav>
+</header>
+
+<section id="demo" class="demo" aria-label="沉浸式拦阻三维舞台">
+  <div class="stage" id="stage">
+    <p class="loading" id="loading">正在加载焚渊自然拦阻场景…</p>
+    <div class="heat-vignette" id="heatVignette"></div>
+    <div class="hud-top">
+      <div class="seg" id="expPick" role="group" aria-label="直达实验幕">
+        <button data-shot="0" aria-pressed="true">① 垫方块烧裂</button>
+        <button data-shot="1" aria-pressed="false">② 倒水蒸发</button>
+        <button data-shot="2" aria-pressed="false">③ 末影珍珠碎裂</button>
+        <button data-shot="3" aria-pressed="false">④ 低境界御剑逆风</button>
+        <button data-shot="4" aria-pressed="false">⑤ 金丹后期稳渡</button>
+      </div>
+      <span class="turn">左键拖动转视角 · 滚轮缩放 · 双击复原</span>
+    </div>
+    <div class="qi-meter" id="qiMeter">
+      <div class="qi-head"><strong id="qiRealm">筑基后期（未达金丹后期）</strong><span id="qiVal">100%</span></div>
+      <div class="qi-track"><div class="qi-fill" id="qiFill"></div></div>
+      <div class="qi-sub" id="qiSub">焚渊自然物理拦阻生效中</div>
+    </div>
+    <div class="deck">
+      <p class="caption" id="caption">加载中…</p>
+      <div class="player">
+        <button id="play" class="on" aria-label="播放或暂停"></button>
+        <ol class="reel" id="reel"></ol>
+      </div>
+    </div>
+  </div>
+  <aside class="side" id="side"></aside>
+</section>
+
+<main>
+  <section id="triad">
+    <div class="head">
+      <h2>三类州界的自然拦阻表现与服务端事件映射</h2>
+      <p>三类地貌各自用符合世界观的自然力量拦截绕路行为，不依赖冷冰冰的“禁止放置”聊天弹窗；服务端事件负责最终权威判定与安全保底。</p>
+    </div>
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th style="width:15%">州界地貌</th>
+          <th style="width:22%">垫方块 / 搭桥 / 推活塞</th>
+          <th style="width:21%">倒水 / 放冰 / 行船</th>
+          <th style="width:20%">末影珍珠 / 紫颂果</th>
+          <th style="width:22%">低境界硬闯 / 御剑</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hi">
+          <td><span class="badge ember">rift 岩浆裂隙</span><br><small>南疆—魔域 / 东荒—魔域</small></td>
+          <td>落位后 0.4～0.8 秒浮现原版裂纹、冒火崩碎，物品弹回岸边；活塞推入直接取消。</td>
+          <td>像下界倒水一样落地瞬间汽化成白雾蒸汽，无法浇出黑曜石路。</td>
+          <td>飞至裂谷热浪中线时半空炸碎为橘紫火花与脆响。</td>
+          <td>迎面炽热逆风逐级增强、飞剑晃动灵气骤降，护体灵光借热流托回岸边。</td>
+        </tr>
+        <tr>
+          <td><span class="badge jade">ridge 高山脊</span><br><small>东荒—灵岳 / 灵岳—北原等</small></td>
+          <td>山脊风口搭高柱或悬空方块被可见罡风扫过，迅速震裂散落并退回脚下。</td>
+          <td>高寒山脊水流瞬间冻结或被山风吹散，无法搭水梯爬百格绝壁。</td>
+          <td>珍珠在山脊罡风带半空偏折碎裂，无法翻过山顶。</td>
+          <td>山脊高空强横风把低境界飞剑掀偏推回低阶州，引导走山崖三拱隧道关门。</td>
+        </tr>
+        <tr>
+          <td><span class="badge sea">sea 深海峡</span><br><small>北原—东海</small></td>
+          <td>深水区搭出的桥板被涌浪拍裂冲散，物品漂回浅滩。</td>
+          <td>小船驶入深海暗流带后像进入气泡柱一样剧烈摇晃掀翻并被浪头推回冻港。</td>
+          <td>珍珠落入惊涛迷雾中线时消散，无法跨海落岸。</td>
+          <td>海面逆流与高空海风灵压双重阻退，达标金丹初期后放行冻港高塔与高空飞越。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cards-grid">
+      <article class="card">
+        <h3>不吞物品，只让物理说服玩家</h3>
+        <p>方块被地火烧碎或罡风吹散后，掉落物顺气流弹回玩家脚下或直接归还背包，既让玩家亲眼看到“搭不起来”，又避免消耗建筑材料带来的挫败感。</p>
+      </article>
+      <article class="card">
+        <h3>天然解决联机“高阶带低阶”</h3>
+        <p>地火烧砖、倒水蒸发、深海拍碎桥板作为界渊本身的自然法则永久保留；突破境界后解除的是关门核验、灵压逆风与高空御剑限制，高阶队友也无法搭圆石桥让低阶混过。</p>
+      </article>
+      <article class="card">
+        <h3>服务端性能开销极低</h3>
+        <p>主世界仅 14 条州界线段，方块落位和珍珠/玩家位置检查只做 O(14) 线段距离计算，只有进入 60 格宽分隔带时才触发裂纹队列与风场推进，对常规探索零负担。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="stage.js"></script>
+<script src="kit.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
