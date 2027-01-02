@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>州界地形高度场改造预览</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>州界地形高度场</h1>
+  <p>WorldPlan + OrdinaryLandRelief 同源高度场实时对比</p>
+  <nav>
+    <a href="#lab">三维山口高度场</a>
+    <a href="#continent">整片大陆卷帘对比</a>
+    <a href="#engineering">代码与官道影响</a>
+    <a href="../province-borders-20270103/">返回州界总览</a>
+  </nav>
+</header>
+
+<section id="lab" class="lab">
+  <div class="viewport-col">
+    <div class="patch-tabs" id="patchTabs" role="tablist" aria-label="选择州界样块"></div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <p class="loading" id="loading">正在生成三维高度场…</p>
+      <div class="hud-top">
+        <div class="seg" id="viewMode">
+          <button data-mode="current" aria-pressed="false">当前 V11 现状</button>
+          <button data-mode="proposed" aria-pressed="true">改后高度场</button>
+          <button data-mode="diff" aria-pressed="false">高差热图（红升 / 蓝降）</button>
+        </div>
+        <div class="seg cam-seg" id="camPick">
+          <button data-cam="iso" aria-pressed="true">斜俯瞰山口</button>
+          <button data-cam="pass" aria-pressed="false">沿官道平视</button>
+          <button data-cam="top" aria-pressed="false">正俯视</button>
+        </div>
+      </div>
+      <p class="hint">左键拖动旋转 · 滚轮缩放 · 双击复原 · 范围 920×920 格</p>
+      <div class="legend-bar" id="legendBar">
+        <span class="lg-a" id="lgA">A 州</span>
+        <span class="lg-b" id="lgB">B 州</span>
+        <span class="lg-road">官道穿口线</span>
+        <span class="lg-sea">海平面 Y=63</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head">
+      <span class="pill" id="patchKind">开放边改山脊山口</span>
+      <h2 id="patchTitle">东荒 — 灵岳</h2>
+      <p id="patchSummary"></p>
+    </div>
+
+    <div class="sliders">
+      <div class="sl">
+        <div class="sl-row"><label for="slLift">开放边山脊抬升</label><strong id="valLift">+58 格</strong></div>
+        <input id="slLift" type="range" min="0" max="110" step="2" value="58">
+        <small>现有魔域 / 中州封闭边为 +95 格；过大会在灵岳等高海拔州触发 248 格削顶。</small>
+      </div>
+      <div class="sl">
+        <div class="sl-row"><label for="slBW">边界影响带宽（单侧）</label><strong id="valBW">200 格</strong></div>
+        <input id="slBW" type="range" min="100" max="320" step="10" value="200">
+        <small>总山脉宽度为单侧的 2 倍（默认 400 格）。</small>
+      </div>
+      <div class="sl">
+        <div class="sl-row"><label for="slPW">山口豁口半径（pass_width）</label><strong id="valPW">68 格</strong></div>
+        <input id="slPW" type="range" min="30" max="140" step="2" value="68">
+        <small>现有魔域关隘为 100 格（总宽约 200 格）；收窄到 60–75 格更具关口感。</small>
+      </div>
+      <div class="sl">
+        <div class="sl-row"><label for="slSea">海峡下切深度（channel_depth）</label><strong id="valSea">27 格</strong></div>
+        <input id="slSea" type="range" min="12" max="40" step="1" value="27">
+        <small>作用于北原—东海等海峡边（海床压至 Y = 63 − 下切深度）。</small>
+      </div>
+    </div>
+
+    <div class="toggles">
+      <label><input id="chkRelief" type="checkbox" checked> 叠加 OrdinaryLandRelief 阶梯台地与陡坎</label>
+      <label><input id="chkGuides" type="checkbox" checked> 显示官道中心线与海平面</label>
+      <button class="reset-btn" id="resetBtn">恢复推荐参数</button>
+    </div>
+
+    <div class="mini-profile">
+      <div class="mp-head">
+        <span>实时横截面（绿：现状 · 橙：改后侧翼 · 虚橙：改后山口）</span>
+      </div>
+      <svg id="miniSvg" viewBox="0 0 360 132" aria-label="实时横截面"></svg>
+    </div>
+
+    <dl class="stats" id="patchStats"></dl>
+  </aside>
+</section>
+
+<main>
+  <section id="continent">
+    <div class="head">
+      <h2>整片大陆高度场卷帘对比（20,000 × 20,000 格）</h2>
+      <p>整张核心大陆均按真实 WorldPlan + OrdinaryLandRelief 渲染，采用西北侧山体阴影突出山脊与海峡走向。左右拖动中间卷帘，可直接对比当前 V11 与改后高度场的宏观格局差异。</p>
+    </div>
+
+    <div class="cont-bar">
+      <div class="seg" id="contSeedPick"></div>
+      <label class="cont-chk"><input id="chkOverlay" type="checkbox" checked> 叠加十四条州界与山口标记</label>
+      <span class="cont-hint">左侧：当前 V11 现状 · 右侧：改后高度场（+58 格开放山口 + 封紧中州）</span>
+    </div>
+
+    <div class="wipe-layout">
+      <div class="wipe-box" id="wipeBox">
+        <img id="imgProp" alt="改后整片大陆高度场">
+        <div class="wipe-clip" id="wipeClip">
+          <img id="imgCur" alt="当前 V11 整片大陆高度场">
+        </div>
+        <svg class="wipe-overlay" id="contOverlay" viewBox="0 0 1000 1000"></svg>
+        <div class="wipe-handle" id="wipeHandle"><span>◀ 现状 | 改后 ▶</span></div>
+        <span class="wipe-badge left">当前 V11 现状</span>
+        <span class="wipe-badge right">改后高度场</span>
+      </div>
+
+      <div class="cont-notes">
+        <h3>整图肉眼可见的三处变化</h3>
+        <ol>
+          <li>
+            <strong>外圈五州从连片平地变成五个清晰地理单元</strong>
+            <p>东荒、灵岳、北原、东海、西漠、南疆之间原本完全平缓，改后沿五条外环边长出连绵山脊与冰崖海峡，仅在中点收束出山口和渡口。</p>
+          </li>
+          <li>
+            <strong>中州外围闭合，消除 35% 种子漏口</strong>
+            <p>切到「种子 20270108」拉动卷帘，能直接看到南疆与中州之间原本平缓的缺口被连续 +95 格山脊封上，中州外环仅保留魔域关隘作为正式陆路入口。</p>
+          </li>
+          <li>
+            <strong>北原—东海形成清晰的冰崖海湾通道</strong>
+            <p>北原高地与东海浅滩之间切出深海水道，中点保留浅滩陆桥与官道渡口，避免整条海岸无门槛长驱直入。</p>
+          </li>
+        </ol>
+        <div class="callout">
+          <strong>关于色带与阴影：</strong>高度场图采用各州原生地貌底色向高海拔灰岩与雪线（Y&gt;182）过渡，水下（Y&lt;63）按水深着蓝，仅展示无建筑、无树冠的地表高度场。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="engineering">
+    <div class="head">
+      <h2>改地形高度场对现有代码与官道规划的真实影响</h2>
+      <p>以下四点均直接核对自 WorldPlan.java、RoadSurvey.java、BorderStele.java 与 RoadCorridor.java。</p>
+    </div>
+    <div class="eng-grid">
+      <article class="eng-card">
+        <span class="etag ok">已有基础</span>
+        <h3>官道规划器已支持山脊豁口穿行</h3>
+        <p>RoadSurvey.crossing() 与 WorldRoadPlanner.legalBorderCrossing() 已经为 gate=true 的边界实现定点穿口与豁口约束。给开放边增加山口后，可以复用同一套穿口逻辑，不必重写寻路架构。</p>
+      </article>
+      <article class="eng-card">
+        <span class="etag warn">需同步改</span>
+        <h3>界碑与魔域重关需要拆开标识</h3>
+        <p>目前 BorderStele.java 会跳过所有 gate=true 的边界。如果直接把 5 条开放边也标成 gate=true，它们路旁的州界碑亭会消失，需要在 Border 记录里区分「普通山口」和「魔域重关」。</p>
+      </article>
+      <article class="eng-card">
+        <span class="etag warn">需同步改</span>
+        <h3>北原—东海海峡豁口须控水深</h3>
+        <p>RoadCorridor 与 WorldRoadPlanner 限制桥梁最大水深不超过 rules.bridgeMaxDepth。把北原—东海改成海峡时，中点 pass_width 范围内必须让海床回到海面附近，保证官道可架桥接通。</p>
+      </article>
+      <article class="eng-card">
+        <span class="etag info">参数边界</span>
+        <h3>开放边抬升宜控在 +48 至 +65 格</h3>
+        <p>灵岳基础海拔高达 140，再叠 OrdinaryLandRelief 的 22 格岩阶后，如果山脊抬升取满 +95 格，多处山峰会撞上 max_height=248 形成平顶削切。控制在 +55～+60 格既陡峭又与魔域主山脉拉开层级。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
