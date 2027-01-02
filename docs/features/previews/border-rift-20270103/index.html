@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>州界 · 岩浆裂隙三维预览</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>州界 · 岩浆裂隙方案</h1>
+  <p>无水火山深渊、悬崖玄枢机楼与中层铁索石拱桥三维演示</p>
+  <nav>
+    <a href="#demo">三维场景</a>
+    <a href="#profile">高度场断面与三类分隔对照</a>
+    <a href="#allocation">14 条州界分配建议</a>
+    <a href="../border-lift-20270103/">电梯美化预览</a>
+  </nav>
+</header>
+
+<section id="demo" class="demo" aria-label="岩浆裂隙三维舞台">
+  <div class="stage" id="stage">
+    <p class="loading" id="loading">正在搭建岩浆裂隙与玄枢机楼…</p>
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="seg" id="riftKind" role="group" aria-label="切换裂谷类型">
+          <button data-kind="passable" aria-pressed="true">通行裂谷（南疆—魔域 · 焚渊关桥）</button>
+          <button data-kind="closed" aria-pressed="false">封闭裂谷（东荒—魔域 · 无桥死渊）</button>
+        </div>
+        <div class="seg" id="viewMode" role="group" aria-label="切换视角模式">
+          <button data-mode="cutaway" aria-pressed="true">剖面检视</button>
+          <button data-mode="solid" aria-pressed="false">完整地貌</button>
+          <button data-mode="zones" aria-pressed="false">区域规则高亮</button>
+        </div>
+      </div>
+      <span class="turn">左键拖动转视角 · 滚轮缩放 · 双击复原</span>
+    </div>
+    <div class="deck">
+      <p class="caption" id="caption">加载中…</p>
+      <div class="player">
+        <button id="play" class="on" aria-label="播放或暂停"></button>
+        <ol class="reel" id="reel"></ol>
+      </div>
+    </div>
+  </div>
+  <aside class="side" id="side"></aside>
+</section>
+
+<main>
+  <section id="profile">
+    <div class="head">
+      <h2>高度场横断面：新增 <code>rift</code> 后三类州界地貌对照</h2>
+      <p>与海峡（<code>sea</code>）的关键技术差异在于：区块生成阶段对 <code>separator == "rift"</code> 豁免海平面（<code>Y=63</code>）自动填水，使地表下切至 <code>Y=16</code> 仍保持干燥绝壁，仅在河床填入岩浆，下方直达基岩埋设硬岩核壳。</p>
+    </div>
+    <div class="bp-grid">
+      <article class="bp-card">
+        <div class="bp-head">
+          <h3>南疆—魔域 · 焚渊裂隙纵剖面</h3>
+          <span>纵横示意比例 · 标高单位为游戏内 Y 坐标</span>
+        </div>
+        <svg viewBox="0 0 740 340" role="img" aria-label="岩浆裂隙高度场与跨渊关桥横断面图">
+          <defs>
+            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3c2a30"/>
+              <stop offset="100%" stop-color="#a86a4c"/>
+            </linearGradient>
+            <linearGradient id="lavaG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff9933"/>
+              <stop offset="100%" stop-color="#d83a12"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="740" height="240" fill="url(#skyG)"/>
+          <!-- 高空灵压区 -->
+          <rect x="260" y="18" width="220" height="72" fill="#e84828" fill-opacity=".22" stroke="#ff7a59" stroke-dasharray="6 4"/>
+          <text x="370" y="42" text-anchor="middle" fill="#ffe1d6" font-size="13" font-weight="600">未达境界高空灵压区（达标自动解除）</text>
+
+          <!-- 原版海平面参考虚线 Y=63 -->
+          <line x1="16" y1="132" x2="724" y2="132" stroke="#76d2f5" stroke-width="1.5" stroke-dasharray="7 5"/>
+          <text x="370" y="124" text-anchor="middle" fill="#bcecff" font-size="12">原版海平面 Y=63（rift 带豁免填水，保持干崖）</text>
+
+          <!-- 地下底层与硬岩核壳 -->
+          <rect x="0" y="240" width="740" height="100" fill="#2c2930"/>
+          <rect x="330" y="240" width="80" height="84" fill="#5e327a" stroke="#c38ef0" stroke-width="1.5"/>
+          <text x="370" y="280" text-anchor="middle" fill="#f3e5ff" font-size="12.5" font-weight="600">硬岩核壳</text>
+          <text x="370" y="298" text-anchor="middle" fill="#dec2f7" font-size="11">Y=15 → -64 基岩</text>
+          <rect x="0" y="324" width="740" height="16" fill="#17161a"/>
+          <text x="20" y="336" fill="#9a959e" font-size="11">Y=-64 基岩层</text>
+
+          <!-- 左侧南疆崖与右侧魔域崖 -->
+          <polygon points="0,116 185,116 235,168 258,240 0,240" fill="#465249"/>
+          <rect x="0" y="112" width="185" height="7" fill="#5a944a"/>
+          <polygon points="740,86 555,86 505,168 482,240 740,240" fill="#2e242a"/>
+          <rect x="555" y="82" width="185" height="7" fill="#8b3438"/>
+
+          <!-- 岩浆河 Y=16 -->
+          <rect x="256" y="226" width="228" height="15" fill="url(#lavaG)"/>
+          <text x="370" y="237" text-anchor="middle" fill="#fff6df" font-size="11.5" font-weight="600">Y=16 岩浆河（宽约 52 格）</text>
+
+          <!-- 悬崖双电梯与跨渊铁索石拱桥 Y=54 -->
+          <rect x="182" y="114" width="26" height="58" fill="#231f24" stroke="#d89242" stroke-width="1.5"/>
+          <rect x="532" y="84" width="26" height="88" fill="#231f24" stroke="#d89242" stroke-width="1.5"/>
+          <!-- 桥墩与拱肋 -->
+          <rect x="302" y="168" width="16" height="62" fill="#1e1a22"/>
+          <rect x="422" y="168" width="16" height="62" fill="#1e1a22"/>
+          <path d="M 208 172 Q 370 156 532 172" fill="none" stroke="#1e1a22" stroke-width="7"/>
+          <rect x="206" y="165" width="328" height="7" fill="#463e45" stroke="#d89242" stroke-width="1"/>
+          <!-- 悬索 -->
+          <path d="M 195 112 Q 370 178 545 82" fill="none" stroke="#d89242" stroke-width="2" stroke-dasharray="5 3"/>
+
+          <!-- 标注 -->
+          <text x="92" y="103" text-anchor="middle" fill="#e9f5e6" font-size="13" font-weight="600">南疆崖顶 Y=74</text>
+          <text x="148" y="152" text-anchor="end" fill="#ffd9a8" font-size="12">玄枢机楼下行 20 格</text>
+          <text x="370" y="191" text-anchor="middle" fill="#ffe4b8" font-size="12.5" font-weight="600">焚渊铁索石拱桥 Y=54（距岩浆 38 格）</text>
+          <text x="646" y="74" text-anchor="middle" fill="#f7dce0" font-size="13" font-weight="600">魔域崖顶 Y=86</text>
+          <text x="588" y="138" text-anchor="start" fill="#ffd9a8" font-size="12">玄枢机楼上行 32 格</text>
+        </svg>
+      </article>
+
+      <article class="bp-card">
+        <div class="bp-head">
+          <h3>三类州界分隔参数对比</h3>
+          <span><code>WorldPlan.Border.separator</code></span>
+        </div>
+        <table class="cmp">
+          <thead>
+            <tr><th>分隔类型</th><th>高度场走向</th><th>水体 / 介质</th><th>通行设施与配套电梯</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge jade">ridge 山脊</span></td>
+              <td>连续抬升至 +95 格</td>
+              <td>无水体</td>
+              <td>山崖三拱关门 + 穿山隧道 + <strong>方向 A 玄铁灵辇</strong></td>
+            </tr>
+            <tr>
+              <td><span class="badge void">sea 海峡</span></td>
+              <td>下切至 <code>Y=36</code></td>
+              <td><code>Y=63</code> 自动填海</td>
+              <td>冻港双高塔 + <code>Y=113</code> 跨海桥 + <strong>方向 B 青铜云台</strong></td>
+            </tr>
+            <tr class="hi">
+              <td><span class="badge ember">rift 岩浆裂隙</span></td>
+              <td>下切至 <code>Y=16</code> 干崖</td>
+              <td>豁免填海，谷底填岩浆</td>
+              <td>崖关 + 悬崖井架 + 中层铁索石拱桥 + <strong>方向 C 玄枢机楼</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+  </section>
+
+  <section id="allocation">
+    <div class="head">
+      <h2>若引入岩浆裂隙，14 条州界的推荐分配</h2>
+      <p>把火山/魔域邻接的两条边界改为岩浆裂隙后，六条有门槛主干通道会自然覆盖「穿山隧道、跨海高桥、跨渊铁索桥」三种完全不同的跨越体验，三套美化电梯也各得其所。</p>
+    </div>
+    <div class="cards-grid">
+      <article class="card">
+        <span class="badge ember">通行裂谷（1 条）</span>
+        <h3>南疆—魔域 · 焚渊裂隙</h3>
+        <p>原定穿山隧道改为岩浆裂隙：南疆崖关（金丹后期核验）乘方向 C 玄枢机楼下行 20 格，经 Y=54 焚渊铁索石拱桥跨过岩浆深渊，再沿魔域绝壁攀升 32 格进入魔域，视觉张力与地区反差最强。</p>
+      </article>
+      <article class="card">
+        <span class="badge void">封闭裂谷（1～2 条）</span>
+        <h3>东荒—魔域（及魔域外侧死界）</h3>
+        <p>东荒与魔域隔着 4 个档位直接相邻，用无桥岩浆裂谷替代单调山墙后，新手在东荒边缘就能远远望见滚烫熔岩深渊与对岸黑石魔峰，天然建立“此处不可越界”的敬畏感，同时由地下核壳与高空灵压封死绕路。</p>
+      </article>
+      <article class="card">
+        <span class="badge jade">其余 11～12 条边界保持原案</span>
+        <h3>4 条穿山隧道 + 1 条跨海高桥 + 1 条开放界</h3>
+        <p>东荒—灵岳、灵岳—北原、西漠—南疆与魔域—中州保持穿山隧道（其中魔域—中州用方向 C 重工机楼，另三条用方向 A 玄铁灵辇）；北原—东海保持跨海高桥配方向 B 青铜云台；东海—西漠维持同档开放界碑。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="stage.js"></script>
+<script src="kit.js"></script>
+<script src="rift.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
