@@ -12,7 +12,7 @@ ROOT = HERE.parents[3]
 ASSETS = ROOT / 'src/main/resources/assets/yuanxian'
 PIPES = ROOT / 'build/generated/logistics/resources/assets/yuanxian'
 CLIENT = Path.home() / '.local/share/myvillage-drop-workbench/minecraft/artifacts/minecraft_1.21.1_client.jar'
-PAGES = ('index.html', 'style.css', 'stage.js', 'frames.js', 'scenes.js', 'rules.js', 'app.js')
+PAGES = ('index.html', 'style.css', 'stage.js', 'kit.js', 'devices.js', 'places.js', 'scenes.js', 'rules.js', 'app.js')
 
 BLOCKS = ('grass_block_top grass_block_side dirt stone andesite tuff smooth_stone stone_bricks mossy_stone_bricks polished_andesite '
           'cherry_log cherry_log_top cherry_leaves oak_log oak_log_top oak_leaves spruce_log spruce_log_top spruce_leaves '

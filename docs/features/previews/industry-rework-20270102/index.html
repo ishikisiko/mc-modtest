@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>洞天石框：源仙工业改造方案</title>
+<title>洞天八器：源仙工业改造方案</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="bar">
-  <h1>洞天石框</h1>
+  <h1>洞天八器</h1>
   <p>去八州收天象，回洞天炼东西</p>
-  <nav><a href="#demo">演示</a><a href="#line">自己排一条</a><a href="#eight">八座框</a><a href="#next">先做什么</a></nav>
+  <nav><a href="#demo">演示</a><a href="#line">自己排一条</a><a href="#eight">八台设备</a><a href="#next">先做什么</a></nav>
   <p class="key"><span class="old">游戏里已有</span><span class="add">这次要加</span></p>
 </header>
 
@@ -28,7 +28,7 @@
 
 <main>
   <section id="line">
-    <div class="head"><h2>自己排一条，看出来什么剑</h2><p>地火总在最前面。后面的先后由你定：第一座定底子，最后一座定招式，中间的给招式添变化。</p></div>
+    <div class="head"><h2>自己排一条，看出来什么剑</h2><p>地火总在最前面。后面的先后由你定：第一台定底子，最后一台定招式，中间的给招式添变化。</p></div>
     <div class="tools"><div class="seg" id="billet"></div><p class="read" id="room"></p><button class="plain" id="swap">头尾对调</button><button class="plain" id="clear">清空</button></div>
     <div class="bench">
       <div class="picks" id="picks"></div>
@@ -38,19 +38,21 @@
   </section>
 
   <section id="eight">
-    <div class="head"><h2>八州各收一种天象</h2><p>地方、时辰和妖兽都按各州现有的群系来配。鼠标停在框上，里面会动。</p></div>
+    <div class="head"><h2>八州八种天象，各配一台设备</h2><p>右下角的小图是去哪里收。地方、时辰和妖兽都按各州现有的群系来配。鼠标停上去，设备会动。</p></div>
     <div class="wall" id="wall"></div>
   </section>
 
   <section id="next">
-    <div class="head"><h2>建议先把西漠这一座做完整</h2></div>
+    <div class="head"><h2>建议先把西漠的引雷塔做完整</h2></div>
     <div class="last"><ol class="steps" id="steps"></ol><div class="ask"><h3>要你定的四件事</h3><dl id="ask"></dl></div></div>
   </section>
 </main>
 <script src="three.min.js"></script>
 <script src="data.js"></script>
 <script src="stage.js"></script>
-<script src="frames.js"></script>
+<script src="kit.js"></script>
+<script src="devices.js"></script>
+<script src="places.js"></script>
 <script src="scenes.js"></script>
 <script src="rules.js"></script>
 <script src="app.js"></script>

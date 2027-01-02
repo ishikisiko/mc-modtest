@@ -341,33 +341,6 @@ window.Stage = (() => {
     return new T.Mesh(s, new T.MeshBasicMaterial({ map, side: T.BackSide, depthWrite: false }));
   }
 
-  // ---------------------------------------------------------------- 石框里的天地
-  // 每座框里另有一个场景。先按窗口形状在模板缓冲里画一块，再把里面的天地画进去，
-  // 最后只留窗口平面的深度，外面的东西就能正常挡在它前面。
-  function portal(frame, w, h, y) {
-    const inside = new T.Scene(), root = new T.Group(), gate = new T.Scene(), turn = new T.Group(); inside.add(root); gate.add(turn); root.matrixAutoUpdate = turn.matrixAutoUpdate = false;
-    const shape = new T.PlaneGeometry(w, h), flat = extra => new T.MeshBasicMaterial({ colorWrite: false, ...extra });
-    const hole = new T.Mesh(shape, flat({ depthWrite: false, depthTest: false, stencilWrite: true, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp, stencilZFail: T.ReplaceStencilOp }));
-    const plate = new T.Mesh(shape, flat({ depthWrite: true })); hole.position.y = plate.position.y = y; turn.add(hole, plate);
-    const p = { inside, root, open: 1, gate, hole, plate, frame, sealed: false };
-    p.seal = ref => {
-      if (!p.sealed) { const copy = new Map(); inside.traverse(o => { if (!o.material) return; let m = copy.get(o.material); if (!m) { m = o.material.clone(); m.stencilWrite = true; m.stencilFunc = T.EqualStencilFunc; copy.set(o.material, m); } o.material = m; }); p.sealed = [...copy.values()]; }
-      p.sealed.forEach(m => { m.stencilRef = ref; }); hole.material.stencilRef = ref;
-    };
-    return p;
-  }
-  const facing = new T.Vector3(), eye = new T.Vector3();
-  function render(r, main, cam, portals = []) {
-    r.autoClear = false; r.clear(true, true, true);
-    const live = portals.filter(p => { p.frame.updateWorldMatrix(true, false); facing.set(0, 0, 1).transformDirection(p.frame.matrixWorld); eye.setFromMatrixPosition(p.frame.matrixWorld).sub(cam.position); return p.open > .01 && eye.dot(facing) < -.5; });
-    live.forEach((p, i) => {
-      p.seal(i + 1); for (const g of [p.root, p.gate.children[0]]) { g.matrix.copy(p.frame.matrixWorld); g.matrixWorldNeedsUpdate = true; }
-      p.hole.scale.setScalar(clamp(p.open)); p.plate.scale.copy(p.hole.scale); p.hole.visible = true; p.plate.visible = false; r.render(p.gate, cam); r.render(p.inside, cam);
-    });
-    if (live.length) { r.clearDepth(); live.forEach(p => { p.hole.visible = false; p.plate.visible = true; r.render(p.gate, cam); }); }
-    r.render(main, cam);
-  }
-
   // ---------------------------------------------------------------- 取景
   let renderer, scene, camera, sun, sky, holder, labels, current, W = 0, H = 0, drag = { yaw: 0, pitch: 0 };
   function light() {
@@ -397,11 +370,11 @@ window.Stage = (() => {
   const blend = (list, t) => { let i = list.findIndex(c => c[0] > t); if (i < 0) i = list.length; const a = list[Math.max(0, i - 1)], b = list[Math.min(list.length - 1, i)], k = a === b ? 0 : ease(span(t, a[0], b[0])); return { a, b, k }; };
   // 换场时把上一场的显存还回去。共用的几何体还给显卡后，下次画到会重新上传。
   function scrap(root) {
-    if (root.userData.keep) return; root.geometry?.dispose(); root.dispose?.(); root.children.forEach(scrap);
+    if (root.userData.keep) return; root.geometry?.dispose(); if (root.isInstancedMesh) root.dispose(); root.children.forEach(scrap);
     for (const m of [root.material].flat()) if (m) { if (m.map?.isCanvasTexture && m.map !== glowMap) m.map.dispose(); m.dispose(); }
   }
   function show(build) {
-    if (scene) { scrap(scene); (current.portals || []).filter(p => !p.keep).forEach(p => { scrap(p.inside); scrap(p.gate); }); }
+    if (scene) scrap(scene);
     scene = new T.Scene(); scene.add(...light()); drag = { yaw: 0, pitch: 0 };
     const world = new T.Group(); scene.add(world); current = build(world); current.time = 0;
     if (current.sunColor) sun.color.set(current.sunColor);
@@ -418,12 +391,12 @@ window.Stage = (() => {
     sun.target.position.set(at[0], 0, at[2]); sun.position.set(at[0] - 14, 30, at[2] + 20); sun.castShadow = far < 90;
   }
   function draw(t = current?.time) {
-    if (!current || !W) return; current.time = t; aim(t); (current.portals || []).forEach(p => { p.frame.updateWorldMatrix(true, false); where.set(0, 3, 0).applyMatrix4(p.frame.matrixWorld).project(camera); p.seen = where.z < 1 && Math.abs(where.x) < 1.7 && Math.abs(where.y) < 2; }); current.update(t);
+    if (!current || !W) return; current.time = t; aim(t); current.update(t);
     // 天色：[时间, 上, 下, 天光, 日光]
     const { a: c, b: d, k: n } = blend(current.air, t), flash = current.flash ? clamp(current.flash(t)) : 0;
     for (const [i, name] of [[1, '--air'], [2, '--air-low']]) holder.style.setProperty(name, '#' + tone.set(c[i]).lerp(tone2.set(d[i]), n).lerp(tone2.set(0xe9e2ff), flash * .35).getHexString());
     sky.intensity = mix(c[3] ?? .78, d[3] ?? .78, n) + flash * .5; sun.intensity = mix(c[4] ?? .92, d[4] ?? .92, n);
-    render(renderer, scene, camera, current.portals);
+    renderer.render(scene, camera);
     for (const p of current.pins || []) {
       const on = t >= (p.from ?? 0) && t <= (p.to ?? 1e9); p.el.classList.toggle('on', on); if (!on) continue;
       if (p.at.isObject3D) p.at.getWorldPosition(anchor); else anchor.fromArray(typeof p.at === 'function' ? p.at(t) : p.at);
@@ -431,20 +404,20 @@ window.Stage = (() => {
       where.copy(anchor).project(camera); p.el.style.transform = `translate(${((where.x + 1) / 2 * W).toFixed(1)}px,${((1 - where.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`;
     }
   }
-  // 界面里的小图：一座框、一件器物或一把剑。画在离屏画布上，再贴到目标画布。
+  // 界面里的小图：一台设备、一件器物、一把剑或一处景。画在离屏画布上，再贴到目标画布。bare 表示景里自带灯光。
   let small;
-  function picture(canvas, object, { yaw = 32, pitch = 24, zoom = 1.16, portals = [], at, far, lights = .95 } = {}) {
+  function picture(canvas, object, { yaw = 32, pitch = 24, zoom = 1.16, at, far, fov = 24, lights = .95, bare = false } = {}) {
     const w = canvas.width, h = canvas.height;
     small ??= (() => { const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.outputEncoding = T.sRGBEncoding; r.setClearColor(0, 0); return r; })();
     small.setSize(w, h, false);
-    const s = object.userData.studio ??= (() => { const s = new T.Scene(), l = new T.DirectionalLight(0xfff6e6, .8); l.position.set(-6, 10, 12); s.add(new T.HemisphereLight(0xffffff, 0x8b9196, lights), l, object); return s; })();
+    const s = object.userData.studio ??= (() => { const s = new T.Scene(); if (!bare) { const l = new T.DirectionalLight(0xfff6e6, .8); l.position.set(-6, 10, 12); s.add(new T.HemisphereLight(0xffffff, 0x8b9196, lights), l); } s.add(object); return s; })();
     let cam;
-    if (at) { cam = new T.PerspectiveCamera(24, w / h, .5, 200); } else {
+    if (at) { cam = new T.PerspectiveCamera(fov, w / h, .5, 200); } else {
       const box = object.userData.bounds ??= new T.Box3().setFromObject(object), c = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2;
       cam = new T.OrthographicCamera(-r * w / h, r * w / h, r, -r, .1, 90); cam.zoom = zoom; cam.updateProjectionMatrix(); at = c.toArray(); far = 30;
     }
     const a = yaw * RAD, b = pitch * RAD; cam.position.set(at[0] + Math.sin(a) * Math.cos(b) * far, at[1] + Math.sin(b) * far, at[2] + Math.cos(a) * Math.cos(b) * far); cam.lookAt(...at); cam.updateMatrixWorld();
-    render(small, s, cam, portals); const x = canvas.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(small.domElement, 0, 0, w, h);
+    small.render(s, cam); const x = canvas.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(small.domElement, 0, 0, w, h);
   }
-  return { T, RAD, clamp, ease, span, mix, noise, maps, prepare, terrain, packed, models, parts, blade, creature, halo, glowing, beam, lightning, burst, stream, swell, swarm, dome, portal, mount, show, draw, picture, get current() { return current; } };
+  return { T, RAD, clamp, ease, span, mix, noise, maps, prepare, terrain, packed, models, parts, blade, creature, halo, glowing, beam, lightning, burst, stream, swell, swarm, dome, mount, show, draw, picture, get current() { return current; } };
 })();

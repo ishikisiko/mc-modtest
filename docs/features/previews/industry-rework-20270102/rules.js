@@ -1,5 +1,5 @@
 'use strict';
-// 八座框的规矩：去哪收、几时动、给兵器什么。改数值只改这里。
+// 八台设备的规矩：去哪收、几时动、给兵器什么。改数值只改这里。
 window.RULES = (() => {
   const FRAMES = {
     fire: { where: '矿洞底下的岩浆湖', when: '整天都烧', gives: '把坯子烧透、压出形状。每件东西都从这里开始。', storm: '地火喷涌', beast: '赭背獠猪', hours: [[0, 24]], need: 2 },
@@ -15,10 +15,10 @@ window.RULES = (() => {
       pre: '轻羽', suf: '水幕剑', base: '剑身变轻，出剑更快。', mid: '跳在半空也能使出来。', end: '化成一道水幕，挡住飞来的东西。', sword: 'zhuji_yuheng_yizhuang' },
     crystal: { where: '紫晶沉沟，晶谷最深处', when: '后半夜才响', gives: '把挨的力道震回去。', storm: '满谷齐鸣', beast: '晶棘啸兽', hours: [[22, 26]], need: 2,
       pre: '回响', suf: '震鸣剑', base: '架住攻击时，把一部分力道震回去。', mid: '隔一息，在原地再响一次。', end: '震出一圈声波，打断周围人的招式。', sword: 'yuanying_jiuse' },
-    sun: { where: '云松台原，正午的山顶', when: '正午一道光', gives: '把两件过完框的兵器合成一件，本事都留着。', storm: '十日凌空', beast: '松烟双尾狐', hours: [[11, 13]], need: 1 },
+    sun: { where: '云松台原，正午的山顶', when: '正午一道光', gives: '把两件炼完的兵器合成一件，本事都留着。', storm: '十日凌空', beast: '松烟双尾狐', hours: [[11, 13]], need: 1 },
   };
   const BILLETS = [['铁坯', 3], ['玄铁坯', 4], ['陨星铁坯', 5]], PICKS = ['ice', 'tide', 'storm', 'wood', 'fall', 'crystal'], MINUTES = 20 / 24; // 一天二十分钟
-  // 从 start 点放进去，每座框只在自己有天象的时候干活
+  // 从 start 点放进去，每台只在自己有天象的时候干活
   function run(route, start) {
     let t = start; const out = [];
     for (const k of ['fire', ...route]) {
@@ -29,9 +29,9 @@ window.RULES = (() => {
     return out;
   }
   function sword(route) {
-    if (!route.length) return { name: '一把素剑', lines: [['还没有本事', '点上面的石框，让它过一道。']], model: 'quenched' };
+    if (!route.length) return { name: '一把素剑', lines: [['还没有本事', '点左边的设备，让它过一道。']], model: 'quenched' };
     const a = FRAMES[route[0]], z = FRAMES[route.at(-1)];
-    if (route.length === 1) return { name: a.pre + '剑', lines: [['底子', a.base], ['招式', '再过一座框才有。']], model: a.sword };
+    if (route.length === 1) return { name: a.pre + '剑', lines: [['底子', a.base], ['招式', '再过一台才有。']], model: a.sword };
     return { name: a.pre + z.suf, lines: [['底子', a.base], ['招式', '攒满五剑，下一剑' + z.end], ...route.slice(1, -1).map(k => ['变化', FRAMES[k].mid])], model: z.sword };
   }
   return { FRAMES, BILLETS, PICKS, MINUTES, run, sword };
