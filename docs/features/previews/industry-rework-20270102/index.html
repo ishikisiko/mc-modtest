@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>源仙工业改造方案</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>源仙工业改造方案</h1>
+  <nav><a href="#demo">工艺演示</a><a href="#power">定型功率</a><a href="#chain">部件先后</a><a href="#goods">材料分工</a><a href="#smith">铁匠代工</a><a href="#order">先做什么</a></nav>
+  <p class="key"><span class="old">游戏里已有</span><span class="add">这次要加</span></p>
+</header>
+
+<section id="demo" class="demo" aria-label="工艺演示">
+  <div class="rail" id="rail"></div>
+  <div class="stage" id="stage">
+    <div class="scenes" id="scenes"></div>
+    <p class="loading" id="loading">正在载入模型…</p>
+    <div class="deck">
+      <p class="caption" id="caption"></p>
+      <div class="player"><button id="play" aria-label="播放或暂停"></button><div class="track" id="track"></div><span class="turn">拖动画面可以转视角</span></div>
+    </div>
+  </div>
+  <aside class="side" id="side"></aside>
+</section>
+
+<main>
+  <section id="power">
+    <div class="head"><h2>最后一秒定型，需要更高的供能上限</h2><p>现在 87 道工序里最高只用 32 瓦。只看供能，刚建好的工坊就够做化神的空相环。<br>改造后只动五个阶段部件：平时功率不变，最后一秒冲高。</p></div>
+    <div class="tools"><div class="seg" data-switch="power"></div><div class="caps" id="caps"></div></div>
+    <div class="figure" id="powerChart"></div>
+  </section>
+
+  <section id="chain">
+    <div class="head"><h2>上一代部件决定下一代能不能做</h2><p>鼠标停在部件上，看它往上用到哪些部件。</p></div>
+    <div class="tools"><div class="seg" data-switch="chain"></div><p class="read" id="chainRead"></p></div>
+    <div class="figure" id="chainChart"></div>
+  </section>
+
+  <section id="goods">
+    <div class="head"><h2>全部材料按用途分成八类</h2><p>每一类的右边写着改造后铁匠怎么接。点一种材料，看它从哪来、用在哪。</p></div>
+    <div class="goods"><div class="wall" id="wall"></div><aside class="card" id="card"></aside></div>
+  </section>
+
+  <section id="smith">
+    <div class="head"><h2>托铁匠代工，关键的几样要自己备</h2><p>选一件产物，看铁匠能包哪些料。数量按常规工序一直拆到原料，价格是现有价表，工费另算。</p></div>
+    <div class="smith"><div class="order" id="orderForm"></div><div class="bill" id="bill"></div></div>
+  </section>
+
+  <section id="order">
+    <div class="head"><h2>建议先做叠雷芯这一条</h2><p>它要去东海、西漠、魔域三个地方，用到的妖兽、矿脉、引雷符和机器都已经在游戏里。</p></div>
+    <div class="last">
+      <ol class="steps" id="steps"></ol>
+      <div class="ask"><h3>需要你定的四件事</h3><dl id="ask"></dl></div>
+    </div>
+  </section>
+</main>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="stage.js"></script>
+<script src="scenes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
