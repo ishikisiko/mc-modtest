@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玄枢升降台：电梯整体美化方案对比</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>玄枢升降台美化方案</h1>
+  <p>轿厢、井道导轨、站台移门与呼梯仪碑整体造型对照</p>
+  <nav>
+    <a href="#studio">三维检视</a>
+    <a href="#gallery">四套并排对照</a>
+    <a href="#tech">现有代码兼容边界</a>
+    <a href="../border-tunnel-20270103/">返回风鸣隧</a>
+  </nav>
+</header>
+
+<section id="studio" class="studio" aria-label="三维检视舞台">
+  <div class="stage" id="stage">
+    <p class="loading" id="loading">正在烘焙像素纹样与模型…</p>
+    <div class="hud-top">
+      <div class="seg" id="stylePick" role="group" aria-label="切换电梯方案">
+        <button data-style="legacy" aria-pressed="false">现状过渡版（扁平砖台）</button>
+        <button data-style="pavilion" aria-pressed="true">方向 A：玄铁灵辇（轿亭）</button>
+        <button data-style="cloud" aria-pressed="false">方向 B：青铜云台（敞口浮盘）</button>
+        <button data-style="gear" aria-pressed="false">方向 C：玄枢机楼（齿链重厢）</button>
+      </div>
+      <div class="seg" id="envPick" role="group" aria-label="切换环境">
+        <button data-env="shaft" aria-pressed="true">井道运行实景</button>
+        <button data-env="solo" aria-pressed="false">单独近景检视</button>
+      </div>
+    </div>
+    <p class="turn">左键拖动转视角 · 滚轮缩放 · 双击复原</p>
+    <div class="hud-bottom">
+      <div class="seg" id="motionPick" role="group" aria-label="控制运行状态">
+        <button data-motion="auto" aria-pressed="true">自动往返运行</button>
+        <button data-motion="low" aria-pressed="false">停靠下层（开门）</button>
+        <button data-motion="rise" aria-pressed="false">上升中（运行态）</button>
+        <button data-motion="high" aria-pressed="false">停靠上层（开门）</button>
+      </div>
+      <p class="state-read" id="stateRead">下层开门 → 乘梯上升 → 上层开门</p>
+    </div>
+  </div>
+  <aside class="side" id="side"></aside>
+</section>
+
+<main>
+  <section id="gallery">
+    <div class="head">
+      <h2>四套外观并排对比（点击卡片可切入上方大图旋转细看）</h2>
+      <p>三套新方案沿用源仙已确认的器物视觉基调：深色硬边器身、细金/细铜镶边、逐笔画像素回纹与阵图、每套只保留一种清晰发光色，并严格匹配 3×3 格底盘与 1.8 格方块人比例。</p>
+    </div>
+    <div class="wall" id="wall"></div>
+  </section>
+
+  <section id="tech">
+    <div class="head">
+      <h2>与现有 SectLiftPlatform 代码的兼容边界</h2>
+      <p>核对自 SectLiftPlatform.java、SectLiftRenderer.java、LiftGateBlock.java 与 LiftTerminalBlock.java。</p>
+    </div>
+    <div class="tech-grid">
+      <article class="tcard">
+        <h3>轿厢外形主要改渲染层，不动运动核心</h3>
+        <p>现有 <code>SectLiftRenderer</code> 只是把 9 块方块压扁到 0.25 格。新轿厢底盘保持 3×3 承重碰撞箱不变，栏杆、四角立柱、攒尖檐顶、阵盘发光纹与旋转齿轮全部在实体渲染器中绘制，不破坏服务端站立防穿模逻辑。</p>
+      </article>
+      <article class="tcard">
+        <h3>门禁与呼梯碑直接替换方块模型</h3>
+        <p><code>LiftGateBlock</code>（已有 <code>OPEN</code> 状态）可直接换为双扇玄铁移门或下沉玉栏模型，开启时平滑收拢；<code>LiftTerminalBlock</code>（已有 <code>UPPER</code> 状态）换为玄石呼梯仪碑，顶珠随轿厢位置切换亮暗。</p>
+      </article>
+      <article class="tcard">
+        <h3>一套机制，可按地区切换外观主题</h3>
+        <p>隧道关塔与主城阶楼用<strong>方向 A（玄铁灵辇）</strong>，北原—东海跨海高桥与洞天用<strong>方向 B（青铜云台）</strong>保证 360° 观海视野，魔域重关与矿场工坊用<strong>方向 C（玄枢机楼）</strong>，底层共用同一套升降代码。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="stage.js"></script>
+<script src="kit.js"></script>
+<script src="lifts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
