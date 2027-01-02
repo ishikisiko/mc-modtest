@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北原—东海：冻港双塔跨海高桥三维预览</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>北原—东海 · 跨海高桥</h1>
+  <p>完整深海海峡、冻港双塔升降与高位跨海长桥三维预览</p>
+  <nav>
+    <a href="#demo">三维漫游</a>
+    <a href="#blueprints">断面与纵剖图</a>
+    <a href="#compare">桥隧分工核对</a>
+    <a href="../border-tunnel-20270103/">查看风鸣隧</a>
+  </nav>
+</header>
+
+<section id="demo" class="demo" aria-label="跨海高桥三维预览">
+  <div class="stage" id="stage">
+    <p class="loading" id="loading">正在搭建冻港双塔与跨海高桥…</p>
+    <div class="hud-top">
+      <div class="seg" id="viewMode" role="group" aria-label="切换观看模式">
+        <button data-mode="cutaway" aria-pressed="true">剖面视角（看双塔升降井）</button>
+        <button data-mode="solid" aria-pressed="false">完整外观（看双塔与海景）</button>
+        <button data-mode="zones" aria-pressed="false">叠加防绕过带（水面 / 高空）</button>
+      </div>
+      <p class="turn">左键拖动转视角 · 滚轮缩放 · 双击复原</p>
+    </div>
+    <div class="deck">
+      <p class="caption" id="caption"></p>
+      <div class="player">
+        <button id="play" aria-label="播放或暂停"></button>
+        <ol class="reel" id="reel"></ol>
+      </div>
+    </div>
+  </div>
+  <aside class="side" id="side"></aside>
+</section>
+
+<main>
+  <section id="blueprints">
+    <div class="head">
+      <h2>工程断面与纵剖尺度图（1 格 = 1 方块）</h2>
+      <p>北原基础海拔 93、东海海岸约 65、深海海峡海床压至 Y=36。高桥桥面统一落在海面之上约 50 格（Y≈113），两侧通过冻港高塔双井高速升降台与地面官道衔接，彻底避开传统桥梁水深限制。</p>
+    </div>
+    <div class="bp-grid">
+      <div class="bp-card">
+        <div class="bp-head">
+          <h3>跨海高桥标准横断面（净宽 7 格 + 深海主墩）</h3>
+          <span>每 48 格落一座直插海床 Y=36 的深海主墩</span>
+        </div>
+        <svg id="crossSvg" viewBox="0 0 560 360" aria-label="跨海高桥横断面"></svg>
+      </div>
+      <div class="bp-card">
+        <div class="bp-head">
+          <h3>北原—东海纵剖示意（海峡总宽约 400 格）</h3>
+          <span>北原塔升约 20 格上桥 · 东海塔降约 48 格落岸</span>
+        </div>
+        <svg id="longSvg" viewBox="0 0 640 360" aria-label="跨海高桥纵剖图"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="head">
+      <h2>北原—东海采用跨海高桥的工程依据</h2>
+      <p>结合已定下的五条穿山隧道与全大陆配套规则，整理出跨海高桥的定位与防绕过方式。</p>
+    </div>
+    <div class="cards-grid">
+      <article class="card">
+        <span class="pill sea">绕开桥深限制</span>
+        <h3>不抬浅海底，深海海峡完整保留</h3>
+        <p>现有 RoadCorridor 要求普通官道桥梁水深不超过 <code>bridgeMaxDepth</code>。改用独立跨海高桥后，海峡海床保持 Y=36 不动，每隔 48 格落深海主墩，官道只在两岸接塔楼底门，不涉深水寻路。</p>
+      </article>
+      <article class="card">
+        <span class="pill add">升降与高差</span>
+        <h3>顺应北原高、东海低的地貌落差</h3>
+        <p>北原基高 93 高于海面 30 格，上桥只需短升约 20 格（约 2.5 秒）；东海海岸贴近海面，东海塔降落约 48 格（约 6 秒）。双井道一上一下并配侧壁折返备梯，多人不排队。</p>
+      </article>
+      <article class="card">
+        <span class="pill old">四向防绕过</span>
+        <h3>关塔检验金丹初期，水面与高空收紧</h3>
+        <p>未达金丹初期时，两岸关塔门禁关闭，海峡中线水面触发寒浪灵压推返（防划木船硬渡），高空触发灵风压剑迫降。达到金丹初期过关后，高空灵风解除，但普通生存仍关闭舆图直传（仅放行 <code>hzyzxy327</code> 与 OP/创造）。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="stage.js"></script>
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
