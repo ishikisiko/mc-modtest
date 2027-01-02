@@ -126,7 +126,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [工坊产线与装备材阶](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/)是设计稿，列出六种新设备与现有工位的配方分工，可[对照精简前后八张订单的工期](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/#compare)。[五境十五套装备数值](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/#gear)以玄铁剑 6 攻、太虚无相剑 27 攻为两端，可查看 166 件装备的基础属性、特性及升档数值。[网页源文件](../features/previews/ingot-production-20261223.html)含五境定阶件、联产、五行供能和排程推演。
 
-[工业改造方案](https://assets.ishiki333hhh.win/previews/industry-rework-20270102/)是提案，游戏未改。五种阶段部件各有野外取模、工坊定型和做成后的新用处，用三维分步演示；另有定型功率、部件先后、材料分工和铁匠代工的新旧对照。[网页源文件](../features/previews/industry-rework-20270102/)用其中的 `build.py` 打包现有配方、贴图和模型。
+[工业改造方案：洞天石框](https://assets.ishiki333hhh.win/previews/industry-rework-20270102/)是提案，游戏未改。玩家去各州收一次天象，回自己的洞天立石框，坯子依次过框，过框的先后决定兵器的本事；工坊只在洞天，不加载远处区块。页面有五段三维演示、自选石框顺序和八州石框一览。[网页源文件](../features/previews/industry-rework-20270102/)用其中的 `build.py` 打包现有贴图和模型。
 
 [炼器委托与工坊包建](https://assets.ishiki333hhh.win/previews/workshop-commission-20261223/)讨论不自搭产线的玩法，比较按件代工、任务换货、以产抵款、留城托管和上门安装。[网页源文件](../features/previews/workshop-commission-20261223.html)含六机稿的十五种锭、八张工单和独立费用试算，均为提案。
 

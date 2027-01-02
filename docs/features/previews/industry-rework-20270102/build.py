@@ -1,47 +1,33 @@
-"""把游戏素材和工序数据打包成预览页。
+"""把游戏里的方块、剑、妖兽和洞天岛形打包成预览页。
 
-用法：python3 build.py <输出目录> [--client minecraft_1.21.1_client.jar] [--font ZhuqueFangsong-Regular.ttf]
+用法：python build.py <输出目录> [--client minecraft_1.21.1_client.jar] [--font ZhuqueFangsong-Regular.ttf]
+需要 Pillow、numpy、fonttools。传输管模型取自 build/generated/logistics，没有的话先跑一次 tools/logistics 的生成。
 """
-import argparse, base64, io, json, shutil, struct, zipfile
+import argparse, base64, io, json, shutil, struct, sys, zipfile
 from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 ASSETS = ROOT / 'src/main/resources/assets/yuanxian'
-DATA = ROOT / 'src/main/resources/data/yuanxian'
+PIPES = ROOT / 'build/generated/logistics/resources/assets/yuanxian'
 CLIENT = Path.home() / '.local/share/myvillage-drop-workbench/minecraft/artifacts/minecraft_1.21.1_client.jar'
+PAGES = ('index.html', 'style.css', 'stage.js', 'frames.js', 'scenes.js', 'rules.js', 'app.js')
 
-BLOCKS = {
-    'mc': 'coarse_dirt gravel terracotta stone dirt snow mud sand clay red_sand red_sandstone red_sandstone_top '
-          'grass_block_top grass_block_side rooted_dirt moss_block jungle_log jungle_log_top jungle_leaves tuff smooth_basalt '
-          'amethyst_block calcite deepslate deepslate_tiles polished_deepslate deepslate_bricks end_stone end_stone_bricks '
-          'purpur_block andesite water_still spruce_planks dark_oak_planks orange_terracotta farmland_moist '
-          'polished_tuff tuff_bricks stone_bricks magma grass_block_snow iron_ore'.split(),
-    'yx': 'magnetite_ore thunder_sand_ore thunder_crystal_ore meteoric_iron_ore xuantie_ore'.split(),
-}
-MODELS = ('rolling_mill_0 etching_table_0 extraction_kettle_0 extraction_kettle_1 ore_grinder_0 plating_bath_0 plating_bath_1 '
-          'crystal_tower_0 crystal_tower_1 crystal_tower_2 forging_array_pylon forging_array_hearth_lit forging_array_foundation '
-          'forging_array_star_column forging_array_controller tide_crystal_ore spirit_gathering_core').split()
-BEASTS = 'ochre_tusk_boar windridge_frost_wolf tidal_hammer_shrimp buttress_root_mantis amethyst_echo_beast'.split()
-CLIPS = {'idle', 'walk', 'run', 'strike', 'stagger'}
+BLOCKS = ('grass_block_top grass_block_side dirt stone andesite tuff smooth_stone stone_bricks mossy_stone_bricks polished_andesite '
+          'cherry_log cherry_log_top cherry_leaves oak_log oak_log_top oak_leaves spruce_log spruce_log_top spruce_leaves '
+          'polished_tuff tuff_bricks chiseled_tuff chiseled_tuff_bricks chiseled_tuff_bricks_top barrel_side barrel_top '
+          'red_sandstone red_sandstone_top red_sand terracotta orange_terracotta '
+          'deepslate magma smooth_basalt snow packed_ice blue_ice sand mud gravel prismarine dark_prismarine '
+          'moss_block rooted_dirt jungle_log jungle_log_top jungle_leaves mossy_cobblestone calcite amethyst_block budding_amethyst '
+          'hay_block_side hay_block_top').split()
+LEAVES = {'oak_leaves': (92, 142, 58), 'spruce_leaves': (84, 128, 84), 'jungle_leaves': (72, 140, 48), 'cherry_leaves': (255, 255, 255)}
+TINTS = {'grass_block_top': (124, 176, 84)}
+SWORDS = ('qi_chixia qi_tingyu jindan_zixiao jindan_taiyin yuanying_qingdi zhuji_yuheng_yizhuang yuanying_jiuse').split()
+BEASTS = {'windcut_vulture': {'flight', 'strike', 'stagger', 'idle', 'tactic_rise'}}
 FIGURE = 'cultivator_m_03_01_a'
-FIGURE_CLIPS = {'idle', 'walk', 'basic_sword_02_horizontal_cut', 'basic_sword_04_diagonal_cut'}
-
-VANILLA = {
-    'amethyst_shard': '紫水晶碎片', 'blaze_powder': '烈焰粉', 'bowl': '碗', 'brown_mushroom': '棕色蘑菇', 'bucket': '铁桶',
-    'carrot': '胡萝卜', 'charcoal': '木炭', 'copper_ingot': '铜锭', 'dirt': '泥土', 'ghast_tear': '恶魂之泪', 'glass': '玻璃',
-    'glowstone_dust': '荧石粉', 'gold_ingot': '金锭', 'ink_sac': '墨囊', 'iron_ingot': '铁锭', 'lapis_lazuli': '青金石',
-    'magma_block': '岩浆块', 'mud_bricks': '泥砖', 'netherite_scrap': '下界合金碎片', 'obsidian': '黑曜石', 'paper': '纸',
-    'prismarine_shard': '海晶碎片', 'sand': '沙子', 'shulker_shell': '潜影壳', 'stone_bricks': '石砖', 'sugar_cane': '甘蔗',
-    'water_bucket': '水桶', 'iron_pickaxe': '铁镐',
-}
-TAGS = {
-    '#yuanxian:forging_materials/bone_qi_refining': ('炼气兽骨', 'beast_bone_qi_refining_common'),
-    '#yuanxian:forging_materials/bone_foundation_establishment': ('筑基兽骨', 'beast_bone_foundation_establishment_common'),
-    '#yuanxian:forging_materials/core_nascent_soul': ('元婴妖丹', 'beast_core_fire_nascent_soul_common'),
-    '#yuanxian:forging_materials/sun_amber_heat': ('凝火芯', 'cooled_ember_core'),
-}
+FIGURE_CLIPS = {'idle', 'walk', 'sword_ready', 'basic_sword_02_horizontal_cut', 'basic_sword_03_rising_cut', 'basic_sword_04_diagonal_cut'}
+SIDES = {'up': (0, 1, 0), 'down': (0, -1, 0), 'south': (0, 0, 1), 'north': (0, 0, -1), 'east': (1, 0, 0), 'west': (-1, 0, 0)}
 
 
 def png(image):
@@ -50,8 +36,16 @@ def png(image):
     return 'data:image/png;base64,' + base64.b64encode(out.getvalue()).decode()
 
 
+def b64(raw):
+    return base64.b64encode(raw).decode()
+
+
 def load(path):
     return json.loads(Path(path).read_text())
+
+
+def first_frame(image):
+    return image.crop((0, 0, image.width, min(image.width, image.height)))
 
 
 class Pack:
@@ -65,31 +59,36 @@ class Pack:
         return Image.open(ASSETS / 'textures' / (path + '.png')).convert('RGBA')
 
 
-def first_frame(image):
-    return image.crop((0, 0, image.width, min(image.width, image.height)))
+def tinted(image, tint, solid=False):
+    image, px = image.copy(), None
+    px = image.load()
+    for y in range(image.height):
+        for x in range(image.width):
+            r, g, b, a = px[x, y]
+            if solid and a < 128:  # 树叶的空隙填成暗叶色，叶团从外面看是实的
+                r, g, b = (150, 92, 120) if tint == (255, 255, 255) else (62, 62, 62)
+            px[x, y] = (r * tint[0] // 255, g * tint[1] // 255, b * tint[2] // 255, 255)
+    return image
 
 
 def block_atlas(pack):
-    names = [('mc', n) for n in BLOCKS['mc']] + [('yx', n) for n in BLOCKS['yx']]
     side = 8
-    sheet = Image.new('RGBA', (side * 16, side * 16))
-    index = {}
-    for i, (ns, name) in enumerate(names):
-        tile = first_frame(pack.vanilla('block/' + name) if ns == 'mc' else pack.project('block/' + name))
-        if name in ('grass_block_top', 'jungle_leaves', 'water_still'):
-            tint = {'grass_block_top': (112, 168, 72), 'jungle_leaves': (72, 140, 48), 'water_still': (70, 130, 200)}[name]
-            px = tile.load()
-            for y in range(16):
-                for x in range(16):
-                    r, g, b, a = px[x, y]
-                    px[x, y] = (r * tint[0] // 255, g * tint[1] // 255, b * tint[2] // 255, a if name != 'water_still' else 255)
-        sheet.paste(tile.resize((16, 16), Image.NEAREST), (i % side * 16, i // side * 16))
+    assert len(BLOCKS) <= side * side
+    sheet, index = Image.new('RGBA', (side * 16, side * 16)), {}
+    for i, name in enumerate(BLOCKS):
+        tile = first_frame(pack.vanilla('block/' + name))
+        if name in LEAVES:
+            tile = tinted(tile, LEAVES[name], True)
+        elif name in TINTS:
+            tile = tinted(tile, TINTS[name])
+        sheet.paste(tile, (i % side * 16, i // side * 16))
         index[name] = i
     return {'image': png(sheet), 'side': side, 'index': index}
 
 
-def model(name):
-    raw = load(ASSETS / 'models/block' / (name + '.json'))
+# ---------------------------------------------------------------- 模型
+def elements(path):
+    raw = load(path)
     textures = raw['textures']
 
     def resolve(key):
@@ -97,19 +96,50 @@ def model(name):
             key = textures[key[1:]]
         return key.split(':')[-1].split('/')[-1]
 
-    out = []
-    for e in raw['elements']:
-        faces = {}
-        for side, face in e['faces'].items():
-            faces[side] = [resolve(face['texture']), face.get('uv'), face.get('rotation', 0)]
-        out.append({'a': e['from'], 'b': e['to'], 'r': e.get('rotation'), 'f': faces})
-    return out
+    return [{'a': e['from'], 'b': e['to'], 'r': e.get('rotation'),
+             'f': {side: [resolve(f['texture']), f.get('uv'), f.get('rotation', 0)] for side, f in e['faces'].items()}} for e in raw['elements']]
+
+
+def pipe_models():
+    folder = PIPES / 'models/block/logistics'
+    names = ['pipe_body'] + [f'pipe_{k}_{s}' for k in ('arms', 'caps') for s in SIDES]
+    names += ['interface_extract_west', 'interface_store_east', 'interface_arm_west_east', 'interface_arm_east_west']
+    return {n: elements(folder / (n + '.json')) for n in names}
 
 
 def quantised(quads):
     head = b''.join(struct.pack('<h', max(-32768, min(32767, round(q[k * 5 + i] * 256)))) for q in quads for k in range(4) for i in range(3))
     tail = b''.join(struct.pack('<H', min(65535, round(q[k * 5 + 3 + i] * 65535))) for q in quads for k in range(4) for i in range(2))
-    return base64.b64encode(head).decode(), base64.b64encode(tail).decode()
+    return b64(head), b64(tail)
+
+
+def obj(path):
+    v, t, quads = [], [], []
+    for line in path.read_text().splitlines():
+        part = line.split()
+        if not part:
+            continue
+        if part[0] == 'v':
+            v.append([float(x) * 16 for x in part[1:4]])
+        elif part[0] == 'vt':
+            t.append([float(x) for x in part[1:3]])
+        elif part[0] == 'f':
+            at = [[int(x or 0) for x in p.split('/')[:2]] for p in part[1:]]
+            if len(at) == 3:
+                at.append(at[2])
+            quads.append([x for a, b in at for x in (*v[a - 1], *t[b - 1])])
+    return quantised(quads)
+
+
+def blades():
+    folder = ASSETS / 'models/equipment/forging'
+    main = 'jindan_zixiao_sword'
+    out = {'rough': [*obj(folder / f'bench_{main}_0.obj'), 'rough'], 'rough_hot': [*obj(folder / f'bench_{main}_0_hot.obj'), 'hot'],
+           'formed_hot': [*obj(folder / f'bench_{main}_1_hot.obj'), 'hot'], 'quenched': [*obj(folder / f'bench_{main}_2.obj'), 'quenched'],
+           'flying': [*obj(folder / 'bench_flying_sword_5.obj'), 'rideable_flying_sword_model']}
+    for s in SWORDS:
+        out[s] = [*obj(folder / f'bench_{s}_sword_5.obj'), s + '_sword']
+    return out
 
 
 def creature(model_path, animation_path, clips, texture, surface=None):
@@ -128,51 +158,52 @@ def creature(model_path, animation_path, clips, texture, surface=None):
     return out
 
 
-def items(pack, recipes, ingots):
-    lang = load(ASSETS / 'lang/zh_cn.json')
-    names = load(DATA / 'forging/industry.json')['items']
-    wanted = {i for r in recipes for i in (*r['inputs'], *r['outputs'])}
-    for tier in ingots['tiers']:
-        for key, costs in tier['recipes'].items():
-            wanted |= {key, *costs}
-    wanted |= {'minecraft:iron_pickaxe'}
-    sheet_side, cell = 14, 32
-    cells, out = [], {}
-    for key in sorted(wanted):
-        if key in TAGS:
-            name, icon = TAGS[key]
-            path = ASSETS / f'textures/item/{icon}.png' if icon else None
-            image = Image.open(path).convert('RGBA') if path and path.exists() else pack.vanilla('item/magma_cream')
-        else:
-            space, short = key.split(':')
-            if space == 'minecraft':
-                name = VANILLA[short]
-                image = None
-                for folder in ('item', 'block'):
-                    try:
-                        image = pack.vanilla(f'{folder}/{short}' if short != 'magma_block' else 'block/magma')
-                        break
-                    except KeyError:
-                        continue
-            else:
-                name = lang.get('item.yuanxian.' + short) or lang.get('block.yuanxian.' + short) or names.get(short)
-                path = ASSETS / f'textures/item/{short}.png'
-                if not path.exists():
-                    path = ASSETS / f'textures/block/{short}.png'
-                if not path.exists():
-                    if name:
-                        print('没有图标，略过：', key, name)
+# ---------------------------------------------------------------- 洞天岛
+FACES = [  # 和 stage.js 的 FACES 同序：法向、四角、遮蔽要看的两个轴
+    ((0, 1, 0), ((0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)), (0, 2)),
+    ((0, -1, 0), ((0, 0, 1), (0, 0, 0), (1, 0, 0), (1, 0, 1)), (0, 2)),
+    ((0, 0, 1), ((0, 1, 1), (0, 0, 1), (1, 0, 1), (1, 1, 1)), (0, 1)),
+    ((0, 0, -1), ((1, 1, 0), (1, 0, 0), (0, 0, 0), (0, 1, 0)), (0, 1)),
+    ((1, 0, 0), ((1, 1, 1), (1, 0, 1), (1, 0, 0), (1, 1, 0)), (1, 2)),
+    ((-1, 0, 0), ((0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)), (1, 2)),
+]
+
+
+def island():
+    """游戏里同一份岛形，算好露在外面的面和环境遮蔽。"""
+    sys.path.insert(0, str(ROOT))
+    from tools.residence_study.homes import island_plan
+    plan = island_plan(load(ROOT / 'blueprints/housing/island.json'))
+    names = []
+    for state in plan['palette']:
+        name = state.split('[')[0].split(':')[1]
+        names.append({'building_dressed': None, 'grass_block': 'grass'}.get(name, name.replace('_log', '_log_')))
+    kinds = sorted({n for n in names if n})
+    cells = {(x, y, z): kinds.index(names[m]) for x, z, low, high, m in plan['runs'] if names[m] for y in range(low, high)}
+
+    def faces(part, keep):
+        out = bytearray()
+        for (x, y, z), kind in part.items():
+            for f, (n, corners, axes) in enumerate(FACES):
+                front = (x + n[0], y + n[1], z + n[2])
+                if front in cells:
                     continue
-                image = Image.open(path).convert('RGBA')
-        image = first_frame(image)
-        image = image.resize((cell, cell), Image.NEAREST if image.width <= cell else Image.LANCZOS)
-        out[key] = [name, len(cells)]
-        cells.append(image)
-    rows = (len(cells) + sheet_side - 1) // sheet_side
-    sheet = Image.new('RGBA', (sheet_side * cell, rows * cell))
-    for i, image in enumerate(cells):
-        sheet.paste(image, (i % sheet_side * cell, i // sheet_side * cell))
-    return out, {'image': png(sheet), 'side': sheet_side, 'rows': rows}
+                ao = 0
+                for k, c in enumerate(corners):
+                    d = [1 if c[a] else -1 for a in axes]
+                    p, q, r = list(front), list(front), list(front)
+                    p[axes[0]] += d[0]; q[axes[1]] += d[1]; r[axes[0]] += d[0]; r[axes[1]] += d[1]
+                    s = [tuple(v) in cells for v in (p, q, r)]
+                    ao |= (3 if s[0] and s[1] else sum(s)) << (k * 2)
+                if keep(x, y, z):
+                    out += struct.pack('<bbbBB', x - 32, y, z - 30, f | kind << 3, ao)
+        return b64(bytes(out))
+
+    # 东南角那棵樱花树单独存一份，院子里再种两棵
+    tree = {p: k for p, k in cells.items() if 'cherry' in kinds[k]}
+    low = [min(p[i] for p in tree if 'log' in kinds[tree[p]]) for i in range(3)]
+    return {'kinds': kinds, 'faces': faces(cells, lambda *p: True), 'tree': faces(tree, lambda *p: True), 'foot': [low[0] - 32, low[1], low[2] - 30],
+            'flat': [-32, -30, plan['width'] - 32, plan['depth'] - 30]}
 
 
 def font(source, target, chars, width=.86):
@@ -201,16 +232,8 @@ def font(source, target, chars, width=.86):
         face['hmtx'][name] = (round(advance * width), getattr(glyph, 'xMin', 0) or 0)
     for record in face['name'].names:
         record.string = 'YuanxianDrafting'
-    face.flavor = 'woff2' if has_brotli() else 'woff'
+    face.flavor = 'woff'
     face.save(target / 'drafting.woff')
-
-
-def has_brotli():
-    try:
-        import brotli  # noqa: F401
-        return True
-    except ImportError:
-        return False
 
 
 def main():
@@ -221,43 +244,31 @@ def main():
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     pack = Pack(a.client)
-    industry = load(DATA / 'forging/industry.json')
-    ingots = load(DATA / 'forging/ingots.json')
-    grades = load(DATA / 'forging/material_grades.json')
-    trade = load(DATA / 'forging/industry_trade.json')
-    named, sheet = items(pack, industry['recipes'], ingots)
     skins = ASSETS / 'textures/entity'
-    game = {
-        'items': named, 'sheet': sheet, 'blocks': block_atlas(pack),
-        'textures': {n: png(first_frame(pack.project('block/' + n))) for n in
-                     ('industry', 'forging_array_formed', 'forging_array_expanded', 'tide_crystal_ore')},
-        'models': {n: model(n) for n in MODELS},
-        'beasts': {n: creature(ASSETS / f'beast/{n}_model.json', ASSETS / f'beast/{n}_animations.json', CLIPS,
-                               Image.open(skins / n / f'{n}.png').convert('RGBA'), ASSETS / f'beast/{n}_surface.json') for n in BEASTS},
-        'shulker': png(pack.vanilla('entity/shulker/shulker')), 'spark': png(pack.vanilla('entity/shulker/spark')),
-        'recipes': [{k: r[k] for k in ('id', 'station', 'realm', 'seconds', 'watts', 'route', 'inputs', 'outputs')} for r in industry['recipes']],
-        'ingots': [t['recipes'] for t in ingots['tiers']], 'batch': ingots['batch_size'],
-        'tiers': [{k: t[k] for k in ('set', 'part', 'rank', 'realm')} for t in grades['tiers']],
-        'power': {'base': industry['baseWatts'], 'upgrades': industry['upgrades'], 'count': industry['overhead'], 'stone': industry['energyPerStone']},
-        'prices': trade['rawPrices'], 'specialties': trade['specialties'],
-    }
+    game = {'blocks': block_atlas(pack), 'pipes': pipe_models(), 'blades': blades(), 'island': island()}
+    textures = {'industry': pack.project('block/industry'), 'water': tinted(first_frame(pack.vanilla('block/water_still')), (92, 158, 214)),
+                'lava': first_frame(pack.vanilla('block/lava_still'))}
+    for name in {f[0] for m in game['pipes'].values() for e in m for f in e['f'].values()}:
+        textures[name] = Image.open(PIPES / f'textures/block/logistics/{name}.png').convert('RGBA')
+    for *_, name in game['blades'].values():
+        for folder in ('equipment/forging/', 'item/immortal_implements/', 'item/'):
+            if (ASSETS / f'textures/{folder}{name}.png').exists():
+                textures[name] = pack.project(folder + name)
+                break
+    game['textures'] = {n: png(first_frame(t)) for n, t in textures.items()}
+    game['beasts'] = {n: creature(ASSETS / f'beast/{n}_model.json', ASSETS / f'beast/{n}_animations.json', clips,
+                                  Image.open(skins / n / f'{n}.png').convert('RGBA'), ASSETS / f'beast/{n}_surface.json') for n, clips in BEASTS.items()}
     game['beasts']['figure'] = creature(ASSETS / f'npc/{FIGURE}_model.json', ASSETS / f'npc/{FIGURE}_animations.json', FIGURE_CLIPS,
                                         Image.open(skins / 'cultivator' / f'{FIGURE}.png').convert('RGBA'))
-    missing = set()
-    for name, elements in game['models'].items():
-        missing |= {f[0] for e in elements for f in e['f'].values()} - set(game['textures'])
-    for name in missing:
-        game['textures'][name] = png(first_frame(pack.project('block/' + name)))
     (a.out / 'data.js').write_text('window.GAME=' + json.dumps(game, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    for name in ('index.html', 'style.css', 'stage.js', 'scenes.js', 'app.js'):
+    for name in PAGES:
         if (HERE / name).exists():
             shutil.copy(HERE / name, a.out / name)
     shutil.copy(ROOT / 'tools/web/three.min.js', a.out / 'three.min.js')
     if a.font:
-        text = ''.join((HERE / n).read_text() for n in ('index.html', 'scenes.js', 'app.js') if (HERE / n).exists())
-        text += ''.join(v[0] for v in named.values()) + '0123456789WwS×%+-.,/（）《》：。，、 '
-        font(a.font, a.out, ''.join(sorted(set(text))))
-    print('data.js', (a.out / 'data.js').stat().st_size // 1024, 'KB', len(named), '种材料')
+        text = ''.join((HERE / n).read_text() for n in PAGES if (HERE / n).exists())
+        font(a.font, a.out, ''.join(sorted(set(text) | set('0123456789×%+-.,/（）《》「」：。，、 '))))
+    print({k: len(json.dumps(v)) // 1024 for k, v in game.items()}, 'KB')
 
 
 if __name__ == '__main__':

@@ -12,12 +12,13 @@ window.Stage = (() => {
   const maps = {}, images = {};
   const decode = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   async function prepare() {
-    const list = { blocks: G.blocks.image, items: G.sheet.image, shulker: G.shulker, spark: G.spark, ...G.textures };
+    const list = { blocks: G.blocks.image, ...G.textures };
     for (const [k, b] of Object.entries(G.beasts)) list['skin:' + k] = b.skin;
     await Promise.all(Object.entries(list).map(async ([k, src]) => {
       const image = images[k] = await decode(src), t = maps[k] = new T.Texture(image);
       t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.flipY = false;
       t.encoding = T.sRGBEncoding; t.needsUpdate = true;
+      if (k === 'water' || k === 'lava') t.wrapS = t.wrapT = T.RepeatWrapping;
     }));
   }
   const lit = {};
@@ -42,10 +43,11 @@ window.Stage = (() => {
   function mesh(g, m, cast = true) { const o = new T.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; return o; }
 
   // ---------------------------------------------------------------- 地块
+  const log = (n, side = n + '_log') => [side + '_top', side, side + '_top'];
   const SIDES = {
-    grass: ['grass_block_top', 'grass_block_side', 'dirt'], log: ['jungle_log_top', 'jungle_log', 'jungle_log_top'],
-    snowy: ['snow', 'grass_block_snow', 'dirt'], redstone_: ['red_sandstone_top', 'red_sandstone', 'red_sandstone_top'],
-    soil: ['farmland_moist', 'dirt', 'dirt'],
+    grass: ['grass_block_top', 'grass_block_side', 'dirt'], cherry_log_: log('cherry'), oak_log_: log('oak'), spruce_log_: log('spruce'), jungle_log_: log('jungle'),
+    redstone_: ['red_sandstone_top', 'red_sandstone', 'red_sandstone_top'], barrel: ['barrel_top', 'barrel_side', 'barrel_top'], hay: ['hay_block_top', 'hay_block_side', 'hay_block_top'],
+    carved: ['chiseled_tuff_bricks_top', 'chiseled_tuff_bricks', 'chiseled_tuff_bricks_top'],
   };
   const FACES = [
     { n: [0, 1, 0], k: 0, v: [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]], a: [0, 2] },
@@ -82,15 +84,15 @@ window.Stage = (() => {
     }
     return mesh(geometry(b), material('blocks'));
   }
-  function block(name, extra) {
-    const b = buffer();
-    for (const f of FACES) quad(b, f.v.map(v => [v[0] - .5, v[1], v[2] - .5]), f.n, tileUv(faceName(name, f.k)));
+  // 洞天岛的面在打包时就算好了：每面 5 字节，位置、朝向、方块、遮蔽。
+  const AO = [1, .84, .7, .56];
+  function packed(code, extra) {
+    const raw = new Int8Array(bytes(code)), b = buffer(), names = G.island.kinds;
+    for (let i = 0; i < raw.length; i += 5) {
+      const f = FACES[raw[i + 3] & 7], name = names[(raw[i + 3] & 255) >> 3], ao = raw[i + 4] & 255;
+      quad(b, f.v.map(v => [raw[i] + v[0], raw[i + 1] + v[1], raw[i + 2] + v[2]]), f.n, tileUv(faceName(name, f.k)), [0, 1, 2, 3].map(k => AO[ao >> k * 2 & 3]));
+    }
     return mesh(geometry(b), material('blocks', extra));
-  }
-  function water(x0, z0, x1, z1, y = -.12) {
-    const g = new T.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2);
-    const o = new T.Mesh(g, new T.MeshLambertMaterial({ color: 0x3d84b8, transparent: true, opacity: .62, depthWrite: false }));
-    o.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); o.receiveShadow = true; return o;
   }
 
   // ---------------------------------------------------------------- 方块模型（机器）
@@ -103,23 +105,14 @@ window.Stage = (() => {
     west: { n: [-1, 0, 0], q: (a, b) => [[a[0], b[1], a[2]], [a[0], a[1], a[2]], [a[0], a[1], b[2]], [a[0], b[1], b[2]]], uv: (a, b) => [a[2], 16 - b[1], b[2], 16 - a[1]] },
   };
   const corners = ([u0, v0, u1, v1]) => [[u0 / 16, v0 / 16], [u0 / 16, v1 / 16], [u1 / 16, v1 / 16], [u1 / 16, v0 / 16]];
-  function model(name, offset = [0, 0, 0]) {
+  function models(list) {
     const groups = {}, root = new T.Group();
-    for (const [order, e] of G.models[name].entries()) {
-      const spin = e.r && new T.Matrix4().makeRotationAxis(new T.Vector3(+(e.r.axis === 'x'), +(e.r.axis === 'y'), +(e.r.axis === 'z')), e.r.angle * RAD);
+    for (const [name, offset] of list) for (const [order, e] of G.pipes[name].entries()) {
       for (const [side, [map, uv, turn]] of Object.entries(e.f)) {
-        const f = BOX[side], b = groups[map] ??= buffer();
+        const f = BOX[side], b = groups[map] ??= buffer(), out = order * .0008; // 后面的部件往外让一丝，重合的面不闪
         let uvs = corners(uv || f.uv(e.a, e.b));
         for (let k = 0; k < (turn || 0) / 90; k++) uvs = [uvs[1], uvs[2], uvs[3], uvs[0]];
-        let n = f.n;
-        const pts = f.q(e.a, e.b).map(p => {
-          if (!spin) return p;
-          const v = new T.Vector3(...p).sub(new T.Vector3(...e.r.origin)).applyMatrix4(spin).add(new T.Vector3(...e.r.origin));
-          return v.toArray();
-        });
-        if (spin) n = new T.Vector3(...n).applyMatrix4(spin).toArray();
-        const out = order * .0008; // 后面的部件往外让一丝，重合的面不闪
-        quad(b, pts.map(p => [p[0] / 16 - .5 + offset[0] + n[0] * out, p[1] / 16 + offset[1] + n[1] * out, p[2] / 16 - .5 + offset[2] + n[2] * out]), n, uvs);
+        quad(b, f.q(e.a, e.b).map(p => [0, 1, 2].map(k => p[k] / 16 - (k === 1 ? 0 : .5) + offset[k] + f.n[k] * out)), f.n, uvs);
       }
     }
     for (const [map, b] of Object.entries(groups)) root.add(mesh(geometry(b), material(map)));
@@ -139,37 +132,25 @@ window.Stage = (() => {
     return mesh(geometry(b), material('industry', extra));
   }
 
-  // ---------------------------------------------------------------- 物品：按像素挤出厚度
-  let pixels;
-  const itemCache = {};
-  function item(id, size = .5) {
-    if (!pixels) {
-      const c = document.createElement('canvas'), i = images.items; c.width = i.width; c.height = i.height;
-      const x = c.getContext('2d'); x.drawImage(i, 0, 0); pixels = x.getImageData(0, 0, i.width, i.height);
-    }
-    const g = itemCache[id] ??= (() => {
-      const at = G.items[id][1], sx = at % G.sheet.side * 32, sy = Math.floor(at / G.sheet.side) * 32, W = pixels.width, H = pixels.height;
-      const on = (x, y) => x >= 0 && y >= 0 && x < 32 && y < 32 && pixels.data[((sy + y) * W + sx + x) * 4 + 3] > 100;
-      const b = buffer(), d = 1 / 32, uv = (x, y) => [(sx + x) / W, (sy + y) / H];
-      for (const s of [1, -1]) {
-        const z = s * d, l = s > 0 ? [[-.5, .5], [-.5, -.5], [.5, -.5], [.5, .5]] : [[.5, .5], [.5, -.5], [-.5, -.5], [-.5, .5]];
-        quad(b, l.map(([x, y]) => [x, y, z]), [0, 0, s], l.map(([x, y]) => uv((x + .5) * 32, (.5 - y) * 32)));
+  // ---------------------------------------------------------------- 剑坯和剑：游戏里锻台上的同一套模型
+  const bytes = s => { const r = atob(s), a = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a.buffer; };
+  const blades = {};
+  // 剑身沿 +x，宽面朝上，握把中点在原点。
+  function blade(name, size = 2, extra) {
+    const [xyz, uvs, map] = G.blades[name];
+    const g = blades[name] ??= (() => {
+      const p = new Int16Array(bytes(xyz)), u = new Uint16Array(bytes(uvs)), q = buffer(), a = new T.Vector3(), b = new T.Vector3();
+      for (let i = 0; i < p.length / 12; i++) {
+        const v = [0, 1, 2, 3].map(k => [p[i * 12 + k * 3] / 4096 - .27, p[i * 12 + k * 3 + 1] / 4096, p[i * 12 + k * 3 + 2] / 4096 - .5]);
+        a.set(v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]); b.set(v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2]); a.cross(b).normalize();
+        quad(q, v, a.toArray(), [0, 1, 2, 3].map(k => [u[i * 8 + k * 2] / 65535, u[i * 8 + k * 2 + 1] / 65535]));
       }
-      for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
-        if (!on(x, y)) continue;
-        const X = x / 32 - .5, Y = .5 - y / 32, c = Array(4).fill(uv(x + .5, y + .5));
-        if (!on(x - 1, y)) quad(b, [[X, Y, -d], [X, Y - d, -d], [X, Y - d, d], [X, Y, d]], [-1, 0, 0], c);
-        if (!on(x + 1, y)) quad(b, [[X + d, Y, d], [X + d, Y - d, d], [X + d, Y - d, -d], [X + d, Y, -d]], [1, 0, 0], c);
-        if (!on(x, y - 1)) quad(b, [[X, Y, -d], [X, Y, d], [X + d, Y, d], [X + d, Y, -d]], [0, 1, 0], c);
-        if (!on(x, y + 1)) quad(b, [[X, Y - d, d], [X, Y - d, -d], [X + d, Y - d, -d], [X + d, Y - d, d]], [0, -1, 0], c);
-      }
-      return geometry(b);
+      return geometry(q);
     })();
-    const o = mesh(g, material('items')); o.scale.setScalar(size); return o;
+    const o = mesh(g, new T.MeshLambertMaterial({ map: maps[map], vertexColors: true, alphaTest: .4, side: T.DoubleSide, ...extra })); o.scale.setScalar(size); return o;
   }
 
   // ---------------------------------------------------------------- 骨骼模型
-  const bytes = s => { const r = atob(s), a = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a.buffer; };
   function cubeQuads(c, size) {
     const [w, h, d] = c.size, [u, v] = c.uv, g = c.inflate || 0, [W, H] = size;
     const x0 = c.origin[0] - g, y0 = c.origin[1] - g, z0 = c.origin[2] - g, x1 = c.origin[0] + w + g, y1 = c.origin[1] + h + g, z1 = c.origin[2] + d + g;
@@ -237,29 +218,19 @@ window.Stage = (() => {
     const hurt = k => skin.color.setRGB(1, 1 - .55 * k, 1 - .55 * k);
     return { root: outer, bones, pose, face, hurt, clips: d.clips };
   }
-  function shulker() {
-    const root = new T.Group(), flip = new T.Group(), skin = new T.MeshLambertMaterial({ map: maps.shulker, vertexColors: true, alphaTest: .4, side: T.DoubleSide });
-    flip.scale.set(-1, -1, 1); flip.position.y = 1.5; root.add(flip);
-    const make = (origin, size, uv, y) => {
-      const q = buffer(); for (const [p, n, u] of cubeQuads({ origin, size, uv }, [64, 64])) quad(q, p.map(v => v.map(k => k / 16)), n, u);
-      const o = mesh(geometry(q), skin); o.position.y = y / 16; flip.add(o); return o;
-    };
-    const lid = make([-8, -16, -8], [16, 12, 16], [0, 0], 24); make([-8, -8, -8], [16, 8, 16], [0, 28], 24); make([-3, 0, -3], [6, 6, 6], [0, 52], 12);
-    return { root, open: k => { lid.position.y = (24 - 8 * k) / 16; lid.rotation.y = k * 270 * RAD; } };
-  }
-
   // ---------------------------------------------------------------- 光和粒子
   const glowMap = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.38)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c);
   })();
+  const flat = hex => new T.Color(hex).convertSRGBToLinear();
   function halo(color, size) {
-    const s = new T.Sprite(new T.SpriteMaterial({ map: glowMap, color, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+    const s = new T.Sprite(new T.SpriteMaterial({ map: glowMap, color: flat(color), transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
     s.scale.setScalar(size); s.set = k => { s.visible = k > .01; s.material.opacity = clamp(k); }; s.set(0); return s;
   }
   function glowing(w, h, d, color, opacity = 1) {
-    const o = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color, transparent: true, opacity }));
+    const o = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: flat(color), transparent: true, opacity }));
     o.set = k => { o.visible = k > .01; o.material.opacity = clamp(k) * opacity; }; return o;
   }
   function beam(color, width = .09) {
@@ -279,8 +250,8 @@ window.Stage = (() => {
       for (let i = 1; i <= n; i++) {
         const k = i / n, j = i === n ? 0 : .55;
         const next = [0, 1, 2].map(a => mix(from[a], to[a], k) + (a === 1 ? 0 : (noise(s * 9 + i, a) - .5) * 2 * j));
-        const seg = beam(color, .13); seg.set(prev, next); one.add(seg);
-        if (noise(s, i, 5) > .7 && i < n - 2) { const side = beam(color, .07); side.set(next, [next[0] + (noise(s, i, 7) - .5) * 2.4, next[1] - 1.1, next[2] + (noise(s, i, 8) - .5) * 2.4]); one.add(side); }
+        const seg = beam(color, .1); seg.set(prev, next); one.add(seg);
+        if (noise(s, i, 5) > .7 && i < n - 2) { const side = beam(color, .055); side.set(next, [next[0] + (noise(s, i, 7) - .5) * 2.4, next[1] - 1.1, next[2] + (noise(s, i, 8) - .5) * 2.4]); one.add(side); }
         prev = next;
       }
       g.add(one); sets.push(one);
@@ -292,7 +263,7 @@ window.Stage = (() => {
   function burst({ at, n = 40, colors = [0xffffff], start, life = .9, speed = 2.4, up = 2, gravity = 7, size = .11, seed = 1, glow = false, floor = 0, spread = 0, dir = [0, 0, 0], stagger = 0 }) {
     const o = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), glow ? new T.MeshBasicMaterial({ color: 0xffffff }) : new T.MeshLambertMaterial({ color: 0xffffff }), n);
     const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), c = new T.Color();
-    for (let i = 0; i < n; i++) o.setColorAt(i, c.set(colors[i % colors.length]).multiplyScalar(.8 + noise(i, seed, 9) * .35));
+    for (let i = 0; i < n; i++) o.setColorAt(i, c.set(colors[i % colors.length]).convertSRGBToLinear().multiplyScalar(.8 + noise(i, seed, 9) * .35));
     o.frustumCulled = false; o.castShadow = !glow;
     o.update = t => {
       o.visible = t > start && t < start + life + stagger; if (!o.visible) return;
@@ -322,47 +293,137 @@ window.Stage = (() => {
     o.visible = false; return o;
   }
 
+  // 一格一格的水面：fn(x, z) 给出高度和浪沫，高度按 1/8 格走，和游戏里的水一样有台阶。
+  function swell(x0, z0, nx, nz, cell, floor, opacity = .9, map = 'water') {
+    const quads = nx * nz * 3 + nx + nz, p = new Float32Array(quads * 12), n = new Float32Array(quads * 12), u = new Float32Array(quads * 8), c = new Float32Array(quads * 12), index = [];
+    for (let i = 0; i < quads; i++) index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+    const g = new T.BufferGeometry(); g.setIndex(index);
+    for (const [k, a, w] of [['position', p, 3], ['normal', n, 3], ['uv', u, 2], ['color', c, 3]]) g.setAttribute(k, new T.BufferAttribute(a, w).setUsage(T.DynamicDrawUsage));
+    const o = new T.Mesh(g, new T.MeshLambertMaterial({ map: maps[map], vertexColors: true, transparent: opacity < 1, opacity, side: T.DoubleSide })); o.frustumCulled = false; o.receiveShadow = true;
+    const h = new Float32Array((nx + 2) * (nz + 2)), foam = new Float32Array((nx + 2) * (nz + 2)), at = (i, j) => (i + 1) * (nz + 2) + j + 1;
+    let q = 0;
+    const put = (k, x, y, z, a, b, d, w, flat) => { const s = q * 4 + k, v = s * 3; p[v] = x; p[v + 1] = y; p[v + 2] = z; n[v] = a; n[v + 1] = b; n[v + 2] = d; const l = 1 + w * 4.5; c[v] = l * (1 + w * 1.4); c[v + 1] = c[v + 2] = l; u[s * 2] = (flat || d ? x : z) * .5; u[s * 2 + 1] = (flat ? z : -y) * .5; };
+    o.run = fn => {
+      h.fill(floor); foam.fill(0);
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const r = fn(x0 + (i + .5) * cell, z0 + (j + .5) * cell), m = at(i, j); h[m] = Math.max(floor, Math.round(r[0] * 8) / 8); foam[m] = r[1] || 0; }
+      q = 0;
+      for (let i = -1; i < nx; i++) for (let j = -1; j < nz; j++) {
+        const X = x0 + i * cell, Z = z0 + j * cell, R = X + cell, B = Z + cell, m = at(i, j), a = h[m], w = foam[m];
+        if (i >= 0 && j >= 0) { const k = a > floor ? w : 0; put(0, X, a, Z, 0, 1, 0, k, 1); put(1, X, a, B, 0, 1, 0, k, 1); put(2, R, a, B, 0, 1, 0, k, 1); put(3, R, a, Z, 0, 1, 0, k, 1); q++; }
+        if (j >= 0) { const b = h[at(i + 1, j)], hi = Math.max(a, b), lo = Math.min(a, b), e = a > b ? 1 : -1, k = Math.max(w, foam[at(i + 1, j)]) * .7; put(0, R, hi, B, e, 0, 0, k); put(1, R, lo, B, e, 0, 0, k); put(2, R, lo, Z, e, 0, 0, k); put(3, R, hi, Z, e, 0, 0, k); q++; }
+        if (i >= 0) { const b = h[at(i, j + 1)], hi = Math.max(a, b), lo = Math.min(a, b), e = a > b ? 1 : -1, k = Math.max(w, foam[at(i, j + 1)]) * .7; put(0, X, hi, B, 0, 0, e, k); put(1, X, lo, B, 0, 0, e, k); put(2, R, lo, B, 0, 0, e, k); put(3, R, hi, B, 0, 0, e, k); q++; }
+      }
+      for (const k of ['position', 'normal', 'uv', 'color']) g.attributes[k].needsUpdate = true;
+    };
+    return o;
+  }
+  // 一群方块：place(i, t) 给 [x, y, z, 宽, 高, 深, 转角]，给空就不画。云、雪、火星、飞水都用它。
+  function swarm(n, { colors = [0xffffff], glow = false, opacity = 1, cast = false, add = false } = {}, place) {
+    const M = glow ? T.MeshBasicMaterial : T.MeshLambertMaterial;
+    const o = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new M({ color: 0xffffff, transparent: opacity < 1 || add, opacity, depthWrite: !add, blending: add ? T.AdditiveBlending : T.NormalBlending }), n);
+    const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), c = new T.Color();
+    for (let i = 0; i < n; i++) o.setColorAt(i, c.set(colors[i % colors.length]).convertSRGBToLinear());
+    o.frustumCulled = false; o.castShadow = cast; o.receiveShadow = !glow;
+    o.run = (t, k = 1) => {
+      o.visible = k > .01; if (!o.visible) return;
+      for (let i = 0; i < n; i++) { const v = place(i, t, k); if (v) { p.set(v[0], v[1], v[2]); s.set(v[3], v[4], v[5]); q.setFromEuler(e.set(0, v[6] || 0, 0)); } else s.setScalar(0); m.compose(p, q, s); o.setMatrixAt(i, m); }
+      o.instanceMatrix.needsUpdate = true;
+    };
+    return o;
+  }
+  // 竖直渐变的天球，按 32 级分色，和方块的颗粒感一致
+  function dome(stops, low = -14, high = 26) {
+    const c = document.createElement('canvas'); c.width = 1; c.height = 32; const x = c.getContext('2d'), g = x.createLinearGradient(0, 32, 0, 0);
+    stops.forEach(([k, color]) => g.addColorStop(k, color)); x.fillStyle = g; x.fillRect(0, 0, 1, 32);
+    const map = new T.CanvasTexture(c); map.magFilter = map.minFilter = T.NearestFilter; map.generateMipmaps = false; map.encoding = T.sRGBEncoding;
+    const s = new T.SphereGeometry(46, 32, 24), uv = s.attributes.uv, p = s.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, .5, clamp((p.getY(i) - low) / (high - low), .01, .99));
+    return new T.Mesh(s, new T.MeshBasicMaterial({ map, side: T.BackSide, depthWrite: false }));
+  }
+
+  // ---------------------------------------------------------------- 石框里的天地
+  // 每座框里另有一个场景。先按窗口形状在模板缓冲里画一块，再把里面的天地画进去，
+  // 最后只留窗口平面的深度，外面的东西就能正常挡在它前面。
+  function portal(frame, w, h, y) {
+    const inside = new T.Scene(), root = new T.Group(), gate = new T.Scene(), turn = new T.Group(); inside.add(root); gate.add(turn); root.matrixAutoUpdate = turn.matrixAutoUpdate = false;
+    const shape = new T.PlaneGeometry(w, h), flat = extra => new T.MeshBasicMaterial({ colorWrite: false, ...extra });
+    const hole = new T.Mesh(shape, flat({ depthWrite: false, depthTest: false, stencilWrite: true, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp, stencilZFail: T.ReplaceStencilOp }));
+    const plate = new T.Mesh(shape, flat({ depthWrite: true })); hole.position.y = plate.position.y = y; turn.add(hole, plate);
+    const p = { inside, root, open: 1, gate, hole, plate, frame, sealed: false };
+    p.seal = ref => {
+      if (!p.sealed) { const copy = new Map(); inside.traverse(o => { if (!o.material) return; let m = copy.get(o.material); if (!m) { m = o.material.clone(); m.stencilWrite = true; m.stencilFunc = T.EqualStencilFunc; copy.set(o.material, m); } o.material = m; }); p.sealed = [...copy.values()]; }
+      p.sealed.forEach(m => { m.stencilRef = ref; }); hole.material.stencilRef = ref;
+    };
+    return p;
+  }
+  const facing = new T.Vector3(), eye = new T.Vector3();
+  function render(r, main, cam, portals = []) {
+    r.autoClear = false; r.clear(true, true, true);
+    const live = portals.filter(p => { p.frame.updateWorldMatrix(true, false); facing.set(0, 0, 1).transformDirection(p.frame.matrixWorld); eye.setFromMatrixPosition(p.frame.matrixWorld).sub(cam.position); return p.open > .01 && eye.dot(facing) < -.5; });
+    live.forEach((p, i) => {
+      p.seal(i + 1); for (const g of [p.root, p.gate.children[0]]) { g.matrix.copy(p.frame.matrixWorld); g.matrixWorldNeedsUpdate = true; }
+      p.hole.scale.setScalar(clamp(p.open)); p.plate.scale.copy(p.hole.scale); p.hole.visible = true; p.plate.visible = false; r.render(p.gate, cam); r.render(p.inside, cam);
+    });
+    if (live.length) { r.clearDepth(); live.forEach(p => { p.hole.visible = false; p.plate.visible = true; r.render(p.gate, cam); }); }
+    r.render(main, cam);
+  }
+
   // ---------------------------------------------------------------- 取景
-  let renderer, scene, camera, sun, sky, holder, labels, current, W = 0, H = 0, drag = { yaw: 0, pitch: 0, zoom: 1 };
+  let renderer, scene, camera, sun, sky, holder, labels, current, W = 0, H = 0, drag = { yaw: 0, pitch: 0 };
   function light() {
     sky = new T.HemisphereLight(0xffffff, 0x777f86, .78); sun = new T.DirectionalLight(0xfff3dd, .92);
-    sun.position.set(-7, 15, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
-    Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 45 });
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+    Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 20, bottom: -20, near: 1, far: 80 });
     return [sky, sun, sun.target];
   }
+  const LIFT = 58;
   function mount(el) {
     holder = el; renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.outputEncoding = T.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-    renderer.setClearColor(0, 0); el.prepend(renderer.domElement); camera = new T.PerspectiveCamera(24, 1, .5, 120);
+    renderer.setClearColor(0, 0); el.prepend(renderer.domElement); camera = new T.PerspectiveCamera(24, 1, .5, 420);
     labels = document.createElement('div'); labels.className = 'pins'; el.append(labels);
     let hold = null;
     renderer.domElement.addEventListener('pointerdown', e => { hold = [e.clientX, e.clientY, drag.yaw, drag.pitch]; renderer.domElement.setPointerCapture(e.pointerId); });
-    renderer.domElement.addEventListener('pointermove', e => { if (!hold) return; drag.yaw = hold[2] - (e.clientX - hold[0]) * .35; drag.pitch = clamp(hold[3] + (e.clientY - hold[1]) * .25, -24, 46); draw(); });
+    renderer.domElement.addEventListener('pointermove', e => { if (!hold) return; drag.yaw = hold[2] - (e.clientX - hold[0]) * .3; drag.pitch = clamp(hold[3] + (e.clientY - hold[1]) * .25, -24, 60); draw(); });
     for (const k of ['pointerup', 'pointercancel']) renderer.domElement.addEventListener(k, () => { hold = null; });
-    renderer.domElement.addEventListener('dblclick', () => { drag = { yaw: 0, pitch: 0, zoom: 1 }; draw(); });
+    renderer.domElement.addEventListener('dblclick', () => { drag = { yaw: 0, pitch: 0 }; draw(); });
     new ResizeObserver(resize).observe(el); resize();
   }
   function resize() {
     const w = holder.clientWidth, h = holder.clientHeight; if (!w || !h || (w === W && h === H)) return; W = w; H = h;
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); draw();
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(w, h); camera.aspect = w / h; camera.setViewOffset(w, h, 0, LIFT, w, h); draw(); // 下面有字幕和进度条，画面往上让一点
+  }
+  const tone = new T.Color(), tone2 = new T.Color();
+  const blend = (list, t) => { let i = list.findIndex(c => c[0] > t); if (i < 0) i = list.length; const a = list[Math.max(0, i - 1)], b = list[Math.min(list.length - 1, i)], k = a === b ? 0 : ease(span(t, a[0], b[0])); return { a, b, k }; };
+  // 换场时把上一场的显存还回去。共用的几何体还给显卡后，下次画到会重新上传。
+  function scrap(root) {
+    if (root.userData.keep) return; root.geometry?.dispose(); root.dispose?.(); root.children.forEach(scrap);
+    for (const m of [root.material].flat()) if (m) { if (m.map?.isCanvasTexture && m.map !== glowMap) m.map.dispose(); m.dispose(); }
   }
   function show(build) {
-    scene = new T.Scene(); scene.add(...light()); drag = { yaw: 0, pitch: 0, zoom: 1 };
+    if (scene) { scrap(scene); (current.portals || []).filter(p => !p.keep).forEach(p => { scrap(p.inside); scrap(p.gate); }); }
+    scene = new T.Scene(); scene.add(...light()); drag = { yaw: 0, pitch: 0 };
     const world = new T.Group(); scene.add(world); current = build(world); current.time = 0;
-    sky.intensity = current.sky ?? .78; sun.intensity = current.sun ?? .92; if (current.sunColor) sun.color.set(current.sunColor);
-    holder.style.setProperty('--air', current.air[0]); holder.style.setProperty('--air-low', current.air[1]);
-    labels.replaceChildren(...(current.pins || []).map(p => { const e = document.createElement('span'); e.className = 'pin ' + (p.add ? 'add' : 'old'); e.textContent = p.text; p.el = e; return e; }));
+    if (current.sunColor) sun.color.set(current.sunColor);
+    labels.replaceChildren(...(current.pins || []).map(p => { const e = document.createElement('span'); e.className = 'pin ' + (p.kind || ''); e.textContent = p.text; p.el = e; return e; }));
     return current;
   }
   const where = new T.Vector3(), anchor = new T.Vector3();
-  function draw(t = current?.time) {
-    if (!current || !W) return; current.time = t; current.update(t);
-    const list = current.cam; let i = list.findIndex(c => c[0] > t); if (i < 0) i = list.length;
-    const a = list[Math.max(0, i - 1)], b = list[Math.min(list.length - 1, i)], k = a === b ? 0 : ease(span(t, a[0], b[0]));
-    const at = [0, 1, 2].map(n => mix(a[1][n], b[1][n], k)), yaw = (mix(a[2], b[2], k) + drag.yaw) * RAD, pitch = clamp(mix(a[3], b[3], k) + drag.pitch, 3, 85) * RAD;
-    const shake = current.shake ? current.shake(t) : 0, far = mix(a[4], b[4], k) * Math.max(1, 1.62 / camera.aspect);
+  function aim(t) {
+    const { a, b, k } = blend(current.cam, t);
+    const at = [0, 1, 2].map(i => mix(a[1][i], b[1][i], k)), yaw = (mix(a[2], b[2], k) + drag.yaw) * RAD, pitch = clamp(mix(a[3], b[3], k) + drag.pitch, 2, 85) * RAD;
+    const shake = current.shake ? current.shake(t) : 0, far = Math.exp(mix(Math.log(a[4]), Math.log(b[4]), k)) * Math.max(1, 1.5 / camera.aspect);
     camera.position.set(at[0] + Math.sin(yaw) * Math.cos(pitch) * far, at[1] + Math.sin(pitch) * far + Math.sin(t * 90) * shake, at[2] + Math.cos(yaw) * Math.cos(pitch) * far);
-    camera.lookAt(at[0], at[1], at[2]); renderer.render(scene, camera);
+    camera.lookAt(at[0], at[1], at[2]); camera.updateMatrixWorld();
+    sun.target.position.set(at[0], 0, at[2]); sun.position.set(at[0] - 14, 30, at[2] + 20); sun.castShadow = far < 90;
+  }
+  function draw(t = current?.time) {
+    if (!current || !W) return; current.time = t; aim(t); (current.portals || []).forEach(p => { p.frame.updateWorldMatrix(true, false); where.set(0, 3, 0).applyMatrix4(p.frame.matrixWorld).project(camera); p.seen = where.z < 1 && Math.abs(where.x) < 1.7 && Math.abs(where.y) < 2; }); current.update(t);
+    // 天色：[时间, 上, 下, 天光, 日光]
+    const { a: c, b: d, k: n } = blend(current.air, t), flash = current.flash ? clamp(current.flash(t)) : 0;
+    for (const [i, name] of [[1, '--air'], [2, '--air-low']]) holder.style.setProperty(name, '#' + tone.set(c[i]).lerp(tone2.set(d[i]), n).lerp(tone2.set(0xe9e2ff), flash * .35).getHexString());
+    sky.intensity = mix(c[3] ?? .78, d[3] ?? .78, n) + flash * .5; sun.intensity = mix(c[4] ?? .92, d[4] ?? .92, n);
+    render(renderer, scene, camera, current.portals);
     for (const p of current.pins || []) {
       const on = t >= (p.from ?? 0) && t <= (p.to ?? 1e9); p.el.classList.toggle('on', on); if (!on) continue;
       if (p.at.isObject3D) p.at.getWorldPosition(anchor); else anchor.fromArray(typeof p.at === 'function' ? p.at(t) : p.at);
@@ -370,14 +431,20 @@ window.Stage = (() => {
       where.copy(anchor).project(camera); p.el.style.transform = `translate(${((where.x + 1) / 2 * W).toFixed(1)}px,${((1 - where.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`;
     }
   }
-  // 给新增器物渲染一张小图，当作界面图标。
-  function thumb(object, size = 96, yaw = 32, pitch = 26) {
-    const r = thumb.r ??= new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.outputEncoding = T.sRGBEncoding; r.setSize(size, size);
-    const s = new T.Scene(); s.add(new T.HemisphereLight(0xffffff, 0x8b9196, .95)); const l = new T.DirectionalLight(0xffffff, .8); l.position.set(-3, 5, 6); s.add(l, object);
-    const box = new T.Box3().setFromObject(object), c = box.getCenter(new T.Vector3()), radius = box.getSize(new T.Vector3()).length() / 2;
-    const cam = new T.OrthographicCamera(-radius, radius, radius, -radius, .1, 50);
-    cam.position.set(c.x + Math.sin(yaw * RAD) * Math.cos(pitch * RAD) * 10, c.y + Math.sin(pitch * RAD) * 10, c.z + Math.cos(yaw * RAD) * Math.cos(pitch * RAD) * 10);
-    cam.zoom = 1.22; cam.updateProjectionMatrix(); cam.lookAt(c); r.render(s, cam); return r.domElement.toDataURL();
+  // 界面里的小图：一座框、一件器物或一把剑。画在离屏画布上，再贴到目标画布。
+  let small;
+  function picture(canvas, object, { yaw = 32, pitch = 24, zoom = 1.16, portals = [], at, far, lights = .95 } = {}) {
+    const w = canvas.width, h = canvas.height;
+    small ??= (() => { const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.outputEncoding = T.sRGBEncoding; r.setClearColor(0, 0); return r; })();
+    small.setSize(w, h, false);
+    const s = object.userData.studio ??= (() => { const s = new T.Scene(), l = new T.DirectionalLight(0xfff6e6, .8); l.position.set(-6, 10, 12); s.add(new T.HemisphereLight(0xffffff, 0x8b9196, lights), l, object); return s; })();
+    let cam;
+    if (at) { cam = new T.PerspectiveCamera(24, w / h, .5, 200); } else {
+      const box = object.userData.bounds ??= new T.Box3().setFromObject(object), c = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2;
+      cam = new T.OrthographicCamera(-r * w / h, r * w / h, r, -r, .1, 90); cam.zoom = zoom; cam.updateProjectionMatrix(); at = c.toArray(); far = 30;
+    }
+    const a = yaw * RAD, b = pitch * RAD; cam.position.set(at[0] + Math.sin(a) * Math.cos(b) * far, at[1] + Math.sin(b) * far, at[2] + Math.cos(a) * Math.cos(b) * far); cam.lookAt(...at); cam.updateMatrixWorld();
+    render(small, s, cam, portals); const x = canvas.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(small.domElement, 0, 0, w, h);
   }
-  return { T, RAD, clamp, ease, span, mix, noise, prepare, terrain, block, water, model, parts, item, creature, shulker, halo, glowing, beam, lightning, burst, stream, mount, show, draw, thumb, get current() { return current; } };
+  return { T, RAD, clamp, ease, span, mix, noise, maps, prepare, terrain, packed, models, parts, blade, creature, halo, glowing, beam, lightning, burst, stream, swell, swarm, dome, portal, mount, show, draw, picture, get current() { return current; } };
 })();
