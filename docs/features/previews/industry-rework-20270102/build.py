@@ -20,7 +20,7 @@ BLOCKS = ('grass_block_top grass_block_side dirt stone andesite tuff smooth_ston
           'red_sandstone red_sandstone_top red_sand terracotta orange_terracotta '
           'deepslate magma smooth_basalt snow packed_ice blue_ice sand mud gravel prismarine dark_prismarine '
           'moss_block rooted_dirt jungle_log jungle_log_top jungle_leaves mossy_cobblestone calcite amethyst_block budding_amethyst '
-          'hay_block_side hay_block_top').split()
+          'hay_block_side hay_block_top iron_ore raw_iron_block').split()
 LEAVES = {'oak_leaves': (92, 142, 58), 'spruce_leaves': (84, 128, 84), 'jungle_leaves': (72, 140, 48), 'cherry_leaves': (255, 255, 255)}
 TINTS = {'grass_block_top': (124, 176, 84)}
 SWORDS = ('qi_chixia qi_tingyu jindan_zixiao jindan_taiyin yuanying_qingdi zhuji_yuheng_yizhuang yuanying_jiuse').split()
@@ -256,6 +256,7 @@ def main():
                 textures[name] = pack.project(folder + name)
                 break
     game['textures'] = {n: png(first_frame(t)) for n, t in textures.items()}
+    game['icons'] = {'home': png(pack.project('item/talisman_dongtian'))}
     game['beasts'] = {n: creature(ASSETS / f'beast/{n}_model.json', ASSETS / f'beast/{n}_animations.json', clips,
                                   Image.open(skins / n / f'{n}.png').convert('RGBA'), ASSETS / f'beast/{n}_surface.json') for n, clips in BEASTS.items()}
     game['beasts']['figure'] = creature(ASSETS / f'npc/{FIGURE}_model.json', ASSETS / f'npc/{FIGURE}_animations.json', FIGURE_CLIPS,

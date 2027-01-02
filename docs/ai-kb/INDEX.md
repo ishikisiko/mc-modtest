@@ -126,7 +126,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [工坊产线与装备材阶](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/)是设计稿，列出六种新设备与现有工位的配方分工，可[对照精简前后八张订单的工期](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/#compare)。[五境十五套装备数值](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/#gear)以玄铁剑 6 攻、太虚无相剑 27 攻为两端，可查看 166 件装备的基础属性、特性及升档数值。[网页源文件](../features/previews/ingot-production-20261223.html)含五境定阶件、联产、五行供能和排程推演。
 
-[工业改造方案：洞天八器](https://assets.ishiki333hhh.win/previews/industry-rework-20270102/)是提案，游戏未改。玩家去各州收一次天象装进阵眼，回自己的洞天立起对应的设备（地火炉、寒风轮、潮水碓、引雷塔、活木笼、悬瀑磨、鸣晶架、聚阳仪），坯子依次过几台，先后决定兵器的本事；工坊只在洞天，不加载远处区块。页面有五段三维演示、自选设备顺序和八台设备一览。[网页源文件](../features/previews/industry-rework-20270102/)里 `devices.js` 是设备造型，`kit.js` 是造型工具和材质，`build.py` 打包现有贴图和模型。
+[工业改造方案：洞天八器](https://assets.ishiki333hhh.win/previews/industry-rework-20270102/)是提案，游戏未改。玩家去各州收一次天象装进阵眼，回自己的洞天立起对应的设备（地火鼎、寒风轮、叠潮漏、引雷塔、养剑木、悬瀑璧、鸣晶钟、聚阳仪），坯子依次过几台，先后决定兵器的本事；工坊只在洞天，不加载远处区块。物流：坯子带路条，由纸鹤从乾坤阵一台一台送，没到时辰就在候架排队，成品送到玩家手上；散料照旧走传输管。页面有六段三维演示、自选设备顺序、按设备数量算日产的小工具和八台设备一览。[网页源文件](../features/previews/industry-rework-20270102/)里 `devices.js` 是设备、纸鹤和候架的造型，`kit.js` 是造型工具和材质，`rules.js` 是时辰和产量数值，`build.py` 打包现有贴图和模型。
 
 [炼器委托与工坊包建](https://assets.ishiki333hhh.win/previews/workshop-commission-20261223/)讨论不自搭产线的玩法，比较按件代工、任务换货、以产抵款、留城托管和上门安装。[网页源文件](../features/previews/workshop-commission-20261223.html)含六机稿的十五种锭、八张工单和独立费用试算，均为提案。
 

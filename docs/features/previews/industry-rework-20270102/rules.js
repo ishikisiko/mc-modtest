@@ -28,11 +28,17 @@ window.RULES = (() => {
     }
     return out;
   }
+  // 一台设备一天能过几块；前一台放过来多少，后一台就收多少，多出来的排队
+  const RACK = 8, rate = k => FRAMES[k].hours.reduce((n, [a, b]) => n + b - a, 0) / FRAMES[k].need;
+  function day(route, feed, count) {
+    let come = feed; const rows = ['fire', ...route].map(k => { const can = rate(k) * (count[k] ?? 1), pass = Math.min(come, can), row = { k, come, can, pass, pile: come - pass }; come = pass; return row; });
+    return { rows, out: come, slow: rows.reduce((a, b) => b.can < a.can ? b : a) };
+  }
   function sword(route) {
     if (!route.length) return { name: '一把素剑', lines: [['还没有本事', '点左边的设备，让它过一道。']], model: 'quenched' };
     const a = FRAMES[route[0]], z = FRAMES[route.at(-1)];
     if (route.length === 1) return { name: a.pre + '剑', lines: [['底子', a.base], ['招式', '再过一台才有。']], model: a.sword };
     return { name: a.pre + z.suf, lines: [['底子', a.base], ['招式', '攒满五剑，下一剑' + z.end], ...route.slice(1, -1).map(k => ['变化', FRAMES[k].mid])], model: z.sword };
   }
-  return { FRAMES, BILLETS, PICKS, MINUTES, run, sword };
+  return { FRAMES, BILLETS, PICKS, MINUTES, RACK, run, rate, day, sword };
 })();

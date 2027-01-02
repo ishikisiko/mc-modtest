@@ -370,8 +370,8 @@ window.Stage = (() => {
   const blend = (list, t) => { let i = list.findIndex(c => c[0] > t); if (i < 0) i = list.length; const a = list[Math.max(0, i - 1)], b = list[Math.min(list.length - 1, i)], k = a === b ? 0 : ease(span(t, a[0], b[0])); return { a, b, k }; };
   // 换场时把上一场的显存还回去。共用的几何体还给显卡后，下次画到会重新上传。
   function scrap(root) {
-    if (root.userData.keep) return; root.geometry?.dispose(); if (root.isInstancedMesh) root.dispose(); root.children.forEach(scrap);
-    for (const m of [root.material].flat()) if (m) { if (m.map?.isCanvasTexture && m.map !== glowMap) m.map.dispose(); m.dispose(); }
+    if (root.userData.keep) return; root.geometry?.dispose(); root.shadow?.map?.dispose(); if (root.isInstancedMesh) root.dispose(); root.children.forEach(scrap);
+    for (const m of [root.material].flat()) if (m) { if (m.map?.own || (m.map?.isCanvasTexture && m.map !== glowMap && !m.map.shared)) m.map.dispose(); m.dispose(); }
   }
   function show(build) {
     if (scene) scrap(scene);

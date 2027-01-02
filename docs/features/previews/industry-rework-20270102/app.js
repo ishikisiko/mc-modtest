@@ -22,11 +22,23 @@
   });
   $('reel').append(...reel);
   // 每台设备的取景
-  const look = kind => ({ yaw: 22, pitch: 9, ...(kind === 'storm' ? { at: [0, 5, 2.8], far: 31 } : kind === 'wood' ? { at: [0, 3.5, 1], far: 24 } : kind === 'sun' ? { at: [0, 3.5, 1], far: 23 } : kind === 'ice' ? { at: [0, 3.2, 1], far: 22.5 } : { at: [0, 3.15, 1], far: 22 }) });
+  const look = kind => ({ yaw: 24, pitch: 11, ...(kind === 'storm' ? { at: [0, 5.5, 2.6], far: 34 } : kind === 'wood' ? { at: [0, 4.3, 1], far: 30 } : kind === 'fall' ? { at: [0, 3.9, 1], far: 27 } : { at: [0, 3.5, 1], far: 25 }) });
   const objects = {}; // 界面小图用的器物
-  const model = { eye: [() => { const e = F.eye(K.storm.color); return e; }, { yaw: 25, pitch: 10 }], ...Object.fromEntries([['tower', 'storm'], ['fire', 'fire'], ['ice', 'ice'], ['tide', 'tide']].map(([name, kind]) => [name, [() => { const d = F.build(kind); d.run(1, .3); return d.root; }, { ...look(kind), far: look(kind).far * .94 }]])), stand: [() => F.seat('bronze', 'copperPlate', 'gold'), { yaw: 35, pitch: 26 }], pipe: [() => S.models([-1, 0, 1].flatMap(x => [['pipe_body', [x, 0, 0]], ['pipe_arms_east', [x, 0, 0]], ['pipe_arms_west', [x, 0, 0]], ...['up', 'down', 'north', 'south'].map(s => ['pipe_caps_' + s, [x, 0, 0]])])), { yaw: 35, pitch: 26 }] };
+  const wake = d => { d.run(1, .5); return d.root; }, drop = (o, x, y, z, turn = 0) => { o.position.set(x, y, z); o.rotation.z = turn; return o; }, group = (...l) => { const g = new S.T.Group(); g.add(...l); return g; };
+  const model = {
+    eye: [() => { const e = F.eye(K.storm.color); e.charge(1, 1); return e; }, { yaw: 25, pitch: 10 }],
+    ...Object.fromEntries([['tower', 'storm'], ['fire', 'fire'], ['ice', 'ice'], ['tide', 'tide']].map(([name, kind]) => [name, [() => wake(F.build(kind)), { ...look(kind), far: look(kind).far * .94 }]])),
+    stand: [() => F.seat('night', 'violetglow'), { yaw: 35, pitch: 26 }],
+    vault: [() => { const v = F.vault(); v.run(1, 1); return v; }, { at: [0, 2.2, 0], far: 27, yaw: 28, pitch: 18 }],
+    crane: [() => { const c = F.crane(); c.flap(.35); return c; }, { at: [0, .1, 0], far: 7.6, yaw: 140, pitch: 20 }],
+    load: [() => { const c = F.crane(), b = S.blade('quenched', 2.5), g = F.tag(['ice', 'tide', 'storm']); c.flap(.35); g.stamp(1); return group(drop(c, 0, 1.45, 0), drop(b, -.52, 0, 0), drop(g, .5, -.1, .25)); }, { at: [0, .6, 0], far: 10.6, yaw: 24, pitch: 12 }],
+    tag: [() => { const g = F.tag(['ice', 'tide', 'storm']); g.stamp(1); return g; }, { yaw: 16, pitch: 6 }],
+    rack: [() => { const all = [0, 1, 2].map(i => { const b = S.blade('quenched', 2.5), h = group(b), a = i / 3 * 6.283; b.position.x = -.5; h.rotation.y = 1.25; return drop(h, Math.sin(a) * .46, 2.25, Math.cos(a) * .46, Math.PI / 2); }); return group(F.rack('night'), ...all); }, { at: [0, 1.75, 0], far: 9.4, yaw: 20, pitch: 12 }],
+    sword: [() => group(drop(S.blade('jindan_zixiao', 2.6), 0, 0, 0)), { yaw: 24, pitch: 52 }],
+    pipe: [() => S.models([-1, 0, 1].flatMap(x => [['pipe_body', [x, 0, 0]], ['pipe_arms_east', [x, 0, 0]], ['pipe_arms_west', [x, 0, 0]], ...['up', 'down', 'north', 'south'].map(s => ['pipe_caps_' + s, [x, 0, 0]])])), { yaw: 35, pitch: 26 }],
+  };
   const shots = {};
-  function shot(name) { const c = canvas(120, 120); if (!gl) return c; shots[name] ??= (() => { const src = canvas(120, 120), [make, o] = model[name], m = objects[name] ??= make(); S.picture(src, m, o); return src; })(); c.getContext('2d').drawImage(shots[name], 0, 0); return c; }
+  function shot(name, size = 120) { const c = canvas(size, size), key = name + size; if (!gl) return c; shots[key] ??= (() => { const src = canvas(size, size), [make, o] = model[name], m = objects[name] ??= make(); S.picture(src, m, o); return src; })(); c.getContext('2d').drawImage(shots[key], 0, 0); return c; }
   function side() {
     const s = scene(), group = (kind, title) => [el('h3', {}, title), el('ul', {}, s.uses.filter(u => u[0] === kind).map(([, name, text, pic]) => el('li', {}, pic ? shot(pic) : el('i', { class: kind, 'aria-hidden': true }), el('span', { class: kind }, name, el('small', {}, text)))))];
     $('side').replaceChildren(el('p', { class: 'name' }, s.title), ...group('old', '用到已有的'), ...group('add', '要新加的'), el('p', { class: 'note' }, s.note));
@@ -52,9 +64,9 @@
   $('play').onclick = () => { if (!view.on && view.scene === list.length - 1 && view.t >= scene().len - .05) open(0); view.on = !view.on; paint(); };
 
   // ================================================================ 小图：八台设备和八处地方各画一张，鼠标停上去就动
-  const wholes = {}, still = { fire: 1.45, ice: 2.3, tide: 1.1, storm: 2.55, wood: 3, fall: 2, crystal: 2.4, sun: 3 };
+  const wholes = {}, still = { fire: 1.1, ice: 2.3, tide: 1.1, storm: 2.55, wood: 3, fall: 2, crystal: 2.4, sun: 3 };
   // 卡片底下有字条，设备往上让；墙上右下角有小图，设备往左让
-  function device_(c, kind, t, power) { if (!gl) return; const d = wholes[kind] ??= F.whole(kind), o = look(kind), [x, y, z] = o.at, card = c.width === 600; d.run(t, kind === 'ice' ? power * .6 : power); S.picture(c, d.root, { ...o, at: card ? [x, y - .75, z] : [x + .4, y - .1, z], far: o.far * (card ? 1.06 : 1) }); }
+  function device_(c, kind, t, power) { if (!gl) return; const d = wholes[kind] ??= F.whole(kind), o = look(kind), [x, y, z] = o.at, wide = c.width === 720; d.run(t, kind === 'ice' ? power * .6 : power); S.picture(c, d.root, { ...o, at: wide ? [x + .6, y - .1, z] : [x, y - .8, z], far: o.far * (wide ? 1 : 1.1) }); }
   function place_(c, kind, t) { if (!gl) return; const v = Places.view(kind); v.run(t); S.picture(c, v.root, { bare: true, at: [0, .4, -9], far: 11, fov: 46, yaw: 0, pitch: 5 }); }
   function alive(list, kind, host) { const start = () => list.forEach(([c, draw]) => live.set(c, { t: still[kind], draw: t => draw(c, kind, t, .9) })), stop = () => list.forEach(([c]) => live.delete(c)); host.addEventListener('pointerenter', start); host.addEventListener('pointerleave', stop); host.addEventListener('focus', start); host.addEventListener('blur', stop); }
 
@@ -73,8 +85,9 @@
       const g = swords[s.model] ??= (() => { const T = S.T, g = new T.Group(), b = S.blade(s.model, 2), a = S.halo(0xffffff, 1.5), z = S.halo(0xffffff, 1.5); b.rotation.x = Math.PI / 2; b.position.x = -.5; a.position.set(-.35, 0, -.4); z.position.set(.45, 0, -.4); g.add(b, a, z); g.userData.glow = [a, z]; g.userData.bounds = new T.Box3(new T.Vector3(-.78, -.2, -.1), new T.Vector3(.78, .2, .1)); return g; })();
       g.userData.glow.forEach((h, i) => { const k = i ? r.at(-1) : r[0]; if (k) h.material.color.set(K[k].color); h.set(k ? .75 : 0); }); S.picture($('blade'), g, { yaw: 0, pitch: 0, zoom: 1.72 });
     }
-    clock();
+    clock(); if (ready) day();
   }
+  let ready = false;
   const svg = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
   function clock() {
     const rows = R.run(plan.route, plan.start), end = rows.at(-1).done, days = Math.max(2, Math.ceil(end / 24)), W = 1390, left = 92, H = 30, top = 30, hour = (W - left - 8) / (days * 24), x = h => left + h * hour, high = top + rows.length * H;
@@ -91,16 +104,37 @@
     $('chart').replaceChildren(g);
   }
 
+  // ================================================================ 东西怎么送
+  const item = (kind, pic, name, text) => el('li', {}, pic === 'home' ? el('img', { src: window.GAME.icons.home, alt: '', class: 'pixel' }) : shot(pic, 160), el('div', {}, el('h4', { class: kind }, name), el('p', {}, text)));
+  const hop = (pic, kind, name, text) => el('li', {}, shot(pic, 300), el('h4', { class: kind }, name), el('p', {}, text));
+  $('flow').append(
+    el('div', {}, el('h3', {}, '从外面进来'), el('ul', { class: 'ways' }, item('add', 'crane', '纸鹤寄回', '在制符案上折好带着。野外挖到东西，折一只寄一叠，约一分钟到家。'), item('old', 'pipe', '采掘站加空间阵台', '固定的矿场走这条。两头都得加载着，还要耗灵石。'), item('old', 'home', '归府符', '人直接回家，东西自己放。'))),
+    el('div', { class: 'yard' }, el('h3', {}, '在洞天里走'), el('ol', { class: 'hops' }, hop('vault', 'old', '乾坤阵', '料和成品都存这'), hop('load', 'add', '纸鹤和路条', '先后写在路条上，照着送'), hop('rack', 'add', '候架', `没到时辰先排队，放 ${R.RACK} 块`), hop('tower', 'add', '设备', '炼完盖一个印')), el('p', { class: 'back' }, '还有下一台就接着送，印盖满了回乾坤阵'),
+      el('ul', { class: 'rules' }, el('li', {}, '同一种设备立了几座，就送去排队最短的那座。'), el('li', {}, '候架满了，坯子留在乾坤阵，有空位再送。'), el('li', {}, '纸鹤只是画面，货一直记在乾坤阵的账上。关服、卸载区块都不丢。'), el('li', {}, '矿、锭、药材这类散料，照旧用传输管和物流接口。'))),
+    el('div', {}, el('h3', {}, '炼好以后'), el('ul', { class: 'ways' }, item('add', 'sword', '送到你手上', '你在哪，纸鹤就飞到哪。正在打斗就等打完再落下来。'), item('old', 'vault', '留在乾坤阵', '攒着，回家再拿。'), item('add', 'load', '替你交订单', '州城铁匠铺的订单现在就有，以后可以让纸鹤跑这一趟。'))));
+  const store = { feed: 4, count: {} }, lanes = {}, ALL = ['fire', ...R.PICKS];
+  const lane = k => lanes[k] ??= (() => { const pic = canvas(360, 300), n = el('b'), can = el('p', { class: 'can' }), slots = el('div', { class: 'slots', 'aria-hidden': true }, Array.from({ length: R.RACK }, () => el('i'))), pile = el('p', { class: 'pile' }), change = d => () => { store.count[k] = Math.min(6, Math.max(1, (store.count[k] ?? 1) + d)); day(); }, less = el('button', { onclick: change(-1), 'aria-label': `少一座${K[k].name}` }, '－'), more = el('button', { onclick: change(1), 'aria-label': `多一座${K[k].name}` }, '＋'); alive([[pic, device_]], k, pic); device_(pic, k, still[k], .9); return { li: el('li', {}, pic, el('h4', {}, K[k].name), el('div', { class: 'count' }, less, n, more), can, slots, pile), n, can, slots, pile, less, more }; })();
+  const tidy = n => Number.isInteger(n) ? n : n.toFixed(1);
+  function day() {
+    const d = R.day(plan.route, store.feed, store.count), goal = R.sword(plan.route).name; $('feed').value = store.feed; $('feedText').textContent = store.feed;
+    $('dayRoute').textContent = `按上面排的这条算：${d.rows.map(r => K[r.k].name).join('、')}，出${goal}。`;
+    d.rows.forEach(r => { const l = lane(r.k), n = store.count[r.k] ?? 1, jam = r.pile > 0; l.n.textContent = `${n} 座`; l.less.disabled = n <= 1; l.more.disabled = n >= 6; l.can.textContent = `一天能过 ${tidy(r.can)} 块，来了 ${tidy(r.come)} 块`; [...l.slots.children].forEach((e, i) => e.classList.toggle('full', i < Math.min(R.RACK, Math.ceil(r.pile)))); l.li.classList.toggle('jam', jam); l.pile.textContent = jam ? `每天多排 ${tidy(r.pile)} 块，第 ${Math.ceil(R.RACK * n / r.pile)} 天候架满` : '来多少过多少，不排队'; });
+    $('lanes').replaceChildren(...d.rows.map(r => lane(r.k).li)); $('lanes').style.setProperty('--n', d.rows.length);
+    const jam = d.out < store.feed - 1e-6, k = d.slow.k, n = store.count[k] ?? 1, next = R.day(plan.route, store.feed, { ...store.count, [k]: n + 1 }).out, hour = tidy(Math.round(d.out * 60 / 20 * 10) / 10);
+    $('verdict').replaceChildren(el('b', {}, `一天出 ${tidy(d.out)} 把`), `，真实一小时 ${hour} 把。`, jam ? `${K[k].name}最慢。${n >= 6 ? '' : next > d.out ? `再立一座，一天能出 ${tidy(next)} 把。` : '光给它加一座还不够，另有一台同样慢。'}` : d.slow.can > store.feed ? '没有哪台堵着，还能多送。' : `没有哪台堵着。${K[k].name}刚好跑满。`);
+  }
+  $('feed').oninput = e => { store.feed = +e.target.value; day(); };
+
   // ================================================================ 八台设备
   const wall = Object.entries(R.FRAMES).map(([k, f]) => { const c = canvas(720, 640), p = canvas(330, 210), box = el('div', {}, c, p); alive([[c, device_], [p, place_]], k, box); return [k, c, p, el('article', {}, box, el('h3', {}, `${K[k].region}　${K[k].name}`), el('p', {}, f.gives), el('dl', {}, el('dt', {}, '去哪收'), el('dd', {}, f.where), el('dt', {}, '平时'), el('dd', {}, f.when), el('dt', {}, '大天象'), el('dd', {}, `${f.storm}，来的是${f.beast}`)))]; });
   $('wall').append(...wall.map(w => w[3]));
 
-  const steps = [['西漠这一台从头到尾', '收雷、立引雷塔、雷劈到坯台上、剑里多出一道落雷。能在游戏里走完一遍，就知道手感对不对。'], ['加上北原和东海', '有了三台，先后才有得排。'], ['其余各州，再加大天象', '妖兽扑过来放在最后，八台设备先站稳。']];
+  const steps = [['西漠这一台从头到尾', '收雷、立引雷塔、雷劈到剑槽里、剑里多出一道落雷。能在游戏里走完一遍，就知道手感对不对。'], ['加上北原和东海，同时做纸鹤和路条', '有了三台，先后才有得排，也才用得着送货。'], ['其余各州，再加大天象', '妖兽扑过来放在最后，八台设备先站稳。']];
   $('steps').append(...steps.map(([a, b]) => el('li', {}, el('div', {}, el('h3', {}, a), el('p', {}, b)))));
-  const ask = [['现有的工坊机器怎么办', '我的想法是留着。机器照旧做锭和零件，这八台只管让兵器长本事。'], ['阵眼会不会用坏', '页面里按一直能用来做。想让人多出门，可以改成用久了变弱，再去收一次补满。'], ['设备只能立在洞天，还是哪里都行', '我建议只能立在洞天。野外不用加载，也不会有人在城里放雷。'], ['先后规则管哪些东西', '我建议先只做剑，手感对了再铺到护甲和法宝。']];
+  const ask = [['现有的工坊机器怎么办', '我的想法是留着。机器照旧做锭和零件，这八台只管让兵器长本事。'], ['阵眼会不会用坏', '页面里按一直能用来做。想让人多出门，可以改成用久了变弱，再去收一次补满。'], ['设备只能立在洞天，还是哪里都行', '我建议只能立在洞天。野外不用加载，也不会有人在城里放雷。'], ['纸鹤寄东西要不要设限', '我建议一只寄一叠，路上约一分钟，秘境里和打斗时不能寄。这样进秘境还是得想好带什么。'], ['先后规则管哪些东西', '我建议先只做剑，手感对了再铺到护甲和法宝。']];
   $('ask').append(...ask.flatMap(([a, b]) => [el('dt', {}, a), el('dd', {}, b)]));
 
-  redo();
+  ready = true; redo();
   const q = new URLSearchParams(location.search), first = list.findIndex(s => s.id === q.get('scene')); if (q.has('still')) view.on = false;
   $('loading').hidden = gl; if (!gl) $('loading').textContent = '这个浏览器没有开启三维显示，画面出不来。文字和图表可以正常看。';
   open(Math.max(0, first), +(q.get('t') || 0)); requestAnimationFrame(frame);

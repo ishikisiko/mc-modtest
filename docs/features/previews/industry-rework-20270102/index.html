@@ -10,7 +10,7 @@
 <header class="bar">
   <h1>洞天八器</h1>
   <p>去八州收天象，回洞天炼东西</p>
-  <nav><a href="#demo">演示</a><a href="#line">自己排一条</a><a href="#eight">八台设备</a><a href="#next">先做什么</a></nav>
+  <nav><a href="#demo">演示</a><a href="#line">自己排一条</a><a href="#way">东西怎么送</a><a href="#eight">八台设备</a><a href="#next">先做什么</a></nav>
   <p class="key"><span class="old">游戏里已有</span><span class="add">这次要加</span></p>
 </header>
 
@@ -37,6 +37,15 @@
     <div class="clock"><div class="ask-row"><p>几点放进去</p><input id="start" type="range" min="0" max="23" value="6" aria-label="几点放进去"><p id="finish"></p><p class="legend"><span>细条：有天象的时候</span><span>粗条：正在炼</span></p></div><div id="chart"></div></div>
   </section>
 
+  <section id="way">
+    <div class="head"><h2>设备爱立哪就立哪，纸鹤来送</h2><p>接管子，一条线只能走一种先后，换一把剑就得拆了重接。坯子自己带着路条，一个院子能同时炼好几种剑。</p></div>
+    <div class="flow" id="flow"></div>
+    <div class="day">
+      <div class="day-head"><div><h3>一天能出几把</h3><p id="dayRoute"></p></div><label class="feed">每天送进来 <b id="feedText"></b> 块坯子<input id="feed" type="range" min="1" max="12"></label><p class="verdict" id="verdict"></p></div>
+      <div class="lanes" id="lanes"></div>
+    </div>
+  </section>
+
   <section id="eight">
     <div class="head"><h2>八州八种天象，各配一台设备</h2><p>右下角的小图是去哪里收。地方、时辰和妖兽都按各州现有的群系来配。鼠标停上去，设备会动。</p></div>
     <div class="wall" id="wall"></div>
@@ -44,7 +53,7 @@
 
   <section id="next">
     <div class="head"><h2>建议先把西漠的引雷塔做完整</h2></div>
-    <div class="last"><ol class="steps" id="steps"></ol><div class="ask"><h3>要你定的四件事</h3><dl id="ask"></dl></div></div>
+    <div class="last"><ol class="steps" id="steps"></ol><div class="ask"><h3>要你定的五件事</h3><dl id="ask"></dl></div></div>
   </section>
 </main>
 <script src="three.min.js"></script>
