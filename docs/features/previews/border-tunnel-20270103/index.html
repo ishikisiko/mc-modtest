@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风鸣隧：东荒—灵岳穿山隧道三维剖面预览</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>东荒—灵岳 · 风鸣隧</h1>
+  <p>穿山隧道五段纵切剖面、双井升降台与中轴硬岩芯</p>
+  <nav>
+    <a href="#demo">三维剖面</a>
+    <a href="#blueprints">断面尺寸图</a>
+    <a href="#matrix">五条山脊隧道表</a>
+    <a href="../border-heightfield-20270103/">高度场对比</a>
+  </nav>
+</header>
+
+<section id="demo" class="demo" aria-label="风鸣隧三维剖面">
+  <div class="stage" id="stage">
+    <p class="loading" id="loading">正在搭建方块剖面模型…</p>
+    <div class="hud-top">
+      <div class="seg" id="cutMode" role="group" aria-label="切换剖面模式">
+        <button data-mode="cutaway" aria-pressed="true">纵切剖面（看内部结构）</button>
+        <button data-mode="solid" aria-pressed="false">完整山脊（看野外外观）</button>
+        <button data-mode="core" aria-pressed="false">透视中轴硬岩芯（顶至基岩）</button>
+      </div>
+      <p class="turn">左键拖动转视角 · 滚轮缩放 · 双击复原</p>
+    </div>
+    <div class="deck">
+      <p class="caption" id="caption"></p>
+      <div class="player">
+        <button id="play" aria-label="播放或暂停"></button>
+        <ol class="reel" id="reel"></ol>
+      </div>
+    </div>
+  </div>
+  <aside class="side" id="side"></aside>
+</section>
+
+<main>
+  <section id="blueprints">
+    <div class="head">
+      <h2>建筑断面与空间尺寸图（1 格 = 1 方块）</h2>
+      <p>三维预览按相同断面比例缩编了前后廊道长度，方便在一个画面内看清全貌；实装时前后两段拱券石廊各延伸至约 120 格，中段洞厅垂直升降取 32 格（东荒—灵岳）或 48 格（灵岳—北原）。</p>
+    </div>
+    <div class="bp-grid">
+      <div class="bp-card">
+        <div class="bp-head">
+          <h3>主廊道标准横断面（外廓 9×9 / 净空 7×6）</h3>
+          <span>每 12 格立一道完整拱肋 · 全程外包 1 格防水防拆硬岩壳</span>
+        </div>
+        <svg id="crossSvg" viewBox="0 0 560 360" aria-label="主廊道横断面图"></svg>
+      </div>
+      <div class="bp-card">
+        <div class="bp-head">
+          <h3>五段纵剖示意（总长约 340～380 格，高差在中段一次换层）</h3>
+          <span>中轴硬岩芯宽 8～12 格，自山脊棱线直通基岩 Y=-64</span>
+        </div>
+        <svg id="longSvg" viewBox="0 0 640 360" aria-label="隧道纵剖示意图"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="matrix">
+    <div class="head">
+      <h2>五条山脊隧道参数与硬岩分档对照</h2>
+      <p>硬岩挖掘等级直接对齐现有 material_grades.json 的四档镐具体系，并由自定义方块拦截低档镐强挖。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>山脊边界</th>
+            <th>隧道参考名</th>
+            <th>山脚高差与中段换层</th>
+            <th>正门通行门槛</th>
+            <th>中轴硬岩挖掘门槛</th>
+            <th>主材过渡与洞厅主题</th>
+          </tr>
+        </thead>
+        <tbody id="specRows"></tbody>
+      </table>
+    </div>
+    <div class="notes-grid">
+      <div class="note-card">
+        <h3>硬岩芯阻断绕挖机制</h3>
+        <p>沿州界中线生成 8～12 格宽、从山脊顶直达 Y=-64 基岩的立面硬岩芯，只在官道隧道与中段洞厅处让开。未达挖掘等级时 <code>getDestroyProgress</code> 直接返回 0，防爆 1200、禁活塞推动，且不接入连锁挖矿标签。</p>
+      </div>
+      <div class="note-card">
+        <h3>待同步敲定的两项配套规则</h3>
+        <p>隧道与硬岩芯解决的是陆路与地下绕过。后续进代码前还需确认两件事：<strong>一、山脊上方高空是否叠加压剑灵风</strong>（防止筑基飞剑 21 秒从山顶直飞越界）；<strong>二、舆图直传是否改为“首次抵达对岸州城后解锁”</strong>。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="stage.js"></script>
+<script src="tunnel.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
