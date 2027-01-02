@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>八州州界：现状与过境方案预览</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>八州州界</h1>
+  <p>现状十四条边界、过境演示与隔离方案对照</p>
+  <nav>
+    <a href="#demo">过境演示</a>
+    <a href="#atlas">十四条州界</a>
+    <a href="#sim">过境测算</a>
+    <a href="#choices">待定三项</a>
+  </nav>
+  <p class="key"><span class="old">游戏里已有</span><span class="add">这次拟加</span></p>
+</header>
+
+<section id="demo" class="demo" aria-label="三维过境演示">
+  <div class="stage" id="stage">
+    <p class="loading" id="loading">正在载入方块与模型…</p>
+    <p class="turn">拖动画面转视角，双击复原</p>
+    <div class="deck">
+      <p class="caption" id="caption"></p>
+      <div class="player">
+        <button id="play" aria-label="播放或暂停"></button>
+        <ol class="reel" id="reel"></ol>
+      </div>
+    </div>
+  </div>
+  <aside class="side" id="side"></aside>
+</section>
+
+<main>
+  <section id="atlas">
+    <div class="head">
+      <h2>十四条州界实算图与地形剖面</h2>
+      <p>轮廓、边界长度与海拔曲线按现行 WorldPlan.java 与 RegionGeometry.java 的同源公式计算。点选地图上的任意一条边界，可对照当前地形与收束方案的横截面差异。</p>
+    </div>
+
+    <div class="controls-bar">
+      <div class="seg" id="worldPick" role="group" aria-label="切换世界种子"></div>
+      <div class="seg" id="modePick" role="group" aria-label="切换现状或方案">
+        <button data-mode="current" aria-pressed="true">当前 V11 现状</button>
+        <button data-mode="proposed" aria-pressed="false">拟改：收束山口 + 封紧中州</button>
+      </div>
+      <div class="map-legend">
+        <span class="lg-open">开放递进边（5）</span>
+        <span class="lg-gate">关隘边（2）</span>
+        <span class="lg-ridge">封闭山脊</span>
+        <span class="lg-sea">封闭海峡</span>
+        <span class="lg-leak">35% 随机漏口</span>
+      </div>
+    </div>
+
+    <div class="atlas-grid">
+      <div class="map-box">
+        <svg id="worldSvg" viewBox="0 0 680 680" aria-label="八州边界示意图"></svg>
+        <p class="map-foot" id="mapFoot"></p>
+      </div>
+      <div class="detail-box">
+        <div class="detail-head">
+          <div>
+            <h3 id="borderTitle">东荒 — 灵岳</h3>
+            <p class="badges" id="borderBadges"></p>
+          </div>
+          <p class="meta-num" id="borderMeta"></p>
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-head">
+            <span class="profile-title">边界垂直横截面（跨度 640 格，中心为州界线）</span>
+            <div class="seg small-seg" id="slicePick">
+              <button data-slice="mid" aria-pressed="true">中点（官道 / 山口断面）</button>
+              <button data-slice="side" aria-pressed="false">侧翼（偏移 240 格断面）</button>
+            </div>
+          </div>
+          <svg id="profileSvg" viewBox="0 0 640 250" aria-label="州界高度剖面"></svg>
+          <p class="profile-legend">
+            <span><i class="swatch cur"></i>当前 V11 地表高度</span>
+            <span><i class="swatch prop"></i>拟改收束地形高度</span>
+            <span><i class="swatch sea"></i>海平面 Y=63</span>
+          </p>
+        </div>
+
+        <dl class="border-info" id="borderInfo"></dl>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="border-table">
+        <thead>
+          <tr>
+            <th>相邻两州</th>
+            <th>当前类型</th>
+            <th>边界长度</th>
+            <th>两州基础海拔</th>
+            <th>现状特征</th>
+            <th>拟改建议</th>
+          </tr>
+        </thead>
+        <tbody id="borderRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sim">
+    <div class="head">
+      <h2>过境测算：境界、韧性与飞剑高度</h2>
+      <p>玩家基础韧性取自 poise.json，飞剑速度与灵力消耗取自 flying_sword/rules.json。环境冲击参数为拟定值，用来测试不同境界在地面山口与高空越境时的实际表现。</p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="sim-controls">
+        <div class="ctrl">
+          <label>选择要穿越的州界</label>
+          <div class="chip-grid" id="simBorder"></div>
+        </div>
+        <div class="ctrl">
+          <label>玩家当前境界</label>
+          <div class="chip-grid" id="simRealm"></div>
+        </div>
+        <div class="ctrl">
+          <label>过境方式</label>
+          <div class="chip-grid" id="simMethod"></div>
+        </div>
+        <div class="ctrl">
+          <div class="slider-row">
+            <label for="altRange">离地飞行高度</label>
+            <strong id="altRead">地面（+0 格）</strong>
+          </div>
+          <input id="altRange" type="range" min="0" max="120" step="5" value="0">
+          <p class="ctrl-note">选择地面步行、掩体推进或地下掘进时高度固定为 0 格；选择御剑或空中身法时可拖动观察高空风压变化。</p>
+        </div>
+      </div>
+
+      <div class="sim-out">
+        <div class="verdict-card" id="simVerdict"></div>
+        <div class="meter-card">
+          <h4>单轮三段冲击削韧示意</h4>
+          <div id="poiseChart"></div>
+          <p class="meter-note" id="poiseNote"></p>
+        </div>
+        <dl class="sim-metrics" id="simMetrics"></dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="choices">
+    <div class="head">
+      <h2>单独落实州界前，需要确认的三件事</h2>
+      <p>以下三项决定是否改动世界生成高度场、是否引入运行时环境压迫，以及如何调整现有的舆图直传入口。</p>
+    </div>
+    <div class="choice-grid" id="choiceCards"></div>
+  </section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="stage.js"></script>
+<script src="scenes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
